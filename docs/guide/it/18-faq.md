@@ -512,6 +512,14 @@ Nella finestra {{ui:editor.tool.hollow}} attiva {{ui:shell.floorOwn}} e imposta 
 
 Per saperne di più: [Estrudere una faccia verso l’esterno o l’interno](chapter:select-and-arrange#estrudere-una-faccia-verso-l-esterno-o-l-interno)
 
+### Come faccio un inserto con scomparti per un cassetto?
+
+Aggiungi un box un po' più piccolo dell'interno del cassetto, clicca {{ui:editor.tool.hollow}} e lascia aperta solo la faccia {{ui:shell.side.top}}. Apri {{ui:shell.extras}} e attiva {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} imposti quanti vanno di traverso e per lungo, con {{ui:shell.dividersManual}} posizioni tu ogni parete, così gli scomparti possono avere misure diverse. Poi clicca {{ui:shell.apply}}. Per cambiare i divisori in seguito, riapri {{ui:editor.tool.hollow}} su quel box.
+
+Se invece parti dalla scatola esterna, spunta {{ui:shell.insert}}: i divisori diventano un vassoio a parte che sta all'interno. Un cassetto con un lato aperto accetta solo un vassoio sfuso senza divisori, quindi per un cassetto suddiviso stampa l'inserto come pezzo a sé e mettilo dentro.
+
+Per saperne di più: [Svuotare i corpi](chapter:edges-and-hollowing#svuotare-i-corpi)
+
 ### Perché le copie di uno schema circolare sono così distanti?
 
 Uno schema circolare ruota le copie attorno a un centro, e la distanza del pezzo da quel centro è il raggio. Se non imposti un punto di rotazione, il centro è il centro del piano. Un pezzo lontano dal centro ottiene quindi un cerchio ampio. Per un anello stretto imposta {{ui:array.centerX}} e {{ui:array.centerY}} dello schema su un punto accanto al pezzo, distante da esso quanto deve essere il raggio dell'anello, oppure fai clic su una faccia vicina a quel punto con {{ui:editor.tool.rotationPivot}} prima di aprire lo schema.

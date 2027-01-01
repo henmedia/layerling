@@ -512,6 +512,14 @@ Zet in het venster {{ui:editor.tool.hollow}} de optie {{ui:shell.floorOwn}} aan 
 
 Meer: [Een vlak naar buiten of naar binnen trekken](chapter:select-and-arrange#een-vlak-naar-buiten-of-naar-binnen-trekken)
 
+### Hoe maak ik een inzet met vakjes voor een lade?
+
+Voeg een doos toe die iets kleiner is dan de binnenkant van de lade, klik op {{ui:editor.tool.hollow}} en laat alleen {{ui:shell.side.top}} open. Klap {{ui:shell.extras}} uit en zet {{ui:shell.dividers}} aan: met {{ui:shell.dividersGrid}} stel je in hoeveel er dwars en in de lengte komen, met {{ui:shell.dividersManual}} zet je elke wand zelf, zodat de vakken verschillend groot kunnen zijn. Klik daarna op {{ui:shell.apply}}. Wil je de tussenschotten later aanpassen, open dan {{ui:editor.tool.hollow}} opnieuw bij die doos.
+
+Begin je in plaats daarvan met de buitenste doos, vink dan {{ui:shell.insert}} aan: de tussenschotten worden een losse bak die erin past. Een lade met een open zijde krijgt alleen een losse bak zonder tussenschotten, dus print voor een ingedeelde lade de inzet als apart onderdeel en leg die erin.
+
+Meer: [Lichamen uithollen](chapter:edges-and-hollowing#lichamen-uithollen)
+
 ### Waarom liggen de kopieën van een cirkelpatroon zo ver uit elkaar?
 
 Een cirkelpatroon draait de kopieën rond een middelpunt, en de afstand van het onderdeel tot dat middelpunt is de straal. Zonder ingesteld draaipunt is het middelpunt het midden van de plaat. Een onderdeel buiten het midden krijgt daardoor een grote cirkel. Voor een strakke ring zet je {{ui:array.centerX}} en {{ui:array.centerY}} in het patroon op een punt naast het onderdeel, zo ver ervandaan als de straal van de ring moet zijn, of klik je vóór het openen van het patroon met {{ui:editor.tool.rotationPivot}} op een vlak dicht bij dat punt.

@@ -512,6 +512,14 @@ In the {{ui:editor.tool.hollow}} window switch on {{ui:shell.floorOwn}} and set 
 
 More: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### How do I make an insert with compartments for a drawer?
+
+Add a box a little smaller than the inside of the drawer, click {{ui:editor.tool.hollow}} and leave only the {{ui:shell.side.top}} open. Unfold {{ui:shell.extras}} and switch on {{ui:shell.dividers}}: with {{ui:shell.dividersGrid}} you set how many go across and along, with {{ui:shell.dividersManual}} you place each wall yourself, so the compartments can differ in size. Then click {{ui:shell.apply}}. To change the dividers later, open {{ui:editor.tool.hollow}} on that box again.
+
+If you start from the outer box instead, tick {{ui:shell.insert}}: the dividers then become a separate tray that fits inside. A drawer with one side open only takes a loose tray without dividers, so for a divided drawer, print the insert as a part of its own and put it in.
+
+More: [Hollowing bodies](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### Why are the copies of a circle pattern so far apart?
 
 A circle pattern turns the copies around a centre, and the distance from the part to that centre is the radius. Unless you set a rotation pivot, the centre is the middle of the plate. A part that stands away from the middle therefore gets a wide circle. For a tight ring set {{ui:array.centerX}} and {{ui:array.centerY}} in the pattern to a point beside the part, as far from it as the ring's radius should be, or click a face near that point with {{ui:editor.tool.rotationPivot}} before opening the pattern.

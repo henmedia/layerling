@@ -512,6 +512,14 @@ Kytke ikkunassa {{ui:editor.tool.hollow}} päälle {{ui:shell.floorOwn}} ja aset
 
 Lisätietoja: [Pinnan työntäminen ulos tai sisään](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Miten teen lokerikon laatikon sisään?
+
+Lisää laatikko, joka on hieman vetolaatikon sisämittaa pienempi, napsauta {{ui:editor.tool.hollow}} ja jätä auki vain {{ui:shell.side.top}}. Avaa {{ui:shell.extras}} ja ota käyttöön {{ui:shell.dividers}}: {{ui:shell.dividersGrid}}-tilassa asetat, montako seinää tulee poikittain ja pitkittäin, {{ui:shell.dividersManual}}-tilassa sijoitat jokaisen seinän itse, joten lokerot voivat olla erikokoisia. Napsauta sitten {{ui:shell.apply}}. Jos haluat muuttaa väliseiniä myöhemmin, avaa {{ui:editor.tool.hollow}} samalle laatikolle uudelleen.
+
+Jos aloitat ulommasta laatikosta, valitse {{ui:shell.insert}}: väliseinistä tulee erillinen kaukalo, joka mahtuu sisään. Yhdeltä sivulta avoimeen vetolaatikkoon saa vain irtokaukalon ilman väliseiniä, joten jaettua vetolaatikkoa varten tulosta lokerikko omana osanaan ja aseta se sisään.
+
+Lisätietoja: [Kappaleiden kovertaminen ontoksi](chapter:edges-and-hollowing#kappaleiden-kovertaminen-ontoksi)
+
 ### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
 
 Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen vieressä olevaan pisteeseen, joka on renkaan halutun säteen päässä kappaleesta, tai napsauttamalla lähellä tätä pistettä olevaa pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.

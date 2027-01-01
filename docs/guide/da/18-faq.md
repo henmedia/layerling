@@ -512,6 +512,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du {{ui:shell.floorOwn}} til og indsti
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
+### Hvordan laver jeg et indlæg med rum til en skuffe?
+
+Tilføj en kasse, der er lidt mindre end skuffens inderside, klik på {{ui:editor.tool.hollow}}, og lad kun {{ui:shell.side.top}} være åben. Fold {{ui:shell.extras}} ud, og slå {{ui:shell.dividers}} til: med {{ui:shell.dividersGrid}} indstiller du, hvor mange der går på tværs og på langs, med {{ui:shell.dividersManual}} placerer du selv hver væg, så rummene kan have forskellig størrelse. Klik derefter på {{ui:shell.apply}}. Vil du ændre skillevæggene senere, så åbn {{ui:editor.tool.hollow}} på den kasse igen.
+
+Starter du i stedet fra den ydre kasse, så sæt hak ved {{ui:shell.insert}}: skillevæggene bliver til en selvstændig bakke, der passer ned i den. En skuffe med en åben side får kun en løs bakke uden skillevægge, så til en opdelt skuffe printer du indlægget som en selvstændig del og lægger det i.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
+
 ### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
 
 Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden af delen, så langt fra den, som ringens radius skal være, eller du klikker på en flade nær det punkt med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.

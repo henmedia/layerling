@@ -512,6 +512,14 @@ Slå på {{ui:shell.floorOwn}} i fönstret {{ui:editor.tool.hollow}} och ställ 
 
 Mer: [Dra ut eller trycka in en yta](chapter:select-and-arrange#dra-ut-eller-trycka-in-en-yta)
 
+### Hur gör jag en insats med fack till en låda?
+
+Lägg till en låda som är lite mindre än insidan av byrålådan, klicka på {{ui:editor.tool.hollow}} och låt bara {{ui:shell.side.top}} vara öppen. Fäll ut {{ui:shell.extras}} och slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} anger du hur många som går på tvären och på längden, med {{ui:shell.dividersManual}} placerar du varje vägg själv, så att facken kan ha olika storlek. Klicka sedan på {{ui:shell.apply}}. Vill du ändra mellanväggarna senare öppnar du {{ui:editor.tool.hollow}} på den lådan igen.
+
+Börjar du i stället med ytterlådan kryssar du i {{ui:shell.insert}}: mellanväggarna blir en egen bricka som passar inuti. En byrålåda med en öppen sida får bara en lös bricka utan mellanväggar, så för en indelad byrålåda skriver du ut insatsen som en egen del och lägger den i.
+
+Mer: [Gröpa ur kroppar](chapter:edges-and-hollowing#groepa-ur-kroppar)
+
 ### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
 
 Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till en punkt bredvid delen, lika långt från den som ringens radie ska vara, eller klickar på en yta nära den punkten med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.

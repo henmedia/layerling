@@ -512,6 +512,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du på {{ui:shell.floorOwn}} og stille
 
 Mer: [Skyve en flate ut eller inn](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Hvordan lager jeg et innlegg med rom til en skuff?
+
+Legg til en boks som er litt mindre enn innsiden av skuffen, klikk på {{ui:editor.tool.hollow}} og la bare {{ui:shell.side.top}} være åpen. Fold ut {{ui:shell.extras}} og slå på {{ui:shell.dividers}}: med {{ui:shell.dividersGrid}} angir du hvor mange som går på tvers og på langs, med {{ui:shell.dividersManual}} plasserer du hver vegg selv, så rommene kan ha ulik størrelse. Klikk deretter på {{ui:shell.apply}}. Vil du endre skilleveggene senere, åpner du {{ui:editor.tool.hollow}} på den boksen igjen.
+
+Starter du i stedet med den ytre boksen, huker du av for {{ui:shell.insert}}: skilleveggene blir et eget brett som passer nedi. En skuff med en åpen side får bare et løst brett uten skillevegger, så til en inndelt skuff skriver du ut innlegget som en egen del og legger det i.
+
+Mer: [Hule ut legemer](chapter:edges-and-hollowing#hule-ut-legemer)
+
 ### Hvorfor ligger kopiene i et sirkelmønster så langt fra hverandre?
 
 Et sirkelmønster dreier kopiene rundt et midtpunkt, og delens avstand til midtpunktet er radiusen. Har du ikke satt et rotasjonspunkt, er midtpunktet midten av platen. En del utenfor midten får derfor en stor sirkel. For en tett ring setter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden av delen, så langt fra den som radiusen på ringen skal være, eller du klikker på en flate nær det punktet med {{ui:editor.tool.rotationPivot}} før du åpner mønsteret.

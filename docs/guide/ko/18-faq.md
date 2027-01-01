@@ -512,6 +512,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [면 밀어내기 및 파내기](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 서랍에 넣을 칸막이 인서트는 어떻게 만드나요?
+
+서랍 안쪽보다 약간 작은 상자를 추가하고 {{ui:editor.tool.hollow}}를 클릭한 뒤 {{ui:shell.side.top}}만 열어 둡니다. {{ui:shell.extras}}를 펼치고 {{ui:shell.dividers}}를 켭니다. {{ui:shell.dividersGrid}}에서는 가로와 세로 개수를 정하고, {{ui:shell.dividersManual}}에서는 벽을 하나씩 직접 배치하므로 칸 크기를 다르게 할 수 있습니다. 그런 다음 {{ui:shell.apply}}를 클릭합니다. 나중에 칸막이를 바꾸려면 그 상자에서 {{ui:editor.tool.hollow}}를 다시 여세요.
+
+바깥 상자에서 시작한다면 {{ui:shell.insert}}를 선택하세요. 칸막이가 안에 들어가는 별도의 트레이가 됩니다. 한쪽이 열린 서랍에는 칸막이 없는 분리형 트레이만 만들 수 있으므로, 칸이 나뉜 서랍은 인서트를 별도의 부품으로 출력해 넣으세요.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
 
 원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 작은 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 옆의 한 점으로 맞추거나(그 점에서 부품까지의 거리가 고리의 반지름이 됩니다), 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}} 도구로 그 점 가까이에 있는 면을 클릭하세요.

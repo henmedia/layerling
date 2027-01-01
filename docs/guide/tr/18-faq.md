@@ -512,6 +512,14 @@ Daha fazla bilgi: [Eşit boşluklar](chapter:select-and-arrange#equal-gaps)
 
 Daha fazla bilgi: [Bir yüzeyi dışa veya içe itme](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bir çekmece için bölmeli iç parça nasıl yaparım?
+
+Çekmecenin içinden biraz küçük bir kutu ekleyin, {{ui:editor.tool.hollow}} aracına tıklayın ve yalnızca {{ui:shell.side.top}} yüzünü açık bırakın. {{ui:shell.extras}} bölümünü açıp {{ui:shell.dividers}} seçeneğini etkinleştirin: {{ui:shell.dividersGrid}} ile enine ve boyuna kaç tane olacağını ayarlarsınız, {{ui:shell.dividersManual}} ile her duvarı kendiniz yerleştirirsiniz; böylece gözler farklı boyutlarda olabilir. Ardından {{ui:shell.apply}} düğmesine tıklayın. Bölmeleri sonradan değiştirmek için o kutuda {{ui:editor.tool.hollow}} aracını yeniden açın.
+
+Bunun yerine dış kutudan başlıyorsanız {{ui:shell.insert}} seçeneğini işaretleyin: bölmeler içine oturan ayrı bir tepsi olur. Bir yanı açık çekmece yalnızca bölmesiz gevşek bir tepsi alır; bölmeli bir çekmece için iç parçayı ayrı bir parça olarak basıp içine koyun.
+
+Daha fazla bilgi: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
+
 ### Dairesel çoğaltma kopyaları neden birbirinden bu kadar uzak?
 
 Dairesel çoğaltma, kopyaları bir merkez etrafında döndürür ve parçadan o merkeze olan mesafe yarıçaptır. Bir dönme ekseni belirlemediğiniz sürece merkez, tablanın ortasıdır. Bu nedenle ortadan uzakta duran bir parça geniş bir daire oluşturur. Sıkı bir halka için çoğaltma ayarlarındaki {{ui:array.centerX}} ve {{ui:array.centerY}} değerlerini parçanın yanında, ondan halkanın istenen yarıçapı kadar uzakta bulunan bir noktaya ayarlayın veya çoğaltmayı açmadan önce {{ui:editor.tool.rotationPivot}} ile bu noktaya yakın bir yüzeye tıklayın.
