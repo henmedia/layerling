@@ -212,3 +212,24 @@ describe("a point moves by the way the pointer has gone (Discussion #3274)", () 
     expect(points()[1][0]).toBeCloseTo(x + 5, 6);
   });
 });
+
+describe("one pointer drags, and only it (Discussion #3274)", () => {
+  it("leaves the held point alone when a second finger moves or lets go", () => {
+    const { points, svg } = board();
+    const hit = svg.querySelectorAll(".vz-hit")[1];
+    const [x, y] = points()[1];
+    const second = (type: string, px: number, py: number) => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: px, clientY: -py });
+      Object.defineProperty(event, "pointerId", { value: 2 });
+      svg.dispatchEvent(event);
+    };
+    pointer("pointerdown", hit, x, y);
+    second("pointerdown", x - 60, y - 60);
+    second("pointermove", x - 90, y - 60);
+    second("pointerup", x - 90, y - 60);
+    expect(points()[1]).toEqual([x, y]);
+    pointer("pointermove", svg, x + 6, y);
+    pointer("pointerup", svg, x + 6, y);
+    expect(points()[1][0]).toBeCloseTo(x + 6, 6);
+  });
+});
