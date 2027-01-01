@@ -254,7 +254,7 @@ import { canToggleGroupColors, colorForParts, groupShowsPartColors, multicolorBy
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
 import { withPaintColorReplaced } from "@/lib/paintColorReplace";
 import { levelsWithNewPaint, multicolorOfRebuiltGroup, rebuiltMulticolorIsFromPaint, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
-import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
+import { clampShellStackHeight, normalizeShellStackFoot, SHELL_STACK_GRIP_SIDES, shellStackFloor, type ShellStackFoot, type ShellStackGripSide } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
@@ -31102,10 +31102,13 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make a cookie cutter from");
-        const result = await makeCookieCutter({ wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge, mirror: params.mirror, inner: params.inner, imprint: params.imprint, innerEdge: params.innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight, plate: params.plate, fillet: params.fillet }, targets);
+        mcpCheckFiniteNumbers(params, ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet"], { allowNumericString: true });
+        const { mirror, inner, innerEdge } = mcpReadSwitches(params, ["mirror", "inner", "innerEdge"]);
+        const asked = { wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge, mirror, inner, imprint: params.imprint, innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight, plate: params.plate, fillet: params.fillet };
+        const result = await makeCookieCutter(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const cutter = currentShapes().find((shape) => shape.id === result.id);
-        return { object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) };
+        return withMcpLimitNote({ object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) }, asked, { ...normalizeCookieCutterOptions(asked) });
       }
 
       if (command.action === "make_adapter") {
@@ -31128,10 +31131,15 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make flexi links from");
-        const result = await makeFlexi({ axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end }, targets);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
+        mcpCheckEnum(params.bend, ["side", "fold"], "bend", { caseInsensitive: true });
+        mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size", "start", "end"], { allowNumericString: true });
+        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end };
+        const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
-        return { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend };
+        const { clearance, size } = normalizeFlexiOptions(asked);
+        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size });
       }
 
       if (command.action === "jigsaw_puzzle") {
@@ -32362,11 +32370,12 @@ export function LayerlingEditor({
       if (command.action === "list_edges") {
         const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
+        mcpCheckFiniteNumbers(params, ["sharpAngle"]);
         invalidateCadModifierSession();
         const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
         const { response } = await prepareCadModifierForMcp(target, sharpAngle);
         const selectableEdgeIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
-        return { object: mcpShapeSummary(target), sharpAngle, selectableEdgeIds, edges: response.edges };
+        return withMcpLimitNote({ object: mcpShapeSummary(target), sharpAngle, selectableEdgeIds, edges: response.edges }, params, { sharpAngle });
       }
 
       if (command.action === "list_faces") {
@@ -32413,7 +32422,17 @@ export function LayerlingEditor({
         if (bodyLocked(target)) throw new Error("Unlock the object before hollowing it");
         if (target.hidden) throw new Error("Show the object before hollowing it");
         if (isNonSolidShape(target)) throw new Error("hollow_object needs a solid body");
-        mcpCheckFiniteNumbers(params, ["stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
+        // Words and numbers that cannot be meant are refused here; they were passed over, and the box came without the part asked for.
+        Object.assign(params, mcpReadSwitches(params, ["outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"]));
+        const lists = Object.fromEntries((["dividerWalls", "scoops", "pockets"] as const).filter((name) => params[name] !== undefined).map((name) => {
+          const list = shellSettingsList(params[name]);
+          if (!list) throw new Error(`${name} must be a list`);
+          return [name, list.length];
+        }));
+        if (params.stackGripSides !== undefined && (!Array.isArray(params.stackGripSides) || params.stackGripSides.some((side) => !SHELL_STACK_GRIP_SIDES.includes(side as ShellStackGripSide)))) {
+          throw new Error(`stackGripSides must be a list of ${SHELL_STACK_GRIP_SIDES.join(", ")}`);
+        }
+        mcpCheckFiniteNumbers(params, ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
         mcpCheckPositiveNumbers(params, ["thickness", "floor"]);
         mcpCheckPositiveNumbers(params, ["stack", "shelf", "clearance"], { allowZero: true });
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
@@ -32526,7 +32545,7 @@ export function LayerlingEditor({
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return withMcpLimitNote({ object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) }, { ...params, ...lists }, mcpHollowUsed({ thickness, floor, clearance: outward ? clearance : null, stack, stackFoot, grid, dividers, shelf, openWall }));
       }
 
       if (command.action === "offset_object") {
@@ -32539,6 +32558,7 @@ export function LayerlingEditor({
         const notSolid = mcpNonSolidRefusal([target], "can't be offset");
         if (notSolid) throw new Error(notSolid);
         mcpCheckPositiveNumbers(params, ["distance"]);
+        Object.assign(params, mcpReadSwitches(params, ["shrink", "asHole", "sideways"]));
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
         const distance = Math.min(10, Math.max(0.01, mcpNumber(params.distance, 0.2)));
         const shrink = params.shrink === true;
@@ -32561,7 +32581,7 @@ export function LayerlingEditor({
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}), ...(!copyRole && lostItsColors(target, offset) ? { paintRemoved: true } : {}) };
+        return withMcpLimitNote({ object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}), ...(!copyRole && lostItsColors(target, offset) ? { paintRemoved: true } : {}) }, params, { distance });
       }
 
       if (command.action === "cut_out") {
@@ -32890,7 +32910,7 @@ export function LayerlingEditor({
           measured.deltaHeight = by - ay;
           measured.deltaDepth = bz - az;
         }
-        return {
+        return withMcpLimitNote({
           axis,
           offset,
           ...(frame ? { orientation: current?.orientation ?? "world" } : {}),
