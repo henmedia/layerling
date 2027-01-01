@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
 import type { WorkplaneShape } from "@/types/layerling";
 import { buildGroupedShapeFromSelection, splitShapeByPlane, targetsToManifoldSolid } from "@/lib/editorBooleans";
+import { articulateShapes } from "@/lib/flexiJoints";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
 import { normalizeSplitConnectorOptions } from "@/lib/splitConnectors";
@@ -50,6 +51,36 @@ describe("parts that fit together (Audit gp55-24)", () => {
         expect(tongue.volume()).toBeGreaterThan(100);
         expect(groove.minGap(tongue, 1)).toBeGreaterThan(0.17);
         expect(groove.minGap(tongue, 1)).toBeLessThan(0.23);
+      } finally {
+        dispose(created);
+      }
+    }
+  });
+
+  it("keeps every flexi link whole where a leg of an L stands across the joints, and leaves no splinters of a turned bar", async () => {
+    const corner = async (width: number, thick: number, extra: Partial<WorkplaneShape>) => {
+      const at = (width - thick) / 2;
+      const made = await buildGroupedShapeFromSelection([shape("a", "box", width, thick, 8), shape("b", "box", thick, width, 8, { x: -at, z: at })], 1e6);
+      return canonicalizeShape({ ...made.group!, groupOperation: "group", ...extra });
+    };
+    const cases: [WorkplaneShape, number, number][] = [
+      [await corner(90, 25, { mirrorX: true }), 0.1, 10],
+      [await corner(90, 40, { mirrorX: true }), 1, 30],
+      [await corner(90, 15, { rotation: 200 }), 1, 30],
+      [shape("bar", "box", 120, 20, 6, { rotation: 30 }), 1, 10],
+    ];
+    for (const [body, clearance, swing] of cases) {
+      const result = await articulateShapes([body], { bend: "side", clearance, swing });
+      expect(result.links!.length).toBeGreaterThan(1);
+      const created: ManifoldSolid[] = [];
+      try {
+        const links = result.links!.map((link) => targetsToManifoldSolid(runtime, [link], created)!);
+        for (const link of links) {
+          const pieces = link.decompose();
+          created.push(...pieces);
+          expect(pieces.map((piece) => piece.volume())).toHaveLength(1);
+        }
+        links.slice(1).forEach((link, index) => expect(link.minGap(links[index], 2)).toBeGreaterThan(clearance - 0.03));
       } finally {
         dispose(created);
       }
