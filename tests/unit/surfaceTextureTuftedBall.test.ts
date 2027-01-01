@@ -30,11 +30,13 @@ const tube = () => turned([[0, 0], [12, 0], [12, 90], [0, 90]]);
 /** In the editor's coordinates, y up. */
 const onScreen = (soup: number[]) => soup.map((_, k) => (k % 3 === 0 ? soup[k] : k % 3 === 1 ? soup[k + 1] : -soup[k - 1]));
 
-function laid(soup: number[], kind: "cube" | "football", asked: number) {
+function laid(soup: number[], kind: "cube" | "football", asked: number, more: { low?: number; high?: number; floor?: boolean } = {}) {
   const z = soup.filter((_, k) => k % 3 === 2);
   let bottom = Infinity, top = -Infinity;
   for (const x of z) [bottom, top] = [Math.min(bottom, x), Math.max(top, x)];
-  return tuftBall({ triangles: Float64Array.from(soup), kept: new Uint8Array(soup.length / 9).fill(1), bottom, top, widest: (bottom + top) / 2, front: -Math.PI / 2, shortTop: 0, shortBottom: 0 }, kind, asked);
+  // The floor it stands on is left smooth, as in the editor, where asked for.
+  const kept = Uint8Array.from({ length: soup.length / 9 }, (_, t) => (more.floor === false && [2, 5, 8].every((k) => soup[t * 9 + k] < bottom + 1e-6) ? 0 : 1));
+  return tuftBall({ triangles: Float64Array.from(soup), kept, bottom, top, widest: (bottom + top) / 2, low: more.low ?? -Infinity, high: more.high ?? Infinity, front: -Math.PI / 2, shortTop: 0, shortBottom: 0 }, kind, asked);
 }
 
 /** How wide a cushion really is at a place of the surface, and how much longer than wide (1: not drawn at all). */
@@ -92,6 +94,42 @@ describe("tufting laid evenly on a body like a ball", () => {
       for (const end of [near(-36, -30), near(30, 36)]) expect(end / near(-8, 8), kind).toBeGreaterThan(0.62);
       for (const end of [near(-36, -30), near(30, 36)]) expect(end / near(-8, 8), kind).toBeLessThan(1.6);
       expect(Math.max(...all.map((c) => c.drawn)), kind).toBeLessThan(drawn);
+    }
+  });
+
+  it("ends at a height band, its cushions of the size asked for on what is left", () => {
+    for (const kind of ["cube", "football"] as const) {
+      const ball = laid(sphere(), kind, 12, { low: -12, high: 18 })!;
+      const within = (z: number) => {
+        ball.aim(Math.sqrt(R * R - z * z), 0, z);
+        return ball.within();
+      };
+      expect(within(3), kind).toBeGreaterThan(5);
+      for (const [inside, outside] of [[17, 19], [-11, -13]]) {
+        expect(within(inside), kind).toBeGreaterThan(0);
+        expect(within(outside), kind).toBeLessThan(0);
+      }
+    }
+  });
+
+  it("ends before a flat rim, and a hollow body's floor does not count as its top", () => {
+    // An egg cut open and hollow: outside up to its rim, the rim, and down inside to its floor.
+    const out = (t: number): [number, number] => [28 * Math.sin(0.5 + 2 * t), 40 * Math.cos(0.5) - 40 * Math.cos(0.5 + 2 * t)];
+    const [edge, top] = out(1);
+    const open = (floor: boolean) => turned([...(floor ? [[0, 0] as [number, number]] : []), ...profile(40, out), [edge - 3, top], ...profile(40, (t) => [out(1 - t)[0] - 3, Math.max(3, out(1 - t)[1])] as [number, number]), [0, 3]]);
+    const ball = laid(open(true), "cube", 12)!;
+    ball.aim(edge - 1.5, 0, top);
+    expect(ball.within()).toBeLessThan(0.01);
+    const [r, z] = out(0.9);
+    ball.aim(r, 0, z);
+    expect(ball.within()).toBeGreaterThan(1);
+  });
+
+  it("is not laid on a cup or a vase: round the axis their cushions are more alike", () => {
+    const shell = (line: (t: number) => [number, number]) => turned([[0, 0], ...profile(40, line), ...profile(40, (t) => [line(1 - t)[0] - 2.5, Math.max(2.5, line(1 - t)[1])] as [number, number]), [0, 2.5]]);
+    for (const kind of ["cube", "football"] as const) {
+      expect(laid(shell((t) => [30, 60 * t]), kind, 12, { floor: false }), kind).toBeNull();
+      expect(laid(shell((t) => [26 + 6 * Math.sin(Math.PI * 1.25 * t + 0.2), 95 * t]), kind, 12, { floor: false }), kind).toBeNull();
     }
   });
 

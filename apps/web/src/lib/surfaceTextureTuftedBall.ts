@@ -59,6 +59,9 @@ export type TuftBallBody = {
   bottom: number;
   top: number;
   widest: number;
+  /** Between which heights the pattern goes (a height band); -Infinity and Infinity for none. */
+  low: number;
+  high: number;
   /** The way the front looks, as an angle round the axis. */
   front: number;
   /** How far short of a smooth top and bottom it ends, mm. */
@@ -191,28 +194,49 @@ const STRIDE = 8;
 /** So much of its surface, as a share, may look another way: a hole through it, a foot. */
 const ASIDE_MOST = 0.04;
 
+/** Whether a triangle lies on a flat rim at height `at`, a cup's or a vase's: cushions end before it. Null where there is none, or the flat face closes the body. */
+function rimAt(P: Float64Array, at: number) {
+  const on = (t: number) => [2, 5, 8].every((k) => Math.abs(P[t + k] - at) < 1e-3);
+  let any = false;
+  for (let t = 0; t < P.length; t += 9) {
+    if (!on(t)) continue;
+    any = true;
+    const turn = [0, 3, 6].map((k) => Math.sign(P[t + k] * P[t + ((k + 3) % 9) + 1] - P[t + ((k + 3) % 9)] * P[t + k + 1]));
+    if (turn.every((x) => x >= 0) || turn.every((x) => x <= 0)) return null;
+  }
+  return any ? on : null;
+}
+
 /** The body seen from a middle `z` up its axis, blown up into a ball (see the top); null where it is not like one. */
 function blownUp(body: TuftBallBody, z: number) {
   const P = Float64Array.from(body.triangles, (x, k) => (k % 3 === 2 ? x - z : x));
   const line = outline(P);
   if (!line || line.oval > OVAL_MOST) return null;
   const step = Math.PI / STEPS;
-  let first = Math.PI, last = 0, area = 0, aside = 0;
+  // From where to where the pattern goes, seen on the faces that look outwards (a cup's floor does not close it at the top),
+  // or where there are none of those, on the ones that look inwards.
+  const ends = [[Math.PI, 0], [Math.PI, 0]];
+  const rims = [rimAt(P, body.bottom - z), rimAt(P, body.top - z)];
+  let area = 0, aside = 0, outside = 0;
   for (let t = 0; t < P.length; t += 9) {
-    if (!body.kept[t / 9]) continue;
+    if (!body.kept[t / 9] || rims.some((rim) => rim?.(t))) continue;
     const a = [P[t], P[t + 1], P[t + 2]], b = [P[t + 3], P[t + 4], P[t + 5]], c = [P[t + 6], P[t + 7], P[t + 8]];
     const n = cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
     const size = Math.hypot(n[0], n[1], n[2]);
     const middle = [a[0] + b[0] + c[0], a[1] + b[1] + c[1], a[2] + b[2] + c[2]];
     if (size < 1e-9) continue;
     area += size / 2;
-    if (Math.abs(dot(n, middle)) < FACING_LEAST * size * Math.hypot(middle[0], middle[1], middle[2])) aside += size / 2;
+    const facing = dot(n, middle) / (size * Math.hypot(middle[0], middle[1], middle[2]) || 1);
+    if (Math.abs(facing) < FACING_LEAST) aside += size / 2;
+    if (facing > 0) outside += size / 2;
+    const end = ends[facing > 0 ? 0 : 1];
     for (const p of [a, b, c]) {
       const turn = Math.acos(clamp(p[2] / (Math.hypot(p[0], p[1], p[2]) || 1), -1, 1));
-      first = Math.min(first, turn);
-      last = Math.max(last, turn);
+      end[0] = Math.min(end[0], turn);
+      end[1] = Math.max(end[1], turn);
     }
   }
+  const [first, last] = ends[outside > 0 ? 0 : 1];
   if (!(last > first) || aside > ASIDE_MOST * area) return null;
 
   // Per step down from the top: the way along the surface, and the height on the ball that keeps every angle.
@@ -225,7 +249,18 @@ function blownUp(body: TuftBallBody, z: number) {
     drift[k + 1] = drift[k] + ((way - 1) / Math.sin(turn)) * step;
   }
   const radiusAt = (k: number) => (k === 0 ? R[0] : k === STEPS ? R[STEPS - 1] : (R[k - 1] + R[k]) / 2);
-  const from = clamp(Math.round(first / step), 0, STEPS), to = clamp(Math.round(last / step), 0, STEPS);
+  let from = clamp(Math.round(first / step), 0, STEPS), to = clamp(Math.round(last / step), 0, STEPS);
+  const heightAt = (k: number) => z + radiusAt(k) * Math.cos(k * step);
+  while (from < to && heightAt(from) > body.high) from += 1;
+  while (to > from && heightAt(to) < body.low) to -= 1;
+  if (to - from < 2 * STRIDE) return null;
+  // Round the axis the cushions are squeezed as the body narrows: laid on a ball they have to come out more alike.
+  let narrowest = Infinity, widest = 0;
+  for (let k = from; k <= to; k += 1) {
+    const out = radiusAt(k) * Math.sin(k * step);
+    narrowest = Math.min(narrowest, out);
+    widest = Math.max(widest, out);
+  }
   const middleDrift = drift[Math.round((from + to) / 2)];
   const scaled = (shift: number, bend: number, stride: number) => {
     const turns = new Float64Array(STEPS + 1), round = new Float64Array(STEPS + 1), long = new Float64Array(STEPS + 1);
@@ -257,8 +292,8 @@ function blownUp(body: TuftBallBody, z: number) {
     }
   }
   const made = scaled(best.shift, best.bend, 1);
-  if (!(made.uneven <= UNEVEN_MOST && made.stretch <= STRETCH_MOST)) return null;
-  return { z, step, first, last, from, to, area, along, miss: best.miss, ...made };
+  if (!(made.uneven <= UNEVEN_MOST && made.stretch <= STRETCH_MOST) || made.uneven * made.stretch * narrowest > widest) return null;
+  return { z, step, from, to, along, miss: best.miss, ...made };
 }
 
 /**
@@ -275,10 +310,15 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
     if (other && (!found || other.miss < 0.98 * found.miss)) found = other;
   }
   if (!found) return null;
-  const { z: middleZ, step, first, last, from, to, area, along, turns, round, long } = found;
+  const { z: middleZ, step, from, to, along, turns, round, long } = found;
 
   // As many cushions as its surface holds of the size asked for.
-  const share = (Math.cos(turns[from]) - Math.cos(turns[to])) * 2 * Math.PI;
+  let area = 0, share = 0;
+  for (let k = from; k < to; k += 1) {
+    const part = Math.cos(turns[k]) - Math.cos(turns[k + 1]);
+    area += part * ((round[k] + round[k + 1]) / 2) * ((long[k] + long[k + 1]) / 2);
+    share += part;
+  }
   const mean = Math.sqrt(area / share);
   const whole = 4 * Math.PI * mean * mean;
   const cell = Math.sqrt(3) / 2;
@@ -356,8 +396,8 @@ export function tuftBall(body: TuftBallBody, kind: TuftBallKind, asked: number):
   type Spot = { way: number[]; right: number[]; up: number[]; round: number; long: number; within: number; i: number; j: number };
   const spots = faces.map(() => new Map<number, Spot>());
   const ends: [number, number] = [
-    first > 2 * step ? along[from] + body.shortTop : -Infinity,
-    last < Math.PI - 2 * step ? along[to] - body.shortBottom : Infinity,
+    from > 2 ? along[from] + body.shortTop : -Infinity,
+    to < STEPS - 2 ? along[to] - body.shortBottom : Infinity,
   ];
   const inEnds = (at: number) => Math.min(at - ends[0], ends[1] - at);
   const spotAt = (f: number, u: number, v: number): Spot => {

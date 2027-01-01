@@ -174,6 +174,21 @@ describe("the surface texture card in a shape's settings", () => {
     expect(button(panel, "Load your own image…")).toBeDefined();
   });
 
+  it("offers to lay cushions evenly in the styles that look no way, then without a height and bent seams of their own", () => {
+    const { panel } = mount(cylinder);
+    choosePattern(panel, "Tufted");
+    expect(rangeNamed(panel, "Cushion height (0 = automatic)")).toBeTruthy();
+    expect(rangeNamed(panel, "Curved seams (%)")).toBeTruthy();
+    choose(selectWith(panel, "even")!, "even");
+    expect(rangeNamed(panel, "Cushion height (0 = automatic)")).toBeFalsy();
+    expect(rangeNamed(panel, "Curved seams (%)")).toBeFalsy();
+    // Channels run one way: they cannot lie evenly.
+    choose(selectWith(panel, "channels")!, "channels");
+    expect(selectWith(panel, "even")).toBeUndefined();
+    expect(selectWith(panel, "allRound")!.value).toBe("auto");
+    expect(rangeNamed(panel, "Cushion height (0 = automatic)")).toBeTruthy();
+  });
+
   it("offers to lay a pattern evenly, for the patterns without a direction: no axis and no rows then, and Apply hands it on", async () => {
     const { panel, calls } = mount(cylinder);
     // Knurling runs round the axis: it cannot be laid evenly.

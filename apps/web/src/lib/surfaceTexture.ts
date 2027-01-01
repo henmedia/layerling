@@ -4240,7 +4240,8 @@ function fitTuftBall(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Ar
   }
   const [front] = TEXT_FRONT[s.axis];
   const short = s.fade + s.margin + tuftWall(s);
-  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short }, tuftBallKind(s.tuftStyle), s.spacing);
+  const band = ax === 2 && !placePicked(s) && (s.zoneFrom > 0 || s.zoneTo < 100);
+  const ball = tuftBall({ triangles, kept: faces, bottom, top, widest: (lowest + highest) / 2, low: band ? base.min[2] + (s.zoneFrom / 100) * base.size[2] : -Infinity, high: band ? base.min[2] + (s.zoneTo / 100) * base.size[2] : Infinity, front: Math.atan2(front[i2], front[i1]), shortTop: short, shortBottom: short }, tuftBallKind(s.tuftStyle), s.spacing);
   if (!ball) return;
   layout.tuftBall = ball;
   layout.tufts = tuftBallFrames(ball);
