@@ -8,7 +8,12 @@ describe("Audit gp5-32: panel interaction guards", () => {
     const createIdx = source.indexOf("const create = async () =>");
     expect(createIdx).toBeGreaterThan(-1);
     const createBody = source.slice(createIdx, createIdx + 900);
-    expect(createBody).toContain("pocketOutline(");
+    // The button and the test print's take the pockets from one helper, which finds them anew when they are stale.
+    expect(createBody.indexOf("pocketsNow()")).toBeGreaterThan(-1);
+    expect(createBody.indexOf("pocketsNow()")).toBeLessThan(createBody.indexOf("onCreate("));
+    const helperIdx = source.indexOf("const pocketsNow = ");
+    expect(helperIdx).toBeGreaterThan(-1);
+    expect(source.slice(helperIdx, helperIdx + 1200)).toContain("pocketOutline(");
   });
 
   it("H1: HolePatternPanel's Repick button is Cancel while busy", () => {
