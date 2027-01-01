@@ -399,3 +399,10 @@ describe("the settings of a channel", () => {
     expect(sameLightOutline({ rings, lines: [line] }, { rings })).toBe(false);
   });
 });
+
+describe("the height named for a tube, with the outlines extracted ahead as the editor does", () => {
+  it("is taken from outlines as fine as those at that height", () => {
+    const at = (height: number) => extractLightTextLines({ ...LIGHT_LETTERS_DEFAULTS, form: "channel", font: "Script", text: "OPEN", height }).flatMap(({ glyphs }) => glyphs.flatMap((glyph) => glyph.rings.map((ring) => ring.length)));
+    expect(at(50)).toEqual(at(182));
+  });
+});

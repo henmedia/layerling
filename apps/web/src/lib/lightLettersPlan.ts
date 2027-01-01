@@ -334,7 +334,8 @@ export function extractLightTextLines(input: LightLettersSettings): LightTextLin
   if (settings.source !== "text") return [];
   const size = 100;
   const scale = settings.height / capHeightOf(textFont(settings.font), size);
-  const divisions = settings.font === "Stencil" ? 1 : curvePieces(settings.height);
+  // A channel tries its letters out larger from the same outlines, so these are as fine at every height.
+  const divisions = settings.font === "Stencil" ? 1 : curvePieces(settings.form === "channel" ? 100 : settings.height);
   const extracted: LightTextLine[] = [];
   settings.text.split("\n").filter((line) => line.trim()).forEach((line) => {
     const shape = { text: line, font: settings.font, textSpacing: settings.spacing, textKerning: true };
