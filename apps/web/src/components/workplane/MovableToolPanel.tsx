@@ -20,6 +20,8 @@ const TOOL_PANEL: MovablePanelOptions = {
 
 /** About three rows of fields. */
 const KEPT_ROWS_HEIGHT = 120;
+/** Below this height a picture that stays in sight would cover all the settings under it (Light letters). */
+const LOW_PANEL_HEIGHT = 430;
 
 /**
  * Dragged down, a tool panel keeps its title bar, a few rows and its buttons (Cancel, Apply) in view, and so does the
@@ -27,7 +29,7 @@ const KEPT_ROWS_HEIGHT = 120;
  */
 export function toolPanelKeptHeight(panel: HTMLElement): number {
   const header = panel.querySelector<HTMLElement>(":scope > .movable");
-  const footer = panel.querySelector<HTMLElement>(":scope > .edge-modifier-footer, :scope > .split-panel-footer");
+  const footer = panel.querySelector<HTMLElement>(":scope > .edge-modifier-footer, :scope > .split-panel-footer, :scope > .top-action-body > .light-letters-footer");
   const headerBottom = header ? header.offsetTop + header.offsetHeight : 0;
   return panel.clientTop * 2 + headerBottom + KEPT_ROWS_HEIGHT + (footer?.offsetHeight ?? 0);
 }
@@ -78,6 +80,7 @@ export function MovableToolPanel({
       }
     };
   }, [focusOnOpen, panelRef]);
+  const { maxHeight } = movable.style ?? {};
   return (
     <aside
       ref={movable.panelRef}
@@ -86,6 +89,7 @@ export function MovableToolPanel({
       tabIndex={focusOnOpen ? -1 : undefined}
       aria-label={ariaLabel}
       data-help-panel={ariaLabel}
+      data-low={typeof maxHeight === "number" && maxHeight < LOW_PANEL_HEIGHT ? "" : undefined}
       onKeyDown={leaveFieldOnEscape}
     >
       {children(movable.handleProps)}

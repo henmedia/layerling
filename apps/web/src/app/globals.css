@@ -23524,8 +23524,7 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 html[data-theme="dark"] .top-action-body .icon-tag-error,
 html[data-theme="dark"] .shape-inspector .icon-tag-card-error,
 html[data-theme="dark"] .qr-code-text small.qr-code-warning,
-html[data-theme="dark"] .qr-code-panel small.qr-code-warning,
-html[data-theme="dark"] .light-letters-panel .light-letters-warning {
+html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   color: #ff9d85;
 }
 
@@ -23550,7 +23549,7 @@ html[data-theme="dark"] .light-letters-panel .light-letters-warning {
 }
 
 @media (min-height: 760px) {
-  .light-letters-panel .light-letters-preview {
+  .light-letters-panel:not([data-low]) .light-letters-preview {
     position: sticky;
     top: -14px;
     z-index: 2;

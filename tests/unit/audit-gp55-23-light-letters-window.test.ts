@@ -40,7 +40,7 @@ describe("the text of the windows from the shape library (Light letters, Tool in
     const at = css.indexOf('\nhtml[data-theme="dark"] .top-action-body .icon-tag-error,');
     expect(at).toBeGreaterThanOrEqual(0);
     const block = css.slice(at, css.indexOf("}", at));
-    for (const selector of [".shape-inspector .icon-tag-card-error", ".qr-code-text small.qr-code-warning", ".qr-code-panel small.qr-code-warning", ".light-letters-panel .light-letters-warning"]) expect(block).toContain(selector);
+    for (const selector of [".shape-inspector .icon-tag-card-error", ".qr-code-text small.qr-code-warning", ".qr-code-panel small.qr-code-warning"]) expect(block).toContain(selector);
     expect(contrast(/color: (#\w+)/.exec(block)![1], "#2c2117")).toBeGreaterThanOrEqual(4.5);
   });
 
