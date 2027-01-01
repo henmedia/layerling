@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { stepChoice } from "@/lib/choiceKeys";
 import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
@@ -49,6 +50,17 @@ function leaveFieldOnEscape(event: ReactKeyboardEvent<HTMLElement>) {
   field.blur();
 }
 
+/** The keys a tool window uses itself. What a control inside has used already is left alone, and so is what a control opened over the page. */
+function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+  leaveFieldOnEscape(event);
+  if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
+  if (stepChoice(event.nativeEvent)) {
+    event.preventDefault();
+    // The editor's own arrow keys listen on the window: they would move the body.
+    event.stopPropagation();
+  }
+}
+
 export type MovableHandleProps = ReturnType<typeof useMovablePanel>["handleProps"];
 
 export function MovableToolPanel({
@@ -90,7 +102,7 @@ export function MovableToolPanel({
       aria-label={ariaLabel}
       data-help-panel={ariaLabel}
       data-low={typeof maxHeight === "number" && maxHeight < LOW_PANEL_HEIGHT ? "" : undefined}
-      onKeyDown={leaveFieldOnEscape}
+      onKeyDown={onPanelKeyDown}
     >
       {children(movable.handleProps)}
     </aside>
