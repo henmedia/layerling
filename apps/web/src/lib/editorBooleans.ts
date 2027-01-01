@@ -39,6 +39,8 @@ import { acceleratedRaycast, computeBoundsTree, MeshBVH } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
+import { weldFlatOnGrid } from "@/lib/gridWeld";
+import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { drawnMeshVolume, meshWithShellsApart, MORE_SHAKES, sameVolume, shakenMesh, SHAKES } from "@/lib/touchingShells";
 import { applySplitConnectors, dovetailSizeOf, dropSplitSlivers, lipOutlines, planSplitConnectors, splitByPlaneClearOfFaces, splitConnectorRoom, unionSplitManifoldComponents, withShellsJoined, type SplitConnectorRoom } from "@/lib/manifoldSplit";
 import { cutMeshAlongPaint, knownExportFaceColors, paintedWorldMesh, paintOfExportFaces, rememberExportFaceColors } from "@/lib/paintMesh";
@@ -2304,6 +2306,40 @@ async function splitShapeHalves(shape: WorkplaneShape, plane: SplitPlaneArgs, cr
   return { runtime, solid, positive, negative, closedHoles, paint: painted?.source ?? null };
 }
 
+/** How thin (mm) a sheet a connector left on its half may be for the kernel to fold it away, try by try. */
+const CONNECTOR_SHEETS = [1e-4, 5e-4] as const;
+
+/**
+ * A half with connectors without the sheets of no thickness where a connector runs out flush with a slanted wall. Each is
+ * an edge three or more faces share once its corners are rounded, which the print check tells of. Only such a half is
+ * folded, and only when that moves no volume and leaves no such edge; any other stays as it is.
+ */
+function withoutConnectorSheets(half: ManifoldSolid, created: ManifoldSolid[]): ManifoldSolid {
+  const sharedEdges = (solid: ManifoldSolid) => {
+    const mesh = solid.getMesh();
+    try {
+      const { ids, count } = weldFlatOnGrid(manifoldMeshToPositions(mesh), 1e-4);
+      const corners: number[] = [];
+      for (let at = 0; at < ids.length; at += 3) {
+        const [a, b, c] = [ids[at], ids[at + 1], ids[at + 2]];
+        if (a !== b && b !== c && c !== a) corners.push(a, b, c);
+      }
+      return surfaceMeshReport(Uint32Array.from(corners), count, false).nonManifoldEdges;
+    } finally {
+      disposeManifold(mesh);
+    }
+  };
+  if (!sharedEdges(half)) return half;
+  const whole = half.asOriginal();
+  created.push(whole);
+  for (const thickness of CONNECTOR_SHEETS) {
+    const folded = whole.setTolerance(thickness);
+    created.push(folded);
+    if (folded.status() === "NoError" && Math.abs(folded.volume() - half.volume()) < 0.05 && folded.surfaceArea() < half.surfaceArea() + 0.05 && !sharedEdges(folded)) return folded;
+  }
+  return half;
+}
+
 /**
  * Splits a shape in two with the plane: the two halves, named after their side, and with `connectors` (Discussion #832)
  * the holes, pegs and loose dowels that line them up again (splitConnectors.ts) - the dowels as a third body beside them.
@@ -2327,6 +2363,11 @@ export async function splitShapeByPlane(shape: WorkplaneShape, plane: SplitPlane
       const tilted = plane.normal.filter((value) => Math.abs(value) > 1e-9).length > 1;
       ({ positive, negative, pins } = applySplitConnectors(runtime, positive, negative, plan, connectors, halves.solid.boundingBox(), created, tilted || connectors.kind === "teeth" ? halves.solid : undefined));
       tally = plan.tally;
+      // A painted body's faces are known by where the kernel has them from, which folding forgets.
+      if (!paint && positive.status() === "NoError" && negative.status() === "NoError") {
+        positive = withoutConnectorSheets(positive, created);
+        negative = withoutConnectorSheets(negative, created);
+      }
       if (positive.status() !== "NoError" || negative.status() !== "NoError" || positive.numTri() < 1 || negative.numTri() < 1) {
         return { parts: null, error: t("split.error.emptyHalf") };
       }
