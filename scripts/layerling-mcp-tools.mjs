@@ -11,7 +11,7 @@ export const editorTargetSchema = {
   properties: {
     editorNumber: { type: "number", description: "From layerling_list_editors." },
     editorId: { type: "string", description: "Rarely needed." },
-    timeoutMs: { type: "number", description: "Default 15000-780000 by tool." },
+    timeoutMs: { type: "number", description: "15000 to 780000, by tool." },
   },
 };
 
