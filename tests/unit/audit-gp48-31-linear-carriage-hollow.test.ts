@@ -14,7 +14,8 @@ describe("gp48-31: fast-fail hollowing refusal for linear carriages", () => {
       expect(hollowedAlreadyRefusal(carriage, 2, ["front"])).toBe(CANNOT_HOLLOW_MESSAGE);
       expect(hollowedAlreadyRefusal(carriage, 10, "top")).toBe(TOO_THICK_MESSAGE);
       expect(hollowedAlreadyRefusal(carriage, 5, "none")).toBe(TOO_THICK_MESSAGE);
-      expect(performance.now() - t0).toBeLessThan(100);
+      // Preparing the body first took 5 to 8 seconds; a busy CI computer needs just over 100 ms for the quick way.
+      expect(performance.now() - t0).toBeLessThan(1000);
     }
   });
 
