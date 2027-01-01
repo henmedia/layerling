@@ -135,6 +135,34 @@ function withoutFilledHoles(loops: readonly SectionLoop[]) {
 }
 
 /**
+ * An outline without the lines that run out and back on themselves, as a cut can leave where bodies of two colours meet:
+ * they enclose nothing, and the kernel refuses a sketch with one.
+ */
+function withoutLinesBack(points: readonly SectionPoint[]) {
+  const left = [...points];
+  for (let index = 0; index < left.length && left.length > 3;) {
+    const before = left[(index + left.length - 1) % left.length];
+    const tip = left[index];
+    const after = left[(index + 1) % left.length];
+    const [back, on] = [Math.hypot(before.u - tip.u, before.v - tip.v), Math.hypot(after.u - tip.u, after.v - tip.v)];
+    const [near, far] = back < on ? [before, after] : [after, before];
+    const [du, dv, length] = [(far.u - tip.u), (far.v - tip.v), Math.max(back, on)];
+    const along = (near.u - tip.u) * du + (near.v - tip.v) * dv;
+    const aside = Math.abs((near.u - tip.u) * dv - (near.v - tip.v) * du);
+    if (Math.min(back, on) > 10 * SAME_OUTLINE && along > 0 && aside <= SAME_OUTLINE * length) {
+      left.splice(index, 1);
+      // Out and back to the very same point: one of the two is enough.
+      if (Math.hypot(before.u - after.u, before.v - after.v) <= SAME_OUTLINE) left.splice(left.indexOf(after), 1);
+      // What is left may run back a piece further down.
+      index = Math.max(0, index - 2);
+    } else {
+      index += 1;
+    }
+  }
+  return left;
+}
+
+/**
  * The cut's outlines as a sketch on `workplane`, the workplane on the cut (sectionPlacementWorkplane), so the
  * sketch's lines lie exactly where the cut is. `loops` are the outlines as sliceMeshContours gives them for
  * that axis and offset, in the frame of a turned section view when there is one.
@@ -154,7 +182,7 @@ export function sectionSketchProfile(
       openLeftOut += 1;
       continue;
     }
-    const flat = loop.points.map((point): DxfPoint => {
+    const flat = withoutLinesBack(loop.points).map((point): DxfPoint => {
       const [x, y, z] = sectionPointFromFrame(sectionPointInFrame(point, axis, offset), frame);
       const local = placementWorkplaneCoordinates(workplane, { x, y, z });
       return [local.x, local.z];
