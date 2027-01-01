@@ -4572,6 +4572,20 @@ export function drawnPartColorMeshes(group: WorkplaneShape) {
   return partColorMeshes(group);
 }
 
+/**
+ * The parts of a group that shows several colours, for the cut of the section view: each closed, in the world, with its
+ * own colour (paint lies on the surface only and is left out). Null for every other body. Nothing is built before the
+ * colours have been counted, so an ordinary design pays nothing for it.
+ */
+export function sectionPartColorMeshes(group: WorkplaneShape): Array<{ mesh: MeshData; color: string }> | null {
+  if (!showsOwnPartColors(group)) return null;
+  const colors = new Map<string, string>();
+  collectPartColors(group, colors);
+  if (colors.size < 2) return null;
+  const parts = partColorMeshes(group, undefined, undefined, undefined, true);
+  return parts.length > 1 ? parts.map(({ mesh, color }) => ({ mesh, color })) : null;
+}
+
 function partColorMeshes(
   shape: WorkplaneShape,
   painted?: PaintedPartPlacement[],

@@ -549,6 +549,7 @@ import { SECTION_CUT_FACES, type SectionCutFace } from "@/lib/sectionCaps";
 import { faceSketchLoops } from "@/lib/faceSketchOutline";
 import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, sectionSketchProfile } from "@/lib/sectionSketch";
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
+import { sectionPiecesOfBodies } from "@/lib/sectionPartColors";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
@@ -26659,8 +26660,9 @@ export function LayerlingEditor({
       asked.waiting -= 1;
     });
   }, [callOffSectionMeshes, makeSectionMeshes]);
-  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, needed = true) => {
-    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes(needed);
+  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, needed = true, inColours = false) => {
+    const made = await sectionMeshes(needed);
+    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = made;
     if (solidsCount === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
       const part = parts[index];
@@ -26674,11 +26676,15 @@ export function LayerlingEditor({
         loops: sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset),
       };
     });
-    return { bodies, hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
+    // The colours of a Multicolor group's parts, for what shows or writes colours: a sketch or a measurement takes each body whole.
+    const runtime = inColours && made.colorGroups?.length ? loadedManifoldRuntime() ?? await getManifoldRuntime().catch(() => null) : null;
+    if (!runtime) return { bodies, hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
+    const pieces = sectionPiecesOfBodies(runtime, made, bodies.map((body) => body.loops), (mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
+    return { bodies: bodies.map((body, index) => (pieces[index] ? { ...body, pieces: pieces[index] } : body)), hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
   }, [sectionMeshes]);
 
   /** The bodies of the cut with their colours, for the filled cut face of the section view (#516). */
-  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame, false)).bodies, [sectionBodiesAt]);
+  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame, false, true)).bodies, [sectionBodiesAt]);
 
   const buildSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     const { bodies, hiddenNote, hiddenCount, unionFailed } = await sectionBodiesAt(axis, offset, frame);

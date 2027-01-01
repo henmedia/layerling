@@ -33,6 +33,8 @@ export type SectionBody = {
   seeThrough?: boolean;
   /** Top-level shape id(s) owning this cut body, used to preview hovered colours on section caps. */
   ownerIds?: readonly string[];
+  /** A group in several colours: the same cut, divided among the colours of its parts (lib/sectionPartColors.ts). */
+  pieces?: readonly { color: string; loops: SectionLoop[]; cap?: { points: SectionPoint[]; triangles: number[] } }[];
 };
 
 const AXIS_INDEX: Record<SectionPlaneAxis, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };

@@ -1,4 +1,4 @@
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportBundleScopeOf, resolvedExportColor, visibleExportShapes } from "@/lib/editorBooleans";
+import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportBundleScopeOf, resolvedExportColor, sectionPartColorMeshes, visibleExportShapes } from "@/lib/editorBooleans";
 import type { MeshData, Vec3 } from "@/lib/editorMeshCore";
 import { boundsOverlap, meshBounds } from "@/lib/exportUnion";
 import { displayShapeName } from "@/lib/shapeCatalog";
@@ -10,16 +10,25 @@ export type SectionMeshPart = {
   ownerIds: string[];
   color: string;
   seeThrough: boolean;
+  /** Which entry of `colorGroups` holds the parts of this body, when it is a group in several colours. */
+  colorGroup?: number;
 };
+
+/** One part of a group in several colours, closed, where the group draws it (lib/sectionPartColors.ts). */
+export type SectionColorPart = { mesh: MeshData; color: string };
 
 export type SectionMeshesResult = {
   solidsCount: number;
   meshes: MeshData[];
   parts: SectionMeshPart[];
+  /** The parts of the groups in several colours, for the colours of their cut only; the bodies themselves are `meshes`. */
+  colorGroups?: SectionColorPart[][];
   gescheitert: number;
   hiddenNote: string;
   hiddenCount: number;
 };
+
+type PackedMeshes = Pick<PackedSectionMeshes, "names" | "vertices" | "vertexCounts" | "faces" | "faceCounts">;
 
 /** Flat typed-array wire form so large section meshes cross the worker boundary without structured-cloning tuples. */
 export type PackedSectionMeshes = {
@@ -30,6 +39,7 @@ export type PackedSectionMeshes = {
   faces: Uint32Array;
   faceCounts: Uint32Array;
   parts: SectionMeshPart[];
+  colorGroups?: { counts: number[]; colors: string[]; meshes: PackedMeshes };
   gescheitert: number;
   hiddenNote: string;
   hiddenCount: number;
@@ -48,6 +58,17 @@ export async function buildSectionMeshes(shapesNow: readonly WorkplaneShape[]): 
   const ownerOf = (shape: WorkplaneShape) => exportBundleScopeOf(shape) ?? shape.id;
   // Each cut solid's box once, not once per section body (only needed when bodies were joined).
   const solidBoxes = verschmolzen === 0 ? [] : cut.map((part) => meshBounds(part.vertices));
+  // A group cut into several pieces by another body has its parts once.
+  const colorGroups: SectionColorPart[][] = [];
+  const colorGroupOf = new Map<WorkplaneShape, number | undefined>();
+  const colorGroup = (source: WorkplaneShape | undefined) => {
+    if (!source) return undefined;
+    if (!colorGroupOf.has(source)) {
+      const own = sectionPartColorMeshes(source);
+      colorGroupOf.set(source, own ? colorGroups.push(own) - 1 : undefined);
+    }
+    return colorGroupOf.get(source);
+  };
   const parts: SectionMeshPart[] = meshes.map((mesh, index) => {
     const source = solids[quellen[index]];
     let ownerIds: string[] = [];
@@ -73,25 +94,27 @@ export async function buildSectionMeshes(shapesNow: readonly WorkplaneShape[]): 
         }
       }
     }
+    const own = colorGroup(source);
     return {
       name: source ? displayShapeName(source) : mesh.name,
       sourceId: source?.id ?? null,
       ownerIds,
       color: resolvedExportColor(source) ?? "#000000",
       seeThrough: Boolean(source?.transparent) && !source?.hole,
+      ...(own === undefined ? {} : { colorGroup: own }),
     };
   });
-  return { solidsCount: solids.length, meshes, parts, gescheitert, hiddenNote, hiddenCount };
+  return { solidsCount: solids.length, meshes, parts, ...(colorGroups.length ? { colorGroups } : {}), gescheitert, hiddenNote, hiddenCount };
 }
 
-export function packSectionMeshes(result: SectionMeshesResult): PackedSectionMeshes {
+function packMeshes(meshes: readonly MeshData[]): PackedMeshes {
   let totalVertices = 0;
   let totalFaces = 0;
-  const vertexCounts = new Uint32Array(result.meshes.length);
-  const faceCounts = new Uint32Array(result.meshes.length);
-  const names: string[] = new Array(result.meshes.length);
-  for (let i = 0; i < result.meshes.length; i += 1) {
-    const mesh = result.meshes[i];
+  const vertexCounts = new Uint32Array(meshes.length);
+  const faceCounts = new Uint32Array(meshes.length);
+  const names: string[] = new Array(meshes.length);
+  for (let i = 0; i < meshes.length; i += 1) {
+    const mesh = meshes[i];
     names[i] = mesh.name;
     vertexCounts[i] = mesh.vertices.length;
     faceCounts[i] = mesh.faces.length;
@@ -102,8 +125,8 @@ export function packSectionMeshes(result: SectionMeshesResult): PackedSectionMes
   const faces = new Uint32Array(totalFaces * 3);
   let vOut = 0;
   let fOut = 0;
-  for (let i = 0; i < result.meshes.length; i += 1) {
-    const mesh = result.meshes[i];
+  for (let i = 0; i < meshes.length; i += 1) {
+    const mesh = meshes[i];
     for (let v = 0; v < mesh.vertices.length; v += 1) {
       const point = mesh.vertices[v];
       vertices[vOut++] = point[0];
@@ -117,21 +140,10 @@ export function packSectionMeshes(result: SectionMeshesResult): PackedSectionMes
       faces[fOut++] = tri[2];
     }
   }
-  return {
-    solidsCount: result.solidsCount,
-    names,
-    vertices,
-    vertexCounts,
-    faces,
-    faceCounts,
-    parts: result.parts,
-    gescheitert: result.gescheitert,
-    hiddenNote: result.hiddenNote,
-    hiddenCount: result.hiddenCount,
-  };
+  return { names, vertices, vertexCounts, faces, faceCounts };
 }
 
-export function unpackSectionMeshes(packed: PackedSectionMeshes): SectionMeshesResult {
+function unpackMeshes(packed: PackedMeshes): MeshData[] {
   const meshes: MeshData[] = new Array(packed.names.length);
   let vIn = 0;
   let fIn = 0;
@@ -148,10 +160,37 @@ export function unpackSectionMeshes(packed: PackedSectionMeshes): SectionMeshesR
     }
     meshes[i] = { name: packed.names[i], vertices, faces };
   }
+  return meshes;
+}
+
+export function packSectionMeshes(result: SectionMeshesResult): PackedSectionMeshes {
+  const inColours = result.colorGroups?.flat();
+  return {
+    solidsCount: result.solidsCount,
+    ...packMeshes(result.meshes),
+    parts: result.parts,
+    ...(inColours ? {
+      colorGroups: {
+        counts: result.colorGroups!.map((group) => group.length),
+        colors: inColours.map(({ color }) => color),
+        meshes: packMeshes(inColours.map(({ mesh }) => mesh)),
+      },
+    } : {}),
+    gescheitert: result.gescheitert,
+    hiddenNote: result.hiddenNote,
+    hiddenCount: result.hiddenCount,
+  };
+}
+
+export function unpackSectionMeshes(packed: PackedSectionMeshes): SectionMeshesResult {
+  const groups = packed.colorGroups;
+  const inColours = groups ? unpackMeshes(groups.meshes).map((mesh, index) => ({ mesh, color: groups.colors[index] })) : [];
+  let next = 0;
   return {
     solidsCount: packed.solidsCount,
-    meshes,
+    meshes: unpackMeshes(packed),
     parts: packed.parts,
+    ...(groups ? { colorGroups: groups.counts.map((count) => inColours.slice(next, (next += count))) } : {}),
     gescheitert: packed.gescheitert,
     hiddenNote: packed.hiddenNote,
     hiddenCount: packed.hiddenCount,
