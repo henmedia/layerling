@@ -9093,6 +9093,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "spaceMouseTooFast.title": "Je 3D myš příliš rychlá?",
   "spaceMouseTooFast.body": "3DxWare možná prolétává kamerou scénou. Pro práci na dílech otevřete nastavení 3DxWare pro Layerling a nastavte režim navigace na Object Mode.",
   "workspace.spaceMouse3dx": "Přes 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Zastavit naklánění nahoře a dole",
+  "workspace.spaceMouseStopAtTopHint": "Naklánění pokračuje přes nejvyšší bod; se zaškrtnutým „Zastavit naklánění nahoře a dole“ končí přímo shora a přímo zdola, jako s myší.",
   "workspace.spaceMouse3dxHint": "S 3DxWare, ovladačem od 3Dconnexion, funguje 3D myš v každém prohlížeči, i ve Firefoxu a Safari, a její tlačítka mohou spouštět příkazy layerlingu. Tlačítka se nastavují v nastavení 3DxWare u položky Layerling.",
   "workspace.spaceMouse3dxSearching": "Hledám 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Připojeno k 3DxWare {version}. Tlačítka se nastavují v nastavení 3DxWare u položky Layerling.",

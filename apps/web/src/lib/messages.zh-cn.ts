@@ -8884,6 +8884,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "3D 鼠标太快了吗？",
   "spaceMouseTooFast.body": "3DxWare 可能正让相机在场景中飞行。处理零件时，请打开 3DxWare 中 Layerling 的设置，把导航模式设为 Object Mode。",
   "workspace.spaceMouse3dx": "通过 3DxWare",
+  "workspace.spaceMouseStopAtTop": "倾斜在顶部和底部停止",
+  "workspace.spaceMouseStopAtTopHint": "倾斜会越过最高点继续；勾选“倾斜在顶部和底部停止”后，会像鼠标一样停在正上方和正下方。",
   "workspace.spaceMouse3dxHint": "有了 3Dconnexion 的驱动程序 3DxWare，3D 鼠标可在所有浏览器中使用，包括 Firefox 和 Safari，其按键还可以运行 layerling 的命令。按键在 3DxWare 自己的设置中的 Layerling 下设置。",
   "workspace.spaceMouse3dxSearching": "正在查找 3DxWare…",
   "workspace.spaceMouse3dxConnected": "已连接到 3DxWare {version}。按键在 3DxWare 自己的设置中的 Layerling 下设置。",

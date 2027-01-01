@@ -8876,6 +8876,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "Er 3D-musen for rask?",
   "spaceMouseTooFast.body": "Kanskje flyr 3DxWare kameraet gjennom scenen. Når du arbeider med deler, åpner du innstillingene til 3DxWare for Layerling og setter navigasjonsmodusen til Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Stopp vippingen øverst og nederst",
+  "workspace.spaceMouseStopAtTopHint": "Vippingen fortsetter over toppen; med «Stopp vippingen øverst og nederst» slutter den rett ovenfra og rett nedenfra, som med musen.",
   "workspace.spaceMouse3dxHint": "Med 3DxWare, driveren fra 3Dconnexion, virker 3D-musen i alle nettlesere, også Firefox og Safari, og knappene kan kjøre kommandoer i layerling. Knappene stilles inn i innstillingene til 3DxWare, under Layerling.",
   "workspace.spaceMouse3dxSearching": "Ser etter 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Koblet til 3DxWare {version}. Knappene stilles inn i innstillingene til 3DxWare, under Layerling.",

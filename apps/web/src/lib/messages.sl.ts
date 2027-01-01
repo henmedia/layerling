@@ -7164,6 +7164,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.title": "Je 3D-miška prehitra?",
   "spaceMouseTooFast.body": "3DxWare morda leti s kamero skozi prizor. Za delo na delih odpri nastavitve 3DxWare za Layerling in način krmarjenja nastavi na Object Mode.",
   "workspace.spaceMouse3dx": "Prek 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Ustavi nagib zgoraj in spodaj",
+  "workspace.spaceMouseStopAtTopHint": "Nagib gre čez najvišjo točko naprej; če je „Ustavi nagib zgoraj in spodaj“ obkljukano, se konča naravnost od zgoraj in od spodaj, kot z miško.",
   "workspace.spaceMouse3dxHint": "S 3DxWare, gonilnikom podjetja 3Dconnexion, 3D miška deluje v vsakem brskalniku, tudi v Firefoxu in Safariju, njeni gumbi pa lahko izvajajo ukaze layerlinga. Gumbe nastaviš v nastavitvah 3DxWare pod Layerling.",
   "workspace.spaceMouse3dxSearching": "Iščem 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Povezano s 3DxWare {version}. Gumbe nastaviš v nastavitvah 3DxWare pod Layerling.",

@@ -3,7 +3,7 @@ import { numberLocale, t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { LYL_CREATED_WITH_VERSION } from "@/lib/lylConstants";
 import { SPACE_MOUSE_REPORT_SECONDS, spaceMouseReportEnvironment, spaceMouseReportFile, spaceMouseReportFileName, startSpaceMouseReport, useSpaceMouseReport, type SpaceMouseSetup } from "@/lib/spaceMouseReport";
-import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, saveSpaceMouseInvert, saveSpaceMouseSpeed, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
+import { flipSpaceMouseInvert, spaceMouseSpeedFactor, readSpaceMouseInvert, readSpaceMouseSpeed, readSpaceMouseStopAtTop, saveSpaceMouseInvert, saveSpaceMouseSpeed, saveSpaceMouseStopAtTop, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN, type SpaceMouseInvert, type SpaceMouseWay } from "@/lib/spaceMouse";
 import { connectSpaceMouse, knownSpaceMice, SPACE_MOUSE_WAY_EVENT, spaceMouseWay, webHid } from "@/components/workplane/useSpaceMouse";
 import { onSpaceMouseDriverChange, retrySpaceMouseDriver, setSpaceMouseDriverSettings, currentSpaceMouseDriverSettings, spaceMouseDriverStatus, SPACE_MOUSE_DRIVER_PAGE, spaceMouseDriverClaimsMouse, startSpaceMouseDriver, useSpaceMouseDriverSettings, useSpaceMouseDriverStatus } from "@/lib/spaceMouseConnection";
 
@@ -51,6 +51,7 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
   const [way, setWay] = useState<SpaceMouseWay>("hid");
   const [invert, setInvert] = useState<SpaceMouseInvert>(() => readSpaceMouseInvert("hid"));
   const [speed, setSpeed] = useState(SPACE_MOUSE_SPEED_DEFAULT);
+  const [stopAtTop, setStopAtTop] = useState(false);
   const lookSeqRef = useRef(0);
   const driverSettings = useSpaceMouseDriverSettings();
   const driver = useSpaceMouseDriverStatus();
@@ -85,6 +86,7 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
     startSpaceMouseDriver();
     setSupported(webHid() !== null);
     setSpeed(readSpaceMouseSpeed());
+    setStopAtTop(readSpaceMouseStopAtTop());
     let gone = false;
     const look = () => {
       const seq = ++lookSeqRef.current;
@@ -162,6 +164,19 @@ export function SpaceMouseSetting({ startPage = false }: { startPage?: boolean }
                 ? t("workspace.spaceMouse3dxNotFound")
                 : t("workspace.spaceMouse3dxSearching")}
         </small>
+        {driverSettings.enabled ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={stopAtTop}
+              onChange={(event) => {
+                setStopAtTop(event.currentTarget.checked);
+                saveSpaceMouseStopAtTop(event.currentTarget.checked);
+              }}
+            />
+            <span {...settingHintProps(t("workspace.spaceMouseStopAtTop"), t("workspace.spaceMouseStopAtTopHint"))}>{t("workspace.spaceMouseStopAtTop")}</span>
+          </label>
+        ) : null}
         {driverSettings.enabled && driver.state === "notFound" ? (
           <>
             <button type="button" className="workspace-custom-snap-add" onClick={retrySpaceMouseDriver}>

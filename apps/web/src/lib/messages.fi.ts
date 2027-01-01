@@ -8876,6 +8876,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "Onko 3D-hiiri liian nopea?",
   "spaceMouseTooFast.body": "3DxWare saattaa lennättää kameraa näkymän läpi. Kun työstät osia, avaa 3DxWaren Layerling-asetukset ja aseta navigointitilaksi Object Mode.",
   "workspace.spaceMouse3dx": "3DxWaren kautta",
+  "workspace.spaceMouseStopAtTop": "Pysäytä kallistus ylhäällä ja alhaalla",
+  "workspace.spaceMouseStopAtTopHint": "Kallistus jatkuu huipun yli; kun ”Pysäytä kallistus ylhäällä ja alhaalla” on valittu, se päättyy suoraan ylhäältä ja suoraan alhaalta, kuten hiirellä.",
   "workspace.spaceMouse3dxHint": "3DxWarella, 3Dconnexionin ajurilla, 3D-hiiri toimii kaikissa selaimissa, myös Firefoxissa ja Safarissa, ja sen painikkeet voivat suorittaa layerlingin komentoja. Painikkeet asetetaan 3DxWaren omissa asetuksissa kohdassa Layerling.",
   "workspace.spaceMouse3dxSearching": "Etsitään 3DxWarea…",
   "workspace.spaceMouse3dxConnected": "Yhdistetty 3DxWareen {version}. Painikkeet asetetaan 3DxWaren omissa asetuksissa kohdassa Layerling.",

@@ -8876,6 +8876,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "Adakah tetikus 3D terlalu laju?",
   "spaceMouseTooFast.body": "3DxWare mungkin menerbangkan kamera melalui babak. Untuk bekerja pada bahagian, buka tetapan 3DxWare untuk Layerling dan tetapkan mod navigasi kepada Object Mode.",
   "workspace.spaceMouse3dx": "Melalui 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Hentikan condongan di atas dan di bawah",
+  "workspace.spaceMouseStopAtTopHint": "Condongan berterusan melepasi puncak; dengan “Hentikan condongan di atas dan di bawah” ditandakan, ia berhenti tepat dari atas dan tepat dari bawah, seperti dengan tetikus.",
   "workspace.spaceMouse3dxHint": "Dengan 3DxWare, pemacu 3Dconnexion, tetikus 3D berfungsi dalam setiap pelayar, termasuk Firefox dan Safari, dan butangnya boleh menjalankan arahan layerling. Tetapkan butang dalam tetapan 3DxWare sendiri, di bawah Layerling.",
   "workspace.spaceMouse3dxSearching": "Mencari 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Disambungkan ke 3DxWare {version}. Tetapkan butang dalam tetapan 3DxWare sendiri, di bawah Layerling.",

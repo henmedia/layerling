@@ -8876,6 +8876,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "3D fare çok mu hızlı?",
   "spaceMouseTooFast.body": "3DxWare kamerayı sahnenin içinde uçuruyor olabilir. Parçalar üzerinde çalışmak için 3DxWare'in Layerling ayarlarını açın ve gezinme modunu Object Mode yapın.",
   "workspace.spaceMouse3dx": "3DxWare üzerinden",
+  "workspace.spaceMouseStopAtTop": "Eğmeyi üstte ve altta durdur",
+  "workspace.spaceMouseStopAtTopHint": "Eğme en üst noktanın ötesine de devam eder; “Eğmeyi üstte ve altta durdur” işaretliyse fareyle olduğu gibi tam üstten ve tam alttan görünümde durur.",
   "workspace.spaceMouse3dxHint": "3Dconnexion'ın sürücüsü 3DxWare ile 3D fare, Firefox ve Safari dahil her tarayıcıda çalışır ve tuşları layerling komutlarını çalıştırabilir. Tuşları 3DxWare'in kendi ayarlarında, Layerling altında ayarlayın.",
   "workspace.spaceMouse3dxSearching": "3DxWare aranıyor…",
   "workspace.spaceMouse3dxConnected": "3DxWare {version} ile bağlantı kuruldu. Tuşları 3DxWare'in kendi ayarlarında, Layerling altında ayarlayın.",

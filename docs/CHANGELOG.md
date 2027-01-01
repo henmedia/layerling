@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **3D mouse through 3DxWare: over the top without the turn reversing, and a stop there if you want one (Discussion #3225, shippa, quadcom):** Tilting the view past straight down or straight up turned the direction of a twist round right there, so the plate spun back. The direction now stays as it was while the view looks steeply down or up. The little twist a hand gives while it tilts no longer rolls the view at every pass over the top; a twist that is meant counts in full. **Stop the tilt at the top and bottom** under **Through 3DxWare** ends the tilt there instead, as with the normal mouse; it is off to begin with.
+
 - **3D mouse through 3DxWare: full speed again, and a hint when it is too fast (Issue #2257, Jeff-Haas, quadcom):** Moving and zooming with the cap go as far as 3DxWare says again, no longer a fifth of it. The much too large steps came from 3DxWare's navigation mode: in Object Mode, its default, they are the right size, while a flying mode sends the camera through the scene at a pace of its own. When 3DxWare flies the camera, a notice names the setting to change after about half a second of moving; **Don't warn again** switches it off. The guide names Object Mode in every language.
 
 - **Draw the vase: a point no longer jumps when you take hold of it (Discussion #3274, tomzehner1):** A point or handle in the drawing window now moves only by the way you drag it, on the body form, the cross-section and the twist, instead of jumping to where the pointer is. The pointer is also placed right in browsers that reported it a little off, and a second finger no longer takes over a drag.

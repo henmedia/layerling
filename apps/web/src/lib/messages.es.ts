@@ -8994,6 +8994,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "¿El ratón 3D va demasiado rápido?",
   "spaceMouseTooFast.body": "Puede que 3DxWare esté haciendo volar la cámara por la escena. Para trabajar con piezas, abre los ajustes de 3DxWare para Layerling y pon el modo de navegación en Object Mode.",
   "workspace.spaceMouse3dx": "A través de 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Detener la inclinación arriba y abajo",
+  "workspace.spaceMouseStopAtTopHint": "La inclinación sigue más allá del punto más alto; con «Detener la inclinación arriba y abajo» marcado termina en la vertical, desde arriba y desde abajo, como con el ratón.",
   "workspace.spaceMouse3dxHint": "Con 3DxWare, el controlador de 3Dconnexion, el ratón 3D funciona en cualquier navegador, también en Firefox y Safari, y sus botones pueden ejecutar comandos de layerling. Asigna los botones en los ajustes de 3DxWare, en Layerling.",
   "workspace.spaceMouse3dxSearching": "Buscando 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Conectado a 3DxWare {version}. Asigna los botones en los ajustes de 3DxWare, en Layerling.",

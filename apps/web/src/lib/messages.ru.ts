@@ -9480,6 +9480,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.title": "3D-мышь слишком быстрая?",
   "spaceMouseTooFast.body": "Возможно, 3DxWare ведёт камеру сквозь сцену в режиме полёта. Для работы с деталями откройте настройки 3DxWare для Layerling и выберите режим навигации Object Mode.",
   "workspace.spaceMouse3dx": "Через 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Останавливать наклон сверху и снизу",
+  "workspace.spaceMouseStopAtTopHint": "Наклон продолжается через верхнюю точку; если отмечено «Останавливать наклон сверху и снизу», он заканчивается строго сверху и строго снизу, как с мышью.",
   "workspace.spaceMouse3dxHint": "С 3DxWare, драйвером 3Dconnexion, 3D-мышь работает в любом браузере, в том числе в Firefox и Safari, а её кнопки могут выполнять команды layerling. Кнопки настраиваются в собственных настройках 3DxWare, в разделе Layerling.",
   "workspace.spaceMouse3dxSearching": "Поиск 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Подключено к 3DxWare {version}. Кнопки настраиваются в собственных настройках 3DxWare, в разделе Layerling.",

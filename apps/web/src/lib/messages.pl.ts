@@ -9304,6 +9304,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.title": "Czy mysz 3D jest za szybka?",
   "spaceMouseTooFast.body": "Być może 3DxWare przelatuje kamerą przez scenę. Do pracy nad częściami otwórz ustawienia 3DxWare dla Layerling i ustaw tryb nawigacji na Object Mode.",
   "workspace.spaceMouse3dx": "Przez 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Zatrzymaj pochylanie na górze i na dole",
+  "workspace.spaceMouseStopAtTopHint": "Pochylanie biegnie dalej ponad najwyższym punktem; gdy zaznaczone jest „Zatrzymaj pochylanie na górze i na dole”, kończy się pionowo z góry i z dołu, jak przy myszy.",
   "workspace.spaceMouse3dxHint": "Z 3DxWare, sterownikiem firmy 3Dconnexion, mysz 3D działa w każdej przeglądarce, także w Firefoksie i Safari, a jej przyciski mogą uruchamiać polecenia layerlinga. Przyciski ustawia się w ustawieniach 3DxWare, w pozycji Layerling.",
   "workspace.spaceMouse3dxSearching": "Szukanie 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Połączono z 3DxWare {version}. Przyciski ustawia się w ustawieniach 3DxWare, w pozycji Layerling.",

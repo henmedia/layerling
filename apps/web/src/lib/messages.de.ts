@@ -8894,6 +8894,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "spaceMouseTooFast.title": "Ist die 3D-Maus zu schnell?",
   "spaceMouseTooFast.body": "Vielleicht fliegt 3DxWare die Kamera durch die Szene. Für die Arbeit an Teilen öffne die Einstellungen von 3DxWare für Layerling und stelle den Navigationsmodus auf Object Mode (Objektmodus).",
   "workspace.spaceMouse3dx": "Über 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Kippen oben und unten anhalten",
+  "workspace.spaceMouseStopAtTopHint": "Das Kippen geht über den höchsten Punkt hinweg weiter; mit „Kippen oben und unten anhalten“ endet es senkrecht von oben und von unten, wie mit der Maus.",
   "workspace.spaceMouse3dxHint": "Mit 3DxWare, dem Treiber von 3Dconnexion, arbeitet die 3D-Maus in jedem Browser, auch in Firefox und Safari, und ihre Tasten können Befehle von layerling ausführen. Die Tasten legst du in den Einstellungen von 3DxWare unter Layerling fest.",
   "workspace.spaceMouse3dxSearching": "3DxWare wird gesucht…",
   "workspace.spaceMouse3dxConnected": "Mit 3DxWare {version} verbunden. Die Tasten legst du in den Einstellungen von 3DxWare unter Layerling fest.",

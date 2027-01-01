@@ -8876,6 +8876,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "เมาส์ 3D เร็วเกินไปหรือไม่",
   "spaceMouseTooFast.body": "3DxWare อาจกำลังพากล้องบินผ่านฉาก สำหรับการทำงานกับชิ้นส่วน ให้เปิดการตั้งค่าของ 3DxWare สำหรับ Layerling แล้วตั้งโหมดการนำทางเป็น Object Mode",
   "workspace.spaceMouse3dx": "ผ่าน 3DxWare",
+  "workspace.spaceMouseStopAtTop": "หยุดการเอียงที่ด้านบนและด้านล่าง",
+  "workspace.spaceMouseStopAtTopHint": "การเอียงจะดำเนินต่อข้ามจุดสูงสุด หากทำเครื่องหมายที่ “หยุดการเอียงที่ด้านบนและด้านล่าง” จะหยุดเมื่อมองตรงจากด้านบนและตรงจากด้านล่าง เหมือนกับเมาส์",
   "workspace.spaceMouse3dxHint": "เมื่อมี 3DxWare ไดรเวอร์ของ 3Dconnexion เมาส์ 3 มิติจะใช้ได้ในทุกเบราว์เซอร์ รวมถึง Firefox และ Safari และปุ่มของเมาส์สั่งคำสั่งของ layerling ได้ ตั้งค่าปุ่มได้ในการตั้งค่าของ 3DxWare เอง ใต้ Layerling",
   "workspace.spaceMouse3dxSearching": "กำลังค้นหา 3DxWare…",
   "workspace.spaceMouse3dxConnected": "เชื่อมต่อกับ 3DxWare {version} แล้ว ตั้งค่าปุ่มได้ในการตั้งค่าของ 3DxWare เอง ใต้ Layerling",

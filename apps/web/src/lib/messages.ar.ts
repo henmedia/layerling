@@ -9593,6 +9593,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.title": "هل الفأرة ثلاثية الأبعاد سريعة جدًا؟",
   "spaceMouseTooFast.body": "ربما يطير 3DxWare بالكاميرا عبر المشهد. للعمل على القطع، افتح إعدادات 3DxWare الخاصة بـ Layerling واضبط وضع التنقل على Object Mode.",
   "workspace.spaceMouse3dx": "عبر 3DxWare",
+  "workspace.spaceMouseStopAtTop": "إيقاف الإمالة عند الأعلى والأسفل",
+  "workspace.spaceMouseStopAtTopHint": "تستمر الإمالة بعد أعلى نقطة؛ وعند تحديد «إيقاف الإمالة عند الأعلى والأسفل» تتوقف عند النظر من الأعلى تمامًا ومن الأسفل تمامًا، كما مع الفأرة العادية.",
   "workspace.spaceMouse3dxHint": "مع 3DxWare، برنامج تشغيل 3Dconnexion، تعمل الفأرة ثلاثية الأبعاد في كل متصفح، ومنها Firefox وSafari، ويمكن لأزرارها تشغيل أوامر layerling. تُضبط الأزرار في إعدادات 3DxWare نفسه، تحت Layerling.",
   "workspace.spaceMouse3dxSearching": "جارٍ البحث عن 3DxWare…",
   "workspace.spaceMouse3dxConnected": "متصل بـ 3DxWare {version}. تُضبط الأزرار في إعدادات 3DxWare نفسه، تحت Layerling.",

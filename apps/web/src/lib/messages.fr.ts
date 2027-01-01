@@ -8891,6 +8891,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "spaceMouseTooFast.title": "La souris 3D est-elle trop rapide ?",
   "spaceMouseTooFast.body": "3DxWare fait peut-être voler la caméra à travers la scène. Pour travailler sur des pièces, ouvrez les réglages de 3DxWare pour Layerling et choisissez le mode de navigation Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Arrêter l'inclinaison en haut et en bas",
+  "workspace.spaceMouseStopAtTopHint": "L'inclinaison continue au-delà du sommet ; avec « Arrêter l'inclinaison en haut et en bas » coché, elle s'arrête à la verticale, vue de dessus et de dessous, comme avec la souris.",
   "workspace.spaceMouse3dxHint": "Avec 3DxWare, le pilote de 3Dconnexion, la souris 3D fonctionne dans tous les navigateurs, Firefox et Safari compris, et ses boutons peuvent lancer des commandes de layerling. Réglez les boutons dans les paramètres de 3DxWare, sous Layerling.",
   "workspace.spaceMouse3dxSearching": "Recherche de 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Connecté à 3DxWare {version}. Réglez les boutons dans les paramètres de 3DxWare, sous Layerling.",

@@ -8882,6 +8882,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "spaceMouseTooFast.title": "Túl gyors a 3D egér?",
   "spaceMouseTooFast.body": "Lehet, hogy a 3DxWare átrepíti a kamerát a jeleneten. Ha alkatrészeken dolgozol, nyisd meg a 3DxWare Layerlinghez tartozó beállításait, és állítsd a navigációs módot Object Mode-ra.",
   "workspace.spaceMouse3dx": "3DxWare-en keresztül",
+  "workspace.spaceMouseStopAtTop": "A döntés megállítása felül és alul",
+  "workspace.spaceMouseStopAtTopHint": "A döntés a legmagasabb ponton túl is folytatódik; ha a(z) „A döntés megállítása felül és alul” be van jelölve, pontosan felülnézetben és alulnézetben megáll, mint az egérrel.",
   "workspace.spaceMouse3dxHint": "A 3DxWare-rel, a 3Dconnexion illesztőprogramjával a 3D egér minden böngészőben működik, a Firefoxban és a Safariban is, a gombjai pedig layerling-parancsokat futtathatnak. A gombokat a 3DxWare saját beállításaiban, a Layerling alatt lehet megadni.",
   "workspace.spaceMouse3dxSearching": "3DxWare keresése…",
   "workspace.spaceMouse3dxConnected": "Kapcsolódva: 3DxWare {version}. A gombokat a 3DxWare saját beállításaiban, a Layerling alatt lehet megadni.",
