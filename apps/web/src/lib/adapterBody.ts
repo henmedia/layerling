@@ -675,7 +675,7 @@ function carryAlong(runtime: ManifoldToplevel, from: readonly THREE.Vector3[], t
   const rings = flat.map((loop, i) => loop.map(([x, y]) => stations[i].middle.clone().addScaledVector(stations[i].u, x).addScaledVector(stations[i].v, y)));
   const [firstCap, lastCap] = [flat[0], flat[flat.length - 1]];
   const beyond = (station: Station, by: number) => new THREE.Vector3().crossVectors(station.u, station.v).multiplyScalar(by);
-  const [pastA, pastB] = typeof past === "number" ? [past, past] : past;
+  const [pastA, pastB] = past;
   const all = [
     ...(pastA > 0 ? [rings[0].map((point) => point.clone().add(beyond(start, -pastA)))] : []),
     ...rings,
