@@ -112,6 +112,12 @@ Windows와 Mac용 한 줄 빠른 시작, 바로 쓸 수 있는 Docker 이미지(
 
 자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
+### 내 사본이 "JavaScript heap out of memory"로 멈춥니다. 어떻게 하나요?
+
+컴퓨터의 작은 서버가 layerling을 준비하는 동안 메모리가 부족해졌습니다. 메모리가 약 8 GB인 컴퓨터에서 생기던 문제이며, 새 버전은 훨씬 적게 사용합니다. "layerling server" 창을 닫고 바로 가기 "Start layerling"으로 layerling을 시작하세요. 먼저 업데이트를 가져옵니다. layerling을 ZIP 파일로 내려받았다면 최신 파일을 내려받으세요. 사본이 다시 실행될 때까지는 컴퓨터에 서버가 필요 없는 layerling.com을 사용할 수 있습니다. 브라우저가 주소마다 따로 보관하므로 내 사본의 디자인은 그곳에 나타나지 않지만, 사라진 것은 아닙니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
+
 ### 어떤 브라우저와 태블릿에서 작동하나요?
 
 컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다). 태블릿에서는 길게 누르면 우클릭 메뉴와 {{ui:contextMenu.selectMultiple}}가 열리고, 두 손가락으로 확대·이동하며, 보기 막대의 {{ui:camera.touchRotate}}와 터치 핸들 버튼으로 실수 이동을 막을 수 있습니다. Apple Pencil이나 S Pen은 손가락보다 정밀하게 작동합니다. iPad나 iPhone에서는 공유 → “홈 화면에 추가”로 설치해야 Safari의 7일 데이터 삭제 규칙으로 디자인이 지워지지 않습니다.
@@ -555,6 +561,14 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 셰이프 라이브러리({{ui:library.section.vessels}})에서 {{ui:shape.loft}}를 고르세요. 두 윤곽을 모두 {{ui:loft.round}}로 설정하고, 아래와 위에 각각 너비와 길이(두 지름)를 주고, 높이와 {{ui:prop.loftWall}}(예: 3 mm)를 설정하면 양 끝이 열린 관이 됩니다. {{ui:prop.loftTopWall}}은 위쪽에 따로 벽 두께를 주고, 위쪽의 이동과 기울기는 주둥이처럼 옆으로 기울이며, {{ui:prop.loftSegments}}는 얼마나 둥글게 만들지 정합니다.
 
 자세히 보기: [로프트](chapter:threads-and-mechanics#loft)
+
+### 아무 바디에나 보로노이 패턴을 넣으려면 어떻게 하나요?
+
+바디를 선택하고 {{ui:editor.tool.hollow}} 도구를 클릭한 다음 방향은 {{ui:shell.direction.inward}} 그대로 두고 {{ui:shell.openWall}} 옵션을 켜세요. 보로노이 셀이 벽을 완전히 뚫고 잘립니다. 패턴이 얼마나 촘촘한지는 {{ui:shell.openWallCell}} 및 {{ui:shell.openWallWeb}} 값으로 정합니다. 작거나 납작한 바디처럼 셀을 자를 수 없을 때는 셀을 더 작게 하세요. {{ui:shape.vase}} 도형과 열리는 {{ui:shape.egg}} 도형은 자체 설정에 같은 스위치가 있습니다.
+
+패턴이 표면에만 있어야 한다면 {{ui:inspector.surfaceTexture}} 도구에서 {{ui:surfaceTexture.cells}} 패턴을 사용하세요. 셀이 있는 평평한 판에는 {{ui:shape.patties}} 도형의 {{ui:patties.pattern.cells}} 패턴을 사용하세요. {{ui:prop.pattiesMode}} 설정을 {{ui:patties.mode.pieces}}, 도형을 {{ui:inspector.hole}} 상태로 바꾸고 다른 바디와 그룹으로 묶으면 그 바디에 셀이 잘립니다.
+
+자세히 보기: [바디 속 비우기](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 열리는 달걀에 보로노이 패턴을 넣으려면 어떻게 하나요?
 

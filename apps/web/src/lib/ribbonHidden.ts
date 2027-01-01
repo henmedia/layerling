@@ -5,7 +5,8 @@ import { LEGACY_MODIFY_GROUP, MODIFY_GROUPS } from "@/lib/ribbonOrder";
 
 /**
  * Buttons and groups of the 3D ribbon a person has taken out of it (Discussion #1519, #1087): kept in this browser, like
- * your own keys. Only the ribbon leaves them out; the command search (Ctrl+K) and the keys still run them. The order of the
+ * your own keys. Only the ribbon leaves them out; the command search (Ctrl+K) and the keys still run them, and a small arrow
+ * under the group opens a box with them (#3319, `ribbonMore.ts`). The order of the
  * groups and of the buttons in them is kept elsewhere (`ribbonOrder.ts`, `ribbonToolOrder.ts`). A group is stored as
  * "group:<name>", a button by its id in the ribbon.
  */
@@ -31,6 +32,11 @@ export function normalizeRibbonHidden(value: unknown): string[] {
 /** The tools of `tools` the ribbon still shows. */
 export function shownInRibbon<T extends { id: string }>(tools: readonly T[], hidden: ReadonlySet<string>): T[] {
   return hidden.size ? tools.filter((tool) => !hidden.has(tool.id)) : [...tools];
+}
+
+/** The tools of `tools` taken out of the ribbon, in the same order: what the arrow under their group shows (#3319). */
+export function takenOutOfRibbon<T extends { id: string }>(tools: readonly T[], hidden: ReadonlySet<string>): T[] {
+  return hidden.size ? tools.filter((tool) => hidden.has(tool.id)) : [];
 }
 
 /** Whether a group appears at all: not taken out itself, and with a button left of those it shows (a group with a menu of its own passes none). */

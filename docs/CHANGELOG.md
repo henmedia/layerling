@@ -6,6 +6,12 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Draw the vase: a point no longer jumps when you take hold of it (Discussion #3274, tomzehner1):** A point or handle in the drawing window now moves only by the way you drag it, on the body form, the cross-section and the twist, instead of jumping to where the pointer is. The pointer is also placed right in browsers that reported it a little off, and a second finger no longer takes over a drag.
+
+- **Ribbon: an arrow shows the buttons taken out (Discussion #3319, uninteressant2026):** A group you took buttons out of in the settings has a small arrow at its lower edge. Rest the mouse on it, or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. **Arrow for the buttons taken out** in **Settings > Ribbon** switches it off; the choice goes into the settings file. A group taken out as a whole has no arrow, nor does the simple mode.
+
+- **Your own copy starts again on a computer with 8 GB of memory (#3320, Hammer1954):** Started with the desktop shortcut or `npm run dev`, the server could run out of memory before the first page appeared ("JavaScript heap out of memory"). It no longer writes source maps, which took more than half of what it needed: its peak fell from over 3.6 GB to 1.4 GB. Developers who want them in the browser's debugger set `LAYERLING_DEV_SOURCE_MAPS=1`. The FAQ has a question about this message, in every language.
+
 - **Align: the dots stay in sight when you are zoomed in (Discussion #3318, uninteressant2026):** Close to the parts, a line of dots could lie outside the view or under the properties panel. Such a line now moves to another side of the selection that can be seen, and where no side fits, its dots move along the line to the edge of the view, in the same order and far enough apart to be picked. This holds for all three directions, in the perspective and the flat view and with a workplane set on a face. A line that is in sight stays where it was.
 
 - **User guide: the logo leads to the start page, and the footer is the start page's:** The logo and name at the top of every guide page lead to the start page; the word next to it still leads to the guide's overview, and on narrow screens stands under the name instead of being hidden. The footer carries the same links as the start page's, and **What's new?** opens the list there. The line about the forum above the footer is gone.
@@ -13,6 +19,10 @@ code still carries it - so a lower number further down is older, not newer.
 - **Own fonts no longer opens behind the window it was opened from (Discussion #3276, PabloJonesUK):** Picking your own fonts in the font list of **Light letters** opened their window underneath, so it looked as if nothing had happened. It now lies on top, and **Esc** closes it first.
 
 - **FAQ: cutting in one place only (Discussion #3298, freddotu):** The question about splitting only part of a model now also tells how to cut in one spot, say a finger off a figure: a box as a hole and **Group**, or a solid box and **Cut out** with **Keep both pieces** to keep the piece, in every language.
+
+- **Hollow: an open wall no longer cuts up the part across a gap:** With **Voronoi cells** switched on, the cells of one part ran on into a part facing it, so two boxes 30 mm apart in one group, or the two arms of a U, fell to pieces. A cell now ends near its own stretch of wall. Patterns that were sound before stay as they were.
+
+- **Voronoi is found by its name:** The command search finds **Hollow** and the Skadis board when you type "Voronoi", and the shape search finds the vase and the egg too. A new FAQ question tells how to get a Voronoi pattern onto any body, right through the wall, on the surface only or as a flat plate, in every language.
 
 ## 2.0.0
 

@@ -112,6 +112,12 @@ Windows ve Mac için tek satırlık hızlı kurulum, hazır Docker imajı (Docke
 
 Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
 
+### Kendi kopyam "JavaScript heap out of memory" hatasıyla duruyor. Ne yapmalıyım?
+
+Bilgisayarınızdaki küçük sunucunun belleği, layerling'i hazırlarken yetmedi. Bu, yaklaşık 8 GB belleği olan bilgisayarlarda oluyordu; yeni sürümler çok daha azını kullanır. "layerling server" penceresini kapatın ve layerling'i "Start layerling" kısayoluyla başlatın: önce güncellemeyi indirir. layerling'i ZIP dosyası olarak indirdiyseniz güncel olanı indirin. Kopyanız yeniden çalışana kadar layerling.com'u kullanabilirsiniz; bilgisayarınızda sunucu gerektirmez. Kendi kopyanızdaki tasarımlar orada görünmez, çünkü tarayıcı onları her adres için ayrı saklar; kaybolmadılar.
+
+Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
+
 ### Hangi tarayıcılar ve tabletler çalışır?
 
 Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır. Tablette uzun basmak sağ tık menüsünü ve {{ui:contextMenu.selectMultiple}} modunu açar, iki parmak yakınlaştırıp kaydırır ve görünüm çubuğundaki {{ui:camera.touchRotate}} ile dokunmatik tutamaç düğmesi yanlışlıkla taşımayı önler; Apple Pencil veya S Pen parmaktan daha hassas çalışır. iPad veya iPhone'da Safari'nin yedi günlük veri silme kuralının tasarımlarınızı silmemesi için layerling'i Paylaş → “Ana Ekrana Ekle” ile kurun.
@@ -555,6 +561,14 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 Şekil kitaplığından {{ui:shape.loft}} şeklini alın ({{ui:library.section.vessels}} bölümünde). İki dış hattı da {{ui:loft.round}} yapın, alta ve üste kendi genişliklerini ve uzunluklarını verin (iki çapınız), yüksekliği ve bir {{ui:prop.loftWall}} ayarlayın, örneğin 3 mm: gövde iki ucu açık bir boruya dönüşür. {{ui:prop.loftTopWall}} üst kısma kendi duvarını verir, üstün kaydırması ve eğimi onu yana yatırır, örneğin bir dökme ağzı için, {{ui:prop.loftSegments}} ise ne kadar yuvarlak olacağını belirler.
 
 Ayrıntılar: [Geçiş (loft)](chapter:threads-and-mechanics#gecis-loft)
+
+### Herhangi bir gövdeye Voronoi desenini nasıl eklerim?
+
+Gövdeyi seçin, {{ui:editor.tool.hollow}} aracına tıklayın, yönü {{ui:shell.direction.inward}} olarak bırakın ve {{ui:shell.openWall}} seçeneğini açın: Voronoi hücreleri duvarın içinden tamamen geçer. {{ui:shell.openWallCell}} ve {{ui:shell.openWallWeb}} desenin ne kadar ince olacağını belirler. Hücreler kesilemiyorsa, örneğin küçük veya yassı bir gövdede, onları küçültün. {{ui:shape.vase}} ve açılabilen {{ui:shape.egg}} şekillerinin kendi ayarlarında aynı seçenek vardır.
+
+Desen yalnızca yüzeyde olacaksa {{ui:inspector.surfaceTexture}} aracını {{ui:surfaceTexture.cells}} deseniyle kullanın. Hücreli düz bir plaka için {{ui:shape.patties}} şeklini {{ui:patties.pattern.cells}} deseniyle kullanın; {{ui:prop.pattiesMode}} ayarı {{ui:patties.mode.pieces}} olduğunda ve şekil {{ui:inspector.hole}} yapıldığında, ikisi gruplanınca hücreleri başka bir gövdeye keser.
+
+Ayrıntılar: [Gövdelerin içini boşaltma](chapter:edges-and-hollowing#goevdelerin-icini-bosaltma)
 
 ### Açılabilen bir yumurtaya Voronoi desenini nasıl eklerim?
 

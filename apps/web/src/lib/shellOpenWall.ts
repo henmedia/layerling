@@ -67,7 +67,11 @@ export async function openWallPositions(
   if (seeds.length === 0) return { failed: true };
   // Through the wall and as far again, but never more than half a cell past it.
   const depth = wall + Math.min(Math.max(wall, 1), settings.cell / 2);
-  const cells = openWallCells(seeds, settings, meshBox(outerMesh), depth, kept);
+  // Not past the cell's own stretch of wall: a block is bounded by its nearest seeds alone, so across a gap it ran on into
+  // the part facing it (two boxes 30 mm apart in one group fell into 57 pieces). A seed is never further than about 1.3
+  // cells from the edge of its cell; a cell outward clears a wall curving up round it (1 mm left skins standing).
+  const reach = { out: settings.cell, side: settings.cell * 1.5 };
+  const cells = openWallCells(seeds, settings, meshBox(outerMesh), depth, kept, { reach });
   if (cells.length === 0) return { failed: true };
   const kernel = runtime ?? await getManifoldRuntime();
   const created: ManifoldSolid[] = [];

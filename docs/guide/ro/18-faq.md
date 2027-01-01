@@ -112,6 +112,12 @@ Există o pornire rapidă într-o singură linie pentru Windows și Mac, o imagi
 
 Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
 
+### Copia mea se oprește cu „JavaScript heap out of memory”. Ce fac acum?
+
+Micul server de pe calculatorul tău a rămas fără memorie în timp ce pregătea layerling. Se întâmpla pe calculatoare cu aproximativ 8 GB de memorie; versiunile mai noi au nevoie de mult mai puțină. Închide fereastra „layerling server” și pornește layerling cu scurtătura „Start layerling”: mai întâi descarcă actualizarea. Dacă ai descărcat layerling ca fișier ZIP, descarcă-l pe cel actual. Până când copia ta merge din nou, poți folosi layerling.com, care nu are nevoie de un server pe calculatorul tău. Proiectele din copia ta nu apar acolo, pentru că browserul le păstrează separat pentru fiecare adresă; nu sunt pierdute.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
+
 ### Ce browsere și tablete funcționează?
 
 Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început. Pe tabletă, o apăsare lungă deschide meniul de clic dreapta cu {{ui:contextMenu.selectMultiple}}, două degete fac zoom și deplasează vederea, iar {{ui:camera.touchRotate}} și butonul de mânere tactile din bara de vizualizare previn mutările accidentale; un Apple Pencil sau S Pen lucrează mai precis decât degetul. Pe iPad sau iPhone, instalează layerling prin Partajare → „Adăugați la ecranul principal” ca regula de șapte zile a Safari să nu îți șteargă proiectele.
@@ -555,6 +561,14 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 Alege {{ui:shape.loft}} din biblioteca de forme (în {{ui:library.section.vessels}}). Setează ambele contururi pe {{ui:loft.round}}, dă bazei și părții de sus câte o lățime și o lungime proprii (cele două diametre ale tale), setează înălțimea și o {{ui:prop.loftWall}}, de exemplu 3 mm: corpul devine un tub deschis la ambele capete. {{ui:prop.loftTopWall}} dă părții de sus un perete propriu, decalajul și înclinarea părții de sus o înclină într-o parte, ca la un cioc de turnare, iar {{ui:prop.loftSegments}} stabilește cât de rotundă este.
 
 Mai mult: [Loft](chapter:threads-and-mechanics#loft)
+
+### Cum pun un model Voronoi pe orice corp?
+
+Selectează corpul, apasă pe {{ui:editor.tool.hollow}}, lasă direcția pe {{ui:shell.direction.inward}} și activează {{ui:shell.openWall}}: celulele Voronoi sunt tăiate prin tot peretele. {{ui:shell.openWallCell}} și {{ui:shell.openWallWeb}} stabilesc cât de fin este modelul. Dacă celulele nu pot fi tăiate, de exemplu la un corp mic sau plat, micșorează-le. {{ui:shape.vase}} și un {{ui:shape.egg}} care se deschide au același comutator în propriile setări.
+
+Dacă modelul trebuie să stea doar pe suprafață, folosește {{ui:inspector.surfaceTexture}} cu modelul {{ui:surfaceTexture.cells}}. Pentru o placă plată cu celule, folosește {{ui:shape.patties}} cu modelul {{ui:patties.pattern.cells}}; cu {{ui:prop.pattiesMode}} pe {{ui:patties.mode.pieces}} și transformate în {{ui:inspector.hole}}, taie celulele în alt corp după ce le grupezi.
+
+Mai mult: [Scobirea corpurilor](chapter:edges-and-hollowing#scobirea-corpurilor)
 
 ### Cum pun un model Voronoi pe un ou care se deschide?
 

@@ -217,6 +217,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 목록에서 빼더라도 리본 화면에서만 안 보일 뿐, 명령 검색([[Ctrl]]+[[K]])으로 여전히 찾을 수 있고 단축키도 그대로 작동합니다. 그룹 옆의 화살표로 목록에서 순서를 위아래로 옮겨 리본 상의 배치 순서를 바꿀 수 있으며, {{ui:workspace.ribbonResetOrder}} 버튼으로 초기 순서로 되돌릴 수 있습니다. 버튼 옆의 화살표는 그룹 안에서 버튼 순서를 바꿉니다. 도움말 버튼은 항상 남습니다. 도형 그룹도 다른 그룹처럼 순서를 옮기거나 뺄 수 있으며, 빼더라도 명령 검색에서 패널을 열 수 있습니다. 이 설정은 이 브라우저에 저장되고 {{ui:workspace.exportSettings}} 파일에도 포함됩니다. 이 구성은 3D 편집기에 적용되며, 스케치에는 별도의 도구 막대가 있습니다. 스케치에서는 3D 리본에서 {{ui:editor.group.clipboard}} 및 {{ui:editor.group.history}} 그룹이 {{ui:editor.group.shapes}} 그룹 앞에 있는 한 맨 앞에 놓이며, {{ui:editor.group.shapes}} 뒤로 옮기면 {{ui:sketch.group.select}} 뒤쪽에 배치됩니다.
 
+버튼을 숨긴 그룹은 아래쪽 가장자리에 작은 화살표를 표시합니다. 마우스를 올리거나 탭하면 숨긴 버튼이 그 아래에 열리고 바로 사용할 수 있습니다. 접힌 그룹에서는 열린 상자의 가장자리에 화살표가 있습니다. 목록 위의 {{ui:workspace.ribbonMore}}에서 화살표를 끌 수 있습니다. 통째로 숨긴 그룹과 간편 모드에는 화살표가 없습니다.
+
 그룹 목록의 {{ui:workspace.ribbonGroupShown}} 아래에 있는 {{ui:workspace.ribbonFold}} 설정은 창 공간이 부족할 때 해당 그룹이 어떻게 접힐지 정합니다. {{ui:workspace.ribbonFoldAuto}} 모드가 기본값으로, 덜 쓰는 그룹부터 먼저 접힙니다. {{ui:workspace.ribbonFoldAlways}} 모드는 넓은 창에서도 그룹을 버튼 하나로 접어 두어 자리를 적게 차지하면서도 필요할 때 바로 꺼내 쓸 수 있게 합니다. {{ui:workspace.ribbonFoldKeep}} 모드는 다른 모든 그룹이 접힌 뒤에야 마지막으로 접히게 합니다. {{ui:workspace.ribbonResetOrder}} 버튼은 이 접기 설정도 초기화합니다. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}} 항목은 각각 독립된 네 개의 그룹으로, 개별적으로 순서를 옮기거나 접거나 숨길 수 있습니다. 목록 위의 {{ui:workspace.ribbonFoldAll}}는 모든 그룹을 한 번에 접어 리본 메뉴를 짧게 유지하고, 각 그룹은 마우스를 올리면 열립니다. {{ui:workspace.ribbonUnfoldAll}}는 이를 되돌립니다.
 
 리본에서 바로 할 수도 있습니다. 그룹 이름을 마우스 오른쪽 버튼으로 클릭하세요(태블릿에서는 길게 누르기). 메뉴에서 접는 방식을 고르고, 왼쪽이나 오른쪽으로 옮기고, 리본에서 빼거나 {{ui:ribbonMenu.settings}} 항목을 열 수 있습니다. 뺀 그룹은 설정에서 다시 가져옵니다. 간편 모드에는 이 메뉴가 없습니다.

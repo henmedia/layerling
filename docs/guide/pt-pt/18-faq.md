@@ -112,6 +112,12 @@ Existe um arranque rápido de uma linha para Windows e Mac, uma imagem Docker pr
 
 Mais informações: [Executar por conta própria](chapter:offline-and-install#executar-por-conta-propria)
 
+### A minha própria cópia para com "JavaScript heap out of memory". E agora?
+
+O pequeno servidor no teu computador ficou sem memória enquanto preparava o layerling. Isto acontecia em computadores com cerca de 8 GB de memória; as versões mais recentes precisam de muito menos. Fecha a janela "layerling server" e inicia o layerling com o atalho "Start layerling": primeiro transfere a atualização. Se transferiste o layerling como ficheiro ZIP, transfere o atual. Até a tua cópia voltar a funcionar, podes usar layerling.com, que não precisa de servidor no teu computador. Os projetos da tua própria cópia não aparecem lá, porque o navegador guarda-os separadamente para cada endereço; não estão perdidos.
+
+Mais informações: [Executar por conta própria](chapter:offline-and-install#executar-por-conta-propria)
+
 ### Que navegadores e tablets funcionam?
 
 Chrome, Edge, Firefox e Safari, num computador, num tablet ou num telemóvel; a vista 3D precisa de WebGL. Há algumas coisas que só o Chrome e o Edge conseguem fazer: gravar nos teus próprios ficheiros e pastas, usar a pasta de cópias de segurança e abrir ficheiros .lyl com um duplo clique. Num tablet, um dedo faz o que faz o botão esquerdo do rato. O Brave também consegue gravar nos teus ficheiros e na pasta de cópias, se abrires `brave://flags`, puseres **File System Access API** em Enabled e reiniciares o Brave; aí vem desligado de início. Num tablet, uma pressão longa abre o menu de clique direito com {{ui:contextMenu.selectMultiple}}, dois dedos fazem zoom e movem a vista, e {{ui:camera.touchRotate}} juntamente com o botão de pegas táteis na barra de vistas evitam movimentos acidentais; um Apple Pencil ou S Pen trabalha com maior precisão do que um dedo. No iPad ou iPhone, instala o layerling através de Partilhar → «Adicionar ao ecrã principal» para que a regra dos sete dias do Safari não apague os teus projetos.
@@ -555,6 +561,14 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 Escolhe {{ui:shape.loft}} na biblioteca de formas (em {{ui:library.section.vessels}}). Define os dois contornos como {{ui:loft.round}}, dá à base e ao topo largura e comprimento próprios (os teus dois diâmetros), ajusta a altura e uma {{ui:prop.loftWall}}, por exemplo 3 mm: o corpo passa a ser um tubo aberto nas duas pontas. {{ui:prop.loftTopWall}} dá ao topo uma parede própria, o deslocamento e a inclinação do topo inclinam-no para o lado, como num bico de vazamento, e {{ui:prop.loftSegments}} define o quão redondo fica.
 
 Mais informações: [Transição entre perfis](chapter:threads-and-mechanics#transicao-entre-perfis)
+
+### Como coloco um padrão Voronoi em qualquer corpo?
+
+Seleciona o corpo, clica em {{ui:editor.tool.hollow}}, deixa a direção em {{ui:shell.direction.inward}} e ativa {{ui:shell.openWall}}: as células de Voronoi atravessam toda a parede. {{ui:shell.openWallCell}} e {{ui:shell.openWallWeb}} definem a finura do padrão. Se não for possível cortar as células, por exemplo num corpo pequeno ou plano, torna-as mais pequenas. {{ui:shape.vase}} e um {{ui:shape.egg}} que abre têm a mesma opção nas próprias definições.
+
+Se o padrão deve ficar só na superfície, usa {{ui:inspector.surfaceTexture}} com o padrão {{ui:surfaceTexture.cells}}. Para uma placa plana com células, usa {{ui:shape.patties}} com o padrão {{ui:patties.pattern.cells}}; com {{ui:prop.pattiesMode}} em {{ui:patties.mode.pieces}} e transformadas em {{ui:inspector.hole}}, cortam as células noutro corpo quando agrupas os dois.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
 
 ### Como coloco um padrão Voronoi num ovo que abre?
 
