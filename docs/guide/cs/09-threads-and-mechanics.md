@@ -289,7 +289,7 @@ U souboru SVG je každý uzavřený obrys jedním nástrojem, kromě drobných s
 
 PDF se načte ve velikosti, kterou udává jeho stránka, takže sken listu, na kterém jste nástroje obkreslili perem, nepotřebuje formát papíru. Čte se jen první stránka a písmena se vynechají. {{ui:toolInsert.fromSelection}} místo toho vezme tvary z vašeho návrhu: vyberte je a jejich obrysy při pohledu shora se stanou lůžky, ve vlastní velikosti. Tvary, které se dotýkají, mají společné lůžko.
 
-Nová vložka začíná s nastavením poslední, kterou jste vytvořili, a s naposledy zvoleným listem papíru. Pro vložku do páru po několika týdnech uložte nastavení pod názvem v části {{ui:toolInsert.presets}} a vyberte ho tam znovu ze seznamu. Zůstane v tomto prohlížeči; úchopové prohlubně a popisky patří k jedné vložce a neukládají se s ním.
+Nová vložka začíná s nastavením poslední, kterou jste vytvořili, a s naposledy zvoleným listem papíru. Pro vložku do páru po několika týdnech uložte nastavení pod názvem v části {{ui:toolInsert.presets}} a vyberte ho tam znovu ze seznamu. Zůstane v tomto prohlížeči; šířka, tvar a hloubka prohlubní pro prsty se ukládají také, ne však jejich místa a texty popisků, protože ty patří k jedné vložce.
 
 Ostatní nastavení jsou pro obojí stejná:
 
@@ -300,6 +300,7 @@ Ostatní nastavení jsou pro obojí stejná:
 - **{{ui:toolInsert.chamfer}}:** zkosí horní hrany lůžek pod úhlem 45°, 0 až 5 mm, aby nástroj snáz zapadl. Při 0 zůstane hrana ostrá. Zkosení vzniká po krocích nejvýše 0,2 mm, přibližně po jedné tiskové vrstvě, a nikdy neprořízne bok vložky.
 - **{{ui:toolInsert.gripDiameter}}:** šířka prohlubní pro prsty, 8 až 50 mm. Kliknutím do obrázku {{ui:toolInsert.view.pockets}} vložíte kulatou prohlubeň hlubokou jako lůžka, aby se prst dostal pod nástroj - nejlépe napříč přes dřík, napůl vedle něj. Tažením prohlubeň posunete, dalším kliknutím na ni ji odstraníte; může jich být až 24. Tečka označuje střed každé prohlubně a čárkovaný kruh ukazuje, kam další kliknutí jednu přidá.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} jde svisle dolů a má rovné dno; {{ui:toolInsert.gripShape.round}} vyhloubí prohlubeň jako misku až ke dnu lůžek, což je příjemnější pro prst.
+- **{{ui:toolInsert.gripDepth}}:** jak hluboké jsou prohlubně pro prsty, 0,5 až 120 mm. Při 0, jako na začátku, jsou stejně hluboké jako lůžka. Pro tenký nástroj v hlubokém lůžku stačí mělčí prohlubeň; s hlubší se prst dostane dál pod nástroj. Vždy pod ní zůstane nejméně 0,6 mm dna, u boxu Gridfinity nad nožkami; když zvětšíte {{ui:toolInsert.floor}}, může být prohlubeň hlubší.
 - **{{ui:toolInsert.labels}}:** text vyrytý vedle lůžka, aby bylo vidět, které nářadí kam patří. Každé lůžko má pole se stejným číslem jako v obrázku; prázdné pole nevytvoří popisek. Popisek stojí před svým lůžkem; tlačítko vedle pole ho otočí a umístí vpravo od lůžka, pro dlouhé nářadí ležící na výšku. Popisek přesunete tažením v obrázku. Zčervená tam, kde zasahuje do lůžka, prohlubně pro prsty nebo jiného popisku. {{ui:toolInsert.labelSize}} (3 až 30 mm) a {{ui:toolInsert.labelDepth}} (0,2 až 5 mm) platí pro všechny popisky a vložka se zvětší, aby se vešly.
 
 V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:

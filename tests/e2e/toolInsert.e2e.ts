@@ -170,6 +170,29 @@ describe("the tool insert as a group", () => {
     expect(extent(insert).height).toBeCloseTo(10, 3);
   });
 
+  it("cuts the grip recesses as deep as set for them, shallower and deeper than the pockets (Discussion #3249)", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const plain = settings({ clearance: 1, pocketDepth: 8, floor: 3, rim: 10, cornerRadius: 0, gripDiameter: 20 });
+    // One on the pocket's middle, all of it inside: only what lies below the pocket's floor is taken away.
+    const inside = [{ id: "a", x: 60, y: 35 }];
+    const solid = async (patch: Partial<ToolInsertSettings>) => meshVolume((await toolInsertShape(outline, { ...plain, ...patch }, LIMIT)).importedMesh!.positions);
+    const without = await solid({});
+    expect(Math.abs(without - await solid({ grips: inside, gripDepth: 4 }))).toBeLessThan(1);
+    const deeper = without - await solid({ grips: inside, gripDepth: 10 });
+    expect(deeper).toBeGreaterThan(Math.PI * 100 * 2 * 0.97);
+    expect(deeper).toBeLessThan(Math.PI * 100 * 2 * 1.01);
+    // Beside the pocket, half as deep takes half as much.
+    const beside = [{ id: "a", x: 60, y: 45 }];
+    const full = without - await solid({ grips: beside });
+    expect((without - await solid({ grips: beside, gripDepth: 4 })) / full).toBeCloseTo(0.5, 2);
+    const round = await toolInsertShape(outline, { ...plain, grips: beside, gripShape: "round", gripDepth: 50 }, LIMIT);
+    // Held at 0.6 mm of floor, and the insert keeps the depth that was asked for.
+    expect(round.groupedShapes![2]).toMatchObject({ kind: "sphere", height: 20.8 });
+    expect(round.groupedShapes![2].elevation).toBeCloseTo(0.6, 6);
+    expect(extent(round).height).toBeCloseTo(11, 3);
+    expect(toolInsertOf(round)?.settings.gripDepth).toBe(50);
+  });
+
   it("makes a Gridfinity block of half cells, each with a foot of its own, as wide as one and a half (Discussion #3249)", async () => {
     // 50 x 20 mm of pocket: two cells of 42 mm wide, or three of 21.
     const outline = outlineOf(sheet(120, 70, (x, y) => x >= 30 && x <= 78 && y >= 25 && y <= 43), 1);

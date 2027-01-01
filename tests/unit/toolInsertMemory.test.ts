@@ -56,6 +56,17 @@ describe("the settings kept for the next insert", () => {
     expect(deleteToolInsertPreset("Bench").map((preset) => preset.name)).toEqual(["Top drawer"]);
   });
 
+  it("keep how wide and deep the grip recesses are and their shape, with the last insert and under a name", () => {
+    const hand = { gripDiameter: 26, gripDepth: 7.5, gripShape: "round" as const };
+    const set = settingsOf({ ...hand, grips: [{ id: "grip-1", x: 1, y: 2 }] });
+    writeToolInsertSettings(set);
+    expect(readToolInsertSettings()).toEqual({ ...TOOL_INSERT_DEFAULTS, ...hand });
+    expect(saveToolInsertPreset("My hand", set)![0].settings).toEqual(toolInsertBasics(settingsOf(hand)));
+    // A set saved before the recesses had a depth of their own keeps them as deep as the pockets.
+    window.localStorage.setItem("layerling.toolInsert.presets", JSON.stringify([{ name: "Old", settings: { gripDiameter: 30 } }]));
+    expect(readToolInsertPresets()[0].settings).toMatchObject({ gripDiameter: 30, gripDepth: 0 });
+  });
+
   it("take no more names than there is room for, but the ones there can still be replaced", () => {
     for (let index = 0; index < MAX_TOOL_INSERT_PRESETS; index += 1) expect(saveToolInsertPreset(`Set ${index}`, TOOL_INSERT_DEFAULTS)).not.toBeNull();
     expect(saveToolInsertPreset("One more", TOOL_INSERT_DEFAULTS)).toBeNull();
@@ -142,6 +153,22 @@ describe("the window", () => {
     await click(host, "tool-insert-preset-delete");
     expect(readToolInsertPresets()).toEqual([]);
     expect(list.value).toBe("");
+  });
+
+  it("sets how deep the grip recesses go, and says so where the floor holds them (Discussion #3249)", async () => {
+    const create = onCreate();
+    const host = mount(create, { editing: { id: "a", record: record({ pocketDepth: 10, floor: 2 }) } });
+    const field = host.querySelector<HTMLInputElement>('input[type="range"][aria-label="Grip recess depth"]')!;
+    expect(field.value).toBe("0");
+    set(field, "6");
+    expect(find(host, "tool-insert-grip-depth-held")).toBeNull();
+    await click(host, "tool-insert-ok");
+    expect(create.mock.calls[0][1].gripDepth).toBe(6);
+    set(field, "20");
+    expect(find(host, "tool-insert-grip-depth-held")!.textContent).toMatch(/11\.4/);
+    // Picking the standard settings takes the depth back to the pockets'.
+    set(find<HTMLSelectElement>(host, "tool-insert-preset")!, "standard");
+    expect(field.value).toBe("0");
   });
 
   it("says the size of a bin on the half-size grid in whole cells and a half", async () => {

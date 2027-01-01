@@ -23,15 +23,16 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  * The tray is a box with rounded corners, as large as the pockets and a rim need or of a size typed in to
  * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. The pockets' rims may
  * be bevelled, so a tool drops in more easily. Grip recesses are round holes set at the pockets' edges, as deep as
- * the pockets, to get a finger under the tool: straight down, or a round hollow. A pocket can have a label, a text
- * engraved in the tray's top beside it (Discussion #3084, toolInsertLabels.ts), so it shows which tool goes where.
+ * the pockets or of a depth of their own, to get a finger under the tool: straight down, or a round hollow. A pocket
+ * can have a label, a text engraved in the tray's top beside it (Discussion #3084, toolInsertLabels.ts), so it shows
+ * which tool goes where.
  */
 
 /** The tray the pockets are cut into: a plain box, or a Gridfinity bin filled to the top. */
 export type ToolInsertBase = "box" | "gridfinity";
 /** A grip recess: where its middle lies, in mm from the picture's left and top edge. */
 export type ToolInsertGrip = { id: string; x: number; y: number };
-/** A grip recess straight down with a flat bottom, or a round hollow that runs down to the pocket's floor. */
+/** A grip recess straight down with a flat bottom, or a round hollow that runs down to the recess's depth. */
 export type ToolInsertGripShape = "straight" | "round";
 export const TOOL_INSERT_GRIP_SHAPES: readonly ToolInsertGripShape[] = ["straight", "round"];
 
@@ -71,6 +72,8 @@ export type ToolInsertSettings = {
   cornerRadius: number;
   /** How wide a grip recess is, in mm. */
   gripDiameter: number;
+  /** How deep a grip recess is, in mm (Discussion #3249); 0: as deep as the pockets, also when their depth changes. */
+  gripDepth: number;
   gripShape: ToolInsertGripShape;
   grips: ToolInsertGrip[];
   /** A Gridfinity bin counted in half cells of 21 mm, each with a foot of its own, so it can be 1.5 cells wide (Discussion #3249). */
@@ -99,6 +102,9 @@ export const MAX_TOOL_INSERT_CORNER_RADIUS = 20;
 export const MIN_TOOL_INSERT_GRIP = 8;
 export const MAX_TOOL_INSERT_GRIP = 50;
 export const MAX_TOOL_INSERT_GRIPS = 24;
+/** The limits of a grip recess's own depth, in mm; 0 stands for the pockets' depth. */
+export const MIN_TOOL_INSERT_GRIP_DEPTH = 0.5;
+export const MAX_TOOL_INSERT_GRIP_DEPTH = MAX_TOOL_INSERT_POCKET_DEPTH;
 /** The most labels, the most characters in one, and the limits of their letters' height and depth, in mm. */
 export const MAX_TOOL_INSERT_LABELS = 60;
 export const MAX_TOOL_INSERT_LABEL_LENGTH = 40;
@@ -123,6 +129,7 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   depth: 100,
   cornerRadius: 2,
   gripDiameter: 22,
+  gripDepth: 0,
   gripShape: "straight",
   grips: [],
   halfGrid: false,
@@ -157,6 +164,12 @@ function normalizeLabels(input: unknown): ToolInsertLabel[] {
     }));
 }
 
+/** A grip recess's own depth within its limits, or 0 (as deep as the pockets) for none, nothing above 0 or no number. */
+function normalizeGripDepth(input: unknown) {
+  const depth = hundredth(within(input, 0, MAX_TOOL_INSERT_GRIP_DEPTH, 0));
+  return depth > 0 ? Math.max(MIN_TOOL_INSERT_GRIP_DEPTH, depth) : 0;
+}
+
 /** Settings as they are used: every value within its limits, what is missing or no number as the defaults have it. */
 export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> | null | undefined): ToolInsertSettings {
   const base = TOOL_INSERT_DEFAULTS;
@@ -175,6 +188,7 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
     depth: hundredth(within(input?.depth, MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE, base.depth)),
     cornerRadius: hundredth(within(input?.cornerRadius, 0, MAX_TOOL_INSERT_CORNER_RADIUS, base.cornerRadius)),
     gripDiameter: hundredth(within(input?.gripDiameter, MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP, base.gripDiameter)),
+    gripDepth: normalizeGripDepth(input?.gripDepth),
     gripShape: input?.gripShape === "round" ? "round" : "straight",
     grips: grips
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
@@ -737,6 +751,22 @@ export function toolInsertChamfer(settings: ToolInsertSettings, plan: ToolInsert
   const dy = radius - inY;
   const corner = dx > 0 && dy > 0 ? radius - Math.hypot(dx, dy) - MIN_TOOL_INSERT_WALL : Infinity;
   return hundredth(Math.max(0, Math.min(settings.chamfer, pocketDepth, room, corner)));
+}
+
+/** How deep the pockets are cut, in mm: as set, but never through the insert. */
+export function toolInsertPocketDepth(settings: ToolInsertSettings, plan: ToolInsertPlan) {
+  return Math.min(settings.pocketDepth, plan.height - 0.2);
+}
+
+/**
+ * How deep the grip recesses are cut, in mm (Discussion #3249): as deep as the pockets, or as set for them - shallower,
+ * or deeper to reach further under a tool, as far as the thinnest floor stays below them, in a bin above its feet.
+ */
+export function toolInsertGripDepth(settings: ToolInsertSettings, plan: ToolInsertPlan) {
+  const pocket = toolInsertPocketDepth(settings, plan);
+  if (!settings.gripDepth) return pocket;
+  const most = plan.height - (plan.cells ? GRIDFINITY_FOOT_HEIGHT : 0) - MIN_TOOL_INSERT_FLOOR;
+  return hundredth(Math.min(settings.gripDepth, Math.max(pocket, most)));
 }
 
 /** The grip recesses that reach into the insert, each as the middle of its round on the insert, in mm from the insert's middle. */

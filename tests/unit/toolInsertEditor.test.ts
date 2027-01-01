@@ -14,6 +14,7 @@ import {
   MAX_TOOL_INSERT_CORNER_RADIUS,
   MAX_TOOL_INSERT_FLOOR,
   MAX_TOOL_INSERT_GRIP,
+  MAX_TOOL_INSERT_GRIP_DEPTH,
   MAX_TOOL_INSERT_GRIPS,
   MAX_TOOL_INSERT_POCKET_DEPTH,
   MAX_TOOL_INSERT_RIM,
@@ -22,6 +23,7 @@ import {
   MIN_TOOL_INSERT_CLEARANCE,
   MIN_TOOL_INSERT_FLOOR,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_GRIP_DEPTH,
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
@@ -263,6 +265,8 @@ describe("layerling_create_tool_insert", () => {
     expect(properties.depth).toMatchObject({ minimum: MIN_TOOL_INSERT_SIZE, maximum: MAX_TOOL_INSERT_SIZE });
     expect(properties.cornerRadius).toMatchObject({ minimum: 0, maximum: MAX_TOOL_INSERT_CORNER_RADIUS });
     expect(properties.gripDiameter).toMatchObject({ minimum: MIN_TOOL_INSERT_GRIP, maximum: MAX_TOOL_INSERT_GRIP });
+    expect(properties.gripDepth).toMatchObject({ minimum: 0, maximum: MAX_TOOL_INSERT_GRIP_DEPTH });
+    expect(tool.description).toContain(`(${MIN_TOOL_INSERT_GRIP_DEPTH} to ${MAX_TOOL_INSERT_GRIP_DEPTH}; 0, the default`);
     expect(properties.base.enum).toEqual(["box", "gridfinity"]);
     expect(properties.grips).toMatchObject({ type: "array", maxItems: MAX_TOOL_INSERT_GRIPS });
     expect(properties.grips.items?.required).toEqual(["x", "z"]);

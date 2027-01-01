@@ -5,8 +5,8 @@ import { normalizeToolInsertSettings, TOOL_INSERT_DEFAULTS, type ToolInsertSetti
 /*
  * What the tool insert window keeps in this browser (Discussion #3249), so a second insert to go with one made weeks ago
  * does not have to be set up again: the settings of the last insert made, sets of settings saved under a name, and the
- * sheet of paper last chosen. What belongs to one picture - the grip recesses, the labels' texts, the sensitivity that is
- * found for each photo - is not kept.
+ * sheet of paper last chosen. What belongs to one picture - where the grip recesses are, the labels' texts, the sensitivity
+ * that is found for each photo - is not kept; how wide and deep the recesses are and their shape is, as it suits a hand.
  */
 
 const LAST_KEY = "layerling.toolInsert.settings";
