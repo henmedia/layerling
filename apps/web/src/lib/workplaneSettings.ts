@@ -69,6 +69,7 @@ import {
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
   MIN_GRIDFINITY_LABEL_WEDGE_ANGLE,
+  normalizeGridfinityLabelCatchHeight,
   normalizeGridfinityLabelWedgePull,
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
@@ -172,6 +173,7 @@ import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/hous
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS } from "@/lib/latticeTowerLimits";
 import { isPanelScaleChoice, isPanelScaleSwitch, isPanelScaleText, normalizePanelScaleLabels, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_LIMITS } from "@/lib/panelScaleLimits";
+import { isWheelChoice, isWheelCount, isWheelSwitch, isWheelText, normalizeWheelText, WHEEL_CHOICES, WHEEL_LIMITS, wheelKeysOf, type WheelNumberKey } from "@/lib/modelWheel";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatformLimits";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brickLimits";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBraillePlateSize, normalizeBrailleText, type BrailleNumberKey } from "@/lib/brailleLimits";
@@ -599,7 +601,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophane", "lithophaneStand", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophane", "lithophaneStand", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "tyre", "rim", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -977,6 +979,15 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], PANEL_SCALE_LIMITS[key].min, PANEL_SCALE_LIMITS[key].max, key === "panelScaleSteps" || key === "panelScaleMinor");
       }
     }
+    if (kind === "tyre" || kind === "rim") {
+      // Discussion #2875: each measure within its limits (lib/modelWheel), the choices and switches it knows, each line of text as it is kept.
+      for (const key of wheelKeysOf(kind)) {
+        if (isWheelChoice(key)) Object.assign(entry, { [key]: (WHEEL_CHOICES[key] as readonly unknown[]).includes(source[key]) ? source[key] : fallbackEntry?.[key] });
+        else if (isWheelSwitch(key)) entry[key] = typeof source[key] === "boolean" ? source[key] : fallbackEntry?.[key];
+        else if (isWheelText(key)) entry[key] = typeof source[key] === "string" ? normalizeWheelText(key, source[key]) : fallbackEntry?.[key];
+        else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], WHEEL_LIMITS[key as WheelNumberKey].min, WHEEL_LIMITS[key as WheelNumberKey].max, isWheelCount(key));
+      }
+    }
     if (kind === "gratingPlatform") {
       // Discussion #2637: each measure within its limits (lib/gratingPlatform), the switches on or off, a grating, bar direction and opening it knows.
       for (const key of GRATING_PLATFORM_KEYS) {
@@ -1166,6 +1177,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelCorner = source.gridfinityLabelCorner === "round" || source.gridfinityLabelCorner === "chamfer" ? source.gridfinityLabelCorner : fallbackEntry?.gridfinityLabelCorner;
       entry.gridfinityLabelCornerSize = optionalShapeNumber(source.gridfinityLabelCornerSize, fallbackEntry?.gridfinityLabelCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityLabelSwap = typeof source.gridfinityLabelSwap === "boolean" ? source.gridfinityLabelSwap : fallbackEntry?.gridfinityLabelSwap;
+      entry.gridfinityLabelCatch = typeof source.gridfinityLabelCatch === "boolean" ? source.gridfinityLabelCatch : fallbackEntry?.gridfinityLabelCatch;
+      entry.gridfinityLabelCatchShelf = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchShelf) ?? fallbackEntry?.gridfinityLabelCatchShelf;
+      entry.gridfinityLabelCatchWall = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchWall) ?? fallbackEntry?.gridfinityLabelCatchWall;
       entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" || source.gridfinityLabelOutsideBack === "wedge" ? source.gridfinityLabelOutsideBack : fallbackEntry?.gridfinityLabelOutsideBack;
       entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" || source.gridfinityLabelOutsideFront === "wedge" ? source.gridfinityLabelOutsideFront : fallbackEntry?.gridfinityLabelOutsideFront;
       entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" || source.gridfinityLabelOutsideLeft === "wedge" ? source.gridfinityLabelOutsideLeft : fallbackEntry?.gridfinityLabelOutsideLeft;

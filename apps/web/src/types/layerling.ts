@@ -79,6 +79,8 @@ export type ShapeKind =
   | "gratingPlatform"
   | "latticeTower"
   | "panelScale"
+  | "tyre"
+  | "rim"
   | "brick"
   | "braille"
   | "mesh";
@@ -771,6 +773,71 @@ export type ShapeCustomization = {
   panelScaleArc?: boolean;
   panelScaleRotation?: number;
   panelScaleLabels?: string;
+  /**
+   * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
+   * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the
+   * tyre's outer diameter and width, the rim's diameter and its width between the flanges, the flanges' height and the play.
+   */
+  wheelPreset?: "car" | "offRoad" | "tractor" | "truck" | "balloon" | "buggy" | "slick";
+  wheelDesignation?: string;
+  wheelScale?: number;
+  wheelDiameter?: number;
+  wheelWidth?: number;
+  wheelRim?: number;
+  wheelRimWidth?: number;
+  wheelFlange?: number;
+  wheelPlay?: number;
+  /** Tyre: its cross-section (tread width, roundness of crown, shoulder and sidewall, solid or hollow with a wall), its tread (pattern, pitches round, depth, groove, rows, angle, reach over the shoulder, turned for the other side) and its sidewall (rings, ribbed ring, raised writing). */
+  tyreTreadWidth?: number;
+  tyreCrown?: number;
+  tyreShoulder?: number;
+  tyreSidewall?: number;
+  tyreHollow?: boolean;
+  tyreWall?: number;
+  tyreTread?: "slick" | "rib" | "road" | "allTerrain" | "mud" | "tractor" | "chevronBlocks" | "knobs";
+  tyreTreadCount?: number;
+  tyreTreadDepth?: number;
+  tyreGroove?: number;
+  tyreTreadRows?: number;
+  tyreTreadAngle?: number;
+  tyreTreadWrap?: number;
+  tyreTreadFlip?: boolean;
+  tyreTreadChamfer?: boolean;
+  tyreRings?: number;
+  tyreRibs?: number;
+  tyreText?: string;
+  tyreTextSize?: number;
+  tyreRelief?: number;
+  tyreInnerSide?: boolean;
+  /** Rim: spokes or a disc, flanges, wall, face (thickness, dish, cone), spokes (count, width, taper, twist, split), ventilation holes, hub, centre hole, the axle's seat, the bolt circle, a hub cap and a ring with bolts on the front flange. */
+  rimStyle?: "spokes" | "disc";
+  rimFlange?: "both" | "front";
+  rimWall?: number;
+  rimFace?: number;
+  rimDish?: number;
+  rimCone?: number;
+  rimSpokes?: number;
+  rimSpokeWidth?: number;
+  rimSpokeTaper?: number;
+  rimSpokeTwist?: number;
+  rimSpokeSplit?: number;
+  rimHoles?: number;
+  rimHoleSize?: number;
+  rimHoleShape?: "round" | "slot";
+  rimHub?: number;
+  rimHubLength?: number;
+  rimBore?: number;
+  rimAxle?: "none" | "round" | "d" | "square" | "hex";
+  rimAxleSize?: number;
+  rimAxleDepth?: number;
+  rimAxlePlay?: number;
+  rimBolts?: number;
+  rimBoltCircle?: number;
+  rimBoltSize?: number;
+  rimBoltStyle?: "holes" | "heads";
+  rimCap?: number;
+  rimRing?: boolean;
+  rimRingBolts?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -960,6 +1027,12 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -2733,6 +2806,71 @@ export type WorkplaneShape = {
   panelScaleArc?: boolean;
   panelScaleRotation?: number;
   panelScaleLabels?: string;
+  /**
+   * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
+   * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the
+   * tyre's outer diameter and width, the rim's diameter and its width between the flanges, the flanges' height and the play.
+   */
+  wheelPreset?: "car" | "offRoad" | "tractor" | "truck" | "balloon" | "buggy" | "slick";
+  wheelDesignation?: string;
+  wheelScale?: number;
+  wheelDiameter?: number;
+  wheelWidth?: number;
+  wheelRim?: number;
+  wheelRimWidth?: number;
+  wheelFlange?: number;
+  wheelPlay?: number;
+  /** Tyre: its cross-section (tread width, roundness of crown, shoulder and sidewall, solid or hollow with a wall), its tread (pattern, pitches round, depth, groove, rows, angle, reach over the shoulder, turned for the other side) and its sidewall (rings, ribbed ring, raised writing). */
+  tyreTreadWidth?: number;
+  tyreCrown?: number;
+  tyreShoulder?: number;
+  tyreSidewall?: number;
+  tyreHollow?: boolean;
+  tyreWall?: number;
+  tyreTread?: "slick" | "rib" | "road" | "allTerrain" | "mud" | "tractor" | "chevronBlocks" | "knobs";
+  tyreTreadCount?: number;
+  tyreTreadDepth?: number;
+  tyreGroove?: number;
+  tyreTreadRows?: number;
+  tyreTreadAngle?: number;
+  tyreTreadWrap?: number;
+  tyreTreadFlip?: boolean;
+  tyreTreadChamfer?: boolean;
+  tyreRings?: number;
+  tyreRibs?: number;
+  tyreText?: string;
+  tyreTextSize?: number;
+  tyreRelief?: number;
+  tyreInnerSide?: boolean;
+  /** Rim: spokes or a disc, flanges, wall, face (thickness, dish, cone), spokes (count, width, taper, twist, split), ventilation holes, hub, centre hole, the axle's seat, the bolt circle, a hub cap and a ring with bolts on the front flange. */
+  rimStyle?: "spokes" | "disc";
+  rimFlange?: "both" | "front";
+  rimWall?: number;
+  rimFace?: number;
+  rimDish?: number;
+  rimCone?: number;
+  rimSpokes?: number;
+  rimSpokeWidth?: number;
+  rimSpokeTaper?: number;
+  rimSpokeTwist?: number;
+  rimSpokeSplit?: number;
+  rimHoles?: number;
+  rimHoleSize?: number;
+  rimHoleShape?: "round" | "slot";
+  rimHub?: number;
+  rimHubLength?: number;
+  rimBore?: number;
+  rimAxle?: "none" | "round" | "d" | "square" | "hex";
+  rimAxleSize?: number;
+  rimAxleDepth?: number;
+  rimAxlePlay?: number;
+  rimBolts?: number;
+  rimBoltCircle?: number;
+  rimBoltSize?: number;
+  rimBoltStyle?: "holes" | "heads";
+  rimCap?: number;
+  rimRing?: boolean;
+  rimRingBolts?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2943,6 +3081,12 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */

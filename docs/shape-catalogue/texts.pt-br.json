@@ -239,6 +239,14 @@
   "about": "Uma bucha deslizante nos tamanhos dos rolamentos de esferas comuns: dois anéis sem esferas, impressos já montados, que giram um dentro do outro.",
   "example": "Um 608 impresso para girar um carretel em uma haste de 8 mm."
  },
+ "tyre": {
+  "about": "Um pneu para um modelo de carro, caminhão ou trator, dimensionado a partir de uma medida real de pneu e de uma escala, com vários desenhos de banda de rodagem para escolher.",
+  "example": "Um pneu off-road 335/80 R20 na escala 1:16 para um modelo de caminhão."
+ },
+ "rim": {
+  "about": "Uma roda que encaixa no pneu: raios ou disco, com cubo, parafusos e furo para o eixo.",
+  "example": "Uma roda de cinco raios com sextavado de 12 mm para um carro RC."
+ },
  "stepperMotor": {
   "about": "Um motor NEMA 17 em tamanho real.",
   "example": "Construir o suporte do motor de uma impressora."

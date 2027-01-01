@@ -14,7 +14,7 @@ import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { tubeHasActiveBell } from "@/lib/tubeBell";
-import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelCatchHeight, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -429,7 +429,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "lithophane", "lithophaneStand", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "lithophane", "lithophaneStand", "tyre", "rim", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -1087,6 +1087,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     if (typeof next.gridfinityLabelWedgeAngle === "number") next.gridfinityLabelWedgeAngle = normalizeGridfinityLabelWedgeAngle(next.gridfinityLabelWedgeAngle);
     // A pull's height as the settings row stores it, none for 0 or anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_WEDGE_PULL_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelWedgePull(next[key]) || undefined;
+    // The label catch's ridges as the geometry reads them (Discussion #2509), undefined, for the default, for anything but a number.
+    for (const key of ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"] as const) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelCatchHeight(next[key]);
     // A wall label's own length and width as the geometry reads them (Discussion #2509), none for anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideLength(next[key]);
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideWidth(next[key]);
@@ -1673,6 +1675,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelCorner === b.gridfinityLabelCorner &&
     a.gridfinityLabelCornerSize === b.gridfinityLabelCornerSize &&
     a.gridfinityLabelSwap === b.gridfinityLabelSwap &&
+    a.gridfinityLabelCatch === b.gridfinityLabelCatch &&
+    a.gridfinityLabelCatchShelf === b.gridfinityLabelCatchShelf &&
+    a.gridfinityLabelCatchWall === b.gridfinityLabelCatchWall &&
     a.gridfinityLabelOutsideBack === b.gridfinityLabelOutsideBack &&
     a.gridfinityLabelOutsideFront === b.gridfinityLabelOutsideFront &&
     a.gridfinityLabelOutsideLeft === b.gridfinityLabelOutsideLeft &&
@@ -1956,6 +1961,64 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.panelScaleArc === b.panelScaleArc &&
     a.panelScaleRotation === b.panelScaleRotation &&
     a.panelScaleLabels === b.panelScaleLabels &&
+    a.wheelPreset === b.wheelPreset &&
+    a.wheelDesignation === b.wheelDesignation &&
+    a.wheelScale === b.wheelScale &&
+    a.wheelDiameter === b.wheelDiameter &&
+    a.wheelWidth === b.wheelWidth &&
+    a.wheelRim === b.wheelRim &&
+    a.wheelRimWidth === b.wheelRimWidth &&
+    a.wheelFlange === b.wheelFlange &&
+    a.wheelPlay === b.wheelPlay &&
+    a.tyreTreadWidth === b.tyreTreadWidth &&
+    a.tyreCrown === b.tyreCrown &&
+    a.tyreShoulder === b.tyreShoulder &&
+    a.tyreSidewall === b.tyreSidewall &&
+    a.tyreHollow === b.tyreHollow &&
+    a.tyreWall === b.tyreWall &&
+    a.tyreTread === b.tyreTread &&
+    a.tyreTreadCount === b.tyreTreadCount &&
+    a.tyreTreadDepth === b.tyreTreadDepth &&
+    a.tyreGroove === b.tyreGroove &&
+    a.tyreTreadRows === b.tyreTreadRows &&
+    a.tyreTreadAngle === b.tyreTreadAngle &&
+    a.tyreTreadWrap === b.tyreTreadWrap &&
+    a.tyreTreadFlip === b.tyreTreadFlip &&
+    a.tyreTreadChamfer === b.tyreTreadChamfer &&
+    a.tyreRings === b.tyreRings &&
+    a.tyreRibs === b.tyreRibs &&
+    a.tyreText === b.tyreText &&
+    a.tyreTextSize === b.tyreTextSize &&
+    a.tyreRelief === b.tyreRelief &&
+    a.tyreInnerSide === b.tyreInnerSide &&
+    a.rimStyle === b.rimStyle &&
+    a.rimFlange === b.rimFlange &&
+    a.rimWall === b.rimWall &&
+    a.rimFace === b.rimFace &&
+    a.rimDish === b.rimDish &&
+    a.rimCone === b.rimCone &&
+    a.rimSpokes === b.rimSpokes &&
+    a.rimSpokeWidth === b.rimSpokeWidth &&
+    a.rimSpokeTaper === b.rimSpokeTaper &&
+    a.rimSpokeTwist === b.rimSpokeTwist &&
+    a.rimSpokeSplit === b.rimSpokeSplit &&
+    a.rimHoles === b.rimHoles &&
+    a.rimHoleSize === b.rimHoleSize &&
+    a.rimHoleShape === b.rimHoleShape &&
+    a.rimHub === b.rimHub &&
+    a.rimHubLength === b.rimHubLength &&
+    a.rimBore === b.rimBore &&
+    a.rimAxle === b.rimAxle &&
+    a.rimAxleSize === b.rimAxleSize &&
+    a.rimAxleDepth === b.rimAxleDepth &&
+    a.rimAxlePlay === b.rimAxlePlay &&
+    a.rimBolts === b.rimBolts &&
+    a.rimBoltCircle === b.rimBoltCircle &&
+    a.rimBoltSize === b.rimBoltSize &&
+    a.rimBoltStyle === b.rimBoltStyle &&
+    a.rimCap === b.rimCap &&
+    a.rimRing === b.rimRing &&
+    a.rimRingBolts === b.rimRingBolts &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&

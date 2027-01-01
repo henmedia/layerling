@@ -141,6 +141,8 @@ Alle former med hver indstilling, dens område og virkning findes også i [formk
 | {{ui:shape.latch}} | En udvendig kasselås af to vægstifter og en klikbøjle. Vælg {{ui:prop.snapFitPart}} for begge sammen eller hver for sig, og tilpas lågsamlingen med {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | En lige afstivningsribbe eller trekantet hjørnestøtte, der styrker tynde vægge og bunde. Slå {{ui:prop.ribFoot}} til for en bredere fod mod vridning. |
 | {{ui:shape.panelScale}} | Skalastreger og opretstående tal til frontplader i stilen {{ui:panelScale.type.dial}} eller {{ui:panelScale.type.linear}} under {{ui:panelScale.type}}. Skift til {{ui:inspector.hole}} for at forsænke den, og brug {{ui:panelScale.addShaftHole}} eller {{ui:panelScale.addSliderSlot}} til en matchende udskæring. |
+| {{ui:shape.tyre}} | Et dæk til modelbiler, lastbiler og traktorer. Vælg et {{ui:wheel.preset}}, eller skriv en rigtig {{ui:wheel.designation}} og en {{ui:wheel.scale}}, og indstil så tværsnittet, {{ui:tyre.tread}} og {{ui:tyre.text}}. {{ui:wheel.addRim}} lægger den fælg i, der passer til. |
+| {{ui:shape.rim}} | Fælgen til et dæk med de samme mål, med eger eller en skive under {{ui:rim.style}}, et nav med {{ui:rim.bolts}} og {{ui:rim.cap}} og et {{ui:rim.axle}} til en rund, D-formet, firkantet eller sekskantet aksel. {{ui:wheel.addTyre}} lægger det dæk på, der passer til. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -936,6 +938,23 @@ Når du ændrer en indstilling, bliver den øverste ende, hvor den er. Ændr st�
 Vil du bygge en hel bane i editoren, så flyt det næste stykkes øverste ende hen til den nederste ende af det forrige, i samme højde. Banen er et eksakt legeme: du kan afrunde dens kanter, og STEP-eksporten skriver den som et sådant.
 
 ![Kuglebaner: en lige med rund rende, en med flad bund, en kurve og en spiral.](shot:marble-track)
+
+## Dæk og fælge
+
+{{ui:shape.tyre}} og {{ui:shape.rim}} under {{ui:library.section.mechanics}} er to former, der passer til hinanden, til modelbiler, lastbiler og traktorer og til dine egne små hjul. Begge ligger fladt, med akslen pegende opad og hjulets yderside øverst.
+
+- **Begynd med et forvalg:** {{ui:wheel.preset}} har syv færdige hjul: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} og {{ui:wheel.preset.slick}}. Et forvalg sætter alle indstillinger, og dækket og fælgen fra samme forvalg passer sammen.
+- **Størrelse fra et rigtigt dæk:** skriv den størrelse, der står på et rigtigt dæk, i {{ui:wheel.designation}}, for eksempel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 eller 1300x530-533, og vælg din models {{ui:wheel.scale}}, fra 1:5 til 1:160 eller din egen målestok. Målene i millimeter regnes ud fra de to. Du kan også lade feltet stå tomt og selv skrive {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} og {{ui:wheel.flange}}. Mønsteret, navet og de andre detaljer bliver større og mindre med størrelsen.
+- **Dæk og fælg som sæt:** {{ui:wheel.addRim}} på et dæk, eller {{ui:wheel.addTyre}} på en fælg, lægger den anden del på plads med de samme mål. {{ui:wheel.play}} er afstanden mellem de to (0,15 mm til at begynde med). Print dem hver for sig, eller gruppér dem til én del. Til én del sætter du spillerummet lidt under nul, så de to overlapper.
+- **Tværsnit:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} og {{ui:tyre.sidewall}} fører dækket fra et fladt bildæk til et rundt ballondæk. {{ui:tyre.hollow}} med {{ui:tyre.wall}} giver et hult dæk til fleksibelt filament.
+- **Mønster:** {{ui:tyre.tread}} har et vejmønster, ribber, en slick, terrænklodser, mudder- og militærklodser, klodser i V-form, traktorribber og knopper. Indstil {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} og {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} vender mønsteret om til hjulet på den anden side af køretøjet.
+- **Sidevæg:** {{ui:tyre.text}} sætter din egen hævede skrift på den ydre sidevæg. {{ui:tyre.rings}} og {{ui:tyre.ribs}} tilføjer ringe og en ring af korte ribber. {{ui:tyre.innerSide}} sætter også alle tre på den indre sidevæg.
+- **Fælg:** {{ui:rim.style}} er eger eller en skive. Indstil {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} og {{ui:rim.spokeSplit}}, eller {{ui:rim.holes}} til en stålfælg. {{ui:rim.dish}} giver en fælg med dyb kant, {{ui:rim.ring}} en beadlock-ring eller låseringen på en lastbilfælg.
+- **Nav og aksel:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} på en {{ui:rim.boltCircle}} som bolthoveder eller huller, en {{ui:rim.cap}} og et {{ui:rim.axle}} til en rund, D-formet, firkantet eller sekskantet aksel med {{ui:rim.axlePlay}}. En sekskant på 12 mm passer til hjulmedbringerne på RC-biler i 1:10.
+
+**Print:** print dækket liggende. {{ui:tyre.treadChamfer}} giver undersiden af hver mønsterklods en skråning på 45°, så mønsteret ikke skal have støtte, og den indre sidevæg forbliver glat, så dækket ligger fladt på byggepladen. Slå skråningen fra til en resinprinter. Et dæk med runde sidevægge hviler på en smal ring og skal have støtte under den nederste sidevæg. Fælgens kanter skråner også 45°. En fælg med flad fælgmidte kan printes med forsiden nedad uden støtte. Under indstillingerne siger panelet, når et dæk eller en fælg skal have støtte.
+
+Begge er eksakte CAD-legemer til STEP-eksport. Et dæk med mere end 600 mønsterklodser eller mere end 16 bogstaver skrift bygges i stedet som et fint mesh. STEP-filen af et eksakt dæk er stor, omkring 10 til 40 MB, fordi hver klods har sine egne flader.
 
 ## Panelskala
 

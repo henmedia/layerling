@@ -239,6 +239,14 @@
   "about": "Siklócsapágy a szokásos golyóscsapágyak méretében: két golyó nélküli, helyben nyomtatott gyűrű, amelyek egymásban forognak.",
   "example": "Nyomtatott 608-as, hogy egy orsó forogjon egy 8 mm-es rúdon."
  },
+ "tyre": {
+  "about": "Gumiabroncs autó-, teherautó- vagy traktormodellhez, valódi abroncsméret és méretarány alapján méretezve, választható mintázattal.",
+  "example": "335/80 R20-as terepabroncs 1:16 méretarányban egy teherautó-modellhez."
+ },
+ "rim": {
+  "about": "Az abroncshoz illő felni: küllők vagy tárcsa, aggyal, csavarokkal és lyukkal a tengelynek.",
+  "example": "Ötküllős felni 12 mm-es hatszöggel egy RC-autóhoz."
+ },
  "stepperMotor": {
   "about": "Méretpontos NEMA 17 motor.",
   "example": "Egy nyomtató motortartójának megtervezése."

@@ -105,6 +105,22 @@ export const MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH = 504;
 export const MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH = 4;
 export const MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH = 60;
 
+/**
+ * The label catch's ridges (Discussion #2509), in mm: what a shelf's slot and a wall label get until they are set, both
+ * from a test print, and the least and the most a ridge is built with. 0 leaves it out.
+ */
+export const DEFAULT_GRIDFINITY_LABEL_CATCH_SHELF = 0.25;
+export const DEFAULT_GRIDFINITY_LABEL_CATCH_WALL = 0.15;
+export const MIN_GRIDFINITY_LABEL_CATCH = 0.1;
+export const MAX_GRIDFINITY_LABEL_CATCH = 0.6;
+
+/** A label catch ridge's height as stored, to 0.05 mm: 0 for none, then 0.1 to 0.6 mm; undefined, for its default, for anything but a number. */
+export function normalizeGridfinityLabelCatchHeight(value: unknown) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  if (value <= 0) return 0;
+  return Math.min(MAX_GRIDFINITY_LABEL_CATCH, Math.max(MIN_GRIDFINITY_LABEL_CATCH, Math.round(value * 20) / 20));
+}
+
 /** A wedge's pull as stored, to 0.1 mm: 0 for none, also for anything but a number above 0, then 0.4 to 2 mm. */
 export function normalizeGridfinityLabelWedgePull(value: unknown) {
   if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) return 0;

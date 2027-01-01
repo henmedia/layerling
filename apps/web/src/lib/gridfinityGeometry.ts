@@ -7,9 +7,9 @@ import { weldFlatScaled } from "@/lib/gridWeld";
 import { segmentSegmentDistance } from "@/lib/holePattern";
 import { findSketchOutlineIntersection } from "@/lib/sketchProfileValidation";
 import type { GridfinityCompartmentLabel, GridfinityCompartmentSplit, GridfinityLabelCorner, GridfinityLabelOutside, GridfinityOpening, GridfinityOutlinePoint, GridfinityType, SketchProfile, WorkplaneShape } from "@/types/layerling";
-import { MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
+import { DEFAULT_GRIDFINITY_LABEL_CATCH_SHELF, DEFAULT_GRIDFINITY_LABEL_CATCH_WALL, normalizeGridfinityLabelCatchHeight, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
 
-export { MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, MIN_GRIDFINITY_LABEL_WEDGE_PULL, MAX_GRIDFINITY_LABEL_WEDGE_PULL, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
+export { MIN_GRIDFINITY_LABEL_CATCH, MAX_GRIDFINITY_LABEL_CATCH, normalizeGridfinityLabelCatchHeight, MIN_GRIDFINITY_LABEL_TEXT_SIZE, GRIDFINITY_LABEL_FONTS, MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, MIN_GRIDFINITY_LABEL_WEDGE_PULL, MAX_GRIDFINITY_LABEL_WEDGE_PULL, normalizeGridfinityLabelWedgePull, MIN_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MAX_GRIDFINITY_LABEL_OUTSIDE_LENGTH, MIN_GRIDFINITY_LABEL_OUTSIDE_WIDTH, MAX_GRIDFINITY_LABEL_OUTSIDE_WIDTH, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth } from "@/lib/shapeSettingLimits";
 
 /*
  * Gridfinity (#381), the open storage system by Zack Freedman: bins on a 42 mm grid
@@ -531,6 +531,10 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityLabelCornerSize?: number;
   /** Swappable labels (Discussion #2509): every shelf with room takes a slot for a label printed apart. */
   gridfinityLabelSwap?: boolean;
+  /** Label catch (Discussion #2509): a ridge in every label slot that holds its label, the label itself unchanged. */
+  gridfinityLabelCatch?: boolean;
+  gridfinityLabelCatchShelf?: number;
+  gridfinityLabelCatchWall?: number;
   /** Wall labels (Discussion #2509): a pocket in the outside of a wall, or a wedge outside it, for a label printed apart. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
@@ -2673,9 +2677,10 @@ export type GridfinityLabelPieces = {
 
 /**
  * A swappable label's slot in a shelf (Discussion #2509): from and to along its wall, as the profile's, how far from the
- * wall it starts, and the label's length and width. Between the lips at its ends it is open at the top.
+ * wall it starts, the label's length and width, and how high the label catch's ridge stands in it, missing for none.
+ * Between the lips at its ends it is open at the top.
  */
-type GridfinityLabelSlot = { from: number; to: number; back: number; label: { length: number; width: number } };
+type GridfinityLabelSlot = { from: number; to: number; back: number; label: { length: number; width: number }; catch?: number };
 
 function clampLabel(value: number | undefined, fallback: number, min: number, max: number) {
   return Number.isFinite(value) ? clamp(value as number, min, max) : fallback;
@@ -2818,7 +2823,7 @@ export function gridfinityLabelPieces(shape: GridfinityShapeFields): GridfinityL
     const centre = clamp(sign * offset, -along + length / 2, along - length / 2);
     return { centre, length, short: [centre - length / 2 > -along + snap, centre + length / 2 < along - snap] };
   };
-  const pieces = labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top: plan.dividerTop, floor: plan.floor, land: labelLand(shape, plan), open: plan.open, wallThickness: plan.wallThickness, lean: labelTextLean(plan) });
+  const pieces = labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top: plan.dividerTop, floor: plan.floor, land: labelLand(shape, plan), open: plan.open, wallThickness: plan.wallThickness, lean: labelTextLean(plan), catchHeight: gridfinityLabelCatches(shape).shelf });
   // On a tray a text lowers the shelves under it (#1501), not one on a swappable label (Discussion #2509), which the top does
   // not change; they meet in the corners, so they all go down together.
   const lettered = pieces.shelves.some(({ profile, slot }) => !slot && gridfinityLabelText(shape[GRIDFINITY_LABEL_TEXT_KEYS[profile.wall]]) !== "");
@@ -2833,7 +2838,7 @@ type LabelSpan = { centre: number; length: number; short: boolean[] };
  * end, meet one another and the walls, and the corner pieces between them. An end at an open side runs out through it
  * as into a wall, and is cut off at the outline.
  */
-function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor, land, open, wallThickness, lean }: {
+function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor, land, open, wallThickness, lean, catchHeight }: {
   hx: number;
   hz: number;
   walls: GridfinityWall[];
@@ -2849,6 +2854,8 @@ function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor
   wallThickness: number;
   /** How far the lip's support leans in over the letters at the shelves' wall (labelTextLean). */
   lean: number;
+  /** How high the label catch's ridge stands in the slots, 0 for none (Discussion #2509). */
+  catchHeight: number;
 }): GridfinityLabelPieces {
   const alongOf = (wall: GridfinityWall) => (wall === "back" || wall === "front" ? hx : hz);
   const spans = new Map(walls.map((wall) => [wall, spanOf(wall, alongOf(wall))]));
@@ -3000,7 +3007,7 @@ function labelPiecesIn({ hx, hz, walls, widthOf, spanOf, size, round, top, floor
       // The label goes in from in front of the shelf, past the shelf on the wall facing it, or that wall's support.
       const facing = ({ back: "front", front: "back", left: "right", right: "left" } as const)[wall];
       const before = 2 * (wall === "back" || wall === "front" ? hz : hx) - width - (spans.has(facing) ? widthOf(facing) : back);
-      if (label.length >= LABEL_SWAP_MIN_LENGTH - 1e-9 && label.width >= LABEL_SWAP_MIN_WIDTH - 1e-9 && before >= label.width) shelf.slot = { from, to, back, label };
+      if (label.length >= LABEL_SWAP_MIN_LENGTH - 1e-9 && label.width >= LABEL_SWAP_MIN_WIDTH - 1e-9 && before >= label.width) shelf.slot = { from, to, back, label, catch: catchHeight || undefined };
     });
   }
   return { top, floor, land, inside: { hx, hz, radius: gridfinityInnerRadius(wallThickness), ...(open && LABEL_WALLS.some((wall) => open[wall]) ? { open, wallThickness } : {}) }, shelves, corners };
@@ -3049,6 +3056,52 @@ export function gridfinityLabelSlotCuts(pieces: GridfinityLabelPieces, shelf: Gr
     cut([[from, floor], [to, floor], [to, roof - LABEL_SWAP_LIP], [to - LABEL_SWAP_LIP, roof], [from + LABEL_SWAP_LIP, roof], [from, roof - LABEL_SWAP_LIP]]),
     cut([[from + LABEL_SWAP_LIP, floor], [to - LABEL_SWAP_LIP, floor], [to - LABEL_SWAP_LIP, pieces.top + LABEL_PAST], [from + LABEL_SWAP_LIP, pieces.top + LABEL_PAST]]),
   ];
+}
+
+/** How high the label catch's ridges stand in a shelf's slot and on a wall label's back, 0 for none (Discussion #2509). */
+export function gridfinityLabelCatches(shape: Pick<GridfinityShapeFields, "gridfinityLabelCatch" | "gridfinityLabelCatchShelf" | "gridfinityLabelCatchWall">) {
+  if (shape.gridfinityLabelCatch !== true) return { shelf: 0, wall: 0 };
+  return {
+    shelf: normalizeGridfinityLabelCatchHeight(shape.gridfinityLabelCatchShelf) ?? DEFAULT_GRIDFINITY_LABEL_CATCH_SHELF,
+    wall: normalizeGridfinityLabelCatchHeight(shape.gridfinityLabelCatchWall) ?? DEFAULT_GRIDFINITY_LABEL_CATCH_WALL,
+  };
+}
+
+/** Between the label's front edge and the ridge's foot, so the label is not pinched where it rests. */
+const LABEL_CATCH_PLAY = 0.1;
+/** How wide a shelf ridge's top is, before its ramp falls to the shelf's front edge. */
+const LABEL_CATCH_TOP = 0.2;
+/** How far a ridge reaches into the face it stands on, so the two are one body. */
+const LABEL_CATCH_SINK = 0.1;
+
+/**
+ * The label catch's ridge across a shelf slot's floor at its front edge, between the lips (Discussion #2509): 45 degrees
+ * up from the label, so the label rides over it on its way out too, and a ramp to the front. It sinks into the floor from
+ * the front edge back, so the shelf's front stays one face.
+ */
+export function gridfinityLabelSlotCatch(pieces: GridfinityLabelPieces, { slot, profile }: GridfinityLabelPieces["shelves"][number]): { start: Vec3[]; end: Vec3[] } | null {
+  if (!slot?.catch) return null;
+  const floor = pieces.top - LABEL_SWAP_FLOOR;
+  const face = slot.back + slot.label.width + LABEL_CATCH_PLAY;
+  const top = floor + slot.catch;
+  const section: Array<[v: number, y: number]> = [[face, floor - LABEL_CATCH_SINK], [profile.width, floor], [face + slot.catch + LABEL_CATCH_TOP, top], [face + slot.catch, top], [face, floor]];
+  const at = (u: number) => section.map(([v, y]): Vec3 => {
+    const p = labelPoint(profile.wall, pieces.inside.hx, pieces.inside.hz, u, v);
+    return [p.x, y, p.z];
+  });
+  return { start: at(slot.from + LABEL_SWAP_LIP), end: at(slot.to - LABEL_SWAP_LIP) };
+}
+
+/**
+ * The label catch's press ridge in a pocket or on a wedge (Discussion #2509): its section, pushed along the wall from lip
+ * to lip, its sides 40 degrees from the back, the most a pocket's upright back may overhang. `at` is the point `w`
+ * across the ridge from its middle and `n` out of the back, as (u out from the middle, y up).
+ */
+function labelPressRidge(shape: GridfinityShapeFields, from: number, to: number, at: (w: number, n: number) => [u: number, y: number]): GridfinityLabelRidge | null {
+  const { wall: height } = gridfinityLabelCatches(shape);
+  if (!height) return null;
+  const half = height / LABEL_OUTSIDE_SLOPE;
+  return { section: [at(-half, -LABEL_CATCH_SINK), at(half, -LABEL_CATCH_SINK), at(half, 0), at(0, height), at(-half, 0)], along: [from + LABEL_SWAP_LIP, to - LABEL_SWAP_LIP] };
 }
 
 /**
@@ -3135,7 +3188,11 @@ export type GridfinityLabelPocket = {
   outline: FlatPoint[];
   notch: { outline: FlatPoint[]; from: number } | null;
   pad: { section: Array<[u: number, y: number]>; along: [number, number] } | null;
+  ridge: GridfinityLabelRidge | null;
 };
+
+/** The label catch's ridge along a pocket's or wedge's back (Discussion #2509): a section as the pad's, pushed along the wall. */
+type GridfinityLabelRidge = { section: Array<[u: number, y: number]>; along: [number, number] };
 
 /**
  * Whether a wall's label on its outside is built, set in a pocket on a wall that has a label shelf or of a solid bin, set
@@ -3286,6 +3343,7 @@ export type GridfinityLabelWedge = {
   label: { length: number; width: number };
   section: Array<[u: number, y: number]>;
   pull: Array<[u: number, y: number]> | null;
+  ridge: GridfinityLabelRidge | null;
   along: [number, number];
   channel: { outline: Array<[across: number, out: number]>; origin: [number, number, number]; across: [number, number, number]; out: [number, number, number]; down: [number, number, number]; length: number };
 };
@@ -3359,7 +3417,10 @@ function labelPocket(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: G
       : end >= plan.floor - LABEL_OUTSIDE_PAD_SNAP ? [[intoWall, end], [inner, full]] : [[intoWall, plan.floor], [inner + (full - plan.floor) * LABEL_OUTSIDE_SLOPE, plan.floor], [inner, full]];
     pad = { section: [...section, [inner, plan.top], [intoWall, plan.top]], along: span };
   }
-  return { wall, from, to, label: { length, width }, bottom, above, outline, notch, pad };
+  // At the middle of the height the lips hold the label over, up to the wall's top, so the label does not tip.
+  const middle = bottom + (width - LABEL_OUTSIDE_RISE) / 2;
+  const ridge = labelPressRidge(shape, from, to, (w, n) => [face - LABEL_SWAP_FLOOR + n, middle + w]);
+  return { wall, from, to, label: { length, width }, bottom, above, outline, notch, pad, ridge };
 }
 
 /**
@@ -3470,7 +3531,9 @@ function labelWedge(shape: GridfinityShapeFields, plan: GridfinityPlan, wall: Gr
     down: [normal[0] * cos, -sin, normal[1] * cos] as [number, number, number],
     length: slope - LABEL_WEDGE_STOP - start,
   };
-  return { wall, label: { length, width }, section, pull, along: [from - LABEL_SWAP_RAIL, to + LABEL_SWAP_RAIL], channel };
+  // At the middle of the label resting on the stop.
+  const ridge = labelPressRidge(shape, from, to, (w, n) => onSlope(LABEL_WEDGE_STOP + width / 2 + w, n - LABEL_SWAP_FLOOR));
+  return { wall, label: { length, width }, section, pull, ridge, along: [from - LABEL_SWAP_RAIL, to + LABEL_SWAP_RAIL], channel };
 }
 
 /**
@@ -4221,7 +4284,7 @@ function compartmentLabelPieces(shape: GridfinityShapeFields, cell: GridfinityCo
       return { centre: (from + to) / 2, length: to - from, short };
     };
     // A divider stops at the shelf's top or under it, or up to 0.4 mm over a tray's shelf with a text: only the bin's wall has the lip's support leaning over the letters.
-    return labelPiecesIn({ hx: cell.hx, hz: cell.hz, walls: [side], widthOf: () => width, spanOf, size, round, top, floor: plan.floor, land, open: cell.open, wallThickness: plan.wallThickness, lean: cell.onWall[side] ? labelTextLean(plan) : 0 });
+    return labelPiecesIn({ hx: cell.hx, hz: cell.hz, walls: [side], widthOf: () => width, spanOf, size, round, top, floor: plan.floor, land, open: cell.open, wallThickness: plan.wallThickness, lean: cell.onWall[side] ? labelTextLean(plan) : 0, catchHeight: gridfinityLabelCatches(shape).shelf });
   };
   // A text lowers a tray's shelf (#1501), unless it goes on a swappable label (Discussion #2509) because the shelf has a
   // slot at the full top; the shelf is narrowed over lowered dividers at the top it is built at. A shelf narrowed out of its
@@ -5948,10 +6011,9 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     // wall as the inside here, and into the floor unless a side is open, where the floor's edge stands back on the foot.
     const inside = rimWall && inFoot ? rimInside(rimWall, LABEL_INSIDE_OVERLAP, opened ? 0 : LABEL_INSIDE_OVERLAP) : keep(Manifold.hull([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => post(grown.x + sx * (grown.hx - radius), grown.z + sz * (grown.hz - radius), r))));
     const trim = LABEL_WALLS.some((wall) => open[wall]) ? keep(Manifold.cube([size.width - 2 * LABEL_OPEN_TRIM, 4 * size.height, size.depth - 2 * LABEL_OPEN_TRIM], true)) : null;
-    const profileOf = (of: GridfinityLabelPieces) => (p: GridfinityLabelProfile) => {
-      const { start, end } = gridfinityLabelProfileEnds(of, p);
-      return keep(Manifold.hull([...start, ...end]));
-    };
+    // A convex section pushed from the one end to the other: the hull of the two.
+    const pushed = ({ start, end }: { start: Vec3[]; end: Vec3[] }) => keep(Manifold.hull([...start, ...end]));
+    const profileOf = (of: GridfinityLabelPieces) => (p: GridfinityLabelProfile) => pushed(gridfinityLabelProfileEnds(of, p));
     const cornerShape = (c: GridfinityLabelCornerShape) => {
       const { outline, circle } = gridfinityLabelCornerOutline(c);
       const block = keep(Manifold.hull(outline.flatMap((p): Vec3[] => [[p.x, y0, p.z], [p.x, y0 + height, p.z]])));
@@ -5994,9 +6056,10 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       return [
         ...of.shelves.map((shelf) => {
           const notched = shelf.notches.reduce((solid, notch) => keep(solid.subtract(cornerShape(notch))), profile(shelf.profile));
-          // A swappable label's slot (Discussion #2509) is cut from its shelf alone: the corner pieces stand clear of it. Its
-          // sections are convex, so the hull of the two ends is the piece.
-          return gridfinityLabelSlotCuts(of, shelf).reduce((solid, { start, end }) => keep(solid.subtract(keep(Manifold.hull([...start, ...end])))), notched);
+          // A swappable label's slot (Discussion #2509) is cut from its shelf alone: the corner pieces stand clear of it.
+          const slotted = gridfinityLabelSlotCuts(of, shelf).reduce((solid, cut) => keep(solid.subtract(pushed(cut))), notched);
+          const caught = gridfinityLabelSlotCatch(of, shelf);
+          return caught ? keep(slotted.add(pushed(caught))) : slotted;
         }),
         ...of.corners.map((c) => keep(cornerShape(c).intersect(c.under.length === 1 ? profile(c.under[0]) : keep(Manifold.union(c.under.map(profile)))))),
       ];
@@ -6064,7 +6127,10 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
     const notched = cuts.length > 0 ? keep(joined.subtract(keep(Manifold.union(cuts)))) : joined;
     // The wedges' pulls after their channels, which they roof at the stop at steep angles.
     const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [keep(sideSection(Manifold, keep, wall, pull, along).translate(wedgeNudge))] : []));
-    const pulled = pulls.length > 0 ? keep(Manifold.union([notched, ...pulls])) : notched;
+    // The label catch's ridges (Discussion #2509), each moved as the pocket or wedge it stands in is.
+    const ridgesIn = (pieces: Array<GridfinityLabelPocket | GridfinityLabelWedge>, nudge: Vec3) => pieces.flatMap(({ wall, ridge }) => (ridge ? [keep(sideSection(Manifold, keep, wall, ridge.section, ridge.along).translate(nudge))] : []));
+    const ridges = [...ridgesIn(pockets, LABEL_MESH_NUDGE), ...ridgesIn(labelWedges, wedgeNudge)];
+    const caught = pulls.length + ridges.length > 0 ? keep(Manifold.union([notched, ...pulls, ...ridges])) : notched;
     // After every cut inside the bin, as the exact body fuses them (the wall labels' pockets never reach them): nothing
     // above the shelves' top would be left of them otherwise.
     const glyphs = letters.flatMap(({ top, glyphs: outlines }) => outlines.map((rings) => {
@@ -6072,7 +6138,7 @@ function gridfinityInnerLabelledTriangles(runtime: ManifoldToplevel, shape: Grid
       const standing = keep(keep(Manifold.extrude(section, GRIDFINITY_LABEL_TEXT_HEIGHT + GRIDFINITY_LABEL_TEXT_SINK)).rotate([-90, 0, 0]));
       return keep(standing.translate([0, top - GRIDFINITY_LABEL_TEXT_SINK, 0]));
     }));
-    const lettered = glyphs.length > 0 ? keep(Manifold.union([pulled, ...glyphs])) : pulled;
+    const lettered = glyphs.length > 0 ? keep(Manifold.union([caught, ...glyphs])) : caught;
     const result = keep(lettered.simplify(LABEL_SLIVER));
     return result.status() === "NoError" ? trianglesOfManifold(result) : base;
   } catch {

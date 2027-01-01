@@ -141,6 +141,8 @@ Her şekil, tüm ayarları, aralıkları ve etkileriyle [şekil kataloğunda (PD
 | {{ui:shape.latch}} | İki duvar pimi ve geçmeli klipsle yapılan dış kutu mandalı. İkisini birlikte veya ayrı yerleştirmek için {{ui:prop.snapFitPart}} seçin, kapak birleşim boşluğunu {{ui:prop.latchSpacing}} ile eşleştirin. |
 | {{ui:shape.rib}} | İnce duvarları ve tabanları güçlendiren düz takviye kaburgası veya üçgen köşe desteği. Çarpılmaya karşı daha geniş taban için {{ui:prop.ribFoot}} seçeneğini açın. |
 | {{ui:shape.panelScale}} | Ön paneller için {{ui:panelScale.type}} altında {{ui:panelScale.type.dial}} veya {{ui:panelScale.type.linear}} tarzında ölçek çizgileri ve dik sayılar. Oyma için {{ui:inspector.hole}} yapın, uygun kesim için {{ui:panelScale.addShaftHole}} veya {{ui:panelScale.addSliderSlot}} kullanın. |
+| {{ui:shape.tyre}} | Model arabalar, kamyonlar ve traktörler için lastik. Bir {{ui:wheel.preset}} seçin veya {{ui:wheel.designation}} alanına gerçek bir lastik ebadı yazıp {{ui:wheel.scale}} seçin; ardından kesiti, {{ui:tyre.tread}} ve {{ui:tyre.text}} ayarlarını belirleyin. {{ui:wheel.addRim}}, içine oturan jantı yerleştirir. |
+| {{ui:shape.rim}} | Aynı ölçülerdeki lastik için jant. {{ui:rim.style}} altında kollu veya diskli olur; göbeğinde {{ui:rim.bolts}} ve {{ui:rim.cap}}, yuvarlak, D biçimli, kare veya altıgen aks için de {{ui:rim.axle}} bulunur. {{ui:wheel.addTyre}}, üzerine oturan lastiği yerleştirir. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -934,6 +936,23 @@ Bir ayarı değiştirdiğinizde üst uç yerinde kalır. Boyutu ayarlarla deği�
 Düzenleyicide bir parkur kurmak için sonraki parçanın üst ucunu, bir öncekinin alt ucuna aynı yükseklikte yanaştırın. Kesin bir gövdedir: kenarlarını yuvarlatabilirsiniz, STEP dışa aktarımı da onu böyle yazar.
 
 ![Misket yolları: yuvarlak oluklu düz bir parça, düz tabanlı bir parça, bir viraj ve bir spiral.](shot:marble-track)
+
+## Lastikler ve jantlar
+
+{{ui:library.section.mechanics}} altındaki {{ui:shape.tyre}} ve {{ui:shape.rim}}, birbirine uyan iki şekildir; model arabalar, kamyonlar ve traktörler ile kendi küçük tekerlekleriniz için. İkisi de yatık durur: aks yukarı bakar, tekerleğin dış tarafı üsttedir.
+
+- **Hazır ayarla başlayın:** {{ui:wheel.preset}} yedi hazır tekerlek sunar: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} ve {{ui:wheel.preset.slick}}. Hazır ayar tüm ayarları belirler; aynı hazır ayarın lastiği ve jantı birbirine uyar.
+- **Gerçek lastikten ebat:** Gerçek bir lastiğin üzerinde yazan ebadı {{ui:wheel.designation}} alanına yazın; örneğin 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 veya 1300x530-533. Ardından {{ui:wheel.scale}} altında modelinizin ölçeğini seçin: 1:5 ile 1:160 arası veya kendi ölçeğiniz. Milimetre cinsinden ölçüler bu ikisinden hesaplanır. Alanı boş bırakıp {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} ve {{ui:wheel.flange}} değerlerini kendiniz de yazabilirsiniz. Sırt, göbek ve diğer ayrıntılar boyutla birlikte büyür ve küçülür.
+- **Takım olarak lastik ve jant:** Lastikte {{ui:wheel.addRim}}, jantta ise {{ui:wheel.addTyre}}, diğer parçayı aynı ölçülerle yerine yerleştirir. {{ui:wheel.play}}, ikisi arasındaki boşluktur (başlangıçta 0,15 mm). Ayrı ayrı basın veya tek parça olarak gruplayın. Tek parça için boşluk payını sıfırın biraz altına ayarlayın; böylece ikisi iç içe geçer.
+- **Kesit:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} ve {{ui:tyre.sidewall}}, lastiği düz bir araba lastiğinden yuvarlak bir balon lastiğe kadar götürür. {{ui:tyre.hollow}} ile {{ui:tyre.wall}}, esnek filament için içi boş bir lastik yapar.
+- **Sırt deseni:** {{ui:tyre.tread}} altında yol deseni, kaburgalar, slick, arazi blokları, çamur ve askeri bloklar, V biçimli bloklar, traktör tırnakları ve kramponlar bulunur. {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} ve {{ui:tyre.treadWrap}} değerlerini ayarlayın. {{ui:tyre.treadFlip}}, deseni aracın diğer tarafındaki tekerlek için ters çevirir.
+- **Yanak:** {{ui:tyre.text}}, dış yanağa kendi kabartma yazınızı koyar. {{ui:tyre.rings}} ve {{ui:tyre.ribs}}, halkalar ve kısa kaburgalardan oluşan bir halka ekler. {{ui:tyre.innerSide}}, üçünü iç yanağa da koyar.
+- **Jant:** {{ui:rim.style}} kollu veya diskli olur. {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} ve {{ui:rim.spokeSplit}} değerlerini, çelik jant için ise {{ui:rim.holes}} değerini ayarlayın. {{ui:rim.dish}} derin çanak jant verir; {{ui:rim.ring}} ise bir beadlock halkası veya kamyon jantının kilit halkasını.
+- **Göbek ve aks:** {{ui:rim.hub}}, {{ui:rim.bore}}, bir {{ui:rim.boltCircle}} üzerinde bijon başı veya delik olarak {{ui:rim.bolts}}, bir {{ui:rim.cap}} ve yuvarlak, D biçimli, kare veya altıgen aks için {{ui:rim.axlePlay}} ayarlı bir {{ui:rim.axle}}. 12 mm'lik altıgen, 1:10 RC arabaların teker göbeklerine uyar.
+
+**Baskı:** Lastiği yatık basın. {{ui:tyre.treadChamfer}}, her sırt bloğunun alt yüzüne 45° eğim verir; böylece sırt destek gerektirmez. İç yanak da düz kalır, lastik tablaya düz oturur. Reçine yazıcı için eğimi kapatın. Yuvarlak yanaklı bir lastik dar bir halkanın üzerinde durur ve alt yanağının altına destek ister. Jantın kenarları da 45° eğimlidir. Yüzü düz olan bir jant, ön yüzü aşağıda desteksiz basılır. Bir lastik veya jant destek gerektirdiğinde panel bunu ayarların altında belirtir.
+
+İkisi de STEP dışa aktarımı için tam CAD gövdesidir. 600'den fazla sırt bloğu veya 16'dan fazla harflik yazısı olan bir lastik ise ince bir ağ olarak oluşturulur. Tam gövde olan bir lastiğin STEP dosyası büyüktür, yaklaşık 10 ila 40 MB; çünkü her bloğun kendi yüzeyleri vardır.
 
 ## Panel ölçeği
 

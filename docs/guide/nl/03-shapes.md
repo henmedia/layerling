@@ -141,6 +141,8 @@ Elke vorm met alle instellingen, hun bereik en werking staat ook in de [vormenca
 | {{ui:shape.latch}} | Een uitwendige kistsluiting van twee wandpennen en een opklikbare beugel. Kies {{ui:prop.snapFitPart}} voor beide samen of apart, en stem de dekselnaad af met {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Een rechte verstevigingsrib of driehoekige hoeksteun die dunne wanden en bodems sterker maakt. Zet {{ui:prop.ribFoot}} aan voor een bredere voet tegen kromtrekken. |
 | {{ui:shape.panelScale}} | Schaalstreepjes en rechtopstaande cijfers voor frontpanelen in stijl {{ui:panelScale.type.dial}} of {{ui:panelScale.type.linear}} onder {{ui:panelScale.type}}. Schakel naar {{ui:inspector.hole}} om te verdiepen en gebruik {{ui:panelScale.addShaftHole}} of {{ui:panelScale.addSliderSlot}} voor een passende uitsparing. |
+| {{ui:shape.tyre}} | Een band voor modelauto's, vrachtwagens en tractoren. Kies een {{ui:wheel.preset}}, of typ een echte {{ui:wheel.designation}} en een {{ui:wheel.scale}}, en stel daarna de doorsnede, het {{ui:tyre.tread}} en de {{ui:tyre.text}} in. {{ui:wheel.addRim}} legt de velg die erbij past erin. |
+| {{ui:shape.rim}} | De velg voor een band met dezelfde maten, met spaken of een schijf onder {{ui:rim.style}}, een naaf met {{ui:rim.bolts}} en {{ui:rim.cap}}, en een {{ui:rim.axle}} voor een ronde, D-vormige, vierkante of zeskante as. {{ui:wheel.addTyre}} legt de band die erbij past eromheen. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -933,6 +935,23 @@ Als je een instelling verandert, blijft het bovenste uiteinde op zijn plaats. Ve
 Wil je in de editor een hele baan bouwen, schuif dan het bovenste uiteinde van het volgende deel tegen het onderste uiteinde van het vorige, op dezelfde hoogte. Het is een exact lichaam: je kunt de randen afronden, en de STEP-export schrijft het zo weg.
 
 ![Knikkerbanen: een rechte met een ronde goot, een met een vlakke bodem, een bocht en een spiraal.](shot:marble-track)
+
+## Banden en velgen
+
+{{ui:shape.tyre}} en {{ui:shape.rim}} onder {{ui:library.section.mechanics}} zijn twee vormen die op elkaar passen, voor modelauto's, vrachtwagens en tractoren en voor je eigen kleine wielen. Beide liggen plat, met de as omhoog en de buitenkant van het wiel boven.
+
+- **Begin met een voorinstelling:** {{ui:wheel.preset}} biedt zeven kant-en-klare wielen: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} en {{ui:wheel.preset.slick}}. Een voorinstelling zet alle instellingen, en de band en de velg van één voorinstelling horen bij elkaar.
+- **Maat van een echte band:** typ de maat die op een echte band staat in {{ui:wheel.designation}}, bijvoorbeeld 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 of 1300x530-533, en kies de {{ui:wheel.scale}} van je model, van 1:5 tot 1:160 of een eigen schaal. Uit die twee worden de maten in millimeters berekend. Je kunt het veld ook leeg laten en {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} en {{ui:wheel.flange}} zelf invullen. Het profiel, de naaf en de andere details worden met de maat groter en kleiner.
+- **Band en velg als set:** {{ui:wheel.addRim}} bij een band, of {{ui:wheel.addTyre}} bij een velg, legt het andere deel met dezelfde maten op zijn plaats. {{ui:wheel.play}} is de ruimte tussen de twee (0,15 mm om mee te beginnen). Print ze los van elkaar, of groepeer ze tot één deel. Zet voor één deel de speling iets onder nul, zodat de twee overlappen.
+- **Doorsnede:** met {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} en {{ui:tyre.sidewall}} maak je van de band alles tussen een vlakke autoband en een ronde ballonband. {{ui:tyre.hollow}} met {{ui:tyre.wall}} maakt een holle band voor flexibel filament.
+- **Profiel:** {{ui:tyre.tread}} biedt een wegprofiel, ribben, een slick, terreinblokken, modder- en legerblokken, blokken in V-vorm, tractornokken en noppen. Stel {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} en {{ui:tyre.treadWrap}} in. {{ui:tyre.treadFlip}} keert het patroon om voor het wiel aan de andere kant van het voertuig.
+- **Zijwand:** {{ui:tyre.text}} zet je eigen verhoogde tekst op de buitenste zijwand. {{ui:tyre.rings}} en {{ui:tyre.ribs}} voegen ringen en een ring van korte ribben toe. {{ui:tyre.innerSide}} zet alle drie ook op de binnenste zijwand.
+- **Velg:** {{ui:rim.style}} is spaken of een schijf. Stel {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} en {{ui:rim.spokeSplit}} in, of {{ui:rim.holes}} voor een stalen velg. {{ui:rim.dish}} geeft een velg met diep bed (deep dish), {{ui:rim.ring}} een beadlock-ring of de sluitring van een vrachtwagenvelg.
+- **Naaf en as:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} op een {{ui:rim.boltCircle}} als boutkoppen of gaten, een {{ui:rim.cap}}, en een {{ui:rim.axle}} voor een ronde, D-vormige, vierkante of zeskante as met {{ui:rim.axlePlay}}. Een zeskant van 12 mm past op de wielmeenemers van RC-auto's in schaal 1:10.
+
+**Printen:** print de band liggend. {{ui:tyre.treadChamfer}} schuint de onderkant van elk profielblok af onder 45°, zodat het profiel geen steunen nodig heeft, en de binnenste zijwand blijft glad, zodat de band vlak op het printbed ligt. Zet het afschuinen uit voor een resinprinter. Een band met ronde zijwanden rust op een smalle ring en heeft steunen nodig onder de onderste zijwand. Ook de randen van de velg lopen schuin onder 45°. Een velg met een vlak velgmidden print zonder steunen met de voorkant naar beneden. Onder de instellingen zegt het paneel wanneer een band of een velg steunen nodig heeft.
+
+Beide zijn exacte CAD-lichamen voor de STEP-export. Een band met meer dan 600 profielblokken of meer dan 16 letters tekst wordt in plaats daarvan als een fijne mesh gebouwd. Het STEP-bestand van een exacte band is groot, ongeveer 10 tot 40 MB, omdat elk blok eigen vlakken heeft.
 
 ## Paneelschaal
 

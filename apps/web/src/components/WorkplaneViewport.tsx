@@ -461,6 +461,8 @@ type WorkplaneViewportProps = {
   onArchPartCutout?: () => void;
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
   onPanelScaleHole?: (measure?: number) => void;
+  /** Lays the rim into the selected tyre, or the tyre onto the selected rim (Discussion #2875). */
+  onWheelCompanion?: () => void;
   /** Adds what a lithophane stands on, or a picture frame it goes into, beside it. */
   onLithophaneCompanion?: (kind: LithophaneCompanionKind) => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
@@ -2907,6 +2909,7 @@ export function WorkplaneViewport({
   onFixKeyringTab,
   onArchPartCutout,
   onPanelScaleHole,
+  onWheelCompanion,
   onLithophaneCompanion,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
@@ -14961,6 +14964,7 @@ export function WorkplaneViewport({
           onFixKeyringTab={onFixKeyringTab}
           onArchPartCutout={onArchPartCutout}
           onPanelScaleHole={onPanelScaleHole}
+          onWheelCompanion={onWheelCompanion}
           onLithophaneCompanion={onLithophaneCompanion}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
