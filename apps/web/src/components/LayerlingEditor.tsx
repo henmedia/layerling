@@ -546,6 +546,7 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
+import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -7636,11 +7637,11 @@ export function LayerlingEditor({
     };
   }, [bedWarningBox]);
 
-  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
+  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and, if storage accepts it, in new ones. */
   const switchOverhangWarningOff = useCallback(() => {
     updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
-    saveBedOverhangWarningOffForNewDesigns();
-    setNotice(t("status.bedOverhangOffDone", { page: t("workspace.workplane") }));
+    const savedForNew = saveBedOverhangWarningOffForNewDesigns();
+    setNotice(t(savedForNew ? "status.bedOverhangOffDone" : "status.bedOverhangOffDoneThisDesign", { page: t("workspace.workplane") }));
   }, [updateProjectWorkspaceSettings]);
 
   useEffect(() => {
@@ -15145,7 +15146,7 @@ export function LayerlingEditor({
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("jigsaw.error.changed") };
     }
-    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell };
+    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell, ...(result.hollow ? { hollow: true } : {}) };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   const startJigsawTool = useCallback(() => {
@@ -15235,7 +15236,7 @@ export function LayerlingEditor({
         }
         setJigsawPreview({
           lines: { cuts: layout.cuts, frame: jigsawOutlineNow.frame, at: jigsawOutlineNow.high + 0.02 },
-          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height },
+          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height, ...(jigsawOutlineNow.hollow ? { hollow: true } : {}) },
         });
       }).catch((error: unknown) => {
         if (current) setJigsawPreview({ lines: null, facts: { problem: localizedError(error instanceof Error ? error.message : String(error)) } });
@@ -27121,6 +27122,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_shape") {
         mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        checkShapeSettingWords(params);
         if (params.kind !== undefined && params.kind !== null && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
         if (rawKind === "honeycomb") throw new Error("The honeycomb shape is gone: use layerling_perforate_face to cut a hexagon hole pattern into a face");
@@ -27664,6 +27666,7 @@ export function LayerlingEditor({
         }
         const patch: ShapeUpdatePatch = {};
         mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"]);
+        checkShapeSettingWords(params);
         const rotationWasRequested = [params.rotation, params.rotationX, params.rotationZ].some(
           (value) => typeof value === "number" && Number.isFinite(value),
         );
@@ -30929,6 +30932,7 @@ export function LayerlingEditor({
           object: made ? mcpShapeSummary(made) : { id: result.id }, pieces: result.pieces, exactPieces: result.exact, joinedToANeighbour: result.joined,
           pieceSize: { x: Number(result.cell.width.toFixed(2)), y: Number(result.cell.height.toFixed(2)) }, ...(result.unnumbered ? { withoutNumber: result.unnumbered } : {}),
           settings: { columns, rows, play, tabShape, tabSize, irregular, seed, spread }, ...(tray ? { tray: mcpShapeSummary(tray) } : {}),
+          ...(result.hollow ? { warning: translate("en", "jigsaw.hollowWarning") } : {}),
         };
       }
 

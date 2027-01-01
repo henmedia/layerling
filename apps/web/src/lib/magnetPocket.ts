@@ -1,4 +1,4 @@
-import { shownNumber, t } from "@/lib/i18n";
+import { getLanguage, shownNumber, t } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -193,7 +193,8 @@ type MagnetWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale"> & Par
  * while custom sizes follow the workspace unit ("¼ × ⅛ in", "0.7 × 0.2 cm", or "7 × 2 mm").
  */
 export function magnetSizeLabel(spec: Pick<MagnetPocketSpec, "diameter" | "height">, workspace?: MagnetWorkspace) {
-  if (magnetSizeId(spec) !== CUSTOM_MAGNET_SIZE) return `${shownNumber(magnetSizeName(spec))} mm`;
+  const isolate = (text: string) => (getLanguage() === "ar" || getLanguage() === "he" ? `\u2066${text}\u2069` : text);
+  if (magnetSizeId(spec) !== CUSTOM_MAGNET_SIZE) return isolate(`${shownNumber(magnetSizeName(spec))} mm`);
   const ws = {
     units: workspace?.units ?? ("Metric (Default)" as const),
     scale: workspace?.scale ?? ("1:1 (millimeters)" as const),
@@ -204,7 +205,7 @@ export function magnetSizeLabel(spec: Pick<MagnetPocketSpec, "diameter" | "heigh
   const diameterText = formatLengthWithUnit(spec.diameter, ws);
   const diameter = diameterText.endsWith(suffix) ? diameterText.slice(0, -suffix.length) : diameterText;
   const height = formatLengthWithUnit(spec.height, ws);
-  return `${diameter} × ${height}`;
+  return isolate(`${diameter} × ${height}`);
 }
 
 /** A magnet's size for the hole body's name: catalogue sizes and mm workspaces stay unitless ("6 × 2"), custom sizes in other units include the unit ("¼ × ⅛ in"). */
