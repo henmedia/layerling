@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { sameBodies } from "@/lib/editorHistory";
 
 // A test piece or drilling jig that ends after an Undo would wipe the steps that Undo left to redo. Nothing is lost where
 // there are none, so a mere jump - undone and redone, or a change made since - does not throw it away.
@@ -44,7 +45,7 @@ function design() {
       workspaceSettingsRef: { current: {} }, placementWorkplaneRef: { current: {} },
       iconTagCreateRunRef: { current: 0 }, qrCodeCreateRunRef: { current: 0 }, punchRunRef: { current: 0 }, toolWorkAbortRef: { current: null },
       projectShapesFingerprint: (shapes: Body[]) => JSON.stringify(shapes),
-      droppedUnderHistory: () => false, bodyLocked: () => false,
+      sameBodies, droppedUnderHistory: () => false, bodyLocked: () => false,
       canonicalizeShape: (shape: Body) => shape, ontoActivePlate: (shapes: Body[]) => shapes,
       buildPlates: { newShapeOrigin: () => ({}) }, fitTestSpot: () => ({ x: 0, z: 0 }), isNonSolidShape: () => true,
       wholeOnThePage: (build: () => unknown) => build(),
@@ -70,6 +71,7 @@ const callback = (name: string, end: string) => `${between(`const ${name} = useC
 
 const cases: Case[] = [
   ["a test piece", callback("placeTestPiece", "/**\n   * The drilling jig (drillJig.ts)"), () => ({}), ["build", "added"]],
+  ["a tool insert", callback("createToolInsert", "/**\n   * The tool insert window's button when it was opened again"), (_made, build) => ({ toolInsertCreateRunRef: { current: 0 }, toolInsertAbortRef: { current: null }, toolInsertShape: build }), [{}, {}]],
 ];
 
 describe("what is being made while Undo is pressed", () => {

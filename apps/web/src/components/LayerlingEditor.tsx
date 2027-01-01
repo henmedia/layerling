@@ -332,7 +332,7 @@ import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameBodies, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { memoryMeterLevel, memoryMeterShown, readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
@@ -22738,13 +22738,12 @@ export function LayerlingEditor({
     };
     const bodies = adapterTargets(targets);
     if (bodies.length !== 2) return fail(t("adapter.error.needsTwo"));
-    const sourceFingerprint = projectShapesFingerprint(bodies);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const result = await adapterForShapesOffThread(bodies, normalizeAdapterOptions(given), cancel);
     if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
     const live = bodies.map((shape) => shapesRef.current.find((current) => current.id === shape.id));
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || projectShapesFingerprint(live as WorkplaneShape[]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || !sameBodies(bodies, live as WorkplaneShape[])) {
       return fail(t("status.adapterChanged"));
     }
     if (!result.adapter) return fail(result.error);
@@ -25275,8 +25274,8 @@ export function LayerlingEditor({
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted) return;
     if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    // An undo meanwhile keeps its steps to redo; the window says why there is no insert.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why there is no insert. Where none are left it goes in.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"))) return;
     setToolInsertPanelOpen(false);
@@ -25743,7 +25742,7 @@ export function LayerlingEditor({
     const changed = () => {
       if (historyJumpRef.current !== sourceHistoryJump) return true;
       const current = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-      return !current || current.hidden || projectShapesFingerprint([current]) !== tool.geometryFingerprint;
+      return !current || current.hidden || !sameBodies([live], [current]);
     };
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
@@ -29386,10 +29385,9 @@ export function LayerlingEditor({
         if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
           throw new Error("The design was changed by an undo while the jig was made; run the command again");
         }
-        const targetFingerprint = projectShapesFingerprint([target]);
         const targetChanged = () => {
           const live = findShape(target.id);
-          return !live || projectShapesFingerprint([live]) !== targetFingerprint;
+          return !live || !sameBodies([target], [live]);
         };
         const made = await placeDrillJig(face, places, settings, laidOut?.middle, targetChanged);
         if ("error" in made && projectInfoRef.current.projectId === sourceProjectId && targetChanged()) throw new Error("The object changed while the jig was made; run the command again");
@@ -29876,7 +29874,8 @@ export function LayerlingEditor({
           depth: mcpNumber(params.depth, DEFAULT_FACE_TOOL.depth),
           separate: params.separate === true,
         });
-        const sourceFingerprint = projectShapesFingerprint(currentShapes());
+        const sourceShapes = currentShapes();
+        const sourceFingerprint = projectShapesFingerprint(sourceShapes);
         const sourceProjectId = projectInfoRef.current.projectId;
         const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         // With several faces an error says which of them it is about.
@@ -29900,7 +29899,8 @@ export function LayerlingEditor({
         const normals = picks.map(({ normal }) => [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))));
         const pushed = { settings, ...(targetFaces ? { normals } : { normal: normals[0] }) };
         if (settings.separate) {
-          if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
+          // The body stays as it is: renamed or coloured meanwhile, it is still the same to build on.
+          if (projectInfoRef.current.projectId !== sourceProjectId || !sameBodies(sourceShapes, currentShapes())) {
             throw new Error("The scene changed while pushing the face; run the command again");
           }
           commitShapes([...currentShapes(), ...parts], parts.map((part) => part.id), pushedMessage);
@@ -33211,7 +33211,6 @@ export function LayerlingEditor({
         if (source.some((shape) => !clearanceSourceShapes([shape]).length)) throw new Error("fit_piece needs two visible solid bodies");
         const around = clearanceSurroundings(source, currentShapes());
         const sourceProjectId = projectInfoRef.current.projectId;
-        const sourceFingerprint = projectShapesFingerprint(source);
         const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
         const key = fitPairKey(result, ids);
         if (!key) {
@@ -33221,7 +33220,7 @@ export function LayerlingEditor({
         const made = await fitPieceOffThread([...source, ...around.all], pair, { size: params.size as number | undefined, make: true });
         if (made.refused !== null) throw new Error(fitPieceRefusalText(made.refused));
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
-        if (projectShapesFingerprint(currentShapes().filter((shape) => ids.includes(shape.id))) !== sourceFingerprint) throw new Error("The objects were changed while the pieces were cut; run the command again");
+        if (!sameBodies(source, currentShapes().filter((shape) => ids.includes(shape.id)))) throw new Error("The objects were changed while the pieces were cut; run the command again");
         const placed = placeFitPieces(made.pieces!);
         if ("error" in placed) throw new Error(placed.error);
         return {
