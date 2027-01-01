@@ -76,10 +76,11 @@ describe("plays and narrow gaps in inches", () => {
   });
 
   it("names only lengths as gaps, each of them a row of the properties", () => {
-    const source = readFileSync("apps/web/src/components/workplane/ShapeInspector.tsx", "utf8");
+    const source = readFileSync("apps/web/src/components/workplane/ShapeInspector.tsx", "utf8").replace(/^(?:export )?const [A-Z_]+: ReadonlySet<string> = .*$/gm, "");
     for (const id of GAP_PROPERTY_IDS) {
       expect(propertyUsesLengthUnit(id), id).toBe(true);
-      expect(source.split(`"${id.split(".").at(-1)}"`).length, id).toBeGreaterThan(1);
+      const own = id.split(".").at(-1)!;
+      expect(source.includes(`"${own}"`) || source.includes(`id: "${id}"`), id).toBe(true);
     }
   });
 });
