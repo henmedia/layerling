@@ -197,7 +197,7 @@ export function pipeClampScaledPatch(shape: WorkplaneShape, factor: number, heig
 
 /**
  * Wall-System (Skadis), Gridfinity and Thread parts clamp or snap their box in canonicalizeShape (e.g. 30 x 30 mm
- * Skadis board minimum, 42 mm Gridfinity grid units / baseplate height, 1..160 mm thread diameter): returning the
+ * Skadis board minimum, 42 mm Gridfinity grid units / baseplate height, 1..500 mm thread diameter): returning the
  * canonical box here lets scaleShapesByPercent re-anchor the bottom so a flat or tilted part neither sinks under the
  * plate nor floats above it when scaling hits a limit or snaps.
  */
