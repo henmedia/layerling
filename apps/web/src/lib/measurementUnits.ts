@@ -616,6 +616,19 @@ export function formatGapWithUnit(valueMm: number, workspace: Parameters<typeof 
 }
 
 /**
+ * The measures of one thing for a sentence "{width} × {depth} × {height}": as {@link formatLengthWithUnit}, to a hundredth of a
+ * millimetre at least, the unit only behind the last.
+ */
+export function formatLengthsWithUnit(valuesMm: readonly number[], workspace: Omit<Parameters<typeof formatLengthWithUnit>[1], "accuracy"> & { accuracy?: MeasurementAccuracy }) {
+  const shown = { ...workspace, accuracy: Math.max(workspace.accuracy ?? 2, 2) as MeasurementAccuracy };
+  const suffix = ` ${lengthDisplayUnit(workspace).label}`;
+  return valuesMm.map((value, index) => {
+    const text = formatLengthWithUnit(value, shown);
+    return index < valuesMm.length - 1 && text.endsWith(suffix) ? text.slice(0, -suffix.length) : text;
+  });
+}
+
+/**
  * A length in millimetres as a short number without its unit, for a size written into a small drawing where every
  * number is in the same unit: whole millimetres, inches to the nearest eighth (1⅞) or as two decimals, other units to
  * two decimals at most (#2099).

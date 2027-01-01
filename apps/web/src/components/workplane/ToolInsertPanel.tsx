@@ -9,7 +9,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { editorWindowHome } from "@/lib/editorKeyTargets";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPdfPage, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
-import { parseLengthInput } from "@/lib/measurementUnits";
+import { formatGapWithUnit, formatLengthsWithUnit, parseLengthInput } from "@/lib/measurementUnits";
 import { isPdfFile } from "@/lib/pdfPicture";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import {
@@ -137,7 +137,8 @@ const OUTLINE_REACH = 9;
 const OUTLINE_TOUCH_REACH = 18;
 
 const errorText = (reason: unknown) => localizedThrownError(reason);
-const formatMm = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
+/** How many cells: a whole number, or one and a half. */
+const formatCells = (value: number) => (Math.round(value * 100) / 100).toLocaleString(numberLocale(), { maximumFractionDigits: 2 });
 
 /** A picture's pixels as an address an image element shows; null where the browser draws no canvas. */
 function pixelsUrl(pixels: RasterPixels) {
@@ -834,9 +835,16 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   };
 
   const sheetNote = !shownCorners || !uprightPaperCorners(shownCorners) ? t("toolInsert.sheetBad") : sheetFound ? t("toolInsert.sheetFound") : t("toolInsert.sheetMissing");
+  const widthAndDepth = (size: { width: number; depth: number }) => {
+    const [width, depth] = formatLengthsWithUnit([size.width, size.depth], workspace);
+    return { width, depth };
+  };
+  const [testHeight] = formatLengthsWithUnit([test.thickness], workspace);
+  const pageSize = source?.kind === "sized" && source.page ? formatLengthsWithUnit([source.page.width, source.page.height], workspace) : [];
+  const [planWidth, planDepth, planHeight] = formatLengthsWithUnit([plan.width, plan.depth, plan.height], workspace);
   const sizeNote = !kept?.box ? null : plan.cells
-    ? t("toolInsert.sizeGridfinity", { x: formatMm(plan.cells.x / (settings.halfGrid ? 2 : 1)), z: formatMm(plan.cells.z / (settings.halfGrid ? 2 : 1)), y: plan.cells.y, width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) })
-    : t("toolInsert.sizeBox", { width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) });
+    ? t("toolInsert.sizeGridfinity", { x: formatCells(plan.cells.x / (settings.halfGrid ? 2 : 1)), z: formatCells(plan.cells.z / (settings.halfGrid ? 2 : 1)), y: plan.cells.y, width: planWidth, depth: planDepth, height: planHeight })
+    : t("toolInsert.sizeBox", { ...widthAndDepth(plan), height: planHeight });
   // A recess's own depth is held where it would go through the floor: said, as the field keeps the depth typed in.
   const gripDepth = toolInsertGripDepth(settings, plan);
   const gripDepthHeld = Boolean(kept?.box) && settings.gripDepth > 0 && settings.gripDepth > gripDepth;
@@ -1041,7 +1049,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
             <small>{selection ? selection.name : t("toolInsert.fromSelectionHint")}</small>
           </span>
         </button>
-        {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: formatMm(source.page.width), height: formatMm(source.page.height) })}</small> : null}
+        {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: pageSize[0], height: pageSize[1] })}</small> : null}
         {keptPockets ? <small className="qr-code-note" role="status" data-testid="tool-insert-kept-pockets">{t("toolInsert.keptPockets")}</small> : null}
         {!keptPockets && (!source || source.kind === "photo") ? (
           <label className="icon-tag-width tool-insert-paper">
@@ -1167,7 +1175,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
         <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
         <EdgeModifierSlider label={t("toolInsert.gripDepth")} hint={t("toolInsert.gripDepthHint")} value={settings.gripDepth} min={0} max={MAX_TOOL_INSERT_GRIP_DEPTH} gap={{ from: 0, to: MIN_TOOL_INSERT_GRIP_DEPTH }} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDepth: normalizeToolInsertGripDepth(value) })} />
         <small className="qr-code-note">{t("toolInsert.gripDepthHint")}</small>
-        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatMm(gripDepth) })}</small> : null}
+        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatLengthsWithUnit([gripDepth], workspace)[0], floor: formatGapWithUnit(MIN_TOOL_INSERT_FLOOR, workspace) })}</small> : null}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
           <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
           <div className="shell-opening-options">
@@ -1273,8 +1281,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
                   </label>
                 ) : null}
               </>) : null}
-              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { width: formatMm(testPlan.plate.width), depth: formatMm(testPlan.plate.depth), height: formatMm(test.thickness) })}</small> : null}
-              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { width: formatMm(testPlan.frame.width), depth: formatMm(testPlan.frame.depth), height: formatMm(test.thickness) })}</small> : null}
+              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { ...widthAndDepth(testPlan.plate), height: testHeight })}</small> : null}
+              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { ...widthAndDepth(testPlan.frame), height: testHeight })}</small> : null}
               <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-test-ok" onClick={() => void makeTest()}>{t("toolInsert.testOk")}</button>
             </div>
           </details>
