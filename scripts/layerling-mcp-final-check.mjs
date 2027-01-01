@@ -65,8 +65,8 @@ function alreadySaid(finding, print) {
   switch (finding.kind) {
     case "openMesh": return same(print.openMeshes);
     case "floatsAbove": return same(print.floating);
-    // An object of several parts may have another one reaching into the plate: only the same depth is the same part.
-    case "inBed": return same(print.floating.filter((piece) => piece.belowPlate && Math.abs(piece.deepMm - finding.value) < 0.01));
+    // An object of several parts may have another one reaching into the plate, as deep even: that one has a cut at the plate.
+    case "inBed": return !(finding.areaMm2 > 0) && same(print.floating.filter((piece) => piece.belowPlate && Math.abs(piece.deepMm - finding.value) < 0.01));
     case "adhesion": return same(print.smallContact);
     case "thinWall": return same(print.thinWalls.places ?? []);
     // The print check names only the object with the steepest one: any other's is told apart.

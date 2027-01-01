@@ -83,11 +83,23 @@ describe("the final check over MCP (Discussion #3126)", () => {
     const { answer } = await check([object("a")], {
       check_print: print({ floating: [{ ids: ["a"], name: "Name a", aboveMm: 0, belowPlate: true, deepMm: 15 }] }),
       check_clearance: clearance(["a"]),
-      check_layers: layers([15, 3].map((value) => ({ kind: "inBed", level: "problem", value, areaMm2: 5, ids: ["a"], name: "Name a" }))),
+      check_layers: layers([15, 3].map((value) => ({ kind: "inBed", level: "problem", value, areaMm2: value === 15 ? 0 : 5, ids: ["a"], name: "Name a" }))),
     });
     expect(answer.problems.map(({ text }) => text)).toEqual([
       "Name a lies wholly below the plate, 15 mm deep: it is not printed",
       "Name a is 3 mm deep in the plate; that part is not printed",
+    ]);
+  });
+
+  it("keeps the part that reaches into the plate beside one of the same object that lies wholly below it, as deep", async () => {
+    const { answer } = await check([object("a")], {
+      check_print: print({ floating: [{ ids: ["a"], name: "Name a · Part 2", aboveMm: 0, belowPlate: true, deepMm: 15 }] }),
+      check_clearance: clearance(["a"]),
+      check_layers: layers([100, 0].map((areaMm2) => ({ kind: "inBed", level: "problem", value: 15, areaMm2, ids: ["a"], name: "Name a" }))),
+    });
+    expect(answer.problems.map(({ text }) => text)).toEqual([
+      "Name a · Part 2 lies wholly below the plate, 15 mm deep: it is not printed",
+      "Name a is 15 mm deep in the plate; that part is not printed",
     ]);
   });
 
