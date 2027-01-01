@@ -128,7 +128,7 @@ describe("audit gp38-09: store.php indexed listing and search parity", () => {
       expect(listed.enabled).toBe(true);
       expect(listed.total).toBe(41);
       expect(listed.allFolders).toEqual(["Boxed"]);
-      expect(listed.folders).toEqual([{ name: "Boxed", projects: 1, folders: 0, files: 1 }]);
+      expect(listed.folders).toEqual([{ name: "Boxed", projects: 1, folders: 0, files: 1, updatedAt: expect.any(Number) }]);
       expect(listed.projects.length).toBe(40);
       for (const proj of listed.projects) {
         const want = expectedRoot[proj.fileName];

@@ -16,6 +16,8 @@ import {
   moveDesignsToFolder,
   normalizeDesignFolders,
   renameDesignFolder,
+  sortDesignFolders,
+  sortSharedFolders,
   suggestDesignFolderName,
   type DesignFolder,
 } from "@/lib/designFolders";
@@ -296,5 +298,67 @@ describe("design folders onto the server (Discussion #1572)", () => {
 
   it("counts a design in a folder that is gone as at the top level", () => {
     expect([...foldersEmptiedByMove(folders, [{ id: "d1", folderId: "gone" }], new Set(["alice"]))]).toEqual(["alice"]);
+  });
+});
+
+describe("sorting folders on the start page (#3323)", () => {
+  const sampleFolders: DesignFolder[] = [
+    { id: "alpha", name: "Alpha", parentId: null, createdAt: 100 },
+    { id: "beta", name: "Beta", parentId: null, createdAt: 300 },
+    { id: "beta-sub", name: "Sub", parentId: "beta", createdAt: 350 },
+    { id: "gamma", name: "Gamma", parentId: null, createdAt: 200, changedAt: 500 },
+    { id: "delta", name: "Delta", parentId: null, createdAt: 200 },
+  ];
+
+  it("sorts browser folders by name A to Z", () => {
+    const top = childFolders(sampleFolders, null);
+    expect(sortDesignFolders(top, sampleFolders, [], "name").map((f) => f.name)).toEqual(["Alpha", "Beta", "Delta", "Gamma"]);
+  });
+
+  it("sorts browser folders by newest createdAt first, with name breaking ties", () => {
+    const top = childFolders(sampleFolders, null);
+    expect(sortDesignFolders(top, sampleFolders, [], "created").map((f) => f.name)).toEqual(["Beta", "Delta", "Gamma", "Alpha"]);
+  });
+
+  it("sorts browser folders by latest design updatedAt recursively, falling back to changedAt ?? createdAt for empty folders", () => {
+    const top = childFolders(sampleFolders, null);
+    const sampleDesigns = [
+      { folderId: "alpha", updatedAt: 400 },
+      { folderId: "beta-sub", updatedAt: 600 },
+    ];
+    // Beta (600 via beta-sub) > Gamma (empty, changedAt 500) > Alpha (400) > Delta (empty, createdAt 200)
+    expect(sortDesignFolders(top, sampleFolders, sampleDesigns, "recent").map((f) => f.name)).toEqual(["Beta", "Gamma", "Alpha", "Delta"]);
+  });
+
+  it("falls back to name when timestamps are missing or equal without throwing", () => {
+    const legacy = [
+      { id: "z", name: "Zebra", parentId: null, createdAt: undefined as unknown as number },
+      { id: "a", name: "Apple", parentId: null, createdAt: undefined as unknown as number },
+    ];
+    expect(sortDesignFolders(legacy, legacy, [], "created").map((f) => f.name)).toEqual(["Apple", "Zebra"]);
+    expect(sortDesignFolders(legacy, legacy, [], "recent").map((f) => f.name)).toEqual(["Apple", "Zebra"]);
+  });
+
+  it("sorts server folders by name or updatedAt (both recent and created), keeping pinned special folders first", () => {
+    const serverFolders = [
+      { name: "Zebra", updatedAt: 100 },
+      { name: "Students", updatedAt: 50 },
+      { name: "Alpha", updatedAt: 300 },
+      { name: "Custom shapes", updatedAt: 10 },
+      { name: "Beta", updatedAt: 300 },
+    ];
+    const pin = (f: { name: string }) => (f.name === "Custom shapes" ? 0 : f.name === "Students" ? 1 : 2);
+    expect(sortSharedFolders(serverFolders, "name", pin).map((f) => f.name)).toEqual(["Custom shapes", "Students", "Alpha", "Beta", "Zebra"]);
+    expect(sortSharedFolders(serverFolders, "recent", pin).map((f) => f.name)).toEqual(["Custom shapes", "Students", "Alpha", "Beta", "Zebra"]);
+    // Change Alpha to older than Beta: Beta comes before Alpha in both recent and created
+    const updated = serverFolders.map((f) => (f.name === "Alpha" ? { ...f, updatedAt: 200 } : f));
+    expect(sortSharedFolders(updated, "recent", pin).map((f) => f.name)).toEqual(["Custom shapes", "Students", "Beta", "Alpha", "Zebra"]);
+    expect(sortSharedFolders(updated, "created", pin).map((f) => f.name)).toEqual(["Custom shapes", "Students", "Beta", "Alpha", "Zebra"]);
+  });
+
+  it("falls back to name when server folders lack updatedAt (older server or cache)", () => {
+    const legacy = [{ name: "Zebra" }, { name: "Alpha" }, { name: "Middle" }];
+    expect(sortSharedFolders(legacy, "recent").map((f) => f.name)).toEqual(["Alpha", "Middle", "Zebra"]);
+    expect(sortSharedFolders(legacy, "created").map((f) => f.name)).toEqual(["Alpha", "Middle", "Zebra"]);
   });
 });

@@ -34,6 +34,8 @@ import { folderNameParts } from "@/lib/folderEmoji";
 import {
   DESIGN_FOLDERS_STORAGE_KEY,
   childFolders,
+  sortDesignFolders,
+  sortSharedFolders,
   createDesignFolder,
   deleteDesignFolder,
   designFolderNameProblem,
@@ -262,7 +264,7 @@ const DASHBOARD_VIEW_STORAGE_KEY = "layerling.dashboardView";
 
 /** Counts come with the listing, so a confirmation can say what is at stake. */
 /** `path` traegt nur ein Suchtreffer: der Ordner, in dem dieser Ordner liegt. */
-type SharedFolder = { name: string; path?: string; projects?: number; folders?: number };
+type SharedFolder = { name: string; path?: string; projects?: number; folders?: number; updatedAt?: number };
 
 /**
  * Was die Suche ueber den ganzen Serverspeicher gefunden hat. `query` steht
@@ -3551,9 +3553,11 @@ export default function Home() {
   }, [designFolders, localDesigns, normalizedQuery, openFolderId, searchDescriptions, sortMode]);
 
   const visibleFolders = useMemo(() => {
-    if (normalizedQuery) return designFolders.filter((folder) => nameMatchesQuery(folder.name, normalizedQuery)).sort((a, b) => a.name.localeCompare(b.name));
-    return childFolders(designFolders, openFolderId);
-  }, [designFolders, normalizedQuery, openFolderId]);
+    const matching = normalizedQuery
+      ? designFolders.filter((folder) => nameMatchesQuery(folder.name, normalizedQuery))
+      : childFolders(designFolders, openFolderId);
+    return sortDesignFolders(matching, designFolders, localDesigns, sortMode);
+  }, [designFolders, localDesigns, normalizedQuery, openFolderId, sortMode]);
 
   const createFolder = (name: string) => {
     // Where it was asked for, also when another folder is opened during the wait.
@@ -8034,7 +8038,12 @@ function Dashboard({
   const renderedSharedProjects = sharedCardBatch.hasMore ? shownSharedProjects.slice(0, sharedCardBatch.visibleCount) : shownSharedProjects;
   // The store's own folder for custom shapes, at its top level: drawn apart, and always first.
   const isShapesFolder = (folder: SharedFolder) => folder.name === CUSTOM_SHAPES_FOLDER && !(folder.path ?? sharedPath);
-  const shownSharedFolders = [...(searchResults ? searchResults.folders : sharedFolders)].sort((a, b) => Number(isShapesFolder(b)) - Number(isShapesFolder(a)));
+  const isStudentsFolder = (folder: SharedFolder) => joinStorePath(folder.path ?? sharedPath, folder.name) === STUDENTS_STORE_FOLDER;
+  const shownSharedFolders = sortSharedFolders(
+    searchResults ? searchResults.folders : sharedFolders,
+    sortMode,
+    (folder) => (isShapesFolder(folder) ? 0 : isStudentsFolder(folder) ? 1 : 2),
+  );
 
   /**
    * Einem Treffer in seinen Ordner folgen.
