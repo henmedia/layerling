@@ -128,7 +128,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_hull_objects` | înfășoară obiectele într-un singur corp convex, ca și cum ar fi învelite în folie (Hull) |
 | `layerling_blend_objects` | face ca obiectele să treacă lin unul în altul, cu o umplutură rotunjită (Contopește) |
 | `layerling_make_adapter` | creează un adaptor între două corpuri: un corp nou de la capătul unuia la capătul celuilalt, plin sau cu trecere (Adaptor) |
-| `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter) |
+| `layerling_cookie_cutter` | face o tăietoare de biscuiți din obiecte: un perete cu muchie tăietoare și un guler în jurul conturului oglindit (Cookie cutter); sau o formă deschisă cu placă de ștampilă separată și mâner (`stamp: true`) |
 | `layerling_flexi_joints` | taie un corp plat în zale cu articulații printate pe loc, care se mișcă în lateral sau se pliază în sus și în jos (Flexi joints) |
 | `layerling_jigsaw_puzzle` | taie un corp plat cu orice contur în piese de puzzle, cu culorile și părțile lui în relief, la cerere cu tavă și numere pe spate (Puzzle) |
 | `layerling_make_lid` | face un capac pentru un corp deschis în partea de sus: introdus, peste margine sau plat, cu potrivirea pe care o alegi și cu magneți dacă vrei (Lid) |

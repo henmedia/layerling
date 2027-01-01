@@ -143,7 +143,7 @@ Body features
 - `bar_between_points` - a strut, tie rod or truss member from `from` to `to` ({x, z, elevation}), with `diameter` and `past`; no angles to work out.
 - `paint` (multicolour regions; `replaceColors` turns one colour a body shows into another everywhere; `mode: "smooth"` smooths colour borders, all or along a `path`; `mirror: ["x", "y", "z"]` paints the other side too), `texture_surface` (reliefs, tufting; `projection: "even"` with `topFree: 0` on domes/balls; `modelScale: 87` gives bricks, siding, timber, stones and roofs the real sizes in H0, to match an `archPart` with the same `archPartScale`), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `break_bricks` - a wall with loose bricks (`texture_surface` with `patternPart` and `brickLoose`) broken into a ruin where another body covers it.
-- `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `jigsaw_puzzle` (a flat body of any outline into puzzle pieces, with its paint and raised parts; `tray: true` for a tray, `numbers: true` for numbers on the back), `make_mold` (moulds and dies from a master).
+- `support_rib`, `stencil_bridges`, `cookie_cutter` (`stamp: true`: separate stamp + handle), `flexi_joints`, `jigsaw_puzzle` (`tray: true`, `numbers: true`), `make_mold`.
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring

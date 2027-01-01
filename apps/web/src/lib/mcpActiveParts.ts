@@ -15,8 +15,14 @@ function pick<T extends object>(options: T, ...keys: readonly (keyof T & string)
   return Object.fromEntries(keys.map((key) => [key, options[key]])) as Used;
 }
 
-/** The bridges and the imprint belong to the inner walls; a plate holds these in the bridges' place. */
+/** The bridges and the imprint belong to the inner walls; a plate holds these in the bridges' place, a separate stamp replaces them. */
 export function mcpCookieCutterUsed(options: CookieCutterOptions): Used {
+  if (options.stamp) {
+    return {
+      ...pick(options, "wall", "height", "rim", "rimHeight", "edge", "fillet", "stampClearance", "stampThickness", "stampRelief"),
+      ...(options.stampHandle ? pick(options, "stampPocketFit") : {}),
+    };
+  }
   return {
     ...pick(options, "wall", "height", "rim", "rimHeight", "edge", "plate", "fillet"),
     ...(options.inner ? pick(options, "imprint") : {}),

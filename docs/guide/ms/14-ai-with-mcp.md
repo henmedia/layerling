@@ -128,7 +128,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_hull_objects` | membalut objek menjadi satu jasad cembung, seolah-olah dibalut kecut (Selubung) |
 | `layerling_blend_objects` | membuat objek bersambung dengan lembut, dengan isian bulat di antaranya (Adun) |
 | `layerling_make_adapter` | membuat penyesuai antara dua badan: badan baharu dari hujung yang satu ke hujung yang lain, padat atau dengan laluan (Penyesuai) |
-| `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut) |
+| `layerling_cookie_cutter` | membuat pemotong biskut daripada objek: dinding dengan tepi pemotong dan bingkai di sekeliling garis luar terpantul (Pemotong biskut); atau pemotong terbuka dengan plat cap berasingan dan pemegang (`stamp: true`) |
 | `layerling_flexi_joints` | memotong jasad rata kepada pautan dengan sendi bercetak terus di tempat yang berayun ke sisi atau melipat ke atas dan ke bawah (Sendi fleksibel) |
 | `layerling_jigsaw_puzzle` | memotong badan rata dengan apa-apa garis luar menjadi kepingan puzzle, bersama cat dan bahagian timbulnya, dengan dulang dan nombor di belakang jika dikehendaki (Puzzle) |
 | `layerling_make_lid` | membuat penutup untuk jasad yang terbuka di atas: ditolak masuk, menutup bahagian atas atau rata, dengan padanan pilihan anda dan magnet jika mahu (Penutup) |

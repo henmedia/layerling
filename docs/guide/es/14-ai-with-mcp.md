@@ -128,7 +128,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_hull_objects` | envuelve los objetos en un solo cuerpo convexo, como con film retráctil (Envolvente) |
 | `layerling_blend_objects` | hace que los objetos pasen suavemente de uno a otro, con un relleno redondeado (Fundir) |
 | `layerling_make_adapter` | crea un adaptador entre dos cuerpos: un cuerpo nuevo del extremo de uno al extremo del otro, macizo o con un paso (Adaptador) |
-| `layerling_cookie_cutter` | crea un cortador de galletas a partir de los objetos: una pared con filo y un reborde alrededor del contorno reflejado (Cortador de galletas) |
+| `layerling_cookie_cutter` | crea un cortador de galletas a partir de los objetos: una pared con filo y un reborde alrededor del contorno reflejado (Cortador de galletas); o un cortador abierto con placa de sello separada y mango (`stamp: true`) |
 | `layerling_flexi_joints` | corta un cuerpo plano en eslabones con articulaciones impresas ya montadas que giran hacia los lados o se pliegan hacia arriba y hacia abajo (Articulaciones flexi) |
 | `layerling_jigsaw_puzzle` | corta un cuerpo plano con cualquier contorno en piezas de puzle, con sus colores y sus partes en relieve, y, si se quiere, con bandeja y números por detrás (Puzle) |
 | `layerling_make_lid` | crea una tapa para un cuerpo abierto por arriba: encajada dentro, por encima o plana, con el ajuste que elijas y, si quieres, con imanes (Tapa) |

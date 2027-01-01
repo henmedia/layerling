@@ -128,7 +128,7 @@ AI používá stejné funkce a stejné zpracování příkazů jako ruční ovl�
 | `layerling_hull_objects` | obalí objekty jedním vypouklým tělesem, jako by byly zataveny ve fólii (obal) |
 | `layerling_blend_objects` | nechá objekty plynule přejít jeden do druhého, se zaoblenou výplní (Slít) |
 | `layerling_make_adapter` | vytvoří adaptér mezi dvěma tělesy: nové těleso od konce jednoho ke konci druhého, plné nebo s průchodem (Adaptér) |
-| `layerling_cookie_cutter` | vytvoří z objektů vykrajovátko: stěnu s řeznou hranou a lem kolem zrcadleného obrysu (Vykrajovátko) |
+| `layerling_cookie_cutter` | vytvoří z objektů vykrajovátko: stěnu s řeznou hranou a lem kolem zrcadleného obrysu (Vykrajovátko); nebo otevřené vykrajovátko se samostatným razítkem a rukojetí (`stamp: true`) |
 | `layerling_flexi_joints` | rozřeže ploché těleso na články s klouby tištěnými na místě, které se ohýbají do stran nebo nahoru a dolů (Flexi klouby) |
 | `layerling_jigsaw_puzzle` | rozřeže ploché těleso s libovolným obrysem na dílky puzzle, i s barvami a vystouplými částmi, na přání s rámečkem a čísly na zadní straně (Puzzle) |
 | `layerling_make_lid` | vytvoří víko pro těleso otevřené nahoře: vkládací, nasazené nebo ploché, se zvoleným lícováním a případně magnety (Víko) |

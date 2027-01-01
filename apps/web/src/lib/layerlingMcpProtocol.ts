@@ -432,7 +432,7 @@ const MCP_NULL_ICON_FIELDS = new Set(["keyring", "back", "flush"]);
 /** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
 const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end"],
-  cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge"],
+  cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge", "stamp", "stampClearance", "stampThickness", "stampRelief", "stampPattern", "stampHandle", "stampPocketFit"],
   push_face: ["inset", "radius", "depth", "separate"],
   make_cable_channel: ["diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
   hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridMagnetDiameter", "gridMagnetHeight", "gridMagnetGap", "gridMagnetShape", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],

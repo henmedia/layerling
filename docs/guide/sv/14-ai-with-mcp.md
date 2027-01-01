@@ -128,7 +128,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_hull_objects` | sveper in objekten i en enda konvex kropp, som med krympplast (Hölje) |
 | `layerling_blend_objects` | låter objekten gå mjukt över i varandra, med en rundad fyllning emellan (Smält ihop) |
 | `layerling_make_adapter` | skapar en adapter mellan två kroppar: en ny kropp från änden av den ena till änden av den andra, solid eller med genomgång (Adapter) |
-| `layerling_cookie_cutter` | gör en pepparkaksform av objekten: en vägg med en skäregg och en kant runt den spegelvända konturen (Pepparkaksform) |
+| `layerling_cookie_cutter` | gör en pepparkaksform av objekten: en vägg med en skäregg och en kant runt den spegelvända konturen (Pepparkaksform); eller en öppen kakform med separat stämpelplatta och handtag (`stamp: true`) |
 | `layerling_flexi_joints` | skär upp en platt kropp i länkar med leder som skrivs ut på plats och svänger åt sidorna eller viker sig upp och ned (Flexileder) |
 | `layerling_jigsaw_puzzle` | skär en platt kropp med vilken kontur som helst i bitarna till ett pussel, med färg och upphöjda delar, och om så önskas bricka och nummer på baksidan (Pussel) |
 | `layerling_make_lid` | gör ett lock till en kropp som är öppen upptill: intryckt, utanpå eller platt, med den passning du väljer och magneter om du vill (Lock) |

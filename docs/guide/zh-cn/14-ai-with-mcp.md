@@ -128,7 +128,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_hull_objects` | 把对象包成一个凸体，就像用收缩膜包住一样（凸包） |
 | `layerling_blend_objects` | 让对象之间以圆润的填充平滑地融为一体（融合） |
 | `layerling_make_adapter` | 在两个实体之间创建转接件：从一个端面到另一个端面的新实体，实心或带通道（转接件） |
-| `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具） |
+| `layerling_cookie_cutter` | 用对象制作饼干模具：沿镜像轮廓生成带刃口的壁和平边（饼干模具）; 或带分体印章板和手柄的镂空切模（`stamp: true`） |
 | `layerling_flexi_joints` | 把扁平实体切成带原位打印关节的节段，可左右摆动或上下折叠（柔性关节） |
 | `layerling_jigsaw_puzzle` | 把任意轮廓的扁平实体切成拼图块，保留颜色和凸起部分，需要时还可加托盘和背面编号（拼图） |
 | `layerling_make_lid` | 为顶部开口的实体制作盖子：插入式、罩盖式或平盖，自选配合，需要时还可加磁铁（盖子） |

@@ -10,21 +10,29 @@ import { useLanguage } from "@/lib/useLanguage";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
- * What the panel sets before a cutter is built (#982): whether bridges or a plate hold the inner walls and how thick the plate
- * is, how big the fillets are, how much lower the inner walls are, so they press in instead of cutting out, and whether the
- * outline is mirrored. Wall, height, rim and cutting edge stay under Properties, part by part, once it is built.
+ * What the panel sets before a cutter is built (#982, #3340): whether bridges, a backing plate or a separate stamp hold the
+ * inner pattern, how thick the plate is, how big the fillets are, how much lower the inner walls are (bridges/plate), or
+ * clearance, plate thickness, pattern height/style and handle (separate stamp), and whether the outline is mirrored. Wall,
+ * height, rim and cutting edge stay under Properties, part by part, once it is built.
  */
 export type CookieCutterSettings = {
-  support: "bridges" | "plate";
+  support: "bridges" | "plate" | "stamp";
   plate: number;
   fillet: number;
   imprint: number;
   mirror: boolean;
+  stampClearance: number;
+  stampThickness: number;
+  stampRelief: number;
+  stampPattern: "lines" | "filled";
+  stampHandle: boolean;
+  stampPocketFit: number;
 };
 
 export { COOKIE_CUTTER_SETTINGS_DEFAULTS } from "@/components/workplane/panelDefaults";
 
-const SUPPORTS: readonly CookieCutterSettings["support"][] = ["bridges", "plate"];
+const SUPPORTS: readonly CookieCutterSettings["support"][] = ["bridges", "plate", "stamp"];
+const STAMP_PATTERNS: readonly CookieCutterSettings["stampPattern"][] = ["lines", "filled"];
 
 export function CookieCutterPanel({
   targetName,
@@ -47,6 +55,14 @@ export function CookieCutterPanel({
 }) {
   useLanguage();
   const title = t("editor.tool.cookieCutter");
+  const supportHintKey = settings.support === "plate"
+    ? "cookieCutter.supportPlateHint"
+    : settings.support === "stamp"
+      ? "cookieCutter.supportStampHint"
+      : "cookieCutter.supportBridgesHint";
+  const patternHintKey = settings.stampPattern === "filled"
+    ? "cookieCutter.stampPatternFilledHint"
+    : "cookieCutter.stampPatternLinesHint";
   return (
     <MovableToolPanel className="edge-modifier-panel shell-panel offset-panel cookie-cutter-panel" ariaLabel={title}>
       {(handleProps) => (<>
@@ -67,7 +83,7 @@ export function CookieCutterPanel({
       </div>
 
       <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("cookieCutter.support")}>
-        <span {...settingHintProps(t("cookieCutter.support"), t(settings.support === "plate" ? "cookieCutter.supportPlateHint" : "cookieCutter.supportBridgesHint"))}>{t("cookieCutter.support")}</span>
+        <span {...settingHintProps(t("cookieCutter.support"), t(supportHintKey))}>{t("cookieCutter.support")}</span>
         <div className="shell-opening-options">
           {SUPPORTS.map((option) => (
             <button
@@ -83,7 +99,7 @@ export function CookieCutterPanel({
             </button>
           ))}
         </div>
-        <span className="shell-openings-summary">{t(settings.support === "plate" ? "cookieCutter.supportPlateHint" : "cookieCutter.supportBridgesHint")}</span>
+        <span className="shell-openings-summary">{t(supportHintKey)}</span>
       </div>
 
       {settings.support === "plate" ? (
@@ -101,6 +117,90 @@ export function CookieCutterPanel({
         />
       ) : null}
 
+      {settings.support === "stamp" ? (<>
+        <EdgeModifierSlider
+          label={t("cookieCutter.stampClearance")}
+          hint={t("cookieCutter.stampClearanceHint")}
+          value={settings.stampClearance}
+          min={0}
+          max={2}
+          step={0.05}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ stampClearance: value })}
+        />
+        <span className="shell-openings-summary">{t("cookieCutter.stampClearanceHint")}</span>
+
+        <EdgeModifierSlider
+          label={t("cookieCutter.stampThickness")}
+          hint={t("cookieCutter.stampThicknessHint")}
+          value={settings.stampThickness}
+          min={1}
+          max={10}
+          step={0.5}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ stampThickness: value })}
+        />
+        <span className="shell-openings-summary">{t("cookieCutter.stampThicknessHint")}</span>
+
+        <EdgeModifierSlider
+          label={t("cookieCutter.stampRelief")}
+          hint={t("cookieCutter.stampReliefHint")}
+          value={settings.stampRelief}
+          min={0}
+          max={8}
+          step={0.5}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ stampRelief: value })}
+        />
+        <span className="shell-openings-summary">{t("cookieCutter.stampReliefHint")}</span>
+
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("cookieCutter.stampPattern")}>
+          <span {...settingHintProps(t("cookieCutter.stampPattern"), t(patternHintKey))}>{t("cookieCutter.stampPattern")}</span>
+          <div className="shell-opening-options">
+            {STAMP_PATTERNS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={settings.stampPattern === option}
+                className={settings.stampPattern === option ? "active" : ""}
+                disabled={busy}
+                onClick={() => onChange({ stampPattern: option })}
+              >
+                {t(`cookieCutter.stampPattern.${option}`)}
+              </button>
+            ))}
+          </div>
+          <span className="shell-openings-summary">{t(patternHintKey)}</span>
+        </div>
+
+        <label className="edge-modifier-field offset-copy">
+          <input type="checkbox" checked={settings.stampHandle} disabled={busy} onChange={(event) => onChange({ stampHandle: event.target.checked })} />
+          <span {...settingHintProps(t("cookieCutter.stampHandle"), t("cookieCutter.stampHandleHint"))}>{t("cookieCutter.stampHandle")}</span>
+        </label>
+
+        {settings.stampHandle ? (
+          <EdgeModifierSlider
+            label={t("cookieCutter.stampPocketFit")}
+            hint={t("cookieCutter.stampPocketFitHint")}
+            value={settings.stampPocketFit}
+            min={0}
+            max={0.5}
+            step={0.05}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onChange({ stampPocketFit: value })}
+          />
+        ) : null}
+      </>) : null}
+
       <EdgeModifierSlider
         label={t("cookieCutter.fillet")}
         hint={t("cookieCutter.filletHint")}
@@ -115,19 +215,21 @@ export function CookieCutterPanel({
       />
       <span className="shell-openings-summary">{t("cookieCutter.filletHint")}</span>
 
-      <EdgeModifierSlider
-        label={t("cookieCutter.imprint")}
-        hint={t("cookieCutter.imprintHint")}
-        value={settings.imprint}
-        min={0}
-        max={12}
-        step={0.5}
-        workspace={workspace}
-        length
-        disabled={busy}
-        onChange={(value) => onChange({ imprint: value })}
-      />
-      <span className="shell-openings-summary">{t("cookieCutter.imprintHint")}</span>
+      {settings.support !== "stamp" ? (<>
+        <EdgeModifierSlider
+          label={t("cookieCutter.imprint")}
+          hint={t("cookieCutter.imprintHint")}
+          value={settings.imprint}
+          min={0}
+          max={12}
+          step={0.5}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ imprint: value })}
+        />
+        <span className="shell-openings-summary">{t("cookieCutter.imprintHint")}</span>
+      </>) : null}
 
       <label className="edge-modifier-field offset-copy">
         <input type="checkbox" checked={settings.mirror} disabled={busy} onChange={(event) => onChange({ mirror: event.target.checked })} />
