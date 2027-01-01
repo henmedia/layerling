@@ -163,5 +163,20 @@
     "guide": {
       "chapter": "offline"
     }
+  },
+  {
+    "title": {
+      "en": "Counterbore: print it head side down",
+      "de": "Stufenbohrung: mit der Kopfseite nach unten drucken",
+      "da": "Forsænkning: print med hovedsiden nedad"
+    },
+    "body": {
+      "en": "Switch on Bridge layer and one thin closed layer stays between the wide pocket and the shaft. The printer spans the pocket with it, so you need no supports inside. Push it through after printing.",
+      "de": "Schalte die Brückenschicht ein, und zwischen der weiten Senkung und dem Schaft bleibt eine dünne geschlossene Schicht stehen. Der Drucker überspannt damit die Senkung, innen brauchst du keine Stützen. Nach dem Druck stößt du sie durch.",
+      "da": "Slå Brolag til, så bliver der ét tyndt lukket lag mellem den brede forsænkning og skaftet. Printeren spænder over forsænkningen med det, så du behøver ingen støtte indeni. Stik det igennem efter printet."
+    },
+    "guide": {
+      "chapter": "threads"
+    }
   }
 ]
