@@ -20,6 +20,9 @@ type Answer = { object?: { id?: unknown; kind?: unknown }; slide?: { stops?: unk
 
 const given = (value: unknown) => value !== undefined && value !== null;
 
+/** A switch that is on, also where it was given as text, as the tools read it. */
+const on = (value: unknown) => value === true || (typeof value === "string" && value.trim().toLowerCase() === "true");
+
 /** What leans or twists a body (workplaneShapes.ts): no table names their kinds, and a kind without them drops them. */
 const TAPER_KEYS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperAngleWidth", "taperAngleDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ"] as const;
 
@@ -76,7 +79,7 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if (action === "make_lid" && params.stackNoFoot === true && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: params.stackTop === true || params.stackTop === "true" })) {
     return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";
   }
-  if (action === "hollow_object" && params.dividerInsert !== true) {
+  if (action === "hollow_object" && !on(params.dividerInsert)) {
     const idle = ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: a loose insert is made only with dividerInsert: true.`;
   }
