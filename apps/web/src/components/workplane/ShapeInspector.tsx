@@ -15222,21 +15222,22 @@ export function TextBlockCard({ shapeId, text, font, workspace, disabled, newLin
     setValue((current) => textBlockLines(current).join("\n") === before ? `${text}\n` : current);
   }, [text]);
   const field = useRef<HTMLTextAreaElement>(null);
-  const cursorRef = useRef<number | null>(null);
+  const pendingRef = useRef<{ value: string; cursor: number } | null>(null);
   useEffect(() => {
     if (!newLine) return;
-    cursorRef.current = newLine.cursor;
+    pendingRef.current = { value: newLine.value, cursor: newLine.cursor };
     setValue(newLine.value);
     setOpen(true);
     onNewLineTaken?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new line counts, not a new callback
   }, [newLine]);
   useEffect(() => {
-    const cursor = cursorRef.current;
-    if (cursor === null || !open || !field.current) return;
-    cursorRef.current = null;
+    const pending = pendingRef.current;
+    // In a card that is open already the field still holds the old lines at first; written afterwards, they would take the cursor to the end.
+    if (!pending || !open || field.current?.value !== pending.value) return;
+    pendingRef.current = null;
     field.current.focus();
-    field.current.setSelectionRange(cursor, cursor);
+    field.current.setSelectionRange(pending.cursor, pending.cursor);
   }, [newLine, open, value]);
   const [align, setAlign] = useState<TextBlockAlign>("center");
   const [gap, setGap] = useState(DEFAULT_TEXT_BLOCK_GAP);

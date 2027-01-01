@@ -82,6 +82,15 @@ describe("text block: one line, and Alt+Enter in the Text field (Discussion #332
     expect(document.activeElement).toBe(area());
   });
 
+  it("puts the cursor at the new line in a card that is open already", () => {
+    card("HELLO");
+    act(() => host.querySelector<HTMLButtonElement>(".property-card-header")!.click());
+    card("HELLO", { shapeId: "t", value: "HEL\nLO", cursor: 4 });
+    expect(area().value).toBe("HEL\nLO");
+    expect(document.activeElement).toBe(area());
+    expect(area().selectionStart).toBe(4);
+  });
+
   it("takes the new line once, so the card stays closed when the text is selected again", () => {
     let held: TextBlockNewLine | null = { shapeId: "t", value: "A\nB", cursor: 2 };
     const render = () => act(() => root.render(createElement(TextBlockCard, { shapeId: "t", text: "AB", workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, newLine: held, onNewLineTaken: () => { held = null; }, onTextChange, onTextBlock })));
