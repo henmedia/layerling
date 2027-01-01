@@ -76,6 +76,8 @@ Een vorm die schuin staat, zeg 45° gedraaid, wordt uitgelijnd op het kader erom
 
 De toets is [[L]]. [[Esc]] annuleert.
 
+Ben je zo ver ingezoomd dat een rij punten buiten het beeld of achter de eigenschappen zou liggen, dan gaat die naar een andere kant van de selectie; past de rij aan geen enkele kant, dan schuiven de punten naar de rand van het beeld. Wat elk punt doet, blijft hetzelfde.
+
 Houd [[Ctrl]] ingedrukt en klik op een zijpunt (links, rechts, voor, achter, boven of onder) om het midden van elke verplaatste vorm op die zijde van de referentie te zetten in plaats van dezelfde zijden gelijk te leggen — bijvoorbeeld een cilinder midden op de rechterrand van een blok zodat hij half uitsteekt. Zolang [[Ctrl]] is ingedrukt worden de zijpunten ringen met een punt erin en toont aanwijzen het voorbeeld; het middelpunt blijft zoals gewoonlijk. Op een tablet zet {{ui:align.middleSwitch}} naast de punten dezelfde modus aan tot je hem weer uitzet.
 
 ### Maten gelijk maken

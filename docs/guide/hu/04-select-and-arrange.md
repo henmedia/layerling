@@ -76,6 +76,8 @@ Egy szögben, mondjuk 45°-kal elforgatott alakzatnál a körülötte lévő dob
 
 A billentyűje az [[L]]. Az [[Esc]] megszakítja.
 
+Ha annyira ránagyítottál, hogy egy pontsor a nézeten kívülre vagy a tulajdonságok mögé esne, a sor a kijelölés másik oldalára kerül; ha egyik oldalon sem fér el, a pontjai a nézet széléhez húzódnak. Az egyes pontok hatása ugyanaz marad.
+
 Tartsd lenyomva a [[Ctrl]] billentyűt, és kattints egy oldalsó pontra (bal, jobb, elöl, hátul, felül vagy alul): minden mozgatott forma közepe a hivatkozás adott oldalára kerül az azonos oldalak igazítása helyett — például egy henger egy téglatest jobb szélére középre, így a fele kilóg. Amíg a [[Ctrl]] le van nyomva, az oldalsó pontok közepén pöttyel ellátott gyűrűkké válnak, és rámutatáskor megjelenik az előnézet; a középső pont változatlan marad. Tableten a pontok melletti {{ui:align.middleSwitch}} kapcsoló kapcsolja be ugyanezt a módot, amíg ki nem kapcsolod.
 
 ### Méretek egyeztetése

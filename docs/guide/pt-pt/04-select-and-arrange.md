@@ -76,6 +76,8 @@ Uma forma rodada num ângulo, digamos 45°, usa a sua caixa envolvente como refe
 
 A tecla é [[L]]. [[Esc]] cancela.
 
+Se aproximaste tanto a vista que uma fila de pontos ficaria fora dela ou atrás das propriedades, a fila passa para outro lado da seleção; se não couber em nenhum lado, os pontos deslocam-se para a margem da vista. O que cada ponto faz mantém-se igual.
+
 Mantém [[Ctrl]] premido e clica num ponto lateral (esquerda, direita, frente, trás, topo ou base) para colocar o meio de cada forma movida sobre esse lado da referência em vez de alinhar os mesmos lados — por exemplo, um cilindro centrado na aresta direita de uma caixa para que metade fique de fora. Enquanto [[Ctrl]] está premido, os pontos laterais passam a anéis com um ponto no centro e passar o ponteiro mostra a pré-visualização; o ponto central mantém-se igual. Num tablet, ativa {{ui:align.middleSwitch}} junto aos pontos para o mesmo modo até o desativares.
 
 ### Igualar tamanhos

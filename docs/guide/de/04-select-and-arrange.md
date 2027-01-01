@@ -76,6 +76,8 @@ Eine schräg gedrehte Form, etwa um 45°, hat als Bezug den Kasten um sich herum
 
 Die Taste dafür ist [[L]]. [[Esc]] bricht ab.
 
+Bist du so nah herangezoomt, dass eine Reihe von Punkten außerhalb der Ansicht oder hinter den Eigenschaften läge, wechselt sie auf eine andere Seite der Auswahl; passt sie auf keiner Seite ins Bild, rücken ihre Punkte an den Rand der Ansicht. Was jeder Punkt bewirkt, bleibt gleich.
+
 Hältst du [[Strg]] gedrückt und klickst auf einen Seitenpunkt (links, rechts, vorn, hinten, oben oder unten), landet die Mitte jeder bewegten Form auf dieser Seite des Bezugs, statt Seite an Seite auszurichten – etwa ein Zylinder mittig auf der rechten Kante eines Quaders, sodass er halb übersteht. Solange [[Strg]] gedrückt ist, werden die Seitenpunkte zu Ringen mit einem Punkt in der Mitte und beim Überfahren erscheint die Vorschau; der Mittelpunkt bleibt wie gewohnt. Auf einem Tablet schaltet {{ui:align.middleSwitch}} neben den Punkten denselben Modus ein, bis du ihn wieder ausschaltest.
 
 ### Größe angleichen

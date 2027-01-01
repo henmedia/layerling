@@ -76,6 +76,8 @@ Poševno zavrtena oblika, na primer za 45°, ima za izhodišče okvir okoli sebe
 
 Tipka za to je [[L]]. [[Esc]] prekine.
 
+Če je pogled tako približan, da bi vrsta pik ležala zunaj njega ali za lastnostmi, se premakne na drugo stran izbora; če ne gre na nobeno stran, se njene pike pomaknejo k robu pogleda. Kaj posamezna pika naredi, ostane enako.
+
 Drži [[Ctrl]] in klikni na stransko piko (levo, desno, spredaj, zadaj, zgoraj ali spodaj), da postaviš sredino vsake premaknjene oblike na to stran sklica namesto poravnave enakih strani — na primer valj na sredino desnega roba kvadra, da polovica štrli ven. Dokler držiš [[Ctrl]], se stranske pike spremenijo v obroče s piko v sredini in pomik nanje pokaže predogled; sredinska pika deluje kot običajno. Na tablici vklopi stikalo {{ui:align.middleSwitch}} ob pikah za isti način, dokler ga ne izklopiš.
 
 ### Ujemanje velikosti

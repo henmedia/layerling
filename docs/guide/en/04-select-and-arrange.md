@@ -76,6 +76,8 @@ A shape turned at an angle, say by 45°, has its box round it to line up with, n
 
 The key is [[L]]. [[Esc]] cancels.
 
+When you are zoomed in so close that a line of dots would lie outside the view or behind the properties, it moves to another side of the selection; where no side fits, its dots move to the edge of the view. What each dot does stays the same.
+
 Hold [[Ctrl]] and click a side dot (left, right, front, back, top or bottom) to put the middle of each moving shape onto that side of the reference instead of lining up the same sides — for example, a cylinder centred on the right edge of a box so half of it sticks out. While [[Ctrl]] is held, the side dots turn into rings with a dot inside and hovering shows the preview; the centre dot stays as usual. On a tablet, switch on {{ui:align.middleSwitch}} beside the dots for the same mode until you switch it off.
 
 ### Matching sizes

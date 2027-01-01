@@ -76,6 +76,8 @@ Uma forma girada em ângulo, por exemplo em 45°, usa a caixa ao redor dela para
 
 A tecla é [[L]]. [[Esc]] cancela.
 
+Se você aproximou tanto a vista que uma fileira de pontos ficaria fora dela ou atrás das propriedades, a fileira passa para outro lado da seleção; se não couber em nenhum lado, os pontos vão para a borda da vista. O que cada ponto faz continua igual.
+
 Segure [[Ctrl]] e clique num ponto lateral (esquerda, direita, frente, trás, topo ou base) para colocar o meio de cada forma movida sobre esse lado da referência em vez de alinhar os mesmos lados — por exemplo, um cilindro centrado na borda direita de uma caixa de modo que metade fique para fora. Enquanto [[Ctrl]] estiver pressionada, os pontos laterais viram anéis com um ponto no centro e passar o ponteiro mostra a prévia; o ponto central continua igual. Num tablet, ative {{ui:align.middleSwitch}} ao lado dos pontos para o mesmo modo até desligá-lo.
 
 ### Igualando tamanhos

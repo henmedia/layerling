@@ -76,6 +76,8 @@ O formă rotită într-un unghi, să zicem 45°, are caseta din jurul ei drept r
 
 Tasta este [[L]]. [[Esc]] anulează.
 
+Dacă ai mărit atât de mult încât un rând de puncte ar ajunge în afara vederii sau în spatele proprietăților, rândul trece pe altă latură a selecției; dacă nu încape pe nicio latură, punctele lui se mută la marginea vederii. Ce face fiecare punct rămâne la fel.
+
 Ține apăsat [[Ctrl]] și fă clic pe un punct lateral (stânga, dreapta, față, spate, sus sau jos) pentru a pune mijlocul fiecărei forme mutate pe acea latură a referinței în loc să aliniezi aceleași laturi — de exemplu, un cilindru centrat pe marginea dreaptă a unei cutii, astfel încât jumătate să iasă în afară. Cât timp [[Ctrl]] este apăsat, punctele laterale devin inele cu un punct în mijloc și trecerea cu cursorul arată previzualizarea; punctul central rămâne ca de obicei. Pe o tabletă, pornește {{ui:align.middleSwitch}} lângă puncte pentru același mod, până îl oprești.
 
 ### Potrivirea dimensiunilor

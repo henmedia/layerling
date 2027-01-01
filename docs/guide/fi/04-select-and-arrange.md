@@ -76,6 +76,8 @@ Kulmaan, vaikkapa 45°, käännetyn muodon tasaaminen tapahtuu sen ympärillä o
 
 Pikanäppäin on [[L]]. [[Esc]] peruuttaa.
 
+Kun olet lähentänyt niin paljon, että pisterivi jäisi näkymän ulkopuolelle tai ominaisuuksien taakse, se siirtyy valinnan toiselle sivulle; jos se ei mahdu millekään sivulle, sen pisteet siirtyvät näkymän reunaan. Kunkin pisteen toiminta pysyy samana.
+
 Pidä [[Ctrl]] pohjassa ja napsauta sivupistettä (vasen, oikea, etu, taka, ylä tai ala), niin kunkin siirrettävän muodon keskikohta asettuu viitteen sille sivulle samojen sivujen tasaamisen sijaan — esimerkiksi sylinteri laatikon oikealle reunalle niin, että puolet siitä ulottuu yli. Kun [[Ctrl]] on pohjassa, sivupisteet muuttuvat renkaiksi, joiden sisällä on piste, ja osoittaminen näyttää esikatselun; keskipiste toimii tavalliseen tapaan. Tabletilla kytke pisteiden vierestä {{ui:align.middleSwitch}} päälle samaa tilaa varten, kunnes kytket sen pois.
 
 ### Kokojen sovittaminen

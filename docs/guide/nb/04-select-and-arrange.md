@@ -76,6 +76,8 @@ En form som er dreid på skrå, for eksempel 45°, har boksen rundt seg å juste
 
 Hurtigtasten er [[L]]. [[Esc]] avbryter.
 
+Når du har zoomet så nært inn at en rad med prikker ville ligge utenfor visningen eller bak egenskapene, flytter den seg til en annen side av utvalget; får den ikke plass på noen side, flytter prikkene seg til kanten av visningen. Det hver prikk gjør, er det samme.
+
 Hold [[Ctrl]] inne og klikk på en sideprikk (venstre, høyre, foran, bak, topp eller bunn) for å sette midten av hver flyttet form på den siden av referansen i stedet for å stille opp samme sider — for eksempel en sylinder sentrert på høyre kant av en boks slik at halvparten stikker ut. Mens [[Ctrl]] holdes inne, blir sideprikkene til ringer med en prikk i midten og peking viser forhåndsvisningen; midtprikken virker som vanlig. På et nettbrett slår {{ui:align.middleSwitch}} ved siden av prikkene på samme modus til du slår den av igjen.
 
 ### Tilpasse størrelser
