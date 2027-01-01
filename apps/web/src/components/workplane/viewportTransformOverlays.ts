@@ -5,6 +5,7 @@ import { polygonCornerDot } from "@/lib/roundedPolygonGeometry";
 import { type Dispatch, type MutableRefObject, type SetStateAction } from "react";
 import * as THREE from "three";
 import { spreadAlignHandles } from "@/lib/alignHandleSpread";
+import { equalGapsDot, placeAlignLines, type AlignLineSide, type AlignTriple, type ScreenArea } from "@/lib/alignHandlePlacement";
 import { type AlignOverlayState, type MirrorOverlayState } from "@/components/workplane/ActionOverlays";
 import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { t } from "@/lib/i18n";
@@ -1314,6 +1315,11 @@ export function drawnShapesBounds(state: ThreeState, ids: string[]): THREE.Box3 
 
 /** How far, in screen pixels, the equal-gaps dot of an axis stands out from the middle dot of its line. */
 const ALIGN_SPREAD_OFFSET = 26;
+/** A handle closer than this to the edge of the view counts as out of sight. */
+const ALIGN_VIEW_MARGIN = 10;
+/** Handles slid into view keep clear of the view cube and the object list's corner (left), the status message (top) and
+ *  the switches of the align tool with the bar below them (bottom). */
+const ALIGN_SLIDE_INSET = { left: 108, narrowLeft: 20, top: 64, bottom: 124 };
 
 export function syncAlignOverlay(
   state: ThreeState,
@@ -1401,65 +1407,113 @@ export function syncAlignOverlay(
 
   // The three handles of an axis, minimum, middle and maximum, stand on one line. Where they land close
   // together on the screen they are pushed apart (alignHandleSpread.ts), so each can still be picked.
-  // Each line also keeps the points of the box it stands beside (`bases`, the same points without the offset).
-  const line = (point: (shift: number) => [THREE.Vector3, THREE.Vector3, THREE.Vector3]) => ({ points: point(offset), bases: point(0) });
-  const groups: Array<{ axis: AlignAxis; points: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; bases: [THREE.Vector3, THREE.Vector3, THREE.Vector3]; along: THREE.Vector3 }> = [
-    {
-      axis: "x",
-      ...line((shift) => [at(worldMinX, worldMinY, worldMaxZ + shift), at(worldCenterX, worldMinY, worldMaxZ + shift), at(worldMaxX, worldMinY, worldMaxZ + shift)]),
-      along: at(1, 0, 0),
-    },
-    {
-      axis: "z",
-      ...line((shift) => [at(worldMaxX + shift, worldMinY, worldMinZ), at(worldMaxX + shift, worldMinY, worldCenterZ), at(worldMaxX + shift, worldMinY, worldMaxZ)]),
-      along: at(0, 0, 1),
-    },
-    {
-      axis: "y",
-      ...line((shift) => [at(worldMinX - shift, worldMinY, worldMaxZ + shift), at(worldMinX - shift, worldCenterY, worldMaxZ + shift), at(worldMinX - shift, worldMaxY, worldMaxZ + shift)]),
-      along: at(0, 1, 0),
-    },
+  // Each axis lists the sides of the box its line can stand on, the usual one first: where that one is out of
+  // sight, another one takes over (alignHandlePlacement.ts, #3318). `shift` is how far the line stands beside the box.
+  type Triple = AlignTriple<THREE.Vector3>;
+  const minX = (shift: number) => worldMinX - shift;
+  const maxX = (shift: number) => worldMaxX + shift;
+  const minZ = (shift: number) => worldMinZ - shift;
+  const maxZ = (shift: number) => worldMaxZ + shift;
+  const alongX = (y: number, z: (shift: number) => number) => (shift: number): Triple => [at(worldMinX, y, z(shift)), at(worldCenterX, y, z(shift)), at(worldMaxX, y, z(shift))];
+  const alongZ = (y: number, x: (shift: number) => number) => (shift: number): Triple => [at(x(shift), y, worldMinZ), at(x(shift), y, worldCenterZ), at(x(shift), y, worldMaxZ)];
+  const alongY = (x: (shift: number) => number, z: (shift: number) => number) => (shift: number): Triple => [at(x(shift), worldMinY, z(shift)), at(x(shift), worldCenterY, z(shift)), at(x(shift), worldMaxY, z(shift))];
+  const groups: Array<{ axis: AlignAxis; sides: Array<(shift: number) => Triple>; along: THREE.Vector3 }> = [
+    { axis: "x", sides: [alongX(worldMinY, maxZ), alongX(worldMinY, minZ), alongX(worldMaxY, maxZ), alongX(worldMaxY, minZ)], along: at(1, 0, 0) },
+    { axis: "z", sides: [alongZ(worldMinY, maxX), alongZ(worldMinY, minX), alongZ(worldMaxY, maxX), alongZ(worldMaxY, minX)], along: at(0, 0, 1) },
+    { axis: "y", sides: [alongY(minX, maxZ), alongY(maxX, maxZ), alongY(minX, minZ), alongY(maxX, minZ)], along: at(0, 1, 0) },
   ];
+  // The stretch of a line in front of the camera, on the screen: a line running past the camera has an end that
+  // has no place there.
+  const frontZ = -nearPlane * 1.5;
+  const projectStretch = (start: THREE.Vector3, end: THREE.Vector3) => {
+    const startZ = start.clone().applyMatrix4(state.camera.matrixWorldInverse).z;
+    const endZ = end.clone().applyMatrix4(state.camera.matrixWorldInverse).z;
+    if (startZ > frontZ && endZ > frontZ) return null;
+    // A hair in front of the limit, so the rounding of the cut does not put it behind again.
+    const cut = (limit: number) => start.clone().lerp(end, (limit - startZ) / (endZ - startZ));
+    const from = project(startZ > frontZ ? cut(frontZ * 1.001) : start);
+    const to = project(endZ > frontZ ? cut(frontZ * 1.001) : end);
+    return from && to ? { from, to } : null;
+  };
+  const sideOnScreen = (place: (shift: number) => Triple, along: THREE.Vector3): (AlignLineSide & { outward: { x: number; y: number } }) | null => {
+    const points = place(offset);
+    const bases = place(0);
+    const projected = points.map(project);
+    const baseScreen = bases.map(project);
+    // Which way the axis runs on the screen, from a point a unit further along it.
+    const ahead = projected[1] ? project(points[1].clone().add(along)) : null;
+    const direction = ahead ? { x: ahead.x - projected[1]!.x, y: ahead.y - projected[1]!.y } : { x: 1, y: 0 };
+    if (projected.every(Boolean) && baseScreen.every(Boolean)) {
+      // Zoomed far in on a tiny part, pull the whole line towards the box by one factor (Discussion #989).
+      const shrink = alignHandleScreenShrink(projected[1]!, baseScreen[1]!);
+      const [lo, mid, hi] = projected.map((point, index) => {
+        const base = baseScreen[index]!;
+        return shrink === 1 ? point! : { x: base.x + (point!.x - base.x) * shrink, y: base.y + (point!.y - base.y) * shrink };
+      });
+      const dots = spreadAlignHandles(lo, mid, hi, direction);
+      const base = baseScreen[1]!;
+      const outward = { x: dots[1].x - base.x, y: dots[1].y - base.y };
+      return { dots, line: { from: dots[0], to: dots[2] }, outward: Math.hypot(outward.x, outward.y) < 1 ? { x: -direction.y, y: direction.x } : outward };
+    }
+    // Part of the line lies behind the camera. It keeps the same distance from the box as above, measured at a
+    // handle that is in front.
+    const index = projected.findIndex((point, at) => point && baseScreen[at]);
+    const shrink = index < 0 ? 1 : alignHandleScreenShrink(projected[index]!, baseScreen[index]!);
+    if (shrink === 1) {
+      const line = projectStretch(points[0], points[2]);
+      return line ? { dots: projected as AlignLineSide["dots"], line, outward: { x: 0, y: 0 } } : null;
+    }
+    const line = projectStretch(bases[0], bases[2]);
+    if (!line) return null;
+    const shift = { x: (projected[index]!.x - baseScreen[index]!.x) * shrink, y: (projected[index]!.y - baseScreen[index]!.y) * shrink };
+    const beside = (point: { x: number; y: number }) => ({ x: point.x + shift.x, y: point.y + shift.y });
+    return {
+      dots: baseScreen.map((point) => (point ? beside(point) : null)) as AlignLineSide["dots"],
+      line: { from: beside(line.from), to: beside(line.to) },
+      outward: shift,
+    };
+  };
+  const covered = Math.max(0, state.coveredRight ?? 0);
+  const view: ScreenArea = { left: ALIGN_VIEW_MARGIN, top: ALIGN_VIEW_MARGIN, right: rect.width - covered - ALIGN_VIEW_MARGIN, bottom: rect.height - ALIGN_VIEW_MARGIN };
+  const slideArea: ScreenArea = {
+    // On a narrow screen the room beside the view cube would be a good part of the view.
+    left: rect.width > 640 ? ALIGN_SLIDE_INSET.left : ALIGN_SLIDE_INSET.narrowLeft,
+    top: ALIGN_SLIDE_INSET.top,
+    right: view.right - ALIGN_VIEW_MARGIN,
+    bottom: rect.height - ALIGN_SLIDE_INSET.bottom,
+  };
+  const shownSides = state.alignSides?.key === boundsKey ? state.alignSides.sides : {};
+  const sidesOnScreen = groups.map(({ sides, along }) => sides.map((side) => sideOnScreen(side, along)));
+  const places = placeAlignLines(
+    groups.map(({ axis }, index) => ({ sides: sidesOnScreen[index], shown: shownSides[axis], locked: state.alignPreviewActive ? shownSides[axis] : undefined })),
+    view,
+    slideArea,
+  );
   const targets: AlignTarget[] = ["min", "center", "max"];
   const handles: AlignOverlayState["handles"] = [];
   const guides: AlignOverlayState["guides"] = [];
   const spreads: AlignOverlayState["spreads"] = [];
-  groups.forEach(({ axis, points, bases, along }) => {
-    const projected = points.map(project);
-    const baseScreen = bases.map(project);
-    if (projected.some((point) => !point) || baseScreen.some((point) => !point)) return;
-    // Zoomed far in on a tiny part, pull the whole line towards the box by one factor (Discussion #989).
-    const shrink = alignHandleScreenShrink(projected[1]!, baseScreen[1]!);
-    const screen = projected.map((point, index) => {
-      const base = baseScreen[index]!;
-      return shrink === 1 ? point! : { x: base.x + (point!.x - base.x) * shrink, y: base.y + (point!.y - base.y) * shrink };
-    });
-    const [lo, mid, hi] = screen;
-    // Which way the axis runs on the screen, from a point a unit further along it.
-    const ahead = project(points[1].clone().add(along));
-    const direction = ahead ? { x: ahead.x - projected[1]!.x, y: ahead.y - projected[1]!.y } : { x: 1, y: 0 };
-    const spread = spreadAlignHandles(lo, mid, hi, direction);
-    guides.push({ key: axis, x1: spread[0].x, y1: spread[0].y, x2: spread[2].x, y2: spread[2].y });
+  const sides: Partial<Record<AlignAxis, number>> = {};
+  groups.forEach(({ axis }, group) => {
+    const place = places[group];
+    if (!place) return;
+    sides[axis] = place.side;
+    const { dots } = place;
+    guides.push({ key: axis, x1: dots[0].x, y1: dots[0].y, x2: dots[2].x, y2: dots[2].y });
     targets.forEach((target, index) => {
       const status = statusByKey.get(`${axis}:${target}`);
       if (!status) return;
-      handles.push({ ...status, key: `${axis}-${target}`, x: spread[index].x, y: spread[index].y });
+      handles.push({ ...status, key: `${axis}-${target}`, x: dots[index].x, y: dots[index].y });
     });
     // Equal gaps: a dot of its own beside the middle of the line, further out from the box, where it is clear
     // of the other two lines that meet this one at its ends.
     const even = statusByKey.get(`${axis}:center`)?.spread;
     if (even) {
-      const base = baseScreen[1]!;
-      let out = { x: spread[1].x - base.x, y: spread[1].y - base.y };
-      let length = Math.hypot(out.x, out.y);
-      if (length < 1) {
-        out = { x: -direction.y, y: direction.x };
-        length = Math.hypot(out.x, out.y) || 1;
-      }
-      const angle = (Math.atan2(spread[2].y - spread[0].y, spread[2].x - spread[0].x) * 180) / Math.PI;
-      spreads.push({ ...even, axis, key: `${axis}-spread`, x: spread[1].x + (out.x / length) * ALIGN_SPREAD_OFFSET, y: spread[1].y + (out.y / length) * ALIGN_SPREAD_OFFSET, angle });
+      const angle = (Math.atan2(dots[2].y - dots[0].y, dots[2].x - dots[0].x) * 180) / Math.PI;
+      spreads.push({ ...even, axis, key: `${axis}-spread`, ...equalGapsDot(place, sidesOnScreen[group][place.side]!.outward, ALIGN_SPREAD_OFFSET, view), angle });
     }
   });
+  state.alignSides = { key: boundsKey, sides };
   if (handles.length === 0) {
     clear();
     return;

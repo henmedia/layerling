@@ -6043,7 +6043,7 @@ export function WorkplaneViewport({
     window.addEventListener("pointercancel", notePointerRelease, true);
     const stage = host.closest("main.workplane-stage");
     const stopWatchingCover = stage instanceof HTMLElement
-      ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.needsRender = true; })
+      ? watchViewCover(host, stage, (inset) => { coverTarget = inset; state.coveredRight = inset; state.needsRender = true; })
       : () => {};
     // The view opens centred already: only what changes later glides.
     if (workspaceRef.current.viewCentredOnOpenArea !== false && coverTarget > 0 && host.clientWidth > 0 && host.clientHeight > 0) {

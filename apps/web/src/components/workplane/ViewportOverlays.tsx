@@ -26,7 +26,7 @@ import { displayY, insideZ } from "@/lib/displayAxes";
 import { deformsAboutOrigin, extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
-import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { AlignAxis, MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { NOTE_TEXT_LIMIT } from "@/lib/workplaneNotes";
 import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@/lib/referencePoints";
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
@@ -179,6 +179,10 @@ export type ThreeState = {
   alignFrameInfo?: { axes: AlignAxes; bounds: FrameCuboid } | null;
   /** The box of the parts the align handles stand on, from before a preview moved them. */
   alignBoundsCache?: { key: string; shapes: WorkplaneShape[]; bounds: THREE.Box3 | null };
+  /** The side each axis' line of align handles stands on, so a preview or a turn of the view does not make it jump (#3318). */
+  alignSides?: { key: string; sides: Partial<Record<AlignAxis, number>> };
+  /** The strip on the right of the view the properties panel covers, in CSS pixels (viewCentre.ts), whether the view is centred on the rest or not. */
+  coveredRight?: number;
   rotationHandleSides: RotationHandleSides | null;
   sectionPlane: THREE.Plane | null;
   sectionPlaneHelper: THREE.Group | null;
