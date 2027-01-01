@@ -1895,11 +1895,14 @@ const PLACEMENT_FIELDS = new Set(["id", "name", "nameTyped", "defaultNameOf", "c
   "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "multicolorFromPaint", "listFolder"]);
 // Gone through body after body, a design with one more than are kept finds none of them again: with 24 at most, every look at
 // the bounds of 40 bricks built all 40 anew. So the last 24 are kept however large, and more of them while they are small.
-const MAX_UNPLACED_MESHES = 400;
+const MAX_UNPLACED_MESHES = 2000;
 const MAX_LARGE_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
 const MAX_SMALL_UNPLACED_MESH_VERTICES = 600_000;
-const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string; forView: boolean }> = [];
+/** Kind and size once more beside the body: read off hundreds of bodies with a few hundred fields each, they are slow to find. */
+type UnplacedMesh = { kind: string; width: number; depth: number; height: number; shape: WorkplaneShape; mesh: MeshData; fontState: string; forView: boolean };
+const unplacedMeshCache: UnplacedMesh[] = [];
+let unplacedMeshVertices = 0;
 
 /** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
 function sameApartFromListFolder(a: readonly WorkplaneShape[] | undefined, b: readonly WorkplaneShape[] | undefined): boolean {
@@ -1963,7 +1966,7 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
   if (!forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
   const { kind, width, depth, height } = shape;
-  const index = unplacedMeshCache.findLastIndex((entry) => entry.shape.kind === kind && entry.shape.width === width && entry.shape.depth === depth && entry.shape.height === height
+  const index = unplacedMeshCache.findIndex((entry) => entry.width === width && entry.depth === depth && entry.height === height && entry.kind === kind
     && (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
@@ -2003,17 +2006,19 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (((shape.kind === "text" || lettered(shape)) && !textFontsLoaded()) || mesh.vertices.length > MAX_UNPLACED_MESH_VERTICES) return;
   const cachedShape: WorkplaneShape = { ...shape };
   delete cachedShape.paint;
-  unplacedMeshCache.push({ shape: cachedShape, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape), forView });
-  let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
-  while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES
-    || (unplacedMeshCache.length > MAX_LARGE_UNPLACED_MESHES && vertexCount > MAX_SMALL_UNPLACED_MESH_VERTICES)) {
-    vertexCount -= unplacedMeshCache.shift()!.mesh.vertices.length;
+  const { kind, width, depth, height } = shape;
+  unplacedMeshCache.push({ kind, width, depth, height, shape: cachedShape, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape), forView });
+  unplacedMeshVertices += mesh.vertices.length;
+  while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || unplacedMeshVertices > MAX_UNPLACED_MESH_VERTICES
+    || (unplacedMeshCache.length > MAX_LARGE_UNPLACED_MESHES && unplacedMeshVertices > MAX_SMALL_UNPLACED_MESH_VERTICES)) {
+    unplacedMeshVertices -= unplacedMeshCache.shift()!.mesh.vertices.length;
   }
 }
 
 /** For tests: forget the kept meshes. */
 export function clearUnplacedMeshCache() {
   unplacedMeshCache.length = 0;
+  unplacedMeshVertices = 0;
 }
 
 export function appendMeshData(vertices: Vec3[], faces: [number, number, number][], mesh: MeshData) {
