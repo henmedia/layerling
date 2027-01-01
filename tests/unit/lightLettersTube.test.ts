@@ -125,6 +125,17 @@ describe("the way of an LED tube", () => {
     expect(top[1]).toBeGreaterThan(-6.1);
   });
 
+  it("leaves out a line without a length, such as a dot in a drawing", () => {
+    const dot: LightRing = [[5, 5], [5, 5], [5, 5]];
+    const line: LightRing = [[0, 0], [90, 0]];
+    for (const corners of ["round", "cut"] as const) {
+      for (const bend of [0, 10]) {
+        expect(tubeWay([dot], tube({ corners, bend })).lines).toEqual([]);
+        expect(tubeWay([dot, line], tube({ corners, bend })).pieces).toHaveLength(1);
+      }
+    }
+  });
+
   it("is red where the sides of a corner are too short for the bend", () => {
     const notch: LightRing = [[0, 0], [30, 0], [30, 30], [55, 30], [55, 0], [85, 0]];
     expect(tubeWay([notch], tube({ bend: 10 })).tight).toEqual([]);

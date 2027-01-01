@@ -567,7 +567,9 @@ const SHORTEST = 1.5;
 const BESIDE = 6;
 
 /** The tube laid along these lines: bent, cut where it has to be, and never two in one place. `seams` says where closed lines start. */
-export function tubeWay(drawn: readonly LightRing[], settings: TubeSettings, seams: readonly Point[] = []): TubeWay {
+export function tubeWay(given: readonly LightRing[], settings: TubeSettings, seams: readonly Point[] = []): TubeWay {
+  // A dot in a drawing is a line without a length: no tube goes along it.
+  const drawn = given.filter((line) => lineLength(line) > 1e-3);
   const { width, endRoom, cutStep } = settings;
   const way: TubeWay = { lines: [], pieces: [], ends: [], tight: [], crowded: [], short: 0 };
   const longest = Math.max(1, ...drawn.map(lineLength));
