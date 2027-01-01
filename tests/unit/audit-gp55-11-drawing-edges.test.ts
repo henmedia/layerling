@@ -58,4 +58,57 @@ describe("visible and hidden edges of a drawing", () => {
       }
     }
   });
+
+  it("finds every part in front of a bar that is short in the view, not only the one at its end", () => {
+    // Two small blocks far out make the view a metre wide; the bar is 40 mm long, 0..3 and 16..24 of it are covered.
+    const far = [box(-500, -499, 0, 1, 0, 1), box(500, 501, 0, 1, 0, 1)];
+    for (const precise of [false, true]) {
+      const view = projectDrawingMeshes([...far, box(0, 40, 0, 10, 0, 10), box(-1, 3, -1, 12, 20, 25), box(16, 24, -1, 12, 20, 25)], [0, 0, 0], precise);
+      const solid = (x: number) => linesAt(view, x, 10).some((line) => !line.hidden);
+      expect([1, 2.9, 3.1, 10, 15.9, 16.1, 20, 23.9, 24.1, 39].map(solid), `precise ${precise}`).toEqual([false, false, true, true, true, false, false, false, true, true]);
+    }
+  });
+
+  it("finds a narrow part in front of an edge and cuts the edge where the part begins and ends", () => {
+    for (const precise of [false, true]) {
+      const view = projectDrawingMeshes([box(0, 100, 0, 20, 0, 10), box(61.3, 61.8, 0, 30, 10, 20)], [0, 0, 0], precise);
+      const solid = (x: number) => linesAt(view, x, 20).some((line) => !line.hidden);
+      expect([61.28, 61.32, 61.78, 61.82].map(solid), `precise ${precise}`).toEqual([true, false, false, true]);
+    }
+  });
+
+  it("keeps what a very thin leaning wall covers hidden, however large the scene is", () => {
+    const wall = meshOf(new THREE.BoxGeometry(100, 100, 0.0005).toNonIndexed().applyMatrix4(new THREE.Matrix4().makeRotationX((88 * Math.PI) / 180)));
+    const corners = [box(-5000, -4999, -5000, -4999, 0, 1), box(4999, 5000, 4999, 5000, 0, 1)];
+    expect(projectDrawingMeshes([...corners, wall], [0, 0, 0]).lines.filter((line) => line.hidden).length).toBeGreaterThan(0);
+  });
+
+  it("gives a wall seen along itself to the topmost body, whichever way the bodies are turned", () => {
+    for (const precise of [false, true]) for (let step = 0; step < 40; step += 1) {
+      // Seen from above: two boxes with the same walls, one 20 mm over the other.
+      const turn = new THREE.Matrix4().makeRotationY(0.1 + step * 0.157).setPosition(step * 3.7 - 60, 0, 50 - step * 2.9);
+      const body = (y: number) => {
+        const { vertices, faces } = box(-10, 10, y, y + 10, -6, 6);
+        return { vertices: vertices.map((corner) => new THREE.Vector3(...corner).applyMatrix4(turn).toArray()), faces };
+      };
+      const view = projectDrawingMeshes([body(30), body(0)], [90, 0, 0], precise);
+      const solid = (source: number) => view.lines.filter((line) => !line.hidden && line.source === source).reduce((sum, { a, b }) => sum + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+      expect(solid(0), `turn ${step}, precise ${precise}`).toBeCloseTo(64, 3);
+      expect(solid(1), `turn ${step}, precise ${precise}`).toBe(0);
+    }
+  });
+
+  it("cuts an edge where it runs into a body it passes through", () => {
+    for (const precise of [false, true]) {
+      // The bar leans towards the viewer and goes into the block at x = 50; no edge of either crosses there.
+      const lean = new THREE.Matrix4().makeRotationY(Math.PI / 4);
+      const bar = { ...box(-40, 40, -2, 2, -2, 2) };
+      const leaning = { faces: bar.faces, vertices: bar.vertices.map((corner) => new THREE.Vector3(...corner).applyMatrix4(lean).toArray()) };
+      const view = projectDrawingMeshes([leaning, box(-60, 60, -30, 30, -20, 0)], [0, 0, 0], precise);
+      // Its front upper edge runs through (x, 2, z) with z = 2 * sqrt(2) - x: out of the block's front face at x = 2.828.
+      const out = 2 * Math.SQRT2;
+      const solid = (x: number) => linesAt(view, x, 2).some((line) => !line.hidden);
+      expect([out - 0.1, out + 0.1].map(solid), `precise ${precise}`).toEqual([true, false]);
+    }
+  });
 });

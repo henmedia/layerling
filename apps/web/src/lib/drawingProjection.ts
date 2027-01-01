@@ -74,6 +74,79 @@ export function isClosedOrientedMesh(faces: readonly (readonly [number, number, 
 }
 
 /**
+ * Where the drawn edges cross in the view: for the edge at a place in `candidates`, the shares of its length, in order,
+ * at which another one crosses or ends on it, and the stretches (`under`) that lie right under another one. Without
+ * `all` only edges no further from the viewer count, the ones that can hide it.
+ */
+function edgeCrossings(candidates: readonly number[], points: readonly THREE.Vector3[], starts: ArrayLike<number>, ends: ArrayLike<number>, bounds: THREE.Box3, tolerance: number, all: boolean) {
+  const count = candidates.length;
+  const side = Math.max(1, Math.min(160, Math.ceil(Math.sqrt(count))));
+  const cellX = (bounds.max.x - bounds.min.x) / side || 1, cellY = (bounds.max.y - bounds.min.y) / side || 1;
+  const reach = Math.max(1e-6, (bounds.max.x - bounds.min.x + bounds.max.y - bounds.min.y) * 1e-7);
+  // Lines this close are one: what 32-bit corners a hundred millimetres out come to.
+  const same = Math.max(reach, 2e-5);
+  const cell = (value: number) => Math.max(0, Math.min(side - 1, Math.floor(value)));
+  const cells = new Array<number[] | undefined>(side * side);
+  // The cells an edge passes, row by row.
+  const passed = (at: number, visit: (key: number) => void) => {
+    const p = points[starts[candidates[at]!]!]!, q = points[ends[candidates[at]!]!]!;
+    const [low, high] = p.y <= q.y ? [p, q] : [q, p];
+    const first = cell((low.y - reach - bounds.min.y) / cellY), last = cell((high.y + reach - bounds.min.y) / cellY);
+    const slope = high.y - low.y > reach ? (high.x - low.x) / (high.y - low.y) : null;
+    for (let row = first; row <= last; row += 1) {
+      let from = Math.min(low.x, high.x), to = Math.max(low.x, high.x);
+      if (slope !== null) {
+        const bottom = bounds.min.y + row * cellY - reach, upper = bottom + cellY + reach * 2;
+        const x0 = low.x + (Math.max(low.y, Math.min(high.y, bottom)) - low.y) * slope;
+        const x1 = low.x + (Math.max(low.y, Math.min(high.y, upper)) - low.y) * slope;
+        from = Math.min(x0, x1);
+        to = Math.max(x0, x1);
+      }
+      const right = cell((to + reach - bounds.min.x) / cellX);
+      for (let column = cell((from - reach - bounds.min.x) / cellX); column <= right; column += 1) visit(row * side + column);
+    }
+  };
+  for (let at = 0; at < count; at += 1) passed(at, (key) => {
+    (cells[key] ??= []).push(at);
+  });
+  const seen = new Int32Array(count).fill(-1);
+  return (at: number) => {
+    const a = points[starts[candidates[at]!]!]!, b = points[ends[candidates[at]!]!]!;
+    const dx = b.x - a.x, dy = b.y - a.y, length = Math.hypot(dx, dy);
+    const found: number[] = [];
+    const under: Array<[number, number]> = [];
+    seen[at] = at;
+    passed(at, (key) => {
+      for (const other of cells[key] ?? []) {
+        if (seen[other] === at) continue;
+        seen[other] = at;
+        const p = points[starts[candidates[other]!]!]!, q = points[ends[candidates[other]!]!]!;
+        // How far the other edge's ends lie beside this one, to the left and to the right.
+        const left = (dx * (p.y - a.y) - dy * (p.x - a.x)) / length, right = (dx * (q.y - a.y) - dy * (q.x - a.x)) / length;
+        if ((left > same && right > same) || (left < -same && right < -same)) continue;
+        if (Math.abs(left) <= same && Math.abs(right) <= same) {
+          const t0 = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (length * length), t1 = ((q.x - a.x) * dx + (q.y - a.y) * dy) / (length * length);
+          const from = Math.max(0, Math.min(t0, t1)), to = Math.min(1, Math.max(t0, t1));
+          const middle = (from + to) / 2;
+          if ((to - from) * length <= same * 2 || p.z + (q.z - p.z) * ((middle - t0) / (t1 - t0)) < a.z + (b.z - a.z) * middle + tolerance) continue;
+          under.push([from, to]);
+          if (from * length > reach) found.push(from);
+          if ((1 - to) * length > reach) found.push(to);
+          continue;
+        }
+        if (Math.abs(left - right) <= reach * 2) continue;
+        const share = Math.max(0, Math.min(1, left / (left - right)));
+        const t = ((p.x + (q.x - p.x) * share - a.x) * dx + (p.y + (q.y - p.y) * share - a.y) * dy) / (length * length);
+        if (t * length <= reach || (1 - t) * length <= reach) continue;
+        if (!all && p.z + (q.z - p.z) * share < a.z + (b.z - a.z) * t - tolerance) continue;
+        found.push(t);
+      }
+    });
+    return { found, under };
+  };
+}
+
+/**
  * Sharp and silhouette edges from the actual mesh, with BVH-tested hidden lines. An edge that is partly hidden
  * is halved where its samples disagree, to find where it goes out of sight; a long one is looked at all along first.
  * For a short edge of a drawing three samples and a 16th of it are plenty; `precise` (an SVG a laser or plotter follows) also looks just inside both ends,
@@ -225,17 +298,24 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const top = bounds.max.z - center[2] + size.length() + 1;
     const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
     // A surface seen nearly edge-on is hit well above its own edge, its corners being rounded to 32 bits in the BVH: a
-    // point in the plane of the triangle that was hit is not behind it.
+    // point lying on that very surface is not behind it, and what else stands above it is looked for further down the
+    // ray. Only where the surface leans far enough to show: seen exactly along it, its lower edge lies under its upper one.
     const planeU = new THREE.Vector3(), planeV = new THREE.Vector3();
+    const onFace = Math.max(1e-5, size.length() * 3e-8);
     const liesOn = (p: THREE.Vector3, face: { a: number; b: number; c: number }) => {
       const corner = points[face.a]!;
       const normal = planeU.subVectors(points[face.b]!, corner).cross(planeV.subVectors(points[face.c]!, corner)).normalize();
-      return normal.lengthSq() > 0 && Math.abs(planeV.subVectors(p, corner).dot(normal)) < tolerance * 0.1;
+      return Math.abs(normal.z) > 1e-6 && Math.abs(planeV.subVectors(p, corner).dot(normal)) < onFace;
     };
     const hidden = (p: THREE.Vector3) => {
       ray.origin.set(p.x - center[0], p.y - center[1], top);
-      const hit = bvh.raycastFirst(ray, THREE.DoubleSide);
-      return Boolean(hit && hit.distance < top - (p.z - center[2]) - tolerance && !(hit.face && liesOn(p, hit.face)));
+      const depth = top - (p.z - center[2]);
+      let hit = bvh.raycastFirst(ray, THREE.DoubleSide);
+      for (let passed = 0; hit && hit.distance < depth - tolerance; passed += 1) {
+        if (passed === 16 || !hit.face || !liesOn(p, hit.face)) return true;
+        hit = bvh.raycastFirst(ray, THREE.DoubleSide, hit.distance + tolerance * 0.01);
+      }
+      return false;
     };
     // The mesh one sees first looking down at (x, y), or null where the view passes the design.
     const seenAt = (x: number, y: number) => {
@@ -296,37 +376,89 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       const middle = looks[middleSample]!;
       emit(a, b, source, middle.hidden, middle.sides);
     };
-    // On a long edge those few samples step over whole parts standing in front of it: it is looked at every hundredth of
-    // the view's size (less often with very many edges, each look being a ray), and each of a few changes is pinned down.
-    // Many changes (rays grazing a wall) are left to `add`.
-    const step = size.length() / 100;
-    const mostLooks = Math.min(48, Math.floor(60_000 / candidates.length));
-    const rounds = precise ? 30 : 12;
-    const addLong = (a: THREE.Vector3, b: THREE.Vector3, source: number) => {
-      const count = Math.min(mostLooks, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / step));
-      if (count < 4) { add(a, b, source); return; }
-      const shares = [0.001, ...Array.from({ length: count }, (_, index) => (index + 0.5) / count), 0.999];
-      const looks = shares.map((t) => lookAt(a, b, t));
+    // Those few samples step over parts standing in front of an edge. What an edge shows changes where another drawn edge
+    // crosses it in the view, or where it runs into a body it passes through: it is looked at once between each two such
+    // places, and cut at the one where the look changes. With very many, or where rays graze a wall, it is left to `add`.
+    const crossings = triangles ? null : edgeCrossings(candidates, points, edgeStart, edgeEnd, bounds, tolerance, precise);
+    let looksLeft = 40_000;
+    const along = new THREE.Ray();
+    // The shares of an edge's length at which it runs through a face.
+    const piercings = (a: THREE.Vector3, b: THREE.Vector3) => {
+      along.origin.set(a.x - center[0], a.y - center[1], a.z - center[2]);
+      const length = along.direction.subVectors(b, a).length();
+      along.direction.divideScalar(length);
+      return bvh.raycast(along, THREE.DoubleSide, 0, length).map((hit) => hit.distance / length);
+    };
+    const addCrossed = (edge: number, at: number) => {
+      const a = points[edgeStart[edge]]!, b = points[edgeEnd[edge]]!, source = edgeSource[edge]!;
+      const length = Math.hypot(b.x - a.x, b.y - a.y);
+      if (length < 1e-6) return;
+      const crossed = crossings!(at);
+      // Right under another edge, as a wall's lower edge seen along the wall, it is covered by that one's line.
+      const covered = (t: number) => crossed.under.some(([from, to]) => t > from && t < to);
+      const wholly = crossed.under.some(([from, to]) => from * length <= tolerance && (1 - to) * length <= tolerance);
+      if (wholly) { emit(a, b, source, true); return; }
+      const found = [...crossed.found, ...piercings(a, b)].sort((p, q) => p - q);
+      if (found.length > looksLeft) { add(a, b, source); return; }
+      // Crossings closer together than a look could tell apart count as one.
+      const cuts: number[] = [];
+      for (const t of found) if ((t - (cuts.length ? cuts[cuts.length - 1]! : 0)) * length > tolerance * 4 && (1 - t) * length > tolerance * 4) cuts.push(t);
+      if (!cuts.length) {
+        // Nothing to change the look: in a plain drawing one is enough. A precise one also tells what lies beside the edge.
+        if (precise) add(a, b, source);
+        else emit(a, b, source, hidden(a.clone().lerp(b, 0.5)));
+        return;
+      }
+      // The look in the middle does for a stretch up to half the edge; a longer one keeps the samples `add` takes.
+      const shares: number[] = precise ? [samples[0]!, samples[samples.length - 1]!] : [];
+      for (let index = 0; index <= cuts.length; index += 1) {
+        const from = cuts[index - 1] ?? 0, to = cuts[index] ?? 1;
+        shares.push((from + to) / 2);
+        if (to - from > 0.5) shares.push(...samples.filter((t) => t > from && t < to && !shares.includes(t)));
+      }
+      shares.sort((p, q) => p - q);
+      looksLeft -= shares.length;
+      const looks = shares.map((t): Look => covered(t) ? { hidden: true, key: "h" } : lookAt(a, b, t));
       const turns: number[] = [];
-      for (let index = 1; index < looks.length; index += 1) if (looks[index]!.key !== looks[index - 1]!.key) turns.push(index);
-      if (turns.length === 0 || turns.length > 6) { add(a, b, source); return; }
+      let unexplained = 0;
+      for (let index = 1, cut = 0; index < looks.length; index += 1) {
+        while (cut < cuts.length && cuts[cut]! <= shares[index - 1]!) cut += 1;
+        if (looks[index]!.key === looks[index - 1]!.key) continue;
+        const atCut = cut < cuts.length && cuts[cut]! < shares[index]!;
+        if (!atCut) unexplained += 1;
+        turns.push(atCut ? cuts[cut]! : -index);
+      }
+      if (unexplained > 2) { add(a, b, source); return; }
       let from = a;
-      for (const at of turns) {
-        let low = shares[at - 1]!;
-        let high = shares[at]!;
-        for (let round = 0; round < rounds; round += 1) {
-          const middle = (low + high) / 2;
-          if (lookAt(a, b, middle).key === looks[at - 1]!.key) low = middle;
-          else high = middle;
+      let index = 0;
+      for (const turn of turns) {
+        let low: number, high: number;
+        if (turn > 0) {
+          low = high = turn;
+          while (shares[index + 1]! < turn || looks[index + 1]!.key === looks[index]!.key) index += 1;
+        } else {
+          index = -turn - 1;
+          low = shares[index]!;
+          high = shares[index + 1]!;
+          // Two bodies passing through each other: no edge where the one comes out of the other.
+          for (let round = 0; round < (precise ? 30 : 12); round += 1) {
+            const middle = (low + high) / 2;
+            if (lookAt(a, b, middle).key === looks[index]!.key) low = middle;
+            else high = middle;
+          }
         }
-        const turn = a.clone().lerp(b, (low + high) / 2);
-        emit(from, turn, source, looks[at - 1]!.hidden, looks[at - 1]!.sides);
-        from = turn;
+        const point = a.clone().lerp(b, (low + high) / 2);
+        emit(from, point, source, looks[index]!.hidden, looks[index]!.sides);
+        from = point;
+        index += 1;
       }
       const last = looks[looks.length - 1]!;
       emit(from, b, source, last.hidden, last.sides);
     };
-    candidates.forEach((edge) => (triangles ? add : addLong)(points[edgeStart[edge]]!, points[edgeEnd[edge]]!, edgeSource[edge]));
+    candidates.forEach((edge, at) => {
+      if (triangles) add(points[edgeStart[edge]]!, points[edgeEnd[edge]]!, edgeSource[edge]);
+      else addCrossed(edge, at);
+    });
   } finally { geometry.dispose(); }
   return { lines: [...lines.values()], center, width: size.x, height: size.y };
 }
