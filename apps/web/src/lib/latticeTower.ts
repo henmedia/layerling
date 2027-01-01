@@ -297,7 +297,8 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
   // The pipe stays clear of the legs and within the tower's outline: a wider one is made narrower.
   const pipeSize = () => {
     const inscribed = triangle ? faceTop / (2 * Math.sqrt(3)) : faceTop / 2;
-    const outer = Math.min(s.towerPipe / 2 + s.towerPipeWall, circleTop - legRadius, inscribed + legRadius);
+    // Slightly under exact tangency (circleTop - legRadius) so a sleeve dropping into the lattice never kisses the legs along a line.
+    const outer = Math.min(s.towerPipe / 2 + s.towerPipeWall, (circleTop - legRadius) * 0.98, inscribed + legRadius);
     if (outer < s.towerPipe / 2 + s.towerPipeWall - EPS) narrowed = true;
     return { outer, inner: outer - Math.min(s.towerPipeWall, outer / 2) };
   };
