@@ -28402,6 +28402,8 @@ export function LayerlingEditor({
             Object.assign(patch, moved);
           }
           const nextBentFields = normalizedBentTubeFields({ ...target, ...patch });
+          // A gap no socket uses any more goes, also where the size came in the same call.
+          if (target.channelDovetailGap !== undefined && nextBentFields.channelDovetailGap === undefined) patch.channelDovetailGap = undefined;
           const nextBentPlan = bentTubeBellPlanFromSettings({
             profile: nextBentFields.bentTubeProfile,
             innerProfile: nextBentFields.bentTubeInnerProfile,
