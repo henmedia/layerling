@@ -115,7 +115,7 @@ function commonVolume(a: ManifoldSolid, b: ManifoldSolid) {
   try {
     return common.status() === "NoError" ? common.volume() : 0;
   } finally {
-    common.delete();
+    freeManifold(common);
   }
 }
 
@@ -129,7 +129,7 @@ function cavitiesInSkin(runtime: ManifoldToplevel, skin: ManifoldSolid, cavities
     if (together.volume() - common <= smallest * CAVITY_SHARE) return [...cavities];
     if (cavities.length === 1 || common <= smallest * CAVITY_SHARE) return [];
   } finally {
-    if (cavities.length > 1) together.delete();
+    if (cavities.length > 1) freeManifold(together);
   }
   const half = Math.ceil(cavities.length / 2);
   return [...cavitiesInSkin(runtime, skin, cavities.slice(0, half)), ...cavitiesInSkin(runtime, skin, cavities.slice(half))];
@@ -379,7 +379,7 @@ export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: 
     };
   } catch (error) {
     // What was made never reaches the caller's list when a step fails: it is freed here.
-    new Set(created).forEach((value) => value.delete());
+    new Set(created).forEach(freeManifold);
     throw error;
   }
 }
@@ -430,7 +430,7 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
   const alive = new Set<ManifoldSolid>();
   const free = (value: ManifoldSolid) => {
     alive.delete(value);
-    value.delete();
+    freeManifold(value);
   };
   try {
     // Each half from its own cut; the other half of that cut is not needed.
@@ -455,7 +455,7 @@ export function splitByPlaneClearOfFaces(solid: ManifoldSolid, normal: [number, 
     alive.clear();
     return halves;
   } catch (error) {
-    alive.forEach((value) => value.delete());
+    alive.forEach(freeManifold);
     throw error;
   }
 }
@@ -483,7 +483,7 @@ export function dropSplitSlivers(runtime: ManifoldToplevel, half: ManifoldSolid)
     return { solid, created: [...components, solid] };
   } catch (error) {
     // The pieces never reach the caller's list when a step fails: they are freed here.
-    components.forEach((component) => component.delete());
+    components.forEach(freeManifold);
     throw error;
   }
 }
