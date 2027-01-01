@@ -3,7 +3,8 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { openWallPositions } from "@/lib/shellOpenWall";
+import { openWallCells, openWallPositions } from "@/lib/shellOpenWall";
+import type { Vec3 } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
 
 // Discussion #1880: Voronoi cells cut right through the wall of any hollowed body, an egg as well as a vase.
@@ -166,5 +167,20 @@ describe("an open Voronoi wall on a hollowed body", () => {
     const result = solidOf(made.positions);
     expect(result.decompose().length).toBe(1);
     expect(result.genus()).toBeGreaterThan(made.cells * 0.7);
+  });
+
+  // Antigravity, 01.01.2027: a low part facing a gap carries no cells of its own that would hold a block off, and the
+  // corners of a square reach lay 1.4 times as far out as its sides.
+  it("ends a block with no neighbour near about as far off in every direction along the wall", () => {
+    for (const normal of [[0, 1, 0], [0, 0, 1], [1, 0, 0], [0.6, 0, 0.8]] as Vec3[]) {
+      const box = { min: [-200, -200, -200] as Vec3, max: [200, 200, 200] as Vec3 };
+      const [block] = openWallCells([{ point: [0, 0, 0], normal }], { cell: 10, web: 2, seed: 1 }, box, 4, [], { reach: { out: 10, side: 15 } });
+      const outward = block.map((p) => p[0] * normal[0] + p[1] * normal[1] + p[2] * normal[2]);
+      expect(Math.max(...outward)).toBeCloseTo(10, 6);
+      expect(Math.min(...outward)).toBeCloseTo(-4, 6);
+      const along = block.map((p, index) => Math.sqrt(p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - outward[index] ** 2));
+      expect(Math.max(...along)).toBeLessThan(16.3);
+      expect(Math.min(...along)).toBeGreaterThan(14.9);
+    }
   });
 });

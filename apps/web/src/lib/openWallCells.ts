@@ -314,7 +314,12 @@ function withinReach(faces: Face[], seed: OpenWallSeed, { out, side }: { out: nu
   const across = cross(Math.abs(seed.normal[1]) < 0.9 ? UP : [1, 0, 0], seed.normal);
   const u = scaled(across, 1 / length(across));
   const v = cross(seed.normal, u);
-  const planes: [Vec3, number][] = [[seed.normal, out], [u, side], [scaled(u, -1), side], [v, side], [scaled(v, -1), side]];
+  const planes: [Vec3, number][] = [[seed.normal, out]];
+  // Eight sides along the wall: four let a corner of the square reach 1.4 times as far.
+  for (let step = 0; step < 8; step += 1) {
+    const angle = (step * Math.PI) / 4, cos = Math.cos(angle), sin = Math.sin(angle);
+    planes.push([[u[0] * cos + v[0] * sin, u[1] * cos + v[1] * sin, u[2] * cos + v[2] * sin], side]);
+  }
   let kept = faces;
   for (const [normal, distance] of planes) {
     if (kept.length === 0) break;
