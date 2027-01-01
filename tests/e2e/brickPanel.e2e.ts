@@ -69,7 +69,7 @@ describe("the building brick in the settings panel", () => {
     const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
     expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
     act(() => button(panel)!.click());
-    expect(fits).toEqual([{ play: 0.15, under: null, pins: null, bore: null, wall: null }]);
+    expect(fits).toEqual([{ play: 0.15, under: null, bore: null, wall: null }]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
     act(() => root?.unmount());

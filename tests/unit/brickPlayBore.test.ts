@@ -97,7 +97,7 @@ describe("the fit of the holes in a brick's tubes", () => {
 
   it("is handed to all bricks and kept for new ones", () => {
     const fit = brickFitOf(brickSettings({ brickPlayBore: 0.2 }));
-    expect(fit).toEqual({ play: 0, under: null, pins: null, bore: 0.2, wall: null });
+    expect(fit).toEqual({ play: 0, under: null, bore: 0.2, wall: null });
     // Pins only: nothing to hand on. A round part of a single stud has just its socket.
     expect(brickFitOf(brickSettings({ brickWidth: 1, brickPlayBore: 0.2 }))).not.toHaveProperty("bore");
     expect(brickFitOf(brickSettings({ brickType: "round", brickLength: 1, brickPlayBore: 0.2 }))).toEqual({ play: 0, bore: 0.2 });
