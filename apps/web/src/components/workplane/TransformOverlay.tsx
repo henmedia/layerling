@@ -57,7 +57,7 @@ import { selectWholeValue } from "@/lib/numberField";
 import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, editorWindowHome, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { turnReadout } from "@/lib/geometryRotation";
 import { angleBadgePoint, letterSizeTagPoint, ROTATE_ARROW_REACH } from "@/lib/rotateArrowSpacing";
@@ -249,6 +249,21 @@ export function TransformOverlay({
   const rootRef = useRef<HTMLDivElement>(null);
   // Where the view begins on the page, while the angle field stands over everything: on a phone an open panel leaves no free place for it.
   const [fieldOverAll, setFieldOverAll] = useState<{ left: number; top: number } | null>(null);
+  const fieldIsOverAll = Boolean(fieldOverAll && editingRotation);
+  useEffect(() => {
+    if (!fieldIsOverAll) return;
+    const sync = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setFieldOverAll((current) => (current && (current.left !== rect.left || current.top !== rect.top) ? { left: rect.left, top: rect.top } : current));
+    };
+    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", sync, true);
+    return () => {
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync, true);
+    };
+  }, [fieldIsOverAll]);
   const { armed, accept } = useTouchSecondTap();
   const keepVisible = visibleWorkArea(rootRef.current, box.width, box.height);
   // Close up, away from their usual place, the lift, X and Y arrows come to the edge the size numbers are held at.
@@ -553,12 +568,14 @@ export function TransformOverlay({
       </button>
     );
   };
+  const fieldX = editingRotation ? Math.min(Math.max(editingRotation.x, 64), Math.max(64, box.width - 64)) + (fieldOverAll?.left ?? 0) : 0;
+  const fieldY = editingRotation ? Math.min(Math.max(editingRotation.y, 20), Math.max(20, box.height - 20)) + (fieldOverAll?.top ?? 0) : 0;
   const rotationField = editingRotation ? (
     <label
       className={`rotation-edit ${fieldOverAll ? "over-all" : ""}`.trim()}
       // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
       htmlFor={rotationInputId}
-      style={{ "--overlay-x": `${editingRotation.x + (fieldOverAll?.left ?? 0)}px`, "--overlay-y": `${editingRotation.y + (fieldOverAll?.top ?? 0)}px` } as CSSProperties}
+      style={{ "--overlay-x": `${fieldX}px`, "--overlay-y": `${fieldY}px` } as CSSProperties}
       onPointerDown={(event) => event.stopPropagation()}
       onMouseDown={keepTypingOnPress}
     >
@@ -791,7 +808,7 @@ export function TransformOverlay({
           }}
         />
       ))}
-      {fieldOverAll && rotationField ? createPortal(rotationField, document.body) : rotationField}
+      {fieldOverAll && rotationField ? createPortal(rotationField, editorWindowHome()) : rotationField}
       {/* Lock shape (#1277): no handle that changes the size; the lift arrow and the turns stay. */}
       {/* On a touch screen the camera bar can leave only moving, the size or turning to the finger (Discussion #1747). */}
       {box.handles.filter((handle) => (!sizeLocked || (handle.kind !== "scale" && handle.kind !== "height")) && touchModeShowsHandle(handleMode, handle.kind)).map((handle) => (

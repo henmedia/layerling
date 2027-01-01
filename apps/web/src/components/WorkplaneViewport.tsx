@@ -9213,9 +9213,9 @@ export function WorkplaneViewport({
     setEditingRotation({
       axis,
       handleKey,
-      // Half the box's width with its two direction buttons.
+      // Half the box's width with its two direction buttons, and its half-height (matching pointInFreeArea).
       x: clamp(x, 64, Math.max(64, (transformOverlayRef.current?.width ?? 900) - 64)),
-      y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
+      y: clamp(y, 20, Math.max(20, (transformOverlayRef.current?.height ?? 600) - 20)),
       value,
       original: value,
     });
