@@ -25353,9 +25353,9 @@ export function LayerlingEditor({
   }, [droppedUnderHistory]);
 
   /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
-  const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+  const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const sourceHistoryJump = historyJumpRef.current;
-    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress }));
+    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress, plan }));
     if (!built) return;
     // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
@@ -25368,13 +25368,13 @@ export function LayerlingEditor({
   }, [buildLightLetters, commitShapes, ontoActivePlate]);
 
   /** The same button when the window was opened again for a sign: made anew where it stands. Changed or removed meanwhile, nothing is replaced and the window says so. */
-  const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void) => {
+  const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const current = lightLettersEditId ? shapesRef.current.find((shape) => shape.id === lightLettersEditId) : undefined;
     if (!current || !lightLettersOf(current)) throw new Error(t("lightLetters.editGone"));
     if (bodyLocked(current)) throw new Error(bodyLockRefusalMessage([current]));
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceHistoryJump = historyJumpRef.current;
-    const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress }));
+    const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress, plan }));
     if (!next) return;
     // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));

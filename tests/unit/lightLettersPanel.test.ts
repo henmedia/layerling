@@ -145,7 +145,7 @@ describe("the light letters window", () => {
     await click(host, "selection");
     expect(path(host, "wall").match(/M/g)).toHaveLength(1);
     await click(host, "ok");
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: "outline", height: 60 }), TRIANGLE, "heart-1", expect.any(Function));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ source: "outline", height: 60 }), TRIANGLE, "heart-1", expect.any(Function), expect.objectContaining({ problem: null }));
   });
 
   it("stays where it is when a sign that is there takes another outline, and says no other", async () => {
@@ -196,7 +196,7 @@ describe("the light letters window", () => {
     expect(find(host, "ok")!.textContent).toBe("Make them anew");
     await click(host, "ok");
     // Not from a body in the design: nothing there makes room for it.
-    expect(create).toHaveBeenCalledWith(record.settings, TRIANGLE, null, expect.any(Function));
+    expect(create).toHaveBeenCalledWith(record.settings, TRIANGLE, null, expect.any(Function), expect.objectContaining({ problem: null }));
   });
 
   it("counts the parts while they are built, and shows why a sign could not be made", async () => {

@@ -6,7 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { FontPicker } from "@/components/workplane/FontPicker";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { callOffGeometryTask, lightLettersPlanOffThread } from "@/lib/geometryWorker";
 import { lightLetterPoses, lightLettersProblemText, lightOutlineFromSvg, loadLightLetterFonts } from "@/lib/editorLightLetters";
 import { FONT_MANAGER_OPTION, requestFontManager } from "@/lib/fontManagerEvents";
 import { numberLocale, t } from "@/lib/i18n";
@@ -36,7 +36,7 @@ import {
   type LightOutline,
   type LightRing,
 } from "@/lib/lightLetters";
-import { lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { fromPrinterPlay, getPrinterPlay, printerPlayStart } from "@/lib/printerPlay";
 import { settingHintProps } from "@/lib/settingHelpCard";
@@ -198,7 +198,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   /** Reads that body's outline seen from above, or throws with a sentence. */
   onTakeSelection: (id: string) => Promise<LightOutline>;
   onClose: () => void;
-  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void) => Promise<string | void>;
+  onCreate: (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void, plan?: LightLettersPlan | null) => Promise<string | void>;
 }) {
   useLanguage();
   const printerPlay = usePrinterPlay();
@@ -206,7 +206,8 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const [start] = useState(() => editing?.record ?? null);
   const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
   const [taken, setTaken] = useState<Taken | null>(() => (start?.outline ? { outline: start.outline, name: "", bodyId: null } : null));
-  const [plan, setPlan] = useState<LightLettersPlan | null>(null);
+  const [planned, setPlanned] = useState<{ plan: LightLettersPlan; key: string; outline: LightOutline | null; fontRound: number } | null>(null);
+  const plan = planned?.plan ?? null;
   const [ownWidth, setOwnWidth] = useState(() => !LIGHT_LETTER_STRIP_WIDTHS.some((width) => width === (start?.settings.strip ?? LIGHT_LETTERS_DEFAULTS.strip)));
   const [fontRound, setFontRound] = useState(0);
   const [reading, setReading] = useState(false);
@@ -236,24 +237,25 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   const planSettingsRef = useRef(settings);
   planSettingsRef.current = settings;
 
-  // The sign worked out anew a moment after a setting last changed, once the letters are here.
+  // The sign worked out anew off the main thread a moment after a setting last changed, once the letters are here.
   useEffect(() => {
-    let wanted = true;
+    const controller = new AbortController();
     const current = planSettingsRef.current;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
           await loadLightLetterFonts(current);
-          const runtime = await getManifoldRuntime();
-          if (wanted) setPlan(lightLettersPlan(runtime, current, outline));
+          if (controller.signal.aborted) return;
+          const next = await lightLettersPlanOffThread(current, outline, controller.signal, true);
+          if (!controller.signal.aborted) setPlanned({ plan: next, key: planKey, outline, fontRound });
         } catch (reason) {
-          if (wanted) setError(localizedThrownError(reason, t("lightLetters.failed")));
+          if (!controller.signal.aborted) setError(localizedThrownError(reason, t("lightLetters.failed")));
         }
       })();
     }, PLAN_PAUSE);
     return () => {
-      wanted = false;
       window.clearTimeout(timer);
+      callOffGeometryTask(controller, !aliveRef.current);
     };
   }, [planKey, outline, fontRound]);
 
@@ -295,9 +297,10 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
 
   const create = async () => {
     setError("");
-    setProgress({ done: 0, total: plan?.parts.length ?? 0 });
+    const reusable = planned && !planned.plan.problem && planned.key === planKey && planned.outline === outline && planned.fontRound === fontRound ? planned.plan : null;
+    setProgress({ done: 0, total: reusable?.parts.length ?? plan?.parts.length ?? 0 });
     try {
-      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); });
+      await onCreate(settings, outline, settings.source === "outline" ? taken?.bodyId ?? null : null, (done, total) => { if (aliveRef.current) setProgress({ done, total }); }, reusable);
     } catch (reason) {
       if (aliveRef.current) setError(localizedThrownError(reason, t("lightLetters.failed")));
     } finally {

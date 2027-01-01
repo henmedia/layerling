@@ -297,30 +297,62 @@ function grownTogether(tools: Tools, letters: Letter[], loose: boolean, capital 
 /** Whether a line is read from the right: its first letter with a direction is a Hebrew or an Arabic one. */
 const readsFromRight = (line: string) => /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/.test(/\p{L}/u.exec(line)?.[0] ?? "");
 
-/** The letters of a text as outlines, each with its accents and dots, those that touch as one; in reading order, line by line. */
-function textLetters(tools: Tools, settings: LightLettersSettings): Letter[] {
+/** One sampled glyph of a line of text, already extracted from the page's loaded font so a worker needs no fonts. */
+export type LightTextGlyph = {
+  key: number;
+  label: string;
+  rings: LightRing[];
+};
+
+/** One non-empty line of text as sampled glyph outlines, ready for the 2D kernel. */
+export type LightTextLine = {
+  loose: boolean;
+  fromRight: boolean;
+  glyphs: LightTextGlyph[];
+};
+
+/**
+ * Extracts the sampled glyph outlines of a text sign from the currently loaded fonts (built-in, CJK, Arabic, Hebrew and
+ * custom fonts alike), so the Manifold 2D plan can run off the main thread without loading fonts in the worker.
+ */
+export function extractLightTextLines(input: LightLettersSettings): LightTextLine[] {
+  const settings = normalizeLightLettersSettings(input);
+  if (settings.source !== "text") return [];
   const size = 100;
   const scale = settings.height / capHeightOf(textFont(settings.font), size);
   const divisions = settings.font === "Stencil" ? 1 : curvePieces(settings.height);
-  const lines: { letters: Letter[]; box: LightBox }[] = [];
-  settings.text.split("\n").filter((line) => line.trim()).forEach((line, lineIndex) => {
+  const extracted: LightTextLine[] = [];
+  settings.text.split("\n").filter((line) => line.trim()).forEach((line) => {
     const shape = { text: line, font: settings.font, textSpacing: settings.spacing, textKerning: true };
     const glyphs = straightTextShapes(shape, size);
     const characters = textGlyphCharacters(shape as WorkplaneShape);
     const known = characters && characters.length === glyphs.length ? characters : null;
-    const byCharacter = new Map<number, { label: string; regions: CrossSection[] }>();
+    const lineGlyphs: LightTextGlyph[] = [];
     glyphs.forEach((glyph, index) => {
       const sampled = glyph.extractPoints(divisions);
       const rings = [sampled.shape, ...sampled.holes].map((ring) => ring.map((point): [number, number] => [point.x * scale, -point.y * scale])).filter((ring) => ring.length >= 3);
       if (!rings.length) return;
+      lineGlyphs.push({ key: known ? known[index].index : index, label: known ? known[index].char : "", rings });
+    });
+    extracted.push({ loose: !known, fromRight: readsFromRight(line), glyphs: lineGlyphs });
+  });
+  return extracted;
+}
+
+/** The letters of a text as outlines, each with its accents and dots, those that touch as one; in reading order, line by line. */
+function textLetters(tools: Tools, settings: LightLettersSettings, preExtracted?: readonly LightTextLine[] | null): Letter[] {
+  const sourceLines = preExtracted ?? extractLightTextLines(settings);
+  const lines: { letters: Letter[]; box: LightBox }[] = [];
+  sourceLines.forEach(({ loose, fromRight, glyphs }, lineIndex) => {
+    const byCharacter = new Map<number, { label: string; regions: CrossSection[] }>();
+    glyphs.forEach(({ key, label, rings }) => {
       const region = tools.from(rings, "EvenOdd");
       if (region.isEmpty()) return;
-      const key = known ? known[index].index : index;
       const entry = byCharacter.get(key);
       if (entry) entry.regions.push(region);
-      else byCharacter.set(key, { label: known ? known[index].char : "", regions: [region] });
+      else byCharacter.set(key, { label, regions: [region] });
     });
-    const letters = grownTogether(tools, [...byCharacter.values()].map(({ label, regions }) => ({ label, line: lineIndex, region: tools.union(regions) })), !known, settings.height, readsFromRight(line));
+    const letters = grownTogether(tools, [...byCharacter.values()].map(({ label, regions }) => ({ label, line: lineIndex, region: tools.union(regions) })), loose, settings.height, fromRight);
     if (!letters.length) return;
     lines.push({ letters: letters.map((letter) => ({ ...letter, line: lines.length })), box: boxOf(letters.flatMap((letter) => tools.rings(letter.region))) });
   });
@@ -649,14 +681,14 @@ export function lightFloor(settings: LightLettersSettings) {
  * The whole sign worked out from its settings, and from an outline when it is no text. The fonts have to be loaded; a
  * letter the font does not have is drawn as the font draws it.
  */
-export function lightLettersPlan(runtime: ManifoldToplevel, input: LightLettersSettings, outline?: LightOutline | null): LightLettersPlan {
+export function lightLettersPlan(runtime: ManifoldToplevel, input: LightLettersSettings, outline?: LightOutline | null, textLines?: readonly LightTextLine[] | null): LightLettersPlan {
   const made = new Set<{ delete(): void }>();
   const keep: Keep = (section) => {
     made.add(section);
     return section;
   };
   try {
-    return planned(sectionTools(runtime, keep), normalizeLightLettersSettings(input), outline ?? null);
+    return planned(sectionTools(runtime, keep), normalizeLightLettersSettings(input), outline ?? null, textLines ?? null);
   } catch (error) {
     noteManifoldFault(error);
     throw error;
@@ -729,8 +761,8 @@ function stripRows(tools: Tools, room: CrossSection, reach: CrossSection, strip:
   return rows;
 }
 
-function planned(tools: Tools, settings: LightLettersSettings, outline: LightOutline | null): LightLettersPlan {
-  const letters = settings.source === "outline" ? (outline ? outlineLetters(tools, settings, outline) : []) : textLetters(tools, settings);
+function planned(tools: Tools, settings: LightLettersSettings, outline: LightOutline | null, textLines: readonly LightTextLine[] | null): LightLettersPlan {
+  const letters = settings.source === "outline" ? (outline ? outlineLetters(tools, settings, outline) : []) : textLetters(tools, settings, textLines);
   if (!letters.length) return noPlan("empty");
   if (letters.length > MAX_LIGHT_LETTER_PIECES) return noPlan("large", 0, [], { ...NO_PICTURE, letters: letters.flatMap(({ region }) => tools.rings(region)) });
   // One sign, its middle on 0.
