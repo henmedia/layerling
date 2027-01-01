@@ -976,6 +976,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "För små vid kanten och hopslagna med en grannbit: {count}.",
   "jigsaw.manyPieces": "Med så här många bitar tar det en stund att skära dem.",
   "jigsaw.smallParts": "Så här små bitar är inte lämpliga för barn under 3 år: de kan råka svälja dem.",
+  "jigsaw.hollowWarning": "Den här kroppen är sluten och ihålig inuti. Inre bitar kommer att delas i två lösa skal.",
   "jigsaw.play": "Spelrum mellan bitarna",
   "jigsaw.playHint": "Springan runt varje bit. 0,2 mm passar de flesta skrivare. Välj mer om bitarna kärvar eller fastnar i varandra, mindre om de faller isär. Har du mätt upp din skrivares spelrum utgår värdet från det.",
   "jigsaw.tabShape": "Flikarnas form",

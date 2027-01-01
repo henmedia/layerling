@@ -970,6 +970,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "가장자리의 {count}개는 너무 작아서 옆 조각에 합쳤습니다.",
   "jigsaw.manyPieces": "조각이 많아서 자르는 데 시간이 조금 걸립니다.",
   "jigsaw.smallParts": "이렇게 작은 조각은 3세 미만 어린이에게 적합하지 않습니다. 삼킬 위험이 있습니다.",
+  "jigsaw.hollowWarning": "이 본체는 개구부 없이 내부가 비어 있습니다. 안쪽 조각이 떨어져 나가는 두 껍질로 나뉩니다.",
   "jigsaw.play": "조각 사이 유격",
   "jigsaw.playHint": "모든 조각 둘레의 틈입니다. 대부분의 프린터에는 0.2 mm가 적당합니다. 조각이 뻑뻑하거나 서로 붙으면 더 크게, 쉽게 흩어지면 더 작게 설정하세요. 프린터 유격을 측정해 두었다면 그 값에서 시작합니다.",
   "jigsaw.tabShape": "돌기 모양",

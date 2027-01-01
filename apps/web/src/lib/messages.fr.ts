@@ -974,6 +974,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.joined": "Trop petites au bord, donc réunies à une voisine : {count}.",
   "jigsaw.manyPieces": "Avec autant de pièces, la découpe prend un moment.",
   "jigsaw.smallParts": "Des pièces aussi petites ne conviennent pas aux enfants de moins de 3 ans : ils pourraient les avaler.",
+  "jigsaw.hollowWarning": "Ce corps est creux à l'intérieur sans ouverture. Les pièces intérieures se sépareront en deux parois détachées.",
   "jigsaw.play": "Jeu entre les pièces",
   "jigsaw.playHint": "L'espace tout autour de chaque pièce. 0,2 mm convient à la plupart des imprimantes. Prenez plus si les pièces coincent ou collent entre elles, moins si elles ne tiennent pas ensemble. Si vous avez mesuré le jeu de votre imprimante, la valeur part de là.",
   "jigsaw.tabShape": "Forme des tenons",

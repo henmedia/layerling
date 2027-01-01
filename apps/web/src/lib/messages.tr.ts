@@ -970,6 +970,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "Kenarda çok küçük kalan {count} parça komşusuyla birleştirildi.",
   "jigsaw.manyPieces": "Bu kadar çok parçayı kesmek biraz zaman alır.",
   "jigsaw.smallParts": "Bu kadar küçük parçalar 3 yaşından küçük çocuklar için uygun değildir: yutabilirler.",
+  "jigsaw.hollowWarning": "Bu gövdenin içi açıklık olmadan boştur. İç parçalar iki ayrı kabuğa ayrılır.",
   "jigsaw.play": "Parçalar arası boşluk payı",
   "jigsaw.playHint": "Her parçanın çevresindeki boşluk. Çoğu yazıcı için 0,2 mm uygundur. Parçalar sıkışıyor veya birbirine yapışıyorsa değeri artırın, birbirinden ayrılıp dağılıyorsa azaltın. Yazıcınızın payını ölçtüyseniz değer oradan başlar.",
   "jigsaw.tabShape": "Çıkıntıların şekli",

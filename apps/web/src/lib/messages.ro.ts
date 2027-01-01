@@ -988,6 +988,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.joined": "Prea mici la margine și unite cu o piesă vecină: {count}.",
   "jigsaw.manyPieces": "Cu atâtea piese, tăierea durează ceva timp.",
   "jigsaw.smallParts": "Piesele atât de mici nu sunt potrivite pentru copii sub 3 ani: ei le-ar putea înghiți.",
+  "jigsaw.hollowWarning": "Acest corp este gol la interior, fără deschidere. Piesele interioare se vor despărți în două foi libere.",
   "jigsaw.play": "Joc între piese",
   "jigsaw.playHint": "Spațiul din jurul fiecărei piese. 0,2 mm se potrivește pentru majoritatea imprimantelor. Alege mai mult dacă piesele se blochează sau se lipesc între ele, mai puțin dacă se desfac singure. Dacă ai măsurat jocul imprimantei tale, valoarea pornește de la el.",
   "jigsaw.tabShape": "Forma îmbinărilor",

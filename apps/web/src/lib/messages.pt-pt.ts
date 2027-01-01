@@ -970,6 +970,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "Demasiado pequenas na borda e unidas a uma vizinha: {count}.",
   "jigsaw.manyPieces": "Com tantas peças, o corte demora algum tempo.",
   "jigsaw.smallParts": "Peças tão pequenas não são para crianças com menos de 3 anos: podem engoli-las.",
+  "jigsaw.hollowWarning": "Este corpo é oco por dentro, sem abertura. As peças interiores vão dividir-se em duas cascas soltas.",
   "jigsaw.play": "Folga entre as peças",
   "jigsaw.playHint": "O espaço em redor de cada peça. 0,2 mm é adequado para a maioria das impressoras. Usa mais se as peças prenderem ou ficarem coladas, menos se se soltarem. Se já mediste a folga da tua impressora, o valor parte dela.",
   "jigsaw.tabShape": "Forma dos encaixes",

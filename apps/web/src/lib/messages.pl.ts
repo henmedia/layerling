@@ -972,6 +972,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.joined": "Za małe kawałki przy krawędzi, dołączone do sąsiedniego elementu: {count}.",
   "jigsaw.manyPieces": "Przy tylu elementach cięcie chwilę potrwa.",
   "jigsaw.smallParts": "Tak małe elementy nie są dla dzieci poniżej 3 lat: mogłyby je połknąć.",
+  "jigsaw.hollowWarning": "Ta bryła jest w środku zamknięta i pusta. Wewnętrzne elementy rozpadną się na dwie luźne ścianki.",
   "jigsaw.play": "Luz między elementami",
   "jigsaw.playHint": "Szczelina wokół każdego elementu. 0,2 mm pasuje do większości drukarek. Weź więcej, jeśli elementy się klinują lub sklejają, a mniej, jeśli puzzle się rozpadają. Jeśli masz już zmierzony luz swojej drukarki, wartość zaczyna się od niego.",
   "jigsaw.tabShape": "Kształt wypustek",

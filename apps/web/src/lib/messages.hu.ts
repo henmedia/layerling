@@ -976,6 +976,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "A szélen túl kicsi, ezért a szomszédjához csatolt darab: {count}.",
   "jigsaw.manyPieces": "Ennyi darab kivágása eltart egy ideig.",
   "jigsaw.smallParts": "Az ilyen kicsi darabok nem valók 3 év alatti gyerekeknek: lenyelhetik őket.",
+  "jigsaw.hollowWarning": "Ez a test belül zártan üreges. A belső darabok két különálló héjra válnak szét.",
   "jigsaw.play": "Hézag a darabok között",
   "jigsaw.playHint": "A rés minden darab körül. 0,2 mm a legtöbb nyomtatóhoz jó. Válassz többet, ha a darabok szorulnak vagy összeragadnak, kevesebbet, ha szétesnek. Ha már megmérted a nyomtatód holtjátékát, az érték abból indul.",
   "jigsaw.tabShape": "A fülek alakja",

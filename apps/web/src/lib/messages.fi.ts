@@ -970,6 +970,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "Reunassa liian pieniksi jääneitä ja naapuripalaan liitettyjä: {count}.",
   "jigsaw.manyPieces": "Näin monen palan leikkaaminen kestää hetken.",
   "jigsaw.smallParts": "Näin pienet palat eivät sovi alle 3-vuotiaille: lapsi voi niellä ne.",
+  "jigsaw.hollowWarning": "Tämä kappale on sisältä umpionkalo. Sisemmät palat jakautuvat kahdeksi irralliseksi kuoreksi.",
   "jigsaw.play": "Palojen väljyys",
   "jigsaw.playHint": "Rako jokaisen palan ympärillä. 0,2 mm sopii useimmille tulostimille. Valitse suurempi arvo, jos palat jumittuvat tai tarttuvat toisiinsa, ja pienempi, jos ne irtoilevat. Jos olet mitannut tulostimesi välyksen, arvo alkaa siitä.",
   "jigsaw.tabShape": "Ulokkeiden muoto",

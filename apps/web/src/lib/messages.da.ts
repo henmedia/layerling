@@ -173,6 +173,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "For små ved kanten og lagt sammen med en nabobrik: {count}.",
   "jigsaw.manyPieces": "Med så mange brikker tager det lidt tid at skære dem.",
   "jigsaw.smallParts": "Så små brikker er ikke egnede til børn under 3 år: de kan komme til at sluge dem.",
+  "jigsaw.hollowWarning": "Denne krop er lukket hul indvendigt. Indre brikker falder fra hinanden i to løse skaller.",
   "jigsaw.play": "Spillerum mellem brikkerne",
   "jigsaw.playHint": "Mellemrummet rundt om hver brik. 0,2 mm passer til de fleste printere. Tag mere, hvis brikkerne klemmer eller klistrer sammen, og mindre, hvis de falder fra hinanden. Har du målt din printers spillerum, starter værdien med det.",
   "jigsaw.tabShape": "Tappenes form",

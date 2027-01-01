@@ -938,6 +938,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "边缘有 {count} 块太小，已并入旁边的拼图块。",
   "jigsaw.manyPieces": "块数这么多，切割需要一些时间。",
   "jigsaw.smallParts": "这么小的拼图块不适合 3 岁以下的儿童，可能会被误吞。",
+  "jigsaw.hollowWarning": "此主体内部封闭中空。内部拼块会裂成两层分离的薄壳。",
   "jigsaw.play": "拼图块之间的间隙",
   "jigsaw.playHint": "每块拼图四周的空隙。0.2 mm 适合大多数打印机。如果拼起来太紧或粘在一起，请加大；如果太松、一碰就散，请减小。测量过打印机间隙的话，会从那个值开始。",
   "jigsaw.tabShape": "凸头形状",

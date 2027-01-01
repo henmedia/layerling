@@ -978,6 +978,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "ふちの{count}個は小さすぎるので、となりのピースとつなげました。",
   "jigsaw.manyPieces": "ピースの数が多いので、切り分けるのに少し時間がかかります。",
   "jigsaw.smallParts": "このくらい小さなピースは、3歳未満の子どもには向きません。飲みこむおそれがあります。",
+  "jigsaw.hollowWarning": "このボディは内部が密閉された中空です。内側のピースは2枚の別々の殻に分かれてしまいます。",
   "jigsaw.play": "ピースどうしのすき間",
   "jigsaw.playHint": "どのピースのまわりにもあくすき間です。たいていのプリンターは0.2 mmで大丈夫です。ピースがきつかったり、くっついたりするときは大きく、すぐにばらけてしまうときは小さくしてください。プリンターの誤差を測ってあるときは、その値から始まります。",
   "jigsaw.tabShape": "出っぱりの形",

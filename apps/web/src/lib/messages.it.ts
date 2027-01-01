@@ -974,6 +974,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "Troppo piccoli sul bordo e uniti a un pezzo vicino: {count}.",
   "jigsaw.manyPieces": "Con così tanti pezzi il taglio richiede un po' di tempo.",
   "jigsaw.smallParts": "Pezzi così piccoli non sono adatti ai bambini sotto i 3 anni: potrebbero ingoiarli.",
+  "jigsaw.hollowWarning": "Questo corpo è cavo all'interno senza apertura. I pezzi interni si divideranno in due gusci separati.",
   "jigsaw.play": "Gioco tra i pezzi",
   "jigsaw.playHint": "Lo spazio tutto intorno a ogni pezzo. 0,2 mm va bene per la maggior parte delle stampanti. Aumentalo se i pezzi si bloccano o restano attaccati, riducilo se si staccano da soli. Se hai misurato il gioco della tua stampante, il valore parte da lì.",
   "jigsaw.tabShape": "Forma delle linguette",

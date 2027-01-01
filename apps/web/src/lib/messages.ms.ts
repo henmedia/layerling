@@ -970,6 +970,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "{count} kepingan di tepi terlalu kecil dan dicantumkan dengan kepingan di sebelahnya.",
   "jigsaw.manyPieces": "Dengan kepingan sebanyak ini, pemotongan mengambil sedikit masa.",
   "jigsaw.smallParts": "Kepingan sekecil ini tidak sesuai untuk kanak-kanak bawah 3 tahun: mereka mungkin tertelan kepingan itu.",
+  "jigsaw.hollowWarning": "Badan ini berongga di dalam tanpa bukaan. Kepingan dalam akan terbelah menjadi dua lapisan yang terpisah.",
   "jigsaw.play": "Kelegaan antara kepingan",
   "jigsaw.playHint": "Ruang di sekeliling setiap kepingan. 0.2 mm sesuai untuk kebanyakan pencetak. Tambah nilai jika kepingan tersekat atau melekat antara satu sama lain, kurangkan jika kepingan mudah terlerai. Jika anda sudah mengukur kelonggaran pencetak anda, nilai ini bermula daripadanya.",
   "jigsaw.tabShape": "Bentuk tab",

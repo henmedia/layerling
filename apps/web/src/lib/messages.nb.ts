@@ -970,6 +970,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "jigsaw.joined": "For små ved kanten og slått sammen med en nabobrikke: {count}.",
   "jigsaw.manyPieces": "Med så mange brikker tar det litt tid å skjære dem.",
   "jigsaw.smallParts": "Så små brikker passer ikke for barn under 3 år: de kan komme til å svelge dem.",
+  "jigsaw.hollowWarning": "Denne kroppen er lukket hul inni. Indre brikker deles i to løse skall.",
   "jigsaw.play": "Klaring mellom brikkene",
   "jigsaw.playHint": "Mellomrommet rundt hver brikke. 0,2 mm passer for de fleste skrivere. Øk verdien hvis brikkene klemmer eller henger sammen, og senk den hvis de faller fra hverandre. Har du målt spillerommet til skriveren din, starter verdien der.",
   "jigsaw.tabShape": "Form på tappene",

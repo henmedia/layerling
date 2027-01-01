@@ -1253,6 +1253,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "jigsaw.joined": "Příliš malé kousky na okraji, připojené k sousednímu dílku: {count}.",
   "jigsaw.manyPieces": "Při takovém počtu dílků trvá řezání chvíli.",
   "jigsaw.smallParts": "Tak malé dílky nejsou pro děti do 3 let: mohly by je spolknout.",
+  "jigsaw.hollowWarning": "Toto těleso je uvnitř uzavřeně duté. Vnitřní dílky se rozdělí na dvě volné slupky.",
   "jigsaw.play": "Vůle mezi dílky",
   "jigsaw.playHint": "Mezera kolem každého dílku. 0,2 mm sedí většině tiskáren. Vezměte víc, když dílky drhnou nebo se slepí, a méně, když puzzle nedrží pohromadě. Pokud jste změřili vůli své tiskárny, začíná hodnota s ní.",
   "jigsaw.tabShape": "Tvar výstupků",

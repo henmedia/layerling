@@ -96,7 +96,7 @@ type Vec3 = [number, number, number];
 /** The plane of the plate: across, up along the plate, and out of it, as directions in the scene, right-handed. */
 export type JigsawFrame = { u: Vec3; v: Vec3; w: Vec3 };
 /** The body seen from above in that plane, for the preview: its outline with its holes, and from where to where it reaches out of the plane. */
-export type JigsawOutline = { frame: JigsawFrame; polygons: JigsawPoint[][]; low: number; high: number; width: number; height: number };
+export type JigsawOutline = { frame: JigsawFrame; polygons: JigsawPoint[][]; low: number; high: number; width: number; height: number; hollow?: boolean };
 
 type LengthWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] };
 const DEFAULT_WORKSPACE: LengthWorkspace = { units: "Metric (Default)", scale: "1:1 (millimeters)", accuracy: 1 };
@@ -286,6 +286,12 @@ function layInPlate(body: ManifoldSolid, solids: readonly WorkplaneShape[], crea
 
 export type JigsawOutlineResult = { outline: JigsawOutline } | { outline: null; error: string };
 
+/** Whether the manifold holds an enclosed hollow cavity (an inward-wound shell with negative volume). */
+function hasClosedCavity(body: ManifoldSolid, created: Made[]): boolean {
+  const parts = keepAll(body.decompose(), created);
+  return parts.some((part) => part.volume() < -1e-3);
+}
+
 /** What a selection looks like from above, for the preview in the panel; the pieces are cut from the same outline. */
 export async function jigsawOutline(targets: readonly WorkplaneShape[]): Promise<JigsawOutlineResult> {
   const shown = shownTargets(targets);
@@ -296,12 +302,13 @@ export async function jigsawOutline(targets: readonly WorkplaneShape[]): Promise
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { outline: null, error: t("jigsaw.error.notClosed") };
+    const hollow = hasClosedCavity(body, created);
     const { frame, outline, box } = layInPlate(body, solids, created);
     const simple = outline.simplify(0.002);
     created.push(simple);
     const polygons = simple.toPolygons() as JigsawPoint[][];
     if (!polygons.length) return { outline: null, error: t("jigsaw.error.notClosed") };
-    return { outline: { frame, polygons, low: box.min[2], high: box.max[2], width: box.max[0] - box.min[0], height: box.max[1] - box.min[1] } };
+    return { outline: { frame, polygons, low: box.min[2], high: box.max[2], width: box.max[0] - box.min[0], height: box.max[1] - box.min[1], ...(hollow ? { hollow: true } : {}) } };
   } catch (error) {
     noteManifoldFault(error);
     return { outline: null, error: jigsawKernelMessage(error) };
@@ -523,6 +530,8 @@ export type JigsawShapesResult =
     unnumbered: number;
     /** The size of a cell of the grid, in mm. */
     cell: { width: number; height: number };
+    /** True when the source body had a closed internal cavity whose inner puzzle pieces split into two loose skins. */
+    hollow?: boolean;
   }
   | { pieces: null; error: string };
 
@@ -636,6 +645,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { pieces: null, error: t("jigsaw.error.notClosed") };
+    const hollow = outline?.hollow ?? hasClosedCavity(body, created);
     const { frame, local, outline: seen, box } = layInPlate(body, solids, created, outline?.frame);
     const section = outline ? keep(runtime.CrossSection.ofPolygons(outline.polygons)) : keep(runtime.CrossSection.ofPolygons(keep(seen.simplify(0.002)).toPolygons() as JigsawPoint[][]));
     const layout = layoutJigsaw(runtime, section, options);
@@ -765,6 +775,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
       cells: layout.cells,
       unnumbered: options.numbers ? labels.filter((label) => !label).length : 0,
       cell: layout.cell,
+      ...(hollow ? { hollow: true } : {}),
     };
   } catch (error) {
     noteManifoldFault(error);

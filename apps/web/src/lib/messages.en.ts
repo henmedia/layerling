@@ -982,6 +982,7 @@ export const MESSAGES_EN = {
   "jigsaw.joined": "{count} at the edge were too small and are joined to a neighbour.",
   "jigsaw.manyPieces": "With this many pieces, cutting them takes a while.",
   "jigsaw.smallParts": "Pieces this small are not for children under 3: they could swallow them.",
+  "jigsaw.hollowWarning": "This body is hollow inside with no opening. Inner pieces will split into two loose skins.",
   "jigsaw.play": "Play between the pieces",
   "jigsaw.playHint": "The gap all round every piece. 0.2 mm suits most printers. Take more if the pieces jam or stick together, less if they fall apart. It starts from your printer's play if you have measured it.",
   "jigsaw.tabShape": "Shape of the tabs",

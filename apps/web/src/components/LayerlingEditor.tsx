@@ -15140,7 +15140,7 @@ export function LayerlingEditor({
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("jigsaw.error.changed") };
     }
-    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell };
+    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell, ...(result.hollow ? { hollow: true } : {}) };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   const startJigsawTool = useCallback(() => {
@@ -15230,7 +15230,7 @@ export function LayerlingEditor({
         }
         setJigsawPreview({
           lines: { cuts: layout.cuts, frame: jigsawOutlineNow.frame, at: jigsawOutlineNow.high + 0.02 },
-          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height },
+          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height, ...(jigsawOutlineNow.hollow ? { hollow: true } : {}) },
         });
       }).catch((error: unknown) => {
         if (current) setJigsawPreview({ lines: null, facts: { problem: localizedError(error instanceof Error ? error.message : String(error)) } });
@@ -30873,6 +30873,7 @@ export function LayerlingEditor({
           object: made ? mcpShapeSummary(made) : { id: result.id }, pieces: result.pieces, exactPieces: result.exact, joinedToANeighbour: result.joined,
           pieceSize: { x: Number(result.cell.width.toFixed(2)), y: Number(result.cell.height.toFixed(2)) }, ...(result.unnumbered ? { withoutNumber: result.unnumbered } : {}),
           settings: { columns, rows, play, tabShape, tabSize, irregular, seed, spread }, ...(tray ? { tray: mcpShapeSummary(tray) } : {}),
+          ...(result.hollow ? { warning: translate("en", "jigsaw.hollowWarning") } : {}),
         };
       }
 

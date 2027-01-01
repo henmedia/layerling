@@ -833,6 +833,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "jigsaw.joined": "Premajhni delci ob robu, pridruženi sosednjemu koščku: {count}.",
   "jigsaw.manyPieces": "Pri toliko koščkih rezanje traja nekaj časa.",
   "jigsaw.smallParts": "Tako majhni koščki niso za otroke, mlajše od 3 let: lahko bi jih pogoltnili.",
+  "jigsaw.hollowWarning": "To telo je znotraj zaprto votlo. Notranji koščki se bodo razdelili v dve ločeni lupini.",
   "jigsaw.play": "Zračnost med koščki",
   "jigsaw.playHint": "Reža okoli vsakega koščka. 0,2 mm ustreza večini tiskalnikov. Vzemi več, če se koščki zatikajo ali zlepijo, in manj, če sestavljanka razpada. Če je zračnost tvojega tiskalnika že izmerjena, se vrednost začne z njo.",
   "jigsaw.tabShape": "Oblika jezičkov",

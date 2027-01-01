@@ -981,6 +981,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "jigsaw.joined": "Te klein aan de rand en bij een buurstukje gevoegd: {count}.",
   "jigsaw.manyPieces": "Met zoveel stukjes duurt het snijden even.",
   "jigsaw.smallParts": "Zulke kleine stukjes zijn niet geschikt voor kinderen onder de 3 jaar: die kunnen ze inslikken.",
+  "jigsaw.hollowWarning": "Dit lichaam is vanbinnen gesloten hol. Binnenste stukjes vallen uiteen in twee losse schalen.",
   "jigsaw.play": "Speling tussen de stukjes",
   "jigsaw.playHint": "De spleet rondom elk stukje. 0,2 mm past bij de meeste printers. Neem meer als de stukjes klemmen of aan elkaar plakken, minder als ze uit elkaar vallen. Heb je de speling van je printer gemeten, dan begint de waarde daarmee.",
   "jigsaw.tabShape": "Vorm van de lipjes",
