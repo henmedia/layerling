@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Lock, RotateCcw, RotateCw } from "lucide-react";
 import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
@@ -246,6 +247,8 @@ export function TransformOverlay({
   // in alwaysVisibleDimensionKeys. That list is filled when "Dimensions always
   // visible" is on, so the marks appear as soon as the shape is selected.
   const rootRef = useRef<HTMLDivElement>(null);
+  // Where the view begins on the page, while the angle field stands over everything: on a phone an open panel leaves no free place for it.
+  const [fieldOverAll, setFieldOverAll] = useState<{ left: number; top: number } | null>(null);
   const { armed, accept } = useTouchSecondTap();
   const keepVisible = visibleWorkArea(rootRef.current, box.width, box.height);
   // Close up, away from their usual place, the lift, X and Y arrows come to the edge the size numbers are held at.
@@ -550,6 +553,45 @@ export function TransformOverlay({
       </button>
     );
   };
+  const rotationField = editingRotation ? (
+    <label
+      className={`rotation-edit ${fieldOverAll ? "over-all" : ""}`.trim()}
+      // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
+      htmlFor={rotationInputId}
+      style={{ "--overlay-x": `${editingRotation.x + (fieldOverAll?.left ?? 0)}px`, "--overlay-y": `${editingRotation.y + (fieldOverAll?.top ?? 0)}px` } as CSSProperties}
+      onPointerDown={(event) => event.stopPropagation()}
+      onMouseDown={keepTypingOnPress}
+    >
+      {turnDirectionButton(false)}
+      <input
+        ref={rotationInputRef}
+        id={rotationInputId}
+        aria-label={t("inspector.rotation")}
+        value={editingRotation.value}
+        placeholder={editingRotation.turnSign ? "0" : undefined}
+        autoFocus
+        inputMode="text"
+        onFocus={(event) => selectWholeValue(event.currentTarget)}
+        onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
+        onChange={(event) => onEditingRotationChange(event.target.value)}
+        onBlur={() => {
+          if (!tickPressRef.current) onCommitRotationEdit();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            onCommitRotationEdit();
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            onCancelRotationEdit();
+          }
+        }}
+      />
+      <span>&deg;</span>
+      {turnDirectionButton(true)}
+    </label>
+  ) : null;
   return (
     <div
       ref={rootRef}
@@ -749,45 +791,7 @@ export function TransformOverlay({
           }}
         />
       ))}
-      {editingRotation ? (
-        <label
-          className="rotation-edit"
-          // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
-          htmlFor={rotationInputId}
-          style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}
-          onPointerDown={(event) => event.stopPropagation()}
-          onMouseDown={keepTypingOnPress}
-        >
-          {turnDirectionButton(false)}
-          <input
-            ref={rotationInputRef}
-            id={rotationInputId}
-            aria-label={t("inspector.rotation")}
-            value={editingRotation.value}
-            placeholder={editingRotation.turnSign ? "0" : undefined}
-            autoFocus
-            inputMode="text"
-            onFocus={(event) => selectWholeValue(event.currentTarget)}
-            onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
-            onChange={(event) => onEditingRotationChange(event.target.value)}
-            onBlur={() => {
-              if (!tickPressRef.current) onCommitRotationEdit();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                onCommitRotationEdit();
-              }
-              if (event.key === "Escape") {
-                event.preventDefault();
-                markEscapeHandled(event.nativeEvent);
-                onCancelRotationEdit();
-              }
-            }}
-          />
-          <span>&deg;</span>
-          {turnDirectionButton(true)}
-        </label>
-      ) : null}
+      {fieldOverAll && rotationField ? createPortal(rotationField, document.body) : rotationField}
       {/* Lock shape (#1277): no handle that changes the size; the lift arrow and the turns stay. */}
       {/* On a touch screen the camera bar can leave only moving, the size or turning to the finger (Discussion #1747). */}
       {box.handles.filter((handle) => (!sizeLocked || (handle.kind !== "scale" && handle.kind !== "height")) && touchModeShowsHandle(handleMode, handle.kind)).map((handle) => (
@@ -882,7 +886,9 @@ export function TransformOverlay({
             } else if (!locked) {
               // Beside the arrow, clear of what lies over the view there, with its two direction buttons.
               const place = pointInFreeArea({ x: handle.x + 34, y: handle.y - 28 }, 64, 20, freeWorkAreas(rootRef.current, box.width, box.height, ".editor-status"));
-              onBeginRotationEdit(handle.key, place.x, place.y);
+              const view = place ? null : rootRef.current?.getBoundingClientRect();
+              setFieldOverAll(view ? { left: view.left, top: view.top } : null);
+              onBeginRotationEdit(handle.key, place?.x ?? handle.x + 34, place?.y ?? handle.y - 28);
             }
           }}
         >

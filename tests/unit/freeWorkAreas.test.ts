@@ -72,14 +72,20 @@ describe("the place of a field that opens in the view", () => {
 
   it("stays beside its arrow where nothing lies over it", () => {
     expect(pointInFreeArea({ x: 250, y: 300 }, 64, 20, freeWorkAreas(phone(), 390, 610))).toEqual({ x: 250, y: 300 });
-    expect(pointInFreeArea({ x: 20, y: 30 }, 64, 20, [])).toEqual({ x: 20, y: 30 });
+    expect(pointInFreeArea({ x: 20, y: 30 }, 64, 20, [])).toBeNull();
+  });
+
+  it("has no place beside an open panel on a phone: the field then stands over everything", () => {
+    const view = phone();
+    put("shape-inspector", [115, 210, 390, 810]);
+    expect(pointInFreeArea({ x: 102, y: 72 }, 64, 20, freeWorkAreas(view, 390, 610))).toBeNull();
   });
 
   it("moves clear of the cube, the bar, the panel and a message, whole", () => {
     const view = phone();
     put("editor-status", [110, 300, 380, 350]);
     for (const point of [{ x: 102, y: 72 }, { x: 312, y: 60 }, { x: 64, y: 38 }, { x: 250, y: 120 }, { x: 60, y: 400 }]) {
-      const { x, y } = pointInFreeArea(point, 64, 20, freeWorkAreas(view, 390, 610, ".editor-status"));
+      const { x, y } = pointInFreeArea(point, 64, 20, freeWorkAreas(view, 390, 610, ".editor-status"))!;
       for (const other of document.querySelectorAll(".view-cube, .camera-controls, .shape-inspector, .editor-status")) {
         const box = other.getBoundingClientRect();
         expect(x + 64 <= box.left || x - 64 >= box.right || y + 220 <= box.top || y + 180 >= box.bottom, `${point.x},${point.y} under ${other.className}`).toBe(true);

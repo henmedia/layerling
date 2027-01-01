@@ -11944,6 +11944,12 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   box-shadow: 0 2px 8px rgba(58, 40, 20, 0.15);
 }
 
+/* Put straight into the page where no part of the view is free for it: a phone with its panel open. */
+.rotation-edit.over-all {
+  position: fixed;
+  z-index: 60;
+}
+
 .rotation-edit input {
   min-width: 0;
   width: 100%;

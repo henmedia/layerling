@@ -58,7 +58,7 @@ export function freeWorkAreas(element: Element | null, width: number, height: nu
 
 /**
  * Where a field of this size that opens at a point can be seen whole: there, or as near to it as nothing lies over it
- * (on a phone the view cube, the bar below it and the panel leave only a strip). The point itself where no place is large enough.
+ * (on a phone the view cube, the bar below it and the panel leave only a strip). Null where no place is large enough.
  */
 export function pointInFreeArea(point: { x: number; y: number }, halfWidth: number, halfHeight: number, areas: readonly VisibleWorkArea[]) {
   let best: { x: number; y: number; away: number } | null = null;
@@ -69,5 +69,5 @@ export function pointInFreeArea(point: { x: number; y: number }, halfWidth: numb
     const away = Math.hypot(x - point.x, y - point.y);
     if (!best || away < best.away) best = { x, y, away };
   }
-  return best ? { x: best.x, y: best.y } : { x: point.x, y: point.y };
+  return best ? { x: best.x, y: best.y } : null;
 }
