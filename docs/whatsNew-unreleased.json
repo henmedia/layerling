@@ -238,5 +238,20 @@
     "guide": {
       "chapter": "threads"
     }
+  },
+  {
+    "title": {
+      "en": "Tool windows: arrow keys, and inches throughout",
+      "de": "Werkzeugfenster: Pfeiltasten und durchgehend Zoll",
+      "da": "Værktøjsvinduer: piletaster og tommer hele vejen"
+    },
+    "body": {
+      "en": "In tool windows the arrow keys now switch between choices, and Up and Down change a number. Small gaps are shown exactly in inches, and Tool insert takes the size of your sheet in inches too.",
+      "de": "In Werkzeugfenstern wechselst du mit den Pfeiltasten jetzt die Auswahl, und Pfeil auf und ab ändern eine Zahl. Kleine Spiele stehen in Zoll genau da, und die Werkzeugeinlage nimmt auch das Blattmaß in Zoll.",
+      "da": "I værktøjsvinduer skifter piletasterne nu mellem valgene, og pil op og ned ændrer et tal. Små mellemrum vises præcist i tommer, og Værktøjsindsats tager også arkets mål i tommer."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
   }
 ]
