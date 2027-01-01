@@ -61,6 +61,21 @@
   },
   {
     "title": {
+      "en": "Gridfinity: holes for your own magnets",
+      "de": "Gridfinity: Löcher für deine eigenen Magnete",
+      "da": "Gridfinity: huller til dine egne magneter"
+    },
+    "body": {
+      "en": "Your magnets are not 6 × 2 mm, or you want more room for glue? Switch on Magnet holes on a bin or a baseplate, then pick a common size or type the diameter and height of your own. The play round the magnet can be set too, down to a press fit.\n\nThe holes can be round or six-sided: in a six-sided one the flat sides hold the magnet, and the corners stay free for glue. The Gridfinity floor in the Hollow tool has the same settings.",
+      "de": "Deine Magnete sind nicht 6 × 2 mm groß, oder du brauchst mehr Platz für Kleber? Schalte bei einem Behälter oder einer Bodenplatte die Magnetlöcher ein, wähle eine gängige Größe oder gib Durchmesser und Höhe deiner Magnete ein. Auch das Spiel um den Magneten lässt sich einstellen, bis hin zum Presssitz.\n\nDie Löcher können rund oder sechseckig sein: Im sechseckigen halten die flachen Seiten den Magneten, und die Ecken bleiben frei für Kleber. Der Gridfinity-Boden beim Aushöhlen hat dieselben Einstellungen.",
+      "da": "Er dine magneter ikke 6 × 2 mm, eller vil du have mere plads til lim? Slå magnethuller til på en bakke eller en bundplade, og vælg en almindelig størrelse, eller indtast diameter og højde på dine egne. Spillerummet om magneten kan også indstilles, helt ned til en prespasning.\n\nHullerne kan være runde eller sekskantede: i et sekskantet holder de flade sider magneten, og hjørnerne er fri til lim. Gridfinity-bunden i værktøjet til udhuling har de samme indstillinger."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "Threads up to 500 mm wide",
       "de": "Gewinde bis 500 mm Durchmesser",
       "da": "Gevind op til 500 mm i diameter"
