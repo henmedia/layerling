@@ -14608,7 +14608,7 @@ export function ShapeInspector({
       ) : null}
 
       {onTextBlock ? (
-        <TextBlockCard key={`lines-${shape.id}`} shapeId={shape.id} text={shape.text ?? ""} font={shape.font} workspace={workspace} disabled={frozen} newLine={textNewLine?.shapeId === shape.id ? textNewLine : null} onNewLineTaken={() => setTextNewLine(null)} onTextChange={(text) => textWords?.onChange(text)} onTextBlock={onTextBlock} onInteractionActiveChange={onInteractionActiveChange} />
+        <TextBlockCard key={`lines-${shape.id}`} shapeId={shape.id} text={shape.text ?? "TEXT"} font={shape.font} workspace={workspace} disabled={frozen} newLine={textNewLine?.shapeId === shape.id ? textNewLine : null} onNewLineTaken={() => setTextNewLine(null)} onTextChange={(text) => textWords?.onChange(text)} onTextBlock={onTextBlock} onInteractionActiveChange={onInteractionActiveChange} />
       ) : null}
       {shape.kind === "gridfinity" ? (
         <GridfinityCompartmentsCard shape={shape} workspace={workspace} locked={frozen} defaults={propertyDefaults?.compartments} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
