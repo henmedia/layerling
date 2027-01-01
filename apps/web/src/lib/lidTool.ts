@@ -19,7 +19,7 @@ import { HINGE_PIN_GRIP, HINGE_PIN_GRIP_SHARE, HINGE_TEARDROP_WALL, filamentPinG
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
 import { magnetPocketWidest, normalizeMagnetPocketShape, type MagnetPocketShape } from "@/lib/magnetPocket";
 import { printerPlayStart } from "@/lib/printerPlay";
-import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT } from "@/lib/shellStackLimits";
+import { DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_FOOT_CHAMFER, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_PLAY } from "@/lib/shellStackLimits";
 import { displayShapeName, keepDefaultName, makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
 import { roundSideCount } from "@/lib/roundSideCount";
 import { tubeProfilesOf } from "@/lib/tubeProfile";
@@ -328,6 +328,11 @@ export type LidOptions = {
   /** A text cut into the slider's front over an arrow pointing the way it opens, "OPEN" to begin with; empty for none. */
   latchLabel: string;
   stackTop: boolean;
+  /**
+   * A stacking top without the solid foot under it (Issue #3297): the lid's underside is that of the same lid without a
+   * stacking top, so it takes less material and no room in the box, and is printed upright with supports.
+   */
+  stackNoFoot: boolean;
   /** A groove in the body's rim and a soft ring for it, so the closed box keeps water out (see lidGasket.ts). */
   gasket: boolean;
   /** The groove's width and depth, and how far the ring stands out of it before the lid presses it down, in mm. */
@@ -491,7 +496,7 @@ export const LID_DEFAULTS: LidOptions = {
   bayonetLugs: 3, bayonetDepth: 8, bayonetAxialGap: 0.3, bayonetDetent: 0.3, bayonetTurn: 0, tether: false,
   flipTop: false, flipTopOpening: 8, topEdge: "square", topEdgeSize: 1, gripNotches: 0, gripWidth: 8, gripDepth: 1.5, slideSide: "front", slideFrame: 0,
   latches: 0, latchBack: false, latchSides: 0, latchWidth: DEFAULT_LID_LATCH_WIDTH, latchGrip: DEFAULT_LID_LATCH_GRIP, latchInPlace: false,
-  latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, gasket: false, gasketWidth: DEFAULT_LID_GASKET_WIDTH, gasketDepth: DEFAULT_LID_GASKET_DEPTH, gasketRise: DEFAULT_LID_GASKET_RISE, leaveOpenings: true,
+  latchStyle: "clip", turnLength: DEFAULT_LID_TURN_LENGTH, hookLength: DEFAULT_LID_HOOK_LENGTH, drawClamp: DEFAULT_LID_DRAW_CLAMP, snapUndercut: DEFAULT_LID_SNAP_UNDERCUT, boltDiameter: 6, boltPlay: 0.3, boltTravel: 4, sliderWidth: 22, sliderPlay: 0.3, latchLabel: "OPEN", stackTop: false, stackNoFoot: false, gasket: false, gasketWidth: DEFAULT_LID_GASKET_WIDTH, gasketDepth: DEFAULT_LID_GASKET_DEPTH, gasketRise: DEFAULT_LID_GASKET_RISE, leaveOpenings: true,
   labelSide: "none", labelTurn: 0, labelSize: 0, labelSpacing: 0, labels: [], centreOnPlate: true, placeOnBox: false, split: "none", splitCounts: [],
 };
 /**
@@ -621,6 +626,9 @@ const MIN_KNUCKLE_WIDTH = 3;
 const STACK_TOP_STEP = 0.1;
 /** The rim a stacking top's tray keeps round it at least where the tray takes a box's whole bottom, in mm. */
 const STACK_TRAY_MIN_RIM = 0.8;
+/** At most so many heights are looked at for the shape of a stacking top's tray, and how far off it its slopes may lie, in mm. */
+const STACK_TRAY_MAX_STEPS = 60;
+const STACK_TRAY_TOLERANCE = 0.03;
 /**
  * A lip or a rim along a wall that leans (issue #1868) is cut to the body every this many mm of its reach, at most
  * LEAN_MAX_STEPS times; a wall that leans less than LEAN_MIN mm over that reach counts as upright.
@@ -1245,6 +1253,8 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   const slideFrame = finiteNumber(value?.slideFrame);
   if (slideFrame !== null) result.slideFrame = clamp(slideFrame, 0, MAX_SLIDE_FRAME);
   if (value?.stackTop === true || value?.stackTop === "true") result.stackTop = true;
+  if (value?.stackNoFoot === true || value?.stackNoFoot === "true") result.stackNoFoot = true;
+  else if (value?.stackNoFoot === false || value?.stackNoFoot === "false") result.stackNoFoot = false;
   if (value?.gasket === true || value?.gasket === "true") result.gasket = true;
   const gasketWidth = finiteNumber(value?.gasketWidth);
   if (gasketWidth !== null) result.gasketWidth = clamp(gasketWidth, MIN_LID_GASKET_WIDTH, MAX_LID_GASKET_WIDTH);
@@ -1625,6 +1635,11 @@ function latchInPlaceSection(runtime: ManifoldToplevel, parts: ReturnType<typeof
 export const LID_STACK_TOP_TYPES: readonly LidType[] = ["plug", "flat", "cap", "both", "screw", "bayonet"];
 export function lidStackTopFits(options: Pick<LidOptions, "type">) {
   return LID_STACK_TOP_TYPES.includes(options.type);
+}
+
+/** Whether a stacking top has a solid foot that can be left out (Issue #3297): on all its kinds of lid but a flat one, which has none. */
+export function lidStackNoFootFits(options: Pick<LidOptions, "type" | "stackTop">) {
+  return options.stackTop && lidStackTopFits(options) && options.type !== "flat";
 }
 
 /** The kinds of lid that can be split over a box's compartments: those with a plate laid or pushed on, not a stacking top. */
@@ -2446,6 +2461,44 @@ function turnedPolygons(polygons: readonly (readonly Point[])[], degrees: number
   const cos = Math.round(Math.cos((degrees * Math.PI) / 180));
   const sin = Math.round(Math.sin((degrees * Math.PI) / 180));
   return polygons.map((polygon) => polygon.map(([x, y]): Point => [x * cos - y * sin, x * sin + y * cos]));
+}
+
+/**
+ * Which points of a profile are its corners: [height, width, width, ...] from the bottom up, and straight lines between the
+ * ones kept stay within `tolerance` of every width left out, measured across the line. The first and the last always are.
+ */
+function profileCorners(points: number[][], tolerance: number): number[] {
+  const between = (from: number, to: number): number[] => {
+    let worst = tolerance;
+    let at = -1;
+    for (let index = from + 1; index < to; index += 1) {
+      const share = (points[index][0] - points[from][0]) / (points[to][0] - points[from][0]);
+      for (let axis = 1; axis < points[index].length; axis += 1) {
+        const run = points[to][axis] - points[from][axis];
+        const rise = points[to][0] - points[from][0];
+        const off = (Math.abs(points[index][axis] - points[from][axis] - share * run) * rise) / Math.hypot(rise, run);
+        if (off > worst) [worst, at] = [off, index];
+      }
+    }
+    return at < 0 ? [] : [...between(from, at), at, ...between(at, to)];
+  };
+  return points.length < 2 ? points.map((_, index) => index) : [0, ...between(0, points.length - 1), points.length - 1];
+}
+
+/**
+ * Whether a body's bottom is the foot of a stackable box (Hollow, Stackable), from two cuts through it, `low` above its
+ * chamfer and `high` under the shortest foot's top: it goes straight up and is the opening less SHELL_STACK_PLAY per side.
+ * Measured by its bounds, so a finger recess in its sides does not count. A rounded bottom edge or a cup's narrower bottom
+ * lies inside the opening as well, but is no such foot (Issue #3297).
+ */
+function stackableFoot(low: CrossSection, high: CrossSection, opening: CrossSection) {
+  if (low.isEmpty() || high.isEmpty() || opening.isEmpty()) return false;
+  const [lower, upper, open] = [low.bounds(), high.bounds(), opening.bounds()];
+  return [0, 1].every((axis) => ([[lower.min, upper.min, open.min, 1], [lower.max, upper.max, open.max, -1]] as const).every(([a, b, rim, inward]) => {
+    const play = (b[axis] - rim[axis]) * inward;
+    // A corner sharper than a right angle moves in by more than the play of its sides.
+    return Math.abs(a[axis] - b[axis]) < 0.02 && play > 0.5 * SHELL_STACK_PLAY && play < 3 * SHELL_STACK_PLAY;
+  }));
 }
 
 /** The outline round a cut with every hole in it filled: the body as seen from above at that height. */
@@ -5810,10 +5863,12 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     if (stackTop && options.latches > 0 && options.latchStyle !== "clip") return { error: { code: "sliderStackTop" } };
     // The tray's rim stands on the cap's top edge, so that stays square.
     if (stackTop) options.topEdge = "square";
+    // The plug's own foot widens over the rim into the plate; without the foot the lid is the plain plug with a tray on it.
+    const flaredPlug = stackTop && options.type === "plug" && !options.stackNoFoot;
     let flareHeight = 0;
     let lidTop = top + options.thickness;
     let stackOpening = opening;
-    if (follow && stackTop && options.type === "plug" && hasOpening) {
+    if (follow && flaredPlug && hasOpening) {
       const low = top - options.depth;
       const steps = Math.max(1, Math.min(LEAN_MAX_STEPS, Math.ceil((rim - low) / LEAN_STEP)));
       let free = opening;
@@ -5826,7 +5881,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         stackOpening = free;
       }
     }
-    if (stackTop && options.type === "plug") {
+    if (flaredPlug) {
       const lip = keep(created, stackOpening.offset(-options.gap, "Round", 2, 48));
       if (lip.area() < MIN_OPENING_AREA) return { error: { code: "tooSmall" } };
       // Grown with mitred corners, so a square corner is reached when the sides are, not a wall's width later.
@@ -6119,31 +6174,65 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const chamfer = Math.min(SHELL_STACK_FOOT_CHAMFER, (top - bottom) / 4);
       return keep(created, runtime.Manifold.union([slope(keep(created, area.offset(-chamfer, "Round", 2, 48)), bottom, area, bottom + chamfer), prism(area, bottom + chamfer, top + 0.01)]));
     };
-    // The tray on a stacking top, inside the lid's own top outline `own` (Issue #2620): the next box stands in it. A
-    // stackable box's foot (Hollow, Stackable) goes into the opening, so the tray is the opening, as the box below has
-    // it. A box without such a foot goes in with its whole bottom: the tray is then that bottom and the gap all round,
-    // where the lid is wide enough to keep a rim of STACK_TRAY_MIN_RIM round it (a cap's, a screw or bayonet lid's).
-    // The bottom is the body's own, seen from above as deep as the tray, so the same box stacks on this one.
-    const stackTray = (own: CrossSection, depth: number) => {
+    // The rim round the tray on a stacking top, from the plate's top `low` up to the lid's, the lid's own top outline `own`
+    // outside (Issue #2620): the next box stands in it. A stackable box's foot (Hollow, Stackable) goes into the opening, so
+    // the tray is the opening, as the box below has it. A box without such a foot goes in with its whole bottom: the tray
+    // then has that bottom's own shape, height by height, and the gap all round, so a rounded or chamfered bottom edge and
+    // walls that lean out find their place as well (Issue #3297). That needs a lid wide enough to keep a rim of
+    // STACK_TRAY_MIN_RIM round it (a cap's, a screw or bayonet lid's; a push-in or flat lid's where the box narrows
+    // downwards); on a narrower one the tray is the opening. The bottom is the body's own, so the same box stands on this one.
+    const stackRim = (own: CrossSection, low: number) => {
+      const depth = lidTop - low;
+      // Begun a hair inside the plate, so the two are one solid.
+      const plain = (tray: CrossSection) => prism(keep(created, own.subtract(tray)), low - 0.01, lidTop);
       // A screw lid's flush base makes the body's bottom as wide as the cap, which never leaves a rim round the tray.
-      if (screw?.flush) return opening;
+      if (screw?.flush) return plain(opening);
       const lowest = box.min[2];
+      const bottomAt = (rise: number) => filled(runtime, keep(created, up.slice(Math.min(lowest + rise, top - 0.05))), created);
       // A stackable foot, as low as the shortest one goes, lies inside the opening: its flare above must not widen the tray.
-      const foot = keep(created, up.slice(Math.min(lowest + SHELL_STACK_MIN_HEIGHT - 0.05, top - 0.05)));
-      if (keep(created, filled(runtime, foot, created).subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
-      // The slices reach down the tray's whole depth, a box standing on the plate goes in that far.
-      const steps = Math.max(3, Math.ceil(depth));
-      const heights = [0.05, ...Array.from({ length: steps - 1 }, (_, index) => (depth * (index + 1)) / steps), depth - 0.05].map((rise) => Math.min(lowest + rise, top - 0.05));
-      const bottom = heights.reduce<CrossSection | null>((sum, z) => {
-        const here = filled(runtime, keep(created, up.slice(z)), created);
-        return sum ? keep(created, sum.add(here)) : here;
-      }, null);
-      // An opening right through the body is taken out of `opening`, not out of the foot: compared with it filled.
-      if (!bottom || keep(created, bottom.subtract(filled(runtime, opening, created))).area() < 0.01) return opening;
-      const tray = keep(created, keep(created, bottom.offset(options.gap, "Round", 2, 48)).add(opening));
+      if (stackableFoot(bottomAt(SHELL_STACK_FOOT_CHAMFER + 0.05), bottomAt(SHELL_STACK_MIN_HEIGHT - 0.05), filled(runtime, opening, created))) return plain(opening);
+      // The bottom reaches as far down as the tray is deep. It goes in from above, so what it has at one height the tray has
+      // at every height over it. Each height takes the bottom one step further up, so a rounding that begins flat and a
+      // ledge between two cuts stay clear. Several feet take the hull round them: the tray stays one open room.
+      const steps = Math.min(STACK_TRAY_MAX_STEPS, Math.max(1, Math.ceil(depth / STACK_TOP_STEP - 1e-6)));
+      const levels: { rise: number; area: CrossSection }[] = [];
+      for (let index = 0; index <= steps; index += 1) {
+        const cut = bottomAt((depth * (index + 1)) / steps);
+        const here = cut.numContour() > 1 ? keep(created, cut.hull()) : cut;
+        const below: CrossSection | undefined = levels[index - 1]?.area;
+        // A bottom that only widens is its own outline at every height, free of the slivers a sum with the one below leaves.
+        const area = !below || keep(created, below.subtract(here)).area() < 1e-4 ? here : keep(created, below.add(here));
+        levels.push({ rise: (depth * index) / steps, area });
+      }
+      const reached = levels[levels.length - 1].area;
+      if (reached.area() < MIN_OPENING_AREA) return plain(opening);
+      // Labels lie over the box's compartments, which reach as far as the opening: with them the tray is never smaller.
+      const roomAt = (area: CrossSection) => {
+        const room = keep(created, keep(created, area.offset(options.gap, "Round", 2, 48)).simplify(0.005));
+        return options.labelSide === "none" ? room : keep(created, room.add(opening));
+      };
+      const widest = roomAt(reached);
       // Checked a little short of the rim, so a rim of exactly STACK_TRAY_MIN_RIM passes whatever rounding the lid's own
       // outline got on its way through the solid.
-      return keep(created, keep(created, tray.offset(STACK_TRAY_MIN_RIM - 0.05, "Round", 2, 48)).subtract(own)).area() < 0.01 ? tray : opening;
+      if (keep(created, keep(created, widest.offset(STACK_TRAY_MIN_RIM - 0.05, "Round", 2, 48)).subtract(own)).area() >= 0.01) return plain(opening);
+      // Walls that go straight up: one tray as wide all the way. Under a rim that slopes the bottom is worked on aslant, its
+      // heights are not those it stands at: the widest all the way then, too.
+      if (tilt || reached.area() - levels[0].area.area() < 0.01) return plain(widest);
+      // Only the heights the shape needs: between them the tray slopes, so it stays smooth and light.
+      const shown = profileCorners(levels.map(({ rise, area }) => {
+        const { min, max } = area.bounds();
+        return [rise, Math.sqrt(area.area() / Math.PI), -min[0], -min[1], max[0], max[1]];
+      }), STACK_TRAY_TOLERANCE).map((index) => ({ rise: levels[index].rise, room: roomAt(levels[index].area) }));
+      const pieces = shown.slice(1).map((upper, index) => {
+        const lower = shown[index];
+        // Two that are not convex get a step as wide as the upper one, which the bottom never touches either.
+        return convex(lower.room) && convex(upper.room)
+          ? keep(created, runtime.Manifold.hull([prism(lower.room, low + lower.rise, low + lower.rise + 0.001), prism(upper.room, low + upper.rise - 0.001, low + upper.rise)]))
+          : prism(upper.room, low + lower.rise, low + upper.rise);
+      });
+      // Out through the top, and a hair into the plate, where the rim begins.
+      pieces.push(prism(shown[shown.length - 1].room, lidTop - 0.001, lidTop + 1), prism(shown[0].room, low - 0.02, low + 0.001));
+      return keep(created, prism(own, low - 0.01, lidTop).subtract(keep(created, runtime.Manifold.union(pieces))));
     };
     const parts: ManifoldSolid[] = [];
     // For split `cap` / `both` lids, the cap rim only wraps the whole box's real outer walls and ends cleanly at the
@@ -6345,12 +6434,12 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       slide = { plan, cuts: back(solids.cuts), bumps: solids.bumps, stops: solids.stops, stopBumps: solids.stopBumps };
     } else if (options.type === "flat") {
       parts.push(prism(outline, top, top + options.thickness));
-    } else if (stackTop && options.type === "plug") {
+    } else if (flaredPlug) {
       const lip = keep(created, stackOpening.offset(-options.gap, "Round", 2, 48));
       parts.push(stackFoot(lip));
       parts.push(slope(lip, top, outline, top + flareHeight));
       parts.push(prism(outline, top + flareHeight, top + flareHeight + options.thickness));
-      parts.push(prism(keep(created, outline.subtract(stackTray(outline, lidTop - (top + flareHeight + options.thickness)))), top + flareHeight + options.thickness - 0.01, lidTop));
+      parts.push(stackRim(outline, top + flareHeight + options.thickness));
     } else {
       parts.push(prism(options.type === "plug" ? outline : outer, top, top + options.thickness));
       lean = leaningWalls();
@@ -6414,9 +6503,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     // A stacking top on any other lid that prints upright: a solid foot in the opening under a cap (so its plate does not
     // hang over the opening as it prints; only the groove over the body's wall is bridged), and on the plate a rim round
     // a tray as large as the opening, the lid's own top outline outside.
-    if (stackTop && options.type !== "plug") {
+    if (stackTop && !flaredPlug) {
       const plateTop = top + options.thickness;
-      if (options.type !== "flat") {
+      if (options.type !== "flat" && !options.stackNoFoot) {
         // Down to the lid's lowest point, a cap's rim's (a screw cap's reaches as far as its thread): the foot and the rim
         // both stand on the plate as the lid prints upright, nothing over thin air.
         // A screw or bayonet cap's rim is as deep as its plan makes it, not `depth` (kept from another type, not shown for
@@ -6433,7 +6522,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
         made = keep(created, made.add(stackFoot(foot, footBottom)));
       }
       const own = filled(runtime, keep(created, made.slice(plateTop - 0.05)), created);
-      made = keep(created, made.add(prism(keep(created, own.subtract(stackTray(own, lidTop - plateTop))), plateTop - 0.01, lidTop)));
+      made = keep(created, made.add(stackRim(own, plateTop)));
     }
     // A flip-top: the opening and the flap's room cut out of the cap's plate, the flap and its hinge put in.
     let flipTop: FlipTopPlan | null = null;
@@ -8370,6 +8459,7 @@ export function lidPanelAsk(tool: LidOptions): LidOptions {
     latchSides: hinge ? 0 : tool.latchSides,
     latchInPlace: tool.latchInPlace && !tool.stackTop,
     stackTop: tool.stackTop && lidStackTopFits(tool),
+    stackNoFoot: tool.stackNoFoot && lidStackNoFootFits(tool),
     gasket: tool.gasket && lidGasketFits(tool),
     labelSide: lidLabelsFit(tool) ? tool.labelSide : "none",
     // The split shows only for a lid it fits: one left over from a plug lid does not split a screw cap.

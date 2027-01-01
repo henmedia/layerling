@@ -84,6 +84,7 @@ import {
   lidHingeHasDots,
   lidHingeStyle,
   lidLatchesFit,
+  lidStackNoFootFits,
   lidStackTopFits,
   LID_LATCH_STYLES,
   type LidLatchStyle,
@@ -926,6 +927,14 @@ export function LidPanel({
           <span {...settingHintProps(t("lid.stackTop"), t("lid.stackTopHint"))}>{t("lid.stackTop")}</span>
         </label>
         {settings.stackTop ? <span className="shell-openings-summary">{t("lid.stackTopHint")} {t("lid.outcomeUpright")}</span> : null}
+        {/* Without the solid foot the lid takes no more room in the box than one without a stacking top (Issue #3297). */}
+        {lidStackNoFootFits(settings) ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.stackNoFoot} disabled={busy} onChange={(event) => onChange({ stackNoFoot: event.target.checked })} />
+            <span {...settingHintProps(t("lid.stackNoFoot"), t("lid.stackNoFootHint"))}>{t("lid.stackNoFoot")}</span>
+          </label>
+          {settings.stackNoFoot ? <span className="shell-openings-summary">{t("lid.stackNoFootHint")}</span> : null}
+        </>) : null}
       </>) : null}
       {settings.hinge && hingeFits ? (<>
         {/* Where it sits: behind the back, in the wall (the box keeps its size), or a lid that turns on two pins. A cap's

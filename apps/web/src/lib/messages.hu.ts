@@ -10140,6 +10140,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 kampós zár, a helyén nyomtatva a testen lévő csapján: tedd fel a fedelet, és lendítsd fel a kampót a fedél orrán lévő pöcök köré; nyitáshoz told balra a fülét.",
   "lid.stackTop": "Egymásra rakható tető",
   "lid.stackTopHint": "A fedél állva nyomtatódik, és a tetején lévő tálcán hordozza a következő egymásra rakható dobozt (Kiüregelés, Egymásra rakható). Hátul lévő zsanérral olyan magas, amennyi a zsanérszemek támasz nélküli nyomtatásához szükséges. A talp nélküli doboz teljes aljával áll a tálcában, körben a réssel, ha a fedél szélesebb a doboznál: ráhúzható, kétoldali, rácsavarható vagy bajonettzáras fedélnél.",
+  "lid.stackNoFoot": "Tömör talp nélkül",
+  "lid.stackNoFootHint": "A fedél alja olyan marad, mint egymásra rakható tető nélkül: kevesebb anyag és több hely a dobozban. Állva, támaszokkal nyomtasd, mert a lapja szabadon lóg a nyílás fölött.",
   "lid.error.hingeAlready": "Ennek a testnek már van zsanérja egy korábbi fedélből; a zsanérszemei a perem fölé nyúlnak. Előbb vond vissza azt a fedelet (Ctrl+Z), vagy bontsd fel a test csoportját, és töröld a zsanérszemeket.",
   "lid.error.textureAgain": "A textúrát nem sikerült újra rátenni a dobozra a módosított fedéllel, ezért semmi sem változott. Vedd le a textúrát, módosítsd a fedelet, majd tedd fel újra a textúrát.",
   "lid.error.stackTopType": "Az egymásra rakható tető még nem használható ezzel a fedél- vagy zsanértípussal.",

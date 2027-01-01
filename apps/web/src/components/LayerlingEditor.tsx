@@ -31135,6 +31135,7 @@ export function LayerlingEditor({
             sliderPlay: params.sliderPlay,
             latchLabel: params.latchLabel,
             stackTop: params.stackTop,
+            stackNoFoot: params.stackNoFoot,
             gasket: params.gasket,
             gasketWidth: params.gasketWidth,
             gasketDepth: params.gasketDepth,

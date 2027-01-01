@@ -10134,6 +10134,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "Gövdedeki pimi üzerinde yerinde basılan 1 kanca kilit: kapağı takın ve kancayı kapağın burnundaki çıkıntının çevresine kaldırın; açmak için tırnağını sola itin.",
   "lid.stackTop": "İstifleme üstü",
   "lid.stackTopHint": "Kapak dik olarak yazdırılır ve bir sonraki istiflenebilir kutuyu (İçini boşalt, Üst üste konabilir) üstündeki tepside taşır. Arkasında menteşe varsa, menteşe boğumlarının desteksiz yazdırılabilmesi için gereken yükseklikte olur. Ayağı olmayan bir kutu, kapak kutudan geniş olduğunda tüm tabanıyla, çevresinde boşlukla tepsiye oturur: dıştan geçmeli, çift taraflı, dıştan vidalı veya bayonet kapakta.",
+  "lid.stackNoFoot": "Dolu ayak olmadan",
+  "lid.stackNoFootHint": "Kapağın altı, istifleme üstü olmadığındaki gibi kalır: daha az malzeme ve kutuda daha çok yer. Plakası açıklığın üzerinde boşta kaldığı için dik olarak destekle yazdırın.",
   "lid.error.hingeAlready": "Bu gövdede önceki bir kapaktan kalma bir menteşe zaten var; boğumları kenarın üzerinde duruyor. Önce o kapağı geri alın (Ctrl+Z) veya gövdenin grubunu çözüp menteşe boğumlarını silin.",
   "lid.error.textureAgain": "Değiştirilen kapakla birlikte doku kutuya yeniden uygulanamadı, bu yüzden hiçbir şey değiştirilmedi. Dokuyu kaldırın, kapağı değiştirin ve dokuyu tekrar uygulayın.",
   "lid.error.stackTopType": "İstifleme üstü henüz bu tür bir kapak veya menteşe ile uyumlu değil.",

@@ -10712,6 +10712,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidHookClaspsOne": "1 zapięcie hakowe wydrukowane na miejscu na kołku na bryle: załóż pokrywkę i podnieś haczyk wokół czopa na nosku pokrywki; aby otworzyć, popchnij języczek w lewo.",
   "lid.stackTop": "Taca do układania na górze",
   "lid.stackTopHint": "Pokrywka drukuje się na stojąco i niesie na górze w tacy kolejne pudełko do układania (Wydrąż, Do układania). Z zawiasem za tylną ścianką jest tak wysoka, jak potrzebują tuleje zawiasu, by drukować się bez podpór. Pudełko bez stopki stoi w tacy całym dnem, z luzem dookoła, tam gdzie pokrywka jest szersza od pudełka: nakładana, z obu stron, zakręcana lub bagnetowa.",
+  "lid.stackNoFoot": "Bez pełnej stopki",
+  "lid.stackNoFootHint": "Spód pokrywki zostaje taki jak bez tacy do układania: mniej materiału i więcej miejsca w pudełku. Drukuj na stojąco z podporami, bo płyta wisi nad otworem.",
   "lid.error.hingeAlready": "Ta bryła ma już zawias z wcześniejszej pokrywki; jego tuleje wystają ponad krawędź. Najpierw cofnij tamtą pokrywkę (Ctrl+Z) albo rozgrupuj bryłę i usuń tuleje zawiasu.",
   "lid.error.textureAgain": "Nie udało się ponownie nałożyć tekstury na pudełko ze zmienioną pokrywką, więc nic nie zmieniono. Zdejmij teksturę, zmień pokrywkę i nałóż teksturę ponownie.",
   "lid.error.stackTopType": "Taca do układania nie działa jeszcze z tym rodzajem pokrywki lub zawiasu.",

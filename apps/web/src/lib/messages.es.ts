@@ -10163,6 +10163,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 cierre de gancho impreso en su sitio sobre su pasador en el cuerpo: coloca la tapa y sube el gancho alrededor del tetón de la nariz de la tapa; empuja su pestaña a la izquierda para abrir.",
   "lid.stackTop": "Bandeja para apilar arriba",
   "lid.stackTopHint": "La tapa se imprime de pie y lleva arriba, en una bandeja, la siguiente caja apilable (Vaciar, Apilable). Con una bisagra detrás de la pared trasera es tan alta como necesitan los nudillos para imprimirse sin soportes. Una caja sin pie se apoya en la bandeja con toda su base, con la holgura alrededor, donde la tapa es más ancha que la caja: una tapa por fuera, de ambos lados, de rosca o de bayoneta.",
+  "lid.stackNoFoot": "Sin el pie macizo",
+  "lid.stackNoFootHint": "La parte inferior de la tapa queda como sin bandeja para apilar: menos material y más espacio en la caja. Imprímela de pie con soportes, porque la placa queda en voladizo sobre la abertura.",
   "lid.error.hingeAlready": "Este cuerpo ya tiene una bisagra de una tapa anterior; sus nudillos sobresalen del borde. Deshaz primero esa tapa (Ctrl+Z), o desagrupa el cuerpo y borra los nudillos de la bisagra.",
   "lid.error.textureAgain": "La textura no se pudo volver a aplicar a la caja con la tapa cambiada, así que no se cambió nada. Quita la textura, cambia la tapa y vuelve a aplicar la textura.",
   "lid.error.stackTopType": "La bandeja para apilar aún no funciona con este tipo de tapa o de bisagra.",

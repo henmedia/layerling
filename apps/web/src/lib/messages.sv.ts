@@ -10155,6 +10155,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.lidHookClaspsOne": "1 hake, utskriven på plats på sitt stift på kroppen: lägg på locket och fäll upp haken runt tappen på lockets nos; tryck fliken åt vänster för att öppna.",
   "lid.stackTop": "Stapelbricka ovanpå",
   "lid.stackTopHint": "Locket skrivs ut stående och bär nästa stapelbara låda (Gröp ur, Stapelbar) i en bricka ovanpå. Med ett gångjärn bakom bakväggen är det så högt som gångjärnslederna behöver för att skrivas ut utan stöd. En låda utan fot står i brickan med hela sin botten, med spelet runt om, där locket är bredare än lådan: ett lock över kanten, ett lock på båda sidor, ett skruv- eller bajonettlock.",
+  "lid.stackNoFoot": "Utan massiv fot",
+  "lid.stackNoFootHint": "Lockets undersida blir som utan stapelbricka: mindre material och mer plats i lådan. Skriv ut det stående med stöd, eftersom plattan hänger fritt över öppningen.",
   "lid.error.hingeAlready": "Den här kroppen har redan ett gångjärn från ett tidigare lock; knogarna står över kanten. Ångra det locket först (Ctrl+Z), eller dela upp gruppen och ta bort gångjärnsknogarna.",
   "lid.error.textureAgain": "Strukturen kunde inte läggas på lådan igen med det ändrade locket, så inget ändrades. Ta bort strukturen, ändra locket och lägg på strukturen igen.",
   "lid.error.stackTopType": "En stapelbricka går ännu inte med den här sortens lock eller gångjärn.",
