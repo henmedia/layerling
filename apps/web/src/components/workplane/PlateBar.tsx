@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { BoxSelect, ChevronLeft, ChevronRight, Download, LayoutGrid, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
+import { BoxSelect, ChevronLeft, ChevronRight, Download, Eye, EyeOff, LayoutGrid, Maximize2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -18,6 +18,8 @@ export type PlateBarPlate = {
   bodies: number;
   /** How many of them reach past it or above the build height. */
   overhangs: number;
+  /** True when the plate has at least one body and every body on it is hidden (Discussion #3339). */
+  hidden: boolean;
 };
 
 /**
@@ -39,6 +41,7 @@ export const PlateBar = memo(function PlateBar({
   onRename,
   onMove,
   onRemove,
+  onToggleHidden,
   onArrange,
   onExport,
   onClose,
@@ -58,6 +61,8 @@ export const PlateBar = memo(function PlateBar({
   onRename: (index: number, name: string) => void;
   onMove: (index: number, to: number) => void;
   onRemove: (index: number) => void;
+  /** Hides or shows the active plate's bodies; `others` (Shift+click) hides/restores all other plates (Discussion #3339). */
+  onToggleHidden: (others: boolean) => void;
   onArrange: () => void;
   /** Writes the active plate as a 3MF file at once; `choose` opens the export window for it instead (Discussion #2073). */
   onExport: (choose: boolean) => void;
@@ -140,12 +145,17 @@ export const PlateBar = memo(function PlateBar({
               type="button"
               role="tab"
               aria-selected={index === active}
-              className={`plate-bar-chip ${index === active ? "active" : ""} ${plate.overhangs > 0 ? "has-overhangs" : ""}`}
-              title={plate.overhangs > 0 ? t("plates.chipOverhangs", { label: plate.label, count: plate.bodies, overhangs: plate.overhangs }) : t("plates.chipHint", { label: plate.label, count: plate.bodies })}
+              className={`plate-bar-chip ${index === active ? "active" : ""} ${plate.overhangs > 0 ? "has-overhangs" : ""} ${plate.hidden ? "is-hidden" : ""}`}
+              title={plate.hidden
+                ? t("plates.chipHidden", { label: plate.label, count: plate.bodies })
+                : plate.overhangs > 0
+                  ? t("plates.chipOverhangs", { label: plate.label, count: plate.bodies, overhangs: plate.overhangs })
+                  : t("plates.chipHint", { label: plate.label, count: plate.bodies })}
               disabled={disabled}
               onClick={() => onSelect(index)}
               onDoubleClick={() => startRename(index)}
             >
+              {plate.hidden ? <EyeOff size={13} strokeWidth={2.2} className="plate-bar-chip-hidden-icon" aria-hidden="true" /> : null}
               <span className="plate-bar-chip-label">{plate.label}</span>
               <span className="plate-bar-chip-count" aria-hidden="true">{plate.bodies}</span>
             </button>
@@ -175,6 +185,20 @@ export const PlateBar = memo(function PlateBar({
         </button>
         <button type="button" className="plate-bar-icon" aria-label={t("plates.remove")} title={plates.length <= 1 ? t("plates.removeLast") : t("plates.remove")} disabled={disabled || plates.length <= 1} onClick={() => onRemove(active)}>
           <Trash2 size={16} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`plate-bar-icon ${activePlate?.hidden ? "active-hidden" : ""}`}
+          data-tool-card="view-plate-hide"
+          aria-label={activePlate?.hidden ? t("plates.show") : t("plates.hide")}
+          aria-pressed={Boolean(activePlate?.hidden)}
+          title={!activePlate || activePlate.bodies === 0
+            ? t("plates.hideEmpty")
+            : t(activePlate.hidden ? "plates.showHint" : "plates.hideHint", { label: activePlate.label })}
+          disabled={disabled || !activePlate || activePlate.bodies === 0}
+          onClick={(event) => onToggleHidden(event.shiftKey)}
+        >
+          {activePlate?.hidden ? <EyeOff size={16} strokeWidth={2.2} aria-hidden="true" /> : <Eye size={16} strokeWidth={2.2} aria-hidden="true" />}
         </button>
         <span className="plate-bar-separator" aria-hidden="true" />
         <button
@@ -219,8 +243,8 @@ export const PlateBar = memo(function PlateBar({
           type="button"
           className="plate-bar-icon"
           aria-label={t("plates.export")}
-          title={t("plates.exportHint", { label: activePlate?.label ?? "" })}
-          disabled={disabled || !activePlate || activePlate.bodies === 0}
+          title={activePlate?.hidden ? t("plates.exportHidden", { label: activePlate.label }) : t("plates.exportHint", { label: activePlate?.label ?? "" })}
+          disabled={disabled || !activePlate || activePlate.bodies === 0 || activePlate.hidden}
           onClick={(event) => { if (!isRepeatedClick(event)) onExport(event.shiftKey); }}
         >
           <Download size={16} strokeWidth={2.2} aria-hidden="true" />

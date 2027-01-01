@@ -116,7 +116,7 @@ import { EDGE_ON_WORKPLANE_SINE, edgeOnWorkplanePoint, horizontalPlacementWorkpl
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { useMiddleClick } from "@/lib/middleClick";
 import { printerPresetById } from "@/lib/printBed";
-import { clampToPlates, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
+import { clampToPlates, hiddenPlateSurfaces, isPointOnAnyPlate, plateCount, plateName, platesBounds, platesExtentX, platesExtentZ, type PlateWorkspace } from "@/lib/buildPlates";
 import { originDimensionOrigin, workplaneSnapCenters } from "@/lib/plateOrigins";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { cameraLooksUp, heightWithFaceOnGrid, liftDeltaOnGrid, liftGeometryForFrame, type SelectionFrame } from "@/lib/liftGeometry";
@@ -197,7 +197,7 @@ import { getPresentationBackground, subscribeToPresentationBackground } from "@/
 import { subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
 import type { PresentationText } from "@/lib/presentationText";
-import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
+import { movePivotToDepthUnder, WorkspaceSettings, createThreeScene, rebuildWorkplane, setHiddenWorkplanePlates, setOwnBackground, showWorkplanePlates, syncWorkplaneHoverPreview, syncShapeWorkplanePreview, updateSectionPlaneHelper, syncSplitPlane, updateSplitPlaneArrowScale, type SplitConnectorMarks, disposeOrbitControls, disposeViewportScene } from "./workplane/viewportScene";
 import { pointInsideOutline } from "@/lib/screenHull";
 import { editorEditKeysHeld, editorKeysHeld, isNonTextControl, isTypingTarget, spaceMouseHeld } from "@/lib/editorKeyTargets";
 import { liftHandleOffset, screenAngle, framePoint, selectionFrameCorners, workplaneFootprintY, syncTransformOverlay, syncAlignOverlay, syncMirrorOverlay, syncLayFlatHover, computePinnedSizeOverlay, transformOverlayForDetail, type PinnedSizeOverlayState } from "./workplane/viewportTransformOverlays";
@@ -5778,6 +5778,14 @@ export function WorkplaneViewport({
   }, [workplaneLayerHidden]);
 
   useEffect(() => {
+    const state = threeRef.current;
+    if (!state) return;
+    if (setHiddenWorkplanePlates(state.workplaneLayer, hiddenPlateSurfaces(workspace, shapes))) {
+      state.needsRender = true;
+    }
+  }, [shapes, workspace]);
+
+  useEffect(() => {
     // Move arrows that come or go while the view stands still (Shift+Q, a touch mode) place the sizes again (Discussion #1799).
     if (threeRef.current) threeRef.current.needsRender = true;
   }, [transformHandleMode]);
@@ -5820,6 +5828,7 @@ export function WorkplaneViewport({
     threeRef.current = state;
     rebuildWorkplane(state, workspaceAtDetail(workspaceRef.current, detailRef.current), resolvedThemeRef.current, drawnWorkplane(), projectNameRef.current, (index) => plateLabel(workspaceRef.current, index));
     showWorkplanePlates(state.workplaneLayer, !workplaneLayerHiddenRef.current);
+    setHiddenWorkplanePlates(state.workplaneLayer, hiddenPlateSurfaces(workspaceRef.current, shapesRef.current));
     // A picture has no panel over it, so it is drawn with the lens in the middle (viewCentre.ts); the screen is drawn
     // again with its shift on the next frame.
     const centredPicture = <T,>(work: () => T): T => {

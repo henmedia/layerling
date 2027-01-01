@@ -40,7 +40,7 @@ describe("places on the plate", () => {
 
 describe("plate numbers", () => {
   const plates = (params: Record<string, unknown>, calls: unknown[]) => runMcpAction("build_plates", params, {
-    ...scene, buildPlateCount: () => 3, MAX_BUILD_PLATES: 9, PLATE_GAP: 5, openGroupsRef: { current: [] }, viewedWorkspace: () => ({}), viewedShapes: () => [], printerPresetById: () => null, plateName: () => "", plateDisplayLabel: () => "", plateCenterX: () => 0, plateCenterZ: () => 0,
+    ...scene, buildPlateCount: () => 3, MAX_BUILD_PLATES: 9, PLATE_GAP: 5, openGroupsRef: { current: [] }, viewedWorkspace: () => ({}), viewedShapes: () => [], printerPresetById: () => null, plateName: () => "", plateDisplayLabel: () => "", plateCenterX: () => 0, plateCenterZ: () => 0, hiddenPlates: () => [false, false, false],
     buildPlates: { remove: (index: number) => calls.push(index), setPerRow: (count: number) => calls.push(count) },
   });
   it("are not guessed from a switch or an empty text", async () => {

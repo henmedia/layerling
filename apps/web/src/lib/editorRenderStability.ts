@@ -163,9 +163,9 @@ export function useStableObjectListShapes(
   return shapes;
 }
 
-export type PlateBarEntry = { label: string; name: string; bodies: number; overhangs: number };
+export type PlateBarEntry = { label: string; name: string; bodies: number; overhangs: number; hidden: boolean };
 
-/** Keeps `PlateBar`'s plate summaries referentially stable while bodies move without changing counts or overhangs. */
+/** Keeps `PlateBar`'s plate summaries referentially stable while bodies move without changing counts, overhangs or visibility. */
 export function useStablePlateBarPlates<T extends PlateBarEntry>(plates: readonly T[]): readonly T[] {
   const prevRef = useRef<readonly T[]>(plates);
   const prev = prevRef.current;
@@ -174,7 +174,7 @@ export function useStablePlateBarPlates<T extends PlateBarEntry>(plates: readonl
     for (let i = 0; i < plates.length; i++) {
       const a = prev[i];
       const b = plates[i];
-      if (a.label !== b.label || a.name !== b.name || a.bodies !== b.bodies || a.overhangs !== b.overhangs) {
+      if (a.label !== b.label || a.name !== b.name || a.bodies !== b.bodies || a.overhangs !== b.overhangs || a.hidden !== b.hidden) {
         same = false;
         break;
       }

@@ -270,7 +270,7 @@ import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, hiddenPlates, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -33676,7 +33676,7 @@ export function LayerlingEditor({
 
       if (command.action === "build_plates") {
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
-        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
+        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show", "hide"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
           const number = mcpCoordinate(value);
@@ -33719,19 +33719,45 @@ export function LayerlingEditor({
           const perRow = mcpCoordinate(params.perRow);
           if (!Number.isInteger(perRow) || perRow < 0 || perRow >= MAX_BUILD_PLATES) throw new Error(`perRow must be a whole number from 0 (all plates in one row) to ${MAX_BUILD_PLATES - 1}`);
           buildPlates.setPerRow(perRow);
+        } else if (op === "hide") {
+          if (params.others !== undefined && typeof params.others !== "boolean") throw new Error("others must be true or false");
+          const index = plateArg(params.plate, "plate");
+          commitRefusalRef.current = null;
+          if (params.others === true) {
+            const result = buildPlates.toggleOtherPlatesHidden(index, true);
+            if (result.noOthers) throw new Error(t("plates.noOtherBodies"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hiddenOthersOf: index + 1, changed: result.changed };
+          } else {
+            const result = buildPlates.setPlateHidden(index, true);
+            if (result.empty) throw new Error(t("plates.hideEmpty"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hidden: index + 1, changed: result.changed };
+          }
         } else if (op === "show") {
           const from = params.plate === undefined ? 0 : plateArg(params.plate, "plate");
           const to = params.plate === undefined ? buildPlateCount(workspaceSettingsRef.current) - 1 : from;
-          if (params.plate !== undefined) buildPlates.select(from);
-          else window.layerlingFramePlates?.(from, to);
+          if (params.plate !== undefined) {
+            const onPlate = shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, from);
+            if (onPlate.some((shape) => shape.hidden)) {
+              commitRefusalRef.current = null;
+              const result = buildPlates.setPlateHidden(from, false);
+              if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+              extra = { shown: from + 1, changed: result.changed };
+            }
+            buildPlates.select(from);
+          } else {
+            window.layerlingFramePlates?.(from, to);
+          }
         } else if (op !== "list") {
-          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout or show");
+          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout, show or hide");
         }
         const workspaceNow = viewedWorkspace();
         const shapesNow = viewedShapes();
         const count = buildPlateCount(workspaceNow);
         const bed = printerPresetById(workspaceNow.printer);
         const outside = bed ? plateOverhangs(shapesNow, workspaceNow, bed) : [];
+        const hiddenByPlate = hiddenPlates(workspaceNow, shapesNow);
         return {
           ...extra,
           width: workspaceNow.width,
@@ -33744,6 +33770,7 @@ export function LayerlingEditor({
             label: plateDisplayLabel(workspaceNow, index),
             centerX: plateCenterX(workspaceNow, index),
             centerZ: plateCenterZ(workspaceNow, index),
+            hidden: hiddenByPlate[index],
             ids: shapesNow.filter((shape) => plateOfShape(workspaceNow, shape) === index).map((shape) => shape.id),
             outsideIds: outside.filter((overhang) => plateOfShape(workspaceNow, overhang.shape) === index).map((overhang) => overhang.shape.id),
           })),
@@ -38098,6 +38125,8 @@ export function LayerlingEditor({
     onSnap: snapSelected,
     onShowHidden: showHidden,
     onHideOthers: () => { hideOthers(); },
+    onTogglePlateHidden: () => { buildPlates.togglePlateHidden(); },
+    onHideOtherPlates: () => { buildPlates.toggleOtherPlatesHidden(); },
     onInvertSelection: () => { invertSelection(); },
     onSelectSameColor: () => { selectSameColor(); },
     onKeepSelection: keepSelection,
@@ -38293,6 +38322,7 @@ export function LayerlingEditor({
     onRename: buildPlates.rename,
     onMove: (from: number, to: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.move(from, to); },
     onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },
+    onToggleHidden: (others: boolean) => { if (others) buildPlates.toggleOtherPlatesHidden(); else buildPlates.togglePlateHidden(); },
     onArrange: () => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(); },
     onPerRow: (perRow: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.setPerRow(perRow); },
     onExport: exportActivePlate,
@@ -38313,6 +38343,7 @@ export function LayerlingEditor({
         onRename={plateBarHandlers.onRename}
         onMove={plateBarHandlers.onMove}
         onRemove={plateBarHandlers.onRemove}
+        onToggleHidden={plateBarHandlers.onToggleHidden}
         onArrange={plateBarHandlers.onArrange}
         perRow={buildPlates.perRow}
         onPerRow={plateBarHandlers.onPerRow}
@@ -38334,6 +38365,7 @@ export function LayerlingEditor({
       plateBarHandlers.onRename,
       plateBarHandlers.onMove,
       plateBarHandlers.onRemove,
+      plateBarHandlers.onToggleHidden,
       plateBarHandlers.onArrange,
       plateBarHandlers.onPerRow,
       plateBarHandlers.onExport,
@@ -38540,6 +38572,11 @@ export function LayerlingEditor({
         onSnap={toolbarHandlers.onSnap}
         onShowHidden={toolbarHandlers.onShowHidden}
         onHideOthers={toolbarHandlers.onHideOthers}
+        onTogglePlateHidden={toolbarHandlers.onTogglePlateHidden}
+        canTogglePlateHidden={!plateBarDisabled && (buildPlates.plates[buildPlates.active]?.bodies ?? 0) > 0}
+        activePlateHidden={Boolean(buildPlates.plates[buildPlates.active]?.hidden)}
+        onHideOtherPlates={toolbarHandlers.onHideOtherPlates}
+        canHideOtherPlates={!plateBarDisabled && buildPlates.count > 1 && buildPlates.plates.some((plate, index) => index !== buildPlates.active && plate.bodies > 0)}
         onInvertSelection={toolbarHandlers.onInvertSelection}
         onSelectSameColor={toolbarHandlers.onSelectSameColor}
         onKeepSelection={toolbarHandlers.onKeepSelection}

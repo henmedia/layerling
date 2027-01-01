@@ -128,6 +128,156 @@ export function shapesOnPlate(workspace: PlateWorkspace, shapes: readonly Workpl
   return shapes.filter((shape) => plateOfShape(workspace, shape) === index);
 }
 
+/**
+ * Which plates count as hidden (Discussion #3339): a plate is hidden when at least one shape stands on it
+ * and every shape on it is hidden. Empty or partially hidden plates are not hidden.
+ */
+export function hiddenPlates(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): boolean[] {
+  const count = plateCount(workspace);
+  if (!shapes.some((shape) => shape.hidden)) return Array.from({ length: count }, () => false);
+  const total = Array.from({ length: count }, () => 0);
+  const hidden = Array.from({ length: count }, () => 0);
+  for (const shape of shapes) {
+    const plate = plateOfShape(workspace, shape);
+    total[plate] += 1;
+    if (shape.hidden) hidden[plate] += 1;
+  }
+  return total.map((n, index) => n > 0 && hidden[index] === n);
+}
+
+/** Whether plate `index` has at least one shape and every shape on it is hidden. */
+export function isPlateHidden(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[], index: number): boolean {
+  const count = plateCount(workspace);
+  if (index < 0 || index >= count) return false;
+  let total = 0;
+  for (const shape of shapes) {
+    if (plateOfShape(workspace, shape) !== index) continue;
+    if (!shape.hidden) return false;
+    total += 1;
+  }
+  return total > 0;
+}
+
+/**
+ * Which plate surfaces (grid, edge, label) disappear in the 3D view (Discussion #3339):
+ * hidden plates vanish only when the design has more than one plate. With a single plate the
+ * surface always stays, so hiding the only body with Ctrl+H does not make the workplane vanish.
+ */
+export function hiddenPlateSurfaces(workspace: PlateWorkspace, shapes: readonly WorkplaneShape[]): boolean[] {
+  if (plateCount(workspace) <= 1) return [false];
+  return hiddenPlates(workspace, shapes);
+}
+
+export type PlateHideResult = {
+  shapes: WorkplaneShape[];
+  selectedIds: string[];
+  /** Whether the plate's shapes were hidden (true) or shown (false). */
+  hidden: boolean;
+  /** How many shapes actually changed their `hidden` flag. */
+  changed: number;
+  /** True when no shape stands on the target plate. */
+  empty: boolean;
+};
+
+/**
+ * Hides or shows every shape on plate `index` in one undo step (Discussion #3339).
+ * Without `forceHidden`, hides all shapes on the plate unless every shape on it is already hidden,
+ * in which case it shows all of them (including ones previously hidden individually).
+ * Hidden shapes are removed from the selection.
+ */
+export function plateHiddenToggled(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+  index: number,
+  forceHidden?: boolean,
+): PlateHideResult {
+  const count = plateCount(workspace);
+  if (index < 0 || index >= count) {
+    return { shapes: [...shapes], selectedIds: [...selectedIds], hidden: false, changed: 0, empty: true };
+  }
+  const onPlate = shapesOnPlate(workspace, shapes, index);
+  if (onPlate.length === 0) {
+    return { shapes: [...shapes], selectedIds: [...selectedIds], hidden: false, changed: 0, empty: true };
+  }
+  const allHidden = onPlate.every((shape) => Boolean(shape.hidden));
+  const hide = forceHidden ?? !allHidden;
+  const targets = new Set(onPlate.map((shape) => shape.id));
+  let changed = 0;
+  const nextShapes = shapes.map((shape) => {
+    if (!targets.has(shape.id) || Boolean(shape.hidden) === hide) return shape;
+    changed += 1;
+    return { ...shape, hidden: hide };
+  });
+  const nextSelectedIds = hide ? selectedIds.filter((id) => !targets.has(id)) : [...selectedIds];
+  return { shapes: nextShapes, selectedIds: nextSelectedIds, hidden: hide, changed, empty: false };
+}
+
+export type OtherPlatesHideResult = {
+  shapes: WorkplaneShape[];
+  selectedIds: string[];
+  /** True when the other plates were hidden (isolating `active`), false when they were shown again. */
+  hidden: boolean;
+  /** How many shapes actually changed their `hidden` flag. */
+  changed: number;
+  /** True when no shapes stand on any other plate (and `active` did not need unhiding). */
+  noOthers: boolean;
+};
+
+/**
+ * Shift+click on the plate eye (Discussion #3339): hides all shapes on every other plate while leaving
+ * `active` as it is — unless `active` itself is completely hidden, in which case `active` is shown too.
+ * When every shape on all other plates is already hidden (and `active` is not hidden), brings the other
+ * plates back (unless `forceHide` is true). Hidden shapes are removed from the selection.
+ */
+export function otherPlatesHiddenToggled(
+  workspace: PlateWorkspace,
+  shapes: readonly WorkplaneShape[],
+  selectedIds: readonly string[],
+  active: number,
+  forceHide = false,
+): OtherPlatesHideResult {
+  const count = plateCount(workspace);
+  if (active < 0 || active >= count) {
+    return { shapes: [...shapes], selectedIds: [...selectedIds], hidden: false, changed: 0, noOthers: true };
+  }
+  const activeIds = new Set<string>();
+  const otherIds = new Set<string>();
+  let activeHiddenCount = 0;
+  let otherHiddenCount = 0;
+  for (const shape of shapes) {
+    if (plateOfShape(workspace, shape) === active) {
+      activeIds.add(shape.id);
+      if (shape.hidden) activeHiddenCount += 1;
+    } else {
+      otherIds.add(shape.id);
+      if (shape.hidden) otherHiddenCount += 1;
+    }
+  }
+  const activeHidden = activeIds.size > 0 && activeHiddenCount === activeIds.size;
+  const allOthersHidden = otherIds.size > 0 && otherHiddenCount === otherIds.size;
+  if (otherIds.size === 0 && !activeHidden) {
+    return { shapes: [...shapes], selectedIds: [...selectedIds], hidden: false, changed: 0, noOthers: true };
+  }
+  const hideOthers = forceHide || !allOthersHidden || activeHidden;
+  let changed = 0;
+  const nextShapes = shapes.map((shape) => {
+    if (otherIds.has(shape.id)) {
+      if (Boolean(shape.hidden) === hideOthers) return shape;
+      changed += 1;
+      return { ...shape, hidden: hideOthers };
+    }
+    if (hideOthers && activeHidden && activeIds.has(shape.id)) {
+      if (!shape.hidden) return shape;
+      changed += 1;
+      return { ...shape, hidden: false };
+    }
+    return shape;
+  });
+  const nextSelectedIds = hideOthers ? selectedIds.filter((id) => !otherIds.has(id)) : [...selectedIds];
+  return { shapes: nextShapes, selectedIds: nextSelectedIds, hidden: hideOthers, changed, noOthers: false };
+}
+
 /** How far all plates reach on X, from the first one's left edge to the last one's right edge. */
 export function platesExtentX(workspace: PlateWorkspace): { minX: number; maxX: number } {
   const half = workspace.width / 2;

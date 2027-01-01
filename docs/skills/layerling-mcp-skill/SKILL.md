@@ -127,7 +127,7 @@ Creating
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.
 - `align_objects` (align, same size, equal gaps, `mode: "baseline"` for texts on one line), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
-- `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
+- `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (plates, `hide`/`show`, `others`).
 
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `blend_objects` (a smooth union: shapes flow into each other over `radius` mm, the parts stay editable), `make_adapter` (a body of its own between two bodies: a round port onto a square duct, a gear onto a shaft, solid or with a passage; `keepSize` for bends, `joinA`/`joinB` to push on), `bundle_objects` (hold together without merging).

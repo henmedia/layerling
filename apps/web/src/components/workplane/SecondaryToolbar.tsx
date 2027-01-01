@@ -408,6 +408,11 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   onStepSelection,
   onBuildPlates,
   buildPlatesActive,
+  onTogglePlateHidden,
+  canTogglePlateHidden = false,
+  activePlateHidden = false,
+  onHideOtherPlates,
+  canHideOtherPlates = false,
   onDropToWorkplane,
   onLayFlat,
   layFlatActive,
@@ -654,6 +659,13 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   /** Shows or hides the bar of build plates (Discussion #456). */
   onBuildPlates?: () => void;
   buildPlatesActive?: boolean;
+  /** Hides or shows all bodies on the active build plate (Discussion #3339). */
+  onTogglePlateHidden?: () => void;
+  canTogglePlateHidden?: boolean;
+  activePlateHidden?: boolean;
+  /** Hides all other build plates or brings them back (Discussion #3339). */
+  onHideOtherPlates?: () => void;
+  canHideOtherPlates?: boolean;
   onDropToWorkplane: () => void;
   onLayFlat: () => void;
   layFlatActive: boolean;
@@ -1723,6 +1735,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
         { icon: Eye },
       ),
       plain("hide-others", t("contextMenu.hideOthers"), visibilityGroup, hasSelection, onHideOthers, { icon: EyeOff }),
+      ...(onTogglePlateHidden ? [plain("toggle-plate-hidden", t(activePlateHidden ? "plates.show" : "plates.hide"), visibilityGroup, canTogglePlateHidden, onTogglePlateHidden, { icon: activePlateHidden ? Eye : EyeOff })] : []),
+      ...(onHideOtherPlates ? [plain("hide-other-plates", t("plates.hideOthers"), visibilityGroup, canHideOtherPlates, onHideOtherPlates, { icon: EyeOff })] : []),
       plain("invert-selection", t("contextMenu.invertSelection"), t("shortcuts.group.selection"), true, onInvertSelection, { icon: ArrowLeftRight }),
       plain("select-same-colour", t("contextMenu.selectSameColor"), t("shortcuts.group.selection"), hasSelection, onSelectSameColor, { icon: Palette }),
       plain("keep-selection", t("selectionSets.save"), t("shortcuts.group.selection"), hasSelection, onKeepSelection, { icon: BookmarkPlus }),
