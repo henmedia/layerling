@@ -3344,7 +3344,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: kapanmayan konturlar dışarıda bırakıldı: {count}.",
   "status.importDxfSkipped": "{name}: kontur olmayan öğeler dışarıda bırakıldı ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: dosyanın başvurduğu ama içermediği parçalar dışarıda bırakıldı: {count}.",
-  "status.import3mfTexture": "{name}, renkleri yüzeyine yerleştirilmiş bir resimden alıyor. layerling bunları okuyamaz, bu yüzden dışarıda bırakıldılar.",
+  "status.import3mfTexture": "{name}, renkleri yüzeyine yerleştirilmiş bir resimden alıyor. layerling bunları okuyamaz, bu yüzden dışarıda bırakıldı.",
   "status.importDxfBinary": "İkili (binary) DXF okunamıyor; ASCII DXF olarak kaydedin.",
   "status.importDxfEmpty": "DXF kapalı bir kontur içermiyor.",
   "status.importDxfTooComplex": "DXF, bir eskiz için çok fazla çizgi ve eğri içeriyor (en fazla 2500).",
