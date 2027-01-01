@@ -1,6 +1,6 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
-import { hasMovedFace, heldByMesh } from "@/lib/cadQuickVolume";
+import { hasMovedFace, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
 import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 
 /**
@@ -371,8 +371,8 @@ type CutReference = {
 };
 
 function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges = {}): CutReference {
-  const before = cad.getBoundingBox(body);
   const meshed = measuredByMesh(cad, body, hole, merges);
+  const before = knownHeavy(cad, body, merges) === "all" && meshed ? meshed.box : knownBox(cad, body, merges);
   const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
   const bodyVolume = meshed?.volume ?? knownVolume(cad, body, merges);
   const holeVolume = pieceHeld(cad, hole, () => knownVolume(cad, hole, merges)).volume;
@@ -384,10 +384,14 @@ export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHan
   try {
     if (!isValid(cad, cut)) return false;
     const reference = cachedRef ?? readCutReference(cad, body, hole, merges);
-    const { before, slack, holeVolume, volumeSlack } = reference;
-    const after = cad.getBoundingBox(cut);
-    if (after.xmin < before.xmin - slack || after.ymin < before.ymin - slack || after.zmin < before.zmin - slack) return false;
-    if (after.xmax > before.xmax + slack || after.ymax > before.ymax + slack || after.zmax > before.zmax + slack) return false;
+    const { before, meshed, slack, holeVolume, volumeSlack } = reference;
+    // On a wall written out after an offset a precise box takes the kernel up to ten seconds: two meshes first,
+    // or the rough box, which holds the precise one.
+    const ownMesh = meshed !== null && before === meshed.box;
+    const quick = ownMesh ? knownMesh(cad, cut, merges)?.box : knownHeavy(cad, body, merges) ? cad.getBoundingBox(cut, { precise: false }) : null;
+    if (!quick || !reachesAsFar(before, quick, slack)) {
+      if (!reachesAsFar(ownMesh ? knownBox(cad, body, merges) : before, knownBox(cad, cut, merges), slack)) return false;
+    }
     return tookWithin(cad, cut, reference, merges, (taken, unsure) => -taken <= volumeSlack + unsure && taken <= holeVolume + volumeSlack + unsure);
   } catch (error) {
     if (isMemoryFault(error)) throw error;
@@ -435,13 +439,22 @@ export function withoutOpenedMesh(cad: OcctKernel, merged: ShapeHandle, unmerged
 export type CutMerges = {
   opens?: boolean;
   volumes?: Map<ShapeHandle, number>;
+  boxes?: Map<ShapeHandle, CadBoundingBox>;
   valid?: Map<ShapeHandle, boolean>;
   moved?: Map<ShapeHandle, boolean>;
+  heavy?: Map<ShapeHandle, ReturnType<typeof writtenOutWall>>;
   meshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
   fineMeshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
   /** Of the cuts of a body with a moved face: whether the hole took nothing (cutTookNothing). */
   untouched?: Map<ShapeHandle, boolean>;
 };
+
+/** Whether the box of a hole reaches into that of a body, by its mesh alone where that says so already: every corner of it lies on the body. */
+export function knownToReach(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
+  const meshed = knownHeavy(cad, body, merges) === "all" ? knownMesh(cad, body, merges) : null;
+  const two = knownBox(cad, hole, merges);
+  return (meshed !== null && boxesOverlap(meshed.box, two)) || boxesOverlap(knownBox(cad, body, merges), two);
+}
 
 /** What a body holds, in mm³, asked of the kernel once for all the cuts of a group. */
 export function knownVolume(cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) {
@@ -463,16 +476,20 @@ function askedOnce<Answer>(known: Map<ShapeHandle, Answer>, shape: ShapeHandle, 
   return answer;
 }
 
+/** The precise box of a body, asked once for all the cuts of a group: on a free wall written out after an offset it takes the kernel seconds. */
+export const knownBox = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.boxes ??= new Map(), shape, () => cad.getBoundingBox(shape));
 const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape));
+const knownHeavy = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.heavy ??= new Map(), shape, () => writtenOutWall(cad, shape));
 const knownMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.meshes ??= new Map(), shape, () => heldByMesh(cad, shape));
 const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.fineMeshes ??= new Map(), shape, () => heldByMesh(cad, shape, true));
 
 /**
- * The mesh of a body to measure its cuts by, where the body or the hole has a moved face: the kernel takes up to half a
- * minute for each volume over one, and can be wrong by the whole body (after #3296). Null for all others.
+ * The mesh of a body to measure its cuts by, where the body or the hole has a moved face, or one written out with all the
+ * others: the kernel takes up to half a minute for each volume over one, and can be wrong by the whole body (after #3296).
+ * Null for all others.
  */
 export function measuredByMesh(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
-  return knownMoved(cad, body, merges) || knownMoved(cad, hole, merges) ? knownMesh(cad, body, merges) : null;
+  return knownMoved(cad, body, merges) || knownMoved(cad, hole, merges) || knownHeavy(cad, body, merges) === "all" || knownHeavy(cad, hole, merges) === "all" ? knownMesh(cad, body, merges) : null;
 }
 
 /**
@@ -495,7 +512,9 @@ function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, 
   if (fits(taken, 0)) return true;
   if (!unsure || !fits(taken, unsure)) return false;
   const { body } = reference;
-  const before = knownFineMesh(cad, body, merges);
+  // Over a written-out wall the kernel is quicker than a fine mesh.
+  const moved = knownMoved(cad, body, merges) || knownMoved(cad, cut, merges);
+  const before = moved ? knownFineMesh(cad, body, merges) : null;
   const left = before && knownFineMesh(cad, cut, merges);
   if (!before || !left) return fits(knownVolume(cad, body, merges) - knownVolume(cad, cut, merges), 0);
   const closer = before.volume - left.volume;
@@ -840,6 +859,7 @@ export function checkedHoleCut(
         if (copy === null) {
           // What was measured before is asked again.
           merges.volumes?.clear();
+          merges.boxes?.clear();
           merges.valid?.clear();
           merges.meshes?.clear();
           merges.fineMeshes?.clear();

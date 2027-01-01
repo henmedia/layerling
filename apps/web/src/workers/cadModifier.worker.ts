@@ -46,7 +46,7 @@ import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { flushMove } from "@/lib/cadFlushParts";
-import { boxesReachIntoAny, checkedFuse, checkedHoleCut, cutTookNothing, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownVolume, measuredByMesh, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedFuse, checkedHoleCut, cutTookNothing, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownToReach, knownVolume, measuredByMesh, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -1097,7 +1097,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     const cut = (body: ShapeHandle, hole: ShapeHandle, activeBoxes?: readonly CadBoundingBox[]) => {
       const place = holesCut;
       holesCut += 1;
-      const reaches = again ? again.missed.has(place) : boxesReachIntoAny(cad, body, hole, activeBoxes);
+      const reaches = again ? again.missed.has(place) : activeBoxes?.length ? boxesReachIntoAny(cad, body, hole, activeBoxes) : knownToReach(cad, body, hole, merges);
       // A body with a moved face is measured by its mesh, and what a hole took from it where the hole is (after #3296).
       const byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
       const before = reaches && !byMesh ? knownVolume(cad, body, merges) : 0;
