@@ -6072,7 +6072,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   z-index: 72;
 }
 
-.toolbar-section .toolbar-more-tab {
+.secondary-toolbar .toolbar-section .toolbar-more .toolbar-more-tab {
   position: absolute;
   top: -2px;
   left: 0;
@@ -6084,6 +6084,7 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   background: none;
   border: 0;
   box-shadow: none;
+  filter: none;
   cursor: pointer;
   transform: translateX(-50%);
 }
