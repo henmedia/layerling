@@ -2137,6 +2137,16 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
   }
 }
 
+/** `offsetSolid` outward, null where the kernel cannot. */
+function offsetOrNull(cad: OcctKernel, solid: ShapeHandle, distance: number, edges: ShellEdges): ShapeHandle | null {
+  try {
+    return offsetSolid(cad, solid, distance, false, edges);
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  }
+}
+
 /**
  * The wall outward with room left between it and the body (Discussion #3125): the wall round the body's room instead of
  * round the body. `grownBy` grows bodies the kernel's own offset cannot do (a torus, #2187) by any distance; the wall's
@@ -2144,19 +2154,30 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
  */
 export function shellSolidOutwardClear(cad: OcctKernel, solid: ShapeHandle, thickness: number, clearance: number, openings: ShellOpenings, edges: ShellEdges = "round", grownBy?: (distance: number) => ShapeHandle | null) {
   let room: ShapeHandle | null = null;
+  const outsideFrom = (grow: (distance: number) => ShapeHandle | null) => () => {
+    const grown = grow(clearance + thickness);
+    if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
+    let above: ShapeHandle | null = null;
+    let written: ShapeHandle | null = null;
+    try {
+      // The cut would not come back through a moved free wall (#3296).
+      written = withOffsetFacesWrittenOut(cad, grown, null, solid);
+      above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
+      return cad.common(written ?? grown, above);
+    } finally {
+      releaseAll(cad, [grown, above, written].filter((handle) => handle !== null));
+    }
+  };
   try {
     room = shellClearanceRoom(cad, solid, clearance, openings, edges, grownBy && (() => grownBy(clearance)));
-    return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && (() => {
-      const grown = grownBy(clearance + thickness);
-      if (!grown || shellOpenSides(openings).includes("bottom")) return grown;
-      let above: ShapeHandle | null = null;
-      try {
-        above = cad.halfSpace({ x: 0, y: lowestOf(cad, solid) - thickness, z: 0 }, { x: 0, y: 1, z: 0 });
-        return cad.common(grown, above);
-      } finally {
-        releaseAll(cad, above !== null ? [grown, above] : [grown]);
-      }
-    }));
+    try {
+      return shellSolidOutward(cad, room, thickness, openings, edges, grownBy && outsideFrom(grownBy));
+    } catch (error) {
+      if (grownBy || !(error instanceof Error) || error.message !== CANNOT_HOLLOW_OUTWARD_MESSAGE) throw error;
+      // The room of a smooth loft does not grow a second time (#3296). The body itself, grown by clearance and wall at once,
+      // has the same outside.
+      return shellSolidOutward(cad, room, thickness, openings, edges, outsideFrom((distance) => offsetOrNull(cad, solid, distance, edges)), true);
+    }
   } catch (error) {
     if (!(error instanceof Error) || (error.message !== CANNOT_HOLLOW_OUTWARD_MESSAGE && error.message !== CANNOT_CLEARANCE_MESSAGE)) throw error;
     // The clearance is only to blame where the wall fits without it; where it does not, that refusal is the one to give.
@@ -2882,6 +2903,8 @@ function offsetSolidSidewaysWithPlan(
   // outside) or a layer of pillars standing apart is several solids, so each is offset on its own and they are
   // joined again. One solid goes to the kernel as before. Each comes back ready to be cut with a plane (#3296).
   let anyWrittenOut = false;
+  // A volume only held against `base`: cut out of a grown body, its free walls take the kernel long as well.
+  const volumeBeside = (shape: ShapeHandle, base: number) => (anyWrittenOut ? volumeClearOf(cad, shape, base) : null) ?? volumeAgainst(cad, shape, base);
   const offsetToCut = (piece: ShapeHandle, pieceShrink: boolean, pieceEdges: ShellEdges) => {
     const { solid: moved, volume, meshed } = offsetSolidMeasured(cad, piece, distance, pieceShrink, pieceEdges);
     keep(moved);
@@ -2903,8 +2926,6 @@ function offsetSolidSidewaysWithPlan(
     if (!clampBottom) {
       const yMin = candBounds.ymin >= bottom + distance - slack ? candBounds.ymin : extremeY(cad, candidate, candBounds, -1);
       if (yMin - bottom < distance - slack) return false;
-  // A volume only held against `base`: cut out of a grown body, its free walls take the kernel long as well.
-  const volumeBeside = (shape: ShapeHandle, base: number) => (anyWrittenOut ? volumeClearOf(cad, shape, base) : null) ?? volumeAgainst(cad, shape, base);
     }
     if (!clampTop) {
       const yMax = candBounds.ymax <= top - distance + slack ? candBounds.ymax : extremeY(cad, candidate, candBounds, 1);
@@ -2912,27 +2933,6 @@ function offsetSolidSidewaysWithPlan(
     }
     return true;
   };
-  const shrinkLayerByAround = (
-    layer: ShapeHandle,
-    clampBottom: boolean,
-    bottom: number,
-    clampTop: boolean,
-    top: number,
-    targetEdges: ShellEdges,
-  ): { kind: "ok"; shape: ShapeHandle } | { kind: "vanished" } | { kind: "bad_open_end" } | { kind: "failed" } => {
-    const local: ShapeHandle[] = [];
-    const own = (handle: ShapeHandle) => {
-      local.push(handle);
-      return handle;
-    };
-    let rest: ShapeHandle | null = null;
-    let handedOn = false;
-    try {
-      // Work on a copy of `layer` so a failed or rejected boolean does not mutate the caller's solid (OCCT marks shapes).
-      const layerCopy = own(cad.copy(layer));
-      const room = own(slab(clampBottom ? bottom : bounds.ymin - margin, clampTop ? top : bounds.ymax + margin));
-      const around = own(cad.unifySameDomain(own(cad.cut(room, layerCopy))));
-      anyWrittenOut = false;
   const liesOnRoomWall = (face: ShapeHandle) => {
     if (cad.surfaceType(face) !== "plane") return false;
     const { x, z } = cad.getSurfaceCenterOfMass(face);
@@ -2980,6 +2980,27 @@ function offsetSolidSidewaysWithPlan(
       releaseAll(cad, pieces.filter((piece) => piece !== kept));
     }
   };
+  const shrinkLayerByAround = (
+    layer: ShapeHandle,
+    clampBottom: boolean,
+    bottom: number,
+    clampTop: boolean,
+    top: number,
+    targetEdges: ShellEdges,
+  ): { kind: "ok"; shape: ShapeHandle } | { kind: "vanished" } | { kind: "bad_open_end" } | { kind: "failed" } => {
+    const local: ShapeHandle[] = [];
+    const own = (handle: ShapeHandle) => {
+      local.push(handle);
+      return handle;
+    };
+    let rest: ShapeHandle | null = null;
+    let handedOn = false;
+    try {
+      // Work on a copy of `layer` so a failed or rejected boolean does not mutate the caller's solid (OCCT marks shapes).
+      const layerCopy = own(cad.copy(layer));
+      const room = own(slab(clampBottom ? bottom : bounds.ymin - margin, clampTop ? top : bounds.ymax + margin));
+      const around = own(cad.unifySameDomain(own(cad.cut(room, layerCopy))));
+      anyWrittenOut = false;
       const grown = offsetEachSolid(around, false, targetEdges);
       const taken = own(clipHorizontalEnds(cad, grown, clampBottom, bottom, clampTop, top));
       // What the grown surroundings leave of the room is the shrunk layer as well. Cut from the room, a written-out wall does
@@ -3120,6 +3141,8 @@ function offsetSolidSidewaysWithPlan(
           if (directShrunk === null) throw new Error(CANNOT_OFFSET_MESSAGE);
           layers.push(directShrunk);
         } else {
+          if (partedLayer !== null) keep(partedLayer);
+          partedLayer = null;
           let attempt = shrinkLayerByAround(layer, clampBottom, bottom, clampTop, top, edges);
           if (attempt.kind === "bad_open_end" && edges === "round") {
             attempt = shrinkLayerByAround(layer, clampBottom, bottom, clampTop, top, "sharp");
@@ -3141,8 +3164,6 @@ function offsetSolidSidewaysWithPlan(
     const joined = layers.length === 1 ? cad.copy(layers[0]) : keep(cad.fuseAll(layers));
     const result = layers.length === 1 ? joined : cad.unifySameDomain(joined);
     // Freed unless it is handed on, also when a check below throws.
-          if (partedLayer !== null) keep(partedLayer);
-          partedLayer = null;
     let handedOn = false;
     try {
       const baseVolume = cad.getVolume(solid);
