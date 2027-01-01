@@ -608,10 +608,14 @@ export function checkLayersOfSolid(
         const cut = bedCut
           ? (pieces.length === 1 ? bedCut : keep(keep(piece.slice(0)).intersect(bedCut)))
           : keep(piece.slice(0));
+        // Wholly below the plate: it has no cut there, and a part standing above it is nearer to the plate than it is.
+        const below = box.max[2] <= LAYER_CHECK_TOUCH;
+        const named = below ? ownersOfBox(box).filter((owner) => owner.box.min[1] < box.max[2] - LAYER_CHECK_TOUCH) : [];
         add({
-          kind: "inBed", level: "problem", areaMm2: cut.area(), value: -box.min[2], unit: "mm",
+          kind: "inBed", level: "problem", areaMm2: below ? 0 : cut.area(), value: -box.min[2], unit: "mm",
           point: scenePoint((box.min[0] + box.max[0]) / 2, (box.min[1] + box.max[1]) / 2, 0),
           box: { min: [box.min[0], box.min[2], -box.max[1]], max: [box.max[0], 0, -box.min[1]] }, action: "dropToPlate",
+          ...(named.length ? { partIds: named.map((owner) => owner.id), partName: named.map((owner) => owner.name).join(" + ") } : {}),
         });
       }
     } else if (floats && !floating.length) {

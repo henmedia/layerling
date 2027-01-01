@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { printCheckLineIds, printCheckRows } from "@/components/workplane/PrintCheckPanel";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { setLanguage } from "@/lib/i18n";
+import { checkLayers } from "@/lib/layerCheck";
 import { checkPrint, printCheckWarnings } from "@/lib/printCheck";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -56,5 +57,15 @@ describe("Audit gp55-21: a part that lies wholly below the plate", () => {
       expect(result.pieces[0].belowPlate).toBeUndefined();
       expect(printCheckWarnings(result)).toBe(0);
     }
+  });
+
+  it("is named by the layer check, not the part that stands above it, and has no cut at the plate", async () => {
+    const inBed = async (...shapes: WorkplaneShape[]) => (await checkLayers(shapes)).findings.filter(({ kind }) => kind === "inBed")
+      .map(({ partIds, partName, value, areaMm2 }) => [partIds.join(), partName, Math.round((value ?? 0) * 100) / 100, Math.round(areaMm2)]);
+    expect(await inBed(box("stands"), box("sunk", { elevation: -15 }))).toEqual([["sunk", "sunk", 15, 0]]);
+    // Its top right at the plate, a hair beside the one that stands.
+    expect(await inBed(box("stands"), box("flush", { elevation: -10, x: 10.02 }))).toEqual([["flush", "flush", 10, 0]]);
+    // One that reaches through the plate keeps its name and its cut.
+    expect(await inBed(box("through", { elevation: -4 }), box("sunk", { elevation: -15 }))).toEqual([["sunk", "sunk", 15, 0], ["through", "through", 4, 100]]);
   });
 });
