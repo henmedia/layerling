@@ -5,6 +5,8 @@
  * panel hands the pixels in (photoFromPixels).
  */
 
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
+
 export type LithophanePhoto = { width: number; height: number; data: string };
 
 /** A photo has at most this many points on its longer side: 200 mm at 0.2 mm a point, finer than a nozzle prints. */
@@ -59,6 +61,7 @@ const seenBefore = new WeakMap<object, LithophanePhoto | null>();
 /** The last few photos by their grey values: one that comes in anew (out of a saved design) is the one already known. */
 const recent = new Map<string, LithophanePhoto>();
 const RECENT_PHOTOS = 6;
+registerSessionCacheCleanup(() => recent.clear());
 
 /**
  * A photo as the settings may keep it: whole numbers from 2 to LITHOPHANE_PHOTO_SIZE and width x height grey values as

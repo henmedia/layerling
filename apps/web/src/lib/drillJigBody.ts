@@ -1,6 +1,7 @@
 import type { Manifold, ManifoldToplevel } from "manifold-3d";
 import type { Point2 } from "@/lib/holePattern";
 import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { registerSessionCacheCleanup } from "@/lib/sessionCacheRelease";
 
 /*
  * The workpiece round a drilling jig (drillJig.ts): the picked face says where the holes go, but the stops, a pin or a rim
@@ -30,6 +31,11 @@ export type JigReach = { a: [number, number]; b: [number, number]; y: [number, n
 
 /** The last body asked for, as the kernel holds it: the settings change far more often than the body. */
 let kept: { body: Float64Array; runtime: ManifoldToplevel; solid: Manifold | null } | null = null;
+registerSessionCacheCleanup(() => {
+  if (!kept) return;
+  freeManifold(kept.solid);
+  kept = null;
+});
 
 function solidOf(runtime: ManifoldToplevel, body: Float64Array): Manifold | null {
   if (kept?.body === body && kept.runtime === runtime) return kept.solid;
@@ -46,7 +52,7 @@ function solidOf(runtime: ManifoldToplevel, body: Float64Array): Manifold | null
     }
   } catch (error) {
     // An open mesh is no solid: the jig goes by the face alone then.
-    noteManifoldFault(error);
+    if (!noteManifoldFault(error)) freeManifold(solid);
     solid = null;
   }
   kept = { body, runtime, solid };
