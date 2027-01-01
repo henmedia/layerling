@@ -27020,9 +27020,20 @@ export function LayerlingEditor({
     return { opened: fileName, message: result?.message ?? "" };
   }, [onOpenLylProjectFile]);
 
+  const commitShapesNow = commitShapes;
   const executeMcpCommand = useCallback(async (command: LayerlingMcpCommand): Promise<unknown> => {
     const params = mcpShapeParams(command.action, command.params ?? {});
     const currentShapes = () => shapesRef.current;
+    // A person who pressed Undo while the command worked keeps the steps to redo: what it lays in would wipe them.
+    const commandHistoryJump = historyJumpRef.current;
+    const commitShapes: typeof commitShapesNow = (...given) => {
+      if (undoneMeanwhile(commandHistoryJump)) {
+        // Notes a handler already moved along go back, as for any refused step.
+        notesRef.current = pendingNoteValueRef.current?.current ?? renderedNotesRef.current;
+        throw new Error("The design changed: Undo was pressed while the command worked, and nothing was laid in; run the command again");
+      }
+      return commitShapesNow(...given);
+    };
     // What the exports and the cut read: in the History view the state shown, as the export window does (Antigravity
     // round 25). Actions that change the design are refused there, so for them this is the design itself.
     const viewedShapes = () => historyViewStateRef.current?.shapes ?? shapesRef.current;
@@ -29391,7 +29402,13 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
         const report = mcpDrillJigReport(plan, settings, places.map((at) => spotWorkplane(face, at)), sizes);
         if (dryRun) return { made: false, ...report };
-        const made = await placeDrillJig(face, places, settings, laidOut?.middle);
+        const targetFingerprint = projectShapesFingerprint([target]);
+        const targetChanged = () => {
+          const live = findShape(target.id);
+          return !live || projectShapesFingerprint([live]) !== targetFingerprint;
+        };
+        const made = await placeDrillJig(face, places, settings, laidOut?.middle, targetChanged);
+        if ("error" in made && projectInfoRef.current.projectId === sourceProjectId && targetChanged()) throw new Error("The object changed while the jig was made; run the command again");
         if ("error" in made) throw new Error(made.error);
         return { made: true, object: committedSummary(made.shape), ...report };
       }
@@ -34180,7 +34197,9 @@ export function LayerlingEditor({
 
       throw new Error(`Unknown MCP command: ${command.action}`);
     } catch (error) {
-      const message = localizedThrownError(error);
+      // What came too late for the design is said in the person's language; the assistant reads the sentence as it is.
+      const late = getLanguage() !== "en" && error instanceof Error && /\bchanged\b.*; run the command again$/.test(error.message);
+      const message = late ? t("threadInsert.status.changedWhile") : localizedThrownError(error);
       lastMcpErrorRef.current = message;
       reportErrorsRef.current = rememberBugReportEvent(reportErrorsRef.current, `MCP ${command.action}: ${message}`);
       setNotice(message);
@@ -34206,7 +34225,7 @@ export function LayerlingEditor({
     applyCadModifierForMcp,
     changeEdgeTreatmentForMcp,
     cancelOpenGroup,
-    commitShapes,
+    commitShapesNow,
     moveShapeInList,
     addShapesToGroup,
     takePartOutOfGroup,

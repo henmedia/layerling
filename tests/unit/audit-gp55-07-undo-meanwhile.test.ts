@@ -138,3 +138,46 @@ describe("a body that is being replaced while a step of another body is undone",
     expect(calm.commits).toEqual([[next, { id: "b", width: 9 }]]);
   });
 });
+
+describe("an assistant's command that ends after an Undo", () => {
+  const start = (meanwhile: (made: Design) => void) => {
+    const made = design();
+    const code = `${helper}\n${between("const commandHistoryJump = historyJumpRef.current;", "// What the exports and the cut read")}\nreturn commitShapes;`;
+    const notesRef = { current: ["moved along"] };
+    const scope = { ...made.scope, notesRef, pendingNoteValueRef: { current: null }, renderedNotesRef: { current: ["as they were"] }, commitShapesNow: made.scope.commitShapes };
+    const commit = run(code, scope) as (shapes: Body[]) => boolean;
+    meanwhile(made);
+    return { made, notesRef, commit: () => commit([...made.shapesRef.current, { id: "new" }]) };
+  };
+
+  it("lays nothing in and leaves the steps to redo and the notes", () => {
+    const { made, notesRef, commit } = start(undo);
+    expect(commit).toThrow("run the command again");
+    expect(made.commits).toHaveLength(0);
+    expect(redoLeft(made)).toBe(1);
+    expect(notesRef.current).toEqual(["as they were"]);
+  });
+
+  it("lays in otherwise, more than once, and after an Undo that was there before it began", () => {
+    const calm = start(() => undefined);
+    expect([calm.commit(), calm.commit()]).toEqual([true, true]);
+    expect(start((made) => { undo(made); redo(made); }).commit()).toBe(true);
+  });
+
+  const jig = (meanwhile: (made: Design) => void) => {
+    const made = design();
+    const face = { middle: 1 };
+    return { made, done: run(`return (async () => { ${between('if (command.action === "drilling_jig") {', 'if (command.action === "magnet_pocket") {')} })();`, {
+      ...made.scope, command: { action: "drilling_jig" }, params: {}, mcpTargetShape: () => made.shapesRef.current[0], isNonSolidShape: () => false,
+      findShape: (id: string) => made.shapesRef.current.find((shape) => shape.id === id), readMcpDrillJig: () => ({ settings: {}, holes: true }), mcpFaceSpot: () => ({ given: true }),
+      readHolePatternFace: () => ({ ok: true, face }), holesInFace: () => [], holeSizesInFace: () => [{ diameter: 3, holes: [{ at: {} }] }], planDrillJig: () => ({}), mcpDrillJigReport: () => ({}),
+      placeDrillJig: async (_face: unknown, _places: unknown, _settings: unknown, _middle: unknown, dropped?: () => boolean) => { meanwhile(made); return dropped?.() ? { error: "failed" } : { shape: { id: "jig" } }; },
+      committedSummary: (shape: Body) => shape,
+    }) as Promise<unknown> };
+  };
+
+  it("makes no drilling jig for a face that was changed meanwhile, but does when another body was", async () => {
+    await expect(jig((made) => { made.shapesRef.current = [{ id: "a", width: 9 }, made.shapesRef.current[1]]; }).done).rejects.toThrow("changed while the jig was made");
+    await expect(jig((made) => { made.shapesRef.current = [made.shapesRef.current[0], { id: "b", width: 9 }]; }).done).resolves.toMatchObject({ made: true });
+  });
+});
