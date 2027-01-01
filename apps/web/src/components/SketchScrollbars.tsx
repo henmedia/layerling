@@ -1,5 +1,6 @@
 "use client";
 
+import { holdPageZoom } from "@/lib/holdPageZoom";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 import { capturePointer, dragHeldByAnotherPointer } from "@/lib/pointerCapture";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from "lucide-react";
@@ -39,6 +40,9 @@ export type SketchScrollbarsProps = {
 
 export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchScrollbarsProps) {
   useLanguage();
+  const root = useRef<HTMLDivElement>(null);
+  // The bars lie beside the drawing, not in it: Ctrl and the wheel over them must not zoom the page either.
+  useEffect(() => holdPageZoom(() => root.current), []);
   const trackX = useRef<HTMLDivElement>(null);
   const trackZ = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -237,7 +241,7 @@ export function SketchScrollbars({ pan, board, shown, viewPx, onSlide }: SketchS
   };
 
   return (
-    <div className="view-scrollbars sketch-scrollbars">
+    <div ref={root} className="view-scrollbars sketch-scrollbars">
       {bar("x")}
       {bar("z")}
     </div>
