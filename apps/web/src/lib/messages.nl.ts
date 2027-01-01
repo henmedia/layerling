@@ -8749,6 +8749,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.bedOverhangMove": "Op de plaat zetten",
   "status.bedOverhangOff": "Niet meer waarschuwen",
   "status.bedOverhangOffDone": "Waarschuwing uitgeschakeld voor dit ontwerp en nieuwe. Zet haar weer aan in de instellingen onder {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Waarschuwing uitgeschakeld voor dit ontwerp. Zet haar weer aan in de instellingen onder {page}.",
   "bed.side.left": "{mm} links",
   "bed.side.right": "{mm} rechts",
   "bed.side.back": "{mm} achter",

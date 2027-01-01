@@ -8840,6 +8840,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Flytta in på plattan",
   "status.bedOverhangOff": "Varna inte igen",
   "status.bedOverhangOffDone": "Varningen är avstängd för den här designen och nya. Slå på den igen i inställningarna under {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Varningen är avstängd för den här designen. Slå på den igen i inställningarna under {page}.",
   "bed.side.left": "{mm} åt vänster",
   "bed.side.right": "{mm} åt höger",
   "bed.side.back": "{mm} bakåt",

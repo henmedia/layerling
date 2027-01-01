@@ -9325,6 +9325,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Перемістити на пластину",
   "status.bedOverhangOff": "Більше не попереджати",
   "status.bedOverhangOffDone": "Попередження вимкнено для цього й нових проєктів. Увімкнути його знову можна в налаштуваннях, у розділі {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Попередження вимкнено лише для цього проєкту. Увімкнути його знову можна в налаштуваннях, у розділі {page}.",
   "bed.side.left": "{mm} ліворуч",
   "bed.side.right": "{mm} праворуч",
   "bed.side.back": "{mm} ззаду",

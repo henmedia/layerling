@@ -9160,6 +9160,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Przenieś na płytę",
   "status.bedOverhangOff": "Nie ostrzegaj więcej",
   "status.bedOverhangOffDone": "Ostrzeżenie wyłączone dla tego projektu i nowych. Włączysz je ponownie w ustawieniach w {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Ostrzeżenie wyłączone tylko dla tego projektu. Włączysz je ponownie w ustawieniach w {page}.",
   "bed.side.left": "{mm} z lewej",
   "bed.side.right": "{mm} z prawej",
   "bed.side.back": "{mm} z tyłu",

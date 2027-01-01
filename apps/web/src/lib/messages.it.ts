@@ -8831,6 +8831,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Riporta sul piatto",
   "status.bedOverhangOff": "Non avvisare più",
   "status.bedOverhangOffDone": "Avviso disattivato per questo progetto e per quelli nuovi. Puoi riattivarlo nelle impostazioni, in {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Avviso disattivato solo per questo progetto. Puoi riattivarlo nelle impostazioni, in {page}.",
   "bed.side.left": "{mm} a sinistra",
   "bed.side.right": "{mm} a destra",
   "bed.side.back": "{mm} oltre il bordo posteriore",

@@ -8379,6 +8379,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Flyt ind på pladen",
   "status.bedOverhangOff": "Advar ikke igen",
   "status.bedOverhangOffDone": "Advarslen er slået fra for dette design og nye. Slå den til igen i indstillingerne under {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Advarslen er slået fra for dette design. Slå den til igen i indstillingerne under {page}.",
   "bed.side.left": "{mm} til venstre",
   "bed.side.right": "{mm} til højre",
   "bed.side.back": "{mm} bagud",

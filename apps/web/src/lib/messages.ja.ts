@@ -8738,6 +8738,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "プレート上に戻す",
   "status.bedOverhangOff": "今後は警告しない",
   "status.bedOverhangOffDone": "このデザインと新しいデザインの警告をオフにしました。設定の「{page}」でもう一度オンにできます。",
+  "status.bedOverhangOffDoneThisDesign": "このデザインの警告をオフにしました。設定の「{page}」でもう一度オンにできます。",
   "bed.side.left": "左に {mm}",
   "bed.side.right": "右に {mm}",
   "bed.side.back": "後ろに {mm}",

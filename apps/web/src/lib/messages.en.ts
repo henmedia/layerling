@@ -8749,6 +8749,7 @@ export const MESSAGES_EN = {
   "status.bedOverhangMove": "Move onto the plate",
   "status.bedOverhangOff": "Don't warn again",
   "status.bedOverhangOffDone": "Warning switched off for this design and new ones. Switch it on again in the settings under {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Warning switched off for this design. Switch it on again in the settings under {page}.",
   "bed.side.left": "{mm} left",
   "bed.side.right": "{mm} right",
   "bed.side.back": "{mm} back",

@@ -8738,6 +8738,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "移回打印板上",
   "status.bedOverhangOff": "不再警告",
   "status.bedOverhangOffDone": "已为此设计和新设计关闭警告。可在设置的“{page}”中重新开启。",
+  "status.bedOverhangOffDoneThisDesign": "已仅为此设计关闭警告。可在设置的“{page}”中重新开启。",
   "bed.side.left": "向左 {mm}",
   "bed.side.right": "向右 {mm}",
   "bed.side.back": "向后 {mm}",

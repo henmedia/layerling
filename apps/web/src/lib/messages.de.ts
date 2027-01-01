@@ -8748,6 +8748,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.bedOverhangMove": "Auf die Platte holen",
   "status.bedOverhangOff": "Nicht mehr warnen",
   "status.bedOverhangOffDone": "Warnung für diesen Entwurf und neue ausgeschaltet. Wieder einschalten: in den Einstellungen unter {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Warnung für diesen Entwurf ausgeschaltet. Wieder einschalten: in den Einstellungen unter {page}.",
   "bed.side.left": "{mm} links",
   "bed.side.right": "{mm} rechts",
   "bed.side.back": "{mm} hinten",

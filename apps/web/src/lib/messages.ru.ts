@@ -9337,6 +9337,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Вернуть на стол",
   "status.bedOverhangOff": "Больше не предупреждать",
   "status.bedOverhangOffDone": "Предупреждение отключено для этого и новых проектов. Включить его снова можно в настройках, в разделе {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Предупреждение отключено только для этого проекта. Включить его снова можно в настройках, в разделе {page}.",
   "bed.side.left": "Слева {mm}",
   "bed.side.right": "Справа {mm}",
   "bed.side.back": "Сзади {mm}",

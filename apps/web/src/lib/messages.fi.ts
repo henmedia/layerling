@@ -8730,6 +8730,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Siirrä levylle",
   "status.bedOverhangOff": "Älä varoita enää",
   "status.bedOverhangOffDone": "Varoitus on pois käytöstä tässä ja uusissa suunnitelmissa. Voit ottaa sen takaisin käyttöön asetusten kohdassa {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Varoitus on pois käytöstä vain tässä suunnitelmassa. Voit ottaa sen takaisin käyttöön asetusten kohdassa {page}.",
   "bed.side.left": "{mm} vasemmalle",
   "bed.side.right": "{mm} oikealle",
   "bed.side.back": "{mm} taakse",

@@ -8730,6 +8730,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Tablaya getir",
   "status.bedOverhangOff": "Bir daha uyarma",
   "status.bedOverhangOffDone": "Uyarı bu tasarım ve yeni tasarımlar için kapatıldı. Ayarlarda {page} altından yeniden açabilirsiniz.",
+  "status.bedOverhangOffDoneThisDesign": "Uyarı yalnızca bu tasarım için kapatıldı. Ayarlarda {page} altından yeniden açabilirsiniz.",
   "bed.side.left": "solda {mm}",
   "bed.side.right": "sağda {mm}",
   "bed.side.back": "arkada {mm}",

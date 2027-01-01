@@ -8730,6 +8730,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "플레이트 위로 옮기기",
   "status.bedOverhangOff": "다시 경고하지 않기",
   "status.bedOverhangOffDone": "이 디자인과 새 디자인의 경고를 껐습니다. 설정의 {page}에서 다시 켤 수 있습니다.",
+  "status.bedOverhangOffDoneThisDesign": "이 디자인의 경고를 껐습니다. 설정의 {page}에서 다시 켤 수 있습니다.",
   "bed.side.left": "왼쪽 {mm}",
   "bed.side.right": "오른쪽 {mm}",
   "bed.side.back": "뒤쪽 {mm}",

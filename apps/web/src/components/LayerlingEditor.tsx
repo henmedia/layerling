@@ -7630,11 +7630,11 @@ export function LayerlingEditor({
     };
   }, [bedWarningBox]);
 
-  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
+  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and, if storage accepts it, in new ones. */
   const switchOverhangWarningOff = useCallback(() => {
     updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
-    saveBedOverhangWarningOffForNewDesigns();
-    setNotice(t("status.bedOverhangOffDone", { page: t("workspace.workplane") }));
+    const savedForNew = saveBedOverhangWarningOffForNewDesigns();
+    setNotice(t(savedForNew ? "status.bedOverhangOffDone" : "status.bedOverhangOffDoneThisDesign", { page: t("workspace.workplane") }));
   }, [updateProjectWorkspaceSettings]);
 
   useEffect(() => {

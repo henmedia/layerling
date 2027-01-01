@@ -8736,6 +8736,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Vissza a tárgyasztalra",
   "status.bedOverhangOff": "Ne figyelmeztessen többé",
   "status.bedOverhangOffDone": "A figyelmeztetés ennél és az új terveknél kikapcsolva. Újra bekapcsolhatod a beállításokban, itt: {page}.",
+  "status.bedOverhangOffDoneThisDesign": "A figyelmeztetés ennél a tervnél kikapcsolva. Újra bekapcsolhatod a beállításokban, itt: {page}.",
   "bed.side.left": "balra {mm} kilóg",
   "bed.side.right": "jobbra {mm} kilóg",
   "bed.side.back": "hátul {mm} kilóg",

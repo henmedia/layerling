@@ -8945,6 +8945,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "העברה אל המשטח",
   "status.bedOverhangOff": "לא להזהיר שוב",
   "status.bedOverhangOffDone": "האזהרה כובתה לעיצוב הזה ולעיצובים חדשים. אפשר להפעיל אותה שוב בהגדרות תחת {page}.",
+  "status.bedOverhangOffDoneThisDesign": "האזהרה כובתה לעיצוב הזה בלבד. אפשר להפעיל אותה שוב בהגדרות תחת {page}.",
   "bed.side.left": "{mm} משמאל",
   "bed.side.right": "{mm} מימין",
   "bed.side.back": "{mm} מאחור",

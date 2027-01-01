@@ -7044,6 +7044,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Premakni na ploščo",
   "status.bedOverhangOff": "Ne opozarjaj več",
   "status.bedOverhangOffDone": "Opozorilo je izklopljeno za ta in nove načrte. Znova ga vklopiš v nastavitvah pod {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Opozorilo je izklopljeno samo za ta načrt. Znova ga vklopiš v nastavitvah pod {page}.",
   "bed.side.left": "{mm} levo",
   "bed.side.right": "{mm} desno",
   "bed.side.back": "{mm} zadaj",

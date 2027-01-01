@@ -9450,6 +9450,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "انقل إلى اللوحة",
   "status.bedOverhangOff": "لا تحذّرني مجددًا",
   "status.bedOverhangOffDone": "أُوقف التحذير لهذا التصميم وللتصاميم الجديدة. يمكنك تشغيله مجددًا من الإعدادات ضمن {page}.",
+  "status.bedOverhangOffDoneThisDesign": "أُوقف التحذير لهذا التصميم فقط. يمكنك تشغيله مجددًا من الإعدادات ضمن {page}.",
   "bed.side.left": "{mm} يسارًا",
   "bed.side.right": "{mm} يمينًا",
   "bed.side.back": "{mm} إلى الخلف",

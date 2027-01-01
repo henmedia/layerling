@@ -8745,6 +8745,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Ramener sur le plateau",
   "status.bedOverhangOff": "Ne plus avertir",
   "status.bedOverhangOffDone": "Avertissement désactivé pour ce design et les nouveaux. Réactivez-le dans les réglages, sous {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Avertissement désactivé pour ce design uniquement. Réactivez-le dans les réglages, sous {page}.",
   "bed.side.left": "{mm} à gauche",
   "bed.side.right": "{mm} à droite",
   "bed.side.back": "{mm} à l'arrière",

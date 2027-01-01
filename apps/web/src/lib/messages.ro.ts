@@ -8960,6 +8960,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.bedOverhangMove": "Adu pe placă",
   "status.bedOverhangOff": "Nu mai avertiza",
   "status.bedOverhangOffDone": "Avertismentul este dezactivat pentru acest proiect și pentru cele noi. Îl poți reactiva în setări, la {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Avertismentul este dezactivat doar pentru acest proiect. Îl poți reactiva în setări, la {page}.",
   "bed.side.left": "{mm} la stânga",
   "bed.side.right": "{mm} la dreapta",
   "bed.side.back": "{mm} în spate",

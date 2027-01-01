@@ -8730,6 +8730,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Trazer para a base",
   "status.bedOverhangOff": "Não avisar mais",
   "status.bedOverhangOffDone": "Aviso desativado para este projeto e para os novos. Podes voltar a ativá-lo nas definições em {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Aviso desativado apenas para este projeto. Podes voltar a ativá-lo nas definições em {page}.",
   "bed.side.left": "{mm} à esquerda",
   "bed.side.right": "{mm} à direita",
   "bed.side.back": "{mm} atrás",

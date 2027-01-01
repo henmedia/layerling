@@ -8730,6 +8730,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "Flytt inn på platen",
   "status.bedOverhangOff": "Ikke varsle mer",
   "status.bedOverhangOffDone": "Varselet er slått av for dette designet og nye. Slå det på igjen i innstillingene under {page}.",
+  "status.bedOverhangOffDoneThisDesign": "Varselet er slått av for dette designet. Slå det på igjen i innstillingene under {page}.",
   "bed.side.left": "{mm} til venstre",
   "bed.side.right": "{mm} til høyre",
   "bed.side.back": "{mm} bakover",

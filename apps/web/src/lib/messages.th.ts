@@ -8730,6 +8730,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.bedOverhangMove": "ย้ายเข้าบนแท่นพิมพ์",
   "status.bedOverhangOff": "ไม่ต้องเตือนอีก",
   "status.bedOverhangOffDone": "ปิดคำเตือนสำหรับงานออกแบบนี้และงานใหม่แล้ว เปิดอีกครั้งได้ในการตั้งค่าที่ {page}",
+  "status.bedOverhangOffDoneThisDesign": "ปิดคำเตือนสำหรับงานออกแบบนี้แล้ว เปิดอีกครั้งได้ในการตั้งค่าที่ {page}",
   "bed.side.left": "ซ้าย {mm}",
   "bed.side.right": "ขวา {mm}",
   "bed.side.back": "หลัง {mm}",
