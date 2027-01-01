@@ -22472,6 +22472,12 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
   gap: 10px;
 }
 
+/* It is opened from the font list of another tool window (Light letters) at the same spot, so it lies
+   above the other tool windows, whichever of them the editor draws later (#3276). */
+.edge-modifier-panel.font-manager-panel {
+  z-index: 47;
+}
+
 .font-manager-actions {
   display: flex;
   flex-wrap: wrap;
