@@ -25402,12 +25402,16 @@ export function LayerlingEditor({
   /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
   const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const sourceHistoryJump = historyJumpRef.current;
+    const source = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
+    const sourceFingerprint = source ? projectShapesFingerprint([source]) : null;
     const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress, plan }));
     if (!built) return;
     // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
+    // The sign takes the body's place: what was changed on it while the sign was built would go with it.
+    if (source && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
@@ -30317,6 +30321,13 @@ export function LayerlingEditor({
           }
           settings = { ...settings, source: "outline", ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
+        // What the sign is made from or takes the place of, as it is now: changed while it is built, that change would be lost.
+        const replaced = existing ?? (params.replace === true ? body : null);
+        const replacedFingerprint = replaced ? projectShapesFingerprint([replaced]) : null;
+        const replacedChanged = () => {
+          const now = replaced && currentShapes().find((shape) => shape.id === replaced.id);
+          return Boolean(replaced) && (!now || projectShapesFingerprint([now]) !== replacedFingerprint);
+        };
         let plan!: LightLettersPlan;
         const options = { plateWidth: workspaceSettingsRef.current.width, onPlan: (made: LightLettersPlan) => { plan = made; } };
         const built = existing ? await regeneratedLightLettersShape(existing, settings, outline, options) : await lightLettersShape(settings, outline, options);
@@ -30326,6 +30337,7 @@ export function LayerlingEditor({
           const target = currentShapes().find((shape) => shape.id === existing.id);
           if (!target) throw new Error("The sign was removed meanwhile");
           if (bodyLocked(target)) throw new Error("Unlock the object first");
+          if (replacedChanged()) throw new Error("The sign was changed meanwhile; run the command again");
           const next = canonicalizeShape({ ...built, ...named });
           if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         } else {
@@ -30333,6 +30345,7 @@ export function LayerlingEditor({
           const takes = body && params.replace === true ? body.id : null;
           const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
+          if (takes && replacedChanged()) throw new Error("The body was changed meanwhile; run the command again");
           if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
