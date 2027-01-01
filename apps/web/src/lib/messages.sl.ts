@@ -2045,6 +2045,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "Spremeni velikost",
   "transform.height": "Višina",
   "transform.slope": "Višina nižjega konca",
+  "transform.tubeEnd": "Dolžina tega konca",
   "transform.narrow": "Širina ožjega konca",
   "transform.cornerRadius": "Polmer vogala",
   "transform.endRadius": "Zaobljenje zgornjih robov",

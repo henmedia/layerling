@@ -2326,6 +2326,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "transform.resize": "Formaat wijzigen",
   "transform.height": "Hoogte",
   "transform.slope": "Hoogte van het laagste uiteinde",
+  "transform.tubeEnd": "Lengte van dit uiteinde",
   "transform.narrow": "Breedte van het smalle uiteinde",
   "transform.cornerRadius": "Hoekradius",
   "transform.endRadius": "Afronding van de bovenranden",

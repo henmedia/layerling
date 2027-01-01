@@ -2315,6 +2315,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "transform.resize": "ปรับขนาด",
   "transform.height": "สูง",
   "transform.slope": "ความสูงของปลายด้านล่าง",
+  "transform.tubeEnd": "ความยาวของปลายด้านนี้",
   "transform.narrow": "ความกว้างของปลายด้านแคบ",
   "transform.cornerRadius": "รัศมีมุม",
   "transform.endRadius": "ความโค้งขอบด้านบน",

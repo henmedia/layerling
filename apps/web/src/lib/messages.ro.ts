@@ -2368,6 +2368,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "Redimensionează",
   "transform.height": "Înălțime",
   "transform.slope": "Înălțimea capătului inferior",
+  "transform.tubeEnd": "Lungimea acestui capăt",
   "transform.narrow": "Lățimea capătului îngust",
   "transform.cornerRadius": "Raza colțului",
   "transform.endRadius": "Rotunjirea muchiilor de sus",

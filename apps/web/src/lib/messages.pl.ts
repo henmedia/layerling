@@ -2383,6 +2383,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "Zmień rozmiar",
   "transform.height": "Wysokość",
   "transform.slope": "Wysokość niższego końca",
+  "transform.tubeEnd": "Długość tego końca",
   "transform.narrow": "Szerokość węższego końca",
   "transform.cornerRadius": "Promień narożnika",
   "transform.endRadius": "Zaokrąglenie górnych krawędzi",

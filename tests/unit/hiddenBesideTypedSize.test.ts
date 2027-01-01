@@ -7,6 +7,7 @@ import * as overlays from "@/components/workplane/ViewportOverlays";
 import * as transformPatches from "@/components/workplane/transformPatches";
 import * as resizing from "@/components/workplane/viewportResize";
 import * as shapeObjects from "@/components/workplane/viewportShapeObjects";
+import * as bentTubeEnds from "@/lib/bentTubeEnds";
 import * as boxFrame from "@/lib/boxFrame";
 import * as dimensionSides from "@/lib/dimensionSides";
 import * as fieldFormulas from "@/lib/fieldFormulas";
@@ -34,7 +35,7 @@ const part = (from: string, to: string) => {
   return source.slice(start, end);
 };
 const modules = [
-  viewportCode, overlays, transformPatches, resizing, shapeObjects, boxFrame, dimensionSides, fieldFormulas, hiddenSelection, liftGeometry, pulleyGeometry,
+  viewportCode, overlays, transformPatches, resizing, shapeObjects, bentTubeEnds, boxFrame, dimensionSides, fieldFormulas, hiddenSelection, liftGeometry, pulleyGeometry,
   rulerDimensions, scaleByPercent, starGeometry, workplaneSettings, workplaneShapes,
 ] as unknown as Record<string, unknown>[];
 

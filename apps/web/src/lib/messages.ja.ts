@@ -2323,6 +2323,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "transform.resize": "サイズ変更",
   "transform.height": "高さ",
   "transform.slope": "低い側のはしの高さ",
+  "transform.tubeEnd": "この端の長さ",
   "transform.narrow": "細いはしの幅",
   "transform.cornerRadius": "角の半径",
   "transform.endRadius": "上のエッジの丸み",

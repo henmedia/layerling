@@ -3272,6 +3272,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "transform.resize": "Ændr størrelse",
   "transform.height": "Højde",
   "transform.slope": "Højde i den laveste ende",
+  "transform.tubeEnd": "Længden af denne ende",
   "transform.narrow": "Bredde i den smalle ende",
   "transform.cornerRadius": "Hjørneradius",
   "transform.endRadius": "Afrunding af topkanterne",
