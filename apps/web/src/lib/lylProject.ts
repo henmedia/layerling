@@ -10,7 +10,7 @@ import { isWheelChoice, isWheelSwitch, isWheelText, WHEEL_CHOICES, WHEEL_SIGNED_
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
-import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+import { LYL_CREATED_WITH_VERSION, LYL_MAX_DIMENSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
 // webpack takes a name for the file's own when its import stands below this line, and the build fails.
 export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
@@ -2508,7 +2508,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
-  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > 1e9)) {
+  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > LYL_MAX_DIMENSION)) {
     throw new Error(`${label} dimensions exceed the supported range`);
   }
   if (definition.importedMesh || definition.groupedShapes || definition.edgeTreatmentHistory || definition.cadBrep) {
@@ -2844,7 +2844,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     ["width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"].forEach((field) => {
       finiteNumber(source[field], `${label}.parametricSource.${field}`);
     });
-    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > 1e9)) {
+    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > LYL_MAX_DIMENSION)) {
       throw new Error(`${label}.parametricSource dimensions are outside the supported range`);
     }
   }
