@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { describe, expect, it, vi } from "vitest";
-import { createNavlibCameraModel, NAVLIB_PAN_ZOOM_SCALE, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
+import { createNavlibCameraModel, type NavlibCameraHost, type NavlibMotion } from "@/lib/navlibCamera";
 import { createNavlibSketchModel } from "@/lib/navlibSketch";
 import { SPACE_MOUSE_NO_INVERT } from "@/lib/spaceMouse";
 
@@ -51,7 +51,7 @@ describe("GP43-04: 3DxWare camera and sketch fixes", () => {
     model.write("view.target", [0, 0, 0]);
     model.write("view.affine", new THREE.Matrix4().compose(ownPos, ownQuat, new THREE.Vector3(1, 1, 1)).toArray());
     model.write("transaction", 0);
-    const expectedR = 300 - 50 * speed * NAVLIB_PAN_ZOOM_SCALE;
+    const expectedR = 300 - 50 * speed;
     expect(camera.position.length()).toBeCloseTo(expectedR, 4);
     expect(target.length()).toBeCloseTo(0, 4);
 
@@ -110,7 +110,7 @@ describe("GP43-04: 3DxWare camera and sketch fixes", () => {
     // Trailing frame right after motion ended: +1 mm shift.
     ownPos.x += 1;
     model.write("view.affine", new THREE.Matrix4().compose(ownPos, ownQuat, new THREE.Vector3(1, 1, 1)).toArray());
-    const expectedDelta = (motion.invert.shift ? -motion.speed : motion.speed) * NAVLIB_PAN_ZOOM_SCALE;
+    const expectedDelta = (motion.invert.shift ? -motion.speed : motion.speed);
     expect(camera.position.x - beforeEnd).toBeCloseTo(expectedDelta, 4);
   });
 
@@ -131,7 +131,7 @@ describe("GP43-04: 3DxWare camera and sketch fixes", () => {
     model.write("motion", false);
     ownHalfHeight /= 1.05;
     model.write("view.extents", [-ownHalfHeight * 1.5, -ownHalfHeight, -9000, ownHalfHeight * 1.5, ownHalfHeight, 9000]);
-    expect(flat.zoom).toBeCloseTo(zoomBeforeEnd * 1.05 ** (0.2 * NAVLIB_PAN_ZOOM_SCALE), 4);
+    expect(flat.zoom).toBeCloseTo(zoomBeforeEnd * 1.05 ** (0.2), 4);
   });
 
   it("does not jump on a trailing frame right after motion: false in sketch view", () => {
@@ -211,8 +211,8 @@ describe("GP43-04: 3DxWare camera and sketch fixes", () => {
     model.write("view.extents", [-hh * 1.5, -hh, -9000, hh * 1.5, hh, 9000]);
     model.write("motion", false);
 
-    expect(ortho.position.x).toBeCloseTo(3 * NAVLIB_PAN_ZOOM_SCALE, 4);
+    expect(ortho.position.x).toBeCloseTo(3, 4);
     expect(ortho.position.y).toBeCloseTo(400, 4);
-    expect(ortho.zoom).toBeCloseTo(1.02 ** (3.0 * NAVLIB_PAN_ZOOM_SCALE), 4);
+    expect(ortho.zoom).toBeCloseTo(1.02 ** (3.0), 4);
   });
 });

@@ -411,7 +411,8 @@ import { type StencilBridgeOptions } from "@/lib/stencilBridges";
 import { withStencilBridges } from "@/lib/stencilBridgeSection";
 import type { CrossSection } from "manifold-3d";
 import { DrawingTooComplexError } from "@/lib/drawingProjection";
-import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridStep, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { DEFAULT_TAPER_DIMENSION_MAX, DEFAULT_WORKPLANE_WORKSPACE, keyboardNudgeCoarseFactor, keyboardNudgeStep, normalizeShapeCustomizations, normalizeSnapGrid, normalizeWorkspaceSettings, saveBedOverhangWarningOffForNewDesigns, shapeDimensionLimit, snapGridForUnits, snapGridStep, workspaceForUnits, workplaneSettingsFingerprint } from "@/lib/workplaneSettings";
+import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
 import { latchBox, latchPartSwitch, latchPlan, normalizeLatchPart } from "@/lib/latchShape";
 import { pipeClampPlan, validatePipeClampMcpParams } from "@/lib/pipeClamp";
 import { isLocalHostname } from "@/lib/layerlingMcpLocalRequest";
@@ -7640,6 +7641,18 @@ export function LayerlingEditor({
       });
     },
     [onProjectWorkspaceChange, placementElevation, projectId],
+  );
+
+  const changeProjectUnits = useCallback((units: string) => {
+    updateProjectWorkspaceSettings({
+      workspace: workspaceForUnits(workspaceSettingsRef.current, units),
+      snap: snapGridForUnits(units, snapGridRef.current),
+    });
+  }, [updateProjectWorkspaceSettings]);
+
+  const showStudUnits = useMemo(
+    () => shouldShowStudUnit(workspaceSettings.units, shapes),
+    [workspaceSettings.units, shapes],
   );
 
   // The build volume warning can take two or three lines; the open group's bar and the overhang figures above it move up
@@ -38575,6 +38588,8 @@ export function LayerlingEditor({
             pendingMeasurementStart={sketchMeasureStart}
             initialSnap={snapGrid}
             onSnapChange={(snap) => updateProjectWorkspaceSettings({ workspace: workspaceSettingsRef.current, snap })}
+            onUnitsChange={changeProjectUnits}
+            showStuds={showStudUnits}
             initialWorkspace={workspaceSettings}
             onShowGrid={() => updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, showGrid: true }, snap: snapGrid })}
             onPlanePoint={addSketchPlanePoint}

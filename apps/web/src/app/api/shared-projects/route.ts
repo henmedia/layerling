@@ -720,6 +720,65 @@ async function folderContentsCount(folder: string) {
   return { projects, folders, files };
 }
 
+/** Newest modification time (ms) among `files`, or null when none can be read as a regular file. */
+async function latestDesignMtimeMs(files: readonly string[]): Promise<number | null> {
+  if (files.length === 0) return null;
+  let latest: number | null = null;
+  const batchSize = 16;
+  for (let index = 0; index < files.length; index += batchSize) {
+    const stats = await Promise.all(files.slice(index, index + batchSize).map((file) => regularFileStat(file)));
+    for (const stat of stats) {
+      if (stat && (latest === null || stat.mtimeMs > latest)) latest = stat.mtimeMs;
+    }
+  }
+  return latest;
+}
+
+/**
+ * Direct counts plus the latest modification time (ms) of any .lyl/.skf inside `folder` recursively
+ * (or the folder's own modification time when it contains no designs), in a single bounded walk.
+ */
+async function folderSummary(folder: string) {
+  let projects = 0;
+  let folders = 0;
+  let files = 0;
+  let latestDesignMs: number | null = null;
+  let visited = 0;
+  const reader = folderReader();
+
+  const walk = async (current: string, depth: number): Promise<void> => {
+    if (depth > SEARCH_DEPTH_LIMIT || visited >= SEARCH_FOLDER_LIMIT) return;
+    visited += 1;
+    const entries = await reader.read(current);
+    const subfolders: string[] = [];
+    const designFiles: string[] = [];
+    for (const entry of entries) {
+      if (entry.name.startsWith(".") || isStoreLockName(entry.name)) continue;
+      if (entry.isDirectory()) {
+        if (depth === 0) folders += 1;
+        subfolders.push(path.join(current, entry.name));
+      } else if (entry.isFile() && /\.(lyl|skf)$/i.test(entry.name)) {
+        if (depth === 0) projects += 1;
+        designFiles.push(path.join(current, entry.name));
+      } else if (depth === 0 && entry.isFile()) {
+        files += 1;
+      }
+    }
+    if (depth < SEARCH_DEPTH_LIMIT) reader.ahead(subfolders);
+    const hereLatest = await latestDesignMtimeMs(designFiles);
+    if (hereLatest !== null && (latestDesignMs === null || hereLatest > latestDesignMs)) {
+      latestDesignMs = hereLatest;
+    }
+    for (const sub of subfolders) {
+      await walk(sub, depth + 1);
+    }
+  };
+
+  await walk(folder, 0).finally(() => reader.stop());
+  const updatedAt = latestDesignMs ?? ((await fs.lstat(folder).catch(() => null))?.mtimeMs ?? 0);
+  return { projects, folders, files, updatedAt };
+}
+
 const pause = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
 /**
@@ -990,12 +1049,37 @@ export async function GET(request: Request) {
         const thumbnail = await findSharedThumbnail(folder, entry.name, stat, thumbnailNames);
         return withDescription(projectRecord(entry.name, stat, Boolean(thumbnail), folderPath), await readSharedDescription(folder, entry.name, stat, thumbnailNames));
       }));
+    const store = await storeDesigns(root);
+    const childDesignFiles = new Map<string, string[]>();
+    if (studentsRest === null) {
+      for (const design of store.designs) {
+        const rel = path.relative(folder, design.folder);
+        if (!rel || rel.startsWith("..") || path.isAbsolute(rel)) continue;
+        const top = rel.split(path.sep)[0];
+        let list = childDesignFiles.get(top);
+        if (!list) {
+          list = [];
+          childDesignFiles.set(top, list);
+        }
+        list.push(path.join(design.folder, design.fileName));
+      }
+    }
     const folders = await Promise.all(entries
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
-      .map(async (entry) => ({ name: entry.name, ...(await folderContentsCount(path.join(folder, entry.name))) })));
-    const store = await storeDesigns(root);
+      .map(async (entry) => {
+        const childFull = path.join(folder, entry.name);
+        if (studentsRest !== null || (folderPath === "" && entry.name === CUSTOM_SHAPES_FOLDER)) {
+          return { name: entry.name, ...(await folderSummary(childFull)) };
+        }
+        const [counts, designMtime] = await Promise.all([
+          folderContentsCount(childFull),
+          latestDesignMtimeMs(childDesignFiles.get(entry.name) ?? []),
+        ]);
+        const updatedAt = designMtime ?? ((await fs.lstat(childFull).catch(() => null))?.mtimeMs ?? 0);
+        return { name: entry.name, ...counts, updatedAt };
+      }));
     // At the top of a teacher's own folder, the students' folder comes first.
-    const studentsFolder = teacher && folderPath === "" ? [{ name: STUDENTS_FOLDER, ...(await folderContentsCount(studentsRoot)) }] : [];
+    const studentsFolder = teacher && folderPath === "" ? [{ name: STUDENTS_FOLDER, ...(await folderSummary(studentsRoot)) }] : [];
     return NextResponse.json(
       {
         enabled: true,
@@ -1084,7 +1168,7 @@ function folderReader() {
 async function searchStore(root: string, term: string) {
   const needle = designQuery(term);
   const projects: SharedProjectFile[] = [];
-  const folders: Array<{ name: string; path: string; projects: number; folders: number }> = [];
+  const folders: Array<{ name: string; path: string; projects: number; folders: number; updatedAt: number }> = [];
   let truncated = false;
   let visited = 0;
   const thumbnailNames: SharedThumbnailNames = new Map();
@@ -1108,7 +1192,7 @@ async function searchStore(root: string, term: string) {
       const full = path.join(folder, entry.name);
       if (entry.isDirectory()) {
         if (nameMatchesQuery(entry.name, needle)) {
-          folders.push({ name: entry.name, path: folderPath, ...(await folderContentsCount(full)) });
+          folders.push({ name: entry.name, path: folderPath, ...(await folderSummary(full)) });
         }
         await walk(full, depth + 1);
         continue;

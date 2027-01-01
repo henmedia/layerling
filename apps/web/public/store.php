@@ -741,7 +741,7 @@ function classify_store_entry(string $path): ?array
             return ['kind' => 'file', 'stat' => ['size' => (int) $stat['size'], 'mtime' => (int) $stat['mtime']]];
         }
         if ($type === 0040000) {
-            return ['kind' => 'dir'];
+            return ['kind' => 'dir', 'mtime' => (int) $stat['mtime']];
         }
         // On Windows, non-link reparse points (OneDrive placeholders, deduplicated files) report file type 0 in lstat().
         if ($type !== 0) {
@@ -1750,6 +1750,67 @@ function folder_contents_count(string $folder): array
 }
 
 /**
+ * Direct counts plus the latest modification time (ms) of any .lyl/.skf inside `$folder` recursively
+ * (or the folder's own modification time when it contains no designs), in a single bounded walk.
+ */
+function folder_summary(string $folder, ?int $folderMtimeMs = null): array
+{
+    $projects = 0;
+    $folders = 0;
+    $files = 0;
+    $latestDesignMs = null;
+    $visited = 0;
+
+    $walk = static function (string $current, int $depth) use (&$walk, &$projects, &$folders, &$files, &$latestDesignMs, &$visited): void {
+        if ($depth > SEARCH_DEPTH_LIMIT || $visited >= SEARCH_FOLDER_LIMIT) {
+            return;
+        }
+        $visited++;
+        foreach (@scandir($current) ?: [] as $entry) {
+            if ($entry[0] === '.' || is_store_lock_name($entry)) {
+                continue;
+            }
+            $full = $current . DIRECTORY_SEPARATOR . $entry;
+            $info = classify_store_entry($full);
+            if ($info === null) {
+                continue;
+            }
+            if ($info['kind'] === 'dir') {
+                if ($depth === 0) {
+                    $folders += 1;
+                }
+                $walk($full, $depth + 1);
+                continue;
+            }
+            if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
+                if ($depth === 0) {
+                    $projects += 1;
+                }
+                $mtimeMs = $info['stat']['mtime'] * 1000;
+                if ($latestDesignMs === null || $mtimeMs > $latestDesignMs) {
+                    $latestDesignMs = $mtimeMs;
+                }
+            } elseif ($depth === 0) {
+                $files += 1;
+            }
+        }
+    };
+
+    $walk($folder, 0);
+    if ($latestDesignMs === null) {
+        if ($folderMtimeMs === null) {
+            clearstatcache(true, $folder);
+            $stat = @lstat($folder);
+            $folderMtimeMs = $stat !== false ? ((int) $stat['mtime']) * 1000 : 0;
+        }
+        $updatedAt = $folderMtimeMs;
+    } else {
+        $updatedAt = $latestDesignMs;
+    }
+    return ['projects' => $projects, 'folders' => $folders, 'files' => $files, 'updatedAt' => $updatedAt];
+}
+
+/**
  * A folder and everything under it, piece by piece at its own place: should the server stop in between, what is left
  * is still found under its name, and with its pictures, which go last. Links are unlinked rather than followed,
  * so nothing outside the store can be reached through one. With $onlyHidden a folder that is to go as an empty one:
@@ -1858,7 +1919,7 @@ function search_store(string $root, string $term): void
             }
             if ($info['kind'] === 'dir') {
                 if ($contains($entry)) {
-                    $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_contents_count($full);
+                    $folders[] = ['name' => $entry, 'path' => $folderKey] + @folder_summary($full, $info['mtime'] * 1000);
                 }
                 $walk($full, $depth + 1);
                 continue;
@@ -1902,13 +1963,14 @@ function store_designs(string $root): array
     $designs = [];
     $emptyFolders = [];
     $allFolders = [];
+    $folderUpdatedAt = [];
     $truncated = false;
     $visited = 0;
 
-    $walk = static function (string $folder, int $depth) use (&$walk, $root, &$designs, &$emptyFolders, &$allFolders, &$truncated, &$visited): void {
+    $walk = static function (string $folder, int $depth) use (&$walk, $root, &$designs, &$emptyFolders, &$allFolders, &$folderUpdatedAt, &$truncated, &$visited): ?int {
         if ($depth > SEARCH_DEPTH_LIMIT || $visited >= SEARCH_FOLDER_LIMIT) {
             $truncated = true;
-            return;
+            return null;
         }
         $visited++;
         $entries = array_values(array_filter(@scandir($folder) ?: [], static fn(string $entry): bool => $entry[0] !== '.'));
@@ -1918,6 +1980,7 @@ function store_designs(string $root): array
         }
         $designsBefore = count($designs);
         $subfolders = [];
+        $latestDesignMs = null;
         foreach ($entries as $entry) {
             $full = $folder . DIRECTORY_SEPARATOR . $entry;
             $info = classify_store_entry($full);
@@ -1933,6 +1996,10 @@ function store_designs(string $root): array
             }
             if (preg_match('/\.(lyl|skf)$/iD', $entry)) {
                 $designs[] = ['folder' => $folder, 'entry' => $entry, 'stat' => $info['stat']];
+                $mtimeMs = $info['stat']['mtime'] * 1000;
+                if ($latestDesignMs === null || $mtimeMs > $latestDesignMs) {
+                    $latestDesignMs = $mtimeMs;
+                }
             }
         }
         if ($depth > 0 && $subfolders === [] && count($designs) === $designsBefore) {
@@ -1940,12 +2007,19 @@ function store_designs(string $root): array
         }
         usort($subfolders, 'compare_names');
         foreach ($subfolders as $entry) {
-            $walk($folder . DIRECTORY_SEPARATOR . $entry, $depth + 1);
+            $subLatest = $walk($folder . DIRECTORY_SEPARATOR . $entry, $depth + 1);
+            if ($subLatest !== null && ($latestDesignMs === null || $subLatest > $latestDesignMs)) {
+                $latestDesignMs = $subLatest;
+            }
         }
+        if ($depth > 0 && $latestDesignMs !== null) {
+            $folderUpdatedAt[$key] = $latestDesignMs;
+        }
+        return $latestDesignMs;
     };
 
     $walk($root, 0);
-    return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'allFolders' => $allFolders, 'truncated' => $truncated];
+    return ['designs' => $designs, 'emptyFolders' => $emptyFolders, 'allFolders' => $allFolders, 'folderUpdatedAt' => $folderUpdatedAt, 'truncated' => $truncated];
 }
 
 /** What "Back up all" on the start page's server tab packs: every design with its folder, and the folders without one. */
@@ -1981,6 +2055,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
         // Gone just now: not an empty folder.
         fail('That folder is not on the server', 404);
     }
+    $store = store_designs($root);
     foreach ($entries ?: [] as $entry) {
         if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
             continue;
@@ -1991,7 +2066,13 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         if ($info['kind'] === 'dir') {
-            $folders[] = ['name' => $entry] + @folder_contents_count($full);
+            if ($studentsRoot !== null || ($shownPath === '' && $entry === 'Custom shapes')) {
+                $folders[] = ['name' => $entry] + @folder_summary($full, $info['mtime'] * 1000);
+            } else {
+                $childKey = folder_key($root, $full);
+                $updatedAt = $store['folderUpdatedAt'][$childKey] ?? ($info['mtime'] * 1000);
+                $folders[] = ['name' => $entry] + @folder_contents_count($full) + ['updatedAt' => $updatedAt];
+            }
             continue;
         }
         if (!preg_match('/\.(lyl|skf)$/iD', $entry)) {
@@ -2003,13 +2084,12 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
     }
     usort($projects, static fn(array $a, array $b): int => ($b['updatedAt'] <=> $a['updatedAt']) ?: compare_names($a['fileName'], $b['fileName']));
     usort($folders, static fn(array $a, array $b): int => compare_names($a['name'], $b['name']));
-    $store = store_designs($root);
     $teacher = is_teacher();
     // At the top of a teacher's own folder, the students' folder comes first (Discussion #2536).
     if ($teacher && $shownPath === '') {
         $students = realpath(store_base_path() . DIRECTORY_SEPARATOR . STUDENTS_FOLDER);
         if ($students !== false && is_dir($students)) {
-            array_unshift($folders, ['name' => STUDENTS_FOLDER] + folder_contents_count($students));
+            array_unshift($folders, ['name' => STUDENTS_FOLDER] + folder_summary($students));
         }
     }
     $listing = [

@@ -241,7 +241,7 @@ describe("thread geometry", () => {
     // Eine Steigung groesser als der Durchmesser haette keinen Kern mehr uebrig.
     expect(normalizeThreadPitch(40, 6)).toBe(4.5);
     expect(normalizeThreadQuality(50)).toBe(48);
-    expect(normalizeThreadQuality(1000)).toBe(96);
+    expect(normalizeThreadQuality(1000)).toBe(180);
   });
 
   it("has M3.5 with its pitch of 0.6 mm between M3 and M4 (Discussion #1908)", () => {

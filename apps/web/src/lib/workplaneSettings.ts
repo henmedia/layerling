@@ -160,6 +160,7 @@ import { formatLengthWithUnit, lengthDisplayUnit, normalizeScaleForUnits, showsI
 import { DEFAULT_IMPERIAL_GRID_BLOCK_PRESET, DEFAULT_METRIC_GRID_BLOCK_PRESET, DEFAULT_EDGE_LINE_COLOR, DEFAULT_LIGHT_AZIMUTH, DEFAULT_LIGHT_ELEVATION, DEFAULT_SKETCH_BACKGROUND, DEFAULT_SKETCH_GRID_COLOR, DEFAULT_SKETCH_PLATE_COLOR, DEFAULT_WORKPLANE_BACKGROUND, DEFAULT_WORKPLANE_GRID_COLOR, DEFAULT_WORKPLANE_SURFACE_COLOR, inchGridPresetMm } from "@/lib/workplaneGridDefaults";
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { isTextFontName } from "@/lib/textFontNames";
+import { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY } from "@/lib/threadDiameterLimits";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_WHEEL_DRAG_STEP, DEFAULT_WHEEL_TURN_STEP, normalizeWheelStep } from "@/lib/wheelValueStep";
@@ -1465,18 +1466,18 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
         : isThreadProfile(source.threadProfile)
           ? source.threadProfile
           : fallbackEntry?.threadProfile;
-      entry.threadDiameter = optionalShapeNumber(source.threadDiameter, fallbackEntry?.threadDiameter, 1, 160);
+      entry.threadDiameter = optionalShapeNumber(source.threadDiameter, fallbackEntry?.threadDiameter, MIN_THREAD_DIAMETER, MAX_THREAD_DIAMETER);
       entry.threadPitch = optionalShapeNumber(source.threadPitch, fallbackEntry?.threadPitch, 0.2, 12);
       entry.threadClearance = optionalShapeNumber(source.threadClearance, fallbackEntry?.threadClearance, 0, 1.5);
       entry.threadBoltClearance = optionalShapeNumber(source.threadBoltClearance, fallbackEntry?.threadBoltClearance, 0, 1);
       entry.threadAxialClearance = optionalShapeNumber(source.threadAxialClearance, fallbackEntry?.threadAxialClearance, 0, 1);
       entry.threadStarts = optionalShapeNumber(source.threadStarts, fallbackEntry?.threadStarts, 1, 8, true);
-      entry.threadDepth = optionalShapeNumber(source.threadDepth, fallbackEntry?.threadDepth, 0.01, 40);
+      entry.threadDepth = optionalShapeNumber(source.threadDepth, fallbackEntry?.threadDepth, 0.01, 3 * MAX_THREAD_DIAMETER);
       entry.threadFlankAngle = optionalShapeNumber(source.threadFlankAngle, fallbackEntry?.threadFlankAngle, 10, 90);
-      entry.threadQuality = optionalShapeNumber(source.threadQuality, fallbackEntry?.threadQuality, 12, 96, true);
-      entry.threadChamfer = optionalShapeNumber(source.threadChamfer, fallbackEntry?.threadChamfer, 0, 40);
-      entry.threadChamferBottom = optionalShapeNumber(source.threadChamferBottom, fallbackEntry?.threadChamferBottom, 0, 40);
-      entry.threadHeadChamfer = optionalShapeNumber(source.threadHeadChamfer, fallbackEntry?.threadHeadChamfer, 0, 40);
+      entry.threadQuality = optionalShapeNumber(source.threadQuality, fallbackEntry?.threadQuality, MIN_THREAD_QUALITY, MAX_THREAD_QUALITY, true);
+      entry.threadChamfer = optionalShapeNumber(source.threadChamfer, fallbackEntry?.threadChamfer, 0, 3 * MAX_THREAD_DIAMETER);
+      entry.threadChamferBottom = optionalShapeNumber(source.threadChamferBottom, fallbackEntry?.threadChamferBottom, 0, 3 * MAX_THREAD_DIAMETER);
+      entry.threadHeadChamfer = optionalShapeNumber(source.threadHeadChamfer, fallbackEntry?.threadHeadChamfer, 0, 3 * MAX_THREAD_DIAMETER);
       entry.threadDrive = source.threadDrive === undefined
         ? fallbackEntry?.threadDrive
         : ["hex", "torx", "phillips", "slot", "robertson", "none"].includes(source.threadDrive)
@@ -1486,16 +1487,16 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       // got a tapered thread, a head of its own size, a drive or a collar through (same ranges as the .lyl check).
       // false is kept, so a change through the AI bridge can switch the taper off again.
       entry.threadTaper = typeof source.threadTaper === "boolean" ? source.threadTaper : fallbackEntry?.threadTaper;
-      entry.threadHeadHeight = optionalShapeNumber(source.threadHeadHeight, fallbackEntry?.threadHeadHeight, 0, 480);
-      entry.threadHeadDiameter = optionalShapeNumber(source.threadHeadDiameter, fallbackEntry?.threadHeadDiameter, 0, 1280);
-      entry.threadNutSize = optionalShapeNumber(source.threadNutSize, fallbackEntry?.threadNutSize, 0, 1280);
-      entry.threadWingWidth = optionalShapeNumber(source.threadWingWidth, fallbackEntry?.threadWingWidth, 0, 1280);
+      entry.threadHeadHeight = optionalShapeNumber(source.threadHeadHeight, fallbackEntry?.threadHeadHeight, 0, 3 * MAX_THREAD_DIAMETER);
+      entry.threadHeadDiameter = optionalShapeNumber(source.threadHeadDiameter, fallbackEntry?.threadHeadDiameter, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadNutSize = optionalShapeNumber(source.threadNutSize, fallbackEntry?.threadNutSize, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadWingWidth = optionalShapeNumber(source.threadWingWidth, fallbackEntry?.threadWingWidth, 0, 8 * MAX_THREAD_DIAMETER);
       entry.threadKnobLobes = optionalShapeNumber(source.threadKnobLobes, fallbackEntry?.threadKnobLobes, 3, 12, true);
-      entry.threadKnobNotch = optionalShapeNumber(source.threadKnobNotch, fallbackEntry?.threadKnobNotch, 0, 1280);
-      entry.threadDriveSize = optionalShapeNumber(source.threadDriveSize, fallbackEntry?.threadDriveSize, 0, 1280);
-      entry.threadDriveDepth = optionalShapeNumber(source.threadDriveDepth, fallbackEntry?.threadDriveDepth, 0, 1280);
-      entry.threadCollarHeight = optionalShapeNumber(source.threadCollarHeight, fallbackEntry?.threadCollarHeight, 0, 1280);
-      entry.threadCollarDiameter = optionalShapeNumber(source.threadCollarDiameter, fallbackEntry?.threadCollarDiameter, 0, 1280);
+      entry.threadKnobNotch = optionalShapeNumber(source.threadKnobNotch, fallbackEntry?.threadKnobNotch, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadDriveSize = optionalShapeNumber(source.threadDriveSize, fallbackEntry?.threadDriveSize, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadDriveDepth = optionalShapeNumber(source.threadDriveDepth, fallbackEntry?.threadDriveDepth, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadCollarHeight = optionalShapeNumber(source.threadCollarHeight, fallbackEntry?.threadCollarHeight, 0, 8 * MAX_THREAD_DIAMETER);
+      entry.threadCollarDiameter = optionalShapeNumber(source.threadCollarDiameter, fallbackEntry?.threadCollarDiameter, 0, 8 * MAX_THREAD_DIAMETER);
     }
     if (kind === "gear") {
       entry.teeth = optionalShapeNumber(source.teeth, fallbackEntry?.teeth, MIN_GEAR_TEETH, MAX_GEAR_TEETH, true);

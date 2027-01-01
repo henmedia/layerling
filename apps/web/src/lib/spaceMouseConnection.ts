@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { NAVLIB_INFO_URL, navlibCommandTree, NavlibSession, navlibSocketUrl, parseNavlibInfo, type NavlibActionSet, type NavlibModel } from "@/lib/navlib";
 import type { NavlibMotion } from "@/lib/navlibCamera";
-import { readSpaceMouseInvert, readSpaceMouseSpeed, SPACE_MOUSE_INVERT_EVENT, spaceMouseSpeedFactor } from "@/lib/spaceMouse";
+import { readSpaceMouseInvert, readSpaceMouseSpeed, readSpaceMouseStopAtTop, SPACE_MOUSE_INVERT_EVENT, spaceMouseSpeedFactor } from "@/lib/spaceMouse";
 
 /*
  * The 3D mouse through 3DxWare, 3Dconnexion's driver (the third way of `SpaceMouseWay`): finds the driver's local
@@ -79,7 +79,7 @@ let motion: NavlibMotion | null = null;
 
 /** The 3D mouse's speed and the directions reversed for this way, for the views 3DxWare moves. */
 export function spaceMouseDriverMotion(): NavlibMotion {
-  if (!motion) motion = { speed: spaceMouseSpeedFactor(readSpaceMouseSpeed()), invert: readSpaceMouseInvert("3dx") };
+  if (!motion) motion = { speed: spaceMouseSpeedFactor(readSpaceMouseSpeed()), invert: readSpaceMouseInvert("3dx"), stopAtTop: readSpaceMouseStopAtTop() };
   return motion;
 }
 

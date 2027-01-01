@@ -150,6 +150,26 @@ export function saveSpaceMouseInvert(invert: SpaceMouseInvert, way: SpaceMouseWa
   window.dispatchEvent(new Event(SPACE_MOUSE_INVERT_EVENT));
 }
 
+const STOP_AT_TOP_KEY = "layerling.spaceMouseStopAtTop";
+
+/** Whether a tilt through 3DxWare ends at straight down and straight up, as with the mouse (#3225); else it goes on over the top. */
+export function readSpaceMouseStopAtTop(): boolean {
+  try {
+    return window.localStorage.getItem(STOP_AT_TOP_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function saveSpaceMouseStopAtTop(stop: boolean) {
+  try {
+    window.localStorage.setItem(STOP_AT_TOP_KEY, stop ? "1" : "0");
+  } catch {
+    // Without storage the tilt goes on over the top.
+  }
+  window.dispatchEvent(new Event(SPACE_MOUSE_INVERT_EVENT));
+}
+
 /** Turns every 3D mouse direction round at once (camera mode vs. object mode, #2257). */
 export function flipSpaceMouseInvert(invert: SpaceMouseInvert): SpaceMouseInvert {
   return {
