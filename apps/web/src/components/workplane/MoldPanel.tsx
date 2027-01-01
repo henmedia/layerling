@@ -82,6 +82,7 @@ export function MoldPanel({
       label={label}
       hint={hintText}
       picture={picture}
+      narrow={key === "slipPlay" || picture === "clearance"}
       value={settings[key]}
       min={MOLD_LIMITS[key][0]}
       max={MOLD_LIMITS[key][1]}

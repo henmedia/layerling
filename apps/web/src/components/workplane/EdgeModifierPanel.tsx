@@ -7,7 +7,7 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { StepButton } from "@/components/workplane/StepButton";
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { Check, LoaderCircle, Minus, Pencil, Plus, RotateCcw, X } from "lucide-react";
-import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatMeasurementNumber, gapDecimals, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, parseLengthInput } from "@/lib/measurementUnits";
 import type { CadModifierKind, CadModifierQuality } from "@/lib/cadModifierTypes";
 import { activeFilletShape, CAD_MODIFIER_MAX_SHARP_ANGLE, cadModifierUserErrorMessage, edgeModifierSelectionStatus, type FilletShape } from "@/lib/cadModifierRuntime";
 import { t, tPlural } from "@/lib/i18n";
@@ -140,6 +140,7 @@ export function EdgeModifierSlider({
   buttonStep,
   autoFocus = false,
   decimals,
+  narrow = picture === "clearance",
   onEnter,
   onChange,
 }: {
@@ -168,6 +169,8 @@ export function EdgeModifierSlider({
   autoFocus?: boolean;
   /** The field keeps and shows up to this many decimals while the slider moves in `step`; without it a step of 1 shows whole numbers. */
   decimals?: number;
+  /** A play or a narrow gap, shown more finely in inches and other large units (gapDecimals). */
+  narrow?: boolean;
   /** Enter takes the typed value and then calls this with it, for a window that applies on Enter (#760). */
   onEnter?: (value: number) => void;
   onChange: (value: number) => void;
@@ -178,14 +181,14 @@ export function EdgeModifierSlider({
   const hintText = hint?.trim() || "";
   const lengthUnit = length ? lengthDisplayUnit(workspace) : null;
   const unitLabel = lengthUnit ? lengthUnit.label : unit;
-  // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
-  const shownDecimals = decimals !== undefined && lengthUnit && lengthUnit.millimetersPerUnit > 1
-    ? decimals + Math.ceil(Math.log10(lengthUnit.millimetersPerUnit))
-    : decimals;
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   const actualValue = Number.isFinite(value) ? value : safeMin;
   const controlValue = length ? millimetersToDisplay(actualValue, workspace) : actualValue;
+  // Scale decimals with the workspace unit (e.g. +1 for cm/stud, +2 for in, +3 for ft/m) so small mm values never display as "0".
+  const shownDecimals = decimals !== undefined && lengthUnit && lengthUnit.millimetersPerUnit > 1
+    ? decimals + Math.ceil(Math.log10(lengthUnit.millimetersPerUnit))
+    : decimals ?? (narrow && length ? gapDecimals(controlValue, workspace) : undefined);
   const controlMin = length ? millimetersToDisplay(safeMin, workspace) : safeMin;
   const controlMax = length ? millimetersToDisplay(safeMax, workspace) : safeMax;
   const controlStep = length ? displayStepFromMillimeters(step, workspace) : step;

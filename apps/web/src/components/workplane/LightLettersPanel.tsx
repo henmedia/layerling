@@ -335,6 +335,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
     return (
       <EdgeModifierSlider
         key={key}
+        narrow={key === "clearance"}
         label={options.label ?? t(`lightLetters.${key}` as "lightLetters.height")}
         hint={options.hint ?? t(`lightLetters.${key}Hint` as "lightLetters.heightHint")}
         value={settings[key]}

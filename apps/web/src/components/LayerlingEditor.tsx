@@ -473,7 +473,7 @@ import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
 import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
-import { formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
@@ -14658,7 +14658,7 @@ export function LayerlingEditor({
         const singlePart = parts.length === 1 ? parts[0] : null;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
-        const size = statusLength(clearance, workspaceSettingsRef.current);
+        const size = formatGapWithUnit(clearance, { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy });
         const hostName = displayShapeName(host);
         const message = piece && singlePart
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(singlePart), host: hostName, size }) : t("status.cutOutKeptBoth", { part: displayShapeName(singlePart), host: hostName })
@@ -15183,7 +15183,7 @@ export function LayerlingEditor({
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("jigsaw.name", { name: source ? displayShapeName(source) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const consumed = new Set(targets.map((shape) => shape.id));
     const message = [
-      t("status.jigsawMade", { count: result.pieces.length, play: formatLengthWithUnit(options.play, workspace) }),
+      t("status.jigsawMade", { count: result.pieces.length, play: formatGapWithUnit(options.play, workspace) }),
       result.unnumbered ? t("status.jigsawUnnumbered", { count: result.unnumbered }) : "",
     ].filter(Boolean).join(" ");
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {

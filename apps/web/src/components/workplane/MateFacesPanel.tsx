@@ -122,6 +122,7 @@ export function MateFacesPanel({
         <>
           <EdgeModifierSlider
             label={t("mate.gap")}
+            narrow
             hint={t("mate.gapHint")}
             value={gap}
             min={0}

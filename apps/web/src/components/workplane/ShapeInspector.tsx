@@ -352,7 +352,7 @@ import {
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
-import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, formatLengthShort, formatLengthWithUnit, formatGapWithUnit, gapDecimals, formatFractionalInches, formatLengthMm, showsInchFractions, displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseMeasurementInput, resolveMeasurementInput, percentInput, endsInPercent, parseLengthInput, lengthInputText } from "@/lib/measurementUnits";
 import { getLanguage, numberLocale, shownNumber, t, tPlural, type MessageKey } from "@/lib/i18n";
 import { portOfScrewHoleGroup } from "@/lib/editorPortScrewHoles";
 import { comboLabel } from "@/lib/keyNames";
@@ -1535,6 +1535,17 @@ const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["vaseShade.gap", "v
 
 export function propertyUsesLengthUnit(key: string) {
   return LENGTH_UNIT_PROPERTIES.has(key);
+}
+
+/** The plays and narrow gaps among them, a fraction of a millimetre as a rule: shown more finely in inches and other large units (gapDecimals). */
+export const GAP_PROPERTY_IDS: ReadonlySet<string> = new Set(["lithophaneStand.play", "towerPlay", "wheelPlay", "rimAxlePlay", "linearSlotGap", "linearClearance", "shelfConnectorClearance", "pipeFittingClearance", "bellClearance", "profileBarClearance", "profileBarFillPlay", "profileBarSnapPlay", "eggGap", "energyChainPinPlay", "boreClearance", "bearingClearance", "clearance", "axialClearance", "boltClearance", "pipeClampPlay", "pipeClampGap", "dovetailClearance", "skadisClearance", "snapFitClearance", "portClearance", "hingeClearance", "gridfinitySwallowtailClearance", "vaseParts.lidClearance", "vaseParts.fitClearance", "archPartClearance", "marbleTrackPlay", "channelDovetailGap"]);
+
+/** A play or a narrow gap in the unit shown; null in millimetres. As a fraction of an inch only where it is one: 0.2 mm read "0". */
+function formatGapNumber(shown: number, workspace: WorkplaneWorkspaceSettings, fractions: boolean) {
+  const decimals = gapDecimals(shown, workspace);
+  if (decimals === undefined) return null;
+  if (fractions && lengthDisplayUnit(workspace).label === "in" && showsInchFractions(workspace) && Math.abs(shown * 64 - Math.round(shown * 64)) < 1e-4) return formatFractionalInches(shown);
+  return String(Number(shown.toFixed(decimals)));
 }
 
 /**
@@ -3427,7 +3438,7 @@ function skadisPartProperties(
       rows.push(
         { id: "skadisLabelWidth", label: t("prop.skadisLabelWidth"), value: plan.width, min: MIN_SKADIS_LABEL, max: plan.maxWidth, typedMax: plan.maxWidth, step: 0.5, onChange: (value) => onUpdate({ skadisLabelWidth: Math.min(plan.maxWidth, Math.max(MIN_SKADIS_LABEL, value)) }) },
         { id: "skadisLabelHeight", label: t("prop.skadisLabelHeight"), value: plan.height, min: MIN_SKADIS_LABEL, max: plan.maxHeight, step: 0.5, onChange: (value) => onUpdate({ skadisLabelHeight: Math.min(plan.maxHeight, Math.max(MIN_SKADIS_LABEL, value)) }) },
-        { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: formatInspectorLength(SKADIS_LABEL_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
+        { id: "skadisLabelThickness", label: t("prop.skadisLabelThickness"), value: plan.thickness, min: MIN_SKADIS_LABEL_THICKNESS, max: MAX_SKADIS_LABEL_THICKNESS, step: 0.1, hint: t("skadis.labelThicknessHint", { play: formatGapWithUnit(SKADIS_LABEL_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy }) }), onChange: (value) => onUpdate({ skadisLabelThickness: Math.min(MAX_SKADIS_LABEL_THICKNESS, Math.max(MIN_SKADIS_LABEL_THICKNESS, value)) }) },
       );
     }
   }
@@ -3612,7 +3623,7 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       // Pulled all the way up, the dividers reach the rim and follow it when the box grows taller.
       onChange: (value) => onUpdate({ skadisDividerHeight: value >= highest - 1e-6 ? undefined : Math.max(lowest, value) }),
     },
-    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatInspectorLength(SKADIS_INSERT_PLAY, workspace, 2) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
+    { type: "toggle", id: "skadisDividerInsert", label: t("prop.skadisDividerInsert"), value: shape.skadisDividerInsert === true, hint: t("skadis.dividerInsertHint", { play: formatGapWithUnit(SKADIS_INSERT_PLAY, { ...workspace, accuracy: Math.max(workspace.accuracy, 2) as MeasurementAccuracy }) }), onChange: (value) => onUpdate({ skadisDividerInsert: value ? true : undefined }) },
   );
   return rows;
 }
@@ -15107,11 +15118,13 @@ function MakeLayersButton({ disabled, onLayerText }: { disabled: boolean; onLaye
  * A measure in a narrow table cell (#215): a text field read as the other measure fields are, in
  * the chosen unit, set on Enter or on leaving it; the arrow keys step it by a tenth at once.
  */
-export function CompactMeasureField({ label, value, min, max, workspace, disabled, onChange, onInteractionActiveChange }: {
+export function CompactMeasureField({ label, value, min, max, narrow = false, workspace, disabled, onChange, onInteractionActiveChange }: {
   label: string;
   value: number;
   min: number;
   max: number;
+  /** A play or a narrow gap, shown more finely in inches and other large units (gapDecimals). */
+  narrow?: boolean;
   workspace: WorkplaneWorkspaceSettings;
   disabled?: boolean;
   onChange: (value: number) => void;
@@ -15124,7 +15137,8 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
   const safeMin = Number.isFinite(min) ? min : 0;
   const safeMax = Math.max(safeMin, Number.isFinite(max) ? max : safeMin);
   const step = displayStepFromMillimeters(0.1, workspace);
-  const shown = formatPropertyNumber(millimetersToDisplay(value, workspace), workspace.accuracy, step);
+  const format = (shownValue: number) => (narrow ? formatGapNumber(shownValue, workspace, false) : null) ?? formatPropertyNumber(shownValue, workspace.accuracy, step);
+  const shown = format(millimetersToDisplay(value, workspace));
   const [draft, setDraftState] = useState<string | null>(null);
   // Kept in step with `draft` synchronously so rapid arrow steps and batched blur commits never read a stale render value.
   const draftRef = useRef<string | null>(null);
@@ -15153,7 +15167,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
       if (Number.isFinite(parsed)) {
         const mm = displayToMillimeters(parsed, prevUnit.workspace);
         openedWithRef.current = shown;
-        setDraft(formatPropertyNumber(millimetersToDisplay(mm, workspace), workspace.accuracy, step));
+        setDraft(format(millimetersToDisplay(mm, workspace)));
       }
     }
   }, [value, shown, unitKey, workspace, step]);
@@ -15247,7 +15261,7 @@ export function CompactMeasureField({ label, value, min, max, workspace, disable
           const current = Number.isFinite(parsed) ? parsed : millimetersToDisplay(value, workspace);
           const next = Math.round((current + (event.key === "ArrowUp" ? step : -step)) * 1e6) / 1e6;
           set(next);
-          const nextShown = formatPropertyNumber(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), safeMin, safeMax), workspace), workspace.accuracy, step);
+          const nextShown = format(millimetersToDisplay(clamp(displayToMillimeters(next, workspace), safeMin, safeMax), workspace));
           openedWithRef.current = nextShown;
           setDraft(nextShown);
         }
@@ -16422,6 +16436,7 @@ function SbcBoardCard({ shapeId, controls, workspace, disabled, onInteractionAct
             <span>{t("sbcBoard.clearance")} ({unit})</span>
             <CompactMeasureField
               label={t("sbcBoard.clearance")}
+              narrow
               value={controls.settings.clearance}
               min={0}
               max={MAX_SBC_CLEARANCE}
@@ -16904,6 +16919,7 @@ function FrenchCleatCard({ shapeId, controls, workspace, disabled, onInteraction
       <span>{t(label)} ({unit})</span>
       <CompactMeasureField
         label={t(label)}
+        narrow={key === "play"}
         value={settings[key]}
         min={limits[key].min}
         max={limits[key].max}
@@ -17004,6 +17020,7 @@ function FoldingHandleCard({ shapeId, controls, workspace, disabled, onInteracti
       <span>{t(label)} ({unit})</span>
       <CompactMeasureField
         label={t(label)}
+        narrow={key === "play"}
         value={settings[key]}
         min={limits[key].min}
         max={limits[key].max}
@@ -17121,6 +17138,7 @@ function FanCard({ shapeId, controls, workspace, disabled, onInteractionActiveCh
             <span>{t("fan.clearance")} ({unit})</span>
             <CompactMeasureField
               label={t("fan.clearance")}
+              narrow
               value={controls.settings.clearance}
               min={0}
               max={MAX_FAN_CLEARANCE}
@@ -17181,6 +17199,7 @@ function StepperMotorCard({ shapeId, controls, workspace, disabled, onInteractio
       <span>{t(label)} ({unit})</span>
       <CompactMeasureField
         label={t(label)}
+        narrow={key.endsWith("learance")}
         value={value}
         min={min}
         max={max}
@@ -20600,7 +20619,10 @@ export function RangeProperty({
   const unit = isLength ? lengthDisplayUnit(workspace).label : ROTATION_PROPERTY_IDS.has(id) ? "°" : null;
   // Inches read as fractions (1⅝), like similar tools; the slider and typed decimals stay exact.
   // An angle keeps two decimals (11.25 stays 11.25, #552); the other whole-step fields show whole numbers.
-  const formatShown = (shown: number) => (unit === "in" && showsInchFractions(workspace)
+  const narrow = isLength && GAP_PROPERTY_IDS.has(id) ? gapDecimals(controlValue, workspace) : undefined;
+  const formatShown = (shown: number) => (narrow !== undefined
+    ? formatGapNumber(shown, workspace, true)!
+    : unit === "in" && showsInchFractions(workspace)
     ? formatFractionalInches(shown)
     : ROTATION_PROPERTY_IDS.has(id) || id === "threadsPerInch" ? String(Number(shown.toFixed(2))) : formatPropertyNumber(shown, accuracy, controlStep, keepFraction));
   // A unit typed behind a number ("1 in") is read in the fields that hold a length.
@@ -20732,8 +20754,8 @@ export function RangeProperty({
         explicitStep,
         stepFixed,
         unit,
-        inchFractions: showsInchFractions(workspace),
-        accuracy,
+        inchFractions: narrow === undefined && showsInchFractions(workspace),
+        accuracy: narrow ?? accuracy,
       });
       const shiftStep = isLength && !stepFixed && snapStepMm > 0 ? millimetersToDisplay(snapStepMm, workspace) : undefined;
       const effectiveModifiers = stepFixed ? { shift: modifiers.shift, ctrl: false, alt: false } : modifiers;
