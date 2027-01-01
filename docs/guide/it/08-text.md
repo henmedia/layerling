@@ -220,6 +220,19 @@ Al posto di un testo puoi usare un {{ui:lightLetters.source.outline}}: seleziona
 
 Qualche consiglio per il montaggio: un involucro scuro o nero trattiene la luce all'interno, e una striscia bianca sotto un coperchio bianco è la più luminosa. Prova la striscia, poi mettila al suo posto prima di premere i coperchi. Usa solo strisce a bassa tensione (5, 12 o 24 V) con un alimentatore adatto, mai la tensione di rete in un involucro stampato. Il PLA si ammorbidisce a circa 55 °C; per strisce potenti, una vetrina calda o l'esterno, meglio PETG o ASA.
 
+## Supporto per tubo LED
+
+{{ui:shape.tubeHolder}} apre la stessa finestra per un'insegna senza coperchi: un canale aperto in cui si infila a pressione un tubo LED, quello flessibile in silicone venduto come neon flex. Con {{ui:lightLetters.form}} passi dall'uno all'altro, così ogni parola si può fare in entrambi i modi.
+
+Prendi un corpo piatto, un SVG o un testo. Va bene anche una linea non chiusa: un SVG senza riempimento, oppure uno schizzo in cui è attivo {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} decide se il canale segue il bordo della forma o il centro dei suoi tratti.
+
+- **{{ui:lightLetters.tubeSize}}** e **{{ui:lightLetters.proud}}:** un tubo alto 12 mm che sporge di 4 mm sta dentro il canale per 8 mm.
+- **{{ui:lightLetters.bend}}** e **{{ui:lightLetters.corners}}:** un tubo curvato troppo si piega e in quel punto resta buio. Il canale si arrotonda per lui, oppure il tubo si taglia nell'angolo. Dove non basta, l'immagine è rossa e la nota sotto dice da quale dimensione in su il tubo ci sta.
+- **{{ui:lightLetters.endRoom}}** e **{{ui:lightLetters.cutStep}}:** la finestra elenca i pezzi da tagliare, lettera per lettera. Un tubo non ha diramazioni: dove i tratti si incontrano, un pezzo prosegue e l'altro finisce accanto.
+- **{{ui:lightLetters.tubeClearance}}** e **{{ui:lightLetters.grip}}:** stampa prima un pezzo corto e provalo con il tuo tubo; ci sono differenze di qualche decimo di millimetro.
+
+Ogni pezzo ha bisogno dei suoi cavi. Escono dai fori alle estremità e si collegano dietro l'insegna. Compra prima il tubo: la sua descrizione indica la misura, il raggio di curvatura e dove si può tagliare.
+
 ## Testo su un arco circolare
 
 Vuoi che il testo segua il bordo di una moneta, un coperchio o un anello invece di procedere in linea retta? Usa l’impostazione {{ui:prop.textCurved}}.

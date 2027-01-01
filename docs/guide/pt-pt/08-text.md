@@ -220,6 +220,19 @@ Em vez de um texto, podes usar um {{ui:lightLetters.source.outline}}: seleciona 
 
 Algumas dicas para a montagem: uma caixa escura ou preta mantém a luz lá dentro, e uma fita branca por baixo de uma tampa branca é a que mais brilha. Experimenta primeiro a fita e coloca-a antes de encaixares as tampas. Usa apenas fitas de baixa tensão (5, 12 ou 24 V) com uma fonte de alimentação adequada, nunca a tensão da rede elétrica numa caixa impressa. O PLA amolece a cerca de 55 °C; para fitas potentes, uma montra quente ou o exterior, o PETG ou o ASA é a melhor escolha.
 
+## Suporte para tubo LED
+
+{{ui:shape.tubeHolder}} abre a mesma janela para um letreiro sem tampas: um canal aberto onde se encaixa um tubo LED, o flexível de silicone vendido como néon flex. Em {{ui:lightLetters.form}} alterna entre os dois, por isso qualquer palavra se pode fazer das duas maneiras.
+
+Use um corpo plano, um SVG ou um texto. Uma linha que não esteja fechada também serve: um SVG sem preenchimento ou um esboço com {{ui:sketch.strokeOn}} ligado. {{ui:lightLetters.way}} define se o canal segue a borda da forma ou o meio dos traços.
+
+- **{{ui:lightLetters.tubeSize}}** e **{{ui:lightLetters.proud}}:** um tubo com 12 mm de altura que fica 4 mm de fora entra 8 mm no canal.
+- **{{ui:lightLetters.bend}}** e **{{ui:lightLetters.corners}}:** um tubo demasiado curvado dobra e fica escuro nesse ponto. O canal é arredondado para ele, ou o tubo é cortado no canto. Onde nada disso ajuda, a imagem está a vermelho, e a nota por baixo diz a partir de que tamanho o tubo cabe.
+- **{{ui:lightLetters.endRoom}}** e **{{ui:lightLetters.cutStep}}:** a janela lista os pedaços a cortar, letra a letra. Um tubo não tem ramificações: onde os traços se encontram, um pedaço segue em frente e o outro termina ao lado.
+- **{{ui:lightLetters.tubeClearance}}** e **{{ui:lightLetters.grip}}:** imprima primeiro um pedaço curto e experimente com o seu tubo; há diferenças de alguns décimos de milímetro.
+
+Cada pedaço precisa dos seus próprios fios. Saem pelos furos nas pontas e ligam-se atrás do letreiro. Compre primeiro o tubo: a descrição indica o tamanho, o raio de curvatura e onde se pode cortar.
+
 ## Texto num arco circular
 
 Queres que o texto não siga a direito, mas acompanhe o rebordo de uma moeda, de uma tampa ou de um anel? Para isso existe a definição {{ui:prop.textCurved}}.

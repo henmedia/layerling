@@ -220,6 +220,19 @@ Namesto besedila lahko vzameš {{ui:lightLetters.source.outline}}: najprej izber
 
 Nekaj nasvetov za izdelavo: temno ali črno ohišje zadrži svetlobo v sebi, najsvetleje pa sveti bel trak pod belim pokrovom. Trak vstavi, preden pritisneš pokrove na mesto, in ga prej preizkusi. Uporabljaj samo trakove na malo napetost (5, 12 ali 24 V) z ustreznim napajalnikom; omrežne napetosti nikoli ne napelji v natisnjeno ohišje. PLA se zmehča pri približno 55 °C; za močne trakove, vročo izložbo ali uporabo na prostem je boljša izbira PETG ali ASA.
 
+## Držalo za LED-cev
+
+{{ui:shape.tubeHolder}} odpre isto okno za napis brez pokrovov: odprt žleb, v katerega potisneš LED-cev, upogljivo silikonsko, ki se prodaja kot neon flex. Pod {{ui:lightLetters.form}} preklapljaš med obema, zato lahko vsako besedo narediš na oba načina.
+
+Vzemi plosko telo, SVG ali besedilo. Deluje tudi črta, ki ni sklenjena: SVG brez polnila ali skica, v kateri je vklopljeno {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} določa, ali žleb sledi robu oblike ali sredini njenih potez.
+
+- **{{ui:lightLetters.tubeSize}}** in **{{ui:lightLetters.proud}}:** 12 mm visoka cev, ki gleda ven 4 mm, sedi v žlebu 8 mm globoko.
+- **{{ui:lightLetters.bend}}** in **{{ui:lightLetters.corners}}:** pretesno upognjena cev se prelomi in tam ostane temna. Žleb se zanjo zaobli ali pa se cev v vogalu prereže. Kjer nič od tega ne pomaga, je slika rdeča, opomba pod njo pa pove, od katere velikosti gre cev noter.
+- **{{ui:lightLetters.endRoom}}** in **{{ui:lightLetters.cutStep}}:** okno našteje kose za rezanje, črko za črko. Cev nima vej: kjer se poteze srečajo, gre en kos naravnost naprej, drugi pa se konča ob njem.
+- **{{ui:lightLetters.tubeClearance}}** in **{{ui:lightLetters.grip}}:** najprej natisni kratek kos in ga preizkusi s svojo cevjo; razlikujejo se za nekaj desetink milimetra.
+
+Vsak kos potrebuje svoje žice. Ven gredo skozi luknje na koncih, povežeš pa jih za napisom. Najprej kupi cev: v opisu so njena velikost, polmer upogiba in mesta, kjer jo lahko režeš.
+
 ## Besedilo na krožnem loku
 
 Naj napis ne teče naravnost, ampak sledi robu kovanca, pokrova ali obroča? Za to je nastavitev {{ui:prop.textCurved}}.

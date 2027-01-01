@@ -371,6 +371,10 @@
   "about": "Egy világító felirat részei: minden betűhöz egy ház, benne hely a LED-szalagnak, és egy világos előlap.",
   "example": "Egy OPEN felirat egy kávézó kirakatába."
  },
+ "tubeHolder": {
+  "about": "Nyitott csatorna egy hajlékony szilikon LED-csőnek, más néven neon flexnek: egy test vagy SVG körvonala mentén, egy nyitott vonal mentén vagy egy szó betűin át.",
+  "example": "Világító macska a falra."
+ },
  "star": {
   "about": "3–32 ágú csillag.",
   "example": "Karácsonyfacsúcsdísz."

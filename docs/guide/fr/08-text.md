@@ -220,6 +220,19 @@ Choisissez {{ui:shape.lightLetters}} dans la bibliothèque de formes, saisissez 
 
 Quelques conseils pour le montage : un boîtier foncé ou noir garde la lumière à l'intérieur, et c'est un ruban blanc sous un couvercle blanc qui éclaire le plus. Essayez d'abord le ruban, puis posez-le avant d'enfoncer les couvercles. N'utilisez que des rubans à très basse tension (5, 12 ou 24 V) avec une alimentation adaptée, jamais la tension du secteur dans un boîtier imprimé. Le PLA ramollit vers 55 °C ; pour des rubans puissants, une vitrine chaude ou l'extérieur, mieux vaut du PETG ou de l'ASA.
 
+## Support pour tube LED
+
+{{ui:shape.tubeHolder}} ouvre la même fenêtre pour une enseigne sans couvercle : une rainure ouverte dans laquelle on enfonce un tube LED, le tube souple en silicone vendu sous le nom de néon flex. {{ui:lightLetters.form}} passe de l'un à l'autre, si bien que chaque mot peut se faire des deux façons.
+
+Prenez un corps plat, un SVG ou un texte. Une ligne non fermée convient aussi : un SVG sans remplissage, ou une esquisse où {{ui:sketch.strokeOn}} est activé. {{ui:lightLetters.way}} décide si la rainure suit le bord de la forme ou le milieu de ses traits.
+
+- **{{ui:lightLetters.tubeSize}}** et **{{ui:lightLetters.proud}} :** un tube de 12 mm de haut qui dépasse de 4 mm est enfoncé de 8 mm dans sa rainure.
+- **{{ui:lightLetters.bend}}** et **{{ui:lightLetters.corners}} :** un tube trop courbé se plie et n'éclaire plus à cet endroit. La rainure s'arrondit pour lui, ou le tube est coupé dans l'angle. Là où rien n'y fait, l'image est rouge et la note en dessous indique à partir de quelle taille le tube passe.
+- **{{ui:lightLetters.endRoom}}** et **{{ui:lightLetters.cutStep}} :** la fenêtre donne la liste des morceaux à couper, lettre par lettre. Un tube n'a pas de branches : là où des traits se rejoignent, un morceau continue et l'autre s'arrête à côté.
+- **{{ui:lightLetters.tubeClearance}}** et **{{ui:lightLetters.grip}} :** imprimez d'abord un petit morceau et essayez-le avec votre tube ; il y a quelques dixièmes de millimètre de différence de l'un à l'autre.
+
+Chaque morceau a besoin de ses propres fils. Ils sortent par les trous à ses extrémités et se raccordent derrière l'enseigne. Achetez d'abord le tube : sa description indique sa taille, son rayon de courbure et où il se coupe.
+
 ## Texte sur un arc de cercle
 
 Le lettrage ne doit-il pas être droit mais suivre le bord d'une pièce de monnaie, d'un couvercle ou d'un anneau ? Pour cela il y a le paramètre {{ui:prop.textCurved}}.

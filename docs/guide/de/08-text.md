@@ -220,6 +220,19 @@ Statt eines Textes kannst du einen {{ui:lightLetters.source.outline}} nehmen: W�
 
 Ein paar Tipps zum Bauen: Ein dunkles oder schwarzes Gehäuse hält das Licht drinnen, ein weißer Streifen unter einer weißen Abdeckung ist am hellsten. Lege den Streifen ein, bevor du die Abdeckungen aufdrückst, und probiere ihn vorher aus. Nimm nur Streifen mit Kleinspannung (5, 12 oder 24 V) und ein passendes Netzteil, nie Netzspannung in einem gedruckten Gehäuse. PLA wird bei etwa 55 °C weich; für helle Streifen, ein warmes Schaufenster oder draußen ist PETG oder ASA die bessere Wahl.
 
+## LED-Schlauch-Halterung
+
+{{ui:shape.tubeHolder}} öffnet dasselbe Fenster für ein Schild ohne Abdeckungen: eine offene Rinne, in die du einen LED-Schlauch drückst, den biegsamen aus Silikon, der auch Neon-Flex heißt. Unter {{ui:lightLetters.form}} wechselst du zwischen beidem, jedes Wort geht also auf beide Arten.
+
+Nimm einen flachen Körper, eine SVG oder einen Text. Auch eine offene Linie geht: eine SVG ohne Füllung oder eine Skizze, in der {{ui:sketch.strokeOn}} eingeschaltet ist. {{ui:lightLetters.way}} legt fest, ob die Rinne dem Rand der Form folgt oder der Mitte ihrer Striche.
+
+- **{{ui:lightLetters.tubeSize}}** und **{{ui:lightLetters.proud}}:** Ein 12 mm hoher Schlauch, der 4 mm herausschaut, steckt 8 mm tief in seiner Rinne.
+- **{{ui:lightLetters.bend}}** und **{{ui:lightLetters.corners}}:** Ein zu eng gebogener Schlauch knickt und bleibt dort dunkel. Die Rinne wird für ihn abgerundet, oder der Schlauch wird in der Ecke getrennt. Wo beides nicht hilft, ist das Bild rot, und der Hinweis darunter nennt die Größe, ab der der Schlauch passt.
+- **{{ui:lightLetters.endRoom}}** und **{{ui:lightLetters.cutStep}}:** Das Fenster zählt die Stücke zum Zuschneiden auf, Buchstabe für Buchstabe. Ein Schlauch hat keine Abzweige: Wo Striche sich treffen, läuft ein Stück durch, und das andere endet daneben.
+- **{{ui:lightLetters.tubeClearance}}** und **{{ui:lightLetters.grip}}:** Druck erst ein kurzes Stück und probier es mit deinem Schlauch; sie unterscheiden sich um ein paar Zehntelmillimeter.
+
+Jedes Stück braucht eigene Kabel. Sie gehen durch die Löcher an seinen Enden nach hinten und werden hinter dem Schild verbunden. Kauf zuerst den Schlauch: In seiner Beschreibung stehen die Maße, der Biegeradius und wo man ihn trennen darf.
+
 ## Text auf dem Kreisbogen
 
 Soll die Beschriftung nicht gerade laufen, sondern dem Rand einer Münze, eines Deckels oder eines Rings folgen? Dafür gibt es die Einstellung {{ui:prop.textCurved}}.

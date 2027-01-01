@@ -220,6 +220,19 @@ A {{ui:lightLetters.ok}} pontos CAD-testekként, egy kötegben építi meg a ré
 
 Néhány tipp az összerakáshoz: a sötét vagy fekete ház bent tartja a fényt, a legfényesebb pedig a fehér szalag fehér előlap alatt. Tedd be a szalagot, mielőtt rányomod az előlapokat, és előtte próbáld ki. Csak törpefeszültségű szalagot használj (5, 12 vagy 24 V) hozzá illő tápegységgel, és soha ne vezess hálózati feszültséget nyomtatott házba. A PLA kb. 55 °C-on meglágyul; erős fényű szalaghoz, felmelegedő kirakatba vagy kültérre jobb választás a PETG vagy az ASA.
 
+## LED-cső tartó
+
+A {{ui:shape.tubeHolder}} ugyanazt az ablakot nyitja meg előlap nélküli felirathoz: nyitott csatorna, amelybe egy LED-csövet nyomsz, a neon flex néven árult hajlékony szilikoncsövet. A {{ui:lightLetters.form}} alatt válthatsz a kettő között, így minden szó mindkét módon elkészíthető.
+
+Válassz egy lapos testet, egy SVG-t vagy egy szöveget. A nem zárt vonal is jó: egy kitöltés nélküli SVG vagy egy vázlat, amelyben be van kapcsolva a {{ui:sketch.strokeOn}}. A {{ui:lightLetters.way}} dönti el, hogy a csatorna a forma szélét vagy a vonalai közepét kövesse.
+
+- **{{ui:lightLetters.tubeSize}}** és **{{ui:lightLetters.proud}}:** egy 12 mm magas cső, amely 4 mm-re áll ki, 8 mm mélyen ül a csatornában.
+- **{{ui:lightLetters.bend}}** és **{{ui:lightLetters.corners}}:** a túl szűken hajlított cső megtörik, és ott sötét marad. A csatorna lekerekedik hozzá, vagy a csövet a sarokban elvágod. Ahol egyik sem segít, ott piros a kép, és az alatta lévő megjegyzés megmondja, mekkora mérettől fér el a cső.
+- **{{ui:lightLetters.endRoom}}** és **{{ui:lightLetters.cutStep}}:** az ablak betűnként felsorolja a levágandó darabokat. A csőnek nincsenek ágai: ahol vonalak találkoznak, az egyik darab átmegy, a másik mellette ér véget.
+- **{{ui:lightLetters.tubeClearance}}** és **{{ui:lightLetters.grip}}:** előbb egy rövid darabot nyomtass, és próbáld ki a saját csöveddel; néhány tized milliméter eltérés mindig van.
+
+Minden darabnak saját vezeték kell. A végeken lévő lyukakon jönnek ki, és a felirat mögött kötöd össze őket. Előbb a csövet vedd meg: a leírásában benne van a mérete, a hajlítási sugara és hogy hol vágható.
+
 ## Szöveg körív mentén
 
 A felirat ne egyenesen fusson, hanem kövesse egy érme, egy fedél vagy egy gyűrű szélét? Erre való az {{ui:prop.textCurved}} beállítás.

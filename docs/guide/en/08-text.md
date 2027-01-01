@@ -220,6 +220,19 @@ Instead of a text you can take an {{ui:lightLetters.source.outline}}: select a f
 
 A few tips for building it: a dark or black housing keeps the light inside, a white strip under a white cover is the brightest. Put the strip in before you press the covers on, and try it out first. Use only low-voltage strips (5, 12 or 24 V) with a power supply that suits them, never mains voltage in a printed housing. PLA gets soft at about 55 °C; for bright strips, a warm shop window or outdoors, PETG or ASA is the better choice.
 
+## LED tube holder
+
+{{ui:shape.tubeHolder}} opens the same window for a sign without covers: an open channel that an LED tube is pressed into, the bendy silicone kind sold as neon flex. {{ui:lightLetters.form}} switches between the two, so every word can be made either way.
+
+Take a flat body, an SVG or a text. A line that is not closed works too: an SVG without a fill, or a sketch with {{ui:sketch.strokeOn}} switched on. {{ui:lightLetters.way}} decides whether the channel follows the edge of the shape or the middle of its strokes.
+
+- **{{ui:lightLetters.tubeSize}}** and **{{ui:lightLetters.proud}}:** a tube 12 mm high that stands out 4 mm sits 8 mm deep in its channel.
+- **{{ui:lightLetters.bend}}** and **{{ui:lightLetters.corners}}:** a tube bent too tightly kinks and stays dark there. The channel is rounded for it, or the tube is cut in the corner. Where neither helps, the picture is red, and the note below it says from which size on the tube fits.
+- **{{ui:lightLetters.endRoom}}** and **{{ui:lightLetters.cutStep}}:** the window lists the pieces to cut, letter by letter. A tube has no branches: where strokes meet, one piece runs through and the other ends beside it.
+- **{{ui:lightLetters.tubeClearance}}** and **{{ui:lightLetters.grip}}:** print a short piece first and try it with your tube; they differ by a few tenths of a millimetre.
+
+Every piece needs wires of its own. They go out through the holes at its ends and are joined behind the sign. Buy the tube first: its description names its size, its bend radius and where it can be cut.
+
 ## Text on a circular arc
 
 Should the lettering not run straight but follow the edge of a coin, a lid or a ring? For that there is the setting {{ui:prop.textCurved}}.

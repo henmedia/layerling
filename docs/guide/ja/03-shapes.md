@@ -30,7 +30,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。{{ui:shape.linearRail}}は、キャリッジ付きの実寸のMGN9またはMGN12レールです。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
-- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、そして光る看板のパーツを作る{{ui:shape.lightLetters}}。くわしくは[テキスト](chapter:text)を見てください。
+- **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、{{ui:shape.tubeHolder}}、そして光る看板のパーツを作る{{ui:shape.lightLetters}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。{{ui:shape.lithophane}}は光を透かすと写真が浮かび上がる板で、{{ui:shape.lithophaneStand}}はそれを立てておく台です。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}。測るためだけの道具で、エクスポートしたファイルには入りません。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（窓、ドア、屋根、看板用の 9 つのスタイル）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}}、{{ui:shape.gratingPlatform}}。
@@ -207,6 +207,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.iconTag}} | 手持ちのSVG、PNG、JPGアイコンを色分けレイヤーにして作る印刷可能なバッジやタグです。印刷プレートを埋める枚数の指定もできます。 |
 | {{ui:shape.qrCode}} | URL、Wi-Fi接続、連絡先カード用の2色印刷に対応した立体QRコードです。{{ui:qrCode.style}}でコード単体、浮き彫り、彫り込みから選べます。 |
 | {{ui:shape.lightLetters}} | テキスト、平らなボディ、SVG から作る、光る看板のパーツです。1 文字ごとに、LED テープが入るケースと、光を通すカバーができます。カバーを壁の上にのせるか中にはめるかは{{ui:lightLetters.cover}}で選び、文字はバーや板でつなげます。 |
+| {{ui:shape.tubeHolder}} | 曲がるシリコン製のLEDチューブ（ネオンフレックス）をはめる、前が開いた溝です。立体やSVGの輪郭、開いた線、単語の文字に沿って作れます。チューブの大きさ、はみ出す長さ、どこまで曲がるかを決めると、切る長さをウィンドウが教えてくれます。 |
 
 **{{ui:library.section.decorative}}**
 

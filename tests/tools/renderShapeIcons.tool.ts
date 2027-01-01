@@ -1089,6 +1089,39 @@ describe("palette icon of the light letters", () => {
   });
 });
 
+describe("palette icon of the LED tube holder", () => {
+  it("renders a channel round a cat's head with the tube standing out of it", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { CrossSection } = runtime;
+    const [height, out] = [8, 4.5];
+    // Rounded as the tube bends, and cut open at the cheek, where the two ends of the tube meet.
+    const head = new CrossSection([[[-19, -20], [-25, -4], [-22, 26], [-8, 15], [8, 15], [22, 26], [25, -4], [19, -20]]], "EvenOdd").offset(-4, "Round", 2, 48).offset(8, "Round", 2, 48).offset(-4, "Round", 2, 48);
+    const band = (half: number) => head.offset(half, "Round", 2, 48).subtract(head.offset(-half, "Round", 2, 48));
+    const channel = band(5).extrude(height).subtract(band(3.2).extrude(height).translate([0, 0, 1.5]));
+    const tube = band(2.9).subtract(new CrossSection([[[-11, -40], [11, -40], [11, -8], [-11, -8]]], "EvenOdd")).extrude(height + out - 1.5).translate([0, 0, 1.5]);
+    const mesh = channel.add(tube).getMesh();
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const positions: number[] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 1) {
+      const at = mesh.triVerts[index] * mesh.numProp;
+      // The kernel's z is up; the picture's y is.
+      positions.push(mesh.vertProperties[at], mesh.vertProperties[at + 2], -mesh.vertProperties[at + 1]);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/tubeHolder.png",
+      height: height + out,
+      lay: false,
+      azimuth: 22,
+      elevation: 58,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the torus", () => {
   it("renders a donut with a round profile, as the editor builds it", () => {
     // The old picture was SketchForge's flat ring with a square profile (reported by DrJones).

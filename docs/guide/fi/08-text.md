@@ -220,6 +220,19 @@ Tekstin sijasta voit valita kohdan {{ui:lightLetters.source.outline}}: valitse e
 
 Muutama vinkki kokoamiseen: tumma tai musta kotelo pitää valon sisällä, ja valkoinen nauha valkoisen kannen alla on kirkkain. Aseta nauha paikalleen ennen kuin painat kannet kiinni, ja kokeile sitä ensin. Käytä vain pienoisjännitteisiä nauhoja (5, 12 tai 24 V) ja niille sopivaa virtalähdettä, älä koskaan verkkojännitettä tulostetussa kotelossa. PLA pehmenee noin 55 °C:ssa; kirkkaille nauhoille, lämpimään näyteikkunaan tai ulkokäyttöön PETG tai ASA on parempi valinta.
 
+## LED-letkun pidike
+
+{{ui:shape.tubeHolder}} avaa saman ikkunan kylttiä varten, jossa ei ole kansia: avoin ura, johon painetaan LED-letku, taipuisa silikoniletku, jota myydään nimellä neon flex. Kohdassa {{ui:lightLetters.form}} vaihdat näiden välillä, joten jokaisen sanan voi tehdä kummallakin tavalla.
+
+Valitse litteä kappale, SVG tai teksti. Myös avoin viiva käy: SVG ilman täyttöä tai luonnos, jossa {{ui:sketch.strokeOn}} on päällä. {{ui:lightLetters.way}} ratkaisee, seuraako ura muodon reunaa vai sen viivojen keskikohtaa.
+
+- **{{ui:lightLetters.tubeSize}}** ja **{{ui:lightLetters.proud}}:** 12 mm korkea letku, joka työntyy ulos 4 mm, on urassaan 8 mm syvällä.
+- **{{ui:lightLetters.bend}}** ja **{{ui:lightLetters.corners}}:** liian tiukasti taivutettu letku taittuu ja jää siitä kohdasta pimeäksi. Ura pyöristetään sitä varten, tai letku katkaistaan kulmassa. Jos kumpikaan ei auta, kuva on punainen, ja sen alla lukee, mistä koosta alkaen letku mahtuu.
+- **{{ui:lightLetters.endRoom}}** ja **{{ui:lightLetters.cutStep}}:** ikkuna luettelee leikattavat palat kirjain kirjaimelta. Letkussa ei ole haaroja: missä viivat kohtaavat, yksi pala jatkuu läpi ja toinen päättyy sen viereen.
+- **{{ui:lightLetters.tubeClearance}}** ja **{{ui:lightLetters.grip}}:** tulosta ensin lyhyt pala ja kokeile sitä omalla letkullasi; letkuissa on muutaman kymmenesosamillimetrin eroja.
+
+Jokainen pala tarvitsee omat johtonsa. Ne kulkevat ulos päiden rei'istä ja liitetään yhteen kyltin takana. Osta letku ensin: sen kuvauksessa on koko, taivutussäde ja katkaisukohdat.
+
 ## Teksti ympyrän kaarella
 
 Haluatko, ettei teksti kulje suorana vaan seuraa kolikon, kannen tai sormuksen reunaa? Sitä varten on asetus {{ui:prop.textCurved}}.

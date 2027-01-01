@@ -44,7 +44,7 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
 
 /** Entries made in a window of their own, from a picture or a text: there is no list of settings to read. */
 export const windowEntry = (id: string) =>
-  id === "iconTag" ? say("windowIconTag") : id === "qrCode" ? say("windowQrCode") : id === "lightLetters" ? say("windowLightLetters") : id === "toolInsert" ? say("windowToolInsert") : "";
+  id === "iconTag" ? say("windowIconTag") : id === "qrCode" ? say("windowQrCode") : id === "lightLetters" || id === "tubeHolder" ? say("windowLightLetters") : id === "toolInsert" ? say("windowToolInsert") : "";
 
 export const hasCard = (id: string) => id in CARDS;
 

@@ -220,6 +220,19 @@ Selain teks, anda boleh menggunakan {{ui:lightLetters.source.outline}}: pilih da
 
 Beberapa petua untuk memasangnya: perumah gelap atau hitam menahan cahaya di dalam, dan jalur LED putih di bawah penutup putih paling terang. Pasang jalur LED sebelum anda menekan penutup, dan cuba nyalakannya dahulu. Gunakan jalur LED voltan rendah sahaja (5, 12 atau 24 V) dengan bekalan kuasa yang sesuai, dan jangan sekali-kali menyambungkan elektrik rumah terus ke dalam perumah bercetak. PLA melembut pada kira-kira 55 °C; untuk jalur LED yang terang, tingkap kedai yang panas atau di luar rumah, PETG atau ASA ialah pilihan yang lebih baik.
 
+## Pemegang tiub LED
+
+{{ui:shape.tubeHolder}} membuka tetingkap yang sama untuk papan tanda tanpa penutup: saluran terbuka tempat tiub LED ditekan masuk, jenis silikon lentur yang dijual sebagai neon flex. Di {{ui:lightLetters.form}} anda bertukar antara kedua-duanya, jadi setiap perkataan boleh dibuat dengan dua cara.
+
+Gunakan jasad rata, SVG atau teks. Garisan yang tidak tertutup pun boleh: SVG tanpa isian, atau lakaran dengan {{ui:sketch.strokeOn}} dihidupkan. {{ui:lightLetters.way}} menentukan sama ada saluran mengikut tepi bentuk atau tengah garisannya.
+
+- **{{ui:lightLetters.tubeSize}}** dan **{{ui:lightLetters.proud}}:** tiub setinggi 12 mm yang terkeluar 4 mm duduk sedalam 8 mm dalam salurannya.
+- **{{ui:lightLetters.bend}}** dan **{{ui:lightLetters.corners}}:** tiub yang dilentur terlalu rapat akan terlipat dan gelap di situ. Saluran dibulatkan untuknya, atau tiub dipotong di sudut. Di tempat yang kedua-duanya tidak membantu, gambar berwarna merah dan nota di bawahnya menyatakan saiz yang membolehkan tiub muat.
+- **{{ui:lightLetters.endRoom}}** dan **{{ui:lightLetters.cutStep}}:** tetingkap menyenaraikan kepingan yang perlu dipotong, huruf demi huruf. Tiub tidak bercabang: di tempat garisan bertemu, satu kepingan terus dan yang satu lagi berakhir di sebelahnya.
+- **{{ui:lightLetters.tubeClearance}}** dan **{{ui:lightLetters.grip}}:** cetak kepingan pendek dahulu dan cuba dengan tiub anda; ada perbezaan beberapa persepuluh milimeter.
+
+Setiap kepingan memerlukan wayarnya sendiri. Wayar keluar melalui lubang di hujungnya dan disambung di belakang papan tanda. Beli tiub dahulu: keterangannya menyatakan saiz, jejari lenturan dan tempat ia boleh dipotong.
+
 ## Teks pada lengkok bulatan
 
 Adakah tulisan tidak sepatutnya berjalan lurus tetapi mengikut pinggir syiling, penutup, atau cincin? Untuk itu terdapat tetapan {{ui:prop.textCurved}}.

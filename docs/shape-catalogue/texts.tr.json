@@ -371,6 +371,10 @@
   "about": "Işıklı bir tabelanın parçaları: her harf için içinde LED şeride yer olan bir kasa ve önüne gelen açık renkli bir kapak.",
   "example": "Bir kafenin vitrini için OPEN tabelası."
  },
+ "tubeHolder": {
+  "about": "Neon flex de denen esnek silikon LED hortum için açık bir kanal: bir cismin ya da SVG'nin dış hattı boyunca, açık bir çizgi boyunca ya da bir kelimenin harflerinden geçerek.",
+  "example": "Duvar için ışıklı bir kedi."
+ },
  "star": {
   "about": "3 ila 32 köşeli bir yıldız.",
   "example": "Ağaç tepesi süsü."
