@@ -5270,7 +5270,7 @@ function madeOfTurnedParts(shape: WorkplaneShape): boolean {
  * touched; a cut through one may take a piece of the body beside it along (GP55-43). With `cracked`, what the cut took must
  * be what the two have in common: when it is not, the body is cut again with its points moved by a hair.
  */
-function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter: ManifoldSolid, cracked: boolean, created: ManifoldSolid[]): ManifoldSolid {
+function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter: ManifoldSolid, cracked: boolean, created: ManifoldSolid[], sourceMesh?: MeshData): ManifoldSolid {
   /** What is left, and how much is neither in that nor in what was taken out. */
   const cutApart = (body: ManifoldSolid) => {
     const [common, rest] = body.split(cutter);
@@ -5287,6 +5287,32 @@ function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter:
   if (cut.status() !== "NoError" || !(lost > enough)) return cut;
   let best = cut;
   let bestLost = lost / 2;
+  const tryShaken = (base: MeshData, verifyVolume: boolean) => {
+    for (const shake of [...SHAKES, ...MORE_SHAKES]) {
+      const moved = shakenMesh(base, shake);
+      const read = meshDataToManifoldMesh(runtime, moved.mesh, false);
+      let middled: ManifoldSolid;
+      try {
+        read.tolerance = 0;
+        middled = runtime.Manifold.ofMesh(read);
+      } catch (error) {
+        if (isKernelMemoryFault(error)) throw error;
+        continue;
+      } finally {
+        disposeManifold(read);
+      }
+      created.push(middled);
+      if (middled.status() !== "NoError") continue;
+      const shaken = middled.translate(moved.middle);
+      created.push(shaken);
+      if (verifyVolume && Math.abs(shaken.volume() - solid.volume()) > enough) continue;
+      const { rest, lost: restLost } = cutApart(shaken);
+      if (rest.status() !== "NoError" || restLost >= bestLost) continue;
+      best = rest;
+      bestLost = restLost;
+      if (bestLost <= enough) break;
+    }
+  };
   const mesh = solid.getMesh();
   let data: MeshData;
   try {
@@ -5294,28 +5320,12 @@ function cutWithoutLoss(runtime: ManifoldToplevel, solid: ManifoldSolid, cutter:
   } finally {
     disposeManifold(mesh);
   }
-  for (const shake of [...SHAKES, ...MORE_SHAKES]) {
-    const moved = shakenMesh(data, shake);
-    const read = meshDataToManifoldMesh(runtime, moved.mesh, false);
-    let middled: ManifoldSolid;
-    try {
-      read.tolerance = 0;
-      middled = runtime.Manifold.ofMesh(read);
-    } catch (error) {
-      if (isKernelMemoryFault(error)) throw error;
-      continue;
-    } finally {
-      disposeManifold(read);
-    }
-    created.push(middled);
-    if (middled.status() !== "NoError") continue;
-    const shaken = middled.translate(moved.middle);
-    created.push(shaken);
-    const { rest, lost: restLost } = cutApart(shaken);
-    if (rest.status() !== "NoError" || restLost >= bestLost) continue;
-    best = rest;
-    bestLost = restLost;
-    if (bestLost <= enough) break;
+  tryShaken(data, false);
+  // If `solid` was already read with a shaken fallback that baked in a pinched crease, shaking `solid.getMesh()`
+  // preserves that crease; retrying fresh shakes on the original un-folded `sourceMesh` avoids it.
+  if (bestLost > enough && sourceMesh && sourceMesh.faces.length <= MAX_SHAKEN_FACES && Math.abs(drawnMeshVolume(sourceMesh) - solid.volume()) <= enough) {
+    const told = meshWithShellsApart(sourceMesh, false, false);
+    if (told) tryShaken(told, true);
   }
   return best;
 }
@@ -5362,7 +5372,7 @@ async function manifoldBooleanMeshShape(selection: WorkplaneShape[], triangleLim
         if (cutterShapes.length === 0) return solid;
         const cutterSolid = shapesToManifoldUnion(runtime, cutterShapes, created, true);
         if (!cutterSolid) return null;
-        const cut = cutWithoutLoss(runtime, solid, cutterSolid, solids.some(madeOfTurnedParts), created);
+        const cut = cutWithoutLoss(runtime, solid, cutterSolid, solids.some(madeOfTurnedParts), created, solids.length === 1 ? sourceMesh : undefined);
         if (cut.status() !== "NoError") return null;
         if (cut.numTri() < 1) {
           if (options.outcome && Math.abs(solid.volume()) > 1e-6) options.outcome.consumed = true;
@@ -5894,10 +5904,12 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
       let result = shapesToManifoldUnion(runtime, solids, created, true);
       if (!result) return null;
       const initialVolume = Math.abs(result.volume());
+      let uncutMesh: MeshData | undefined = solids.length === 1 ? sourceMesh : undefined;
       if (activeOuterHoles.length) {
         const cutter = shapesToManifoldUnion(runtime, activeOuterHoles.map(padded), created, true);
         if (!cutter) return null;
-        result = cutWithoutLoss(runtime, result, cutter, cracked, created);
+        result = cutWithoutLoss(runtime, result, cutter, cracked, created, uncutMesh);
+        uncutMesh = undefined;
       }
       for (const set of bundleSets) {
         // The bore of a tube in the bundle (#892) passes the bundle's other solids by, as its holes do, but not its own
@@ -5919,7 +5931,8 @@ async function manifoldBundleCutShape(selected: WorkplaneShape[], triangleLimit:
             cutter = cutter.subtract(kept);
             created.push(cutter);
           }
-          result = cutWithoutLoss(runtime, result, cutter, cracked, created);
+          result = cutWithoutLoss(runtime, result, cutter, cracked, created, uncutMesh);
+          uncutMesh = undefined;
         }
       }
       if (result.status() !== "NoError") return null;
