@@ -29,9 +29,13 @@ describe("numbers of a damaged design file", () => {
     for (const value of [3, 24, most / 2, most]) expect((await reopenedWith(kind, field, String(value)))[field]).toBe(value);
   });
 
-  it("a height above the plate that is no number is refused, and a missing one is not", async () => {
-    for (const written of ["\"x\"", "[]", "1e999", "{}"]) await expect(reopenedWith("box", "elevation", written)).rejects.toThrow(/elevation must be a finite number/);
-    expect((await reopenedWith("box", "elevation", "null")).width).toBe(shapeOf("box").width);
+  it.each([["polygon", "sides"], ["pyramid", "sides"], ["cylinder", "segments"], ["sphere", "steps"]] as const)("a %s with %s that is no number is divided as if none was set", async (kind, field) => {
+    for (const written of ["\"1000000000\"", "[1000000000]", "{}", "true"]) expect((await reopenedWith(kind, field, written))[field]).toBeUndefined();
+  });
+
+  it("a height above the plate that is no number is read like a missing one, and the design opens", async () => {
+    const missing = (await reopenedWith("box", "elevation", "null")).elevation;
+    for (const written of ["\"x\"", "[]", "1e999", "{}"]) expect((await reopenedWith("box", "elevation", written)).elevation).toBe(missing);
     expect((await reopenedWith("box", "elevation", "-3.5")).elevation).toBe(-3.5);
   });
 

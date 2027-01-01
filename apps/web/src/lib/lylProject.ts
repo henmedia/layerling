@@ -2505,13 +2505,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   stringValue(definition.color, `${label}.color`);
   ["x", "z", "size", "width", "depth", "height", "rotation"].forEach((field) => finiteNumber(definition[field], `${label}.${field}`));
   // (null as well as left out: a number that was not finite came out of JSON as null, and such a file opened before.)
-  for (const field of ["y", "elevation", "rotationX", "rotationZ"] as const) {
+  for (const field of ["y", "rotationX", "rotationZ"] as const) {
     if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
   }
   // How finely a round body is divided: a count far beyond what any control gives kept the page busy for good.
+  // What is no number counts as not set, so the other bodies of the design still open.
   for (const [field, most] of MAX_DIVISIONS) {
-    if (typeof definition[field] === "number" && definition[field] > most) definition[field] = most;
+    const value = definition[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "number") delete definition[field];
+    else if (value > most) definition[field] = most;
   }
+  // A height above the plate that is no number is read as a missing one is, which a number without a value is saved as.
+  if (definition.elevation !== undefined && !Number.isFinite(definition.elevation)) definition.elevation = null;
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
