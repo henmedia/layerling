@@ -23,6 +23,9 @@ import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
+import { createLithophaneGeometry, createLithophaneStandGeometry } from "@/lib/lithophane/geometry";
+import { lithophaneMesh } from "@/lib/lithophane/mesh";
+import { lithophaneStandMesh } from "@/lib/lithophane/standMesh";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry, profileBarLoops } from "@/lib/profileBar";
 import { corrugatedLoop, createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
@@ -1278,6 +1281,13 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
       break;
+    // Without its light: the body, whatever the view shows.
+    case "lithophane":
+      geometry = createLithophaneGeometry({ ...shape, lithophane: { ...shape.lithophane, glow: false } });
+      break;
+    case "lithophaneStand":
+      geometry = createLithophaneStandGeometry(shape);
+      break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0
         ? createRoundedPolygonGeometry(width, height, depth, shape.sides ?? 6, shape.cornerFillet ?? 0, Boolean(shape.polygonFlat))
@@ -1343,6 +1353,15 @@ function rawPositionsToMeshData(name: string, rawPositions: Float32Array | numbe
   return { name, vertices, faces };
 }
 
+/** A closed mesh as it is, its corners shared: a fine one is a sixth of what it would be with corners for every triangle. */
+function indexedMeshData(name: string, positions: Float32Array, indices: Uint32Array): MeshData {
+  const vertices: Vec3[] = new Array(positions.length / 3);
+  for (let i = 0; i < vertices.length; i += 1) vertices[i] = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+  const faces: [number, number, number][] = new Array(indices.length / 3);
+  for (let i = 0; i < faces.length; i += 1) faces[i] = [indices[i * 3], indices[i * 3 + 1], indices[i * 3 + 2]];
+  return { name, vertices, faces };
+}
+
 function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
   if (!shapeFlare(shape)) {
     if (shape.kind === "vase") {
@@ -1373,6 +1392,10 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
     if (shape.kind === "tyre" || shape.kind === "rim") {
       // A tyre's and a rim's triangles as the kernel joined them (Discussion #2875), not through the view's rounded normals.
       return rawPositionsToMeshData(sanitizeName(shape.name), wheelTriangles(shape.kind, { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }));
+    }
+    if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
+      const { positions, indices } = shape.kind === "lithophane" ? lithophaneMesh(shape) : lithophaneStandMesh(shape);
+      return indexedMeshData(sanitizeName(shape.name), positions, indices);
     }
     if (shape.kind === "pipeFitting") {
       const { positions, indices } = pipeFittingRawMesh(pipeFittingFieldsOf(shape));

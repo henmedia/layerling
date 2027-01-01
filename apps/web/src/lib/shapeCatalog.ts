@@ -346,6 +346,8 @@ function brailleInitialSettings(customization?: ShapeCustomization) {
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_EAR_LENGTH, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SPACER, DEFAULT_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampEarLength, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { lithophaneStartSize, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPartEntryPartCount, archPartModelOf, archPartModelText, archPartNaturalSize, normalizeArchPartScale } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -448,6 +450,8 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "crescent", name: "Crescent", src: "assets/editor/shape-icons-gray/crescent.png", menuIcon: "assets/editor/shape-icons-gray/crescent.png", kind: "crescent", color: "#f5c518" },
   { id: "patties", name: "Patties", src: "assets/editor/shape-icons-gray/patties.png", menuIcon: "assets/editor/shape-icons-gray/patties.png", kind: "patties", color: "#c9682e" },
   { id: "pictureFrame", name: "Picture frame", src: "assets/editor/shape-icons-gray/pictureFrame.png", menuIcon: "assets/editor/shape-icons-gray/pictureFrame.png", kind: "pictureFrame", color: "#a0713f" },
+  { id: "lithophane", name: "Lithophane", src: "assets/editor/shape-icons-gray/lithophane.png", menuIcon: "assets/editor/shape-icons-gray/lithophane.png", colorIcon: "assets/editor/shape-icons-color/lithophane.png", kind: "lithophane", color: "#e9e4d9" },
+  { id: "lithophaneStand", name: "Lithophane stand", src: "assets/editor/shape-icons-gray/lithophaneStand.png", menuIcon: "assets/editor/shape-icons-gray/lithophaneStand.png", kind: "lithophaneStand", color: "#8a6f55" },
   { id: "windowFrame", name: "Window frame", src: "assets/editor/shape-icons-gray/windowFrame.png", menuIcon: "assets/editor/shape-icons-gray/windowFrame.png", kind: "windowFrame", color: "#e8e4da" },
   { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "cagedLadder", name: "Caged ladder", src: "assets/editor/shape-icons-gray/cagedLadder.png", menuIcon: "assets/editor/shape-icons-gray/cagedLadder.png", kind: "cagedLadder", color: "#9aa3ab" },
@@ -1047,6 +1051,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // A picture frame's box is the frame's own size, which its settings give (pictureFrameShape.ts).
     return pictureFrameNaturalSize(undefined);
   }
+  // A lithophane starts as wide as a postcard and as high as its photo makes it (lithophane/edit.ts).
+  if (kind === "lithophane") return lithophaneStartSize({});
+  if (kind === "lithophaneStand") return lithophaneStandStart({});
   if (kind === "windowFrame") {
     // The N-scale office window of Discussion #2490: 18 x 8 mm with three openings, 1.2 mm thick.
     return { ...DEFAULT_WINDOW_FRAME_SIZE };
@@ -2244,6 +2251,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     paint: shape.paint,
     vase: shape.vase,
     pictureFrame: shape.pictureFrame,
+    lithophane: shape.lithophane,
+    lithophaneStand: shape.lithophaneStand,
     vasePartOf: shape.vasePartOf,
     vaseAssembled: shape.vaseAssembled,
     gridfinityKeyOf: shape.gridfinityKeyOf,
@@ -2296,7 +2305,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, pipeFitting: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, tyre: true, rim: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, lithophane: true, lithophaneStand: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, tyre: true, rim: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2812,6 +2821,8 @@ export function makeShapeFromAsset(
     archPartPotUpright: asset.kind === "archPart" ? true : undefined,
     archPartScale: asset.kind === "archPart" ? normalizeArchPartScale(customization.archPartScale) : undefined,
     pictureFrame: asset.kind === "pictureFrame" ? normalizePictureFrameSettings(undefined) : undefined,
+    lithophane: asset.kind === "lithophane" ? normalizeLithophaneSettings(undefined) : undefined,
+    lithophaneStand: asset.kind === "lithophaneStand" ? normalizeLithophaneStandSettings(undefined) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
     sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "head" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "keyhole" || asset.kind === "torus" ? customization.sides : asset.kind === "egg" ? normalizeEggSides(customization.sides) : asset.kind === "sector" ? normalizeSectorSides(customization.sides) : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "trapezohedron" ? normalizeTrapezohedronSides(customization.sides) : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,

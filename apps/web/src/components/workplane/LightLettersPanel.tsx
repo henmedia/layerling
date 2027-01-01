@@ -228,15 +228,24 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
   };
   const outline = settings.source === "outline" ? taken?.outline ?? null : null;
 
+  // Layout and glow do not affect the 2D plan: toggling them skips recomputing lightLettersPlan.
+  const planKey = useMemo(() => {
+    const { layout: _layout, lit: _lit, ...forPlan } = settings;
+    return JSON.stringify(forPlan);
+  }, [settings]);
+  const planSettingsRef = useRef(settings);
+  planSettingsRef.current = settings;
+
   // The sign worked out anew a moment after a setting last changed, once the letters are here.
   useEffect(() => {
     let wanted = true;
+    const current = planSettingsRef.current;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
-          await loadLightLetterFonts(settings);
+          await loadLightLetterFonts(current);
           const runtime = await getManifoldRuntime();
-          if (wanted) setPlan(lightLettersPlan(runtime, settings, outline));
+          if (wanted) setPlan(lightLettersPlan(runtime, current, outline));
         } catch (reason) {
           if (wanted) setError(localizedThrownError(reason, t("lightLetters.failed")));
         }
@@ -246,7 +255,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
       wanted = false;
       window.clearTimeout(timer);
     };
-  }, [settings, outline, fontRound]);
+  }, [planKey, outline, fontRound]);
 
   const length = (value: number) => formatLengthWithUnit(value, { ...workspace, accuracy: Math.min(workspace.accuracy, 1) as WorkplaneWorkspaceSettings["accuracy"] });
   const named = (letters: readonly string[]) => {

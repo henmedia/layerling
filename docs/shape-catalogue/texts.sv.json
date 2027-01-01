@@ -395,6 +395,14 @@
   "about": "En tavelram med profillist, plats för glas och baksida och nyckelhål att hänga den i.",
   "example": "En ram till ett 10 × 15 cm-foto."
  },
+ "lithophane": {
+  "about": "Ett foto som en tunn platta som visar bilden när ljuset lyser igenom: platt, böjd, som en rund lampa eller som en lykta med fyra sidor.",
+  "example": "Ett familjefoto som nattlampa."
+ },
+ "lithophaneStand": {
+  "about": "En list med ett spår för en platt litofani, eller en rund eller fyrkantig sockel för en lampa, med plats för ett LED-värmeljus eller en E27- eller E14-lamphållare.",
+  "example": "Ett ställ för en fotoplatta i fönstret."
+ },
  "ruler": {
   "about": "Ett mätverktyg som aldrig exporteras.",
   "example": "Kontrollera ett avstånd på plattan."

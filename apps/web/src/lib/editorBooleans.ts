@@ -672,6 +672,8 @@ const WALL_WIDENED_PARAMETRIC_KINDS: ReadonlySet<WorkplaneShape["kind"]> = new S
   "counterbore",
   "doubleCountersink",
   "pictureFrame",
+  "lithophane",
+  "lithophaneStand",
   "windowFrame",
   "gratingPlatform",
   "cove",
@@ -6791,7 +6793,8 @@ export function groupOpensAsDrawn(group: WorkplaneShape): boolean {
     if (!resized) return true;
     // A print-in-place bearing keeps its bore, clearance, ridge depth and circular footprint when reopened,
     // and braille keeps its ISO 17049 dot spacing, so a group that stretches it does not draw what restoreGroupedChildren produces.
-    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "pipeFitting" || ((child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))) && !child.importedMesh && !child.cadBrep) return false;
+    // Nor for a lithophane and its stand, which keep their thicknesses and their slot.
+    if ((child.kind === "bearing" || child.kind === "egg" || child.kind === "braille" || child.kind === "lithophane" || child.kind === "lithophaneStand" || child.kind === "pipeFitting" || ((child.kind === "tube" || child.kind === "ring") && tubeHasActiveBell(child))) && !child.importedMesh && !child.cadBrep) return false;
     // A pipe clamp made wider and higher takes its mm settings along when opened. Stretched in height alone it opens as it
     // did in 1.218.0, its screw holes round: its exact edges keep their numbers.
     if (child.kind === "pipeClamp" && !child.importedMesh && !child.cadBrep && !even(partScale.height, 1) && !(even(partScale.width, 1) && even(partScale.depth, 1))) return false;

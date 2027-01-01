@@ -395,6 +395,14 @@
   "about": "En bilderamme med list, plass til glass og bakplate og nøkkelhull til å henge den opp.",
   "example": "En ramme til et foto på 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Et foto som en tynn plate som viser bildet når lyset skinner gjennom: flat, buet, som en rund lampe eller som en lanterne med fire sider.",
+  "example": "Et familiebilde som nattlampe."
+ },
+ "lithophaneStand": {
+  "about": "En list med et spor til en flat litofani, eller en rund eller firkantet fot til en lampe, med plass til et LED-telys eller en E27- eller E14-sokkel.",
+  "example": "En holder til en fotoplate i vinduskarmen."
+ },
  "ruler": {
   "about": "Et måleverktøy som aldri eksporteres.",
   "example": "Kontrollere en avstand på platen."

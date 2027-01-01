@@ -395,6 +395,14 @@
   "about": "Bingkai gambar dengan profil hiasan, ruang untuk kaca dan alas belakang, serta lubang kunci untuk digantung.",
   "example": "Bingkai untuk foto 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Foto sebagai plat nipis yang memaparkan gambar apabila cahaya menembusinya: rata, melengkung, sebagai lampu bulat atau tanglung empat sisi.",
+  "example": "Foto keluarga sebagai lampu malam."
+ },
+ "lithophaneStand": {
+  "about": "Bar berslot untuk litofan rata, atau tapak bulat atau segi empat untuk lampu, dengan ruang untuk lilin teh LED atau soket E27 atau E14.",
+  "example": "Pemegang untuk plat foto di ambang tingkap."
+ },
  "ruler": {
   "about": "Alat pengukur yang tidak pernah dieksport.",
   "example": "Menyemak jarak di atas plat."

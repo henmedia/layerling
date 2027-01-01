@@ -395,6 +395,14 @@
   "about": "En billedramme med profilliste, plads til glas og bagplade og nøglehuller til ophæng.",
   "example": "En ramme til et foto på 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Et foto som en tynd plade, der viser billedet, når lyset skinner igennem: flad, buet, som en rund lampe eller som en lanterne med fire sider.",
+  "example": "Et familiefoto som natlampe."
+ },
+ "lithophaneStand": {
+  "about": "En liste med en slids til en flad litofani eller en rund eller firkantet sokkel til en lampe, med plads til et LED-fyrfadslys eller en E27- eller E14-fatning.",
+  "example": "En holder til en fotoplade i vindueskarmen."
+ },
  "ruler": {
   "about": "Et måleværktøj, der aldrig eksporteres.",
   "example": "Kontrol af en afstand på pladen."

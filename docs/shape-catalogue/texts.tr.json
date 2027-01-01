@@ -395,6 +395,14 @@
   "about": "Çıtalı, cam ve arkalık için yeri, asmak için anahtar delikleri olan bir resim çerçevesi.",
   "example": "10 × 15 cm fotoğraf için çerçeve."
  },
+ "lithophane": {
+  "about": "İçinden ışık geçtiğinde resmi gösteren ince bir plaka hâlinde bir fotoğraf: düz, kavisli, yuvarlak lamba ya da dört yüzlü fener olarak.",
+  "example": "Gece lambası olarak bir aile fotoğrafı."
+ },
+ "lithophaneStand": {
+  "about": "Düz bir litofan için yarıklı bir çıta ya da bir lamba için yuvarlak veya kare bir kaide; LED tealight muma ya da E27 veya E14 duya yer vardır.",
+  "example": "Pencere pervazında duran fotoğraf levhası için bir ayaklık."
+ },
  "ruler": {
   "about": "Asla dışa aktarılmayan bir ölçüm aracı.",
   "example": "Tablada bir mesafeyi kontrol etmek."

@@ -156,6 +156,7 @@ import { cornerRadiusDragPatch, endRadiusDragPatch } from "@/lib/roundedBoxGeome
 import { narrowCrossWidth, narrowEndWidth, normalizeSlopeSide, SLOPE_MIN_END, slopeAlongWidth, slopeEndHeight } from "@/lib/slopeAlong";
 import { TransformOverlay, captureLostMidDrag, pointerOwnsDrag, useHeldPointers, continuousSnappedWheelRotation, rotationNeedleAngle, getElevationMeasureKey, measureKeyForHandle, ROTATION_WHEEL_SHIFT_SNAP_DEGREES, ROTATION_WHEEL_SNAP_DEGREES, snappedRotationDelta, snappedWheelRotation, type DimensionMark, type EditingCorner, type EditingDimension, type EditingRotation, type PinnedRotationWheelView, type RotationAxis, type RotationPlaneView, type RotationReadout, type TransformHandleKind, type TransformOverlayState } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
+import type { LithophaneCompanionKind } from "@/lib/lithophane/edit";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, BlendDetail, GridSize, MeasurementAccuracy, ShapeAsset, WorkplaneNote, WorkplaneNoteAnchor, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { guideLines, referencePoints } from "@/lib/workplaneNotes";
 import { guideLineAxisTargets, guideLineIntersections, noteToGuideLine, type GuideLineSegment } from "@/lib/guideLines";
@@ -462,6 +463,8 @@ type WorkplaneViewportProps = {
   onPanelScaleHole?: (measure?: number) => void;
   /** Lays the rim into the selected tyre, or the tyre onto the selected rim (Discussion #2875). */
   onWheelCompanion?: () => void;
+  /** Adds what a lithophane stands on, or a picture frame it goes into, beside it. */
+  onLithophaneCompanion?: (kind: LithophaneCompanionKind) => void;
   /** Puts the selected D-Sub opening's screw holes beside it. */
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
@@ -2907,6 +2910,7 @@ export function WorkplaneViewport({
   onArchPartCutout,
   onPanelScaleHole,
   onWheelCompanion,
+  onLithophaneCompanion,
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
@@ -9212,9 +9216,9 @@ export function WorkplaneViewport({
     setEditingRotation({
       axis,
       handleKey,
-      // Half the box's width with its two direction buttons.
+      // Half the box's width with its two direction buttons, and its half-height (matching pointInFreeArea).
       x: clamp(x, 64, Math.max(64, (transformOverlayRef.current?.width ?? 900) - 64)),
-      y: clamp(y, 38, Math.max(38, (transformOverlayRef.current?.height ?? 600) - 38)),
+      y: clamp(y, 20, Math.max(20, (transformOverlayRef.current?.height ?? 600) - 20)),
       value,
       original: value,
     });
@@ -14961,6 +14965,7 @@ export function WorkplaneViewport({
           onArchPartCutout={onArchPartCutout}
           onPanelScaleHole={onPanelScaleHole}
           onWheelCompanion={onWheelCompanion}
+          onLithophaneCompanion={onLithophaneCompanion}
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}

@@ -69,7 +69,7 @@ describe("labels for the compartments, cut into the lid (real Manifold kernel)",
     // The defaults' own list is never handed out to be changed.
     expect(normalizeLidOptions().labels).not.toBe(LID_DEFAULTS.labels);
     expect(["plug", "cap", "both", "flat"].every((type) => lidLabelsFit({ type } as LidOptions))).toBe(true);
-    expect(["screw", "screwIn", "bayonet", "slide"].some((type) => lidLabelsFit({ type } as LidOptions))).toBe(false);
+    expect(["screw", "screwIn", "bayonet", "bayonetIn", "slide"].some((type) => lidLabelsFit({ type } as LidOptions))).toBe(false);
   });
 
   it("puts each label over its compartment: outside on the plate's top, inside on its underside", async () => {

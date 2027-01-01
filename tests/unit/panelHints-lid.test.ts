@@ -36,6 +36,7 @@ export const SELF_EVIDENT_PANEL_LABELS = new Set<string>([
   "Lid thickness",
   "Lip depth",
   "Rim depth",
+  "Plug depth",
   "Lip and rim depth",
   "Lip wall",
   "Rim wall",
@@ -316,6 +317,7 @@ describe("hover help cards in lid, shell, adapter, cable, magnet, thread, suppor
       ["screw-pco1881+tether", lid({ type: "screw", threadStandard: "pco1881", tether: true })],
       ["screwIn+openThrough", lid({ type: "screwIn", openThrough: true })],
       ["bayonet", lid({ type: "bayonet", bayonetTurn: 45 })],
+      ["bayonetIn", lid({ type: "bayonetIn", bayonetTurn: 45 })],
       ["slide+stops", lid({ type: "slide", clickBumps: true, slideStops: true, slideStopBumps: "two" })],
       ["slideOver", lid({ type: "slideOver", clickBumps: true })],
     ];
@@ -363,6 +365,7 @@ describe("hover help cards in lid, shell, adapter, cable, magnet, thread, suppor
       ["solid", { ...ADAPTER_DEFAULTS, inside: "solid" }],
       ["wall", { ...ADAPTER_DEFAULTS, inside: "wall" }],
       ["openings", { ...ADAPTER_DEFAULTS, inside: "openings" }],
+      ["plug and sleeve", { ...ADAPTER_DEFAULTS, inside: "wall", joinA: "plug", joinB: "sleeve" }],
     ];
     const missing = states.flatMap(([name, settings]) =>
       findMissingHints("AdapterPanel", name, createElement(AdapterPanel, {

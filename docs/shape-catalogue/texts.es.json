@@ -395,6 +395,14 @@
   "about": "Un marco de fotos con moldura, espacio para cristal y trasera, y ojos de cerradura para colgarlo.",
   "example": "Un marco para una foto de 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Una foto en forma de placa fina que muestra la imagen cuando la luz la atraviesa: plana, curva, como lámpara redonda o como farol de cuatro lados.",
+  "example": "Una foto familiar como luz de noche."
+ },
+ "lithophaneStand": {
+  "about": "Una barra con una ranura para una litofanía plana, o una base redonda o cuadrada para una lámpara, con sitio para una vela de té LED o un portalámparas E27 o E14.",
+  "example": "Un soporte para una placa con foto en el alféizar."
+ },
  "ruler": {
   "about": "Una herramienta de medición que nunca se exporta.",
   "example": "Comprobar una distancia sobre la placa."

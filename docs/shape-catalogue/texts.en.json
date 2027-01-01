@@ -395,6 +395,14 @@
   "about": "A picture frame with a moulding, room for glass and backing, and keyholes to hang it.",
   "example": "A frame for a 10 × 15 cm photo."
  },
+ "lithophane": {
+  "about": "A photo as a thin plate, bent plate, round lamp or lantern: the picture appears when light shines through it.",
+  "example": "A family photo as a night light."
+ },
+ "lithophaneStand": {
+  "about": "A bar with a slot for a flat lithophane, or a base for a lamp with room for an LED tea light or a screw socket.",
+  "example": "A stand for a photo plate on the windowsill."
+ },
  "ruler": {
   "about": "A measuring tool that is never exported.",
   "example": "Checking a distance on the plate."

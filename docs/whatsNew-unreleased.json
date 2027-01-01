@@ -1,68 +1,53 @@
 [
   {
     "title": {
-      "en": "Sides at an angle",
-      "de": "Seiten im gewünschten Winkel",
-      "da": "Sider i en vinkel"
+      "en": "Lithophane: your photo, lit from behind",
+      "de": "Lithophanie: dein Foto im Gegenlicht",
+      "da": "Litofani: dit foto med lys bagfra"
     },
     "body": {
-      "en": "The “Taper” card now takes angles: one for the left and right side, one for the front and back. 0° is upright, plus gets wider towards the top, minus narrower.\n\nThe bottom stays as it is and the top follows. If you change the height later, the angle stays.",
-      "de": "Die Karte „Verjüngung“ nimmt jetzt auch Winkel: einen für die Seiten links und rechts, einen für vorn und hinten. 0° ist senkrecht, plus wird nach oben breiter, minus schmaler.\n\nUnten bleibt alles, wie es ist, oben passt es sich an. Ändert man später die Höhe, bleibt der Winkel.",
-      "da": "Kortet “Tilspidsning” tager nu også vinkler: én for venstre og højre side, én for for- og bagside. 0° er lodret, plus bliver bredere opad, minus smallere.\n\nBunden bliver, som den er, og toppen følger med. Ændrer du højden senere, bliver vinklen."
-    },
-    "image": {
-      "file": "taper-angle.jpg",
-      "width": 1200,
-      "height": 620
+      "en": "New under Decorative outlines: choose a photo and it becomes a thin plate that shows the picture when light shines through it, flat, curved, as a round lamp or as a lantern. A stand, a lamp base or a picture frame is one click away.\n\nLampshades now take photos in their own wall. Print with white filament, standing, with LED light only.",
+      "de": "Neu unter Zierformen: Wähle ein Foto, und daraus wird eine dünne Platte, die das Bild zeigt, wenn Licht hindurchscheint, flach, gebogen, als runde Lampe oder als Laterne. Ständer, Lampenfuß oder Bilderrahmen sind einen Klick entfernt.\n\nLampenschirme nehmen jetzt Fotos direkt in ihre Wand. Drucke mit weißem Filament, stehend, und beleuchte nur mit LED.",
+      "da": "Nyt under Dekorative omrids: vælg et foto, og det bliver en tynd plade, der viser billedet, når lyset skinner igennem, flad, buet, som rund lampe eller som lanterne. En holder, en lampefod eller en billedramme er ét klik væk.\n\nLampeskærme kan nu have fotos i selve væggen. Print med hvidt filament, stående, og brug kun LED-lys."
     },
     "guide": {
-      "section": "shapeSettings"
+      "section": "lithophane"
+    },
+    "image": {
+      "file": "lithophane.jpg",
+      "width": 1200,
+      "height": 380
     }
   },
   {
     "title": {
-      "en": "New: Drilling jig",
-      "de": "Neu: Bohrschablone",
-      "da": "Nyt: Boreskabelon"
+      "en": "Lid: a bayonet that locks inside",
+      "de": "Deckel: Bajonett, das innen schließt",
+      "da": "Låg: bajonet, der låser indeni"
     },
     "body": {
-      "en": "A printed plate guides your drill, so holes in wood or metal land exactly where they are in the design. Choose the screw and the drill follows; stops hold the plate at the edge of the workpiece.\n\nIt works for new spots and for the round holes a face already has, on flat faces, discs and pipes. You find it among the holes in the shape library and in the Thread insert window.",
-      "de": "Eine gedruckte Platte führt den Bohrer, damit Löcher in Holz oder Metall genau dort sitzen wie im Entwurf. Wähle die Schraube, der passende Bohrer ergibt sich daraus; Anschläge halten die Platte an der Kante des Werkstücks.\n\nDas geht für neue Stellen und für die runden Löcher, die eine Fläche schon hat, auf ebenen Flächen, Scheiben und Rohren. Du findest sie bei den Löchern in der Formenbibliothek und im Fenster des Gewindeeinsatzes.",
-      "da": "En printet plade styrer boret, så huller i træ eller metal sidder præcis som i designet. Vælg skruen, så følger boret med; anslag holder pladen mod kanten af emnet.\n\nDet virker til nye steder og til de runde huller, en flade allerede har, på plane flader, skiver og rør. Du finder den blandt hullerne i formbiblioteket og i vinduet til gevindindsatsen."
-    },
-    "image": {
-      "file": "drilling-jig.jpg",
-      "width": 1200,
-      "height": 770
+      "en": "In the Lid tool there is a new kind: Bayonet inside. The lugs sit on the inner wall of a round box, and the slots are on a plug under the lid, so the outside of the box stays smooth.\n\nPut the lid in, turn it clockwise, and it clicks. Nothing is cut out of the box, so a thin wall is enough, and both parts print without support.",
+      "de": "Im Deckel-Werkzeug gibt es eine neue Art: Bajonett innen. Die Nocken sitzen an der Innenwand einer runden Dose, die Nuten an einem Zapfen unter dem Deckel. So bleibt die Dose außen glatt.\n\nDeckel einsetzen, im Uhrzeigersinn drehen, und er rastet ein. Aus der Dose wird nichts herausgeschnitten, deshalb reicht eine dünne Wand, und beide Teile lassen sich ohne Stützen drucken.",
+      "da": "I lågværktøjet er der en ny slags: Bajonet indeni. Knasterne sidder på indervæggen af en rund dåse, og rillerne sidder på en tap under låget, så dåsen er glat udenpå.\n\nSæt låget i, drej det med uret, og det klikker. Der skæres ikke noget ud af dåsen, så en tynd væg er nok, og begge dele kan printes uden støtte."
     },
     "guide": {
-      "section": "drillJig"
+      "section": "lid"
     }
   },
   {
     "title": {
-      "en": "Thread insert and magnet pocket: several holes at once",
-      "de": "Gewindeeinsatz und Magnet-Tasche: mehrere Löcher auf einmal",
-      "da": "Gevindindsats og magnetlomme: flere huller på én gang"
+      "en": "Adapter: push it on and pull it off",
+      "de": "Adapter: aufstecken und abziehen",
+      "da": "Adapter: sæt den på, og træk den af"
     },
     "body": {
-      "en": "Set the holes in a row, in a circle, along the edge or in the corners, and the same again on the opposite side or on other faces. On a ring, one click finds the middle. You see every hole beforehand: green fits, red does not.",
-      "de": "Setze die Löcher in einer Reihe, im Kreis, entlang der Kante oder in den Ecken, und dasselbe noch einmal auf der gegenüberliegenden Seite oder auf anderen Flächen. Auf einem Ring findet ein Klick die Mitte. Du siehst jedes Loch vorher: Grün passt, Rot nicht.",
-      "da": "Sæt hullerne i en række, i en cirkel, langs kanten eller i hjørnerne, og det samme igen på den modsatte side eller på andre flader. På en ring finder ét klik midten. Du ser hvert hul på forhånd: grøn passer, rød gør ikke."
+      "en": "An adapter no longer has to be glued. For each of the two bodies the Adapter window now has a connection: lie against it as before, a plug into the opening, or a sleeve over the outside.\n\nPlug and sleeve follow the body's own outline, so they fit a square duct as well as a tube. You set how far they reach and how much clearance they have. The bodies themselves stay as they are.",
+      "de": "Ein Adapter muss nicht mehr geklebt werden. Für jeden der beiden Körper gibt es im Fenster Adapter jetzt eine Verbindung: wie bisher nur anliegen, ein Zapfen in die Öffnung oder eine Muffe über die Außenseite.\n\nZapfen und Muffe folgen dem Umriss des Körpers, passen also an einen eckigen Kanal genauso wie an ein Rohr. Du stellst ein, wie weit sie reichen und wie viel Spiel sie haben. Die Körper selbst bleiben, wie sie sind.",
+      "da": "En adapter behøver ikke længere at blive limet. For hvert af de to legemer har vinduet Adapter nu en forbindelse: ligge an som før, en tap i åbningen eller en muffe uden på.\n\nTap og muffe følger legemets eget omrids, så de passer til en firkantet kanal lige så godt som til et rør. Du indstiller, hvor langt de når, og hvor meget frirum de har. Selve legemerne forbliver, som de er."
     },
-    "image": {
-      "file": "several-inserts.jpg",
-      "width": 1200,
-      "height": 690
-    },
-    "guide": [
-      {
-        "section": "threadInsert"
-      },
-      {
-        "section": "magnetPocket"
-      }
-    ]
+    "guide": {
+      "section": "intersection"
+    }
   },
   {
     "title": {
@@ -147,26 +132,6 @@
     },
     "guide": {
       "section": "jigsaw"
-    }
-  },
-  {
-    "title": {
-      "en": "Light letters: your own glowing sign",
-      "de": "Leuchtbuchstaben: dein eigenes Leuchtschild",
-      "da": "Lysbogstaver: dit eget lysende skilt"
-    },
-    "body": {
-      "en": "Type a word and get the parts of a glowing sign: for every letter a housing with room for an LED strip, and a light cover for its front. Any font works, and so does the outline of a flat body or an SVG. You find it under Lettering & signs.\n\nThe window shows the sign lit while you set it up and says how long the strip has to be. Hang the sign on screws or keyholes, join the letters with a bar or a plate, or let it stand on sockets. The dots for the holes and the cable can be dragged.\n\nPrint one letter first and see whether the cover and the strip fit.",
-      "de": "Tippe ein Wort und du bekommst die Teile eines Leuchtschilds: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne. Jede Schrift geht, ebenso der Umriss eines flachen Körpers oder ein SVG. Du findest es unter „Schrift & Schilder“.\n\nDas Fenster zeigt das Schild beim Einstellen beleuchtet und sagt, wie lang der Streifen sein muss. Häng das Schild an Schrauben oder Schlüssellöcher, verbinde die Buchstaben mit einer Leiste oder Platte oder stell es auf Sockel. Die Punkte für Löcher und Kabel lassen sich ziehen.\n\nDrucke zuerst einen Buchstaben und schau, ob Abdeckung und Streifen passen.",
-      "da": "Skriv et ord, og få delene til et lysende skilt: til hvert bogstav et hus med plads til et LED-bånd og et lyst låg til forsiden. Alle skrifttyper virker, og det gør omridset af et fladt legeme eller en SVG også. Du finder det under Tekst og skilte.\n\nVinduet viser skiltet tændt, mens du indstiller det, og siger, hvor langt båndet skal være. Hæng skiltet på skruer eller nøglehuller, forbind bogstaverne med en skinne eller en plade, eller lad det stå på sokler. Prikkerne til huller og kabel kan trækkes.\n\nPrint først ét bogstav, og se, om låget og båndet passer."
-    },
-    "image": {
-      "file": "light-letters.jpg",
-      "width": 1200,
-      "height": 330
-    },
-    "guide": {
-      "section": "lightLetters"
     }
   },
   {
@@ -378,9 +343,9 @@
       "da": "Mal åbner hurtigere på meget store net, og små rettelser"
     },
     "body": {
-      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.\n– Shapes added very quickly one after the other all stay in the design.\n– Export of a selection: a hole in a bundle beside it is now cut out too.\n– OBJ export: Apple devices should no longer add “.txt” to the file name.\n– Plate names now take the colour of the darker grid lines, and the red and green zero lines of the sketch are wider.",
-      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.\n– Sehr schnell nacheinander eingefügte Formen bleiben jetzt alle im Entwurf.\n– Export einer Auswahl: Eine Aussparung in einem Bündel daneben wird jetzt auch ausgeschnitten.\n– OBJ-Export: Apple-Geräte sollten kein „.txt“ mehr an den Dateinamen hängen.\n– Die Namen auf der Platte nehmen jetzt die Farbe der dunkleren Linien, und die rote und grüne Nulllinie der Skizze sind breiter.",
-      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger.\n– Former, der tilføjes meget hurtigt efter hinanden, bliver nu alle i designet.\n– Eksport af et udvalg: et hul i et bundt ved siden af skæres nu også ud.\n– OBJ-eksport: Apple-enheder bør ikke længere tilføje ».txt« til filnavnet.\n– Navnene på pladen får nu de mørkere linjers farve, og skitsens røde og grønne nullinjer er bredere."
+      "en": "On a very large mesh, such as a scan, Paint now opens about twice as fast.\n\n– Check clearance: no false alarm any more after merging a box with draw latches into one body.\n– Edge tool: cancelling stops the search for the largest size at once.\n– Hollow: walls and floor stay flat when a body with a rounded edge and sharp inner edges is resized.\n– Hollow: a fillet or chamfer right after a resize no longer leaves the walls too thick.\n– Shelf connector: a tiny gap in a few T and cross pieces is closed.\n– Turned bodies: changed corner radii and text layouts show at once.\n– Settings: a pulley's starting values follow the groove you choose.\n– Shapes added very quickly one after the other all stay in the design.\n– Export of a selection: a hole in a bundle beside it is now cut out too.\n– OBJ export: Apple devices should no longer add “.txt” to the file name.\n– Plate names now take the colour of the darker grid lines, and the red and green zero lines of the sketch are wider.\n– On a phone, the field for a typed turn no longer opens behind the view cube or the panel.\n– Jigsaw puzzle: it tells you beforehand when a plate is hollow inside, because its inner pieces then fall into two halves.",
+      "de": "Bei einem sehr großen Netz, etwa einem Scan, öffnet sich das Bemalen jetzt etwa doppelt so schnell.\n\n– Spiel prüfen: kein Fehlalarm mehr, nachdem eine Box mit Spannverschlüssen zu einem Körper vereint wurde.\n– Kantenwerkzeug: Abbrechen beendet die Suche nach der größten Größe sofort.\n– Aushöhlen: Wände und Boden bleiben glatt, wenn du einen Körper mit runder Außenkante und scharfen Innenkanten in der Größe änderst.\n– Aushöhlen: Eine Verrundung oder Fase gleich nach dem Ändern der Größe lässt die Wände nicht mehr zu dick zurück.\n– Regalverbinder: Eine winzige Lücke in einigen T- und Kreuzstücken ist geschlossen.\n– Gedrehte Körper: Geänderte Eckradien und Textanordnungen erscheinen sofort.\n– Einstellungen: Die Startwerte der Riemenscheibe richten sich nach der gewählten Rille.\n– Sehr schnell nacheinander eingefügte Formen bleiben jetzt alle im Entwurf.\n– Export einer Auswahl: Eine Aussparung in einem Bündel daneben wird jetzt auch ausgeschnitten.\n– OBJ-Export: Apple-Geräte sollten kein „.txt“ mehr an den Dateinamen hängen.\n– Die Namen auf der Platte nehmen jetzt die Farbe der dunkleren Linien, und die rote und grüne Nulllinie der Skizze sind breiter.\n– Auf dem Handy öffnet sich das Feld für eine getippte Drehung nicht mehr hinter dem Ansichtswürfel oder dem Eigenschaftsfenster.\n– Puzzle: Ist eine Platte innen hohl, erfährst du das vorher, denn ihre inneren Teile zerfallen dann in zwei Hälften.",
+      "da": "På et meget stort net, for eksempel en scanning, åbner Mal nu cirka dobbelt så hurtigt.\n\n– Tjek spillerum: ingen falsk alarm længere, når en kasse med spændelåse er samlet til ét legeme.\n– Kantværktøj: Annuller stopper straks søgningen efter den største størrelse.\n– Udhul: vægge og bund forbliver plane, når et legeme med en afrundet kant og skarpe indvendige kanter ændrer størrelse.\n– Udhul: en afrunding eller fas lige efter en ændring af størrelsen efterlader ikke længere for tykke vægge.\n– Hyldesamler: et lillebitte hul i nogle få T- og krydsstykker er lukket.\n– Drejede legemer: ændrede hjørneradier og tekstlayout vises med det samme.\n– Indstillinger: remskivens startværdier følger den rille, du vælger.\n– Former, der tilføjes meget hurtigt efter hinanden, bliver nu alle i designet.\n– Eksport af et udvalg: et hul i et bundt ved siden af skæres nu også ud.\n– OBJ-eksport: Apple-enheder bør ikke længere tilføje ».txt« til filnavnet.\n– Navnene på pladen får nu de mørkere linjers farve, og skitsens røde og grønne nullinjer er bredere.\n– På en telefon åbner feltet til en indtastet drejning ikke længere bag visningsterningen eller panelet.\n– Puslespil: du får besked på forhånd, når en plade er hul indeni, for så falder dens indre brikker i to halvdele."
     }
   },
   {
@@ -471,6 +436,91 @@
     },
     "guide": {
       "section": "brick"
+    }
+  },
+  {
+    "title": {
+      "en": "New: Drilling jig",
+      "de": "Neu: Bohrschablone",
+      "da": "Nyt: Boreskabelon"
+    },
+    "body": {
+      "en": "A printed plate guides your drill, so holes in wood or metal land exactly where they are in the design. Choose the screw and the drill follows; stops hold the plate at the edge of the workpiece.\n\nIt works for new spots and for the round holes a face already has, on flat faces, discs and pipes. You find it among the holes in the shape library and in the Thread insert window.",
+      "de": "Eine gedruckte Platte führt den Bohrer, damit Löcher in Holz oder Metall genau dort sitzen wie im Entwurf. Wähle die Schraube, der passende Bohrer ergibt sich daraus; Anschläge halten die Platte an der Kante des Werkstücks.\n\nDas geht für neue Stellen und für die runden Löcher, die eine Fläche schon hat, auf ebenen Flächen, Scheiben und Rohren. Du findest sie bei den Löchern in der Formenbibliothek und im Fenster des Gewindeeinsatzes.",
+      "da": "En printet plade styrer boret, så huller i træ eller metal sidder præcis som i designet. Vælg skruen, så følger boret med; anslag holder pladen mod kanten af emnet.\n\nDet virker til nye steder og til de runde huller, en flade allerede har, på plane flader, skiver og rør. Du finder den blandt hullerne i formbiblioteket og i vinduet til gevindindsatsen."
+    },
+    "image": {
+      "file": "drilling-jig.jpg",
+      "width": 1200,
+      "height": 770
+    },
+    "guide": {
+      "section": "drillJig"
+    }
+  },
+  {
+    "title": {
+      "en": "Thread insert and magnet pocket: several holes at once",
+      "de": "Gewindeeinsatz und Magnet-Tasche: mehrere Löcher auf einmal",
+      "da": "Gevindindsats og magnetlomme: flere huller på én gang"
+    },
+    "body": {
+      "en": "Set the holes in a row, in a circle, along the edge or in the corners, and the same again on the opposite side or on other faces. On a ring, one click finds the middle. You see every hole beforehand: green fits, red does not.",
+      "de": "Setze die Löcher in einer Reihe, im Kreis, entlang der Kante oder in den Ecken, und dasselbe noch einmal auf der gegenüberliegenden Seite oder auf anderen Flächen. Auf einem Ring findet ein Klick die Mitte. Du siehst jedes Loch vorher: Grün passt, Rot nicht.",
+      "da": "Sæt hullerne i en række, i en cirkel, langs kanten eller i hjørnerne, og det samme igen på den modsatte side eller på andre flader. På en ring finder ét klik midten. Du ser hvert hul på forhånd: grøn passer, rød gør ikke."
+    },
+    "image": {
+      "file": "several-inserts.jpg",
+      "width": 1200,
+      "height": 690
+    },
+    "guide": [
+      {
+        "section": "threadInsert"
+      },
+      {
+        "section": "magnetPocket"
+      }
+    ]
+  },
+  {
+    "title": {
+      "en": "Sides at an angle",
+      "de": "Seiten im gewünschten Winkel",
+      "da": "Sider i en vinkel"
+    },
+    "body": {
+      "en": "The “Taper” card now takes angles: one for the left and right side, one for the front and back. 0° is upright, plus gets wider towards the top, minus narrower.\n\nThe bottom stays as it is and the top follows. If you change the height later, the angle stays.",
+      "de": "Die Karte „Verjüngung“ nimmt jetzt auch Winkel: einen für die Seiten links und rechts, einen für vorn und hinten. 0° ist senkrecht, plus wird nach oben breiter, minus schmaler.\n\nUnten bleibt alles, wie es ist, oben passt es sich an. Ändert man später die Höhe, bleibt der Winkel.",
+      "da": "Kortet “Tilspidsning” tager nu også vinkler: én for venstre og højre side, én for for- og bagside. 0° er lodret, plus bliver bredere opad, minus smallere.\n\nBunden bliver, som den er, og toppen følger med. Ændrer du højden senere, bliver vinklen."
+    },
+    "image": {
+      "file": "taper-angle.jpg",
+      "width": 1200,
+      "height": 620
+    },
+    "guide": {
+      "section": "shapeSettings"
+    }
+  },
+  {
+    "title": {
+      "en": "Light letters: your own glowing sign",
+      "de": "Leuchtbuchstaben: dein eigenes Leuchtschild",
+      "da": "Lysbogstaver: dit eget lysende skilt"
+    },
+    "body": {
+      "en": "Type a word and get the parts of a glowing sign: for every letter a housing with room for an LED strip, and a light cover for its front. Any font works, and so does the outline of a flat body or an SVG. You find it under Lettering & signs.\n\nThe window shows the sign lit while you set it up and says how long the strip has to be. Hang the sign on screws or keyholes, join the letters with a bar or a plate, or let it stand on sockets. The dots for the holes and the cable can be dragged.\n\nPrint one letter first and see whether the cover and the strip fit.",
+      "de": "Tippe ein Wort und du bekommst die Teile eines Leuchtschilds: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne. Jede Schrift geht, ebenso der Umriss eines flachen Körpers oder ein SVG. Du findest es unter „Schrift & Schilder“.\n\nDas Fenster zeigt das Schild beim Einstellen beleuchtet und sagt, wie lang der Streifen sein muss. Häng das Schild an Schrauben oder Schlüssellöcher, verbinde die Buchstaben mit einer Leiste oder Platte oder stell es auf Sockel. Die Punkte für Löcher und Kabel lassen sich ziehen.\n\nDrucke zuerst einen Buchstaben und schau, ob Abdeckung und Streifen passen.",
+      "da": "Skriv et ord, og få delene til et lysende skilt: til hvert bogstav et hus med plads til et LED-bånd og et lyst låg til forsiden. Alle skrifttyper virker, og det gør omridset af et fladt legeme eller en SVG også. Du finder det under Tekst og skilte.\n\nVinduet viser skiltet tændt, mens du indstiller det, og siger, hvor langt båndet skal være. Hæng skiltet på skruer eller nøglehuller, forbind bogstaverne med en skinne eller en plade, eller lad det stå på sokler. Prikkerne til huller og kabel kan trækkes.\n\nPrint først ét bogstav, og se, om låget og båndet passer."
+    },
+    "image": {
+      "file": "light-letters.jpg",
+      "width": 1200,
+      "height": 330
+    },
+    "guide": {
+      "section": "lightLetters"
     }
   }
 ]

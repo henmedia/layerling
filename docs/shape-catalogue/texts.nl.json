@@ -395,6 +395,14 @@
   "about": "Een fotolijst met een sierprofiel, ruimte voor glas en achterwand en sleutelgaten om hem op te hangen.",
   "example": "Een lijst voor een foto van 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Een foto als dunne plaat die de afbeelding toont als er licht doorheen schijnt: vlak, gebogen, als ronde lamp of als lantaarn met vier zijden.",
+  "example": "Een familiefoto als nachtlampje."
+ },
+ "lithophaneStand": {
+  "about": "Een lat met een sleuf voor een vlakke lithofaan, of een ronde of vierkante sokkel voor een lamp, met plaats voor een led-waxinelichtje of een E27- of E14-fitting.",
+  "example": "Een standaard voor een fotoplaat op de vensterbank."
+ },
  "ruler": {
   "about": "Een meetgereedschap dat nooit geëxporteerd wordt.",
   "example": "Een afstand op de plaat controleren."

@@ -19,7 +19,7 @@ import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 export type JigsawToolSettings = Omit<JigsawOptions, "spread"> & { apart: boolean; spread: number };
 
 /** What the preview of the cuts says about the puzzle, or why there is none. */
-export type JigsawPreviewFacts = { pieces: number; joined: number; width: number; height: number } | { problem: string } | null;
+export type JigsawPreviewFacts = { pieces: number; joined: number; width: number; height: number; hollow?: boolean } | { problem: string } | null;
 
 /** A piece whose shorter side is under this fits into a small child's mouth, in mm. */
 const SMALL_PART = 45;
@@ -120,6 +120,7 @@ export function JigsawPanel({
           {puzzle.pieces >= MANY_JIGSAW_PIECES ? ` ${t("jigsaw.manyPieces")}` : ""}
         </span>
         {Math.min(puzzle.width, puzzle.height) < SMALL_PART ? <span className="shell-openings-summary">{t("jigsaw.smallParts")}</span> : null}
+        {puzzle.hollow ? <span className="shell-openings-summary" role="alert">{t("jigsaw.hollowWarning")}</span> : null}
       </>) : null}
 
       <EdgeModifierSlider

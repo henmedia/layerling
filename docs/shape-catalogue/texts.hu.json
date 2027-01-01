@@ -395,6 +395,14 @@
   "about": "Képkeret díszléccel, hellyel az üvegnek és a hátlapnak, valamint kulcslyukakkal a felakasztáshoz.",
   "example": "Keret egy 10 × 15 cm-es fényképhez."
  },
+ "lithophane": {
+  "about": "Egy fénykép vékony lapként, amely megmutatja a képet, ha fény süt át rajta: laposan, ívesen, kerek lámpaként vagy négyoldalú lámpásként.",
+  "example": "Családi fénykép éjjeli fényként."
+ },
+ "lithophaneStand": {
+  "about": "Hornyos léc egy lapos litofániához, vagy kerek, illetve szögletes talapzat egy lámpához, benne hely egy LED-teamécsesnek vagy egy E27-es, illetve E14-es foglalatnak.",
+  "example": "Tartó egy fényképes laphoz az ablakpárkányon."
+ },
  "ruler": {
   "about": "Mérőeszköz, amely soha nem kerül exportálásra.",
   "example": "Egy távolság ellenőrzése a tárgyasztalon."

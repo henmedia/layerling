@@ -82,7 +82,7 @@ export function setupRotationTickHarness(seen: { view: unknown }): RotationTickH
   };
 
   const arrow = (name: Arrow) => containerEl!.querySelector<HTMLButtonElement>(`.rotate-handle[data-handle-key="${ARROWS[name]}"]`)!;
-  const input = () => containerEl!.querySelector<HTMLInputElement>(".rotation-edit input");
+  const input = () => document.querySelector<HTMLInputElement>(".rotation-edit input");
   const openBox = async (name: Arrow) => { await act(async () => arrow(name).click()); };
   const target = (degrees: number) => containerEl!.querySelector<SVGPathElement>(`.rotation-tick-target[data-tick="${degrees}"]`)!;
   const fire = async (node: Element, type: string, more: PointerEventInit = {}) => {

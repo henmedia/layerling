@@ -133,7 +133,8 @@ describe("audit gp-04b: missing interface translations filled in 12 languages", 
   it("contains no stray bidi marks in newly translated he and th keys", () => {
     const he = catalogueOf("he")!;
     for (const k of VESA_KEYS) {
-      expect(BIDI_MARKS.test(he[k]), `he:${k}`).toBe(false);
+      // A closed pair round a measure keeps its order (audit-gp52-03-rtl-measures); anything else is stray.
+      expect(BIDI_MARKS.test(he[k].replace(/\u2066([^\u2066\u2069]*×[^\u2066\u2069]*)\u2069/g, "$1")), `he:${k}`).toBe(false);
     }
     const th = catalogueOf("th")!;
     for (const k of EXTRA_46_KEYS) {

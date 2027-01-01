@@ -447,10 +447,23 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 .view-mode-save > button:hover,
 .view-mode-exit > button:focus-visible,
 .view-mode-background > button:focus-visible,
-.view-mode-save > button:focus-visible,
+.view-mode-save > button:focus-visible {
+  color: var(--group-help);
+}
+
 .view-mode-exit > button.active,
 .view-mode-background > button.active {
-  color: var(--group-help);
+  color: #ffffff;
+  font-weight: 600;
+  background: #9f5206;
+  border-color: #874404;
+}
+
+.view-mode-exit > button.active:is(:hover, :focus-visible),
+.view-mode-background > button.active:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: #874404;
+  border-color: #6e3602;
 }
 
 .view-mode-exit > button.active svg {
@@ -739,7 +752,18 @@ html[data-theme="dark"] .view-mode-save-note {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover,
-html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active {
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover {
   color: #f7f2ea;
+}
+
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active {
+  color: #1e150c;
+  background: #e89b3c;
+  border-color: #f2ad55;
+}
+
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active:is(:hover, :focus-visible) {
+  color: #1e150c;
+  background: #f2ad55;
+  border-color: #f7c278;
 }

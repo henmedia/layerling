@@ -71,7 +71,7 @@ import { bodyIsLeft, changedMeanwhile, drawerRefusal, forgetLeft, leaveBody, par
 import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lidGroupBoxChanged, lidGroupColours, lidGroupFlattened, lidGroupForHollow, lidGroupOwnParts, lidGroupWithBoxMetadata, lidLatchOnBox, lidOnOtherEndOnly, lidOnTop, lidOwner, lidPartsOnBox, lidPartsTurned, lidPlaceAgain, lidSetMoved, lidSetOnBox, lidSetToPlateMiddle, lidsAllOnTop, lidsOf, lidBodyUnderTexture, lidToChange, lidTurnedWithHinge, lidTurnsWithHinge } from "@/lib/lidGroup";
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
-import { LID_DEFAULTS, LID_TYPES, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
+import { LID_DEFAULTS, LID_TYPES, lidIsBayonet, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
 import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, validateMoldMcpParams, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
@@ -509,6 +509,11 @@ import { PANEL_SCALE_KEYS, validatePanelScaleMcpParams } from "@/lib/panelScale"
 import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
 import { isWheelKind, WHEEL_KEYS } from "@/lib/modelWheel";
 import { validateWheelMcpParams, wheelCompanion, wheelUpdatePatch } from "@/lib/modelWheelEdit";
+import { lithophanePhotoFromFile } from "@/components/workplane/LithophanePhotoCard";
+import { lithophaneCompanion, lithophaneStandSettingsPatch, lithophaneUpdatePatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
+import { firstShadePhotosFitted, lithophaneFromRequest, lithophaneStandFromRequest, shadePhotosFromRequest } from "@/lib/lithophane/mcp";
+import { lithophaneBox, lithophaneHeightForPhoto, lithophaneStartCount, lithophaneStartSize, lithophaneWidthForPhoto, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { numberedOnFormerArchPart } from "@/lib/archPartEdgeNumbers";
 import { archPartPieceCount, archPartPieces } from "@/lib/archPartShape";
 import { archPartCutoutShape, mcpArchPartPatch, mcpNamesArchPartFields, withArchPartRegions } from "@/lib/archPartWall";
@@ -519,7 +524,8 @@ import { normalizeRuinSettings, RUIN_DEFAULTS, type RuinSettings } from "@/lib/b
 import { LOOSE_BRICKS_MAX } from "@/lib/surfaceTextureLooseBricks";
 import { canChangeSurfaceTexture, canTextureSurface, isSurfacePatternBundle, laysLooseBricks, looseBricksChanged, offersSurfaceTexture, offersSurfaceTextureMask, rememberPatternColor, reopenedLooseBricks, sceneWithSurfaceBody, shapeUnderSurfaceTexture, surfaceTextureEntry, surfaceTextureGoldShape, surfacePatternLabel, surfacePatternPartOf, surfacePatternPartWay, surfaceTextureResultShape, SurfaceTextureMaskTooDenseError, surfaceTextureInput, surfaceTextureInputAsync, surfaceTextureInputReady, surfaceTextureMaskOf, surfaceTextureMasksFor, surfaceTextureLayersToMake, surfaceTextureLayerPlaced, mergedSurfaceTextureOutcome, releaseIdleSurfaceTextureWorker, textureSurfaceOffThread } from "@/lib/surfaceTextureShape";
 import { vaseSettingsFromRequest } from "@/lib/vaseRelief";
-import { normalizeVaseSettings, parseVaseSettingsInput } from "@/lib/vaseSettings";
+import { floorLayout } from "@/lib/vase/vase-geometry.mjs";
+import { normalizeVaseSettings, parseVaseSettingsInput, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { mcpShapeWarning } from "@/lib/mcpShapeWarning";
 import { normalizePatties, pattiesEvenSize, pattiesFan, pattiesSettingsInput, pattiesShapePatch, pattiesSvg, type PattiesSettings } from "@/lib/pattiesPattern";
 import { pattiesPlanOfShape } from "@/lib/pattiesGeometry";
@@ -542,6 +548,7 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
+import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
 import { meshComponentShape, SEPARATE_PARTS_VERTEX_TOLERANCE } from "@/lib/separatedParts";
@@ -7639,11 +7646,11 @@ export function LayerlingEditor({
     };
   }, [bedWarningBox]);
 
-  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and in new ones. */
+  /** "Don't warn again" in the build volume warning (Discussion #3273): off in this design and, if storage accepts it, in new ones. */
   const switchOverhangWarningOff = useCallback(() => {
     updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, warnBedOverhang: false }, snap: snapGridRef.current });
-    saveBedOverhangWarningOffForNewDesigns();
-    setNotice(t("status.bedOverhangOffDone", { page: t("workspace.workplane") }));
+    const savedForNew = saveBedOverhangWarningOffForNewDesigns();
+    setNotice(t(savedForNew ? "status.bedOverhangOffDone" : "status.bedOverhangOffDoneThisDesign", { page: t("workspace.workplane") }));
   }, [updateProjectWorkspaceSettings]);
 
   useEffect(() => {
@@ -15148,7 +15155,7 @@ export function LayerlingEditor({
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {
       return { ok: false as const, message: commitRefusalRef.current ?? t("jigsaw.error.changed") };
     }
-    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell };
+    return { ok: true as const, id: body.id, trayId: result.tray?.id ?? null, options, pieces: result.pieces.length, exact: result.exact, joined: Math.max(0, result.cells - result.pieces.length), unnumbered: result.unnumbered, cell: result.cell, ...(result.hollow ? { hollow: true } : {}) };
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
   const startJigsawTool = useCallback(() => {
@@ -15238,7 +15245,7 @@ export function LayerlingEditor({
         }
         setJigsawPreview({
           lines: { cuts: layout.cuts, frame: jigsawOutlineNow.frame, at: jigsawOutlineNow.high + 0.02 },
-          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height },
+          facts: { pieces: layout.pieces.length, joined: Math.max(0, layout.cells - layout.pieces.length), width: layout.cell.width, height: layout.cell.height, ...(jigsawOutlineNow.hollow ? { hollow: true } : {}) },
         });
       }).catch((error: unknown) => {
         if (current) setJigsawPreview({ lines: null, facts: { problem: localizedError(error instanceof Error ? error.message : String(error)) } });
@@ -15304,7 +15311,7 @@ export function LayerlingEditor({
     // screwed on or in, a bayonet's slots or a slide-in lid's tongues; nor a stacking top's foot and tray.
     // Nor the holes for screws in the corners, which go through the plate (Discussion #1938).
     // Nor lids split over the compartments, which the exact lid would make one.
-    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options) || options.split !== "none") return null;
+    if (targets.length !== 1 || targets[0].hole || magnets?.posts.length || options.cornerScrews || options.stackTop || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "tab" || options.type === "screw" || options.type === "screwIn" || lidIsBayonet(options) || lidSlides(options) || options.split !== "none") return null;
     const pocketDepth = magnetPocketDepth(options);
     const expectedLipVolume = meshLid.importedMesh?.positions.length
       ? meshLidLipVolume(meshLid.importedMesh.positions, options.thickness)
@@ -15423,6 +15430,8 @@ export function LayerlingEditor({
           wall: dividers.thickness ?? SHELL_DIVIDER_THICKNESS,
           lidRoom: Math.max(SHELL_INSERT_LID_ROOM, ...lidsOf(shapes, standing).map((lid) => {
             const options = normalizeLidOptions(lid.lidFor!.options);
+            // A bayonet lid's plug goes as deep as its slots need, whatever the lip's depth is (Discussion #3267).
+            if (options.type === "bayonetIn") return options.bayonetDepth + 0.5;
             return (options.type === "plug" || options.type === "both") && !(options.hinge && options.hingeStyle === "pivot") ? options.depth + 0.5 : 0;
           })),
         })
@@ -15475,7 +15484,7 @@ export function LayerlingEditor({
     const options = normalizeLidOptions(given, lidDefaults(getPrinterPlay()));
     // The pockets, the hinge's knuckles, the click bumps' dimples, a finger notch, a screw lid's thread (outside or in the
     // opening) a bayonet's lugs and a slide-in lid's grooves go into the body, so it must be free to change and one body.
-    const changesBody = options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "notch" || options.type === "screw" || options.type === "screwIn" || options.type === "bayonet" || lidSlides(options);
+    const changesBody = options.magnets || options.cornerScrews || options.hinge || options.latches > 0 || options.clickBumps || options.gasket || options.handle === "notch" || options.type === "screw" || options.type === "screwIn" || lidIsBayonet(options) || lidSlides(options);
     if (changesBody && targets.some((shape) => bodyLocked(shape))) return fail(bodyLockRefusalMessage(targets));
     if (changesBody && targets.some((shape) => shape.groupOperation === "bundle")) return fail(t("lid.error.magnetsBundle"));
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
@@ -15762,7 +15771,7 @@ export function LayerlingEditor({
         : t("status.lidMadeScrewStandard", { standard: lidStandardThread(screw.standard).name, pitch: millimetres(screw.pitch), diameter: millimetres(screw.diameter) })) + roundedRim
       : bayonet
       ? [
-        t("status.lidMadeBayonet", { count: bayonet.count, height: millimetres(bayonet.height), diameter: millimetres(bayonet.diameter), turn: plainNum(bayonet.turn) }) + roundedRim,
+        t(bayonet.inside ? "status.lidMadeBayonetIn" : "status.lidMadeBayonet", { count: bayonet.count, height: millimetres(bayonet.height), diameter: millimetres(bayonet.diameter), turn: plainNum(bayonet.turn) }) + roundedRim,
         ...turnNote,
       ].join(" ")
       : slide
@@ -15817,7 +15826,7 @@ export function LayerlingEditor({
       // Posts for the magnets now stand in the box's corners, or the lid's lip goes deeper than an ordinary one: the box's
       // loose insert is cut again, clear of them. A drawer on rails or with a front is cut clear of a latch before it as well.
       const beforeDrawer = Boolean(hinge || latch) && shellDrawerMustFit(shellRebuildEntry(targets[0])?.feature.shellDividers);
-      if ((posts.length || gasket?.rim || options.depth > LID_DEFAULTS.depth || beforeDrawer) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
+      if ((posts.length || gasket?.rim || options.depth > LID_DEFAULTS.depth || options.type === "bayonetIn" || beforeDrawer) && targets.length === 1 && moved.some((shape) => shape.insertFor?.body === body.id)) {
         const again = await withInsertRemade(list, { ...targets[0], id: body.id });
         if (changed()) return fail(t("lid.error.changed"));
         if (again.insert === "remade") list = again.shapes;
@@ -15842,6 +15851,8 @@ export function LayerlingEditor({
       ...(bayonet ? { bayonet: {
         lugs: bayonet.count, turn: bayonet.turn, ...(turnFitted !== null ? { turnAsked: turnFitted } : {}), diameter: Math.round(bayonet.diameter * 1000) / 1000, lugHeight: bayonet.height, lugWidth: Math.round(bayonet.width * 1000) / 1000, depth: options.bayonetDepth,
         rimRounding: Math.round(bayonet.rimRounding * 100) / 100,
+        // With its lugs inside the opening the diameter is the plug's, and the plug may be hollow.
+        ...(bayonet.inside ? { inside: true, hollow: bayonet.hollow } : {}),
       } } : {}),
       ...(tether ? { tether: { partId: tether.part.id, strap: tether.strap, neckRing: Math.round(tether.neckRing * 1000) / 1000, capRing: Math.round(tether.capRing * 1000) / 1000 } } : {}),
       ...(flipTopAnswer ? { flipTop: flipTopAnswer } : {}),
@@ -22719,11 +22730,13 @@ export function LayerlingEditor({
     closeOtherBodyTools("adapter");
     let settings = ADAPTER_DEFAULTS;
     try {
-      // The sides belong to the bodies they were picked for; each pair starts with the ends found for it.
-      settings = { ...normalizeAdapterOptions(JSON.parse(window.localStorage.getItem(ADAPTER_SETTINGS_STORAGE_KEY) ?? "null")), sideA: "auto", sideB: "auto" };
+      // The sides, and what holds on to them, belong to the bodies they were picked for; each pair starts with the ends found for it.
+      settings = { ...normalizeAdapterOptions(JSON.parse(window.localStorage.getItem(ADAPTER_SETTINGS_STORAGE_KEY) ?? "null")), sideA: "auto", sideB: "auto", joinA: "none", joinB: "none" };
     } catch {
       // Nothing kept that can be read: the defaults.
     }
+    // The room of a plug or sleeve starts from the printer's play once it is measured.
+    settings = { ...settings, joinGap: printerPlayStart("adapter.joinGap", getPrinterPlay()) ?? settings.joinGap };
     setAdapterTool({ settings, targetIds: targets.map((shape) => shape.id), picking: false, busy: false, error: null });
   }, [adapterTool, busyBodyPanel, closeConflictingTools, closeOtherBodyTools, selectedShapes]);
 
@@ -25931,6 +25944,16 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, cutout], [cutout.id], t("archPart.cutoutAdded"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** Adds what a lithophane stands on, or a picture frame it goes into, beside it, ready to print (Discussion #2976). */
+  const addLithophaneCompanion = useCallback((kind: LithophaneCompanionKind) => {
+    if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "lithophane") return;
+    const made = lithophaneCompanion(selectedShape, kind, shapesRef.current);
+    if (!made) return;
+    const name = t(kind === "frame" ? "shape.pictureFrame" : "shape.lithophaneStand");
+    const body = canonicalizeShape({ ...made, id: createLocalId("shape"), name } as WorkplaneShape);
+    commitShapes([...shapesRef.current, body], [body.id], t("lithophane.added", { name }));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on the selected panel scale. */
   const addPanelScaleHole = useCallback((measure?: number) => {
     if (selectedShapes.length !== 1 || !selectedShape || selectedShape.kind !== "panelScale") return;
@@ -27116,6 +27139,7 @@ export function LayerlingEditor({
 
       if (command.action === "create_shape") {
         mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        checkShapeSettingWords(params);
         if (params.kind !== undefined && params.kind !== null && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
         if (rawKind === "honeycomb") throw new Error("The honeycomb shape is gone: use layerling_perforate_face to cut a hexagon hole pattern into a face");
@@ -27389,8 +27413,13 @@ export function LayerlingEditor({
           if (shape.kind === "vase") {
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
+            const photosGiven = requested?.photoWall;
+            const photoProjectId = projectInfoRef.current.projectId;
+            if (requested?.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
             const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
+            if (photosGiven && vase.photoWall) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(shape), shapeDepth(shape), shape.height)), vase.photoWall, photosGiven);
             if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
+            if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while creating the object");
             shape = { ...shape, ...vaseShapePatch(shape, vase) };
           }
           // A picture frame (Discussion #2448) at its own size for its settings, unless a size is asked for.
@@ -27402,6 +27431,26 @@ export function LayerlingEditor({
             const width = requestedWidth ?? natural.width;
             const depth = requestedDepth ?? natural.depth;
             shape = { ...shape, pictureFrame, width, depth, height: requestedHeight ?? natural.height, size: resizedShapeSize(width, depth) };
+          }
+          // A lithophane (Discussion #2976) starts as large as its photo asks, unless a size is asked for; its depth follows.
+          if (shape.kind === "lithophane") {
+            const photoProjectId = projectInfoRef.current.projectId;
+            const requested = params.lithophane === undefined ? {} : await lithophaneFromRequest(params.lithophane, undefined, lithophanePhotoFromFile);
+            if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while creating the object");
+            const lithophane = normalizeLithophaneSettings({ count: lithophaneStartCount(requested.form), ...requested });
+            const start = lithophaneStartSize(lithophane);
+            const sized = { width: requestedWidth ?? start.width, height: requestedHeight ?? start.height, lithophane };
+            // With one of the two sizes asked for, the other follows the photo's proportions.
+            if (requestedWidth !== undefined && requestedHeight === undefined) sized.height = lithophaneHeightForPhoto(sized);
+            if (requestedHeight !== undefined && requestedWidth === undefined) sized.width = lithophaneWidthForPhoto(lithophane, requestedHeight);
+            const box = lithophaneBox(sized);
+            shape = { ...shape, lithophane, ...box, size: resizedShapeSize(box.width, box.depth) };
+          }
+          if (shape.kind === "lithophaneStand") {
+            const lithophaneStand = normalizeLithophaneStandSettings(params.lithophaneStand === undefined ? undefined : lithophaneStandFromRequest(params.lithophaneStand));
+            const start = lithophaneStandStart(lithophaneStand);
+            const box = lithophaneStandBox({ width: requestedWidth ?? start.width, depth: requestedDepth ?? start.depth, height: requestedHeight ?? start.height, lithophaneStand });
+            shape = { ...shape, lithophaneStand, ...box, size: resizedShapeSize(box.width, box.depth) };
           }
           if (shape.kind === "patties") {
             if (params.patties !== undefined) {
@@ -27651,6 +27700,7 @@ export function LayerlingEditor({
         }
         const patch: ShapeUpdatePatch = {};
         mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"]);
+        checkShapeSettingWords(params);
         const rotationWasRequested = [params.rotation, params.rotationX, params.rotationZ].some(
           (value) => typeof value === "number" && Number.isFinite(value),
         );
@@ -27988,6 +28038,20 @@ export function LayerlingEditor({
             if (!(key in patch)) Object.assign(patch, { [key]: value });
           });
         }
+        if (target.kind === "lithophane" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
+          // Discussion #2976: laid over its own settings; of width and height the one not asked for follows, as in the panel.
+          const photoProjectId = projectInfoRef.current.projectId;
+          const change = params.lithophane === undefined ? undefined : await lithophaneFromRequest(params.lithophane, target.lithophane, lithophanePhotoFromFile);
+          if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while updating the object");
+          const liveShape = findShape(target.id);
+          if (!liveShape || (liveShape.locked && params.locked !== false)) throw new Error("The object changed while updating");
+          const fitted = lithophaneUpdatePatch(target, change, { width: patch.width, height: patch.height });
+          const { width, depth, height, size, ...rest } = fitted;
+          Object.assign(patch, { ...rest, ...patch }, width === undefined ? {} : { width, depth, height, size });
+        }
+        if (target.kind === "lithophaneStand" && params.lithophaneStand !== undefined && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
+          Object.assign(patch, { ...lithophaneStandSettingsPatch(target, lithophaneStandFromRequest(params.lithophaneStand)), ...patch });
+        }
         if (target.kind === "cagedLadder" && CAGED_LADDER_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2571: the ladder's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, cagedLadderUpdatePatch(target, patch));
@@ -28053,9 +28117,16 @@ export function LayerlingEditor({
         if (target.kind === "vase" && params.vase !== undefined) {
           const requested = parseVaseSettingsInput(params.vase);
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
-          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
-          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
           const withSettings = { ...target, ...patch };
+          const hadPhotos = normalizeVaseSettings(target.vase).photoWall, photosGiven = requested.photoWall;
+          const photoProjectId = projectInfoRef.current.projectId;
+          if (requested.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
+          const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
+          if (photosGiven && vase.photoWall && !hadPhotos) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(withSettings), shapeDepth(withSettings), withSettings.height)), vase.photoWall, photosGiven);
+          if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
+          if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while updating the object");
+          const liveShape = findShape(target.id);
+          if (!liveShape || (liveShape.locked && params.locked !== false)) throw new Error("The object changed while updating");
           Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, vase));
         }
         if (target.kind === "gridfinity") Object.assign(patch, mcpGridfinityPatch(params));
@@ -30873,7 +30944,10 @@ export function LayerlingEditor({
         if (adapterTargets(targets).length !== 2) throw new Error("An adapter goes between two visible solid or hole bodies; show hidden ones first, and leave rulers out");
         const refusal = adapterOptionsRefusal(params);
         if (refusal) throw new Error(refusal);
-        const result = await makeAdapter({ inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB }, targets);
+        const result = await makeAdapter({
+          inside: params.inside, wall: params.wall, smooth: params.smooth, keepSize: params.keepSize, reach: params.reach, sideA: params.sideA, sideB: params.sideB,
+          joinA: params.joinA, joinB: params.joinB, joinDepth: params.joinDepth, joinGap: params.joinGap ?? printerPlayStart("adapter.joinGap", getPrinterPlay()) ?? undefined, joinWall: params.joinWall,
+        }, targets);
         if (!result.ok) throw new Error(result.message);
         const adapter = currentShapes().find((shape) => shape.id === result.id);
         return { object: adapter ? mcpShapeSummary(adapter) : { id: result.id }, sides: result.sides, openings: result.openings };
@@ -30906,6 +30980,7 @@ export function LayerlingEditor({
           object: made ? mcpShapeSummary(made) : { id: result.id }, pieces: result.pieces, exactPieces: result.exact, joinedToANeighbour: result.joined,
           pieceSize: { x: Number(result.cell.width.toFixed(2)), y: Number(result.cell.height.toFixed(2)) }, ...(result.unnumbered ? { withoutNumber: result.unnumbered } : {}),
           settings: { columns, rows, play, tabShape, tabSize, irregular, seed, spread }, ...(tray ? { tray: mcpShapeSummary(tray) } : {}),
+          ...(result.hollow ? { warning: translate("en", "jigsaw.hollowWarning") } : {}),
         };
       }
 
@@ -38509,6 +38584,7 @@ export function LayerlingEditor({
           onTextBlock={selectedShapes.length === 1 && offersTextBlock(selectedShape) && !historyViewState ? makeTextBlock : undefined}
           onFixKeyringTab={selectedShapes.length === 1 && selectedShape?.keyringTab && !historyViewState ? () => void fixKeyringTab() : undefined}
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
+          onLithophaneCompanion={selectedShapes.length === 1 && selectedShape?.kind === "lithophane" && !bodyLocked(selectedShape) && !historyViewState ? addLithophaneCompanion : undefined}
           onPanelScaleHole={selectedShapes.length === 1 && selectedShape?.kind === "panelScale" && !bodyLocked(selectedShape) && !historyViewState ? addPanelScaleHole : undefined}
           onWheelCompanion={selectedShapes.length === 1 && selectedShape && isWheelKind(selectedShape.kind) && !selectedShape.importedMesh && !selectedShape.cadBrep && !bodyLocked(selectedShape) && !historyViewState ? addWheelCompanion : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}

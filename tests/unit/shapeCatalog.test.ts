@@ -41,7 +41,7 @@ describe("shape catalog", () => {
     expect(kinds).toContain("heart");
     expect(kinds).toContain("crescent");
 
-    // Star, heart and crescent close the list with the pattern plate, the picture frame, the window frame, the pipe clamp, the caged ladder, the VESA plate and the building brick, just before the ruler.
+    // Star, heart and crescent close the list with the pattern plate, the picture frame, the lithophane and its stand, the window frame, the pipe clamp, the caged ladder, the VESA plate and the building brick, just before the ruler.
     const starIndex = kinds.indexOf("star");
     const heartIndex = kinds.indexOf("heart");
     const crescentIndex = kinds.indexOf("crescent");
@@ -51,23 +51,25 @@ describe("shape catalog", () => {
     expect(crescentIndex).toBe(heartIndex + 1);
     expect(pattiesIndex).toBe(crescentIndex + 1);
     expect(kinds.indexOf("pictureFrame")).toBe(pattiesIndex + 1);
-    expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 2);
-    expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 3);
-    expect(kinds.indexOf("cagedLadder")).toBe(pattiesIndex + 4);
-    expect(kinds.indexOf("entryStairs")).toBe(pattiesIndex + 5);
-    expect(kinds.indexOf("gratingPlatform")).toBe(pattiesIndex + 6);
-    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 7);
-    expect(kinds.indexOf("brick")).toBe(pattiesIndex + 8);
-    expect(kinds.indexOf("houseRoof")).toBe(pattiesIndex + 9);
-    expect(kinds.indexOf("profileBar")).toBe(pattiesIndex + 10);
-    expect(kinds.indexOf("marbleTrack")).toBe(pattiesIndex + 11);
-    expect(kinds.indexOf("latticeTower")).toBe(pattiesIndex + 12);
-    expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 13);
-    expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 14);
-    expect(kinds.indexOf("panelScale")).toBe(pattiesIndex + 15);
-    expect(kinds.indexOf("tyre")).toBe(pattiesIndex + 16);
-    expect(kinds.indexOf("rim")).toBe(pattiesIndex + 17);
-    expect(rulerIndex).toBe(pattiesIndex + 18);
+    expect(kinds.indexOf("lithophane")).toBe(pattiesIndex + 2);
+    expect(kinds.indexOf("lithophaneStand")).toBe(pattiesIndex + 3);
+    expect(kinds.indexOf("windowFrame")).toBe(pattiesIndex + 4);
+    expect(kinds.indexOf("pipeClamp")).toBe(pattiesIndex + 5);
+    expect(kinds.indexOf("cagedLadder")).toBe(pattiesIndex + 6);
+    expect(kinds.indexOf("entryStairs")).toBe(pattiesIndex + 7);
+    expect(kinds.indexOf("gratingPlatform")).toBe(pattiesIndex + 8);
+    expect(kinds.indexOf("vesaPlate")).toBe(pattiesIndex + 9);
+    expect(kinds.indexOf("brick")).toBe(pattiesIndex + 10);
+    expect(kinds.indexOf("houseRoof")).toBe(pattiesIndex + 11);
+    expect(kinds.indexOf("profileBar")).toBe(pattiesIndex + 12);
+    expect(kinds.indexOf("marbleTrack")).toBe(pattiesIndex + 13);
+    expect(kinds.indexOf("latticeTower")).toBe(pattiesIndex + 14);
+    expect(kinds.indexOf("corrugatedSheet")).toBe(pattiesIndex + 15);
+    expect(kinds.indexOf("gemstone")).toBe(pattiesIndex + 16);
+    expect(kinds.indexOf("panelScale")).toBe(pattiesIndex + 17);
+    expect(kinds.indexOf("tyre")).toBe(pattiesIndex + 18);
+    expect(kinds.indexOf("rim")).toBe(pattiesIndex + 19);
+    expect(rulerIndex).toBe(pattiesIndex + 20);
     expect(rulerIndex).toBe(kinds.length - 1);
   });
 

@@ -395,6 +395,14 @@
   "about": "Un cadre photo avec moulure, place pour la vitre et le fond, et trous de serrure pour l'accrocher.",
   "example": "Un cadre pour une photo de 10 × 15 cm."
  },
+ "lithophane": {
+  "about": "Une photo sous forme de plaque mince qui montre l'image quand la lumière la traverse : plate, courbe, en lampe ronde ou en lanterne à quatre côtés.",
+  "example": "Une photo de famille en veilleuse."
+ },
+ "lithophaneStand": {
+  "about": "Une barre avec une fente pour une lithophanie plate, ou un socle rond ou carré pour une lampe, avec de la place pour une bougie chauffe-plat LED ou une douille E27 ou E14.",
+  "example": "Un support pour une plaque photo sur le rebord de la fenêtre."
+ },
  "ruler": {
   "about": "Un outil de mesure qui n'est jamais exporté.",
   "example": "Vérifier une distance sur le plateau."

@@ -395,6 +395,14 @@
   "about": "Kuvakehys, jossa on lista, tila lasille ja taustalevylle sekä avaimenreiät ripustamiseen.",
   "example": "Kehys 10 × 15 cm:n valokuvalle."
  },
+ "lithophane": {
+  "about": "Valokuva ohuena levynä, jossa kuva näkyy, kun valo paistaa sen läpi: tasaisena, kaarevana, pyöreänä lamppuna tai nelisivuisena lyhtynä.",
+  "example": "Perhekuva yövalona."
+ },
+ "lithophaneStand": {
+  "about": "Uritettu lista tasaiselle litofanialle tai pyöreä tai nelikulmainen jalusta lampulle, jossa on tilaa LED-tuikulle tai E27- tai E14-kannalle.",
+  "example": "Teline kuvalevylle ikkunalaudalla."
+ },
  "ruler": {
   "about": "Mittaustyökalu, jota ei koskaan viedä tiedostoon.",
   "example": "Etäisyyden tarkistaminen alustalla."

@@ -235,6 +235,8 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-knurl": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.knurl", from: "table" },
   "shape-patties": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.patties", from: "table" },
   "shape-pictureFrame": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.pictureFrame", from: "table" },
+  "shape-lithophane": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.lithophane", from: "table" },
+  "shape-lithophaneStand": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.lithophaneStand", from: "table" },
   "shape-ruler": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.ruler", from: "table" },
   "shape-archPart-cottage": { chapter: "03", section: "all-shapes-at-a-glance", key: "archPart.cat.cottage", from: "table" },
   "shape-archPart-brick": { chapter: "03", section: "all-shapes-at-a-glance", key: "archPart.cat.klinker_stadthaus", from: "table" },

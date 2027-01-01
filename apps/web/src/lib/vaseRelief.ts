@@ -1,5 +1,6 @@
 import { bytesToBase64 } from "@/lib/surfaceTextureImages";
 import { OWN_PICTURE_SIZE, OWN_TEXT_LENGTH, normalizeOwnPicture, type VaseOwnPicture } from "@/lib/vase/vase-own-picture.mjs";
+import { shadePhotosWithoutData } from "@/lib/lithophane/shade";
 import { vaseFeetCountPatch, type VaseSettings } from "@/lib/vaseSettings";
 
 /**
@@ -76,7 +77,11 @@ export function vaseSettingsWithTextPicture<T extends Partial<VaseSettings>>(set
 /** The vase's settings for a report: a picture by its size alone, not by its grey values. */
 export function vaseSettingsWithoutPictureData(settings: Partial<VaseSettings>): Record<string, unknown> {
   const picture = settings.patternImage;
-  return picture ? { ...settings, patternImage: { width: picture.width, height: picture.height } } : settings;
+  return {
+    ...settings,
+    ...(picture ? { patternImage: { width: picture.width, height: picture.height } } : {}),
+    ...(settings.photoWall ? { photoWall: shadePhotosWithoutData(settings.photoWall) } : {}),
+  };
 }
 
 /**

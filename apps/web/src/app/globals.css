@@ -11944,6 +11944,13 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   box-shadow: 0 2px 8px rgba(58, 40, 20, 0.15);
 }
 
+/* Put into the editor stage where no part of the view is free for it: a phone with its panel open.
+   Above the panel, tool windows and status notices (50), below modal dialogs (55). */
+.rotation-edit.over-all {
+  position: fixed;
+  z-index: 52;
+}
+
 .rotation-edit input {
   min-width: 0;
   width: 100%;
@@ -14481,6 +14488,140 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   aspect-ratio: 1;
   border-radius: 5px;
   background: #e9e1d4;
+}
+
+/* A lithophane's photo as it looks with the light on (Discussion #2976): dark all round in every theme, as a lit picture is
+   looked at, with a little of its light on the wall behind it. */
+.lithophane-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #17120e;
+  border: 1px solid #2f261c;
+  border-radius: 10px;
+}
+
+.lithophane-preview.dropping {
+  border-color: #f59b36;
+  box-shadow: 0 0 0 2px rgba(245, 155, 54, 0.45);
+}
+
+.lithophane-preview canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 26px rgba(255, 190, 112, 0.34);
+}
+
+.lithophane-preview canvas.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lithophane-preview canvas.movable:active {
+  cursor: grabbing;
+}
+
+.lithophane-preview-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  color: #ffe2b8;
+  font: 700 12px/1.2 var(--font-ui);
+  background: rgba(23, 18, 14, 0.78);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.lithophane-photo-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lithophane-photo-actions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 6px 4px;
+  color: #6d4b28;
+  font: 700 12px/1.15 var(--font-ui);
+  overflow-wrap: anywhere;
+  background: #ffffff;
+  border: 1px solid #d8c5b1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lithophane-photo-actions button:hover:not(:disabled) {
+  color: #98540d;
+  background: #f8f4ed;
+  border-color: #d1995e;
+}
+
+.lithophane-photo-actions button[aria-pressed="true"] {
+  color: #8a4b06;
+  background: #fdeedb;
+  border-color: #e0821f;
+}
+
+.lithophane-photo-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.shade-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.shade-photos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 3px;
+  overflow: hidden;
+  background: #171310;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.shade-photos button.selected {
+  border-color: #e0821f;
+}
+
+.shade-photos button canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+.shade-photos button.shade-photo-add {
+  color: inherit;
+  background: transparent;
+  border: 2px dashed currentColor;
+  opacity: 0.6;
+}
+
+.shade-photos button.shade-photo-add:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.shade-photos button:disabled {
+  cursor: not-allowed;
+}
+
+.shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #b03a1e;
 }
 
 /* One's own picture or text as the pattern, and the line that offers to keep a lid's neck smooth. */
@@ -18950,6 +19091,28 @@ html[data-theme="dark"] .vase-print-verdict.supports {
 html[data-theme="dark"] .vase-print-verdict.notes {
   color: #d8ccb8;
   background: #2a2016;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button {
+  color: #eadccd;
+  background: #2b251f;
+  border-color: #51463a;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button:hover:not(:disabled) {
+  color: #ffd39c;
+  background: #3a3128;
+  border-color: #8a6a45;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button[aria-pressed="true"] {
+  color: #ffd39c;
+  background: #4a3620;
+  border-color: #c98433;
+}
+
+html[data-theme="dark"] .shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #ff9d85;
 }
 
 html[data-theme="dark"] .vase-tile-picture {
