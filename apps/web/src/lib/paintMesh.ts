@@ -149,11 +149,12 @@ export function paintBodiesSpan(shapes: readonly WorkplaneShape[]): { bottom: nu
   let bottom = Infinity;
   let top = -Infinity;
   for (const shape of shapes) {
-    const surface = paintBodySurface(shape);
-    if (!surface) continue;
+    // Only the body's vertices are needed; paintBodySurface would build a MeshBVH on large meshes just for this.
+    const mesh = paintBaseMesh(shape.paint ? { ...shape, paint: undefined } : shape);
+    if (!mesh.faces.length) continue;
     // The world height of a point of the body is the matrix's second row.
     const [, a, , , , b, , , , c, , , , d] = paintBodyMatrix(shape).elements;
-    for (const [x, y, z] of surface.mesh.vertices) {
+    for (const [x, y, z] of mesh.vertices) {
       const level = a * x + b * y + c * z + d;
       if (level < bottom) bottom = level;
       if (level > top) top = level;
@@ -845,6 +846,202 @@ function seedFace(mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, n
       best = face;
       bestDistance = Math.min(distance, bestDistance);
       bestFacing = facing;
+    }
+  }
+  return best >= 0 && bestDistance <= reach ? best : -1;
+}
+
+/** Uniform 3D cell grid of a large mesh's faces, so seedFace checks only nearby cells instead of scanning every face. */
+type FillGrid = {
+  minX: number; minY: number; minZ: number;
+  invX: number; invY: number; invZ: number;
+  nx: number; ny: number; nz: number;
+  maxCoord: number;
+  offsets: Int32Array;
+  faces: Int32Array;
+  overflow: Int32Array;
+  seen: Uint32Array;
+  stamp: number;
+};
+
+const FILL_GRID_MIN_FACES = 4096;
+const FILL_GRID_MAX_CELLS_PER_FACE = 64;
+
+function buildFillGrid(mesh: WorkMesh, box: THREE.Box3): FillGrid | null {
+  const count = mesh.faces.length / 3;
+  if (count < FILL_GRID_MIN_FACES || box.isEmpty()) return null;
+  const minX = box.min.x, minY = box.min.y, minZ = box.min.z;
+  const spanX = box.max.x - minX, spanY = box.max.y - minY, spanZ = box.max.z - minZ;
+  const maxSpan = Math.max(spanX, spanY, spanZ);
+  if (!(maxSpan > 0)) return null;
+  const base = Math.min(48, Math.max(1, Math.round(Math.cbrt(count / 16))));
+  const nx = spanX > 1e-6 ? Math.max(1, Math.min(48, Math.round(base * (spanX / maxSpan)))) : 1;
+  const ny = spanY > 1e-6 ? Math.max(1, Math.min(48, Math.round(base * (spanY / maxSpan)))) : 1;
+  const nz = spanZ > 1e-6 ? Math.max(1, Math.min(48, Math.round(base * (spanZ / maxSpan)))) : 1;
+  const invX = spanX > 1e-6 ? nx / spanX : 0;
+  const invY = spanY > 1e-6 ? ny / spanY : 0;
+  const invZ = spanZ > 1e-6 ? nz / spanZ : 0;
+  const totalCells = nx * ny * nz;
+  const counts = new Int32Array(totalCells);
+  const p = mesh.positions;
+  const f = mesh.faces;
+  let overflowCount = 0;
+  const cellIndex = (v: number, min: number, inv: number, n: number) => {
+    const i = Math.floor((v - min) * inv);
+    return i < 0 ? 0 : i >= n ? n - 1 : i;
+  };
+  for (let face = 0; face < count; face += 1) {
+    const a = f[face * 3] * 3, b = f[face * 3 + 1] * 3, c = f[face * 3 + 2] * 3;
+    const x0 = cellIndex(Math.min(p[a], p[b], p[c]), minX, invX, nx);
+    const x1 = cellIndex(Math.max(p[a], p[b], p[c]), minX, invX, nx);
+    const y0 = cellIndex(Math.min(p[a + 1], p[b + 1], p[c + 1]), minY, invY, ny);
+    const y1 = cellIndex(Math.max(p[a + 1], p[b + 1], p[c + 1]), minY, invY, ny);
+    const z0 = cellIndex(Math.min(p[a + 2], p[b + 2], p[c + 2]), minZ, invZ, nz);
+    const z1 = cellIndex(Math.max(p[a + 2], p[b + 2], p[c + 2]), minZ, invZ, nz);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > FILL_GRID_MAX_CELLS_PER_FACE) {
+      overflowCount += 1;
+      continue;
+    }
+    for (let ix = x0; ix <= x1; ix += 1) {
+      for (let iy = y0; iy <= y1; iy += 1) {
+        const baseCell = (ix * ny + iy) * nz;
+        for (let iz = z0; iz <= z1; iz += 1) counts[baseCell + iz] += 1;
+      }
+    }
+  }
+  const offsets = new Int32Array(totalCells + 1);
+  for (let i = 0; i < totalCells; i += 1) offsets[i + 1] = offsets[i] + counts[i];
+  const faces = new Int32Array(offsets[totalCells]);
+  const cursor = offsets.slice(0, totalCells);
+  const overflow = new Int32Array(overflowCount);
+  let overAt = 0;
+  for (let face = 0; face < count; face += 1) {
+    const a = f[face * 3] * 3, b = f[face * 3 + 1] * 3, c = f[face * 3 + 2] * 3;
+    const x0 = cellIndex(Math.min(p[a], p[b], p[c]), minX, invX, nx);
+    const x1 = cellIndex(Math.max(p[a], p[b], p[c]), minX, invX, nx);
+    const y0 = cellIndex(Math.min(p[a + 1], p[b + 1], p[c + 1]), minY, invY, ny);
+    const y1 = cellIndex(Math.max(p[a + 1], p[b + 1], p[c + 1]), minY, invY, ny);
+    const z0 = cellIndex(Math.min(p[a + 2], p[b + 2], p[c + 2]), minZ, invZ, nz);
+    const z1 = cellIndex(Math.max(p[a + 2], p[b + 2], p[c + 2]), minZ, invZ, nz);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > FILL_GRID_MAX_CELLS_PER_FACE) {
+      overflow[overAt++] = face;
+      continue;
+    }
+    for (let ix = x0; ix <= x1; ix += 1) {
+      for (let iy = y0; iy <= y1; iy += 1) {
+        const baseCell = (ix * ny + iy) * nz;
+        for (let iz = z0; iz <= z1; iz += 1) {
+          const cell = baseCell + iz;
+          faces[cursor[cell]++] = face;
+        }
+      }
+    }
+  }
+  const maxCoord = Math.max(Math.abs(minX), Math.abs(box.max.x), Math.abs(minY), Math.abs(box.max.y), Math.abs(minZ), Math.abs(box.max.z));
+  return { minX, minY, minZ, invX, invY, invZ, nx, ny, nz, maxCoord, offsets, faces, overflow, seen: new Uint32Array(count), stamp: 0 };
+}
+
+/** Same result as seedFace, searching only cells of `grid` that can lie within `reach` (or the best distance found so far). */
+function seedFaceInGrid(grid: FillGrid, mesh: WorkMesh, normals: Float64Array, point: THREE.Vector3, normal: THREE.Vector3, reach: number): number {
+  const triangle = new THREE.Triangle();
+  const closest = new THREE.Vector3();
+  const p = mesh.positions;
+  const f = mesh.faces;
+  let best = -1;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  let bestFacing = -2;
+  const pointSize = Math.abs(point.x) + Math.abs(point.y) + Math.abs(point.z);
+  const gridSlack = (1 + pointSize + 6 * grid.maxCoord) * 1e-12;
+  grid.stamp += 1;
+  if (grid.stamp === 0xffffffff) {
+    grid.seen.fill(0);
+    grid.stamp = 1;
+  }
+  const stamp = grid.stamp;
+  const seen = grid.seen;
+  const testFace = (face: number) => {
+    if (seen[face] === stamp) return;
+    seen[face] = stamp;
+    const facing = normals[face * 3] * normal.x + normals[face * 3 + 1] * normal.y + normals[face * 3 + 2] * normal.z;
+    if (facing < 0.5) return;
+    const a = f[face * 3] * 3;
+    const b = f[face * 3 + 1] * 3;
+    const c = f[face * 3 + 2] * 3;
+    if (bestDistance < Number.POSITIVE_INFINITY) {
+      const lowX = Math.min(p[a], p[b], p[c]), highX = Math.max(p[a], p[b], p[c]);
+      const lowY = Math.min(p[a + 1], p[b + 1], p[c + 1]), highY = Math.max(p[a + 1], p[b + 1], p[c + 1]);
+      const lowZ = Math.min(p[a + 2], p[b + 2], p[c + 2]), highZ = Math.max(p[a + 2], p[b + 2], p[c + 2]);
+      const gapX = point.x < lowX ? lowX - point.x : point.x > highX ? point.x - highX : 0;
+      const gapY = point.y < lowY ? lowY - point.y : point.y > highY ? point.y - highY : 0;
+      const gapZ = point.z < lowZ ? lowZ - point.z : point.z > highZ ? point.z - highZ : 0;
+      const slack = (1 + pointSize + Math.abs(lowX) + Math.abs(highX) + Math.abs(lowY) + Math.abs(highY) + Math.abs(lowZ) + Math.abs(highZ)) * 1e-12;
+      const bound = bestDistance + 1e-7 + slack;
+      if (gapX * gapX + gapY * gapY + gapZ * gapZ > bound * bound * (1 + 1e-12)) return;
+    }
+    triangle.a.set(p[a], p[a + 1], p[a + 2]);
+    triangle.b.set(p[b], p[b + 1], p[b + 2]);
+    triangle.c.set(p[c], p[c + 1], p[c + 2]);
+    const distance = triangle.closestPointToPoint(point, closest).distanceTo(point);
+    if (
+      distance < bestDistance - 1e-7
+      || (distance <= bestDistance + 1e-7 && (facing > bestFacing || (facing === bestFacing && (best < 0 || face < best))))
+    ) {
+      best = face;
+      bestDistance = Math.min(distance, bestDistance);
+      bestFacing = facing;
+    }
+  };
+  const visitCell = (ix: number, iy: number, iz: number) => {
+    const cell = (ix * grid.ny + iy) * grid.nz + iz;
+    const end = grid.offsets[cell + 1];
+    for (let at = grid.offsets[cell]; at < end; at += 1) testFace(grid.faces[at]);
+  };
+  for (let i = 0; i < grid.overflow.length; i += 1) testFace(grid.overflow[i]);
+  const clampCell = (v: number, min: number, inv: number, n: number) => {
+    const i = Math.floor((v - min) * inv);
+    return i < 0 ? 0 : i >= n ? n - 1 : i;
+  };
+  const cx = clampCell(point.x, grid.minX, grid.invX, grid.nx);
+  const cy = clampCell(point.y, grid.minY, grid.invY, grid.ny);
+  const cz = clampCell(point.z, grid.minZ, grid.invZ, grid.nz);
+  visitCell(cx, cy, cz);
+  const rangeOf = (limit: number) => {
+    const x0 = clampCell(point.x - limit, grid.minX, grid.invX, grid.nx);
+    const x1 = clampCell(point.x + limit, grid.minX, grid.invX, grid.nx);
+    const y0 = clampCell(point.y - limit, grid.minY, grid.invY, grid.ny);
+    const y1 = clampCell(point.y + limit, grid.minY, grid.invY, grid.ny);
+    const z0 = clampCell(point.z - limit, grid.minZ, grid.invZ, grid.nz);
+    const z1 = clampCell(point.z + limit, grid.minZ, grid.invZ, grid.nz);
+    return [x0, x1, y0, y1, z0, z1] as const;
+  };
+  const currentLimit = () => Math.min(reach, bestDistance + 1e-7 + gridSlack);
+  if (bestDistance < Number.POSITIVE_INFINITY) {
+    const [x0, x1, y0, y1, z0, z1] = rangeOf(currentLimit());
+    for (let ix = x0; ix <= x1; ix += 1) {
+      for (let iy = y0; iy <= y1; iy += 1) {
+        for (let iz = z0; iz <= z1; iz += 1) {
+          if (ix === cx && iy === cy && iz === cz) continue;
+          visitCell(ix, iy, iz);
+        }
+      }
+    }
+    return best >= 0 && bestDistance <= reach ? best : -1;
+  }
+  const [rx0, rx1, ry0, ry1, rz0, rz1] = rangeOf(reach);
+  const maxR = Math.max(cx - rx0, rx1 - cx, cy - ry0, ry1 - cy, cz - rz0, rz1 - cz);
+  for (let r = 1; r <= maxR; r += 1) {
+    const [x0, x1, y0, y1, z0, z1] = rangeOf(currentLimit());
+    if (r > Math.max(cx - x0, x1 - cx, cy - y0, y1 - cy, cz - z0, z1 - cz)) break;
+    const sx0 = Math.max(x0, cx - r), sx1 = Math.min(x1, cx + r);
+    const sy0 = Math.max(y0, cy - r), sy1 = Math.min(y1, cy + r);
+    const sz0 = Math.max(z0, cz - r), sz1 = Math.min(z1, cz + r);
+    for (let ix = sx0; ix <= sx1; ix += 1) {
+      for (let iy = sy0; iy <= sy1; iy += 1) {
+        for (let iz = sz0; iz <= sz1; iz += 1) {
+          if (Math.max(Math.abs(ix - cx), Math.abs(iy - cy), Math.abs(iz - cz)) !== r) continue;
+          visitCell(ix, iy, iz);
+        }
+      }
     }
   }
   return best >= 0 && bestDistance <= reach ? best : -1;
@@ -1646,11 +1843,11 @@ const reachFor = (box: THREE.Box3) => PAINT_SEED_REACH + PAINT_SEED_SHARE * box.
  * The faces a fill covers: from the one its point lies on over every edge flatter than its angle, or null where the point
  * is not on the body. `size` is the body's size now.
  */
-function fillRegion(mesh: WorkMesh, normals: Float64Array, neighbours: () => Int32Array, stroke: PaintStroke, size: PaintVec3, reach: number, known?: Uint8Array | null): Uint8Array | null {
+function fillRegion(mesh: WorkMesh, normals: Float64Array, neighbours: () => Int32Array, stroke: PaintStroke, size: PaintVec3, reach: number, known?: Uint8Array | null, grid?: FillGrid | null): Uint8Array | null {
   const stretch = new THREE.Vector3(size[0] / stroke.size[0], size[1] / stroke.size[1], size[2] / stroke.size[2]);
   const point = new THREE.Vector3(...stroke.point!).multiply(stretch);
   const normal = new THREE.Vector3(...stroke.normal!).divide(stretch).normalize();
-  const seed = seedFace(mesh, normals, point, normal, reach);
+  const seed = grid ? seedFaceInGrid(grid, mesh, normals, point, normal, reach) : seedFace(mesh, normals, point, normal, reach);
   if (seed < 0) return null;
   // Reached one from the other, the faces reach the same ones: an area the seed lies in (`known`, of the same angle) is its own.
   if (known?.[seed]) return known;
@@ -2084,6 +2281,7 @@ type FillSurface = {
   normals: Float64Array;
   neighbours: Int32Array;
   reach: number;
+  grid: FillGrid | null;
   last: { angle: number; region: Uint8Array; area: PaintFillArea } | null;
 };
 const fillSurfaces = new Set<FillSurface>();
@@ -2135,6 +2333,7 @@ function fillSurface(shape: WorkplaneShape): FillSurface | null {
     mesh = { ...flatMesh(unpainted), colors: unpainted.colors };
   }
   if (!mesh.faces.length) return null;
+  const meshBox = known ? null : bounds(mesh);
   const made: FillSurface = {
     shape: { ...shape, paint },
     revision,
@@ -2143,7 +2342,8 @@ function fillSurface(shape: WorkplaneShape): FillSurface | null {
     positions: known?.positions ?? new Float32Array(mesh.positions),
     normals: known?.normals ?? faceNormals(mesh),
     neighbours: known?.neighbours ?? faceNeighbours(mesh),
-    reach: known?.reach ?? reachFor(bounds(mesh)),
+    reach: known?.reach ?? reachFor(meshBox!),
+    grid: known ? known.grid : buildFillGrid(mesh, meshBox!),
     last: null,
   };
   let faces = mesh.faces.length / 3;
@@ -2201,7 +2401,7 @@ export function paintFillArea(shape: WorkplaneShape, point: THREE.Vector3Like, n
   if (!surface) return null;
   const { mesh, last } = surface;
   const known = last?.angle === stroke.angle ? last!.region : null;
-  const region = fillRegion(mesh, surface.normals, () => surface.neighbours, stroke, size3(shape), surface.reach, known);
+  const region = fillRegion(mesh, surface.normals, () => surface.neighbours, stroke, size3(shape), surface.reach, known, surface.grid);
   if (!region) return null;
   if (region === known) return last!.area;
   let count = 0;
@@ -2240,10 +2440,10 @@ export function fillStrokesThatPaint(shape: WorkplaneShape, strokes: ReadonlyArr
     return given;
   }
   if (!surface) return given;
-  const { mesh, normals, neighbours, reach } = surface;
+  const { mesh, normals, neighbours, reach, grid } = surface;
   const colors = mesh.colors.slice();
   return given.filter((stroke) => {
-    const region = fillRegion(mesh, normals, () => neighbours, stroke, size3(shape), reach);
+    const region = fillRegion(mesh, normals, () => neighbours, stroke, size3(shape), reach, null, grid);
     if (!region) return false;
     const color = stroke.color?.toLowerCase() ?? null;
     let paints = false;
