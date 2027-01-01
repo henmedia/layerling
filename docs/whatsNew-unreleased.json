@@ -21,6 +21,36 @@
   },
   {
     "title": {
+      "en": "Lid: a bayonet that locks inside",
+      "de": "Deckel: Bajonett, das innen schließt",
+      "da": "Låg: bajonet, der låser indeni"
+    },
+    "body": {
+      "en": "In the Lid tool there is a new kind: Bayonet inside. The lugs sit on the inner wall of a round box, and the slots are on a plug under the lid, so the outside of the box stays smooth.\n\nPut the lid in, turn it clockwise, and it clicks. Nothing is cut out of the box, so a thin wall is enough, and both parts print without support.",
+      "de": "Im Deckel-Werkzeug gibt es eine neue Art: Bajonett innen. Die Nocken sitzen an der Innenwand einer runden Dose, die Nuten an einem Zapfen unter dem Deckel. So bleibt die Dose außen glatt.\n\nDeckel einsetzen, im Uhrzeigersinn drehen, und er rastet ein. Aus der Dose wird nichts herausgeschnitten, deshalb reicht eine dünne Wand, und beide Teile lassen sich ohne Stützen drucken.",
+      "da": "I lågværktøjet er der en ny slags: Bajonet indeni. Knasterne sidder på indervæggen af en rund dåse, og rillerne sidder på en tap under låget, så dåsen er glat udenpå.\n\nSæt låget i, drej det med uret, og det klikker. Der skæres ikke noget ud af dåsen, så en tynd væg er nok, og begge dele kan printes uden støtte."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "title": {
+      "en": "Adapter: push it on and pull it off",
+      "de": "Adapter: aufstecken und abziehen",
+      "da": "Adapter: sæt den på, og træk den af"
+    },
+    "body": {
+      "en": "An adapter no longer has to be glued. For each of the two bodies the Adapter window now has a connection: lie against it as before, a plug into the opening, or a sleeve over the outside.\n\nPlug and sleeve follow the body's own outline, so they fit a square duct as well as a tube. You set how far they reach and how much clearance they have. The bodies themselves stay as they are.",
+      "de": "Ein Adapter muss nicht mehr geklebt werden. Für jeden der beiden Körper gibt es im Fenster Adapter jetzt eine Verbindung: wie bisher nur anliegen, ein Zapfen in die Öffnung oder eine Muffe über die Außenseite.\n\nZapfen und Muffe folgen dem Umriss des Körpers, passen also an einen eckigen Kanal genauso wie an ein Rohr. Du stellst ein, wie weit sie reichen und wie viel Spiel sie haben. Die Körper selbst bleiben, wie sie sind.",
+      "da": "En adapter behøver ikke længere at blive limet. For hvert af de to legemer har vinduet Adapter nu en forbindelse: ligge an som før, en tap i åbningen eller en muffe uden på.\n\nTap og muffe følger legemets eget omrids, så de passer til en firkantet kanal lige så godt som til et rør. Du indstiller, hvor langt de når, og hvor meget frirum de har. Selve legemerne forbliver, som de er."
+    },
+    "guide": {
+      "section": "intersection"
+    }
+  },
+  {
+    "title": {
       "en": "Ribbon: right-click a group to set it up",
       "de": "Menüband: eine Gruppe per Rechtsklick einstellen",
       "da": "Båndet: indstil en gruppe med højreklik"
