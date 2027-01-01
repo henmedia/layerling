@@ -56,6 +56,7 @@ describe("audit gp55-06: the bridge names settings of 2.0.0 that change nothing"
     expect(idleSettingNote("make_lid", { stackNoFoot: true }, { object: { id: "l" } }, [])).toContain("stackNoFoot had no effect");
     expect(idleSettingNote("make_lid", { stackNoFoot: true, stackTop: true }, { object: { id: "l" } }, [])).toBeNull();
     expect(idleSettingNote("make_lid", { stackNoFoot: true, stackTop: true, type: "flat" }, { object: { id: "l" } }, [])).toContain("stackNoFoot had no effect");
+    expect(idleSettingNote("make_lid", { stackNoFoot: true, stackTop: true, type: "slide" }, { object: { id: "l" } }, [])).toContain("stackNoFoot had no effect");
   });
 });
 

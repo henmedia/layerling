@@ -2,6 +2,7 @@ import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { brickHasBore, brickSettings } from "@/lib/brick";
 import { gridfinityLabelOutsideSlot, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
+import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { skadisDividerPlan } from "@/lib/skadisGeometry";
@@ -72,8 +73,8 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
   }
-  if (action === "make_lid" && params.stackNoFoot === true && ((params.stackTop !== true && params.stackTop !== "true") || params.type === "flat")) {
-    return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, and a flat lid has none.";
+  if (action === "make_lid" && params.stackNoFoot === true && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: params.stackTop === true || params.stackTop === "true" })) {
+    return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";
   }
   if (action === "hollow_object" && params.dividerInsert !== true) {
     const idle = ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
