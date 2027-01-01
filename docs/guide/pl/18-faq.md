@@ -396,15 +396,21 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
 
+### Jak obrócić jaskółcze ogony przy dzieleniu części?
+
+W ustawieniach jaskółczego ogona, nie płaszczyzną: przy wybranym {{ui:split.connectors.dovetail}} wyłącz {{ui:split.dovetailAutoTurn}} i ustaw {{ui:split.dovetailTurn}}. 0 układa pióra wzdłuż, 90 w poprzek, a kąt pośredni obraca je o tyle. {{ui:split.connectorCount}} określa, ile piór stoi obok siebie. Obracanie całego projektu nie pomaga, bo kierunek automatyczny dopasowuje się do powierzchni cięcia.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
-Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
+Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę. Otwór gwintowany wycięty wprost w cienkim okrągłym pierścieniu, bez własnego otworu, także rośnie razem z pierścieniem.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
 ### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
 
-Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica.
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu.
 
 Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 
@@ -413,6 +419,12 @@ Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 Walec ma jedną średnicę, więc każdy uchwyt zmienia oba boki naraz, niezależnie od tego, czy {{ui:inspector.keepProportions}} jest włączone. Aby uzyskać owal, zaznacz walec i kliknij {{ui:inspector.makeEllipse}} w jego właściwościach: staje się {{ui:shape.ellipse}}, tą samą bryłą, której długość i szerokość ustawiasz potem osobno. Walca z fazą, zaokrągleniem lub ścianką, owiniętego, przyciętego lub zgrupowanego, a także zamienionego już w siatkę, nie da się tak zmienić; w takim przypadku od razu użyj {{ui:shape.ellipse}}.
 
 Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
+
+### Rozmiar mojej części zmienia się, gdy kręcę kółkiem myszy. Jak temu zapobiec?
+
+Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje.
+
+Więcej: [Zaznaczanie](chapter:select-and-arrange#selecting)
 
 ### Dlaczego grupowanie się nie udaje albo dlaczego wynik ma luki?
 
@@ -570,6 +582,12 @@ Ustaw tekst tak, aby sięgał w głąb części tak głęboko, jak ma być wpusz
 
 Więcej: [Wycinanie jednej bryły z drugiej](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Czy jest lista wszystkich kształtów i ich ustawień?
+
+Tak. [Katalog kształtów (PDF)](https://layerling.com/downloads/layerling-shapes-pl.pdf) zawiera każdy kształt z biblioteki ze wszystkimi ustawieniami: wartością początkową, zakresem i działaniem. Powstaje od nowa przy każdym wydaniu.
+
+Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
+
 ### Jak zagłębić logo w części na zadaną głębokość?
 
 Ustaw logo, na przykład szkic albo zaimportowany plik SVG, przed ścianką, w którą ma wejść, na przykład nad pokrywką; nie muszą się stykać. Zaznacz najpierw logo, potem część i kliknij {{ui:editor.tool.punch}}. Wybierz {{ui:punch.depthLimit}}, ustaw {{ui:punch.depth}}, na przykład 1 mm, i kliknij {{ui:punch.apply}}: część dostaje kieszeń z płaskim dnem w kształcie logo. Logo zostaje na miejscu; usuń je lub ukryj, jeśli nie jest już potrzebne. Jeśli w kieszeni ma leżeć wkładka w drugim kolorze, ustaw {{ui:punch.clearance}}, aby się zmieściła.
@@ -581,6 +599,12 @@ Więcej: [Wykrawanie zarysu przez bryłę](chapter:solids-and-holes#wykrawanie-z
 Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj go jako SVG, każdy z jednym zarysem. Ułóż je płasko jeden nad drugim, każdy na wysokości, na której wypada wzdłuż kadłuba, zaznacz wszystkie, do dwunastu, i kliknij {{ui:editor.tool.loftSketches}}. Opcja {{ui:inspector.loftSmooth}} w ustawieniach poprowadzi ścianki jedną krzywą przez wszystkie przekroje. Potem obróć gotową bryłę, aby położyć kadłub. Jeśli później zechcesz zmienić któryś przekrój, otwórz bryłę za pomocą {{ui:group.edit}}.
 
 Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
+
+### Jak zrobić puzzle z obrazka?
+
+Połóż obrazek jako obraz referencyjny na płaskiej płytce i kliknij {{ui:referenceImage.paint}} na jego karcie. Potem zaznacz płytkę i kliknij {{ui:editor.tool.jigsaw}}. Kolory zostają na elementach; dla kilku kolorów eksportuj jako 3MF.
+
+Więcej: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Czy mogę wydrukować bibliotekę kształtów?
 
@@ -608,6 +632,12 @@ Więcej: [Eksport](chapter:files-and-saving#eksport)
 
 Więcej: [Eksport](chapter:files-and-saving#eksport)
 
+### Czy mogę zaprojektować coś większego niż stół mojej drukarki?
+
+Tak: w oknie {{ui:workspace.title}}, w części {{ui:workspace.workplane}}, lista {{ui:workspace.size}} sięga 2000 × 2000 mm, a w polach {{ui:workspace.width}} i {{ui:workspace.length}} możesz wpisać do 5000 mm. Aby to wydrukować, najpierw utwórz kopię poleceniem {{ui:dashboard.openCopy}} w menu projektu na stronie startowej, bo następne kroki rozsuwają części. W kopii wybierz w tym samym miejscu, w polu {{ui:workspace.printer}}, swoją drukarkę: każdy stół roboczy ma wtedy rozmiar jej stołu. Zaznacz część, która jest za duża, i potnij ją w trybie {{ui:split.modeFit}} narzędzia {{ui:editor.tool.split}}. Potem, gdy nic nie jest zaznaczone, kliknij {{ui:editor.tool.buildPlates}}, a na pasku {{ui:plates.arrange}}; co nie mieści się na stole, zostaje na miejscu, a [[D]] opuszcza zaznaczone części wiszące w powietrzu.
+
+Więcej: [Stoły robocze](chapter:view-and-workplane#stoly-robocze)
+
 ### Jak przenieść moje kolory do slicera?
 
 Wyeksportuj 3MF. Każda bryła zachowuje swój kolor, a bryła pomalowana w kilku kolorach ma te kolory na swoich powierzchniach. Bambu Studio i OrcaSlicer pytają przy otwieraniu, jak przypisać kolory do Twoich filamentów. Każda bryła trafia do slicera z filamentem swojego koloru, który możesz tam zmienić; bryła w kilku kolorach ma też ściany pomalowane ich filamentami, dzięki czemu te kolory przejmują także OrcaSlicer i slicery na nim oparte. Okno eksportu pokazuje kolory w sekcji {{ui:export.colors.title}}, ponumerowane w kolejności, w jakiej slicer zrobi z nich filamenty 1, 2, 3 …: jeśli na wydruku kolory wyjdą zamienione, sprawdź, jaki filament dostał każdy numer. Dwa prawie takie same kolory to nadal dwa filamenty; {{ui:export.colors.merge}} łączy je w jeden.
@@ -626,7 +656,7 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 ### Moje części nie pasują do siebie. Ile luzu potrzebują?
 
-Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.
+Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej. Jeśli części w projekcie już wchodzą w siebie, kliknij parę na liście {{ui:editor.tool.clearance}}, a potem {{ui:fitPiece.make}}: powstanie tylko miejsce, które ma pasować, jako dwa małe kawałki do wydrukowania najpierw.
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 
@@ -669,7 +699,7 @@ Więcej: [Pokrywka do otwartej bryły](chapter:edges-and-hollowing#pokrywka-do-o
 
 ### Dlaczego layerling mówi, że część nie mieści się w drukarce?
 
-Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}.
+Część wystaje poza krawędź płyty albo jest wyższa, niż potrafi wydrukować wybrana drukarka. To tylko wskazówka i można ją zamknąć. Wybierz swoją drukarkę w ustawieniach albo przetnij zbyt dużą część za pomocą {{ui:editor.tool.split}}. Jeśli nie chcesz komunikatu, kliknij w nim {{ui:status.bedOverhangOff}}.
 
 Więcej: [Gdy coś się nie mieści](chapter:printing#gdy-cos-sie-nie-miesci)
 

@@ -43,7 +43,7 @@ describe("Audit gp5-08c: LidPanel hides hinge turn hint when lid type has no hin
   });
 
   it("hides the turn hint when settings.hinge is left true on lid types that do not support a hinge", () => {
-    for (const type of ["both", "screw", "screwIn", "bayonet", "slide", "slideOver"] as const) {
+    for (const type of ["both", "screw", "screwIn", "bayonet", "bayonetIn", "slide", "slideOver"] as const) {
       const host = renderLidPanel(type, true, "back");
       expect(host.querySelector('[data-testid="lid-hinge-turn-hint"]')).toBeNull();
     }

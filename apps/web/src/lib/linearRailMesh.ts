@@ -49,10 +49,18 @@ export function linearSectionPositions({ x0, x1, outline: given, upright = [], e
     const contour = turningLeft(edge).map(([u, v]) => new Vector2(u, v));
     const cut = holes.map((hole) => [...turningLeft(hole)].reverse().map(([u, v]) => new Vector2(u, v)));
     const all = [contour, ...cut].flat();
-    for (const [a, b, c] of ShapeUtils.triangulateShape(contour, cut)) {
+    const triangles = ShapeUtils.triangulateShape(contour, cut);
+    let largest = 0;
+    for (const [a, b, c] of triangles) {
+      const area = (all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[b].y - all[a].y) * (all[c].x - all[a].x);
+      if (Math.abs(area) > Math.abs(largest)) largest = area;
+    }
+    const baseLeft = largest > 0;
+    for (const [a, b, c] of triangles) {
       const [pa, pb, pc] = [a, b, c].map((index) => place(all[index].x, all[index].y));
-      // The triangulation does not promise which way round its triangles go.
-      const left = (all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[b].y - all[a].y) * (all[c].x - all[a].x) > 0;
+      // The triangulation does not promise which way round its triangles go; keep the face's orientation on collinear ears.
+      const area = (all[b].x - all[a].x) * (all[c].y - all[a].y) - (all[b].y - all[a].y) * (all[c].x - all[a].x);
+      const left = Math.abs(area) > 1e-10 ? area > 0 : baseLeft;
       if (left !== flip) triangle(pa, pb, pc);
       else triangle(pa, pc, pb);
     }

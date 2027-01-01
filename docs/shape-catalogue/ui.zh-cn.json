@@ -1,0 +1,79 @@
+{
+ "on": "开",
+ "off": "关",
+ "freeText": "任意文字",
+ "typeRange": "（可输入 {low} 至 {high}）",
+ "typeUpTo": "（最大可输入 {high}）",
+ "typeDownTo": "（最小可输入 {low}）",
+ "above": "大于 {value}",
+ "andMore": "{list}，另有 {count} 项",
+ "condition": "{label}：{value}",
+ "or": "或",
+ "conditions": "{outer}，{inner}",
+ "toolEntry": "用于所选实体的工具，有自己的窗口。",
+ "noteNameTag": "名字、分层和钥匙环在“{t:shape.nameTag}”卡片中设置；字母的设置与“{t:shape.text}”相同。",
+ "noteWormGearSet": "放置一个蜗杆和与之配合的蜗轮；两者都有“{t:shape.gear}”的设置，包括“{t:inspector.gearType}”。",
+ "noteGridfinity": "分格、隔板及其标签有单独的卡片。",
+ "noteBentTube": "各段（长度和弯曲角度）有单独的卡片。",
+ "noteArchPart": "样式和型号在“{t:shape.archPart}”卡片中选择，该卡片还可添加墙上的开口。",
+ "windowIconTag": "在单独的窗口中用 SVG、PNG 或 JPG 文件制作，然后在“{t:iconTag.title}”卡片中调整。",
+ "windowQrCode": "在单独的窗口中由文字生成。",
+ "windowLightLetters": "在单独的窗口中由文字、扁平实体或 SVG 文件生成；“修改文字和设置”会再次打开该窗口。",
+ "windowToolInsert": "在单独的窗口中根据工具的照片或图纸制作，底座可以是 Gridfinity 或普通盒子；“{t:toolInsert.edit}”可再次打开该窗口。",
+ "boardWithCamera": "“{t:sbcBoard.board}”选择带摄像头的型号",
+ "upThroughLid": "排线、排针或摄像头镜头向上穿过盖子：{on}",
+ "title": "形状与设置",
+ "coverTitleStart": "形状",
+ "coverTitleEnd": "与设置",
+ "coverText": "整个形状库及其全部设置：初始值、可调范围和作用。",
+ "version": "版本 {version}",
+ "shapeCount": "{count} 个形状",
+ "sectionCount": "{count} 个分类",
+ "howToTitle": "如何阅读本目录",
+ "howToPage": "阅读方法",
+ "howToLead": "本目录列出库中每个形状的属性面板全部设置，名称、范围、选项和提示均与程序中显示的一致。内容由程序生成，因此与版本 {version} 相符。",
+ "howTo": [
+  [
+   "范围或选项",
+   "对数值而言，这是滑块可调的范围；长度单位为 mm，角度单位为度。+ 表示可以在输入框中填入更大的值，最大到 {maximum}；如果手动输入的限值不同，会另行标出。有些限值取决于形状的大小，这里给出的是从库中新放置的形状的数值。"
+  ],
+  [
+   "初始值",
+   "新形状带有的数值。你保存的默认值可能改变它，针对你的打印机测得的间隙也可能改变它。"
+  ],
+  [
+   "显示条件",
+   "这些设置只有当另一项设置为指定值时才出现，例如某个开关处于开或关，或某个数值大于 0。"
+  ],
+  [
+   "实体或孔",
+   "每个形状要么是实体，要么是孔。孔会从与它分组的实体中去除材料。颜色在“{t:inspector.solid}”按钮上选择，每个形状都可以设为透明。"
+  ],
+  [
+   "位置与旋转",
+   "每个形状都可以拖动控制柄或输入数值来移动和旋转。这些内容不在每个形状下重复列出。"
+  ],
+  [
+   "专有设置",
+   "有些形状有自己的面板，例如名牌的各层或工具内衬的凹槽。简单形状还有“{t:inspector.keepShapeZone}”开关，打开后它就成为辅助体：当另一个实体缩放或拉伸时，它覆盖的部分保持不变。详见 layerling.com 上的用户指南。"
+  ]
+ ],
+ "contents": "目录",
+ "shapesOne": "1 个形状",
+ "shapesMany": "{count} 个形状",
+ "index": "名称索引",
+ "indexPage": "索引",
+ "sectionNumber": "第 {number} 类",
+ "continued": "{name}（续）",
+ "forExample": "例如：{example}",
+ "sameAs": "设置与“{name}”相同（第 {page} 页）。",
+ "notHere": "此处没有：{list}。",
+ "differentHere": "此处不同：",
+ "hintAsFor": "同“{name}”，见第 {page} 页。",
+ "shownWith": "显示条件：{condition}",
+ "choicesInAll": "（共 {count} 个选项）",
+ "colSetting": "设置",
+ "colStart": "初始值",
+ "colValues": "范围或选项",
+ "colHint": "作用"
+}

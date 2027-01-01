@@ -60,7 +60,7 @@ Quando um grupo é alongado, alargado ou elevado, as suas peças esticam com ele
 
 Assim, uma placa com um furo a 5 mm de cada canto e uma ranhura no meio, aumentada em 40 mm no comprimento, mantém os furos redondos e a 5 mm dos cantos, e a ranhura no meio. Não há nenhum solucionador por trás nem nada para configurar peça a peça: a mesma regra aplica-se a todas as peças, pelo que sabes de antemão o que vai acontecer. Uma peça rodada conta com a caixa que ocupa no grupo e mantém-se rodada; um grupo dentro do grupo conta como uma única peça. Quando um grupo interior desses estica por o atravessar, a mesma regra aplica-se dentro dele, pelo que os furos agrupados em conjunto também se mantêm redondos. Enquanto arrastas uma pega, o grupo estica como um todo; quando a soltas, é reconstruído novamente, no mesmo passo de anulação. Se o tornares mais pequeno do que o necessário para uma peça e a sua distância, essa peça encolhe com o grupo como antes, e surge uma mensagem a avisar. Um grupo espelhado, afunilado ou torcido, bem como um com boleados, chanfros ou uma textura própria, estica sempre tudo. Se escolheres esta opção para um grupo que já esteja esticado, a definição reorganiza as suas peças de imediato.
 
-As roscas num grupo redimensionado seguem uma regra própria, quer o grupo estique quer mantenha as suas peças. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce ou diminui de diâmetro com ele quando ambas as direções transversais ao eixo mudam por igual. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Uma rosca numa placa ou sem essa parede redonda mantém o tamanho para que o parafuso continue a servir.
+As roscas num grupo redimensionado seguem uma regra própria, quer o grupo estique quer mantenha as suas peças. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce ou diminui de diâmetro com ele quando ambas as direções transversais ao eixo mudam por igual. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Uma rosca numa placa ou sem essa parede redonda mantém o tamanho para que o parafuso continue a servir. Um furo roscado cortado diretamente num anel redondo e fino, sem furo próprio, também cresce com o anel.
 
 ![Uma placa com um furo a 5 mm de cada canto e uma ranhura no meio, aumentada em 40 mm no comprimento com Manter furos e peças pequenas: os furos continuam redondos e a 5 mm dos cantos, e a ranhura continua no meio.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Por vezes, as peças devem apenas manter-se juntas sem se tornarem uma só — p
 ![Uma bola sobre um poste sobre uma placa, fundidos: as transições são suaves, as arestas da placa continuam vivas.](shot:blend)
 
 {{ui:editor.tool.adapter}} une dois corpos com um terceiro: seleciona dois com espaço entre eles, e um novo corpo vai do contorno da extremidade de um ao contorno da extremidade do outro. Uma ligação redonda numa conduta quadrada, uma engrenagem num veio cujos dentes continuam no adaptador, uma curva de um topo para um lado. Ao contrário de {{ui:editor.tool.hull}}, não envolve os dois: ficam como estão, e o adaptador é um corpo próprio. A janela encontra as duas extremidades viradas uma para a outra e mostra o adaptador antes de o criares; também se pode escolher outro lado para cada corpo. Para escolher um lado no próprio modelo, prime {{ui:adapter.pick}} e clica nesse lado de um dos dois corpos; uma face inclinada ou redonda usa o lado mais próximo. Por dentro é preenchido, tem uma passagem com parede ({{ui:adapter.inside.wall}}) ou uma passagem da abertura de um corpo até à do outro ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} transforma as paredes retas em curvas, e {{ui:adapter.reach}} faz o adaptador começar dentro dos corpos, para extremidades arredondadas ou para que um grupo posterior os una bem. {{ui:adapter.keepSize}} leva o adaptador por uma curva e mantém-no tão grosso na dobra como nas pontas, para um tubo ou uma mangueira; sem isso, um troço inclinado ou curvo fica mais fino. Entre duas pontas diferentes, o tamanho muda então de forma uniforme. Tal como a envolvente convexa, o adaptador é uma malha, por isso as formas redondas mostram facetas.
+
+Uma extremidade também se pode encaixar no seu corpo, para que o adaptador possa voltar a ser retirado. Escolhe para cada corpo {{ui:adapter.join.plug}} ou {{ui:adapter.join.sleeve}}: o pino entra na abertura do corpo, a manga passa por fora dele, e ambos seguem o contorno nesse sítio, redondo ou não. {{ui:adapter.joinDepth}} começa em 10 mm, {{ui:adapter.joinGap}} em 0,2 mm de cada lado, ou na folga da tua impressora depois de a medires com o teste de encaixe. O corpo tem de manter a largura ao longo dessa profundidade; a janela avisa quando isso não acontece.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ As metades são malhas simples: definições como os lados de um cilindro ou o t
 Um grupo é a exceção: dividido sem conectores, dá origem a dois grupos. Uma parte que o plano atravessa é cortada e torna-se uma malha, todas as outras partes vão para o respetivo lado tal como estão, e um furo do grupo atravessado pelo plano entra inteiro em ambas as metades, mantendo-se o furo redondo que era. {{ui:editor.tool.ungroup}} devolve as partes de cada metade. Com conectores, um grupo é cortado como um único corpo, tal como acontece com uma envoltória convexa, uma interseção, um loft e um grupo que esteja espelhado, deformado ou que tenha boleamentos, chanfros, uma textura ou uma adaptação própria.
 
 Uma malha importada precisa de uma superfície fechada para ser dividida, agrupada ou cortada. Se tiver aberturas, como os olhos abertos de uma figura ou uma fenda numa digitalização, o layerling fecha-as primeiro com uma tampa plana e indica quantas fechou. Fecha aberturas pequenas e aberturas planas de qualquer tamanho; uma abertura grande cuja borda faça curva fica ao teu encargo, e a mensagem avisa-o. Fecha-a no programa de origem do modelo, ou com uma ferramenta de reparação de malhas, e volta a importá-la.
+
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} na área {{ui:editor.section.splitShape}} corta um corpo plano nas peças de um puzzle. O corpo pode ter qualquer contorno: uma placa, um coração, uma placa com um nome, um desenho que tenhas importado. Uma imagem pintada nele, com {{ui:referenceImage.paint}} no cartão de uma imagem de referência, e as letras em relevo ou gravadas ficam nas peças, tal como os furos do corpo.
+
+![Uma placa azul com um coração em relevo, cortada em peças de puzzle, e ao lado o tabuleiro com os cortes desenhados no fundo.](shot:jigsaw-puzzle)
+
+Seleciona o corpo (vários corpos são unidos e os furos entre eles são subtraídos) e clica em {{ui:editor.tool.jigsaw}}. Linhas brancas no corpo mostram por onde vai ser cortado e acompanham cada definição:
+
+- {{ui:jigsaw.columns}} e {{ui:jigsaw.rows}}: quantas peças existem. Logo abaixo, a janela indica o tamanho de cada uma. Num corpo que não seja um retângulo, alguns pontos da borda seriam demasiado pequenos para uma peça própria; são unidos a uma vizinha, pelo que um coração fica com algumas peças a menos do que uma placa.
+- {{ui:jigsaw.play}}: o espaço em redor de cada peça, 0,2 mm no início. Depois de medires a folga da tua impressora com o teste de encaixe (no capítulo sobre impressão), parte desse valor.
+- {{ui:jigsaw.tabShape}} e {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} é a clássica cabeça redonda, {{ui:jigsaw.tabShape.wide}} é mais baixo e mais aberto, {{ui:jigsaw.tabShape.angular}} lembra um tapete puzzle para crianças. Cada cabeça é mais larga do que o seu pescoço, por isso as peças seguram-se umas às outras. Onde um encaixe ficaria demasiado perto da borda, de um furo ou de outro encaixe, desvia-se para o lado ou fica mais pequeno automaticamente.
+- {{ui:jigsaw.irregular}}: com 0, todos os cortes são direitos e as peças são parecidas; quanto mais alto o valor, mais claro fica que cada peça só tem um lugar.
+- {{ui:jigsaw.another}} volta a desenhar os cortes. O número em {{ui:jigsaw.seed}} traz de volta o mesmo puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} deixa as peças como no puzzle montado. Graças ao espaço entre elas, podes imprimi-las assim, todas de uma vez. {{ui:jigsaw.result.apart}} coloca cada peça à parte e {{ui:jigsaw.spread}} define a que distância.
+- {{ui:jigsaw.numbers}} grava um número na face inferior de cada peça, o que ajuda num puzzle sem imagem.
+- {{ui:jigsaw.tray}} acrescenta ao lado do puzzle um tabuleiro com rebordo. Com {{ui:jigsaw.trayLines}}, o fundo mostra onde vai cada peça, ideal para crianças pequenas.
+
+{{ui:jigsaw.apply}} coloca as peças no lugar do corpo, como um conjunto; com {{ui:editor.tool.ungroup}} podes mover as peças uma a uma, e basta anular uma vez para teres o corpo de volta. O tabuleiro é um corpo à parte. Um corpo que esteja de pé ou rodado é cortado na mesma em ângulo reto com a sua face plana.
+
+Se o corpo for exato, cada peça é também um corpo CAD exato: passa para um ficheiro STEP com paredes planas e curvas e aceita arredondamentos e chanfros. As peças de uma malha importada, como um STL, continuam a ser malhas, e o mesmo acontece com um tabuleiro que tenha no fundo os cortes de mais de 60 peças. A partir de cerca de 120 peças, o corte demora algum tempo; o máximo são 400.
+
+> **Dica:** Imprime primeiro um puzzle pequeno de 2 × 2 peças e vê se a folga é adequada à tua impressora. Se as peças só ficarem coladas em baixo, a primeira camada espalhou-se: ativa a compensação do pé de elefante no teu slicer. Uma placa com 3 a 4 mm de espessura é agradável de segurar.
+
+> **Crianças:** As peças pequenas não são para crianças com menos de 3 anos, que as podem engolir. O que passa pelo tubo de cartão de um rolo de papel higiénico é demasiado pequeno para elas.
 
 ## Separar peças
 

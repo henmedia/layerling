@@ -10,10 +10,14 @@ import { analyzeCutGroupLoosePieces, buildLoosePieceHoleShapes, punchPlanWithFil
 import type { PunchPlan } from "@/lib/punchTool";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
+import { fitPiece, type FitPair, type FitPieceResult } from "@/lib/fitPiece";
 import type { AdapterResult } from "@/lib/adapterBody";
 import type { AdapterOptions } from "@/lib/adapterOptions";
+import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
+import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { extractLightTextLines, lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -657,6 +661,20 @@ export function articulateShapesOffThread(targets: readonly WorkplaneShape[], op
   return runGeometryTask<FlexiShapesResult>("flexi", { targets: [...targets], options, workspace }, onPage, () => ({ links: null, error: t("status.computeTimedOut") }), signal);
 }
 
+/** jigsawOutline (lib/jigsawPuzzle.ts) off the page: what the bodies look like from above, for the preview of the cuts. */
+export function jigsawOutlineOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): Promise<JigsawOutlineResult> {
+  const onPage = () => jigsawOutline([...targets]);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<JigsawOutlineResult>("jigsawOutline", { targets: [...targets] }, onPage, () => ({ outline: null, error: t("status.computeTimedOut") }), signal, true);
+}
+
+/** jigsawShapes (lib/jigsawPuzzle.ts) off the page: the pieces of a puzzle, cut by Manifold and by the CAD kernel. */
+export function jigsawShapesOffThread(targets: readonly WorkplaneShape[], options: JigsawOptions, outline?: JigsawOutline | null, signal?: AbortSignal, workspace?: FlexiLengthWorkspace, exactTargets?: readonly WorkplaneShape[]): Promise<JigsawShapesResult> {
+  const onPage = () => jigsawShapes([...targets], options, outline, workspace, exactTargets);
+  if (containsText([...targets])) return runFallback(onPage, signal, targets);
+  return runGeometryTask<JigsawShapesResult>("jigsaw", { targets: [...targets], options, outline, workspace, exactTargets }, onPage, () => ({ pieces: null, error: t("status.computeTimedOut") }), signal);
+}
+
 /**
  * looseBricks (lib/surfaceTextureLooseBricks.ts) off the page: with plaster it takes seconds. Without the message about
  * calculating, as whoever lays them says so itself.
@@ -682,9 +700,19 @@ export function ruinedBricksOffThread(body: Float64Array, bricks: RuinBrick[], s
  */
 export function checkClearanceOffThread(source: readonly WorkplaneShape[], options: Partial<ClearanceOptions>, signal?: AbortSignal): Promise<ClearanceResult> {
   const onPage = () => checkClearance([...source], options);
-  // The box of a lid checked alone comes in the options, and may carry a text as well.
-  if (containsText([...source, ...(options.lidMates ?? [])])) return runFallback(onPage, signal, [...source, ...(options.lidMates ?? [])]);
+  // The box of a lid checked alone and loose holes come in the options, and may carry a text as well.
+  const all = [...source, ...(options.lidMates ?? []), ...(options.looseHoles ?? [])];
+  if (containsText(all)) return runFallback(onPage, signal, all);
   return runGeometryTask<ClearanceResult>("clearance", { source: [...source], options }, onPage, () => {
+    throw new Error(t("status.computeTimedOut"));
+  }, signal);
+}
+
+/** fitPiece (lib/fitPiece.ts) off the page: the size of a fit piece, or its two bodies. One the signal calls off never answers. */
+export function fitPieceOffThread(source: readonly WorkplaneShape[], pair: FitPair, options: { size?: number; make?: boolean }, signal?: AbortSignal): Promise<FitPieceResult> {
+  const onPage = () => fitPiece(source, pair, options);
+  if (containsText([...source])) return runFallback(onPage, signal, source);
+  return runGeometryTask<FitPieceResult>("fitPiece", { source: [...source], pair, options }, onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal);
 }
@@ -1117,6 +1145,37 @@ export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: Abort
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);
+}
+
+/**
+ * Works out a light letters 2D plan off the page in the geometry worker. For text signs, only the glyph outlines are
+ * extracted on the page from the already loaded fonts (built-in, Arabic/CJK/Hebrew and custom fonts alike), keeping the
+ * heavy Manifold 2D work off the main thread. Falls back to the main thread when no worker is available or it fails.
+ */
+export async function lightLettersPlanOffThread(
+  input: LightLettersSettings,
+  outline?: LightOutline | null,
+  signal?: AbortSignal,
+  quiet = false,
+): Promise<LightLettersPlan> {
+  if (signal?.aborted) return new Promise<LightLettersPlan>(() => {});
+  const settings = normalizeLightLettersSettings(input);
+  const resolvedOutline = outline ?? null;
+  const textLines = settings.source === "text" ? extractLightTextLines(settings) : null;
+  const onPage = async () => lightLettersPlan(await getManifoldRuntime(), settings, resolvedOutline, textLines);
+  return runGeometryTask<LightLettersPlan>(
+    "lightLettersPlan",
+    { settings, outline: resolvedOutline, textLines },
+    onPage,
+    () => {
+      throw new Error(t("status.computeTimedOut"));
+    },
+    signal,
+    quiet,
+    undefined,
+    false,
+    true,
+  );
 }
 
 /**

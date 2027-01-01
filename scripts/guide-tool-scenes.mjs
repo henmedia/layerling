@@ -148,6 +148,9 @@ export const toolScenes = Object.fromEntries([
   toolScene("flexi",
     (ctx) => make(ctx, "box", { width: 78, depth: 20, height: 10, color: GREEN }),
     (ctx, id) => ctx.mcp("flexi_joints", { ids: [id] }), { frame: 78 }),
+  toolScene("jigsaw",
+    (ctx) => make(ctx, "heart", { width: 60, depth: 60, height: 5, rotation: 180, color: ORANGE }),
+    (ctx, id) => ctx.mcp("jigsaw_puzzle", { ids: [id], columns: 3, rows: 3, spread: 3 }), { face: "top", frame: 86 }),
   toolScene("supportRib",
     async (ctx) => {
       const id = await make(ctx, "box", { width: 40, depth: 50, height: 5, rotationZ: 45 });
@@ -385,6 +388,17 @@ export const toolScenes = Object.fromEntries([
       const cut = await make(ctx, "box", { z: 14, width: 48, depth: 28, height: 26, elevation: -4, hole: true });
       await ctx.mcp("group_objects", { ids: [host, cut] });
     }, { frame: 56, apart: true }),
+  // The jig comes out as it prints, on its top; here it is turned over and held above the part it was made for.
+  toolScene("shape-drillJig",
+    async (ctx) => {
+      const ids = [await make(ctx, "box", { width: 64, depth: 36, height: 14, color: BLUE })];
+      for (const x of [-20, 0, 20]) ids.push(await make(ctx, "cylinder", { x, width: 5, depth: 5, height: 20, elevation: -3, hole: true }));
+      return (await ctx.mcp("group_objects", { ids })).object.id;
+    },
+    async (ctx, id) => {
+      const { object, size } = await ctx.mcp("drilling_jig", { targetId: id, holes: true, size: "M5", corner: "bottomRight" });
+      await ctx.mcp("update_object", { id: object.id, rotationX: 180, x: 32 + 5 - size.width / 2, z: 18 + 5 - size.depth / 2, elevation: 18, color: ORANGE });
+    }, { frame: 80 }),
   toolScene("shape-screwBoss",
     (ctx) => make(ctx, "screwBoss", { screwBossFastener: "insert", screwBossSize: "M5", screwBossDiameter: 12, height: 22, screwBossGussets: 0, color: BLUE }),
     (ctx, id) => ctx.mcp("update_object", { id, screwBossGussets: 4, width: 28, depth: 28, screwBossGussetHeight: 17, screwBossGussetThickness: 2.2, color: ORANGE }), { frame: 48, apart: true }),

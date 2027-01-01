@@ -396,15 +396,21 @@ Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}}
 
 Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
 
+### Wie drehe ich die Schwalbenschwänze beim Teilen?
+
+In den Einstellungen des Schwalbenschwanzes, nicht mit der Ebene: Schalte bei {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} aus und stelle {{ui:split.dovetailTurn}} ein. 0 führt die Federn längs, 90 quer, ein Winkel dazwischen dreht sie entsprechend. {{ui:split.connectorCount}} bestimmt, wie viele Federn nebeneinander stehen. Den ganzen Entwurf zu drehen hilft nicht, weil sich die automatische Richtung nach der Schnittfläche richtet.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
-Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
+Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein. Auch ein Gewindeloch, das ohne eigene Bohrung direkt in einen dünnen runden Ring geschnitten ist, wächst mit dem Ring mit.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
 ### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
 
-Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser.
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel.
 
 Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
 
@@ -413,6 +419,12 @@ Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fue
 Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand, ein gewickelter, angeschnittener oder gruppierter oder einer, der schon zu einem Netz geworden ist, lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
 
 Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-form)
+
+### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
+
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+
+Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
 
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
@@ -570,6 +582,12 @@ Setze den Text so, dass er so tief in das Teil reicht, wie er eingelassen sein s
 
 Mehr dazu: [Körper ausschneiden](chapter:solids-and-holes#koerper-ausschneiden)
 
+### Gibt es eine Liste aller Formen mit ihren Einstellungen?
+
+Ja. Der [Formenkatalog (PDF)](https://layerling.com/downloads/layerling-shapes-de.pdf) führt jede Form der Bibliothek mit allen Einstellungen auf: womit sie beginnt, wie weit sie reicht und was sie bewirkt. Er wird bei jedem Release neu erzeugt.
+
+Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
+
 ### Wie lasse ich ein Logo bis zu einer bestimmten Tiefe in ein Teil ein?
 
 Setze das Logo, etwa eine Skizze oder eine importierte SVG, vor die Fläche, in die es soll, zum Beispiel über einen Deckel; berühren müssen sich die beiden nicht. Wähle zuerst das Logo, dann das Teil und klicke auf {{ui:editor.tool.punch}}. Wähle {{ui:punch.depthLimit}}, stelle {{ui:punch.depth}} ein, zum Beispiel 1 mm, und klicke auf {{ui:punch.apply}}: Das Teil bekommt eine Tasche mit ebenem Boden in Form des Logos. Das Logo bleibt, wo es ist; lösche es oder blende es aus, wenn du es nicht mehr brauchst. Soll ein Stück in einer zweiten Farbe in der Tasche liegen, stelle ein {{ui:punch.clearance}} ein, damit es hineinpasst.
@@ -581,6 +599,12 @@ Mehr dazu: [Einen Umriss durch einen Körper stanzen](chapter:solids-and-holes#e
 Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG, jeweils mit einem Umriss. Staple sie flach liegend, jeden auf der Höhe, auf der er im Rumpf sitzt, wähle alle aus, bis zu zwölf, und klicke auf {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in den Einstellungen führt die Wände in einer Kurve durch alle hindurch. Drehe danach den fertigen Körper, um den Rumpf hinzulegen. Willst du später einen Querschnitt ändern, öffne den Körper mit {{ui:group.edit}}.
 
 Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
+
+### Wie mache ich aus einem Bild ein Puzzle?
+
+Lege das Bild als Referenzbild über eine flache Platte und klicke auf seiner Karte auf {{ui:referenceImage.paint}}. Wähle dann die Platte aus und klicke auf {{ui:editor.tool.jigsaw}}. Die Farben bleiben auf den Teilen; für mehrere Farben exportierst du als 3MF.
+
+Mehr dazu: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Kann ich die Formenbibliothek ausdrucken?
 
@@ -608,6 +632,12 @@ Das 3MF von layerling enthält keine eigenen Platten: Bambu Studio und OrcaSlice
 
 Mehr dazu: [Exportieren](chapter:files-and-saving#exportieren)
 
+### Kann ich etwas entwerfen, das größer ist als mein Druckbett?
+
+Ja: In {{ui:workspace.title}} unter {{ui:workspace.workplane}} geht die Liste {{ui:workspace.size}} bis 2000 × 2000 mm, und bei {{ui:workspace.width}} und {{ui:workspace.length}} kannst du je bis zu 5000 mm eingeben. Zum Drucken legst du zuerst mit {{ui:dashboard.openCopy}} im Menü des Entwurfs auf der Startseite eine Kopie an, denn die nächsten Schritte rücken die Teile auseinander. In der Kopie wählst du an derselben Stelle unter {{ui:workspace.printer}} deinen Drucker: Jede Druckplatte ist dann so groß wie sein Druckbett. Ein Teil, das dafür zu groß ist, wählst du aus und zerlegst es mit {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klicke dann, ohne etwas auszuwählen, auf {{ui:editor.tool.buildPlates}} und in der Leiste auf {{ui:plates.arrange}}; was auf keine Platte passt, bleibt stehen, und [[D]] setzt ausgewählte Teile ab, die in der Luft hängen.
+
+Mehr dazu: [Druckplatten](chapter:view-and-workplane#druckplatten)
+
 ### Wie kommen meine Farben in den Slicer?
 
 Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Jeder Körper kommt mit dem Filament seiner Farbe an, das du im Slicer ändern kannst; bei einem Körper mit mehreren Farben sind zusätzlich die Flächen mit ihren Filamenten bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer diese Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
@@ -626,7 +656,7 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
-Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
+Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus. Stecken die Teile in deinem Entwurf schon ineinander, klicke das Paar in der Liste von {{ui:editor.tool.clearance}} an und dann auf {{ui:fitPiece.make}}: Nur die Stelle, die passen muss, kommt als zwei kleine Stücke heraus, die du zuerst druckst.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:printing#spiel-deines-druckers-die-passprobe)
 
@@ -669,7 +699,7 @@ Mehr dazu: [Ein Deckel für einen offenen Körper](chapter:edges-and-hollowing#e
 
 ### Warum sagt layerling, ein Teil passe nicht in den Drucker?
 
-Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
+Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}. Willst du die Meldung nicht sehen, klicke darin auf {{ui:status.bedOverhangOff}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:printing#wenn-etwas-nicht-passt)
 

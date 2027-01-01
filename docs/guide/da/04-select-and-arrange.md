@@ -108,6 +108,8 @@ Når to eller flere former er valgt, kan du først klikke på en af dem som refe
 
 Du roterer med de buede pile på formen, med tallene i indstillingerne eller med [[R]] i 45°-trin. Når du trækker på rotationscirklen, snapper drejningen til hvert hak, det er hver 22,5°; hold [[Shift]] for finere trin, og ekstra hak dukker op hver 11,25°. Klik på en buet pil uden at trække, så bliver cirklen stående med et talfelt: skriv vinklen, eller klik på et hak, så drejer formen så meget fra der, hvor den står. Træk uden for cirklen for at dreje frit i 1°-trin, eller i 45°-trin med [[Shift]]. Til brøkdele af en grad holder du fast i pilen og drejer musehjulet: 0,1° pr. hak, 0,01° med [[Ctrl]]. Trinnet ændrer du med {{ui:workspace.wheelTurnStep}} i indstillingerne. Normalt drejer markeringen omkring sit centrum. Nogle gange bør den ikke, for eksempel når et skråt rør skal drejes yderligere ved sin ende. Til det er der {{ui:editor.tool.rotationPivot}}: klik bagefter på en flade. En flad flade giver dens centrum, for eksempel aksen på et rørs ende. Klik på væggen i et rundt hul eller ydersiden af en stift, så får du dens akse, og rotationspunktet sidder præcis midt i hullet. På en gruppe eller et bundt løber fladen videre på tværs af de dele der mødes, som på én form, og rotationspunktet går til midten af hele fladen når delene er samlet, undtagen på en gruppe eller et bundt med tekst i, eller et bundt med et hul blandt delene. Markeringen drejer nu omkring det punkt. Endnu et klik på værktøjet fjerner det igen.
 
+{{ui:transform.turnCounterclockwise}} og {{ui:transform.turnClockwise}} ved siden af talfeltet drejer formen videre fra der, hvor den står, med det tal du skriver, i den retning du ser på skærmen og uden minustegn. Er ingen af dem valgt, er tallet den vinkel, en enkelt form drejer til, som {{ui:inspector.rotation}} viser den; flere former sammen, og en form der også hælder om en anden akse, drejer videre med tallet.
+
 Normalt drejer de buede pile med formen: på en skrå form står de på dens egne akser. Hvis op altid skal være op, så slå {{ui:workspace.rotationArrowsOnPlate}} til i indstillingerne. Pilene drejer så om pladens akser (eller en placeret arbejdsplans), et tal indtastet ved en pil drejer formen så mange grader, og størrelsesgrebene bliver ved formen.
 
 Vinklerne bliver ved formen. I dens indstillinger viser {{ui:inspector.rotation}} dem som {{ui:prop.rotateX}}, {{ui:prop.rotateY}} og {{ui:prop.rotateZ}}, navngivet som positionen: Y løber hen over pladen, Z er op. Tast en vinkel der og formen drejer til den - omkring sit centrum, eller omkring sit eget rotationspunkt hvis det har et. Mens en vendt form er valgt, vises dens vinkler også under den på arbejdsplanet; {{ui:workspace.showRotationAngles}} i indstillingerne slår det fra.
@@ -217,10 +219,24 @@ En varmeindsats presses ind i en plastdel med en loddekolbe og giver skruer et g
 
 1. Vælg {{ui:threadInsert.size}} i vinduet: M2 til M8, de korte M3, M4 og M5, eller 1/4-20. Med {{ui:threadInsert.custom}} skriver du hullets diameter og indsatsens længde; den væg, der skal blive stående rundt om hullet, følger af diameteren. Vinduet viser hullets diameter og dybde og denne væg.
 2. Klik på stedet på formen. En flad flade duer, og det gør den ydre væg på en cylinder eller et rør også; enhver anden kurve afvises med et tip. En ring viser hullet: grøn, hvor formen har den væg ved siden af hullet og den dybde bagved, som indsatsen skal bruge, rød, hvor en af dem kommer til kort. Rød fortæller hvilken og med hvor meget, og hvor bred formen skal være rundt om hullet.
-3. Flyt ringen ved at trække hen over formen, eller skriv afstanden fra venstre og nederste kant på en flad flade under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} sætter den på midten af fladen, hvor det lilla mærke viser den. Hver flytning måles igen. {{ui:threadInsert.corner}} vælger det hjørne, afstandene regnes fra, og {{ui:threadInsert.allCorners}} laver ét i hvert af de fire hjørner med de afstande. Vinduet {{ui:magnetPocket.title}} har også begge dele; der får den del, der støder op til fladen, ingen lomme, når alle fire laves.
+3. Flyt ringen ved at trække hen over formen, eller skriv afstanden fra venstre og nederste kant på en flad flade under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} sætter den på midten af fladen, hvor det lilla mærke viser den. Hver flytning måles igen. {{ui:threadInsert.corner}} vælger det hjørne, afstandene regnes fra. Skal du bruge mere end ét hul, så se næste afsnit.
 4. {{ui:threadInsert.repick}} vælger et andet sted, og [[Esc]] lukker værktøjet. Kun {{ui:threadInsert.apply}} laver hullet, og kun hvor ringen er grøn. Bagefter bliver værktøjet åbent på delen, så det næste klik starter det næste hul; {{ui:threadInsert.done}} lukker det. Er intet valgt, venter værktøjet på, at du klikker på delen.
 
 Hullet er en almindelig hulform grupperet med formen, ligesom hullerne i hulmønsteret, og CAD-kernen skærer det som en ægte cylinder, så boringen er præcis. {{ui:editor.tool.ungroup}} frigør hullet igen. Det er lige så dybt, som indsatsen er lang, og står lidt ud af fladen, så det åbner rent. En AI kan gøre det samme gennem MCP-broen med `layerling_thread_insert` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
+
+## Flere huller på én gang
+
+Vinduerne {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} laver ét hul til at begynde med. Under {{ui:spots.arrangement}} fordeler de flere ud fra det sted, du klikkede på, på en flad flade eller på ydervæggen af en cylinder eller et rør:
+
+- **{{ui:spots.arrangement.row}}:** vælg, hvor mange. {{ui:spots.row.by.edges}} spreder dem mellem fladens kanter, {{ui:spots.row.by.spacing}} bestemmer, hvor langt der er imellem dem. Rækken går den længste vej hen over fladen, indtil du vælger en anden {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** rundt om stedet, rundt om {{ui:spots.circle.center.face}} eller rundt om midten af dens kant ({{ui:spots.circle.center.round}}). På en ring er ét klik hvor som helst nok: cirklen tager ringens midte og går midt gennem dens væg. {{ui:spots.circle.span}} under 360° giver en bue.
+- **{{ui:spots.arrangement.edge}}:** hele vejen rundt med samme afstand til kanten, for eksempel til låget på en kasse med runde hjørner, efter antal eller efter afstand, med et hul i hvert hjørne, hvis du vil.
+- **{{ui:threadInsert.allCorners}}:** med samme afstande som det valgte sted.
+- **{{ui:spots.arrangement.round}}:** på en cylinder eller et rør går hullerne rundt om væggen og peger alle mod dens akse.
+
+En ring markerer hvert sted, før noget bliver lavet: grøn passer, rød passer ikke, og vinduet giver grunden for de numre, der står ved de røde ringe. Ét rødt sted stopper dem alle; sæt flueben ved {{ui:spots.leaveOut}} for at lave de andre. {{ui:spots.side}} gentager hullerne: {{ui:spots.side.opposite}} sætter dem lige bag de første, {{ui:spots.side.faces}} sætter dem på hver flade, du klikker på, med de samme afstande til det valgte hjørne. Alle hullerne er ét trin, så du fortryder dem alle på én gang. Med flere magnetlommer får den del, der ligger op ad fladen, ingen.
+
+![Fire gevindindsatser i væggen på en ring: ét klik foreslår cirklens midte og diameter.](shot:several-holes)
 
 ## Magnetlomme
 
@@ -234,6 +250,20 @@ Figurmalere sætter små runde magneter i samlingerne på en figur i flere dele 
 ![Vinduet til magnetlommen: ringen viser stedet til magneten, og den gennemsigtige cylinder ovenpå får den samme lomme.](shot:magnet-pocket)
 
 Hver lomme er et almindeligt hul grupperet med sin del; {{ui:editor.tool.ungroup}} frigør det. Hold hvert par magneter sammen, så de tiltrækker hinanden, og marker ydersiden, før du trykker dem i. Del-værktøjet har også magneter som forbindelse. En AI gør det samme med `layerling_magnet_pocket` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
+
+## Boreskabelon
+
+Når en printet del skal skrues fast på træ eller metal, skal der være de samme huller dér. En {{ui:drillJig.title}} er en printet plade med styrehuller: du lægger den på emnet, og den fører boret til det rigtige sted og holder det lodret. Den del, du laver den ud fra, ændres ikke. Vil du bare bore huller i et bræt, så tegn en kasse på størrelse med brættet, og lav skabelonen ud fra den.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Vælg ét legeme, åbn formbiblioteket, og klik på {{ui:drillJig.title}} under {{ui:library.section.holes}}. Klik så på den flade, skabelonen skal ligge på. Har fladen runde huller, tager skabelonen dem, hvad enten det er gevindindsatser, et hulmønster, huller sat i hånden eller hullerne i en importeret del; {{ui:drillJig.source.spots}} fordeler andre på samme måder som ovenfor. Vinduet til gevindindsatsen har {{ui:drillJig.fromSpots}}, som åbner skabelonen med de steder, du har fordelt dér.
+2. {{ui:drillJig.use}} siger, hvad hullet skal bruges til, og {{ui:drillJig.size}} vælger boret til det, for M2 til M8, #4-40 til 5/16-18 og almindelige træskruer. {{ui:drillJig.use.own}} tager et hvilket som helst bor. Med {{ui:drillJig.bushing}} laves styrehullerne til stålbøsninger, som du presser i; vinduet nævner den, der passer til dit bor.
+3. {{ui:drillJig.stop}} tilbyder det, der passer til fladen: anslag, der går ned over én eller to kanter, en tap til en rund åbning eller en krave, der går rundt om en skive. {{ui:drillJig.marks}} tilføjer fine streger og hak, så du kan lægge skabelonen på et kryds, du har tegnet på emnet.
+4. {{ui:drillJig.thickness}} er den længde, boret styres over; mindst det dobbelte af borets diameter holder det lige. {{ui:drillJig.label}} skriver størrelsen i oversiden, og med {{ui:drillJig.screws}} kan du gøre skabelonen fast, hvor en skruetvinge ikke kan komme til. Resten står under {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} lægger skabelonen ved siden af delen, sådan som den printes uden støtte. Skal delen skrues på emnet, og borer du fra den side, så sæt hak ved {{ui:drillJig.mirror}}: set derfra ligger hullerne spejlvendt.
+
+På væggen af et rør er skabelonen en sadel, og når hullerne går rundt om røret, en muffe, der skubbes ind over enden af det. Prøv boret i det første print: sidder det for stramt, så giv lidt mere ved {{ui:drillJig.play}}. Skabelonen er en almindelig gruppe af kasser og cylindre, også eksakt i en STEP-fil, og {{ui:editor.tool.ungroup}} skiller den ad. En AI laver en med `layerling_drilling_jig` (se kapitlet [AI med MCP](chapter:ai-with-mcp)).
 
 ## Skub en flade ud eller ind
 
@@ -310,4 +340,4 @@ Gør et stort design lettere uden at miste hele historikken ved at slette enkelt
 
 Når hele historikken når omkring 200 MB, siger en besked det, én gang pr. design, med den samme knap {{ui:notice.projectHistoryTrimmedOpen}}. En stor historik gør gemning langsom og kan bringe browseren til sin hukommelsesgrænse. Antallet af trin siger ikke meget om det: få trin, der laver et nyt mesh, som en overfladestruktur, vejer mere end hundredvis af flytninger. En anden, mere presserende besked kommer ved omkring 400 MB.
 
-En lille bjælke i midten af sidefoden viser med et blik, hvor fuld historikken eller browserens lager til layerling er: den fyldes fra grøn over gul og orange til rød. Peg på den for at se tallene; et klik åbner denne liste over trinene med deres størrelse. I fokustilstand står den nederst i visningen.
+En lille bjælke i midten af sidefoden viser med et blik, hvor fuld historikken eller browserens lager til layerling er: den fyldes fra grøn over gul og orange til rød. Peg på den for at se tallene; et klik åbner denne liste over trinene med deres størrelse. I fokustilstand står den nederst i visningen. Har du ikke brug for den, så slå {{ui:workspace.memoryBar}} fra i indstillingerne. Den kommer så igen af sig selv, når den bliver orange.

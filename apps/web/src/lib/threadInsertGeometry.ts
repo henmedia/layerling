@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { t } from "@/lib/i18n";
-import { HOLE_OVERSHOOT, isRoundWallFace, type HolePatternFace, type PerforableFace } from "@/lib/holePatternShapes";
+import { HOLE_OVERSHOOT, isRoundWallFace, type HolePatternFace, type PerforableFace, type RoundWall } from "@/lib/holePatternShapes";
 import { placementPatchForNewShape } from "@/lib/placementWorkplane";
 import { rayTriangleDistance } from "@/lib/rayTriangle";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { checkThreadInsert, wallWanted, CUSTOM_THREAD_INSERT, type ThreadInsertResult, type ThreadInsertSpec } from "@/lib/threadInsert";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
+import type { PlacementWorkplane } from "@/lib/placementWorkplane";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -19,11 +20,18 @@ import type { WorkplaneShape } from "@/types/layerling";
 export type ThreadInsertFace = HolePatternFace;
 export type ThreadInsertMeasured = ThreadInsertResult;
 
+/**
+ * A place on a face, in mm from the picked spot: on a flat face along its frame's two directions (`v` grows downwards as
+ * the face is looked at), on a round wall `u` round it to the right and `v` along its axis.
+ */
+export type FacePlace = { u: number; v: number };
+const PICKED_SPOT: FacePlace = { u: 0, v: 0 };
+
 type Vec = { x: number; y: number; z: number };
 const vec3 = (v: Vec) => new THREE.Vector3(v.x, v.y, v.z);
 
 /** Whether the point (u, v) of a face lies on its material: inside an outer loop and outside every opening. */
-function insideLoops(loops: PerforableFace["outline"]["loops"], u: number, v: number) {
+export function insideLoops(loops: PerforableFace["outline"]["loops"], u: number, v: number) {
   let hit = false;
   for (const polygon of loops) {
     for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
@@ -35,37 +43,90 @@ function insideLoops(loops: PerforableFace["outline"]["loops"], u: number, v: nu
   return hit;
 }
 
-/** The distance from the picked spot, the origin of the face's frame, to the nearest edge of the face or of an opening in it; -1 off the material. */
-function distanceToEdge(face: PerforableFace) {
+/** The distance from a place on the face to the nearest edge of the face or of an opening in it; -1 off the material. */
+function distanceToEdge(face: PerforableFace, at: FacePlace) {
   const { loops } = face.outline;
-  if (!insideLoops(loops, 0, 0)) return -1;
+  if (!insideLoops(loops, at.u, at.v)) return -1;
   let closest = Infinity;
   for (const loop of loops) {
     for (let i = 0; i < loop.length; i++) {
       const a = loop[i];
       const b = loop[(i + 1) % loop.length];
+      const au = a.u - at.u;
+      const av = a.v - at.v;
       const du = b.u - a.u;
       const dv = b.v - a.v;
-      const along = Math.max(0, Math.min(1, -(a.u * du + a.v * dv) / (du * du + dv * dv || 1)));
-      closest = Math.min(closest, Math.hypot(a.u + along * du, a.v + along * dv));
+      const along = Math.max(0, Math.min(1, -(au * du + av * dv) / (du * du + dv * dv || 1)));
+      closest = Math.min(closest, Math.hypot(au + along * du, av + along * dv));
     }
   }
   return Number.isFinite(closest) ? closest : -1;
 }
 
-/** How far the material reaches into the body from a point of a flat face (u, v in the face's frame); null where nothing is behind it. */
-function depthBehind(face: PerforableFace, u: number, v: number) {
-  if (!face.body) return null;
+/**
+ * How far each triangle of a body reaches along a flat face's two directions, counted from the world's origin: four
+ * numbers a triangle. A ray straight into the face can only meet those it lies within, so a row of spots on a large body
+ * is measured without going through every triangle for every ray. Kept with the body's triangles for the faces last asked.
+ */
+const bodyShadows = new WeakMap<Float64Array, Map<string, Float64Array>>();
+const KEPT_SHADOWS = 6;
+
+function bodyShadow(body: Float64Array, { xAxis: x, zAxis: z }: PlacementWorkplane) {
+  const key = [x.x, x.y, x.z, z.x, z.y, z.z].join(",");
+  let kept = bodyShadows.get(body);
+  if (!kept) bodyShadows.set(body, kept = new Map());
+  const known = kept.get(key);
+  if (known) return known;
+  const count = Math.floor(body.length / 9);
+  const shadow = new Float64Array(count * 4);
+  for (let triangle = 0; triangle < count; triangle++) {
+    let lowU = Infinity, highU = -Infinity, lowV = Infinity, highV = -Infinity;
+    for (let o = triangle * 9; o < triangle * 9 + 9; o += 3) {
+      const u = body[o] * x.x + body[o + 1] * x.y + body[o + 2] * x.z;
+      const v = body[o] * z.x + body[o + 1] * z.y + body[o + 2] * z.z;
+      lowU = Math.min(lowU, u);
+      highU = Math.max(highU, u);
+      lowV = Math.min(lowV, v);
+      highV = Math.max(highV, v);
+    }
+    shadow[triangle * 4] = lowU;
+    shadow[triangle * 4 + 1] = highU;
+    shadow[triangle * 4 + 2] = lowV;
+    shadow[triangle * 4 + 3] = highV;
+  }
+  if (kept.size >= KEPT_SHADOWS) kept.clear();
+  kept.set(key, shadow);
+  return shadow;
+}
+
+/** Room for rounding round the triangles taken for a ray, in mm. */
+const SHADOW_ROOM = 1e-3;
+
+/** Where the triangles of a flat face's body start in its list that lie under or over a circle of `radius` round a place of the face. */
+export function trianglesBehind(face: PerforableFace & { body: Float64Array }, at: FacePlace, radius: number) {
+  const shadow = bodyShadow(face.body, face.workplane);
+  const { origin, xAxis, zAxis } = face.workplane;
+  const u = origin.x * xAxis.x + origin.y * xAxis.y + origin.z * xAxis.z + at.u;
+  const v = origin.x * zAxis.x + origin.y * zAxis.y + origin.z * zAxis.z + at.v;
+  const reach = radius + SHADOW_ROOM;
+  const found: number[] = [];
+  for (let i = 0; i < shadow.length; i += 4) {
+    if (shadow[i] <= u + reach && shadow[i + 1] >= u - reach && shadow[i + 2] <= v + reach && shadow[i + 3] >= v - reach) found.push((i / 4) * 9);
+  }
+  return found;
+}
+
+/** How far the material reaches into the body from a point of a flat face (u, v in the face's frame), of the triangles `among`; null where nothing is behind it. */
+function depthBehind(face: PerforableFace & { body: Float64Array }, among: readonly number[], u: number, v: number) {
   const { workplane: w } = face;
   const origin = vec3(w.origin).addScaledVector(vec3(w.xAxis), u).addScaledVector(vec3(w.zAxis), v);
   const normal = vec3(w.normal).normalize();
   // Starts a hair inside the face so that it does not measure the face's own triangles.
   const start = 0.0005;
   const from = origin.clone().addScaledVector(normal, -start);
-  const triangles = face.body;
   let nearest = Infinity;
-  for (let i = 0; i + 8 < triangles.length; i += 9) {
-    const met = rayTriangleDistance(triangles, i, from.x, from.y, from.z, -normal.x, -normal.y, -normal.z);
+  for (const i of among) {
+    const met = rayTriangleDistance(face.body, i, from.x, from.y, from.z, -normal.x, -normal.y, -normal.z);
     if (met >= 0 && met + start > 0.001 && met + start < nearest) nearest = met + start;
   }
   return Number.isFinite(nearest) ? nearest : null;
@@ -94,6 +155,30 @@ export function roundWallRimSag(face: ThreadInsertFace, holeRadius: number) {
   return radius - Math.sqrt(radius * radius - holeRadius * holeRadius);
 }
 
+/** Where a point of a round wall lies on it laid flat: round it from its own start, and along its axis. */
+export function placeOnWall(wall: RoundWall, point: Vec): FacePlace {
+  const relative = vec3(point).sub(vec3(wall.axisPoint));
+  return {
+    u: Math.atan2(relative.dot(vec3(wall.around).normalize()), relative.dot(vec3(wall.reference).normalize())) * wall.radius,
+    v: relative.dot(vec3(wall.axis).normalize()),
+  };
+}
+
+/** Whether a place lies on a round wall's material: on one of its facets laid flat, whichever way round it is counted. */
+function onWall(wall: RoundWall, u: number, v: number) {
+  const { triangles, circumference } = wall.outline;
+  const room = 1e-6 * Math.max(1, circumference);
+  return triangles.some(([a, b, c]) => {
+    if (Math.max(a.v, b.v, c.v) < v - room || Math.min(a.v, b.v, c.v) > v + room) return false;
+    return [u - circumference, u, u + circumference].some((at) => {
+      if (Math.max(a.u, b.u, c.u) < at - room || Math.min(a.u, b.u, c.u) > at + room) return false;
+      const side = (p: FacePlace, q: FacePlace) => ((q.u - p.u) * (v - p.v) - (q.v - p.v) * (at - p.u)) / (Math.hypot(q.u - p.u, q.v - p.v) || 1);
+      const sides = [side(a, b), side(b, c), side(c, a)];
+      return sides.every((value) => value > -room) || sides.every((value) => value < room);
+    });
+  });
+}
+
 /**
  * A round wall (cylinder, tube): the wall is flattened to (u, v) round the axis for the distance to its rim and
  * openings; the depth is the chord through the wall at the hole's footprint or the next surface behind it, the
@@ -103,12 +188,7 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
   const wall = face.round;
   const holeRadius = spec.d3 / 2;
   const origin = vec3(face.workplane.origin);
-  const axis = vec3(wall.axis).normalize();
-  const reference = vec3(wall.reference).normalize();
-  const around = vec3(wall.around).normalize();
-  const relative = origin.clone().sub(vec3(wall.axisPoint));
-  const v0 = relative.dot(axis);
-  const u0 = Math.atan2(relative.dot(around), relative.dot(reference)) * wall.radius;
+  const { u: u0, v: v0 } = placeOnWall(wall, face.workplane.origin);
   const nearEdge = (u: number, v: number) => {
     let distance = Infinity;
     for (const [a, b] of wall.outline.edges) {
@@ -125,17 +205,27 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
     return distance;
   };
   const rim = Math.min(...[u0, u0 + wall.outline.circumference, u0 - wall.outline.circumference].map((u) => nearEdge(u, v0)));
-  const edgeDistance = Math.min(rim, wall.radius);
+  // A spot of a pattern can lie past the end of the wall or in an opening of it, where a click never lands.
+  const edgeDistance = onWall(wall, u0, v0) ? Math.min(rim, wall.radius) : -1;
   const normal = vec3(face.workplane.normal).normalize();
   const tangent = vec3(face.workplane.xAxis).normalize();
   const vertical = vec3(face.workplane.zAxis).normalize();
+  // Every ray goes in straight under the hole: only the triangles that lie there can be met.
+  const triangles = wall.others;
+  const under: number[] = [];
+  const reach = holeRadius + SHADOW_ROOM;
+  const along = (o: number, direction: THREE.Vector3) => (triangles[o] - origin.x) * direction.x + (triangles[o + 1] - origin.y) * direction.y + (triangles[o + 2] - origin.z) * direction.z;
+  const misses = (i: number, direction: THREE.Vector3) => {
+    const a = along(i, direction), b = along(i + 3, direction), c = along(i + 6, direction);
+    return Math.min(a, b, c) > reach || Math.max(a, b, c) < -reach;
+  };
+  for (let i = 0; i + 8 < triangles.length; i += 9) if (!misses(i, tangent) && !misses(i, vertical)) under.push(i);
   /** The next surface behind a point of the wall, looking into the body. */
   const nextSurface = (start: THREE.Vector3) => {
     const inside = 0.001;
     const from = start.clone().addScaledVector(normal, -inside);
-    const triangles = wall.others;
     let nearest = Infinity;
-    for (let i = 0; i + 8 < triangles.length; i += 9) {
+    for (const i of under) {
       const met = rayTriangleDistance(triangles, i, from.x, from.y, from.z, -normal.x, -normal.y, -normal.z);
       if (met >= 0 && met + inside > 0.002 && met + inside < nearest) nearest = met + inside;
     }
@@ -165,19 +255,22 @@ function measureRoundWall(face: Extract<HolePatternFace, { round: unknown }>, sp
   });
 }
 
-/** Whether a hole of this size may be made at the face's spot, and what the part offers there. */
-export function measureThreadInsert(face: ThreadInsertFace, spec: ThreadInsertSpec): ThreadInsertResult {
-  if (isRoundWallFace(face)) return measureRoundWall(face, spec);
+/** Whether a hole of this size may be made at the face's spot, or `at` another place of the face, and what the part offers there. */
+export function measureThreadInsert(face: ThreadInsertFace, spec: ThreadInsertSpec, at: FacePlace = PICKED_SPOT): ThreadInsertResult {
+  if (isRoundWallFace(face)) return measureRoundWall(at.u === 0 && at.v === 0 ? face : faceWithSpotAt(face, at) as typeof face, spec);
   let available = Infinity;
+  const { body } = face;
+  const solid = body ? { ...face, body } : null;
+  const among = solid ? trianglesBehind(solid, at, spec.d3 / 2) : [];
   for (const [u, v] of footprintSpots(spec.d3 / 2)) {
-    const depth = depthBehind(face, u, v);
+    const depth = solid && depthBehind(solid, among, at.u + u, at.v + v);
     if (depth === null) {
       available = 0;
       break;
     }
     available = Math.min(available, depth);
   }
-  return checkThreadInsert({ ...spec, W: wallWanted(spec) }, { edgeDistance: distanceToEdge(face), materialDepth: Number.isFinite(available) ? available : 0 });
+  return checkThreadInsert({ ...spec, W: wallWanted(spec) }, { edgeDistance: distanceToEdge(face, at), materialDepth: Number.isFinite(available) ? available : 0 });
 }
 
 /**
@@ -208,7 +301,7 @@ export type SpotCorner = "bottomLeft" | "bottomRight" | "topLeft" | "topRight";
 export const SPOT_CORNERS: readonly SpotCorner[] = ["bottomLeft", "bottomRight", "topLeft", "topRight"];
 
 /** The extent of a flat face in its own frame, with the spot at (0, 0); null on a round wall or without an outline. */
-function flatFaceExtent(face: ThreadInsertFace) {
+export function flatFaceExtent(face: ThreadInsertFace) {
   if (isRoundWallFace(face)) return null;
   const points = face.outline.loops.flat();
   if (!points.length) return null;
@@ -216,6 +309,35 @@ function flatFaceExtent(face: ThreadInsertFace) {
   const vs = points.map((p) => p.v);
   const extent = { minU: Math.min(...us), maxU: Math.max(...us), minV: Math.min(...vs), maxV: Math.max(...vs) };
   return Object.values(extent).every(Number.isFinite) ? extent : null;
+}
+
+/** The frame of a hole at a place of the face: on it, standing straight out of it. */
+export function spotWorkplane(face: ThreadInsertFace, at: FacePlace): PlacementWorkplane {
+  const { workplane: w } = face;
+  const moved = (from: Vec, first: Vec, a: number, second: Vec, b: number): Vec => ({
+    x: from.x + first.x * a + second.x * b,
+    y: from.y + first.y * a + second.y * b,
+    z: from.z + first.z * a + second.z * b,
+  });
+  if (!isRoundWallFace(face)) return { ...w, origin: moved(w.origin, w.xAxis, at.u, w.zAxis, at.v) };
+  // Round the wall: the frame turned about the axis by as much, then moved along it.
+  const { axis, axisPoint, radius } = face.round;
+  const up = vec3(axis).normalize();
+  const turn = new THREE.Quaternion().setFromAxisAngle(up, at.u / radius);
+  const origin = vec3(w.origin).sub(vec3(axisPoint)).applyQuaternion(turn).add(vec3(axisPoint)).addScaledVector(up, at.v);
+  const turned = (value: Vec): Vec => {
+    const { x, y, z } = vec3(value).applyQuaternion(turn);
+    return { x, y, z };
+  };
+  return { ...w, origin: { x: origin.x, y: origin.y, z: origin.z }, normal: turned(w.normal), xAxis: turned(w.xAxis) };
+}
+
+/** The face with its spot moved to another place on it; a flat face's outline is counted from the new spot. */
+export function faceWithSpotAt(face: ThreadInsertFace, at: FacePlace): ThreadInsertFace {
+  if (Math.hypot(at.u, at.v) < 0.000001) return face;
+  const workplane = spotWorkplane(face, at);
+  if (isRoundWallFace(face)) return { ...face, workplane };
+  return { ...face, workplane, outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((p) => ({ ...p, u: p.u - at.u, v: p.v - at.v }))) } };
 }
 
 /** How far the spot lies from a corner of the face's extent, along the face's two directions (Discussion #2520). */
@@ -233,22 +355,7 @@ export function faceWithSpotFromCorner(face: ThreadInsertFace, corner: SpotCorne
   // The spot's new place counted from the left edge and, as v grows downwards, from the top edge (minV); then the shift from where it is now.
   const left = corner.endsWith("Left") ? x : extent.maxU - extent.minU - x;
   const fromTop = corner.startsWith("top") ? y : extent.maxV - extent.minV - y;
-  const du = left + extent.minU;
-  const dv = fromTop + extent.minV;
-  if (Math.hypot(du, dv) < 0.000001) return face;
-  const w = face.workplane;
-  return {
-    ...face,
-    workplane: {
-      ...w,
-      origin: {
-        x: w.origin.x + w.xAxis.x * du + w.zAxis.x * dv,
-        y: w.origin.y + w.xAxis.y * du + w.zAxis.y * dv,
-        z: w.origin.z + w.xAxis.z * du + w.zAxis.z * dv,
-      },
-    },
-    outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((p) => ({ ...p, u: p.u - du, v: p.v - dv }))) },
-  };
+  return faceWithSpotAt(face, { u: left + extent.minU, v: fromTop + extent.minV });
 }
 
 /**

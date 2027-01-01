@@ -90,6 +90,16 @@ function isParametricOpenGrid(shape: WorkplaneShape) {
     && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
 }
 
+/** A lithophane or its stand built from its settings: canonicalizeShape gives it the box they and its width and height ask for. */
+function isParametricLithophane(shape: WorkplaneShape) {
+  return (shape.kind === "lithophane" || shape.kind === "lithophaneStand") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
+}
+
+/** Bodies whose depth follows from their settings alone: an openGrid board, and a lithophane that is a plate, flat or bent. */
+function keepsOwnDepth(shape: WorkplaneShape) {
+  return isParametricOpenGrid(shape) || (shape.kind === "lithophane" && isParametricLithophane(shape) && !keepsRoundFootprint(shape));
+}
+
 /** A building brick built from its settings (never stretched): whole studs and plates. */
 function isParametricBrick(shape: WorkplaneShape) {
   return shape.kind === "brick" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
@@ -150,6 +160,11 @@ export function hasOwnParametricSetting(shape: WorkplaneShape, patch: Partial<Wo
 }
 
 function fittedParametricBoxPatch(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  if (isParametricLithophane(shape)) {
+    if (!("width" in patch || "depth" in patch || "height" in patch) || "lithophane" in patch || "lithophaneStand" in patch) return patch;
+    const { width, depth, height, size } = canonicalizeShape({ ...shape, ...patch } as WorkplaneShape);
+    return { ...patch, width, depth, ...("height" in patch ? { height } : {}), size };
+  }
   if (!isParametricSized(shape)) return patch;
   if (!("width" in patch || "depth" in patch || "height" in patch)) return patch;
   if (hasOwnParametricSetting(shape, patch)) return patch;
@@ -169,7 +184,7 @@ function brickAxisIsFixed(shape: WorkplaneShape, axis: "width" | "depth" | "heig
 export function builtDraft(shape: WorkplaneShape, patch: Partial<WorkplaneShape>): WorkplaneShape {
   const sizedPatch = fittedParametricBoxPatch(shape, patch);
   const draft = { ...shape, ...sizedPatch } as WorkplaneShape;
-  return isParametricSized(shape) || isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) || shape.kind === "gridfinity" || shape.kind === "thread" ? canonicalizeShape(draft) : draft;
+  return isParametricSized(shape) || isParametricLithophane(shape) || isParametricPipeClamp(shape) || isParametricClampedSkadis(draft) || shape.kind === "gridfinity" || shape.kind === "thread" ? canonicalizeShape(draft) : draft;
 }
 
 /** An egg's size along one of its own axes when it is asked to be `next` there. */
@@ -1007,7 +1022,7 @@ function resizeShapeFromFrameHandleBox(
   const otherOwn = lying && Boolean(signs.x) !== Boolean(signs.z) ? ownMeasureAlong(shape, signs.x ? frame.zAxis : frame.xAxis) : null;
   const sideKeepsProportions = keepOnSides && Boolean(signs.x) !== Boolean(signs.z) && (!draggedOwn || keepsProportionsOnAxis(shape, draggedOwn));
   const uprightSkadisHolder = !lying && isParametricSkadisHolder(shape);
-  const uprightOpenGrid = !lying && isParametricOpenGrid(shape);
+  const uprightOpenGrid = !lying && keepsOwnDepth(shape);
   if (shiftKey && signs.x && signs.z) {
     if (uprightOpenGrid) {
       // An openGrid board's depth is its fixed Full (6.8 mm) or Lite (4.0 mm) thickness: scale width and height only.
@@ -1481,10 +1496,10 @@ function resizeShapeFromFrameHandleBox(
     if (signs.z) nextDepth = clampAxis(frame.zAxis, nextDepth);
     uniformScale = 1;
   }
-  if (isParametricClampedSkadis(shape) && (signs.x || signs.z)) {
+  if ((isParametricClampedSkadis(shape) || isParametricLithophane(shape)) && (signs.x || signs.z)) {
     const ownX = ownMeasureAlong(shape, frame.xAxis);
     const ownZ = ownMeasureAlong(shape, frame.zAxis);
-    if (lying && isParametricOpenGrid(shape)) {
+    if (lying && keepsOwnDepth(shape)) {
       if (ownX === "depth" && signs.x) { nextWidth = width; flipX = false; }
       if (ownZ === "depth" && signs.z) { nextDepth = depth; flipZ = false; }
     }
@@ -1493,23 +1508,26 @@ function resizeShapeFromFrameHandleBox(
       if (ownX === "depth" && signs.x) nextWidth = clamp(holderDepth, MIN_SHAPE_SIZE, maxSize);
       if (ownZ === "depth" && signs.z) nextDepth = clamp(holderDepth, MIN_SHAPE_SIZE, maxSize);
     }
-    const fitted = canonicalizeShape({
-      ...shape,
+    const asked: Partial<Record<"width" | "height" | "depth", number>> = {
       ...(ownX && (signs.x || sideKeepsProportions || uniformScale !== 1) ? { [ownX]: nextWidth } : {}),
       ...(ownZ && (signs.z || sideKeepsProportions || uniformScale !== 1) ? { [ownZ]: nextDepth } : {}),
-    });
+    };
+    // A lamp and its base have one size across, kept as their width.
+    if (keepsRoundFootprint(shape)) asked.width ??= asked.depth;
+    const fitted = canonicalizeShape({ ...shape, ...asked, ...(asked.width === undefined ? { width: shapeWidth(shape) } : {}) });
     const skadisAxisFixed = (own: "width" | "height" | "depth") =>
-      (isParametricOpenGrid(shape) && own === "depth")
+      (keepsOwnDepth(shape) && own === "depth")
       || Math.abs(ownAxisSize(canonicalizeShape({ ...shape, [own]: MIN_SHAPE_SIZE }), own) - ownAxisSize(canonicalizeShape({ ...shape, [own]: 1000 }), own)) < 1e-6;
     if (ownX && signs.x) {
-      if (!(lying && isParametricOpenGrid(shape) && ownX === "depth")) nextWidth = ownAxisSize(fitted, ownX);
+      if (!(lying && keepsOwnDepth(shape) && ownX === "depth")) nextWidth = ownAxisSize(fitted, ownX);
       if (skadisAxisFixed(ownX)) flipX = false;
     }
     if (ownZ && signs.z) {
-      if (!(lying && isParametricOpenGrid(shape) && ownZ === "depth")) nextDepth = ownAxisSize(fitted, ownZ);
+      if (!(lying && keepsOwnDepth(shape) && ownZ === "depth")) nextDepth = ownAxisSize(fitted, ownZ);
       if (skadisAxisFixed(ownZ)) flipZ = false;
     }
-    if (uniformScale !== 1 && isParametricOpenGrid(shape)) {
+    if (!lying && keepsRoundFootprint(shape)) nextWidth = nextDepth = shapeWidth(fitted);
+    if (uniformScale !== 1 && keepsOwnDepth(shape)) {
       const draggedW = Boolean(ownX && signs.x && ownX !== "depth");
       const draggedD = Boolean(ownZ && signs.z && ownZ !== "depth");
       if (draggedW && draggedD) uniformScale = proportionalResizeScale(width, depth, nextWidth, nextDepth);
@@ -1661,10 +1679,10 @@ export function resizeKeepingProportionsFromHeight(
   // A Gridfinity bin or baseplate is whole units; a tray's sizes are free.
   const fixed = (shape: WorkplaneShape) => shape.kind === "gridfinity" && normalizeGridfinityType(shape.gridfinityType) !== "tray";
   const fixedHeightAxis = (shape: WorkplaneShape) => {
-    if (!isParametricClampedSkadis(shape)) return false;
+    if (!isParametricClampedSkadis(shape) && !isParametricLithophane(shape)) return false;
     const own = ownMeasureAlong(shape, frame.yAxis);
     if (own !== "depth") return false;
-    return isParametricOpenGrid(shape) || normalizeSkadisPart(shape.skadisPart) === "rail";
+    return keepsOwnDepth(shape) || normalizeSkadisPart(shape.skadisPart) === "rail";
   };
   if (items.length === 1 && hasFixedSize(items[0].startShape)) return null;
   if (items.some(({ startShape }) => !keepsProportionsOnAxis(startShape, "height") || isParametricPipeClamp(startShape) || isParametricLatch(startShape) || fixed(startShape) || fixedHeightAxis(startShape))) return null;
@@ -2262,6 +2280,8 @@ function resizeShapeAlongFrameNormalBox(
   // middle moved for a size canonicalizeShape puts back and the clamp rose off the plate (Antigravity, round 32).
   const pipeClampMeasure = isParametricPipeClamp(shape) ? ownMeasureAlong(shape, frame.yAxis) : null;
   if (pipeClampMeasure === "width" || pipeClampMeasure === "depth") return {};
+  // A lithophane lying on its back is as thick as its settings say.
+  if (isParametricLithophane(shape) && keepsOwnDepth(shape) && ownMeasureAlong(shape, frame.yAxis) === "depth") return {};
   // A Gridfinity bin is whole height/grid units (a tray's height is free): the size along the dragged axis is rounded
   // before the fixed face is kept, preserving negative sign when flipped past the opposite face (GP24-03).
   // A pipe clamp's height never drops below what its screw hole and pockets need (Discussion #2523), turned or not.
@@ -2627,7 +2647,7 @@ export function scaleSelectionItems(
       };
     }
     const width = sized(shapeWidth(item.startShape) * Math.abs(nextX.scale));
-    const depth = isParametricOpenGrid(item.startShape)
+    const depth = keepsOwnDepth(item.startShape)
       ? shapeDepth(item.startShape)
       : isParametricSkadisHolder(item.startShape) && proportional
         ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(item.startShape), item.startShape.skadisClearance) * Math.abs(nextZ.scale), item.startShape.skadisClearance))
@@ -2780,7 +2800,7 @@ export function turnedItemScalePatch(
   const evenAcross = Math.abs(widthScale - depthScale) < 1e-6 && Math.abs(widthScale - 1) > 1e-9;
   const proportionalAll = evenAcross && Math.abs(heightScale - widthScale) < 1e-6;
   const innerFollow = !ownHeightStays && (proportional ?? proportionalAll);
-  const depth = isParametricOpenGrid(shape)
+  const depth = keepsOwnDepth(shape)
     ? shapeDepth(shape)
     : isParametricSkadisHolder(shape) && evenAcross
       ? sized(skadisDepthForHolder(skadisHolderDepth(shapeDepth(shape), shape.skadisClearance) * depthScale, shape.skadisClearance))

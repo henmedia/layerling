@@ -1,3 +1,4 @@
+import { isChannelDovetailMode, MAX_CHANNEL_DOVETAIL_GAP, MIN_CHANNEL_DOVETAIL_GAP } from "@/lib/uChannelDovetail";
 import { sliceStartSafe } from "@/lib/exportNames";
 import {
   isBellEndMode,
@@ -170,7 +171,7 @@ import { isMarbleTrackChoice, MARBLE_TRACK_CHOICES, MARBLE_TRACK_KEYS, MARBLE_TR
 import { HOUSE_ROOF_KEYS, HOUSE_ROOF_LIMITS, HOUSE_ROOF_TYPES } from "@/lib/houseRoofLimits";
 import { ENTRY_STAIRS_KEYS, ENTRY_STAIRS_LIMITS, ENTRY_STAIRS_RAILINGS, ENTRY_STAIRS_STYLES } from "@/lib/entryStairs";
 import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS } from "@/lib/latticeTowerLimits";
-import { isPanelScaleChoice, isPanelScaleSwitch, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_LIMITS } from "@/lib/panelScaleLimits";
+import { isPanelScaleChoice, isPanelScaleSwitch, isPanelScaleText, normalizePanelScaleLabels, PANEL_SCALE_CHOICES, PANEL_SCALE_KEYS, PANEL_SCALE_LIMITS } from "@/lib/panelScaleLimits";
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatformLimits";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_PITCH_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brickLimits";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, normalizeBraillePlateSize, normalizeBrailleText, type BrailleNumberKey } from "@/lib/brailleLimits";
@@ -598,7 +599,7 @@ export function snapGridForUnits(units: string, snap: GridSize): GridSize {
 }
 const customizableShapeKinds: ShapeKind[] = [
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophane", "lithophaneStand", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
 ];
 
 function numberOrDefault(value: unknown, fallback: number) {
@@ -798,6 +799,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.shelfConnectorBraceSize = optionalShapeNumber(source.shelfConnectorBraceSize, fallbackEntry?.shelfConnectorBraceSize, SHELF_CONNECTOR_MIN_BRACE_SIZE, SHELF_CONNECTOR_MAX_ARM_LENGTH);
       entry.shelfConnectorBaseScrews = typeof source.shelfConnectorBaseScrews === "boolean" ? source.shelfConnectorBaseScrews : fallbackEntry?.shelfConnectorBaseScrews;
       entry.shelfConnectorSideScrews = typeof source.shelfConnectorSideScrews === "boolean" ? source.shelfConnectorSideScrews : fallbackEntry?.shelfConnectorSideScrews;
+      entry.shelfConnectorCountersinkInside = typeof source.shelfConnectorCountersinkInside === "boolean" ? source.shelfConnectorCountersinkInside : fallbackEntry?.shelfConnectorCountersinkInside;
       entry.shelfConnectorScrewHole = optionalShapeNumber(source.shelfConnectorScrewHole, fallbackEntry?.shelfConnectorScrewHole, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HOLE);
       entry.shelfConnectorScrewHead = optionalShapeNumber(source.shelfConnectorScrewHead, fallbackEntry?.shelfConnectorScrewHead, SHELF_CONNECTOR_MIN_SCREW_HOLE, SHELF_CONNECTOR_MAX_SCREW_HEAD);
       entry.shelfConnectorStandOnCorner = typeof source.shelfConnectorStandOnCorner === "boolean" ? source.shelfConnectorStandOnCorner : fallbackEntry?.shelfConnectorStandOnCorner;
@@ -971,6 +973,7 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       for (const key of PANEL_SCALE_KEYS) {
         if (isPanelScaleChoice(key)) Object.assign(entry, { [key]: (PANEL_SCALE_CHOICES[key] as readonly unknown[]).includes(source[key]) ? source[key] : fallbackEntry?.[key] });
         else if (isPanelScaleSwitch(key)) entry[key] = typeof source[key] === "boolean" ? source[key] : fallbackEntry?.[key];
+        else if (isPanelScaleText(key)) entry[key] = normalizePanelScaleLabels(source[key]) ?? fallbackEntry?.[key];
         else entry[key] = optionalShapeNumber(source[key], fallbackEntry?.[key], PANEL_SCALE_LIMITS[key].min, PANEL_SCALE_LIMITS[key].max, key === "panelScaleSteps" || key === "panelScaleMinor");
       }
     }
@@ -1384,6 +1387,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.bentTubeProfileWidth = optionalShapeNumber(source.bentTubeProfileWidth, fallbackEntry?.bentTubeProfileWidth, 1, 500);
       entry.bentTubeWall = optionalShapeNumber(source.bentTubeWall, fallbackEntry?.bentTubeWall, 0.2, 250);
       entry.bentTubeQuality = optionalShapeNumber(source.bentTubeQuality, fallbackEntry?.bentTubeQuality, 12, 96, true);
+      const dovetail = isChannelDovetailMode(source.channelDovetail) ? source.channelDovetail : fallbackEntry?.channelDovetail;
+      entry.channelDovetail = dovetail === "none" ? undefined : dovetail;
+      entry.channelDovetailGap = optionalShapeNumber(source.channelDovetailGap, fallbackEntry?.channelDovetailGap, MIN_CHANNEL_DOVETAIL_GAP, MAX_CHANNEL_DOVETAIL_GAP);
     }
     if (kind === "text") {
       entry.text = optionalShapeText(source.text, fallbackEntry?.text, MAX_TEXT_LENGTH);
@@ -1518,12 +1524,13 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
     }
     if (kind === "gear" || kind === "hirth" || kind === "pulley" || kind === "turningKnob") {
       // The bore for a motor shaft (Discussion #2436); a round one keeps nothing.
-      if (source.boreForm === "round" || source.boreForm === "d" || source.boreForm === "doubleD" || source.boreForm === "spline") entry.boreForm = source.boreForm === "round" ? undefined : source.boreForm;
+      if (source.boreForm === "round" || source.boreForm === "d" || source.boreForm === "doubleD" || source.boreForm === "spline" || source.boreForm === "keyway") entry.boreForm = source.boreForm === "round" ? undefined : source.boreForm;
       else entry.boreForm = fallbackEntry?.boreForm;
       // A width across a flat belongs to its form: a new form given without one starts from its own.
       const formChanged = source.boreForm !== undefined && entry.boreForm !== fallbackEntry?.boreForm;
       entry.boreFlat = optionalShapeNumber(source.boreFlat, formChanged ? undefined : fallbackEntry?.boreFlat, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boreTeeth = optionalShapeNumber(source.boreTeeth, formChanged ? undefined : fallbackEntry?.boreTeeth, MIN_BORE_TEETH, MAX_BORE_TEETH, true);
+      entry.boreKeyWidth = optionalShapeNumber(source.boreKeyWidth, formChanged ? undefined : fallbackEntry?.boreKeyWidth, 0.1, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.boreClearance = optionalShapeNumber(source.boreClearance, fallbackEntry?.boreClearance, 0, MAX_BORE_CLEARANCE);
       if (!entry.boreForm) {
         entry.boreRotation = undefined;
@@ -1994,6 +2001,16 @@ export function saveShapeDefaultsForNewDesigns(
   if (entry) shapeCustomizations[kind] = entry;
   else delete shapeCustomizations[kind];
   return saveWorkspaceDefault({ ...base, shapeCustomizations }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
+}
+
+/**
+ * "Don't warn again" in the build volume warning (Discussion #3273): new designs start with the warning off too.
+ * Only that setting changes, whatever else the saved default holds.
+ */
+export function saveBedOverhangWarningOffForNewDesigns(storage: Storage | null = browserStorage()) {
+  const stored = readWorkspaceDefault(storage);
+  const base = stored?.workspace ?? normalizeWorkspaceWithHabits(undefined, DEFAULT_WORKPLANE_WORKSPACE, readViewHabits(storage));
+  return saveWorkspaceDefault({ ...base, warnBedOverhang: false }, stored?.snap ?? DEFAULT_SNAP_GRID, storage);
 }
 
 export function saveWorkspaceDefault(

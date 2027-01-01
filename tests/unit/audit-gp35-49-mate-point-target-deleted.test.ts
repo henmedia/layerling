@@ -63,6 +63,7 @@ function createStage(targetShapeId: string | null) {
       adapterTool: null,
       cableTool: null,
       flexiTool: null,
+      jigsawTool: null,
       cutOutTool: null,
       punchTool: null,
       deleteFaceTool: null,

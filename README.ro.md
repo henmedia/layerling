@@ -51,19 +51,21 @@ Poți și să **îl rulezi tu**: instalează-l ca aplicație (atunci pornește f
 - **Gata de folosit** – peste o sută de forme și unelte, fiecare la dimensiunea de care ai nevoie:
   - **Depozitare:** cutii și plăci de bază Gridfinity, cârlige, cutii și pahare pentru panouri perforate cu fante, openGrid, șine French cleat, inserții pentru unelte făcute dintr-o fotografie.
   - **Carcase și electronică:** Raspberry Pi și alte plăci, decupaje pentru mufe USB, HDMI și de rețea, ventilatoare, motoare pas cu pas, bosaje pentru șuruburi, îmbinări cu clips, capace, modele de găuri.
-  - **Mecanică:** filete, șuruburi și piulițe, roți dințate, fulii, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.
-  - **Joacă și meșteșug:** cărămizi de construit care se potrivesc cu cele pe care le ai, cu figurine, piste pentru bile, figurine flexi, tăietoare de biscuiți și matrițe.
+  - **Mecanică:** filete, șuruburi și piulițe, roți dințate, fulii, rulmenți, arcuri, balamale, lanțuri portcablu, grinzi și profile canelate.
+  - **Joacă și meșteșug:** cărămizi de construit care se potrivesc cu cele pe care le ai, cu figurine, piste pentru bile, figurine flexi, puzzle-uri, tăietoare de biscuiți și matrițe.
   - **Modelism:** uși, ferestre, acoperișuri, scări și ziduri de cărămidă.
   - **Decorațiuni și plăcuțe:** vaze, abajururi, rame foto, pietre prețioase, texturi de suprafață, plăcuțe cu nume, coduri QR, Braille.
 - **Începe cu forme simple** – trage forme pe platformă, transformă-le în găuri, grupează-le, aliniază-le, prinde-le de alte piese, trage cu Alt ca să faci o copie. Introdu dimensiuni și poziții exacte când ai nevoie de ele, pune planul de lucru pe orice față, așază formele pe fețe înclinate. Ține o listă lungă de obiecte ordonată cu dosare.
 - **Finisează muchiile** – teșește sau rotunjește orice muchie, rotunjește-o concav sau cu două dimensiuni diferite, trage o baghetă de-a lungul ei și schimbă sau elimină finisajul mai târziu. Geometria rămâne exactă.
 - **Desenează și modelează** – schițe cu lungimi și unghiuri exacte, extrudate, rotite, trase de-a lungul unui traseu sau unite în corpuri prin trecere între profile; o fotografie transformată în linii. Scobește un corp la o grosime uniformă a peretelui, împarte-l sau întinde-l la un plan, decalaj, ștanțare, învelitoare, tranziție, adaptor, intersecție.
-- **Piese care se potrivesc** – filete (metrice, UNC/UNF/UNEF/8-UN, G și NPT), șuruburi, piulițe și găuri filetate, găuri pentru inserții termice și magneți, capace care se prind cu clips, se închid cu zăvor sau etanșează cu garnitură, balamale și lanțuri portcablu printate dintr-o bucată, roți dințate (inclusiv melc și roată melcată cu melc globoidal), fulii GT2, cu canal în V și pentru frânghie (cu inele de ghidare sau locașuri pentru rulmenți, opțional) și o verificare a jocului înainte de printare.
+- **Piese care se potrivesc** – filete (metrice, UNC/UNF/UNEF/8-UN, G și NPT), șuruburi, piulițe și găuri filetate, găuri pentru inserții termice și magneți, capace care se prind cu clips, se închid cu zăvor sau etanșează cu garnitură, balamale și lanțuri portcablu printate dintr-o bucată, roți dințate (inclusiv melc și roată melcată cu melc globoidal), fulii GT2/HTD/T5/AT5, cu canal în V și pentru frânghie (cu inele de ghidare sau locașuri pentru rulmenți, opțional) și o verificare a jocului înainte de printare, cu o mică piesă de probă de printat mai întâi.
 - **Printează bine** – peste 230 de platforme de imprimante, mai multe platforme pe proiect, console marcate, o verificare la printare care găsește pereți subțiri și piese care plutesc, nervuri de susținere și vopsire în culori pentru printuri multicolore.
-- **Fișiere la intrare și la ieșire** – importă STL, OBJ, 3MF, STEP, SVG și DXF și transformă o plasă descărcată într-un corp exact. Exportă STL, 3MF și OBJ cu culori, STEP, SVG, DXF și un desen la scara 1:1 ca PDF. Salvează o rotire completă a modelului ca video sau GIF animat, ca să-l arăți și altora.
+- **Fișiere la intrare și la ieșire** – importă STL, OBJ, 3MF, STEP, SVG și DXF și transformă o plasă descărcată într-un corp exact. Exportă STL, 3MF și OBJ cu culori, STEP, SVG, DXF și un desen la scara 1:1 ca PDF. Salvează o rotire completă a modelului ca video sau GIF animat, ca să-l arăți și altora, cu piesele desfăcute, dacă vrei.
 - **Felul tău de lucru** – 28 de limbi, milimetri sau inci, butoanele mouse-ului ca în slicerul sau programul tău CAD, mouse 3D, tabletă și creion, căutare de comenzi (Ctrl+K), taste și panglică proprii și un mod simplu pentru clasă.
 
 **[Tot ce poate face layerling](https://layerling.com/guide/ro/features.html)** – lista completă, cu toate opțiunile, în ghidul utilizatorului.
+
+**[Toate formele și setările lor (PDF)](https://layerling.com/downloads/layerling-shapes-ro.pdf)** – fiecare formă din bibliotecă cu fiecare setare, intervalul ei și ce face.
 
 > **Un AI poate construi împreună cu tine.** layerling vine cu un server MCP: Claude, Codex, Antigravity și alți clienți AI văd editorul
 > tău deschis și construiesc în el în timp ce te uiți – adaugă forme, schimbă cote, rotunjesc muchii, citesc scena. Funcționează pe o copie

@@ -219,6 +219,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。 清單頂端的{{ui:workspace.ribbonFoldAll}}一次摺疊所有群組，功能區保持簡短，每個群組在滑鼠移上時開啟；{{ui:workspace.ribbonUnfoldAll}}可復原。
 
+在功能區上也能直接操作：在群組名稱上按右鍵（平板上長按）。選單可以設定群組如何摺疊、向左或向右移動、從功能區移除，或開啟{{ui:ribbonMenu.settings}}。移除的群組可在設定中找回。簡單模式沒有這個選單。
+
 {{ui:favorites.title}} 把你最常用的工具從各個分組集中到一處。右鍵點擊功能區的按鈕或形狀庫中的形狀，選擇 {{ui:favorites.add}}；在平板上則改為按住它片刻。上面清單中按鈕旁的星號也能做到同樣的事。收藏作為單獨的分組位於 {{ui:editor.group.file}} 旁邊。把它的名稱向下拖入視圖，收藏就會像量測列一樣作為工具列浮動在視圖上：第一個按鈕將其摺疊，拖動該按鈕可移動它，在功能區上方放開則回到功能區。右下角的把手決定並排放幾個按鈕，從一欄到一列。把一個收藏拖到另一個上即可改變順序（在平板上先按住它片刻，再移動它），也可以右鍵點擊它。即使把按鈕從它原來的分組中移除，收藏仍然保留。所有內容都保存在此瀏覽器中，並寫入 {{ui:workspace.exportSettings}} 的檔案。在設定的{{ui:favorites.title}}下取消勾選{{ui:workspace.ribbonGroupShown}}，收藏就會從功能區移除，浮動工具列也會一併隱藏；形狀庫中的收藏仍然保留，已標記的項目也仍列在設定中。
 
 ### 外觀：快速模式
@@ -327,6 +329,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 在 {{ui:workspace.customSnapGrids}} 下可以新增自己的吸附步距：一個名稱與一個以公釐為單位的大小，例如「Pin pitch 2.54 mm」代表 DIP 晶片、排針與洞洞板孔的間距，或用 19.05 mm 的「MX Key Unit」代表鍵盤按鍵的間距。吸附步距選單接著會提供該尺寸的整份、一半與四分之一（1 ×、½ × 與 ¼ ×），因此形狀可以按一個間距、半個間距或四分之一個間距移動。如果你只想要該尺寸本身，取消勾選旁邊的 {{ui:workspace.customSnapGridParts}}；選單就只會有這一個步距。自訂步距會隨設計儲存，也會跟著 {{ui:workspace.makeDefault}} 一起儲存。選單會在標準步距之後依清單順序列出它們：拖曳前方的把手來移動某個步距，用把手旁的箭頭上下移動，或用 {{ui:workspace.customSnapGridSort}} 一次依從小到大排列。
 
 {{ui:workspace.browserBackLeaves}}：瀏覽器的上一頁會從設計回到起始頁。如果可傾斜滾輪或滑鼠側鍵讓你不小心離開設計，請關閉；之後按上一頁設計仍保持開啟，主頁按鈕照樣可以離開。按住中鍵移動檢視時，不論此設定為何，上一頁都會被忽略。
+
+{{ui:workspace.cornerRulerColor}}：角尺的臂、刻度和控點會使用這個顏色，對此瀏覽器中的每個設計都有效。如果沒有自選顏色，它們在淺色主題中為棕色，在深色主題中為橘色；顏色面板中的圓形箭頭可恢復這個狀態。
 
 {{ui:workspace.startWithCornerRuler}}：此瀏覽器中的每個新設計都會在原點自帶一把角尺，見 [量測與備註](chapter:measuring-and-notes)。既有的設計保持不變；你從某個設計中移除的角尺也不會再出現。下方的 {{ui:workspace.startCornerRulerPlace}} 可選 {{ui:workspace.startCornerRulerPlace.origin}} 或 {{ui:workspace.startCornerRulerPlace.plateCorner}}：角尺隨後覆蓋設計的建構平台，角位於左前方。
 

@@ -396,15 +396,21 @@ Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki stra
 
 Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
 
+### Kako pri delitvi obrnem lastovičje repe?
+
+V nastavitvah lastovičjega repa, ne z ravnino: ko je izbrano {{ui:split.connectors.dovetail}}, izklopi {{ui:split.dovetailAutoTurn}} in nastavi {{ui:split.dovetailTurn}}. 0 položi jezičke po dolžini, 90 počez, vmesni kot pa jih zavrti za toliko. {{ui:split.connectorCount}} določa, koliko jezičkov stoji drug ob drugem. Vrtenje celotnega načrta ne pomaga, ker se samodejna smer ravna po rezni ploskvi.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
-Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer. Z obročem raste tudi navojna luknja, ki je brez lastne izvrtine izrezana neposredno v tanek okrogel obroč.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
@@ -413,6 +419,12 @@ Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno, ovitega, prirezanega ali združenega v skupino ter takega, ki je že spremenjen v mrežo, ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
 
 Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
+
+### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
+
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+
+Več: [Izbiranje](chapter:select-and-arrange#selecting)
 
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
@@ -570,6 +582,12 @@ Besedilo postavi tako, da sega v del tako globoko, kot naj bo vstavljeno, njegov
 
 Več: [Izrezovanje enega telesa iz drugega](chapter:solids-and-holes#izrezovanje-enega-telesa-iz-drugega)
 
+### Ali obstaja seznam vseh oblik in njihovih nastavitev?
+
+Da. [Katalog oblik (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf) navaja vsako obliko iz knjižnice z vsemi nastavitvami: začetno vrednost, razpon in učinek. Ob vsaki izdaji nastane na novo.
+
+Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
+
 ### Kako vdelam logotip v del do določene globine?
 
 Postavi logotip, na primer skico ali uvožen SVG, pred ploskev, v katero naj gre, na primer nad pokrov; telesi se ne rabita dotikati. Najprej izberi logotip, nato del in klikni {{ui:editor.tool.punch}}. Izberi {{ui:punch.depthLimit}}, nastavi {{ui:punch.depth}}, na primer 1 mm, in klikni {{ui:punch.apply}}: del dobi žep z ravnim dnom v obliki logotipa. Logotip ostane, kjer je; izbriši ga ali skrij, če ga ne potrebuješ več. Če naj v žepu leži kos druge barve, nastavi {{ui:punch.clearance}}, da se prilega.
@@ -581,6 +599,12 @@ Več: [Izsekovanje obrisa skozi telo](chapter:solids-and-holes#izsekovanje-obris
 Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z enim obrisom. Zloži jih plosko drugega nad drugega, vsakega na višino, na kateri stoji vzdolž trupa, izberi vse, do dvanajst, in klikni {{ui:editor.tool.loftSketches}}. Možnost {{ui:inspector.loftSmooth}} v nastavitvah vodi stene v eni krivulji skozi vse prereze. Nato obrni končano telo, da položiš trup. Če boš pozneje želel spremeniti prerez, odpri telo z {{ui:group.edit}}.
 
 Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
+
+### Kako iz slike naredim sestavljanko?
+
+Položi sliko kot referenčno sliko čez ravno ploščo in na njeni kartici klikni {{ui:referenceImage.paint}}. Nato izberi ploščo in klikni {{ui:editor.tool.jigsaw}}. Barve ostanejo na koščkih; za več barv izvozi kot 3MF.
+
+Več: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#sestavljanka)
 
 ### Ali lahko natisnem knjižnico oblik?
 
@@ -608,6 +632,12 @@ Več: [Izvoz](chapter:files-and-saving#izvoz)
 
 Več: [Izvoz](chapter:files-and-saving#izvoz)
 
+### Ali lahko oblikujem nekaj večjega od plošče svojega tiskalnika?
+
+Da: v oknu {{ui:workspace.title}} pod {{ui:workspace.workplane}} seznam {{ui:workspace.size}} sega do 2000 × 2000 mm, v polji {{ui:workspace.width}} in {{ui:workspace.length}} pa lahko vpišeš do 5000 mm. Za tiskanje najprej naredi kopijo z ukazom {{ui:dashboard.openCopy}} v meniju načrta na začetni strani, ker naslednji koraki dele razmaknejo. V kopiji na istem mestu pod {{ui:workspace.printer}} izberi svoj tiskalnik: vsaka tiskalna plošča je potem velika kot njegova. Del, ki je zanjo prevelik, izberi in razreži z načinom {{ui:split.modeFit}} v orodju {{ui:editor.tool.split}}. Nato brez izbora klikni {{ui:editor.tool.buildPlates}} in v vrstici {{ui:plates.arrange}}; kar ne gre na ploščo, ostane na mestu, [[D]] pa spusti izbrane dele, ki visijo v zraku.
+
+Več: [Tiskalne plošče](chapter:view-and-workplane#tiskalne-plosce)
+
 ### Kako spravim svoje barve v rezalnik?
 
 Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Vsako telo pride s filamentom svoje barve, ki ga lahko v rezalniku spremeniš; telo z več barvami ima ploskve pobarvane še z njihovimi filamenti, tako da te barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
@@ -626,7 +656,7 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
-Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
+Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje. Če sta dela v načrtu že drug v drugem, klikni par na seznamu {{ui:editor.tool.clearance}} in nato {{ui:fitPiece.make}}: izreže se le mesto, ki se mora prilegati, kot dva majhna kosa, ki ju natisneš najprej.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:printing#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 
@@ -669,7 +699,7 @@ Več: [Pokrov za odprto telo](chapter:edges-and-hollowing#pokrov-za-odprto-telo)
 
 ### Zakaj layerling pravi, da del ne gre v tiskalnik?
 
-Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.
+Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}. Če sporočila nočeš, v njem klikni {{ui:status.bedOverhangOff}}.
 
 Več: [Kadar kaj ne ustreza](chapter:printing#kadar-kaj-ne-ustreza)
 

@@ -105,12 +105,12 @@ export const fields = () => (["X", "Y", "Z"] as const).map(field);
 /** Opens the box at an arrow and gives the number it starts with. */
 const openBox = async (name: Arrow) => {
   await act(async () => arrow(name).click());
-  return container!.querySelector<HTMLInputElement>(".rotation-edit input")!.value;
+  return document.querySelector<HTMLInputElement>(".rotation-edit input")!.value;
 };
 
 export const type = async (name: Arrow, value: string | null) => {
   const start = await openBox(name);
-  const input = container!.querySelector<HTMLInputElement>(".rotation-edit input")!;
+  const input = document.querySelector<HTMLInputElement>(".rotation-edit input")!;
   if (value !== null) {
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);

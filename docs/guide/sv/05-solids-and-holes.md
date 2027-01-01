@@ -60,7 +60,7 @@ När en grupp dras ut längre, bredare eller högre töjs delarna med den som om
 
 En platta med ett hål 5 mm innanför varje hörn och ett spår i mitten som görs 40 mm längre behåller alltså sina hål runda och 5 mm från hörnen, och spåret kvar i mitten. Det finns ingen dold lösare och inget som behöver ställas in del för del: samma regel gäller alla delar så att du vet i förväg vad som händer. En vriden del räknas efter lådan den tar upp i gruppen och förblir vriden; en grupp inuti gruppen räknas som en del. När en sådan inre grupp sträcks för att den når tvärs över gäller samma regel inuti den, så att även hål som grupperats ihop förblir runda. Medan du drar i ett handtag töjs hela gruppen som vanligt; när du släpper byggs den om i samma ångra-steg. Görs gruppen mindre än en del plus sitt avstånd kräver krymper den delen med gruppen som förr, och ett meddelande talar om det. En speglad, avsmalnande eller vriden grupp, samt en med fasningar, avrundningar eller egen ytstruktur, töjer alltid allt. Slår du på valet på en grupp som redan har töjts ut ordnar den om sina delar direkt.
 
-Gängor i en grupp följer en egen regel när storleken ändras, oavsett om gruppen sträcks eller behåller sina delar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer eller krymper i diameter med den när båda riktningarna tvärs axeln ändras lika mycket. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. En gänga i en platta eller utan en sådan rund vägg behåller sin storlek så att skruven fortfarande passar.
+Gängor i en grupp följer en egen regel när storleken ändras, oavsett om gruppen sträcks eller behåller sina delar. En gänga på väggen av en rund kropp, som en burk eller ett lock, växer eller krymper i diameter med den när båda riktningarna tvärs axeln ändras lika mycket. Stigningen förblir densamma. Ändra storleken på båda halvorna (burk och lock) lika mycket så att de fortfarande passar ihop. En gänga i en platta eller utan en sådan rund vägg behåller sin storlek så att skruven fortfarande passar. Ett gängat hål som är skuret direkt i en tunn rund ring, utan egen borrning, växer också med ringen.
 
 ![En platta med ett hål 5 mm innanför varje hörn och ett spår i mitten, förlängd med 40 mm med Behåll hål och små delar: hålen är fortfarande runda och 5 mm från hörnen, spåret är fortfarande i mitten.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Ibland vill du bara hålla ihop delar utan att smälta samman dem – exempelvis
 ![Ett klot på en stolpe på en platta, ihopsmälta: övergångarna är mjuka, plattans kanter förblir skarpa.](shot:blend)
 
 {{ui:editor.tool.adapter}} förbinder två kroppar med en tredje: välj två med utrymme emellan, så löper en ny kropp från konturen av den enas ände till konturen av den andras. En rund anslutning på en fyrkantig kanal, ett kugghjul på en axel vars kuggar fortsätter in i adaptern, en böj från en ovansida till en sida. Till skillnad från {{ui:editor.tool.hull}} lägger den sig inte om de två: de förblir som de är, och adaptern är en egen kropp. Fönstret hittar de två ändar som är vända mot varandra och visar adaptern innan du skapar den; en annan sida kan väljas för varje kropp. Vill du välja en sida direkt på modellen trycker du på {{ui:adapter.pick}} och klickar på sidan på någon av de två kropparna; en sned eller rund yta tar den sida som ligger närmast. Inuti är den fylld, har en genomgång med en vägg ({{ui:adapter.inside.wall}}) eller en genomgång från öppningen i den ena kroppen till öppningen i den andra ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} gör de raka väggarna till kurvor, och {{ui:adapter.reach}} låter adaptern börja inne i kropparna, för runda ändar eller så att en senare grupp förbinder dem väl. {{ui:adapter.keepSize}} leder adaptern längs en kurva och håller den lika tjock i böjen som i ändarna, för ett rör eller en slang; utan det blir en sned eller böjd sträcka tunnare. Mellan två olika ändar ändras storleken då jämnt. Liksom höljet är adaptern ett nät, så runda former får fasetter.
+
+En ände kan också skjutas på sin kropp, så att adaptern går att ta av igen. Välj för varje kropp {{ui:adapter.join.plug}} eller {{ui:adapter.join.sleeve}}: tappen går in i kroppens öppning, hylsan går utanpå, och båda följer konturen där, rund eller inte. {{ui:adapter.joinDepth}} är 10 mm till att börja med, {{ui:adapter.joinGap}} 0,2 mm på varje sida, eller din skrivares spelrum när du har mätt det med passningsprovet. Kroppen måste behålla sin bredd längs det djupet; fönstret säger till där den inte gör det.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Halvorna blir vanliga nät: formegenskaper som sidantalet på en cylinder eller 
 En grupp är undantaget: delad utan skarvförband blir den två grupper. En del som planet skär kapas och blir ett nät, alla andra delar går oförändrade till sin sida, och ett hål i gruppen som planet skär följer helt med till båda halvorna, så att det förblir det runda hål det var. {{ui:editor.tool.ungroup}} ger tillbaka delarna i varje halva. Med skarvförband skärs en grupp som en enda kropp, liksom ett hölje, ett snitt, en övergång och en grupp som är speglad eller deformerad eller har egna avrundningar, fasningar, textur eller lindning.
 
 Ett importerat nät behöver en sluten yta för att kunna delas, grupperas eller skäras. Har det öppningar – som ögonen på en figur som lämnats öppna eller en spricka i en skanning – sluter layerling dem först med ett plant lock och berättar hur många som slöts. Små öppningar och plana öppningar av valfri storlek sluts automatiskt; en stor öppning vars kant kröker sig lämnas till dig, och meddelandet säger så. Stäng den i programmet modellen kommer ifrån, eller med ett nätreparationsverktyg, och importera sedan igen.
+
+## Pussel
+
+{{ui:editor.tool.jigsaw}} i området {{ui:editor.section.splitShape}} skär en platt kropp i bitarna till ett pussel. Kroppen kan ha vilken kontur som helst: en platta, ett hjärta, en namnskylt, en teckning du har importerat. En bild som är målad på den, med {{ui:referenceImage.paint}} på kortet för en referensbild, och upphöjda eller graverade bokstäver blir kvar på bitarna, och det gör även hål i kroppen.
+
+![En blå platta med ett upphöjt hjärta, skuren i pusselbitar, och bredvid den brickan med snitten graverade i botten.](shot:jigsaw-puzzle)
+
+Markera kroppen (flera delar slås ihop, hål däribland skärs bort) och klicka på {{ui:editor.tool.jigsaw}}. Vita linjer på kroppen visar var den kommer att skäras och följer med när du ändrar en inställning:
+
+- {{ui:jigsaw.columns}} och {{ui:jigsaw.rows}}: hur många bitar det blir. Under fälten står hur stor varje bit är. På en kropp som inte är en rektangel skulle vissa ställen vid kanten bli för små för en egen bit; de slås ihop med en grannbit, så ett hjärta får några bitar färre än en platta.
+- {{ui:jigsaw.play}}: springan runt varje bit, 0,2 mm från början. Har du mätt upp din skrivares spel med passningstestet (i kapitlet om utskrift) utgår verktyget från det.
+- {{ui:jigsaw.tabShape}} och {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} är den klassiska knoppen, {{ui:jigsaw.tabShape.wide}} är lägre och bredare, {{ui:jigsaw.tabShape.angular}} ser ut som en pusselmatta för barn. Varje huvud är bredare än sin hals, så bitarna håller i varandra. Skulle en flik hamna för nära kanten, ett hål eller en annan flik flyttas den åt sidan eller blir automatiskt mindre.
+- {{ui:jigsaw.irregular}}: vid 0 är alla snitt raka och bitarna liknar varandra; ju högre värdet är, desto tydligare har varje bit bara en plats.
+- {{ui:jigsaw.another}} blandar om snitten. Numret under {{ui:jigsaw.seed}} ger samma pussel igen.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} låter bitarna ligga som i det färdiga pusslet. Tack vare springan mellan dem kan du skriva ut alla på en gång som de ligger. {{ui:jigsaw.result.apart}} lägger isär bitarna, och {{ui:jigsaw.spread}} anger hur långt.
+- {{ui:jigsaw.numbers}} graverar ett nummer i undersidan av varje bit, vilket hjälper när pusslet inte har någon bild.
+- {{ui:jigsaw.tray}} lägger en bricka med kant bredvid. Med {{ui:jigsaw.trayLines}} syns det var varje bit ska ligga, vilket är bra för små barn.
+
+{{ui:jigsaw.apply}} sätter bitarna i kroppens ställe, samlade i en bunt. Med {{ui:editor.tool.ungroup}} kan du flytta enskilda bitar, och ett enda Ångra tar tillbaka kroppen. Brickan är en egen kropp. En kropp som står upp eller ligger vriden skärs ändå vinkelrätt mot sin platta sida.
+
+Är kroppen exakt blir varje bit också en exakt CAD-kropp: den följer med i en STEP-fil med plana och runda väggar och kan avrundas och fasas. Bitarna från ett importerat nät, till exempel en STL, förblir nät, och det gör även en bricka med snitten för fler än 60 bitar i botten. Från omkring 120 bitar tar det en stund att skära; 400 är det högsta antalet.
+
+> **Tips:** Skriv först ut ett litet pussel på 2 × 2 bitar och se om spelrummet passar din skrivare. Sitter bitarna bara ihop längst ned har det första lagret flutit ut: slå på kompensationen för elefantfot i din slicer. En platta på 3 till 4 mm ligger skönt i handen.
+
+> **Barn:** Små bitar är inget för barn under 3 år, som kan råka svälja dem. Allt som går igenom pappröret i en toalettrulle är för litet för dem.
 
 ## Dela upp delar
 

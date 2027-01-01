@@ -8,6 +8,7 @@ import { creatableShapeKinds, lookupSettingSchema, tools } from "./layerling-mcp
 import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from "./layerling-mcp-shape-settings.mjs";
 import { isLocalBridgeUrl, openEditorAndWait, parseEditorTarget, singleOpening } from "./layerling-mcp-open.mjs";
 import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
+import { finalCheck } from "./layerling-mcp-final-check.mjs";
 import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
@@ -193,6 +194,8 @@ async function callTool(name, args) {
       return bridgeCommand("thread_insert", args, 60000);
     case "layerling_magnet_pocket":
       return bridgeCommand("magnet_pocket", args, 120000);
+    case "layerling_drilling_jig":
+      return bridgeCommand("drilling_jig", args, 120000);
     case "layerling_sweep_sketch":
       return bridgeCommand("sweep_sketch", args, 60000);
     case "layerling_push_face":
@@ -227,6 +230,8 @@ async function callTool(name, args) {
       return bridgeCommand("make_adapter", args, 60000);
     case "layerling_flexi_joints":
       return bridgeCommand("flexi_joints", args, 120000);
+    case "layerling_jigsaw_puzzle":
+      return bridgeCommand("jigsaw_puzzle", args, 180000);
     case "layerling_make_lid":
       return bridgeCommand("make_lid", args, 120000);
     case "layerling_make_mold":
@@ -313,6 +318,8 @@ async function callTool(name, args) {
       return bridgeCommand("reference_image", args, 60000);
     case "layerling_create_qr_code":
       return bridgeCommand("create_qr_code", args, 60000);
+    case "layerling_create_light_letters":
+      return bridgeCommand("create_light_letters", args, 180000);
     case "layerling_create_tool_insert":
       return bridgeCommand("create_tool_insert", args, 120000);
     case "layerling_create_sbc_board":
@@ -339,6 +346,8 @@ async function callTool(name, args) {
       return bridgeCommand("estimate_print", args, 30000);
     case "layerling_check_clearance":
       return bridgeCommand("check_clearance", args, 180000);
+    case "layerling_fit_piece":
+      return bridgeCommand("fit_piece", args, 180000);
     case "layerling_printer_play":
       return bridgeCommand("printer_play", args, 60000);
     case "layerling_brick_fit_test":
@@ -349,6 +358,10 @@ async function callTool(name, args) {
       return bridgeCommand("check_print", args, 180000);
     case "layerling_check_layers":
       return bridgeCommand("check_layers", args, 180000);
+    case "layerling_final_check": {
+      const { editorNumber, editorId, timeoutMs, ...params } = args || {};
+      return finalCheck((action, given) => bridgeCommand(action, { editorNumber, editorId, timeoutMs, ...given }, 180000), params);
+    }
     case "layerling_split_bolt":
       return bridgeCommand("split_bolt", args, 120000);
     case "layerling_add_reference_points":

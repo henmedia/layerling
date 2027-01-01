@@ -128,6 +128,11 @@ describe("audit gp39-05: view_mode, reference_image, paint_object, create_tool_i
     expect(await editor.run("view_mode", { text: "Cup\nFor: Client", textBox: "none", textCorner: "topRight" })).toMatchObject({ ok: true, data: { text: { shown: true, text: "Cup\nFor: Client", color: "#333333", box: "none", corner: "topRight" } } });
     for (const bad of [{ text: 5 }, { text: "x".repeat(601) }, { textColor: "red" }, { textBox: "" }, { textCorner: "middle" }, { mode: "preview", text: "x" }]) expect(await editor.run("view_mode", bad)).toMatchObject({ ok: false });
     expect(await editor.run("view_mode", { text: "" })).toMatchObject({ ok: true, data: { mode: "presentation", text: { shown: false } } });
+    expect(await editor.run("view_mode", { explode: 60, explodeDirection: "all" })).toMatchObject({ ok: true, data: { mode: "presentation", explode: 60, explodeDirection: "all" } });
+    expect(await editor.run("view_mode", { explodeDirection: "x" })).toMatchObject({ ok: true, data: { explode: 60, explodeDirection: "x" } });
+    for (const bad of [{ explode: -1 }, { explode: 201 }, { explode: "50" }, { explodeDirection: "up" }, { mode: "preview", explode: 50 }]) expect(await editor.run("view_mode", bad)).toMatchObject({ ok: false });
+    expect(await editor.run("view_mode", { mode: "off" })).toMatchObject({ ok: true });
+    expect(await editor.run("view_mode", { mode: "presentation" })).toMatchObject({ ok: true, data: { explode: 0, explodeDirection: "z" } });
     for (const bad of [{ background: "red" }, { background: "" }, { background: 123 }, { mode: "preview", background: "#8a949c" }]) {
       const res = await editor.run("view_mode", bad);
       expect(res.ok, JSON.stringify(bad)).toBe(false);

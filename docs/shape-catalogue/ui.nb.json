@@ -1,0 +1,79 @@
+{
+  "on": "På",
+  "off": "Av",
+  "freeText": "Fri tekst",
+  "typeRange": "(skriv {low} til {high})",
+  "typeUpTo": "(skriv opptil {high})",
+  "typeDownTo": "(skriv ned til {low})",
+  "above": "over {value}",
+  "andMore": "{list} og {count} til",
+  "condition": "{label}: {value}",
+  "or": "eller",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Et verktøy for det valgte legemet; det har sitt eget vindu.",
+  "noteNameTag": "Navn, lag og nøkkelring stilles inn i kortet «{t:shape.nameTag}»; bokstavene har de samme innstillingene som «{t:shape.text}».",
+  "noteWormGearSet": "Plasserer en snekke og snekkehjulet til den; hver av dem har innstillingene til «{t:shape.gear}» med «{t:inspector.gearType}».",
+  "noteGridfinity": "Rom, skillevegger og etikettene deres har et eget kort.",
+  "noteBentTube": "Segmentene (lengder og bøyevinkler) har et eget kort.",
+  "noteArchPart": "Stil og del velges i kortet «{t:shape.archPart}», som også legger til utskjæringen for en vegg.",
+  "windowIconTag": "Lages av en SVG-, PNG- eller JPG-fil i et eget vindu og justeres deretter i kortet «{t:iconTag.title}».",
+  "windowQrCode": "Lages av en tekst i et eget vindu.",
+  "windowLightLetters": "Lages av en tekst, et flatt legeme eller en SVG-fil i et eget vindu; «Endre tekst og innstillinger» åpner vinduet igjen.",
+  "windowToolInsert": "Lages av et foto eller en tegning av verktøyene i et eget vindu, på en Gridfinity- eller vanlig boksbunn; «{t:toolInsert.edit}» åpner vinduet igjen.",
+  "boardWithCamera": "{t:sbcBoard.board}: et med kamera",
+  "upThroughLid": "Båndkabler, stiftlist eller kameralinse opp gjennom lokket: {on}",
+  "title": "Former og innstillinger",
+  "coverTitleStart": "Former",
+  "coverTitleEnd": "og innstillinger",
+  "coverText": "Hele formbiblioteket med hver innstilling, hva den starter på, hvor langt den går og hva den gjør.",
+  "version": "Versjon {version}",
+  "shapeCount": "Antall former: {count}",
+  "sectionCount": "Antall avsnitt: {count}",
+  "howToTitle": "Slik leser du katalogen",
+  "howToPage": "Slik leser du",
+  "howToLead": "Hver form i biblioteket med hver innstilling i egenskapspanelet, med de navnene, områdene, valgene og tipsene programmet selv viser. Katalogen genereres fra programmet og stemmer derfor med versjon {version}.",
+  "howTo": [
+    [
+      "Område eller valg",
+      "For et tall er dette det glidebryteren tilbyr; lengder er i mm, vinkler i grader. Et plusstegn (+) betyr at du kan skrive inn en større verdi i feltet, opptil {maximum}; der inntastingen går til en annen grense, er den grensen oppgitt. Noen grenser avhenger av størrelsen på formen; de er oppgitt for en ny form slik den kommer fra biblioteket."
+    ],
+    [
+      "Starter på",
+      "Verdien en ny form har. Dine egne lagrede standardverdier kan endre den, og det samme kan spillerommet som er målt for skriveren din."
+    ],
+    [
+      "Vises med …",
+      "Disse innstillingene dukker bare opp når en annen innstilling har den oppgitte verdien, for eksempel en bryter som er på eller av, eller et tall over 0."
+    ],
+    [
+      "Massiv eller hull",
+      "Hver form er massiv eller et hull. Et hull fjerner materiale fra de massive legemene det er gruppert med. Fargen velges på knappen «{t:inspector.solid}», og hver form kan gjøres gjennomsiktig."
+    ],
+    [
+      "Plassering og rotasjon",
+      "Hver form kan flyttes og dreies, ved å dra i håndtakene eller skrive inn tall. Dette gjentas ikke for hver form."
+    ],
+    [
+      "Egne innstillinger",
+      "Noen former har egne paneler, for eksempel lagene i et navneskilt eller lommene i en verktøyinnsats. Enkle former har dessuten bryteren «{t:inspector.keepShapeZone}», som gjør dem til hjelpelegemer: det de dekker i et annet legeme, forblir som det er mens det legemet skaleres eller strekkes. Brukerveiledningen på layerling.com forklarer dem."
+    ]
+  ],
+  "contents": "Innhold",
+  "shapesOne": "1 form",
+  "shapesMany": "Antall former: {count}",
+  "index": "Alfabetisk register",
+  "indexPage": "Register",
+  "sectionNumber": "Avsnitt {number}",
+  "continued": "{name} (forts.)",
+  "forExample": "For eksempel: {example}",
+  "sameAs": "Samme innstillinger som for {name} (side {page}).",
+  "notHere": "Finnes ikke her: {list}.",
+  "differentHere": "Annerledes her:",
+  "hintAsFor": "Som for {name}, side {page}.",
+  "shownWith": "Vises med {condition}",
+  "choicesInAll": "(antall valg i alt: {count})",
+  "colSetting": "Innstilling",
+  "colStart": "Starter på",
+  "colValues": "Område eller valg",
+  "colHint": "Hva den gjør"
+}

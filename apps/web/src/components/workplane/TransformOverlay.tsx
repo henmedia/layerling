@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Lock } from "lucide-react";
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { Lock, RotateCcw, RotateCw } from "lucide-react";
 import { shownNumber, t } from "@/lib/i18n";
 import * as THREE from "three";
 import {
@@ -7,6 +8,7 @@ import {
   rotationNeedleAngle,
   rotationTicksReachable,
   rotationTickTargetPath,
+  clockwiseTurnSign,
   rotationTickTurn,
   ROTATION_WHEEL_SHIFT_SNAP_DEGREES,
   ROTATION_WHEEL_SNAP_DEGREES,
@@ -55,14 +57,14 @@ import { selectWholeValue } from "@/lib/numberField";
 import { keepTypingOnPress } from "@/lib/blurActiveTextField";
 import { markEscapeHandled } from "@/lib/escapeHandled";
 import { dragButtonBit, dragButtonReleased } from "@/lib/cameraMouseButtons";
-import { editorKeysHeld, isTypingTarget } from "@/lib/editorKeyTargets";
+import { editorKeysHeld, editorWindowHome, isTypingTarget } from "@/lib/editorKeyTargets";
 import { focusLinkedField, isHandleClick, linkedFieldsForHandle, linkedFieldsForMeasure, linkedFieldsForRotateHandle, setLinkedFields, type LinkedFieldId } from "@/lib/linkedInspectorFields";
 import { turnReadout } from "@/lib/geometryRotation";
 import { angleBadgePoint, letterSizeTagPoint, ROTATE_ARROW_REACH } from "@/lib/rotateArrowSpacing";
 import { LETTER_SIZE_TAG_HALF_HEIGHT, LetterSizeTag, letterSizeTagHalfWidth } from "@/components/workplane/LetterSizeTag";
 import { touchModeShowsHandle } from "@/lib/touchHandleMode";
 import { useTouchSecondTap } from "@/lib/touchSecondTap";
-import { visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
+import { freeWorkAreas, pointInFreeArea, visibleWorkArea, type VisibleWorkArea } from "@/lib/visibleWorkArea";
 
 /**
  * Whether a pointer may move or end a drag: the one that began it, or any while nothing is dragged. A second finger or
@@ -239,11 +241,29 @@ export function TransformOverlay({
   onCommitRotationEdit,
   onCancelRotationEdit,
   onTurnToTick,
+  onPickTurnDirection,
 }: TransformOverlayProps) {
   // With no handle hovered or pinned, the selection shows the marks listed
   // in alwaysVisibleDimensionKeys. That list is filled when "Dimensions always
   // visible" is on, so the marks appear as soon as the shape is selected.
   const rootRef = useRef<HTMLDivElement>(null);
+  // Where the view begins on the page, while the angle field stands over everything: on a phone an open panel leaves no free place for it.
+  const [fieldOverAll, setFieldOverAll] = useState<{ left: number; top: number } | null>(null);
+  const fieldIsOverAll = Boolean(fieldOverAll && editingRotation);
+  useEffect(() => {
+    if (!fieldIsOverAll) return;
+    const sync = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setFieldOverAll((current) => (current && (current.left !== rect.left || current.top !== rect.top) ? { left: rect.left, top: rect.top } : current));
+    };
+    window.addEventListener("resize", sync);
+    window.addEventListener("scroll", sync, true);
+    return () => {
+      window.removeEventListener("resize", sync);
+      window.removeEventListener("scroll", sync, true);
+    };
+  }, [fieldIsOverAll]);
   const { armed, accept } = useTouchSecondTap();
   const keepVisible = visibleWorkArea(rootRef.current, box.width, box.height);
   // Close up, away from their usual place, the lift, X and Y arrows come to the edge the size numbers are held at.
@@ -400,6 +420,7 @@ export function TransformOverlay({
   const [fineTicks, setFineTicks] = useState(false);
   const [hoveredTick, setHoveredTick] = useState<number | null>(null);
   const rotationInputRef = useRef<HTMLInputElement>(null);
+  const rotationInputId = useId();
   // A tick pressed and not clicked yet: until then Shift changes no ticks under the pointer, and the field, which a finger
   // may take the cursor from before the click, applies nothing.
   const tickPressRef = useRef<{ target: Element; pointerId: number; timer?: number } | null>(null);
@@ -515,6 +536,79 @@ export function TransformOverlay({
       Math.max(...scaleHandles.map((handle) => handle.x)) - Math.min(...scaleHandles.map((handle) => handle.x)),
       Math.max(...scaleHandles.map((handle) => handle.y)) - Math.min(...scaleHandles.map((handle) => handle.y)),
     ) < SMALL_BODY_SCREEN_PX;
+  const turnDirectionButton = (clockwise: boolean) => {
+    if (!editingRotation || !onPickTurnDirection || !plane) return null;
+    const sign = clockwise ? clockwiseTurnSign(plane) : clockwiseTurnSign(plane) === 1 ? -1 : 1;
+    const label = t(clockwise ? "transform.turnClockwise" : "transform.turnCounterclockwise");
+    const Icon = clockwise ? RotateCw : RotateCcw;
+    return (
+      <button
+        type="button"
+        className="rotation-direction"
+        data-turn={clockwise ? "clockwise" : "counterclockwise"}
+        data-tool-card="view-turn-direction"
+        // Tab leaves the field and applies it, as before.
+        tabIndex={-1}
+        aria-label={label}
+        title={label}
+        aria-pressed={editingRotation.turnSign === sign}
+        // The field keeps the cursor, or leaving it would apply it before the click arrives.
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          onPickTurnDirection(sign);
+          window.requestAnimationFrame(() => {
+            const input = rotationInputRef.current;
+            if (!input) return;
+            input.focus();
+            selectWholeValue(input);
+          });
+        }}
+      >
+        <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
+      </button>
+    );
+  };
+  const fieldX = editingRotation ? Math.min(Math.max(editingRotation.x, 64), Math.max(64, box.width - 64)) + (fieldOverAll?.left ?? 0) : 0;
+  const fieldY = editingRotation ? Math.min(Math.max(editingRotation.y, 20), Math.max(20, box.height - 20)) + (fieldOverAll?.top ?? 0) : 0;
+  const rotationField = editingRotation ? (
+    <label
+      className={`rotation-edit ${fieldOverAll ? "over-all" : ""}`.trim()}
+      // Its field by name: the first control in it is a direction button, which a click on the degree sign would press.
+      htmlFor={rotationInputId}
+      style={{ "--overlay-x": `${fieldX}px`, "--overlay-y": `${fieldY}px` } as CSSProperties}
+      onPointerDown={(event) => event.stopPropagation()}
+      onMouseDown={keepTypingOnPress}
+    >
+      {turnDirectionButton(false)}
+      <input
+        ref={rotationInputRef}
+        id={rotationInputId}
+        aria-label={t("inspector.rotation")}
+        value={editingRotation.value}
+        placeholder={editingRotation.turnSign ? "0" : undefined}
+        autoFocus
+        inputMode="text"
+        onFocus={(event) => selectWholeValue(event.currentTarget)}
+        onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
+        onChange={(event) => onEditingRotationChange(event.target.value)}
+        onBlur={() => {
+          if (!tickPressRef.current) onCommitRotationEdit();
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            onCommitRotationEdit();
+          }
+          if (event.key === "Escape") {
+            event.preventDefault();
+            markEscapeHandled(event.nativeEvent);
+            onCancelRotationEdit();
+          }
+        }}
+      />
+      <span>&deg;</span>
+      {turnDirectionButton(true)}
+    </label>
+  ) : null;
   return (
     <div
       ref={rootRef}
@@ -714,38 +808,7 @@ export function TransformOverlay({
           }}
         />
       ))}
-      {editingRotation ? (
-        <label
-          className="rotation-edit"
-          style={{ "--overlay-x": `${editingRotation.x}px`, "--overlay-y": `${editingRotation.y}px` } as CSSProperties}
-          onPointerDown={(event) => event.stopPropagation()}
-          onMouseDown={keepTypingOnPress}
-        >
-          <input
-            ref={rotationInputRef}
-            value={editingRotation.value}
-            autoFocus
-            inputMode="text"
-            onFocus={(event) => selectWholeValue(event.currentTarget)}
-            onInput={(event) => onEditingRotationChange(event.currentTarget.value)}
-            onChange={(event) => onEditingRotationChange(event.target.value)}
-            onBlur={() => {
-              if (!tickPressRef.current) onCommitRotationEdit();
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                onCommitRotationEdit();
-              }
-              if (event.key === "Escape") {
-                event.preventDefault();
-                markEscapeHandled(event.nativeEvent);
-                onCancelRotationEdit();
-              }
-            }}
-          />
-          <span>&deg;</span>
-        </label>
-      ) : null}
+      {fieldOverAll && rotationField ? createPortal(rotationField, editorWindowHome()) : rotationField}
       {/* Lock shape (#1277): no handle that changes the size; the lift arrow and the turns stay. */}
       {/* On a touch screen the camera bar can leave only moving, the size or turning to the finger (Discussion #1747). */}
       {box.handles.filter((handle) => (!sizeLocked || (handle.kind !== "scale" && handle.kind !== "height")) && touchModeShowsHandle(handleMode, handle.kind)).map((handle) => (
@@ -838,7 +901,11 @@ export function TransformOverlay({
             if (pressTakenBackRef.current) {
               pressTakenBackRef.current = false;
             } else if (!locked) {
-              onBeginRotationEdit(handle.key, handle.x + 34, handle.y - 28);
+              // Beside the arrow, clear of what lies over the view there, with its two direction buttons.
+              const place = pointInFreeArea({ x: handle.x + 34, y: handle.y - 28 }, 64, 20, freeWorkAreas(rootRef.current, box.width, box.height, ".editor-status"));
+              const view = place ? null : rootRef.current?.getBoundingClientRect();
+              setFieldOverAll(view ? { left: view.left, top: view.top } : null);
+              onBeginRotationEdit(handle.key, place?.x ?? handle.x + 34, place?.y ?? handle.y - 28);
             }
           }}
         >

@@ -1,4 +1,4 @@
-import { t, tPlural } from "@/lib/i18n";
+import { getLanguage, t, tPlural } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import type { EdgeTreatmentFeature, MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -50,10 +50,14 @@ export function edgeHistoryLabel(
     const text = withUnit(value);
     return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
   };
+  const rtl = getLanguage() === "ar" || getLanguage() === "he";
+  const pairText = option.sideAmount !== undefined
+    ? `${withoutUnit(option.amount)} × ${withUnit(option.sideAmount)}`
+    : "";
   const size = option.endAmount !== undefined
     ? `${withoutUnit(option.amount)}–${withUnit(option.endAmount)}`
     : option.sideAmount !== undefined
-    ? `${withoutUnit(option.amount)} × ${withUnit(option.sideAmount)}`
+    ? (rtl ? `\u2066${pairText}\u2069` : pairText)
     : withUnit(option.amount);
   if (option.kind === "shell") return t("edge.revertShell", { size });
   if (option.kind === "offset") return t("edge.revertOffset", { size });

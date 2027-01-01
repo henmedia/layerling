@@ -14,6 +14,12 @@ export const ADAPTER_SIDE_AXES: Readonly<Record<AdapterSide, readonly [number, n
   top: [0, 1, 0], bottom: [0, -1, 0], left: [-1, 0, 0], right: [1, 0, 0], front: [0, 0, 1], back: [0, 0, -1],
 };
 export type AdapterSideChoice = "auto" | AdapterSide;
+/**
+ * How an end holds on to its body: only lying against it, to be grouped or glued; with a plug that goes into the body's
+ * opening; or with a sleeve that goes over its outside. The last two push on and come off again, and leave the body as it is.
+ */
+export type AdapterJoin = "none" | "plug" | "sleeve";
+export const ADAPTER_JOINS: readonly AdapterJoin[] = ["none", "plug", "sleeve"];
 
 export type AdapterOptions = {
   /** Filled, a passage with a wall all round, or a passage from opening to opening of the two bodies. */
@@ -32,20 +38,34 @@ export type AdapterOptions = {
   /** The side of the first and the second body the adapter goes to. */
   sideA: AdapterSideChoice;
   sideB: AdapterSideChoice;
+  /** How the adapter holds on to the first and the second body. An end that pushes on begins at the body, not `reach` inside it. */
+  joinA: AdapterJoin;
+  joinB: AdapterJoin;
+  /** How far a plug goes into its body or a sleeve over it, mm. */
+  joinDepth: number;
+  /** The room between a plug or sleeve and its body, per side, mm. */
+  joinGap: number;
+  /** The wall of a sleeve, and of a plug the passage goes through, mm. */
+  joinWall: number;
 };
 
-export const ADAPTER_DEFAULTS: AdapterOptions = { inside: "solid", wall: 2, smooth: 0, keepSize: false, reach: 0, sideA: "auto", sideB: "auto" };
-export const ADAPTER_LIMITS = { wall: { min: 0.4, max: 50 }, smooth: { min: 0, max: 100 }, reach: { min: 0, max: 50 } } as const;
+export const ADAPTER_DEFAULTS: AdapterOptions = { inside: "solid", wall: 2, smooth: 0, keepSize: false, reach: 0, sideA: "auto", sideB: "auto", joinA: "none", joinB: "none", joinDepth: 10, joinGap: 0.2, joinWall: 2 };
+export const ADAPTER_LIMITS = { wall: { min: 0.4, max: 50 }, smooth: { min: 0, max: 100 }, reach: { min: 0, max: 50 }, joinDepth: { min: 1, max: 100 }, joinGap: { min: 0, max: 2 }, joinWall: { min: 0.4, max: 20 } } as const;
+const ADAPTER_NUMBERS = ["wall", "smooth", "reach", "joinDepth", "joinGap", "joinWall"] as const;
+
+/** Whether an end pushes on to its body, so the settings of a plug or sleeve count. */
+export const adapterPushesOn = (options: Pick<AdapterOptions, "joinA" | "joinB">) => options.joinA !== "none" || options.joinB !== "none";
 
 /** Brings settings into range: from the panel, kept in the browser or given by an AI assistant. */
 export function normalizeAdapterOptions(value: unknown): AdapterOptions {
   const raw = value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-  const clamped = (key: "wall" | "smooth" | "reach") => {
+  const clamped = (key: (typeof ADAPTER_NUMBERS)[number]) => {
     const { min, max } = ADAPTER_LIMITS[key];
     const given = raw[key];
     return typeof given === "number" && Number.isFinite(given) ? Math.min(max, Math.max(min, given)) : ADAPTER_DEFAULTS[key];
   };
   const side = (given: unknown): AdapterSideChoice => (ADAPTER_SIDES.includes(given as AdapterSide) ? given as AdapterSide : "auto");
+  const join = (given: unknown): AdapterJoin => (ADAPTER_JOINS.includes(given as AdapterJoin) ? given as AdapterJoin : "none");
   return {
     inside: ADAPTER_INSIDES.includes(raw.inside as AdapterInside) ? raw.inside as AdapterInside : ADAPTER_DEFAULTS.inside,
     wall: clamped("wall"),
@@ -54,6 +74,11 @@ export function normalizeAdapterOptions(value: unknown): AdapterOptions {
     reach: clamped("reach"),
     sideA: side(raw.sideA),
     sideB: side(raw.sideB),
+    joinA: join(raw.joinA),
+    joinB: join(raw.joinB),
+    joinDepth: clamped("joinDepth"),
+    joinGap: clamped("joinGap"),
+    joinWall: clamped("joinWall"),
   };
 }
 
@@ -63,8 +88,11 @@ export function adapterOptionsRefusal(params: Record<string, unknown>): string |
   for (const key of ["sideA", "sideB"] as const) {
     if (params[key] !== undefined && params[key] !== "auto" && !ADAPTER_SIDES.includes(params[key] as AdapterSide)) return `${key} must be auto or one of ${ADAPTER_SIDES.join(", ")}`;
   }
+  for (const key of ["joinA", "joinB"] as const) {
+    if (params[key] !== undefined && !ADAPTER_JOINS.includes(params[key] as AdapterJoin)) return `${key} must be one of ${ADAPTER_JOINS.join(", ")}`;
+  }
   if (params.keepSize !== undefined && typeof params.keepSize !== "boolean") return "keepSize must be true or false";
-  for (const key of ["wall", "smooth", "reach"] as const) {
+  for (const key of ADAPTER_NUMBERS) {
     const { min, max } = ADAPTER_LIMITS[key];
     const given = params[key];
     if (given !== undefined && !(typeof given === "number" && given >= min && given <= max)) return `${key} must be a number from ${min} to ${max}`;

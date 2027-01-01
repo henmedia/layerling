@@ -10,6 +10,7 @@ import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape
 import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
 import { pictureFrameSolid } from "@/lib/pictureFrame/frameSolid";
+import { lithophaneStandSolid } from "@/lib/lithophane/standSolid";
 import { pattiesSolid } from "@/lib/pattiesSolid";
 import { skadisPartSolid } from "@/lib/skadisSolid";
 import { archPartSolid } from "@/lib/archPartSolid";
@@ -62,6 +63,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   entryStairs: "entry stairs",
   cagedLadder: "caged ladder",
   pictureFrame: "picture frame",
+  lithophaneStand: "lithophane stand",
   patties: "pattern plate",
   skadis: "wall hook, slot back, slot peg or snap peg",
   archPart: "building part",
@@ -90,6 +92,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "entryStairs": solid = entryStairsSolid(cad, part.fields); break;
     case "cagedLadder": solid = cagedLadderSolid(cad, part.fields); break;
     case "pictureFrame": solid = pictureFrameSolid(cad, part.fields); break;
+    case "lithophaneStand": solid = lithophaneStandSolid(cad, part.fields); break;
     case "patties": solid = pattiesSolid(cad, part.fields); break;
     case "skadis": solid = skadisPartSolid(cad, part.fields); break;
     case "archPart": solid = archPartSolid(cad, part.fields); break;

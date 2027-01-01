@@ -447,9 +447,23 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 .view-mode-save > button:hover,
 .view-mode-exit > button:focus-visible,
 .view-mode-background > button:focus-visible,
-.view-mode-save > button:focus-visible,
-.view-mode-exit > button.active {
+.view-mode-save > button:focus-visible {
   color: var(--group-help);
+}
+
+.view-mode-exit > button.active,
+.view-mode-background > button.active {
+  color: #ffffff;
+  font-weight: 600;
+  background: #9f5206;
+  border-color: #874404;
+}
+
+.view-mode-exit > button.active:is(:hover, :focus-visible),
+.view-mode-background > button.active:is(:hover, :focus-visible) {
+  color: #ffffff;
+  background: #874404;
+  border-color: #6e3602;
 }
 
 .view-mode-exit > button.active svg {
@@ -537,6 +551,37 @@ html[data-view-mode="presentation"] .sketch-plate.panning * {
 
 .view-mode-background-menu .workspace-hex-color-picker.react-colorful {
   height: 140px;
+}
+
+/* "Explode" (Discussion #3129): the same window with a slider and the ways the parts can go. */
+.view-mode-explode-amount {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+}
+
+.view-mode-explode-amount output {
+  font-variant-numeric: tabular-nums;
+}
+
+.view-mode-explode-amount input {
+  width: 100%;
+  margin: 0;
+  grid-column: 1 / -1;
+  accent-color: var(--group-help);
+}
+
+.view-mode-explode-directions > button:first-child {
+  flex: 0 1 auto;
+}
+
+.view-mode-explode-note {
+  margin: 0;
+}
+
+.view-mode-explode-note[hidden] {
+  display: none;
 }
 
 /* "Text" (Discussion #3173): the same window with a field, and rows of buttons to choose from. */
@@ -707,7 +752,18 @@ html[data-theme="dark"] .view-mode-save-note {
   color: #e3d3c0;
 }
 
-html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover,
-html[data-theme="dark"] .view-mode-exit > button.active {
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background, .view-mode-background-menu, .view-mode-save, .view-mode-save-menu) > button:hover {
   color: #f7f2ea;
+}
+
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active {
+  color: #1e150c;
+  background: #e89b3c;
+  border-color: #f2ad55;
+}
+
+html[data-theme="dark"] :is(.view-mode-exit, .view-mode-background) > button.active:is(:hover, :focus-visible) {
+  color: #1e150c;
+  background: #f2ad55;
+  border-color: #f7c278;
 }

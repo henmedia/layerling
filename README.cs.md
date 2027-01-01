@@ -51,19 +51,21 @@ Můžete si ho také **provozovat sami**: nainstalujte ho jako aplikaci (pak se 
 - **Připraveno k použití** – přes sto tvarů a nástrojů, každý v rozměrech, které potřebujete:
   - **Ukládání:** boxy a základní desky Gridfinity, háčky, krabičky a pohárky na děrované desky, openGrid, lišty French cleat, vložky na nářadí vytvořené z fotografie.
   - **Krabičky a elektronika:** Raspberry Pi a další desky, otvory pro USB, HDMI a síťové konektory, ventilátory, krokové motory, sloupky pro šrouby, zacvakávací spoje, víka, vzory otvorů.
-  - **Mechanika:** závity, šrouby a matice, ozubená kola, řemenice, pružiny, panty, energetické řetězy, nosníky a drážkované profily.
-  - **Hraní a tvoření:** stavební kostky, které sednou k těm, co už máte, s figurkami, kuličkové dráhy, flexi figurky, vykrajovátka a formy.
+  - **Mechanika:** závity, šrouby a matice, ozubená kola, řemenice, ložiska, pružiny, panty, energetické řetězy, nosníky a drážkované profily.
+  - **Hraní a tvoření:** stavební kostky, které sednou k těm, co už máte, s figurkami, kuličkové dráhy, flexi figurky, puzzle, vykrajovátka a formy.
   - **Modelářství:** dveře, okna, střechy, schodiště a cihlové zdi.
   - **Dekorace a cedulky:** vázy, stínidla, rámečky na obrázky, drahokamy, povrchové textury, jmenovky, QR kódy, Braillovo písmo.
 - **Začněte jednoduchými tvary** – přetahujte tvary na podložku, měňte je na výřezy, slučujte je, zarovnávejte, přichytávejte k jiným dílům a tažením s klávesou Alt vytvářejte kopie. Přesné rozměry a polohy zadejte, kdykoli je potřebujete, pracovní rovinu umístěte na libovolnou plochu a tvary pokládejte i na šikmé plochy. Dlouhý seznam objektů si udržíte přehledný pomocí složek.
 - **Dokončete hrany** – zkoste nebo zaoblete libovolnou hranu, vykružte ji do vydutého tvaru nebo dvěma různými rozměry, natáhněte podél ní lištu a to vše později upravte nebo odstraňte. Geometrie zůstává přesná.
 - **Kreslete a tvarujte** – náčrty s přesnými délkami a úhly, vysunuté, rotované, protažené po dráze nebo propojené přechodem do těles; fotografie obtažená do čar. Vytvořte v tělese dutinu s rovnoměrnou stěnou, rozdělte ho nebo protáhněte v rovině, použijte odsazení, proražení, obal, slití, adaptér či průnik těles.
-- **Díly, které do sebe zapadnou** – závity (metrické, UNC/UNF/UNEF/8-UN, G a NPT), šrouby, matice a otvory se závitem, otvory pro tepelně zalisované vložky a magnety, víka, která zacvaknou, zapadnou nebo utěsní s těsněním, panty a kabelové řetězy tištěné v jednom kuse, ozubená kola (včetně šnekových převodů s válcovým i vydutým kolem), řemenice GT2, s drážkou V a lanové (volitelně s axiálními kroužky nebo sedly pro kuličková ložiska) a kontrola vůle před tiskem.
+- **Díly, které do sebe zapadnou** – závity (metrické, UNC/UNF/UNEF/8-UN, G a NPT), šrouby, matice a otvory se závitem, otvory pro tepelně zalisované vložky a magnety, víka, která zacvaknou, zapadnou nebo utěsní s těsněním, panty a kabelové řetězy tištěné v jednom kuse, ozubená kola (včetně šnekových převodů s válcovým i vydutým kolem), řemenice GT2/HTD/T5/AT5, s drážkou V a lanové (volitelně s axiálními kroužky nebo sedly pro kuličková ložiska) a kontrola vůle před tiskem, s malým zkušebním kusem, který si vytisknete předem.
 - **Tiskněte dobře** – přes 230 podložek tiskáren, několik podložek v jednom projektu, vyznačené převisy, kontrola tisku, která najde tenké stěny a díly ve vzduchu, podpěrná žebra a barvení pro vícebarevný tisk.
-- **Soubory dovnitř i ven** – importujte STL, OBJ, 3MF, STEP, SVG a DXF a proměňte staženou síť v přesné těleso. Exportujte STL, 3MF a OBJ s barvami, STEP, SVG, DXF a výkres 1:1 ve formátu PDF. Uložte otočku modelu jako video nebo animovaný GIF a pochlubte se jím.
+- **Soubory dovnitř i ven** – importujte STL, OBJ, 3MF, STEP, SVG a DXF a proměňte staženou síť v přesné těleso. Exportujte STL, 3MF a OBJ s barvami, STEP, SVG, DXF a výkres 1:1 ve formátu PDF. Uložte otočku modelu jako video nebo animovaný GIF a pochlubte se jím, třeba i s díly rozloženými od sebe.
 - **Po svém** – 28 jazyků, milimetry nebo palce, tlačítka myši jako ve vašem sliceru nebo CAD programu, 3D myš, tablet a pero, vyhledávání příkazů (Ctrl+K), vlastní klávesové zkratky a pás nástrojů a jednoduchý režim pro výuku.
 
 **[Všechno, co layerling umí](https://layerling.com/guide/cs/features.html)** – úplný seznam se všemi volbami v uživatelské příručce.
+
+**[Všechny tvary a jejich nastavení (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf)** – každý tvar z knihovny se všemi nastaveními, jejich rozsahem a účinkem.
 
 > **AI může stavět společně s vámi.** layerling obsahuje MCP server: Claude, Codex, Antigravity a další AI klienti vidí váš otevřený
 > editor a staví v něm, zatímco se díváte – přidávají tvary, mění rozměry, zaoblují hrany a čtou scénu zpět. Funguje to v kopii,

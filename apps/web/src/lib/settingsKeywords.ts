@@ -35,6 +35,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.snapGrid": ["snap", "step", "fangen", "einrasten", "schrittweite"],
   "workspace.objectSnap": ["snap", "magnet", "fangen", "einrasten", "magnetisch"],
   "workspace.startWithCornerRuler": ["ruler", "lineal"],
+  "workspace.cornerRulerColor": ["ruler", "colour", "red", "yellow", "lineal", "anschlagwinkel", "braun"],
   "workspace.browserBackLeaves": ["back button", "tilt wheel", "mouse", "middle button", "zurück", "maus", "mausrad", "kippen"],
   "workspace.printer": ["build plate", "bed size", "3d printer", "druckbett", "bauraum", "3d drucker"],
   "workspace.printerPlay": ["tolerance", "clearance", "fit", "toleranz", "passung", "spalt"],
@@ -46,6 +47,7 @@ export const SETTINGS_KEYWORDS: Partial<Record<MessageKey, readonly string[]>> =
   "workspace.savedHistory": ["undo", "steps", "rückgängig", "schritte"],
   "workspace.showHoverHints": ["tooltip", "tooltips", "hover", "hint", "hints", "help", "hinweis", "hinweise", "kurzinfo", "hilfe"],
   "workspace.hoverHintsOffOnWorkplaneOnly": ["tooltip", "tooltips", "hover", "workplane", "canvas", "hinweis", "arbeitsfläche"],
+  "workspace.memoryBar": ["history", "storage", "footer", "full", "füllstand", "füllstandsanzeige", "speicher", "verlauf", "fußzeile"],
   "workspace.showToolCards": ["help card", "help cards", "tooltip", "hover", "hilfekarte", "hilfekarten", "werkzeughilfe"],
   "backups.folder": ["backup", "directory", "sicherung", "verzeichnis"],
 };

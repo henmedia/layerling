@@ -64,7 +64,7 @@ describe("the shape library's sections (#1170)", () => {
 describe("searching the shape library (#1170)", () => {
   it("finds the port opening by USB, through the words of the command search", () => {
     setLanguage("en", false);
-    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 7, shapes: [expect.objectContaining({ id: "port" })] })]);
+    expect(search("USB")).toEqual([expect.objectContaining({ id: "holes", total: 8, shapes: [expect.objectContaining({ id: "port" })] })]);
   });
 
   it("shows what really matches for a word with several meanings: pipe is the cylinder, the tube and the pipe clamp", () => {
@@ -89,14 +89,10 @@ describe("searching the shape library (#1170)", () => {
     expect(found("charniere")).toEqual([]);
   });
 
-  it("finds every shape by its name in every language, whatever script it is written in", async () => {
-    const missing: string[] = [];
-    for (const language of LANGUAGES) {
-      await setLanguage(language, false);
-      for (const shape of libraryShapeAssets) {
-        if (!found(label(shape)).includes(shape.id)) missing.push(`${language}: ${label(shape)}`);
-      }
-    }
+  // One test per language: all in one took 47 s of its 60 on a busy computer.
+  it.each(LANGUAGES)("finds every shape by its name in %s, whatever script it is written in", async (language) => {
+    await setLanguage(language, false);
+    const missing = libraryShapeAssets.filter((shape) => !found(label(shape)).includes(shape.id)).map(label);
     await setLanguage("en", false);
     expect(missing).toEqual([]);
   }, 60_000);

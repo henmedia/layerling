@@ -219,6 +219,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 
 组列表中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 决定窗口放不下所有组时这个组怎么做。{{ui:workspace.ribbonFoldAuto}} 是默认设置：最少用到的组先折叠。{{ui:workspace.ribbonFoldAlways}} 让这个组即使在宽窗口中也折叠成一个按钮，占地很少，又随手可用。{{ui:workspace.ribbonFoldKeep}} 让它在其他所有组之后才折叠。{{ui:workspace.ribbonResetOrder}} 也会恢复这项选择。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 和 {{ui:editor.section.surface}} 是四个独立的组：每个都可以单独移动、折叠和移除。 列表顶部的{{ui:workspace.ribbonFoldAll}}一次折叠所有组，功能区保持简短，每个组在鼠标移上时打开；{{ui:workspace.ribbonUnfoldAll}}可撤销。
 
+在功能区上也可以直接操作：右键单击组名（平板上长按）。菜单里可以设置该组如何折叠、向左或向右移动、从功能区移除，或打开{{ui:ribbonMenu.settings}}。移除的组可在设置中找回。简单模式没有此菜单。
+
 {{ui:favorites.title}} 把你最常用的工具从各个分组集中到一处。右键单击功能区的按钮或形状库中的形状，选择 {{ui:favorites.add}}；在平板上则改为按住它片刻。上面列表中按钮旁的星号也能做到同样的事。收藏作为单独的分组位于 {{ui:editor.group.file}} 旁边。把它的名称向下拖入视图，收藏就会像测量栏一样作为工具栏浮动在视图上：第一个按钮将其折叠，拖动该按钮可移动它，在功能区上方松开则回到功能区。右下角的手柄决定并排放几个按钮，从一列到一行。把一个收藏拖到另一个上即可改变顺序（在平板上先按住它片刻，再移动它），也可以右键单击它。即使把按钮从它原来的分组中移除，收藏仍然保留。所有内容都保存在此浏览器中，并写入 {{ui:workspace.exportSettings}} 的文件。在设置的{{ui:favorites.title}}下取消勾选{{ui:workspace.ribbonGroupShown}}，收藏夹就会从功能区移除，浮动工具栏也会一并隐藏；形状库中的收藏仍然保留，已标记的条目也仍列在设置中。
 
 ### 外观：快速模式
@@ -327,6 +329,8 @@ X 和 [[Esc]] 会关闭窗口；如果正在测量，[[Esc]] 会先结束测量�
 在同一处的 {{ui:workspace.customSnapGrids}} 下，可以添加自己的吸附步距：一个名称和一个以毫米为单位的大小，例如用“Pin pitch 2.54 mm”表示 DIP 芯片、排针和洞洞板孔的间距，或用 19.05 mm 的“MX Key Unit”表示键盘按键的间距。吸附步距菜单随后会提供该尺寸的整份、一半和四分之一（1 ×、½ × 和 ¼ ×），因此形状可以按一个间距、半个间距或四分之一个间距移动。如果你只想要该尺寸本身，取消勾选旁边的 {{ui:workspace.customSnapGridParts}}；菜单就只剩这一个步距。自定义步距随设计保存，也会随 {{ui:workspace.makeDefault}} 一起保存。菜单在标准步距之后按列表顺序列出它们：拖动前面的手柄来移动某个步距，用手柄旁的箭头上下移动，或用 {{ui:workspace.customSnapGridSort}} 一次性按从小到大排列。
 
 {{ui:workspace.browserBackLeaves}}：浏览器的后退按钮会从设计返回起始页。如果可倾斜滚轮或鼠标侧键让你意外退出设计，请关闭；之后后退会让设计保持打开，主页按钮仍可离开。按住中键移动视图时，无论此设置如何，后退都会被忽略。
+
+{{ui:workspace.cornerRulerColor}}：直角尺的各臂、刻度和手柄会使用这种颜色，对此浏览器中的每个设计都有效。如果没有自选颜色，它们在浅色主题中为棕色，在深色主题中为橙色；颜色面板中的圆形箭头可恢复这一状态。
 
 {{ui:workspace.startWithCornerRuler}}：此浏览器中的每个新设计都会在原点自带一把直角尺，见 [测量与备注](chapter:measuring-and-notes)。已有的设计保持不变；你从某个设计中移除的直角尺也不会再出现。下方的 {{ui:workspace.startCornerRulerPlace}} 可选 {{ui:workspace.startCornerRulerPlace.origin}} 或 {{ui:workspace.startCornerRulerPlace.plateCorner}}：直角尺随后覆盖设计的构建平台，角位于左前方。
 

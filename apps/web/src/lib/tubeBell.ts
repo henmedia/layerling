@@ -94,6 +94,8 @@ type TubeLike = Pick<
   | "taperTopDepth"
   | "taperBottomWidth"
   | "taperBottomDepth"
+  | "taperAngleWidth"
+  | "taperAngleDepth"
   | "extrudeTwist"
   | "extrudeTopOffsetX"
   | "extrudeTopOffsetZ"
@@ -118,7 +120,8 @@ function tubeHasDeform(shape: TubeLike): boolean {
   if (Math.abs(shape.extrudeTwist ?? 0) > 1e-6) return true;
   if (Math.abs(shape.extrudeTopOffsetX ?? 0) > 1e-6) return true;
   if (Math.abs(shape.extrudeTopOffsetZ ?? 0) > 1e-6) return true;
-  // Taper
+  // Taper, also one by an angle whose ends are not worked out yet (withTaperAngles comes after the bell)
+  if (leans(shape.taperAngleWidth) || leans(shape.taperAngleDepth)) return true;
   const topScale = typeof shape.taperTopScale === "number" && Number.isFinite(shape.taperTopScale) ? shape.taperTopScale : 1;
   const botScale = typeof shape.taperBottomScale === "number" && Number.isFinite(shape.taperBottomScale) ? shape.taperBottomScale : 1;
   if (Math.abs(topScale - 1) > 1e-4 || Math.abs(botScale - 1) > 1e-4) return true;
@@ -325,7 +328,6 @@ export function tubeBellOuterWidth(pipeOuterDiameter: number, wall: number, clea
 export function tubeBellCutProfiles(plan: TubeBellPlan): { outerCut: BellCutProfile; boreCut: BellCutProfile } | null {
   if (!plan.active || plan.effectiveBellEnd === "none") return null;
   const wall = plan.wall;
-  const clearance = plan.clearance;
   const depth = plan.depth;
   const rPipeOut = plan.pipeOuterDiameter / 2;
   const rPipeIn = plan.pipeInnerDiameter / 2;
@@ -515,6 +517,35 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
   return out;
 }
 
+/** Whether a side leans at this angle (Discussion #3292); less than this is upright, as in normalizeTaperAngle. */
+const leans = (angle: number | undefined) => typeof angle === "number" && Math.abs(angle) >= 1e-9;
+
+/**
+ * A change to the taper without the ends that are then the box again: a bell coming back makes the box wider, and they
+ * would stay behind. An end the change does not name grows with the box, so it is held against the box as it was.
+ */
+function uprightEndsDropped(prev: WorkplaneShape, change: Partial<WorkplaneShape>): Partial<WorkplaneShape> {
+  let patch = change;
+  for (const [top, bottom, angle, box] of [
+    ["taperTopWidth", "taperBottomWidth", "taperAngleWidth", rawWidth],
+    ["taperTopDepth", "taperBottomDepth", "taperAngleDepth", rawDepth],
+  ] as const) {
+    if (!(top in change) && !(bottom in change) && !(angle in change)) continue;
+    const next = { ...prev, ...change };
+    if ((next.taperTopScale ?? 1) !== 1 || (next.taperBottomScale ?? 1) !== 1) continue;
+    const isBox = (end: typeof top | typeof bottom) => {
+      const value = next[end];
+      return value === undefined || Math.abs(value - box(end in change ? next : prev)) <= 1e-4;
+    };
+    const typedAngle = typeof change[angle] === "number";
+    // An angle kept from before goes with a top typed by hand.
+    if (typedAngle ? leans(change[angle]) : leans(prev[angle]) && !(top in change)) continue;
+    if (!isBox(bottom) || (!typedAngle && !isBox(top))) continue;
+    patch = { ...patch, [top]: undefined, [bottom]: undefined, ...(!typedAngle && leans(prev[angle]) ? { [angle]: undefined } : {}) };
+  }
+  return patch;
+}
+
 /**
  * Reconciles `width`/`depth` whenever ANY edit transitions a Tube between bell-active and bell-inactive,
  * or keeps it bell-active while changing wall (`bevel`) or `bellClearance` without an explicit new box.
@@ -523,8 +554,9 @@ export function tubeBellSizedPatch(shape: WorkplaneShape, patch: Partial<Workpla
  */
 export function reconcileTubeBellPatch(
   prev: WorkplaneShape,
-  patch: Partial<WorkplaneShape>,
+  change: Partial<WorkplaneShape>,
 ): Partial<WorkplaneShape> {
+  const patch = uprightEndsDropped(prev, change);
   if ((prev.kind !== "tube" && prev.kind !== "ring") || prev.importedMesh || prev.groupedShapes?.length) {
     return patch;
   }
@@ -875,7 +907,9 @@ export function bentTubeBellPlanFromSettings(settings: {
  */
 export function bentTubeSegmentMinLength(
   segments: readonly BentTubeSegment[],
-  bellPlan: Pick<BentTubeBellPlan, "active" | "effectiveBellEnd" | "limits">,
+  bellPlan: Pick<BentTubeBellPlan, "active" | "effectiveBellEnd"> & {
+    limits: Pick<BentTubeBellLimits, "startStraightLength" | "endStraightLength" | "minStartLength" | "minEndLength">;
+  },
   index: number,
 ): number {
   if (!bellPlan.active || index < 0 || index >= segments.length) return 0;

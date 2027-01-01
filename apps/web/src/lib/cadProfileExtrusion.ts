@@ -86,8 +86,9 @@ import { keyholeMeasures } from "@/lib/keyholeShape";
 import { arrowOutline } from "@/lib/arrowShape";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { bearingMeasures, bearingRingProfiles } from "@/lib/bearingGeometry";
-import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothArcs } from "@/lib/pulleyGeometry";
-import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
+import { isToothedPulleyGroove } from "@/lib/pulleyBelts";
+import { pulleyArcPoint, pulleyMeasures, pulleyRevolutionProfile, pulleyToothOutline } from "@/lib/pulleyGeometry";
+import { shaftBoreLoop, shaftBoreReach, type ShaftBore } from "@/lib/shaftBore";
 import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ratchetOutlineCorners, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, wormMeasures, wormWheelHelixTwist, wormWheelMeasures, wormWheelOutlineCorners, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
@@ -661,7 +662,7 @@ export function gearProfileLoops(
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreTeeth" | "boreKeyWidth" | "boreClearance" | "boreRotation" | "ratchetToothDepth" | "ratchetDirection">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -792,7 +793,7 @@ function circleLoop(radiusX: number, radiusZ = radiusX) {
 function boreLoop(outline: Point[], bore: ShaftBore) {
   // A bore reaching the teeth cuts the outline; the display mesh then folds
   // over itself and the shape stays on its old path.
-  if (!(bore.radius < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
+  if (!(shaftBoreReach(bore) < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
   return bore.flat ? shaftBoreLoop(bore) : circleLoop(bore.radius);
 }
 
@@ -1224,6 +1225,8 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? { kind: "straight", frame: piece.frame, length: piece.length }
     : piece.kind === "revolved"
       ? { kind: "revolved", frame: piece.frame, length: piece.length, outer: piece.outer, ...(piece.inner ? { inner: piece.inner } : {}) }
+      : piece.kind === "faces"
+        ? { kind: "faces", frame: piece.frame, length: piece.length, faces: piece.faces }
       : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
   if (!path.length) return null;
   const length = settings.segments.reduce((total, segment) => total + segment.length + (Math.abs(segment.bendAngle) * Math.PI / 180) * segment.bendRadius, 0);
@@ -2300,7 +2303,7 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     if (!(measures.majorRadius > measures.minorRadius && measures.minorRadius > 0 && measures.pitch > 0)) return null;
     const bore = gearShaftBore(shape, width, depth, shape);
     const boreRadius = bore?.radius ?? 0;
-    if (boreRadius > 0 && !(boreRadius < measures.minorRadius * 0.999)) return null;
+    if (boreRadius > 0 && !(shaftBoreReach(bore) < measures.minorRadius * 0.999)) return null;
     return {
       role: "rod",
       profile: measures.profile,
@@ -2628,7 +2631,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     const boreRadius = bore?.radius ?? 0;
     if (boreRadius > 0) {
       const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-      if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+      if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
     }
     return {
       corners,
@@ -2672,7 +2675,7 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     // The bore has to clear the ring wherever it has turned to; stretched, the
     // ring comes no nearer than its narrower stretch allows.
     const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
-    if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
+    if (!(shaftBoreReach(bore) < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
   }
   return { corners, twist, ...(herringbone ? { herringbone } : {}), height: shape.height, stretch, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}), transform: profileTransformForShape(shape) };
 }
@@ -2738,7 +2741,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 
 /**
  * A pulley (Discussions #1319 and #2603) as the kernel builds it:
- * - GT2: the toothed band's true arcs pushed up between the flanges, the thrust rings, flanges and
+ * - Timing belts: the toothed band's true arcs and straight flanks pushed up between the flanges, the thrust rings, flanges and
  *   hub as discs, the bore or bearing seat cut through all of it.
  * - V-groove and round rope groove: the exact half-section (lines and true semicircular arc) turned
  *   around the axis as a revolution; a flat-sided motor shaft bore is cut afterwards.
@@ -2746,7 +2749,7 @@ function bearingProfile(shape: WorkplaneShape): CadModifierProfilePart {
 function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
   const measures = pulleyMeasures(shape);
   const { groove, flange, beltWidth, hubHeight, flangeRadius, hubRadius, thrustRingHeight, thrustRingRadius, bearing, boreRadius, bore, height } = measures;
-  if (groove !== "gt2") {
+  if (!isToothedPulleyGroove(groove)) {
     const hasFlatBore = Boolean(bore?.flat);
     const section = pulleyRevolutionProfile(measures, !hasFlatBore);
     const segments: CadModifierProfileSegment[] = section.segments.map((seg) => (
@@ -2766,9 +2769,14 @@ function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
     validateCadProfile(part);
     return part;
   }
-  const arcs = pulleyToothArcs(measures);
-  const segments = arcs.map((arc) => arcSegment({ cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end }));
-  const loop: CadModifierProfileLoop = { ...pulleyArcPoint(arcs[0], arcs[0].start), segments };
+  const outline = pulleyToothOutline(measures);
+  const segments = outline.map((piece): CadModifierProfileSegment => (
+    piece.kind === "line"
+      ? { kind: "line", ...piece.to }
+      : arcSegment({ cx: piece.cx, cz: piece.cz, rx: piece.radius, rz: piece.radius, start: piece.start, end: piece.end })
+  ));
+  const first = outline[0];
+  const loop: CadModifierProfileLoop = { ...(first.kind === "line" ? first.from : pulleyArcPoint(first, first.start)), segments };
   const discs: Array<{ bottom: number; top: number; radius: number }> = [];
   const teethBottom = thrustRingHeight + flange;
   const teethTop = teethBottom + beltWidth;
@@ -2910,7 +2918,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
+    shape.kind !== "pictureFrame" && shape.kind !== "lithophaneStand" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2924,6 +2932,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
     return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
   }
+  // A lithophane's stand; the lithophane itself is a photo's relief and stays a mesh.
+  if (shape.kind === "lithophaneStand") return { kind: "lithophaneStand", fields: { settings: shape.lithophaneStand, width, depth, height }, transform };
   if (shape.kind === "shapedCylinder") {
     const fields = Object.fromEntries(SHAPED_CYLINDER_KEYS.map((key) => [key, shape[key]])) as ShapedCylinderFields;
     return { kind: "shapedCylinder", fields: { ...fields, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height }, transform };

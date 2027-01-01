@@ -106,6 +106,8 @@ Ko sta izbrani dve ali več oblik, najprej klikni na eno izmed njih kot sklic: o
 
 Vrti se z zakrivljenimi puščicami na obliki, s številkami v nastavitvah ali s [[R]] v korakih po 45°. Ko vlečeš po krogu za vrtenje, se zasuk zaskoči na vsako črtico, to je na vsakih 22,5°; s pridržano tipko [[Shift]] so koraki finejši, dodatne črtice se pokažejo na vsakih 11,25°. Če ukrivljeno puščico samo klikneš, krog ostane prikazan s številskim poljem: vpiši kot ali klikni črtico in oblika se za toliko zavrti iz trenutnega položaja. Vleci zunaj kroga, da se vrtiš prosto v korakih po 1°, ali v korakih po 45° s tipko [[Shift]]. Za delček stopinje drži puščico in vrti kolesce miške: 0,1° na zarezo, s tipko [[Ctrl]] 0,01°. Ta korak spremeniš v nastavitvah pod {{ui:workspace.wheelTurnStep}}. Običajno se izbor vrti okoli svoje sredine. Včasih to ni zaželeno, na primer če se nagnjena cev vrti naprej okoli svojega konca. Za to je {{ui:editor.tool.rotationPivot}}: potem klikni na ploskev. Ravna ploskev poda svoje središče, na primer os konca cevi. Klikni steno okrogle luknje ali zunanjo stran zatiča in dobiš njegovo os, tako da je vrtišče natanko na sredini luknje. Pri skupini ali svežnju se ploskev razteza čez dele, ki se stikajo, kot pri enem telesu, vrtišče pa gre na sredino cele ploskve, ko so deli spojeni, razen pri skupini ali svežnju z besedilom ali svežnju z luknjo. Izbor se zdaj vrti okoli te točke. Drugi klik na orodje jo spet odpravi.
 
+{{ui:transform.turnCounterclockwise}} in {{ui:transform.turnClockwise}} ob številskem polju zavrtita obliko iz trenutnega položaja za vpisano število, v smeri, ki jo vidiš na zaslonu, in brez znaka minus. Če ni izbrano nobeno, je število kot, na katerega se zavrti posamezna oblika, kot ga kaže {{ui:inspector.rotation}}; več oblik skupaj in oblika, nagnjena tudi okoli druge osi, se zavrtijo za to število.
+
 Običajno se ukrivljene puščice vrtijo skupaj z obliko: pri nagnjeni stojijo na njenih lastnih oseh. Če naj zgoraj vedno ostane zgoraj, v nastavitvah vklopi {{ui:workspace.rotationArrowsOnPlate}}. Puščice tedaj vrtijo okoli osi plošče (ali postavljene delovne ravnine), število, vpisano pri puščici, obliko zavrti za toliko stopinj, ročaji za velikost pa ostanejo pri obliki.
 
 Koti ostanejo na telesu. V njegovih nastavitvah jih {{ui:inspector.rotation}} kaže kot {{ui:prop.rotateX}}, {{ui:prop.rotateY}} in {{ui:prop.rotateZ}}, poimenovane kot lega: Y teče prečno čez ploščo, Z navzgor. Če tam vpišeš kot, se telo zavrti na ta kot – okoli svoje sredine ali okoli svojega lastnega vrtišča, če ga ima. Dokler je zavrteno telo izbrano, so njegovi koti prikazani tudi pod njim na delovni površini; {{ui:workspace.showRotationAngles}} v nastavitvah to izklopi.
@@ -214,10 +216,24 @@ Vtaljivi navojni vložek se s spajkalnikom vtisne v plastični del in vijakom da
 
 1. V oknu izberi {{ui:threadInsert.size}}: od M2 do M8, kratke M3, M4 in M5 ali 1/4-20. Pri {{ui:threadInsert.custom}} vneseš premer luknje in dolžino vložke; stena, ki mora ostati okoli luknje, sledi iz premera. Okno pokaže premer in globino luknje ter to steno.
 2. Klikni mesto na telesu. Gre ravna ploskev, pa tudi zunanja stena valja ali cevi; vsaka druga krivulja je zavrnjena z opombo. Obroč kaže luknjo: zelen tam, kjer ima telo steno ob luknji in globino za njo, ki ju vložka potrebuje, rdeč tam, kjer eno od obeh manjka. Rdeči pove, katera in za koliko, ter kako široko mora biti telo okoli luknje.
-3. Obroč premakneš tako, da povlečeš čez telo, ali pa pod {{ui:threadInsert.position}} vneseš razdaljo od levega in spodnjega roba ravne ploskve. {{ui:threadInsert.center}} ga postavi na sredino ploskve, ki jo kaže vijolična oznaka. Po vsakem premiku se znova izmeri. {{ui:threadInsert.corner}} izbere kot, od katerega se štejejo razdalje, {{ui:threadInsert.allCorners}} pa naredi po eno v vsakem od štirih kotov na teh razdaljah. Okno {{ui:magnetPocket.title}} ima oboje tudi; tam del, ki se dotika ploskve, ne dobi žepa, ko se naredijo vsi štirje.
+3. Obroč premakneš tako, da povlečeš čez telo, ali pa pod {{ui:threadInsert.position}} vneseš razdaljo od levega in spodnjega roba ravne ploskve. {{ui:threadInsert.center}} ga postavi na sredino ploskve, ki jo kaže vijolična oznaka. Po vsakem premiku se znova izmeri. {{ui:threadInsert.corner}} izbere kot, od katerega se štejejo razdalje. Za več kot eno luknjo glej naslednji razdelek.
 4. {{ui:threadInsert.repick}} izbere drugo mesto, [[Esc]] pa zapre orodje. Šele {{ui:threadInsert.apply}} naredi luknjo, in to samo tam, kjer je obroč zelen. Nato orodje ostane odprto na delu, zato naslednji klik začne naslednjo luknjo; {{ui:threadInsert.done}} ga zapre. Če ni nič izbrano, orodje počaka, da klikneš del.
 
 Luknja je navadna oblika luknje, združena s telesom, kakor luknje polja lukenj, jedro CAD pa jo izreže kot pravi valj, zato je izvrtina natančna. {{ui:editor.tool.ungroup}} jo spet osvobodi. Globoka je toliko, kolikor je dolga vložka, in malo moli iz ploskve, da se čisto odpre. Umetna inteligenca lahko isto naredi prek vmesnika MCP z `layerling_thread_insert` (glej poglavje [Umetna inteligenca z MCP](chapter:ai-with-mcp)).
+
+## Več lukenj naenkrat
+
+Okni {{ui:threadInsert.title}} in {{ui:magnetPocket.title}} na začetku naredita eno luknjo. Pod {{ui:spots.arrangement}} jih postaviš več, začenši s kliknjenim mestom, na ravni ploskvi ali na zunanji steni valja ali cevi:
+
+- **{{ui:spots.arrangement.row}}:** nastavi, koliko naj jih bo. {{ui:spots.row.by.edges}} jih razdeli med robova ploskve, {{ui:spots.row.by.spacing}} pa določi, kako daleč narazen so. Vrsta gre čez ploskev po daljši poti, dokler pod {{ui:spots.row.angle}} ne izbereš druge.
+- **{{ui:spots.arrangement.circle}}:** okoli mesta ali, z izbiro {{ui:spots.circle.center.face}} ali {{ui:spots.circle.center.round}}, okoli sredine ploskve ali njenega okroglega roba. Pri obroču zadošča en klik kamor koli: krog prevzame sredino obroča in teče po sredini njegove stene. {{ui:spots.circle.span}} pod 360° da lok.
+- **{{ui:spots.arrangement.edge}}:** vse naokrog z enako razdaljo od roba, na primer za pokrov škatle z zaobljenimi vogali, po številu ali po razmiku, po želji z luknjo na vsakem vogalu.
+- **{{ui:threadInsert.allCorners}}:** na enakih razdaljah, kot jih ima izbrano mesto.
+- **{{ui:spots.arrangement.round}}:** na valju ali cevi gredo luknje okoli stene in vse kažejo proti njeni osi.
+
+Preden se karkoli naredi, vsako mesto označi obroč: zelen ustreza, rdeč ne, okno pa pove razlog k številkam ob rdečih obročih. Eno rdeče mesto ustavi vsa; če označiš {{ui:spots.leaveOut}}, se druga naredijo. {{ui:spots.side}} ponovi luknje: {{ui:spots.side.opposite}} jih postavi naravnost za prve, {{ui:spots.side.faces}} pa na vsako ploskev, ki jo klikneš, na enakih razdaljah od izbranega kota. Vse luknje so en korak, zato en Razveljavi vzame nazaj vse. Pri več ležiščih za magnet del, ki se dotika ploskve, ne dobi nobenega.
+
+![Štirje navojni vložki v steni obroča: en klik predlaga sredino in premer kroga.](shot:several-holes)
 
 ## Ležišče za magnet
 
@@ -231,6 +247,20 @@ Slikarji figuric v spoje figure iz več delov namesto lepila vstavijo majhne okr
 ![Okno ležišča za magnet: obroč kaže mesto magneta, prozorni valj na vrhu pa dobi enako ležišče.](shot:magnet-pocket)
 
 Vsako ležišče je navadna luknja, združena s svojim delom; {{ui:editor.tool.ungroup}} jo sprosti. Pred vtiskanjem vsak par magnetov sestavi, da se privlači, in označi zunanjo stran. Tudi orodje Razdeli ima magnete kot spojnik. UI naredi isto z `layerling_magnet_pocket` (glej poglavje [UI z MCP](chapter:ai-with-mcp)).
+
+## Vrtalna šablona
+
+Da natisnjen del priviješ na les ali kovino, morajo biti tam enake luknje. {{ui:drillJig.title}} je natisnjena plošča z vodilnimi luknjami: položiš jo na obdelovanec, ona pa vodi sveder na pravo mesto in ga drži pokonci. Del, iz katerega jo narediš, se ne spremeni. Če hočeš samo navrtati desko, nariši kvader v velikosti deske in naredi šablono iz njega.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Izberi eno telo, odpri knjižnico oblik in klikni {{ui:drillJig.title}} pod {{ui:library.section.holes}}. Nato klikni ploskev, na kateri naj leži šablona. Če ima ta ploskev okrogle luknje, šablona vzame te, naj bodo za navojne vložke, iz polja lukenj, ročno postavljene ali del uvoza; {{ui:drillJig.source.spots}} razporedi druge, v enakih razporeditvah kot zgoraj. V oknu navojnega vložka je {{ui:drillJig.fromSpots}}, ki odpre šablono z mesti, razporejenimi tam.
+2. {{ui:drillJig.use}} pove, čemu je luknja namenjena, {{ui:drillJig.size}} pa zanjo nastavi sveder, za M2 do M8, #4-40 do 5/16-18 in običajne lesne vijake. {{ui:drillJig.use.own}} sprejme kateri koli sveder. Z izbiro {{ui:drillJig.bushing}} so vodilne luknje narejene za jeklene puše, ki jih vtisneš vanje; okno navede tisto za tvoj sveder.
+3. {{ui:drillJig.stop}} ponudi, kar ustreza ploskvi: prislone čez en ali dva robova, čep za okroglo odprtino ali ovratnik okoli okrogle plošče. {{ui:drillJig.marks}} dodajo tanke črte in zareze, da šablono položiš na križ, zarisan na obdelovancu.
+4. {{ui:drillJig.thickness}} je dolžina, na kateri je sveder voden; naravnost ga drži vsaj dvakratnik njegovega premera. {{ui:drillJig.label}} zapiše velikost na zgornjo stran, {{ui:drillJig.screws}} pa omogočita, da šablono pritrdiš tam, kamor spona ne seže. Drugo je pod {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} položi šablono poleg dela, tako kot se natisne brez podpor. Če boš ta del privijačil na obdelovanec in vrtaš s te strani, označi {{ui:drillJig.mirror}}: od tam so luknje videti zrcalno.
+
+Na steni cevi je šablona sedlo, kjer gredo luknje okoli cevi, pa tulec, ki ga natakneš na njen konec. Preizkusi sveder v prvem natisu: če gre pretesno, malo povečaj vrednost {{ui:drillJig.play}}. Šablona je navadna skupina kvadrov in valjev, natančna tudi v datoteki STEP, {{ui:editor.tool.ungroup}} pa jo razstavi. Umetna inteligenca jo naredi z `layerling_drilling_jig` (glej poglavje [Umetna inteligenca z MCP](chapter:ai-with-mcp)).
 
 ## Vlečenje ploskve navzven ali navznoter
 
@@ -307,4 +337,4 @@ V načrt lahko vrneš tudi posamezne objekte. Klikni objekt v prikazanem stanju 
 
 Ko vsa zgodovina doseže približno 200 MB, to pove sporočilo, enkrat za vsak načrt, z istim gumbom {{ui:notice.projectHistoryTrimmedOpen}}. Velika zgodovina upočasni shranjevanje in brskalnik lahko pripelje do meje pomnilnika. Število korakov o tem pove malo: nekaj korakov, ki naredijo novo mrežo, na primer površinska tekstura, odtehta stotine premikov. Drugo, nujnejše obvestilo pride pri približno 400 MB.
 
-Majhna vrstica na sredini noge na prvi pogled pokaže, kako polna je zgodovina ali shramba brskalnika za layerling: polni se od zelene prek rumene in oranžne do rdeče. Ko pokažeš nanjo, pove številke; klik odpre ta seznam korakov z njihovo velikostjo. V načinu osredotočenja stoji na dnu pogleda.
+Majhna vrstica na sredini noge na prvi pogled pokaže, kako polna je zgodovina ali shramba brskalnika za layerling: polni se od zelene prek rumene in oranžne do rdeče. Ko pokažeš nanjo, pove številke; klik odpre ta seznam korakov z njihovo velikostjo. V načinu osredotočenja stoji na dnu pogleda. Če je ne potrebuješ, v nastavitvah izklopi {{ui:workspace.memoryBar}}. Sama se vrne, ko postane oranžna.

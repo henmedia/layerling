@@ -24,6 +24,8 @@ import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/toru
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
+import { lithophaneBox, lithophaneIsLamp, lithophaneSettingsEqual, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandSettingsEqual, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
@@ -33,11 +35,20 @@ import type { EdgeTreatmentHistoryEntry, GroupResizeMode, SketchStroke, Workplan
 /** Bauwerte der Wabengitter, die es nur noch in alten Entwuerfen gibt: Die Form wird nicht mehr angeboten (#223), bleibt aber bearbeitbar. */
 const LEGACY_BODY_PARAMETER_KEYS = ["honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth"] as const;
 
+/** Body-shaping fields kept outside MCP_SHAPE_SETTING_KEYS (rounded box per-corner radii, text layout/tag options, washer flag). */
+const EXTRA_BODY_PARAMETER_KEYS = [
+  "cornerFillets", "washer",
+  "textSpacing", "textKerning", "textLetterWidth", "textVertical", "textFullCircle", "textStretch", "textEdge",
+  "textStroke", "textSilhouette", "textFlush", "textPath", "textTwoLines", "textPlate",
+  "textKeyring", "textKeyring2", "textCable", "textBack", "textBackFill", "textLogo",
+] as const satisfies readonly (keyof WorkplaneShape)[];
+
 /** Aendert dieser Patch einen Bauwert des Koerpers - oder nur seinen Rahmen? */
 export function patchTouchesBodyParameters(patch: Partial<WorkplaneShape>) {
   return (
     MCP_SHAPE_SETTING_KEYS.some((key) => key in patch) ||
     LEGACY_BODY_PARAMETER_KEYS.some((key) => key in patch) ||
+    EXTRA_BODY_PARAMETER_KEYS.some((key) => key in patch) ||
     "width" in patch ||
     "depth" in patch ||
     "height" in patch ||
@@ -418,7 +429,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "lithophane", "lithophaneStand", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -953,7 +964,12 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 }
 
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
-export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes">) {
+export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes" | "lithophane" | "lithophaneStand">) {
+  // A lithophane as a lamp and the base it stands on are as deep as they are wide, square ones too.
+  if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
+    if (shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return false;
+    return shape.kind === "lithophane" ? lithophaneIsLamp(normalizeLithophaneSettings(shape.lithophane).form) : normalizeLithophaneStandSettings(shape.lithophaneStand).form !== "bar";
+  }
   // An egg in halves is as wide as both side by side; its box follows from its own size (eggFootprint). One an operation
   // turned into a body of its own keeps the box it is given.
   if (shape.kind === "egg") return !eggHasHalves(shape) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
@@ -1169,6 +1185,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.height = pf.height;
     next.size = resizedShapeSize(pf.width, pf.depth);
   }
+  // A lithophane (Discussion #2976): its width and height are the picture's, how far it reaches from front to back follows
+  // from its form and thickness, so pulling it larger never makes the plate thicker. A stand always has room for its slot.
+  if ((shape.kind === "lithophane" || shape.kind === "lithophaneStand") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = shape.kind === "lithophane" ? lithophaneBox(next) : lithophaneStandBox(next);
+    Object.assign(next, box, { size: resizedShapeSize(box.width, box.depth) });
+  }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
   // creation, edit and project load runs through canonicalizeShape.
@@ -1362,6 +1384,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.shelfConnectorBraceSize === b.shelfConnectorBraceSize &&
     a.shelfConnectorBaseScrews === b.shelfConnectorBaseScrews &&
     a.shelfConnectorSideScrews === b.shelfConnectorSideScrews &&
+    a.shelfConnectorCountersinkInside === b.shelfConnectorCountersinkInside &&
     a.shelfConnectorScrewHole === b.shelfConnectorScrewHole &&
     a.shelfConnectorScrewHead === b.shelfConnectorScrewHead &&
     a.shelfConnectorStandOnCorner === b.shelfConnectorStandOnCorner &&
@@ -1457,6 +1480,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.taperTopScale === b.taperTopScale &&
     a.taperBottomScale === b.taperBottomScale &&
     a.taperKeepProportions === b.taperKeepProportions &&
+    a.taperAngleWidth === b.taperAngleWidth &&
+    a.taperAngleDepth === b.taperAngleDepth &&
     a.extrudeTwist === b.extrudeTwist &&
     a.extrudeTopOffsetX === b.extrudeTopOffsetX &&
     a.extrudeTopOffsetZ === b.extrudeTopOffsetZ &&
@@ -1478,6 +1503,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.boreForm === b.boreForm &&
     a.boreFlat === b.boreFlat &&
     a.boreTeeth === b.boreTeeth &&
+    a.boreKeyWidth === b.boreKeyWidth &&
     a.boreClearance === b.boreClearance &&
     a.boreRotation === b.boreRotation &&
     a.hirthSteepFlank === b.hirthSteepFlank &&
@@ -1588,6 +1614,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.bellEnd === b.bellEnd &&
     a.bellDepth === b.bellDepth &&
     a.bellClearance === b.bellClearance &&
+    a.channelDovetail === b.channelDovetail &&
+    a.channelDovetailGap === b.channelDovetailGap &&
     (a.bellCut === b.bellCut || (Boolean(a.bellCut) && Boolean(b.bellCut) && a.bellCut!.end === b.bellCut!.end && a.bellCut!.pipeRadius === b.bellCut!.pipeRadius && a.bellCut!.bellRadius === b.bellCut!.bellRadius && a.bellCut!.coneStart === b.bellCut!.coneStart && a.bellCut!.coneEnd === b.bellCut!.coneEnd)) &&
     a.tClipSeatWall === b.tClipSeatWall &&
     a.washer === b.washer &&
@@ -1799,6 +1827,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartCutout === b.archPartCutout &&
     a.archPartSmoothTexture === b.archPartSmoothTexture &&
     pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
+    lithophaneSettingsEqual(a.lithophane, b.lithophane) &&
+    lithophaneStandSettingsEqual(a.lithophaneStand, b.lithophaneStand) &&
     a.windowFrameColumns === b.windowFrameColumns &&
     a.windowFrameRows === b.windowFrameRows &&
     a.windowFrameBorder === b.windowFrameBorder &&
@@ -1909,6 +1939,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPin === b.towerPin &&
     a.towerPinLength === b.towerPinLength &&
     a.towerPlay === b.towerPlay &&
+    a.towerScale === b.towerScale &&
+    a.towerMinRod === b.towerMinRod &&
     a.panelScaleType === b.panelScaleType &&
     a.panelScaleDiameter === b.panelScaleDiameter &&
     a.panelScaleAngle === b.panelScaleAngle &&
@@ -1922,6 +1954,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.panelScaleTextSize === b.panelScaleTextSize &&
     a.panelScaleNumbers === b.panelScaleNumbers &&
     a.panelScaleArc === b.panelScaleArc &&
+    a.panelScaleRotation === b.panelScaleRotation &&
+    a.panelScaleLabels === b.panelScaleLabels &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&
@@ -2092,6 +2126,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
     JSON.stringify(a.energyChainPart ?? null) === JSON.stringify(b.energyChainPart ?? null) &&
     JSON.stringify(a.toolInsert ?? null) === JSON.stringify(b.toolInsert ?? null) &&
+    JSON.stringify(a.lightLetters ?? null) === JSON.stringify(b.lightLetters ?? null) &&
     a.importedMesh === b.importedMesh &&
     a.imagePlate === b.imagePlate &&
     a.sketchProfile === b.sketchProfile &&

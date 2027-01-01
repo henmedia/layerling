@@ -51,19 +51,21 @@ Lahko ga tudi **poganjaš sam**: namesti ga kot aplikacijo (takrat se zažene br
 - **Pripravljeno za uporabo** – več kot sto oblik in orodij, vsako v meri, ki jo potrebuješ:
   - **Shranjevanje:** škatle in osnovne plošče Gridfinity, kljuke, škatle in lončki za perforirane plošče s podolgovatimi luknjami, openGrid, French cleat, vložki za orodje po fotografiji.
   - **Ohišja in elektronika:** Raspberry Pi in druge plošče, odprtine za priključke USB, HDMI in omrežje, ventilatorji, koračni motorji, vijačni stebri, zaskočne kljukice, pokrovi, vzorci lukenj.
-  - **Mehanika:** navoji, vijaki in matice, zobniki, jermenice, vzmeti, tečaji, energijske verige, nosilci in profili z utori.
-  - **Igra in ustvarjanje:** gradbene kocke, ki se prilegajo tistim, ki jih že imaš, s figurami, steze za frnikole, flexi figure, modelčki za piškote in kalupi.
+  - **Mehanika:** navoji, vijaki in matice, zobniki, jermenice, ležaji, vzmeti, tečaji, energijske verige, nosilci in profili z utori.
+  - **Igra in ustvarjanje:** gradbene kocke, ki se prilegajo tistim, ki jih že imaš, s figurami, steze za frnikole, flexi figure, sestavljanke, modelčki za piškote in kalupi.
   - **Makete:** vrata, okna, strehe, stopnice in opečni zidovi.
   - **Okrasje in napisi:** vaze, senčniki, okvirji za slike, dragi kamni, površinske teksture, imenske ploščice, kode QR, brajica.
 - **Začni s preprostimi oblikami** – povleci oblike na ploščo, spremeni jih v luknje, združi v skupino, poravnaj, pripni na druge dele, z Alt-povleci naredi kopijo. Po potrebi vnesi natančne mere in položaje, postavi delovno ravnino na katero koli ploskev, oblike postavljaj na poševne ploskve. Dolg seznam predmetov uredi z mapami.
 - **Dokončaj robove** – posnemi ali zaokroži kateri koli rob, ga zaobli vbočeno ali z dvema različnima merama, vzdolž njega potegni okrasno letev in jo pozneje spremeni ali odstrani. Geometrija ostane natančna.
 - **Riši in oblikuj** – skice z natančnimi dolžinami in koti, ki jih z izvlekom, vrtenjem, potjo ali prehodom spremeniš v telesa; fotografija, prerisana v črte. Telo izdolbi na enakomerno steno, ga razdeli ali raztegni na ravnini, odmakni, izsekaj, naredi ovojnico, zlij, dodaj adapter, naredi logični presek.
-- **Deli, ki se prilegajo** – navoji (metrični, UNC/UNF/UNEF/8-UN, G in NPT), vijaki, matice in navojne luknje, luknje za vtaljive vložke in magnete, pokrovi, ki se zaskočijo, zapahnejo ali tesnijo s tesnilom, tečaji in kabelske verige, natisnjeni na mestu, zobniki (tudi polžni pogoni, vključno z globoidnim polžnim kolesom), jermenice GT2, z V-žlebom in za vrv (po želji z drsnimi obroči ali ležišči za kroglične ležaje) ter preverjanje zračnosti pred tiskom.
+- **Deli, ki se prilegajo** – navoji (metrični, UNC/UNF/UNEF/8-UN, G in NPT), vijaki, matice in navojne luknje, luknje za vtaljive vložke in magnete, pokrovi, ki se zaskočijo, zapahnejo ali tesnijo s tesnilom, tečaji in kabelske verige, natisnjeni na mestu, zobniki (tudi polžni pogoni, vključno z globoidnim polžnim kolesom), jermenice GT2/HTD/T5/AT5, z V-žlebom in za vrv (po želji z drsnimi obroči ali ležišči za kroglične ležaje) ter preverjanje zračnosti pred tiskom, z majhnim preizkusnim kosom, ki ga natisneš najprej.
 - **Natisni dobro** – več kot 230 tiskalnih plošč tiskalnikov, več plošč na en projekt, označeni previsi, preverjanje tiska, ki najde tanke stene in lebdeče dele, podporna rebra ter barvanje za večbarvni tisk.
-- **Datoteke noter, datoteke ven** – uvozi STL, OBJ, 3MF, STEP, SVG in DXF, preneseno mrežo pa spremeni v natančno telo. Izvozi STL, 3MF in OBJ z barvami, STEP, SVG, DXF ter risbo 1:1 kot PDF. En obrat modela shrani kot video ali animirani GIF in ga pokaži naokoli.
+- **Datoteke noter, datoteke ven** – uvozi STL, OBJ, 3MF, STEP, SVG in DXF, preneseno mrežo pa spremeni v natančno telo. Izvozi STL, 3MF in OBJ z barvami, STEP, SVG, DXF ter risbo 1:1 kot PDF. En obrat modela shrani kot video ali animirani GIF in ga pokaži naokoli, po želji z razmaknjenimi deli.
 - **Tvoj način dela** – 28 jezikov, milimetri ali palci, tipke miške kot v tvojem rezalniku ali programu CAD, 3D miška, tablica in pisalo, iskanje ukazov (Ctrl+K), lastne tipke in lastna orodna vrstica ter preprosti način za šolske razrede.
 
 **[Vse, kar layerling zna](https://layerling.com/guide/sl/features.html)** – celoten seznam z vsemi možnostmi v uporabniškem priročniku.
+
+**[Vse oblike in njihove nastavitve (PDF)](https://layerling.com/downloads/layerling-shapes-sl.pdf)** – vsaka oblika iz knjižnice z vsako nastavitvijo, njenim razponom in učinkom.
 
 > **Umetna inteligenca lahko gradi skupaj s teboj.** layerling vključuje strežnik MCP: Claude, Codex, Antigravity in drugi pomočniki z umetno inteligenco vidijo tvoj odprti
 > urejevalnik in v njem gradijo, medtem ko ti gledaš – dodajajo oblike, spreminjajo mere, zaobljajo robove, berejo prizor. To deluje na kopiji,

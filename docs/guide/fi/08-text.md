@@ -197,6 +197,29 @@ Koodin asetusten yläreunassa olevassa kortissa {{ui:qrCode.title}} on sen tekst
 
 Skannaa koodi puhelimellasi ennen tulostusta ja vielä uudelleen tulostuksen jälkeen. Tumma kuvio vaalealla pohjalla luetaan parhaiten; kaikki puhelimet eivät osaa lukea vaaleaa koodia tummalla laatalla.
 
+## Valokirjaimet
+
+Muotokirjaston {{ui:shape.lightLetters}} tuottaa valokyltin osat: kaupan nimen, kahvilan OPEN-kyltin tai lapsen nimen sängyn yläpuolelle. Jokaisesta kirjaimesta tulee ontto kotelo, jonka sisällä on tilaa LED-nauhalle, ja vaalea kansi, joka asetetaan sen etupuolelle.
+
+Valitse muotokirjastosta {{ui:shape.lightLetters}}, kirjoita sanasi kohtaan {{ui:lightLetters.text}} ja valitse fontti. Myös omat fonttisi toimivat, ja Enter aloittaa uuden rivin. Kuva näyttää kyltin valaistuna: pisteet ovat ledejä, kaapeli kulkee kirjainten välisten aukkojen läpi, ja nauhallesi liian kapeat viivat muuttuvat punaisiksi. Kuvan alla oleva huomautus nimeää nämä kirjaimet ja kertoo, mistä kirjainkorkeudesta alkaen nauha mahtuu kaikkialle.
+
+![Valokirjainten ikkuna: kirjoitettu sana ja kuvassa valaistu kyltti, jossa näkyy LED-nauhan reitti.](shot:light-letters)
+
+Tekstin sijasta voit valita kohdan {{ui:lightLetters.source.outline}}: valitse ensin litteä kappale, kuten sydän, luonnos tai tuotu logo, ja napsauta {{ui:lightLetters.useSelection}}, tai valitse SVG-tiedosto.
+
+- **{{ui:lightLetters.depth}}:** ledit näkyvät yksittäisinä pisteinä, jos ne ovat liian lähellä kantta. Nyrkkisääntönä kannen pitäisi olla ledeistä vähintään yhtä kaukana kuin ledit ovat toisistaan: noin 17 mm, kun ledejä on 60 metrillä, ja 8 mm, kun niitä on 120. COB-nauhoissa ei näy pisteitä, joten ne voivat olla lähempänä. Kuvan alla oleva huomautus laskee tämän omalle kyltillesi.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, jolloin myös sen reuna hohtaa, tai reunan tasalla {{ui:lightLetters.cover.in}}, jolloin ympärille jää tumma reuna. Tulosta kansi valkoisesta tai läpikuultavasta filamentista 1–2 mm:n paksuisena. {{ui:lightLetters.cover.fused}} sopii tulostimille, joissa on useita värejä: kannesta ja seinämästä tulee yksi osa, ja takalevy nauhoineen painetaan paikalleen takaapäin.
+- **{{ui:lightLetters.clearance}}** ja **{{ui:lightLetters.grip}}:** tilan lähtöarvo on tulostimesi välys, kun olet mitannut sen [sovitustestillä](chapter:printing). Kannen pienet rivat pitävät sen kiinni ilman liimaa. Tulosta ensin yksi kirjain: jos kansi on liian tiukka, anna sille enemmän tilaa, ja jos se on löysä, lisää pitoa.
+- **{{ui:lightLetters.section.strip}}:** valitse nauhan leveys; useimmat ovat 8 tai 10 mm leveitä. Litteänä nauha valaisee suoraan kanteen, mutta tavallinen nauha ei taivu sivusuunnassa, joten leikkaa se mutkissa merkkien kohdalta. {{ui:lightLetters.stripPlace.wall}} se seuraa jokaista kaarta ja mahtuu ohuempiin kirjaimiin. Ura tai matalat listat voivat näyttää, mihin nauha tulee. Leveässä muodossa, kuten sydämessä, se kulkee useassa rivissä.
+- **{{ui:lightLetters.section.mounting}}:** kaapelireikä ensimmäisessä tai jokaisessa kirjaimessa, aukot kirjaimesta toiseen sekä ruuvinreiät tai avaimenreiät takalevyssä. Kohdassa {{ui:lightLetters.base}} liität kirjaimet toisiinsa niiden takana kulkevalla kiskolla, niiden ääriviivaa seuraavalla levyllä tai suorakulmiolla; muuten jokainen kirjain on oma kappaleensa, mikä sopii tulostusalustaa suuremmille kylteille.
+- **Omat paikat:** kuvan siniset pisteet ovat kaapelireikä ja kiinnitysreiät. Vedä piste haluamaasi kohtaan tai valitse se ja käytä nuolinäppäimiä. Seinämälle vedetty kaapelireikä menee kyseisen seinämän läpi, joten kaapeli voi tulla ulos myös sivulta tai alhaalta. {{ui:lightLetters.addCable}} ja {{ui:lightLetters.addMount}} lisäävät reiän, kaksoisnapsautus poistaa sen, ja {{ui:lightLetters.placesReset}} jättää paikat taas ohjelman valittaviksi.
+- **{{ui:lightLetters.section.stand}}:** hyllyllä tai tiskillä seisovalle kyltille. {{ui:lightLetters.stand.each}} antaa sinun asetella kirjaimet vapaasti, {{ui:lightLetters.stand.linked}} lukittuvat toisiinsa sivuilta lohenpyrstöillä, ja {{ui:lightLetters.stand.whole}} kannattaa koko sanan. Kirjaimet liukuvat paikalleen takaapäin lohenpyrstöllä, jossa on yhtä paljon tilaa kuin kansien ympärillä. Jalusta on ontto: kaapeli kulkee kirjaimen alaosan läpi alas ja ulos alareunan lovesta. Valinnalla {{ui:lightLetters.standScrews}} siihen tulee reiät, joista sen voi kiinnittää lautaan. Pieni kuva näyttää sen ylhäältä, ja pisteitä vedetään myös siinä.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} asettaa jokaisen osan litteäksi, valmiina viipalointiohjelmaan. {{ui:lightLetters.layout.assembled}} näyttää valmiin kyltin.
+
+{{ui:lightLetters.ok}} rakentaa osat tarkkoina CAD-kappaleina yhteen nippuun. 3MF- tai STEP-tiedostossa ne ovat erillisiä kappaleita, kotelot tummia ja kannet vaaleita. Kyltti säilyttää asetuksensa: sen ominaisuuksissa {{ui:lightLetters.edit}} avaa ikkunan uudelleen ja luo kyltin uudelleen paikoilleen.
+
+Muutama vinkki kokoamiseen: tumma tai musta kotelo pitää valon sisällä, ja valkoinen nauha valkoisen kannen alla on kirkkain. Aseta nauha paikalleen ennen kuin painat kannet kiinni, ja kokeile sitä ensin. Käytä vain pienoisjännitteisiä nauhoja (5, 12 tai 24 V) ja niille sopivaa virtalähdettä, älä koskaan verkkojännitettä tulostetussa kotelossa. PLA pehmenee noin 55 °C:ssa; kirkkaille nauhoille, lämpimään näyteikkunaan tai ulkokäyttöön PETG tai ASA on parempi valinta.
+
 ## Teksti ympyrän kaarella
 
 Haluatko, ettei teksti kulje suorana vaan seuraa kolikon, kannen tai sormuksen reunaa? Sitä varten on asetus {{ui:prop.textCurved}}.

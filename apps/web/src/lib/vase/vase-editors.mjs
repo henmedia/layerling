@@ -189,7 +189,7 @@ function injectStyle() {
   .vz-board > svg.vz-panning { cursor: grabbing; }
   .vz .vz-g-minor { fill: none; stroke: var(--vz-grid); stroke-width: 1px; vector-effect: non-scaling-stroke; }
   .vz .vz-g-major { fill: none; stroke: var(--vz-major); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-  .vz .vz-g-zero-x, .vz .vz-g-zero-y { fill: none; stroke: var(--vz-zero-x); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }
+  .vz .vz-g-zero-x, .vz .vz-g-zero-y { fill: none; stroke: var(--vz-zero-x); stroke-width: var(--zero-width, 1.6px); vector-effect: non-scaling-stroke; }
   .vz .vz-g-zero-y { stroke: var(--vz-zero-y); }
   .vz .vz-revolve { fill: none; stroke: var(--vz-revolve); stroke-width: 2.5px; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; pointer-events: none; }
   .vz .vz-revolve-label { fill: var(--vz-revolve-text); font-weight: 600; letter-spacing: .08em; text-anchor: end; pointer-events: none; }

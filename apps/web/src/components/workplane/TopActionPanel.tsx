@@ -242,7 +242,9 @@ export function TopActionPanel({
   const [bridgesOn, setBridgesOn] = useState(false);
   const [bridges, setBridges] = useState<StencilBridgeOptions>(DEFAULT_STENCIL_BRIDGES);
   // One body with a name of its own is exported under that name, unless it is all there is in the design; a design file keeps the design's name.
-  const ownObjectName = estimateShapes.length === 1 && hasOwnShapeName(estimateShapes[0]) ? estimateShapes[0].name!.trim() : null;
+  // The loose holes that cut a selection come along with it (selectionExportShapes) and do not make it two.
+  const namingShapes = selectionLeavesOut ? estimateShapes.filter((shape) => !shape.hole) : estimateShapes;
+  const ownObjectName = namingShapes.length === 1 && hasOwnShapeName(namingShapes[0]) ? namingShapes[0].name!.trim() : null;
   // One build plate chosen (#1860): the file starts out under the plate's name, not the design's.
   const chosenPlate = plateScope && typeof plateScope.value === "number" && exportFormat !== "lyl" && exportFormat !== "png" ? plateScope.value : null;
   const suggestedName = suggestedExportName(

@@ -197,6 +197,29 @@ The card {{ui:qrCode.title}} at the top of its settings holds the text. Change i
 
 Scan the code with your phone before you print it, and once more after printing. Dark on light reads best; a light code on a dark plate is not read by every phone.
 
+## Light letters
+
+{{ui:shape.lightLetters}} makes the parts of a glowing sign: a shop's name, OPEN for the café, a child's name over the bed. Every letter becomes a housing, hollow inside with room for an LED strip, and a light cover that goes on its front.
+
+Choose {{ui:shape.lightLetters}} in the shape library, type your words under {{ui:lightLetters.text}} and pick a font. Your own fonts work too, and a new line starts with Enter. The picture shows the sign lit: the dots are the LEDs, the openings between the letters let the cable through, and strokes too narrow for your strip turn red. A note below names these letters and says from which letter height on the strip fits everywhere.
+
+![The light letters window: the word typed in, and the sign lit in the picture with the way of its LED strip.](shot:light-letters)
+
+Instead of a text you can take an {{ui:lightLetters.source.outline}}: select a flat body first, such as a heart, a sketch or an imported logo, and click {{ui:lightLetters.useSelection}}, or choose an SVG file.
+
+- **{{ui:lightLetters.depth}}:** LEDs show as single dots when they are too close to the cover. As a rule of thumb the cover should be at least as far from the LEDs as they are from each other: about 17 mm for 60 LEDs per metre, 8 mm for 120. COB strips have no visible dots and can be closer. The note under the picture works it out for your sign.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, so that its edge glows too, or flush {{ui:lightLetters.cover.in}} with a dark rim. Print it in white or translucent filament, 1 to 2 mm thick. {{ui:lightLetters.cover.fused}} is for printers with several colours: cover and wall come out as one part, and the back with the strip is pressed in from behind.
+- **{{ui:lightLetters.clearance}}** and **{{ui:lightLetters.grip}}:** the clearance starts from your printer's play once you have measured it with the [fit test](chapter:printing). Small ribs on the cover hold it without glue. Print one letter first: if the cover is too tight, give it more room, if it is loose, more grip.
+- **{{ui:lightLetters.section.strip}}:** choose its width; most are 8 or 10 mm wide. Lying flat it shines straight at the cover, but an ordinary strip does not bend sideways, so cut it at its marks in the bends. {{ui:lightLetters.stripPlace.wall}} it follows every curve and fits in thinner letters. A groove or low rails can show where it goes. In a wide shape such as a heart it runs in several rows.
+- **{{ui:lightLetters.section.mounting}}:** a hole for the cable in the first letter or in every one, openings from letter to letter, and screw holes or keyholes in the back. {{ui:lightLetters.base}} joins the letters by a bar behind them, by a plate that follows their contour or by a rectangle; without it every letter is a body of its own, which suits signs larger than the print bed.
+- **Your own places:** the blue dots in the picture are the cable hole and the mounting holes. Drag one to where you want it, or select it and use the arrow keys. A cable hole dragged onto a wall comes out through that wall, so the cable can leave at the side or below. {{ui:lightLetters.addCable}} and {{ui:lightLetters.addMount}} add one, a double-click removes one, and {{ui:lightLetters.placesReset}} leaves the places to the program again.
+- **{{ui:lightLetters.section.stand}}:** for a sign that stands on a shelf or a counter. {{ui:lightLetters.stand.each}} lets you arrange the letters freely, {{ui:lightLetters.stand.linked}} lock together with dovetails at their sides, and {{ui:lightLetters.stand.whole}} carries the whole word. The letters slide in from behind on a dovetail that uses the same clearance as the covers. The stand is hollow: the cable runs down through the letter's foot and out through a notch in the lower edge. With {{ui:lightLetters.standScrews}} it gets holes to fix it to a board. The small picture shows it from above, and there too you drag the dots.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} lays every part flat, ready for the slicer. {{ui:lightLetters.layout.assembled}} shows the finished sign.
+
+{{ui:lightLetters.ok}} builds the parts as exact CAD bodies in one bundle. In a 3MF or STEP file they are separate bodies, the housings dark and the covers light. The sign keeps its settings: {{ui:lightLetters.edit}} in its properties opens the window again and makes it anew where it stands.
+
+A few tips for building it: a dark or black housing keeps the light inside, a white strip under a white cover is the brightest. Put the strip in before you press the covers on, and try it out first. Use only low-voltage strips (5, 12 or 24 V) with a power supply that suits them, never mains voltage in a printed housing. PLA gets soft at about 55 °C; for bright strips, a warm shop window or outdoors, PETG or ASA is the better choice.
+
 ## Text on a circular arc
 
 Should the lettering not run straight but follow the edge of a coin, a lid or a ring? For that there is the setting {{ui:prop.textCurved}}.

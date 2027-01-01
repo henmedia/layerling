@@ -67,11 +67,6 @@ export function socketInnerRadius(pipeOuterDiameter: number, clearance: number):
   return pipeOuterDiameter / 2 + clearance;
 }
 
-/** Socket outside radius for a pipe of outside diameter `pipeOuterDiameter`, `clearance` per side, and `wall`. */
-export function socketOuterRadius(pipeOuterDiameter: number, clearance: number, wall: number): number {
-  return socketInnerRadius(pipeOuterDiameter, clearance) + wall;
-}
-
 /** Socket inside diameter (= pipe OD + 2 x clearance). */
 export function socketInnerDiameter(pipeOuterDiameter: number, clearance: number): number {
   return pipeOuterDiameter + 2 * clearance;

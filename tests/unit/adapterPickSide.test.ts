@@ -73,7 +73,7 @@ describe("Clicking the sides in the Adapter window", () => {
 
   const panel = () => container!.querySelector<HTMLElement>(".adapter-panel");
   const pickButton = () => panel()!.querySelector<HTMLButtonElement>(".adapter-pick button")!;
-  const sides = () => [...panel()!.querySelectorAll("select")].map((list) => list.value);
+  const sides = () => [...panel()!.querySelectorAll("select")].slice(0, 2).map((list) => list.value);
   const click = (shapeId: string, x: number, y: number, z: number) => act(async () => view().onMateFacePick({ shapeId, point: { x: 0, y: 0, z: 0 }, normal: { x, y, z } }));
   const escape = () => act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
 
@@ -132,6 +132,28 @@ describe("Clicking the sides in the Adapter window", () => {
     await click("low", 1, 0, 0);
     expect(keep().checked).toBe(true);
     expect(sides()).toEqual(["right", "auto"]);
+  });
+
+  it("offers a plug or sleeve for each body, and their settings only then", async () => {
+    await openAdapter();
+    const sliders = () => [...panel()!.querySelectorAll('input[type="range"]')].length;
+    const plain = sliders();
+    const joins = () => [...panel()!.querySelectorAll("select")].slice(2);
+    expect(joins().map((list) => list.value)).toEqual(["none", "none"]);
+    const choose = (index: number, value: string) => act(async () => {
+      const list = joins()[index];
+      list.value = value;
+      list.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    await choose(0, "plug");
+    // Its depth and clearance; a solid plug has no wall.
+    expect(sliders()).toBe(plain + 2);
+    // The wall comes with the sleeve, and the reach goes: both ends begin at their bodies now.
+    await choose(1, "sleeve");
+    expect(joins().map((list) => list.value)).toEqual(["plug", "sleeve"]);
+    expect(sliders()).toBe(plain + 2);
+    expect(panel()!.textContent).not.toContain("Reach into the bodies");
+    expect(panel()!.textContent).toContain("Wall of plug and sleeve");
   });
 
   it("passes over a click beside the two bodies", async () => {

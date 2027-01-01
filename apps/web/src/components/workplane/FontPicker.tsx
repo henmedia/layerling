@@ -164,6 +164,8 @@ export function FontPicker({
   const isFont = (option: FontPickerOption) => option.value !== FONT_MANAGER_OPTION && option.value !== "";
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    // With the list closed Escape is not for it: it closes the window the picker stands in.
+    if (!open && event.key === "Escape") return;
     // The editor listens for keys on the window: while this list is in use they stop here.
     event.stopPropagation();
     if (!open) {

@@ -60,7 +60,7 @@ Bir grup uzatıldığında, genişletildiğinde veya yükseltildiğinde parçala
 
 Böylece her köşesinden 5 mm içeride birer deliği ve ortasında bir yarığı olan bir plaka 40 mm uzatıldığında delikleri yuvarlak ve köşelerden 5 mm uzakta kalır, yarık da ortada durur. Arkasında karmaşık bir çözücü veya parça parça ayarlanacak bir şey yoktur: her parça için aynı kural geçerlidir, dolayısıyla ne olacağını önceden bilebilirsiniz. Döndürülmüş bir parça grup içinde kapladığı kutuyla hesaplanır ve dönük kalır; grubun içindeki bir grup tek parça sayılır. İçerideki böyle bir grup boydan boya uzandığı için esnediğinde, aynı kural onun içinde de geçerli olur; böylece birlikte gruplanmış delikler de yuvarlak kalır. Bir tutamacı sürüklerken grup bütün olarak esner; bıraktığınızda aynı geri alma adımında yeniden oluşturulur. Bir parçanın kendi uzaklığıyla birlikte sığabileceğinden daha küçük hâle getirilirse o parça eskisi gibi grupla birlikte küçülür ve bir mesaj bunu bildirir. Aynalanmış, daraltılmış veya burkulmuş bir grup ile kendi yuvarlatmaları, pahları veya dokusu olan bir grup her zaman tüm parçaları esnetir. Zaten esnetilmiş bir grup için seçildiğinde bu ayar parçalarını hemen yeniden yerleştirir.
 
-Yeniden boyutlandırılan bir gruptaki dişler, grup ister esnesin ister parçalarını korusun, kendi kuralını izler. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş, eksene dik iki yön eşit değiştiğinde gövdeyle birlikte çap olarak büyür veya küçülür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Bir plakadaki ya da böyle yuvarlak bir duvarı olmayan diş, vidanın uymaya devam etmesi için boyutunu korur.
+Yeniden boyutlandırılan bir gruptaki dişler, grup ister esnesin ister parçalarını korusun, kendi kuralını izler. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş, eksene dik iki yön eşit değiştiğinde gövdeyle birlikte çap olarak büyür veya küçülür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Bir plakadaki ya da böyle yuvarlak bir duvarı olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kendi deliği olmadan doğrudan ince yuvarlak bir halkaya açılmış dişli delik de halkayla birlikte büyür.
 
 ![Her köşesinden 5 mm içeride birer deliği ve ortasında bir yarığı olan, Delikleri ve küçük parçaları koru seçeneğiyle 40 mm uzatılmış bir plaka: delikler hâlâ yuvarlak ve köşelerden 5 mm uzakta, yarık hâlâ ortada.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Bazen parçaların tek bir gövdeye dönüşmeden yalnızca bir arada kalması g
 ![Bir plaka üzerindeki direk ve küre, kaynaştırılmış: geçişler yumuşak, plakanın kenarları keskin kalır.](shot:blend)
 
 {{ui:editor.tool.adapter}} iki gövdeyi üçüncü bir gövdeyle birleştirir: aralarında boşluk olan iki gövde seçin; yeni bir gövde birinin ucundaki dış hattan diğerinin ucundaki dış hatta uzanır. Kare bir kanala yuvarlak bir ağız, dişleri adaptörde devam eden bir dişliyi bir mile, üst yüzden yan yüze bir dirsek. {{ui:editor.tool.hull}} aracından farklı olarak ikisini sarmaz: oldukları gibi kalırlar ve adaptör ayrı bir gövdedir. Pencere birbirine bakan iki ucu bulur ve adaptörü siz oluşturmadan önce gösterir; her gövde için başka bir yüz de seçilebilir. Yüzü doğrudan model üzerinde seçmek için {{ui:adapter.pick}} düğmesine basın ve iki gövdeden birinde o yüze tıklayın; eğik veya yuvarlak bir yüzey kendisine en yakın yüzü alır. İçi doludur, duvarlı bir geçişi vardır ({{ui:adapter.inside.wall}}) ya da bir gövdenin açıklığından diğerininkine bir geçişi vardır ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} düz duvarları eğrilere çevirir, {{ui:adapter.reach}} ise yuvarlak uçlar için ya da sonraki bir grubun onları iyi birleştirmesi için adaptörü gövdelerin içinden başlatır. {{ui:adapter.keepSize}}, adaptörü bir eğri boyunca götürür ve dönüşte uçlarındaki kadar kalın tutar; boru veya hortum için uygundur. Bu olmadan eğik ya da kıvrılan bölüm incelir. İki farklı uç arasında boyut bu durumda eşit biçimde değişir. Dışbükey zarf gibi adaptör de bir ağdır, bu yüzden yuvarlak şekillerde yüzeyler görünür.
+
+Bir uç gövdesine geçmeli de olabilir; böylece adaptör yeniden çıkarılabilir. Her gövde için {{ui:adapter.join.plug}} ya da {{ui:adapter.join.sleeve}} seçin: tapa gövdenin açıklığına girer, manşon dışını sarar ve ikisi de yuvarlak olsun olmasın oradaki dış çizgiyi izler. {{ui:adapter.joinDepth}} başlangıçta 10 mm, {{ui:adapter.joinGap}} her yanda 0,2 mm ya da geçme testiyle ölçtükten sonra yazıcınızın boşluk payıdır. Gövde bu derinlik boyunca genişliğini korumalıdır; korumadığı yerde pencere bunu söyler.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Yarılar düz birer mesh'tir: bir silindirin kenar sayısı veya bir metnin yaz�
 Grup istisnadır: bağlantısız bölündüğünde iki grup hâline gelir. Düzlemin kestiği bir parça kesilip bir mesh'e dönüşür, diğer tüm parçalar olduğu gibi kendi tarafına gider ve grubun düzlem tarafından kesilen bir deliği her iki yarıya da bütün hâlinde geçer; böylece eskisi gibi yuvarlak delik olarak kalır. {{ui:editor.tool.ungroup}} her yarının parçalarını geri verir. Bağlantılarla birlikte bir grup tek bir gövde olarak kesilir; aynı şey bir dış zarf (hull), bir kesişim, bir loft ve aynalanmış, deforme edilmiş ya da kendi kavisleri, pahları, dokusu veya sarması olan bir grup için de geçerlidir.
 
 İçe aktarılan bir mesh'in bölünebilmesi, gruplanabilmesi veya kesilebilmesi için kapalı bir yüzeye sahip olması gerekir. Bir figürün açık bırakılmış gözleri veya bir taramadaki çatlak gibi açıklıklar varsa, layerling önce bunları düz bir kapakla kapatır ve kaç tane kapattığını bildirir. Küçük açıklıkları ve her boyuttaki düz açıklıkları kapatır; kenarı eğilen büyük bir açıklık size bırakılır ve mesaj bunu bildirir. Bunu modelin geldiği programda veya bir mesh onarım aracıyla kapatıp yeniden içe aktarın.
+
+## Yapboz
+
+{{ui:editor.section.splitShape}} alanındaki {{ui:editor.tool.jigsaw}} aracı, düz bir gövdeyi yapboz parçalarına böler. Gövdenin dış hattı istediğiniz gibi olabilir: bir plaka, bir kalp, bir isimlik, içe aktardığınız bir çizim. Bir referans görselinin kartındaki {{ui:referenceImage.paint}} ile gövdeye boyanmış bir resim, kabartma ve oyma harfler parçaların üzerinde kalır; gövdedeki delikler de öyle.
+
+![Üzerinde kabartma bir kalp bulunan, yapboz parçalarına kesilmiş mavi bir plaka ve yanında, kesimleri tabanına oyulmuş tepsisi.](shot:jigsaw-puzzle)
+
+Gövdeyi seçin (birden fazla parça birleştirilir, aralarındaki delikler kesilip çıkarılır) ve {{ui:editor.tool.jigsaw}} aracına tıklayın. Gövdenin üzerindeki beyaz çizgiler nereden kesileceğini gösterir ve her ayarla birlikte değişir:
+
+- {{ui:jigsaw.columns}} ve {{ui:jigsaw.rows}}: kaç parça olacağı. Pencere, bunların altında her parçanın ne kadar büyük olduğunu yazar. Dikdörtgen olmayan bir gövdede kenardaki bazı yerler ayrı bir parça olmak için çok küçük kalır; bunlar bir komşusuyla birleştirilir, bu yüzden bir kalpte, bir plakadakinden birkaç parça daha az olur.
+- {{ui:jigsaw.play}}: her parçanın çevresindeki boşluk, başlangıçta 0,2 mm. Yazdırma bölümündeki uyum testiyle yazıcınızın boşluk payını ölçtüyseniz değer oradan başlar.
+- {{ui:jigsaw.tabShape}} ve {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} klasik yapboz çıkıntısıdır, {{ui:jigsaw.tabShape.wide}} daha alçak ve daha yayvandır, {{ui:jigsaw.tabShape.angular}} ise çocukların yapboz oyun matlarını andırır. Her çıkıntının başı boynundan geniştir, bu yüzden parçalar birbirini tutar. Bir çıkıntı kenara, bir deliğe veya başka bir çıkıntıya fazla yaklaşacaksa yana kayar ya da kendiliğinden küçülür.
+- {{ui:jigsaw.irregular}}: 0 değerinde tüm kesimler düzdür ve parçalar birbirine benzer; değer büyüdükçe her parçanın tek bir yeri olduğu daha iyi anlaşılır.
+- {{ui:jigsaw.another}} kesimleri yeniden karıştırır. {{ui:jigsaw.seed}} altındaki sayı aynı yapbozu geri getirir.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} seçeneği parçaları bitmiş yapbozdaki gibi bırakır. Aralarındaki boşluk sayesinde hepsini bu hâliyle tek seferde basabilirsiniz. {{ui:jigsaw.result.apart}} seçeneği parçaları birbirinden ayırır; {{ui:jigsaw.spread}} ne kadar uzağa konacaklarını belirler.
+- {{ui:jigsaw.numbers}} seçeneği her parçanın alt yüzüne bir numara oyar; resimsiz bir yapbozda işe yarar.
+- {{ui:jigsaw.tray}} seçeneği yapbozun yanına kenarlıklı bir tepsi ekler. {{ui:jigsaw.trayLines}} açıkken tabanda her parçanın nereye geleceği görünür; bu, küçük çocuklar için iyidir.
+
+{{ui:jigsaw.apply}} düğmesi gövdenin yerine parçaları bir paket hâlinde koyar. {{ui:editor.tool.ungroup}} ile parçaları tek tek taşıyabilirsiniz; tek bir geri alma da gövdeyi geri getirir. Tepsi ayrı bir gövdedir. Dik duran veya döndürülmüş bir gövde de düz yüzüne dik olarak kesilir.
+
+Kesin bir gövdenin her parçası da kesin bir CAD gövdesidir: düz ve yuvarlak duvarlarıyla STEP dosyasına girer, yuvarlatılabilir ve pah kırılabilir. STL gibi içe aktarılmış bir ağın parçaları ağ olarak kalır; tabanında 60'tan fazla parçanın kesimleri bulunan bir tepsi de öyle. Yaklaşık 120 parçadan sonra kesim biraz zaman alır; en fazla 400 parça olabilir.
+
+> **İpucu:** Önce 2 × 2 parçalık küçük bir yapboz basın ve boşluk payının yazıcınıza uyup uymadığına bakın. Parçalar yalnızca alttan birbirine yapışıyorsa ilk katman yayılmıştır: dilimleyicinizde fil ayağı telafisini açın. 3-4 mm kalınlığında bir plaka ele iyi oturur.
+
+> **Çocuklar:** Küçük parçalar 3 yaşından küçük çocuklara göre değildir; onları yutabilirler. Tuvalet kâğıdı rulosunun karton borusundan geçen her şey onlar için fazla küçüktür.
 
 ## Parçaları ayırma
 

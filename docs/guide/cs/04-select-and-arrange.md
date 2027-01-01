@@ -106,6 +106,8 @@ Když jsou vybrané dva nebo více tvarů, klikněte nejprve na jeden z nich jak
 
 Otáčejte obloukovými šipkami, čísly v nastavení nebo [[R]] po 45°. Tažení po kružnici přichytává po ryskách 22,5°, se [[Shift]] přidá jemnější rysky po 11,25°. Když na obloukovou šipku jen kliknete, kružnice zůstane zobrazená s číselným polem: zadejte úhel, nebo klikněte na rysku a tvar se o tolik otočí ze své současné polohy. Tažení mimo kružnici umožní kroky 1°, se [[Shift]] 45°. Pro zlomek stupně držte šipku a otáčejte kolečkem myši: 0,1° na zářez, s [[Ctrl]] 0,01°. Tento krok změníte v nastavení v poli {{ui:workspace.wheelTurnStep}}. Výběr se běžně otáčí kolem svého středu. Pro jiný bod, například konec nakloněné trubky, použijte {{ui:editor.tool.rotationPivot}} a klikněte na plochu. Rovinná plocha poskytne svůj střed, například osu konce trubky. Klikněte na stěnu kulatého otvoru nebo na vnější stranu kolíku a dostanete jeho osu, takže střed otáčení leží přesně uprostřed otvoru. U sloučeného celku nebo seskupení se plocha táhne přes díly, které se stýkají, jako u jednoho tělesa, a střed otáčení se po jejich spojení posune doprostřed celé plochy, kromě sloučeného celku nebo seskupení s textem a seskupení s výřezem. Další použití nástroje vlastní střed zruší.
 
+{{ui:transform.turnCounterclockwise}} a {{ui:transform.turnClockwise}} vedle číselného pole otočí tvar ze současné polohy o zadané číslo, ve směru, který vidíte na obrazovce, a bez znaménka minus. Není-li vybráno ani jedno, je číslo úhlem, na který se jednotlivý tvar otočí, jak ho ukazuje {{ui:inspector.rotation}}; více tvarů najednou a tvar nakloněný i kolem jiné osy se o toto číslo pootočí.
+
 Zahnuté šipky se obvykle otáčejí s tělesem: u nakloněného stojí na jeho vlastních osách. Má-li nahoře vždy zůstat nahoře, zapněte v nastavení {{ui:workspace.rotationArrowsOnPlate}}. Šipky pak otáčejí kolem os desky (nebo umístěné pracovní roviny), číslo zadané u šipky pootočí těleso o tolik stupňů a úchyty rozměrů zůstávají u tělesa.
 
 Úhly se uchovávají s tělesem. {{ui:inspector.rotation}} uvádí {{ui:prop.rotateX}}, {{ui:prop.rotateY}} a {{ui:prop.rotateZ}} podle stejné soustavy jako poloha, s Y po podložce a Z vzhůru. Zadání úhlu otočí těleso kolem středu či vlastního uloženého bodu. Úhly vybraného tělesa jsou vidět i pod ním; vypnete je přes {{ui:workspace.showRotationAngles}}.
@@ -214,10 +216,24 @@ Zalisovací závitová vložka se zatlačí do plastového dílu páječkou a š
 
 1. V okně zvolte {{ui:threadInsert.size}}: M2 až M8, krátké M3, M4 a M5, nebo 1/4-20. U {{ui:threadInsert.custom}} zadáte průměr otvoru a délku vložky; stěna, která musí kolem otvoru zůstat, vyplyne z průměru. Okno ukazuje průměr a hloubku otvoru a tuto stěnu.
 2. Klikněte na místo na dílu. Funguje rovná plocha i vnější stěna válce nebo trubky; jakákoli jiná křivka se odmítne s nápovědou. Kroužek ukazuje otvor: zelený tam, kde má díl stěnu vedle otvoru a hloubku za ním, které vložka potřebuje, červený tam, kde jedno z toho chybí. Červená barva říká, které a o kolik, a jak široký musí být díl kolem otvoru.
-3. Kroužek posunete tažením po dílu, nebo u rovné plochy zadáte vzdálenost od levého a dolního okraje v části {{ui:threadInsert.position}}. {{ui:threadInsert.center}} ho umístí na střed plochy, který ukazuje fialová značka. Každý posun se změří znovu. {{ui:threadInsert.corner}} vybírá roh, od něhož se vzdálenosti počítají, a {{ui:threadInsert.allCorners}} udělá po jednom v každém ze čtyř rohů v těchto vzdálenostech. Okno {{ui:magnetPocket.title}} má obojí také; díl, který na plochu navazuje, pak nedostane kapsu, když se udělají všechny čtyři.
+3. Kroužek posunete tažením po dílu, nebo u rovné plochy zadáte vzdálenost od levého a dolního okraje v části {{ui:threadInsert.position}}. {{ui:threadInsert.center}} ho umístí na střed plochy, který ukazuje fialová značka. Každý posun se změří znovu. {{ui:threadInsert.corner}} vybírá roh, od něhož se vzdálenosti počítají. Jak udělat víc než jeden otvor, popisuje další část.
 4. {{ui:threadInsert.repick}} vybere jiné místo a [[Esc]] nástroj zavře. Otvor vytvoří teprve {{ui:threadInsert.apply}}, a to jen tam, kde je kroužek zelený. Potom nástroj zůstane na dílu otevřený a další klik začne další otvor; {{ui:threadInsert.done}} ho zavře. Když není nic vybráno, nástroj počká, až na díl kliknete.
 
 Otvor je běžný tvar otvoru sloučený s tělesem, stejně jako otvory z rastru otvorů, a jádro CAD ho řeže jako pravý válec, takže vývrt je přesný. {{ui:editor.tool.ungroup}} otvor opět uvolní. Je tak hluboký, jak je vložka dlouhá, a o kousek vyčnívá z plochy, aby se čistě otevřel. AI může provést totéž přes most MCP pomocí `layerling_thread_insert`, viz [Modelování s AI](chapter:ai-with-mcp).
+
+## Několik otvorů najednou
+
+Okna {{ui:threadInsert.title}} a {{ui:magnetPocket.title}} dělají zpočátku jeden otvor. {{ui:spots.arrangement}} jich rozmístí několik, od místa, na které jste klikli, na rovné ploše nebo na vnější stěně válce či trubky:
+
+- **{{ui:spots.arrangement.row}}:** zadejte, kolik jich má být. {{ui:spots.row.by.edges}} je rozdělí mezi okraje plochy, {{ui:spots.row.by.spacing}} určuje, jak daleko jsou od sebe. Řada vede přes plochu delší cestou, dokud v poli {{ui:spots.row.angle}} nezvolíte jinou.
+- **{{ui:spots.arrangement.circle}}:** kolem místa, nebo s volbou {{ui:spots.circle.center.face}} či {{ui:spots.circle.center.round}} kolem středu plochy či jejího kulatého okraje. U prstence stačí jedno kliknutí kamkoli: kruh si vezme střed prstence a vede prostředkem jeho stěny. {{ui:spots.circle.span}} pod 360° dá oblouk.
+- **{{ui:spots.arrangement.edge}}:** celým obvodem ve stejné vzdálenosti od okraje, třeba pro víko krabičky se zaoblenými rohy, podle počtu nebo podle rozestupu, na přání s otvorem na každém rohu.
+- **{{ui:threadInsert.allCorners}}:** ve stejných vzdálenostech, jaké má vybrané místo.
+- **{{ui:spots.arrangement.round}}:** na válci nebo trubce jdou otvory kolem stěny a všechny míří k její ose.
+
+Než se cokoli udělá, každé místo označí kroužek: zelený vyhovuje, červený ne a okno uvádí důvod k číslům vedle červených kroužků. Jedno červené místo zastaví všechna; zaškrtněte {{ui:spots.leaveOut}} a ostatní se udělají. {{ui:spots.side}} otvory zopakuje: {{ui:spots.side.opposite}} je umístí přímo za ty první, {{ui:spots.side.faces}} na každou plochu, na kterou kliknete, ve stejných vzdálenostech od zvoleného rohu. Všechny otvory jsou jeden krok, takže jedno Zpět je zruší všechny. Při více kapsách na magnet nedostane díl, který k ploše přiléhá, žádnou.
+
+![Čtyři závitové vložky ve stěně prstence: jedno kliknutí navrhne střed i průměr kruhu.](shot:several-holes)
 
 ## Kapsa na magnet
 
@@ -231,6 +247,20 @@ Malíři figurek vkládají do spojů vícedílné figurky malé kulaté magnety
 ![Okno kapsy na magnet: kroužek ukazuje místo pro magnet a průhledný válec nahoře dostane stejnou kapsu.](shot:magnet-pocket)
 
 Každá kapsa je obyčejný otvor sloučený se svým dílem; {{ui:editor.tool.ungroup}} jej uvolní. Před vtlačením přiložte každý pár magnetů k sobě, aby se přitahoval, a označte vnější stranu. Nástroj Rozdělit má magnety také jako spojku. AI udělá totéž přes `layerling_magnet_pocket` (viz kapitola [AI s MCP](chapter:ai-with-mcp)).
+
+## Vrtací šablona
+
+Aby se dal vytištěný díl přišroubovat ke dřevu nebo kovu, musí tam být stejné otvory. {{ui:drillJig.title}} je tištěná deska s vodicími otvory: položíte ji na obrobek a ona vede vrták na správné místo a drží ho kolmo. Díl, ze kterého ji uděláte, se nezmění. Chcete-li jen navrtat prkno, nakreslete kvádr velký jako prkno a šablonu udělejte z něj.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Vyberte jedno těleso, otevřete knihovnu tvarů a klikněte na {{ui:drillJig.title}} v sekci {{ui:library.section.holes}}. Pak klikněte na plochu, na které má šablona ležet. Má-li tato plocha kulaté otvory, šablona vezme ty, ať jsou to otvory pro závitové vložky, rastr otvorů, ručně umístěné otvory nebo součást importu; {{ui:drillJig.source.spots}} rozmístí jiné, ve stejných uspořádáních jako výše. V okně závitové vložky je {{ui:drillJig.fromSpots}}: otevře šablonu s místy, která jste rozmístili tam.
+2. {{ui:drillJig.use}} říká, k čemu otvor je, a {{ui:drillJig.size}} k němu nastaví vrták, pro M2 až M8, #4-40 až 5/16-18 a běžné vruty do dřeva. {{ui:drillJig.use.own}} přijme jakýkoli vrták. S volbou {{ui:drillJig.bushing}} se vodicí otvory udělají pro ocelová pouzdra, která do nich zalisujete; okno uvádí to, které patří k vašemu vrtáku.
+3. {{ui:drillJig.stop}} nabízí to, co se k ploše hodí: dorazy přes jednu nebo dvě hrany, čep do kulatého otvoru, nebo límec, který obejme kotouč. {{ui:drillJig.marks}} přidají jemné čáry a zářezy, abyste mohli šablonu položit na kříž narýsovaný na obrobku.
+4. {{ui:drillJig.thickness}} je délka, na které je vrták vedený; rovně ho udrží alespoň dvojnásobek jeho průměru. {{ui:drillJig.label}} vyryje velikost do horní strany a {{ui:drillJig.screws}} umožní šablonu upevnit tam, kam žádná svěrka nedosáhne. Zbytek najdete pod {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} položí šablonu vedle dílu tak, jak se tiskne bez podpěr. Pokud se tento díl přišroubuje k obrobku a vrtáte z této strany, zaškrtněte {{ui:drillJig.mirror}}: odtud jsou otvory vidět zrcadlově.
+
+Na stěně trubky je šablona sedlo, a kde otvory jdou kolem trubky, objímka, která se nasune na její konec. Vyzkoušejte vrták v prvním výtisku: jde-li dovnitř ztuha, trochu zvětšete hodnotu {{ui:drillJig.play}}. Šablona je obyčejná skupina kvádrů a válců, přesná i v souboru STEP, a {{ui:editor.tool.ungroup}} ji rozebere. AI ji udělá pomocí `layerling_drilling_jig`, viz [Modelování s AI](chapter:ai-with-mcp).
 
 ## Vysunutí plochy ven nebo dovnitř
 
@@ -307,4 +337,4 @@ Chcete-li velký projekt odlehčit, aniž byste přišli o celou historii, smaž
 
 Jakmile celá historie dosáhne asi 200 MB, řekne to zpráva, jednou pro každý návrh, se stejným tlačítkem {{ui:notice.projectHistoryTrimmedOpen}}. Velká historie zpomaluje ukládání a prohlížeč může narazit na hranici paměti. Počet kroků o tom mnoho neříká: pár kroků, které vytvoří novou síť, třeba povrchová textura, převáží stovky posunů. Druhá, naléhavější zpráva přijde kolem 400 MB.
 
-Malý ukazatel uprostřed zápatí na první pohled ukazuje, jak plná je historie nebo úložiště prohlížeče pro layerling: plní se od zelené přes žlutou a oranžovou po červenou. Po najetí ukáže čísla; kliknutím otevřete tento seznam kroků s jejich velikostí. V režimu soustředění stojí u dolního okraje pohledu.
+Malý ukazatel uprostřed zápatí na první pohled ukazuje, jak plná je historie nebo úložiště prohlížeče pro layerling: plní se od zelené přes žlutou a oranžovou po červenou. Po najetí ukáže čísla; kliknutím otevřete tento seznam kroků s jejich velikostí. V režimu soustředění stojí u dolního okraje pohledu. Pokud ho nepotřebujete, vypněte v nastavení {{ui:workspace.memoryBar}}. Sám se pak vrátí, jakmile zoranžoví.

@@ -53,14 +53,20 @@ function stepSentence(language: Language, step: HistoryStepDescription): string 
     : translate(language, step.key, values);
 }
 
+/** Wrap a left-to-right measure string in bidi isolates for Arabic and Hebrew so numbers and units stay in order. */
+function isolateRtlMeasure(language: Language, text: string, detail: HistoryStepDetail): string {
+  return detail.kind === "size" && (language === "ar" || language === "he") ? `\u2066${text}\u2069` : text;
+}
+
 /** The step in the interface's language, with its measure. */
 export function historyStepText(step: HistoryStepDescription, accuracy: number): string {
-  const sentence = stepSentence(getLanguage(), step);
-  return step.detail ? `${sentence} (${historyStepDetailText(step.detail, accuracy)})` : sentence;
+  const language = getLanguage();
+  const sentence = stepSentence(language, step);
+  return step.detail ? `${sentence} (${isolateRtlMeasure(language, historyStepDetailText(step.detail, accuracy), step.detail)})` : sentence;
 }
 
 /** The step in one language with its measure in millimetres, as AI tools read it. */
 export function historyStepTextIn(language: Language, step: HistoryStepDescription): string {
   const sentence = stepSentence(language, step);
-  return step.detail ? `${sentence} (${historyStepDetailText(step.detail, 2, true)})` : sentence;
+  return step.detail ? `${sentence} (${isolateRtlMeasure(language, historyStepDetailText(step.detail, 2, true), step.detail)})` : sentence;
 }

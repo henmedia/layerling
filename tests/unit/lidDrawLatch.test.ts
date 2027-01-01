@@ -2,7 +2,9 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { beforeAll, describe, expect, it } from "vitest";
 import Module, { type CrossSection } from "manifold-3d";
-import { checkClearance, clearanceMeshShape } from "@/lib/clearanceCheck";
+import { checkClearance, clearanceCheckShapes, clearanceMeshShape } from "@/lib/clearanceCheck";
+import { groupedShape } from "@/lib/editorBooleans";
+import { scaleShapesByPercent } from "@/lib/scaleByPercent";
 import { setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { DRAW_LATCH_PLAY, DRAW_LATCH_SUPPORT_GAP, DRAW_LATCH_TABS_OVERLAP, DRAW_LATCH_TAB_OVERLAP, DRAW_LATCH_TAB_WIDTH, MAX_LID_DRAW_CLAMP, MAX_LID_DRAW_WIDTH, MIN_LID_DRAW_CLAMP, MIN_LID_DRAW_WIDTH, lidDrawLatchMeasures, lidDrawLatchPull, lidDrawLatchSections } from "@/lib/lidDrawLatch";
 import { LID_DEFAULTS, lidForSolid, normalizeLidOptions } from "@/lib/lidTool";
@@ -347,6 +349,25 @@ describe("a draw latch on a lid (Discussion #2047)", () => {
     expect(pushed.overlaps.length).toBeGreaterThan(0);
     const nudged = await checkClearance([boxShape, shapeOf(parts.translate([0, 0, -0.1]), "box-1-latch-levers-1")]);
     expect(nudged.overlaps.length).toBeGreaterThan(0);
+    // Scaled as a whole, the tabs grow along; levers pushed into the box are an overlap there as well.
+    for (const percent of [80, 110, 200]) {
+      const scaled = (list: ReturnType<typeof shapeOf>[]) => {
+        const { patches } = scaleShapesByPercent(list, percent, "together", () => 5000);
+        return list.map((shape) => ({ ...shape, ...patches.find((entry) => entry.id === shape.id)!.patch }));
+      };
+      const both = [boxShape, shapeOf(parts, "box-1-latch-levers-1")];
+      expect((await checkClearance(scaled(both))).overlaps, `${percent} %`).toEqual([]);
+      const inGroup = { ...both[1], id: "grouped-boolean-1", groupedShapes: [both[1]] };
+      expect((await checkClearance(scaled([both[0], inGroup]), { splitParts: false })).overlaps, `${percent} %, in a group`).toEqual([]);
+      const plain = groupedShape([both[1], shapeOf(kernel.Manifold.cube([5, 5, 5], true).translate([200, 5, 0]), "far-1")]);
+      expect((await checkClearance(scaled([both[0], plain]), { splitParts: false })).overlaps, `${percent} %, in a plain group`).toEqual([]);
+      // Cut by a loose hole that takes a corner of the levers' surroundings, they are a new mesh and still known.
+      const [bigBox, bigLevers] = scaled(both);
+      const drill = { ...bigLevers, id: "hole-1", kind: "cylinder" as const, importedMesh: undefined, hole: true, width: 1, depth: 1, size: 1, height: 1, elevation: bigLevers.elevation + bigLevers.height - 0.5 };
+      expect((await checkClearance(await clearanceCheckShapes([bigBox, bigLevers, drill]))).overlaps, `${percent} %, cut by a hole`).toEqual([]);
+      const pressed = scaled([both[0], shapeOf(parts.translate([0, 0, -1]), "box-1-latch-levers-1")]);
+      expect((await checkClearance(pressed)).overlaps.length, `${percent} %, pushed in`).toBeGreaterThan(0);
+    }
     // Grouped with something, the levers are still known by what is in the group.
     const levers = shapeOf(parts, "box-1-latch-levers-1");
     const grouped = await checkClearance([boxShape, { ...levers, id: "grouped-boolean-1", groupedShapes: [levers] }], { splitParts: false });

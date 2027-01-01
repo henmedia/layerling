@@ -166,6 +166,8 @@ export type RoundWallFace = {
   workplane: PlacementWorkplane;
   /** How thick the wall is behind the point picked, measured straight in. */
   thickness: number;
+  /** The body's world triangles, nine numbers each, for what is laid against the wall. */
+  body?: Float64Array;
 };
 
 /** What the hole pattern works on: a flat face or a round wall. */
@@ -347,7 +349,7 @@ function readRoundWall(positions: ArrayLike<number>, triangles: number[], axisFi
     xAxis: vec(facing.clone().cross(axis)),
     zAxis: { x: axis.x, y: axis.y, z: axis.z },
   };
-  return { round, workplane, thickness: roundWallThickness(round, 0, clickedAlong) };
+  return { round, workplane, thickness: roundWallThickness(round, 0, clickedAlong), body: positions instanceof Float64Array ? positions : Float64Array.from(positions) };
 }
 
 function vec(value: THREE.Vector3): Vec {

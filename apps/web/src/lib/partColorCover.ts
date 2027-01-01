@@ -16,6 +16,23 @@ const COVER_SAMPLES: Array<[number, number]> = (() => {
 const COVER_POINTS: THREE.Vector3[] = COVER_SAMPLES.map(() => new THREE.Vector3());
 const COVER_HITS: THREE.Intersection[] = [];
 
+const PROBE_INVERSE = new THREE.Matrix4();
+const PROBE_DIRECTION = new THREE.Vector3();
+
+/**
+ * Whether the point a ray starts at lies in the body it met `hits` times, by which way it passes each of the faces. Where
+ * shells of one body lie in each other, the parts of a plain group that is a part itself, the ray leaves it once for each:
+ * the number of hits alone took such a place for outside.
+ */
+export function startsInside(hits: readonly THREE.Intersection[], probe: THREE.Mesh, direction: THREE.Vector3): boolean {
+  if (hits.length % 2 === 1) return true;
+  if (!hits.length) return false;
+  PROBE_DIRECTION.copy(direction).transformDirection(PROBE_INVERSE.copy(probe.matrixWorld).invert());
+  let out = 0;
+  for (const { face } of hits) if (face) out += face.normal.dot(PROBE_DIRECTION) > 0 ? 1 : -1;
+  return out !== 0;
+}
+
 /**
  * Of the parts a triangle's middle lies in, the one whose inside reaches the most of the triangle, sampled just
  * behind its face; between parts that reach all of it, the one higher in the Objects list. The view and the 3MF
@@ -58,7 +75,7 @@ export function ownerCoveringTriangle<T extends { probe: THREE.Mesh; box: THREE.
           raycaster.set(point, COVER_PROBE_DIRECTION);
           COVER_HITS.length = 0;
           candidate.probe.raycast(raycaster, COVER_HITS);
-          if (COVER_HITS.length % 2 === 1) count += 1;
+          if (startsInside(COVER_HITS, candidate.probe, COVER_PROBE_DIRECTION)) count += 1;
         }
       }
       if (count > bestCount) {

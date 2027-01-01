@@ -1,6 +1,7 @@
 // Types for vase-geometry.mjs: the vase core, kept the same as in the stand-alone vase tool
 // so both build the same body. Only what the editor uses is declared here.
 
+import type { ShadeField, ShadePhotos } from "@/lib/lithophane/shade";
 import type { VaseOwnPicture } from "./vase-own-picture.mjs";
 export type { VaseOwnPicture };
 
@@ -46,6 +47,8 @@ export type VaseSettings = Record<VaseNumberKey, number> & Record<VaseChoiceKey,
   leafPoints: number[][] | null;
   /** One's own picture for the relief (effect "bild"), see vase-own-picture.mjs; null: none yet. */
   patternImage: VaseOwnPicture | null;
+  /** Photos in the wall of a lampshade (lib/lithophane/shade.ts); null: none. The core carries them along as they are. */
+  photoWall: ShadePhotos | null;
   /** Version gate for vases created since 1.209.0 (slit chord clamp, aligned segment cap, wavy spoke-window refinement); missing on older saved designs so released vases stay bit-identical. */
   vaseV2?: true;
 };
@@ -101,14 +104,21 @@ export function profileFunction(points: ReadonlyArray<ReadonlyArray<number | nul
 export function profileSpline(points: ReadonlyArray<ReadonlyArray<number | null>>): { xs: number[]; ys: number[]; mL: number[]; mR: number[]; at: (x: number) => number };
 /** The vase's outer and inner wall as functions of the angle round the axis and the height (mm), z up. */
 export type VaseShapeFunctions = {
+  /** The completed settings. */
+  p: VaseSettings;
   H: number;
   R: (z: number) => number;
+  /** How far the cross-section is turned at a height, in radians. */
+  turnedAt: (z: number) => number;
+  section: { mean: number; min: number };
   outerAt: (theta: number, z: number) => number;
   innerAt: (theta: number, z: number) => number;
 };
 /** Where the bottom and everything that is cut into the vase sits; only what the editor reads is declared here. */
-export function floorLayout(input?: unknown): {
+export type VaseLayout = {
   shape: VaseShapeFunctions;
+  /** The lamp as it is built, "keine" where the body cannot be one. */
+  lamp: string;
   foot: number;
   floor: number;
   slope: number;
@@ -118,9 +128,11 @@ export function floorLayout(input?: unknown): {
   blind: unknown[];
   legs: unknown[];
   cutoutZone: unknown;
-  notchZone: unknown;
+  notchZone: { z0: number; z1: number } | null;
+  reinforce: unknown;
   teapot: unknown;
 };
+export function floorLayout(input?: unknown): VaseLayout;
 /** The height share (%) up to which a relief leaves the neck smooth for the chosen lid, or null without such a lid. */
 export function lidSafeZoneTo(input?: unknown): number | null;
 /** The bottom in the slicer's vase mode, in mm. */
@@ -146,12 +158,18 @@ export type VaseMesh = {
   edges: { rim: number; base: number };
   /** With a teapot lid: the whole vase's box, lid included (the body itself ends lower, at the cut). */
   extent: { min: number[]; max: number[] } | null;
+  /** The photos in the wall as built, null without. */
+  photo: ShadeField | null;
+  layout: VaseLayout;
+  /** With photos: how thick the wall is at an angle and a height, its own pattern included. */
+  wallAt: ((theta: number, z: number) => number) | null;
 };
 
 /** The screw lid's thread: its pitch and how deep it is, in mm (the lid tool's screw lid takes the same, lidThread). */
 export function threadSize(p: { threadPitch: number }): { pitch: number; depth: number };
 
-export function buildVase(input?: unknown, options?: { part?: 'body' | 'lid'; positions?: boolean }): VaseMesh;
+/** `photos` builds a lampshade's wall from its photos (photoWall); without it they are left out. */
+export function buildVase(input?: unknown, options?: { part?: 'body' | 'lid'; positions?: boolean; photos?: (layout: VaseLayout) => ShadeField | null }): VaseMesh;
 export function vaseChecks(input?: unknown): string[];
 export function describeVase(input?: unknown): { name: string; slug: string };
 export function printVolume(input: unknown, positions: Float32Array): { mm3: number; mode: string };

@@ -197,6 +197,29 @@ Kartica {{ui:qrCode.title}} na vrhu njenih nastavitev vsebuje besedilo. Spremeni
 
 Kodo pred tiskom skeniraj s telefonom, in po tisku še enkrat. Temno na svetlem se bere najbolje; svetle kode na temni plošči ne prebere vsak telefon.
 
+## Svetlobne črke
+
+{{ui:shape.lightLetters}} so deli svetlobnega napisa: ime trgovine, OPEN za kavarno, otrokovo ime nad posteljo. Iz vsake črke nastaneta ohišje, znotraj votlo in s prostorom za LED-trak, ter svetel pokrov, ki pride na sprednjo stran.
+
+V knjižnici oblik izberi {{ui:shape.lightLetters}}, v polje {{ui:lightLetters.text}} vpiši besede in izberi pisavo. Delujejo tudi tvoje lastne pisave, za novo vrstico pa pritisni Enter. Slika kaže prižgan napis: pike so lučke LED, skozi prehode med črkami gre kabel, poteze, ki so za tvoj trak preozke, pa postanejo rdeče. Opomba pod sliko te črke našteje in pove, od katere višine črk naprej gre trak povsod.
+
+![Okno za svetlobne črke: vpisana beseda in na sliki prižgan napis s potjo LED-traku.](shot:light-letters)
+
+Namesto besedila lahko vzameš {{ui:lightLetters.source.outline}}: najprej izberi plosko telo, na primer srce, skico ali uvožen logotip, in klikni {{ui:lightLetters.useSelection}} ali pa izberi datoteko SVG.
+
+- **{{ui:lightLetters.depth}}:** če so lučke preblizu pokrovu, se vidijo kot posamezne pike. Za občutek: pokrov naj bo od lučk oddaljen vsaj toliko, kolikor so lučke med seboj, torej približno 17 mm pri 60 lučkah na meter in 8 mm pri 120. Trakovi COB nimajo vidnih pik in so lahko bliže. Opomba pod sliko to izračuna za tvoj napis.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, tako da sveti tudi njegov rob, ali {{ui:lightLetters.cover.in}}, poravnan s steno in s temnim robom. Natisni ga 1 do 2 mm na debelo, iz belega ali prosojnega filamenta. {{ui:lightLetters.cover.fused}} je za tiskalnike z več barvami: pokrov in stena nastaneta kot en del, zadnjo steno s trakom pa vtisneš od zadaj.
+- **{{ui:lightLetters.clearance}}** in **{{ui:lightLetters.grip}}:** začetna vrednost je zračnost tvojega tiskalnika, ko jo enkrat izmeriš s [preizkusom ujemanja](chapter:printing). Majhna rebra na pokrovu ga držijo brez lepila. Najprej natisni eno črko: če gre pokrov pretežko noter, mu daj več zračnosti, če je ohlapen, pa večji stisk.
+- **{{ui:lightLetters.section.strip}}:** izberi njegovo širino; večina meri 8 ali 10 mm. Plosko položen sveti naravnost v pokrov, vendar se navaden trak ne upogne vstran, zato ga v zavojih prereži na oznakah. {{ui:lightLetters.stripPlace.wall}} sledi vsakemu zavoju in gre tudi v tanjše črke. Kam pride, lahko pokaže utor ali nizka vodila. V široki obliki, kot je srce, teče v več vrstah.
+- **{{ui:lightLetters.section.mounting}}:** luknja za kabel v prvi ali v vsaki črki, prehodi od črke do črke ter luknje za vijake ali ključavnične luknje v zadnji steni. {{ui:lightLetters.base}} drži črke skupaj z letvijo za njimi, s ploščo, ki sledi njihovi konturi, ali s pravokotnikom; brez nje je vsaka črka svoje telo, kar pride prav pri napisih, večjih od tiskalne plošče.
+- **Tvoja lastna mesta:** modre pike na sliki so luknja za kabel in luknje za obešanje. Povleci piko tja, kjer jo želiš imeti, ali jo izberi in uporabi smerne tipke. Luknja za kabel, ki jo povlečeš na steno, gre ven skozi to steno, tako da lahko kabel izstopi tudi ob strani ali spodaj. {{ui:lightLetters.addCable}} in {{ui:lightLetters.addMount}} dodata po eno luknjo, dvoklik jo odstrani, {{ui:lightLetters.placesReset}} pa mesta spet prepusti programu.
+- **{{ui:lightLetters.section.stand}}:** za napis, ki stoji na polici ali pultu. Z možnostjo {{ui:lightLetters.stand.each}} lahko črke razporediš poljubno, {{ui:lightLetters.stand.linked}} se ob straneh spojijo z lastovičjimi repi, {{ui:lightLetters.stand.whole}} pa nosi celo besedo. Črke se potisnejo noter od zadaj na lastovičji rep, z enako zračnostjo kot pokrovi. Podstavek je votel: kabel gre skozi spodnji del črke navzdol in ven skozi zarezo v spodnjem robu. Z možnostjo {{ui:lightLetters.standScrews}} dobi luknje, s katerimi ga pritrdiš na desko. Majhna slika ga kaže od zgoraj in tudi tam lahko vlečeš pike.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} položi vsak del plosko, pripravljen za rezalnik. {{ui:lightLetters.layout.assembled}} pokaže končan napis.
+
+{{ui:lightLetters.ok}} zgradi dele kot natančna telesa CAD v enem svežnju. V datoteki 3MF ali STEP so to ločena telesa, ohišja temna in pokrovi svetli. Napis obdrži svoje nastavitve: {{ui:lightLetters.edit}} v njegovih lastnostih znova odpre okno in ga naredi na novo tam, kjer stoji.
+
+Nekaj nasvetov za izdelavo: temno ali črno ohišje zadrži svetlobo v sebi, najsvetleje pa sveti bel trak pod belim pokrovom. Trak vstavi, preden pritisneš pokrove na mesto, in ga prej preizkusi. Uporabljaj samo trakove na malo napetost (5, 12 ali 24 V) z ustreznim napajalnikom; omrežne napetosti nikoli ne napelji v natisnjeno ohišje. PLA se zmehča pri približno 55 °C; za močne trakove, vročo izložbo ali uporabo na prostem je boljša izbira PETG ali ASA.
+
 ## Besedilo na krožnem loku
 
 Naj napis ne teče naravnost, ampak sledi robu kovanca, pokrova ali obroča? Za to je nastavitev {{ui:prop.textCurved}}.

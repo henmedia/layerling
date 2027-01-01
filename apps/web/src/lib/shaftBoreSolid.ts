@@ -10,15 +10,16 @@ const Z_TO_Y_UP = [1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0];
  * The body a pulley's, gear's or Hirth joint's bore is cut with (shaftBore.ts, Discussion #2436), stood up on
  * y from 1 below the foot to 1 above `height`: a cylinder of the bore's radius, and for a motor shaft the
  * part beyond each flat taken off it - the same radius and flat offset the display mesh draws its ring from.
- * A round bore is the plain cylinder, as before; a splined one (Discussion #1681) its outline pushed up.
+ * A round bore is the plain cylinder, as before; a splined one (Discussion #1681) its outline pushed up, as is one with a keyway.
  */
 export function shaftBoreCutter(cad: OcctKernel, radius: number, flat: CadModifierBoreFlat | undefined, height: number): ShapeHandle {
   return withSolidHandles(cad, (own) => buildShaftBoreCutter(cad, own, radius, flat, height));
 }
 
 function buildShaftBoreCutter(cad: OcctKernel, own: OwnShape, radius: number, flat: CadModifierBoreFlat | undefined, height: number): ShapeHandle {
-  if (flat?.spline) {
-    if (!(flat.offset > 0 && flat.offset < radius)) throw new Error("The bore's splines lie outside it");
+  if (flat?.spline || flat?.keyway) {
+    if (flat.spline && !(flat.offset > 0 && flat.offset < radius)) throw new Error("The bore's splines lie outside it");
+    if (flat.keyway && !(flat.offset > radius && flat.keyway.half > 0 && flat.keyway.half < radius)) throw new Error("The bore's keyway does not leave it");
     const loop = shaftBoreLoop({ radius, flat });
     let from = { x: loop.x, y: -1, z: loop.z };
     const edges = loop.segments.map((segment) => {
@@ -31,7 +32,7 @@ function buildShaftBoreCutter(cad: OcctKernel, own: OwnShape, radius: number, fl
       return edge;
     });
     const solid = own(cad.extrude(own(cad.makeFace(own(cad.makeWire(edges)))), 0, height + 2, 0));
-    if (!cad.isValid(solid)) throw new Error("The splined bore did not close into a valid solid");
+    if (!cad.isValid(solid)) throw new Error("The splined or keyed bore did not close into a valid solid");
     return solid;
   }
   let cutter = own(cad.translate(own(cad.makeCylinder(radius, height + 2)), 0, 0, -1));

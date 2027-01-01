@@ -51,19 +51,21 @@ Du kan også **køre det selv**: installér det som en app (så starter det uden
 - **Klar til brug** – over hundrede former og værktøjer, hver i den størrelse, du har brug for:
   - **Opbevaring:** Gridfinity-kasser og -bundplader, kroge, æsker og bægre til hulplader med slidser, openGrid, French cleats, værktøjsindlæg lavet ud fra et foto.
   - **Kabinetter og elektronik:** Raspberry Pi og andre printkort, åbninger til USB-, HDMI- og netværksstik, blæsere, stepmotorer, skruetårne, snapsamlinger, låg, hulmønstre.
-  - **Mekanik:** gevind, skruer og møtrikker, tandhjul, remskiver, fjedre, hængsler, energikæder, bjælker og sporprofiler.
-  - **Leg og hobby:** byggeklodser, der passer til dem, du har, med figurer, kuglebaner, flexi-figurer, småkageudstikkere og støbeforme.
+  - **Mekanik:** gevind, skruer og møtrikker, tandhjul, remskiver, lejer, fjedre, hængsler, energikæder, bjælker og sporprofiler.
+  - **Leg og hobby:** byggeklodser, der passer til dem, du har, med figurer, kuglebaner, flexi-figurer, puslespil, småkageudstikkere og støbeforme.
   - **Modelbyggeri:** døre, vinduer, tage, trapper og murstensvægge.
   - **Pynt og skilte:** vaser, lampeskærme, billedrammer, ædelsten, overfladeteksturer, navneskilte, QR-koder, punktskrift.
 - **Start med enkle former** – træk former hen på pladen, gør dem til huller, gruppér, justér, snap til andre dele, Alt-træk for at lave en kopi. Skriv præcise mål og positioner, når du har brug for det, læg arbejdsplanet på en hvilken som helst flade, og sæt former ned på skrå flader. Hold en lang objektliste overskuelig med mapper.
 - **Gør kanterne færdige** – fas eller afrund enhver kant, rund den indad (konkavt) eller med to forskellige mål, læg en pynteliste langs den, og ændr eller fjern det senere. Geometrien forbliver eksakt.
 - **Tegn og form** – skitser med præcise længder og vinkler, ekstruderet, revolveret, sweepet eller lavet til legemer med overgange; et foto kalkeret til linjer. Udhul et legeme til en ensartet vægtykkelse, del eller stræk det ved et plan, forskyd, udstans, lav hylster, sammensmelt, adapter, fælles del.
-- **Dele, der passer sammen** – gevind (metrisk, UNC/UNF/UNEF/8-UN, G og NPT), skruer, møtrikker og gevindhuller, huller til varmeindsatser og magneter, låg, der klikker, låses eller tætner med en pakning, hængsler og kabelkæder, der printes samlet, tandhjul (herunder snekkehjul og halsede snekkehjul), GT2-, V-spors- og snoreskiver (med valgfrie trykringe eller sæder til kuglelejer) og et tjek af spillerummet, før du printer.
+- **Dele, der passer sammen** – gevind (metrisk, UNC/UNF/UNEF/8-UN, G og NPT), skruer, møtrikker og gevindhuller, huller til varmeindsatser og magneter, låg, der klikker, låses eller tætner med en pakning, hængsler og kabelkæder, der printes samlet, tandhjul (herunder snekkehjul og halsede snekkehjul), GT2/HTD/T5/AT5-, V-spors- og snoreskiver (med valgfrie trykringe eller sæder til kuglelejer) og et tjek af spillerummet, før du printer, med et lille prøvestykke, du kan printe først.
 - **Print det godt** – mere end 230 printerplader, flere plader pr. design, markerede udhæng, et printtjek, der finder tynde vægge og svævende dele, støtteribber og farvemaling til flerfarveprint.
-- **Filer ind, filer ud** – importér STL, OBJ, 3MF, STEP, SVG og DXF, og gør et downloadet mesh til et eksakt legeme. Eksportér STL, 3MF og OBJ med farver, STEP, SVG, DXF og en tegning i 1:1 som PDF. Gem en omdrejning af din model som video eller animeret GIF, så du kan vise den frem.
+- **Filer ind, filer ud** – importér STL, OBJ, 3MF, STEP, SVG og DXF, og gør et downloadet mesh til et eksakt legeme. Eksportér STL, 3MF og OBJ med farver, STEP, SVG, DXF og en tegning i 1:1 som PDF. Gem en omdrejning af din model som video eller animeret GIF, så du kan vise den frem, også med delene trukket fra hinanden, hvis du vil.
 - **Din måde at arbejde på** – 28 sprog, millimeter eller tommer, museknapper som i din slicer eller dit CAD-program, 3D-mus, tablet og pen, kommandosøgning (Ctrl+K), egne taster og eget bånd og en enkel tilstand til undervisning.
 
 **[Alt, hvad layerling kan](https://layerling.com/guide/da/features.html)** – den komplette liste med alle indstillinger i brugervejledningen.
+
+**[Alle former og deres indstillinger (PDF)](https://layerling.com/downloads/layerling-shapes-da.pdf)** – hver form i biblioteket med hver indstilling, dens område og hvad den gør.
 
 > **En AI kan bygge sammen med dig.** layerling leveres med en MCP-server: Claude, Codex, Antigravity og andre AI-klienter ser din åbne
 > editor og bygger i den, mens du ser med – tilføjer former, ændrer mål, afrunder kanter og læser scenen tilbage. Det kører på en kopi, du

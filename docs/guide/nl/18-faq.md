@@ -396,15 +396,21 @@ Zodat de andere helft erin schuift: als gat wordt een {{ui:shape.dovetail}} aan 
 
 Meer: [Zwaluwstaart](chapter:threads-and-mechanics#zwaluwstaart)
 
+### Hoe draai ik de zwaluwstaarten bij het splitsen?
+
+In de instellingen van de zwaluwstaart, niet met het vlak: zet bij {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} uit en stel {{ui:split.dovetailTurn}} in. 0 legt de veren in de lengte, 90 dwars, en een hoek ertussen draait ze zoveel. {{ui:split.connectorCount}} bepaalt hoeveel veren naast elkaar staan. Het hele ontwerp draaien helpt niet, omdat de automatische richting het snijvlak volgt.
+
+Meer: [Splitsen](chapter:solids-and-holes#splitsen)
+
 ### Waarom blijft mijn schroefdraad even groot als ik een groep groter maak?
 
-Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in.
+Een schroefdraad in een plaat of zonder ronde wand eromheen behoudt zijn maat, zodat de schroef blijft passen. Een schroefdraad op de wand van een rond lichaam, zoals een pot of een deksel, groeit in diameter mee wanneer je de groep in beide richtingen haaks op de as gelijk groter maakt. De spoed blijft gelijk. Pas beide helften (pot en deksel) op dezelfde manier aan, zodat ze op elkaar blijven passen. Wil je de diameter zelf instellen, open dan de groep of hef de groepering op, kies de schroefdraad en typ de diameter in. Ook een getapt gat dat zonder eigen boring rechtstreeks in een dunne ronde ring is gesneden, groeit met de ring mee.
 
 Meer: [Een groep van formaat veranderen: gaten en kleine onderdelen behouden](chapter:solids-and-holes#een-groep-van-formaat-veranderen-gaten-en-kleine-onderdelen-behouden)
 
 ### Waarom is mijn getapte gat kleiner dan de maat die ik heb ingetypt?
 
-De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter.
+De breedte die in de weergave bij een getapt gat staat, telt de afschuining bij de opening mee, en die is breder dan de schroefdraad zelf. Typ je daar 97,5 mm in, dan wordt een schroefdraad met een spoed van 2 mm ongeveer 95,3 mm, en ook de spoed verandert een beetje. Typ de maat liever in bij {{ui:prop.diameter}} in het eigenschappenpaneel, voor het gat en voor de bijbehorende bout, en geef beide dezelfde waarde bij {{ui:prop.pitch}}. De waarde van {{ui:prop.clearance}} komt er bij het gat dan nog bij en maakt het wijder, nooit nauwer. Gemeten tussen de toppen van de schroefdraad is elk getapt gat nauwer dan zijn diameter. Is het gat aan het ene uiteinde nauwer dan aan het andere, dan is de schroefdraad conisch, vaak nog van een NPT-buismaat waarvan de maten later zijn veranderd. Klik in de eigenschappen op {{ui:inspector.threadMakeStraight}}, bij het gat en bij de bout. {{ui:prop.clearance}} telt alleen voor een {{ui:thread.bore}}: een {{ui:thread.rod}} als gat heeft geen speling.
 
 Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
 
@@ -413,6 +419,12 @@ Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-
 Een cilinder heeft één diameter, dus elke greep verandert beide zijden tegelijk, of {{ui:inspector.keepProportions}} nu aan staat of niet. Voor een ovaal selecteer je de cilinder en klik je in de eigenschappen op {{ui:inspector.makeEllipse}}: hij wordt een {{ui:shape.ellipse}}, hetzelfde lichaam, waarvan je lengte en breedte daarna los instelt. Een cilinder met een afschuining, afronding of wand, een omwikkelde, teruggesneden of gegroepeerde, of een die al een mesh is geworden, kan zo niet worden omgezet; neem daarvoor meteen de {{ui:shape.ellipse}}.
 
 Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
+
+### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
+
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+
+Meer: [Selecteren](chapter:select-and-arrange#selecting)
 
 ### Waarom mislukt het groeperen, of waarom heeft het resultaat openingen?
 
@@ -570,6 +582,12 @@ Plaats de tekst zo dat hij zo diep in het onderdeel reikt als je hem wilt inlegg
 
 Meer: [Het ene lichaam uit het andere snijden](chapter:solids-and-holes#het-ene-lichaam-uit-het-andere-snijden)
 
+### Is er een lijst van alle vormen en hun instellingen?
+
+Ja. De [vormencatalogus (PDF)](https://layerling.com/downloads/layerling-shapes-nl.pdf) toont elke vorm uit de bibliotheek met alle instellingen: de beginwaarde, het bereik en wat de instelling doet. Hij wordt bij elke release opnieuw gemaakt.
+
+Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
+
 ### Hoe laat ik een logo tot een bepaalde diepte in een onderdeel verzinken?
 
 Plaats het logo, bijvoorbeeld een schets of een geïmporteerde SVG, voor het vlak waarin het moet komen, bijvoorbeeld boven een deksel; de twee hoeven elkaar niet te raken. Selecteer eerst het logo, dan het onderdeel, en klik op {{ui:editor.tool.punch}}. Kies {{ui:punch.depthLimit}}, stel {{ui:punch.depth}} in, bijvoorbeeld 1 mm, en klik op {{ui:punch.apply}}: het onderdeel krijgt een uitsparing met vlakke bodem in de vorm van het logo. Het logo blijft staan waar het staat; verwijder of verberg het als je het niet meer nodig hebt. Als er een stuk in een tweede kleur in de uitsparing moet liggen, stel dan een {{ui:punch.clearance}} in zodat het past.
@@ -581,6 +599,12 @@ Meer: [Een omtrek door een lichaam ponsen](chapter:solids-and-holes#een-omtrek-d
 Teken elke dwarsdoorsnede (spant) als eigen schets of importeer haar als SVG, elk met één omtrek. Stapel ze plat liggend, elk op de hoogte waar het in de romp zit, selecteer ze allemaal, tot twaalf stuks, en klik op {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in de instellingen leidt de wanden in één vloeiende lijn door alle doorsneden heen. Draai daarna het voltooide lichaam om de romp neer te leggen. Wil je later een dwarsdoorsnede aanpassen, open het lichaam dan met {{ui:group.edit}}.
 
 Meer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#doorsnijding)
+
+### Hoe maak ik van een afbeelding een legpuzzel?
+
+Leg de afbeelding als referentieafbeelding over een platte plaat en klik op {{ui:referenceImage.paint}} op de kaart ervan. Selecteer daarna de plaat en klik op {{ui:editor.tool.jigsaw}}. De kleuren blijven op de stukjes; exporteer als 3MF voor meer kleuren.
+
+Meer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#legpuzzel)
 
 ### Kan ik de vormenbibliotheek afdrukken?
 
@@ -608,6 +632,12 @@ De 3MF van layerling bevat geen eigen platen: Bambu Studio en OrcaSlicer lezen d
 
 Meer: [Exporteren](chapter:files-and-saving#exporteren)
 
+### Kan ik iets ontwerpen dat groter is dan het printbed van mijn printer?
+
+Ja: in {{ui:workspace.title}} onder {{ui:workspace.workplane}} gaat de lijst {{ui:workspace.size}} tot 2000 × 2000 mm, en bij {{ui:workspace.width}} en {{ui:workspace.length}} kun je elk tot 5000 mm invullen. Maak om te printen eerst een kopie met {{ui:dashboard.openCopy}} in het menu van het ontwerp op de startpagina, want de volgende stappen schuiven de onderdelen uit elkaar. Kies in de kopie op dezelfde plek je printer onder {{ui:workspace.printer}}: elke bouwplaat is dan zo groot als het printbed. Selecteer een onderdeel dat daarvoor te groot is en verdeel het met {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Klik daarna, zonder iets te selecteren, op {{ui:editor.tool.buildPlates}} en in de balk op {{ui:plates.arrange}}; wat niet op een plaat past, blijft staan, en [[D]] zet geselecteerde onderdelen neer die in de lucht hangen.
+
+Meer: [Bouwplaten](chapter:view-and-workplane#bouwplaten)
+
 ### Hoe komen mijn kleuren in de slicer?
 
 Exporteer 3MF. Elk lichaam houdt zijn kleur, en een lichaam dat in meerdere kleuren is beschilderd, heeft de verf op zijn vlakken. Bambu Studio en OrcaSlicer vragen bij het openen hoe de kleuren aan je filamenten moeten worden gekoppeld. Elk lichaam komt binnen op het filament van zijn kleur, dat je in de slicer kunt wijzigen; bij een lichaam met meerdere kleuren zijn ook de vlakken beschilderd met hun filamenten, zodat ook OrcaSlicer en de slicers die daarop gebouwd zijn die kleuren overnemen. Het exportvenster toont de kleuren onder {{ui:export.colors.title}}, genummerd in de volgorde waarin de slicer er filament 1, 2, 3 … van maakt: komen kleuren in de print verwisseld uit, kijk dan welk filament elk nummer kreeg. Twee bijna gelijke kleuren worden toch twee filamenten; {{ui:export.colors.merge}} maakt er één van.
@@ -626,7 +656,7 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 ### Mijn onderdelen passen niet in elkaar. Hoeveel speling hebben ze nodig?
 
-Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit.
+Meestal 0,2 tot 0,4 mm, afhankelijk van de printer. De pastest meet het: print de kleine plaat met zeven gaten, zoek het krapste gat waarin de pen nog draait, en vul die waarde in als de speling van je printer. Nieuwe deksels, zwaluwstaarten en schroefdraden gaan daar dan van uit. Zitten de onderdelen in je ontwerp al in elkaar, klik dan op het paar in de lijst van {{ui:editor.tool.clearance}} en daarna op {{ui:fitPiece.make}}: alleen de plek die moet passen komt eruit, als twee kleine stukken om eerst te printen.
 
 Meer: [De speling van je printer: de pastest](chapter:printing#de-speling-van-je-printer-de-pastest)
 
@@ -669,7 +699,7 @@ Meer: [Een deksel voor een open vorm](chapter:edges-and-hollowing#een-deksel-voo
 
 ### Waarom zegt layerling dat een onderdeel niet in de printer past?
 
-Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}.
+Het onderdeel steekt over de rand van de plaat uit of is hoger dan de gekozen printer kan bouwen. Het is alleen een hint en je kunt hem sluiten. Kies je printer in de instellingen, of verdeel een te groot onderdeel met {{ui:editor.tool.split}}. Wil je de melding niet zien, klik er dan op {{ui:status.bedOverhangOff}}.
 
 Meer: [Als iets niet past](chapter:printing#als-iets-niet-past)
 

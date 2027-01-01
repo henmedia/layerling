@@ -197,6 +197,29 @@ Kortet {{ui:qrCode.title}} øverst i dens indstillinger rummer teksten. Ret den 
 
 Scan koden med din telefon, før du printer den, og en gang til efter printet. Mørkt på lyst læses bedst; en lys kode på en mørk plade læses ikke af alle telefoner.
 
+## Lysbogstaver
+
+{{ui:shape.lightLetters}} laver delene til et lysskilt: navnet på en butik, OPEN til caféen, et barns navn over sengen. Hvert bogstav bliver til et kabinet, hult indeni med plads til et LED-bånd, og et lyst låg, der sættes på forsiden.
+
+Vælg {{ui:shape.lightLetters}} i formbiblioteket, skriv dine ord under {{ui:lightLetters.text}}, og vælg en font. Dine egne fonte virker også, og Enter starter en ny linje. Billedet viser skiltet tændt: prikkerne er LED'erne, gennem åbningerne mellem bogstaverne løber kablet, og streger, der er for smalle til dit bånd, bliver røde. En besked nedenunder nævner de bogstaver og siger, fra hvilken bogstavhøjde båndet passer overalt.
+
+![Vinduet til lysbogstaver: ordet er skrevet ind, og billedet viser skiltet tændt med LED-båndets vej.](shot:light-letters)
+
+I stedet for en tekst kan du bruge et {{ui:lightLetters.source.outline}}: vælg først et fladt legeme, for eksempel et hjerte, en skitse eller et importeret logo, og klik på {{ui:lightLetters.useSelection}}, eller vælg en SVG-fil.
+
+- **{{ui:lightLetters.depth}}:** LED'erne ses som enkelte prikker, når de sidder for tæt på låget. Som tommelfingerregel skal låget være mindst lige så langt fra LED'erne, som de er fra hinanden: cirka 17 mm ved 60 LED'er pr. meter, 8 mm ved 120. COB-bånd har ingen synlige prikker og må gerne sidde tættere på. Beskeden under billedet regner det ud for dit skilt.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, så kanten også lyser, eller i flugt {{ui:lightLetters.cover.in}} med en mørk kant. Print det i hvidt eller gennemskinneligt filament, 1 til 2 mm tykt. {{ui:lightLetters.cover.fused}} er til printere med flere farver: låg og væg bliver én del, og bagpladen med båndet trykkes ind bagfra.
+- **{{ui:lightLetters.clearance}}** og **{{ui:lightLetters.grip}}:** pladsen starter med din printers spillerum, når du har målt det med [pasprøven](chapter:printing). Små ribber på låget holder det uden lim. Print ét bogstav først: sidder låget for stramt, så giv det mere plads; sidder det løst, så giv det mere klemning.
+- **{{ui:lightLetters.section.strip}}:** vælg båndets bredde; de fleste er 8 eller 10 mm brede. Når det ligger fladt, lyser det direkte på låget, men et almindeligt bånd kan ikke bøjes sidelæns, så klip det over ved mærkerne i svingene. {{ui:lightLetters.stripPlace.wall}} følger det hver kurve og passer i tyndere bogstaver. En rille eller lave lister kan vise, hvor det skal ligge. I en bred form som et hjerte løber det i flere rækker.
+- **{{ui:lightLetters.section.mounting}}:** et hul til kablet i det første bogstav eller i dem alle, åbninger fra bogstav til bogstav og skruehuller eller nøglehuller i bagpladen. Under {{ui:lightLetters.base}} samler du bogstaverne med en skinne bagved, med en plade, der følger deres kontur, eller med et rektangel; uden det er hvert bogstav et legeme for sig, og det passer til skilte, der er større end byggepladen.
+- **Dine egne placeringer:** de blå punkter i billedet er kabelhullet og monteringshullerne. Træk et hen, hvor du vil have det, eller vælg det og brug piletasterne. Et kabelhul, der trækkes hen på en væg, går ud gennem den væg, så kablet også kan komme ud i siden eller forneden. {{ui:lightLetters.addCable}} og {{ui:lightLetters.addMount}} tilføjer et, et dobbeltklik fjerner et, og {{ui:lightLetters.placesReset}} overlader igen placeringen til programmet.
+- **{{ui:lightLetters.section.stand}}:** til et skilt, der står på en hylde eller en disk. {{ui:lightLetters.stand.each}} lader dig stille bogstaverne frit op, {{ui:lightLetters.stand.linked}} griber ind i hinanden i siderne med svalehaler, og {{ui:lightLetters.stand.whole}} bærer hele ordet. Bogstaverne skubbes ind bagfra på en svalehale med lige så meget plads som lågene. Soklen er hul: kablet løber ned gennem bogstavets fod og ud gennem et hak i den nederste kant. Med {{ui:lightLetters.standScrews}} får den huller, så den kan gøres fast på et bræt. Det lille billede viser den oppefra, og også dér trækker du i punkterne.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} lægger alle dele fladt ned, klar til sliceren. {{ui:lightLetters.layout.assembled}} viser det færdige skilt.
+
+{{ui:lightLetters.ok}} bygger delene som eksakte CAD-legemer i ét bundt. I en 3MF- eller STEP-fil er de separate legemer, kabinetterne mørke og lågene lyse. Skiltet beholder sine indstillinger: {{ui:lightLetters.edit}} i dets egenskaber åbner vinduet igen og laver det på ny, der hvor det står.
+
+Et par tips til at bygge det: et mørkt eller sort kabinet holder lyset inde, og et hvidt bånd under et hvidt låg lyser kraftigst. Læg båndet i, før du trykker lågene på, og prøv det først. Brug kun bånd til lavvolt (5, 12 eller 24 V) med en strømforsyning, der passer til dem, aldrig netspænding i et printet kabinet. PLA bliver blødt ved cirka 55 °C; til kraftige bånd, et varmt butiksvindue eller udendørs er PETG eller ASA det bedste valg.
+
 ## Tekst på en cirkelbue
 
 Skal bogstaverne ikke løbe lige, men følge kanten af en mønt, et låg eller en ring? Til det er der indstillingen {{ui:prop.textCurved}}.

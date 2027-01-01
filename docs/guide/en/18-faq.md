@@ -396,15 +396,21 @@ So the other half slides in: as a hole, a {{ui:shape.dovetail}} grows by its {{u
 
 More: [Dovetail](chapter:threads-and-mechanics#dovetail)
 
+### How do I turn the dovetails when I split a part?
+
+In the dovetail settings, not with the plane: with {{ui:split.connectors.dovetail}} chosen, switch off {{ui:split.dovetailAutoTurn}} and set {{ui:split.dovetailTurn}}. 0 runs the tongues lengthwise, 90 across, and an angle between turns them that far. {{ui:split.connectorCount}} says how many tongues stand side by side. Turning the whole design does not help, because the automatic direction follows the cut face.
+
+More: [Splitting](chapter:solids-and-holes#splitting)
+
 ### Why does my thread stay the same size when I make a group larger?
 
-A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter.
+A thread in a plate or without a round wall around it keeps its size so the screw still fits. A thread on the wall of a round body, such as a jar or a lid, grows with it in diameter when you resize the group equally in both directions across its axis. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. To set the diameter yourself, open the group or ungroup it, select the thread and type the diameter. A threaded hole cut straight into a thin round ring, without a bore of its own, grows with the ring too.
 
 More: [Resizing a group: keeping holes and small parts](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Why does my threaded hole measure smaller than the size I typed?
 
-The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter.
+The width shown on a threaded hole in the view includes the chamfer at its mouth, which is wider than the thread itself. If you type 97.5 mm there, a thread with a pitch of 2 mm comes out at about 95.3 mm, and the pitch changes a little too. Type the size into {{ui:prop.diameter}} in the properties panel instead, for the hole and for the matching bolt, and give both the same {{ui:prop.pitch}}. The {{ui:prop.clearance}} is then added to the hole and makes it wider, never smaller. Measured across the tips of the thread, every threaded hole is narrower than its diameter. If the hole is narrower at one end than at the other, the thread is tapered, often left over from an NPT pipe size whose measures were changed later. Click {{ui:inspector.threadMakeStraight}} in the properties, for the hole and for the bolt. The {{ui:prop.clearance}} only counts for a {{ui:thread.bore}}: a {{ui:thread.rod}} set as a hole has no play.
 
 More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-pri
 A cylinder has one diameter, so every handle changes both sides together, whether {{ui:inspector.keepProportions}} is on or off. For an oval, select the cylinder and click {{ui:inspector.makeEllipse}} in its properties: it becomes an {{ui:shape.ellipse}}, the same body, whose length and width you then set one by one. A cylinder with a chamfer, a fillet or a wall, a wrapped, sliced or grouped one, or one already turned into a mesh cannot be changed this way; take the {{ui:shape.ellipse}} from the start for those.
 
 More: [The shape's settings](chapter:shapes#the-shape-s-settings)
+
+### The size of my part changes when I turn the mouse wheel. How do I stop that?
+
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+
+More: [Selecting](chapter:select-and-arrange#selecting)
 
 ### Why does grouping fail, or why does the result have gaps?
 
@@ -570,6 +582,12 @@ Put the text so that it reaches into the part as deep as you want it inlaid, its
 
 More: [Cutting one body out of another](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Is there a list of all shapes and their settings?
+
+Yes. The [shape catalogue (PDF)](https://layerling.com/downloads/layerling-shapes.pdf) lists every shape of the library with every setting, what it starts at, how far it goes and what it does. It is made again with each release.
+
+More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
+
 ### How do I recess a logo into a part to a set depth?
 
 Place the logo, a sketch or an imported SVG for example, in front of the face it should go into, above a lid say; the two need not touch. Select the logo first, then the part, and click {{ui:editor.tool.punch}}. Choose {{ui:punch.depthLimit}}, set {{ui:punch.depth}}, for example 1 mm, and click {{ui:punch.apply}}: the part gets a pocket with a flat floor in the shape of the logo. The logo stays where it is; delete or hide it if you no longer need it. If a piece in a second colour should lie in the pocket, set a {{ui:punch.clearance}} so that it fits.
@@ -581,6 +599,12 @@ More: [Punching an outline through a body](chapter:solids-and-holes#punching-an-
 Draw each cross-section as a sketch of its own, or import it as an SVG, with one outline each. Stack them lying flat, each at the height where it belongs along the hull, select all of them, up to twelve, and click {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} in the settings leads the walls in one curve through all of them. Then turn the finished body to lay the hull down. To change a cross-section later, open the body with {{ui:group.edit}}.
 
 More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
+### How do I turn a picture into a jigsaw puzzle?
+
+Lay the picture over a flat plate as a reference image and click {{ui:referenceImage.paint}} on its card. Then select the plate and click {{ui:editor.tool.jigsaw}}. The colours stay on the pieces; for several colours, export as 3MF.
+
+More: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### Can I print the shape library?
 
@@ -608,6 +632,12 @@ layerling's 3MF carries no plates of its own: Bambu Studio and OrcaSlicer read t
 
 More: [Exporting](chapter:files-and-saving#exporting)
 
+### Can I design something bigger than my printer's bed?
+
+Yes: in {{ui:workspace.title}} under {{ui:workspace.workplane}}, the list {{ui:workspace.size}} goes up to 2000 × 2000 mm, and {{ui:workspace.width}} and {{ui:workspace.length}} take up to 5000 mm each. To print it, first make a copy with {{ui:dashboard.openCopy}} in the design's menu on the start page, because the next steps move the parts apart. In the copy choose your printer under {{ui:workspace.printer}} in the same place: every build plate then has the size of its bed. Select a part that is too big for it and cut it with {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Then, with nothing selected, click {{ui:editor.tool.buildPlates}} and in the bar {{ui:plates.arrange}}; what does not fit on a plate stays where it is, and [[D]] sets selected parts that hang in the air down.
+
+More: [Build plates](chapter:view-and-workplane#build-plates)
+
 ### How do my colours get into the slicer?
 
 Export 3MF. Every body keeps its colour, and a body painted in several colours carries the paint on its faces. Bambu Studio and OrcaSlicer ask on opening how the colours map to your filaments. Each body comes in on the filament of its colour, which you can change in the slicer; a body of several colours also has its faces painted with their filaments, so OrcaSlicer and the slicers built on it take those colours as well. The export window lists the colours under {{ui:export.colors.title}}, numbered in the order the slicer makes them filaments 1, 2, 3 …: if colours come out swapped in the print, check which filament each number got. Two colours that look nearly alike still become two filaments; {{ui:export.colors.merge}} makes them one.
@@ -626,7 +656,7 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 
 ### My parts do not fit into each other. How much clearance do they need?
 
-Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.
+Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it. If the parts already sit in each other in your design, pick the pair in the list of {{ui:editor.tool.clearance}} and click {{ui:fitPiece.make}}: only the place that has to fit comes out as two small pieces, to print first.
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ More: [A lid for an open body](chapter:edges-and-hollowing#a-lid-for-an-open-bod
 
 ### Why does layerling say a part does not fit the printer?
 
-The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}.
+The part sticks out over the edge of the plate or is taller than the printer you chose can build. It is a hint only and can be closed. Pick your printer in the settings, or cut a part that is too large with {{ui:editor.tool.split}}. If you do not want the message, click {{ui:status.bedOverhangOff}} in it.
 
 More: [When something does not fit](chapter:printing#when-something-does-not-fit)
 

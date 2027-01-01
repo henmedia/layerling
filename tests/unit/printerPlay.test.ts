@@ -211,6 +211,8 @@ describe("which settings follow the play, and how", () => {
       ["snapFit.clearance", "perSide"],
       ["thread.clearance", "total"],
       ["clearance.threshold", "perSide"],
+      ["jigsaw.play", "perSide"],
+      ["adapter.joinGap", "perSide"],
       ["linearCarriage.slotGap", "perSide"],
       ["split.connectorClearance", "perSide"],
       ["bearing.clearance", "perSide"],
@@ -219,6 +221,7 @@ describe("which settings follow the play, and how", () => {
       ["pipeFitting.clearance", "perSide"],
       ["bellEnd.clearance", "perSide"],
       ["latticeTower.play", "total"],
+      ["lightLetters.clearance", "perSide"],
     ]);
   });
 

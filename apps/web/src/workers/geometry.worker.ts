@@ -7,9 +7,13 @@ import { splitBoltForShape, type BoltSplitOptions } from "@/lib/boltSplit";
 import { buildMessage } from "@/lib/buildStamp";
 import type { AdapterOptions } from "@/lib/adapterOptions";
 import { checkClearance, type ClearanceOptions } from "@/lib/clearanceCheck";
+import { fitPiece, type FitPair } from "@/lib/fitPiece";
 import { adapterForShapes } from "@/lib/adapterBody";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions } from "@/lib/flexiJoints";
+import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline } from "@/lib/jigsawPuzzle";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions } from "@/lib/lidTool";
+import type { LightLettersSettings, LightOutline } from "@/lib/lightLetters";
+import { lightLettersPlan, type LightTextLine } from "@/lib/lightLettersPlan";
 import { analyseKeptMoldMaster, analyseMoldForShapes, forgetMoldMaster, moldForShapes, type MoldOptions } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions } from "@/lib/printCheck";
 import { overhangFigures } from "@/lib/overhangFigures";
@@ -136,6 +140,12 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "flexi") {
       const { targets, options, workspace } = args as { targets: WorkplaneShape[]; options: FlexiOptions; workspace?: FlexiLengthWorkspace };
       result = await articulateShapes(targets, options, workspace);
+    } else if (request.task === "jigsaw") {
+      const { targets, options, outline, workspace, exactTargets } = args as { targets: WorkplaneShape[]; options: JigsawOptions; outline?: JigsawOutline | null; workspace?: FlexiLengthWorkspace; exactTargets?: WorkplaneShape[] };
+      result = await jigsawShapes(targets, options, outline, workspace, exactTargets);
+    } else if (request.task === "jigsawOutline") {
+      const { targets } = args as { targets: WorkplaneShape[] };
+      result = await jigsawOutline(targets);
     } else if (request.task === "sectionShell") {
       const { shape, thickness, open, edges, floor } = args as { shape: WorkplaneShape; thickness: number; open: ShellSide[]; edges: ShellEdges; floor: number | null };
       result = await sectionShellPositions(shape, thickness, open, edges, floor);
@@ -154,6 +164,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "clearance") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<ClearanceOptions> };
       result = await checkClearance(source, options);
+    } else if (request.task === "fitPiece") {
+      const { source, pair, options } = args as { source: WorkplaneShape[]; pair: FitPair; options: { size?: number; make?: boolean } };
+      result = await fitPiece(source, pair, options);
     } else if (request.task === "printCheck") {
       const { source, options } = args as { source: WorkplaneShape[]; options: Partial<PrintCheckOptions> };
       result = await checkPrint(source, options);
@@ -256,6 +269,9 @@ async function handleRequest(event: MessageEvent<GeometryWorkerRequest>) {
     } else if (request.task === "face") {
       const { shape } = args as { shape: WorkplaneShape };
       result = await faceReadPositions(shape);
+    } else if (request.task === "lightLettersPlan") {
+      const { settings, outline, textLines } = args as { settings: LightLettersSettings; outline: LightOutline | null; textLines: LightTextLine[] | null };
+      result = lightLettersPlan(await getManifoldRuntime(), settings, outline, textLines);
     } else if (request.task === "warm") {
       await getManifoldRuntime();
       result = null;

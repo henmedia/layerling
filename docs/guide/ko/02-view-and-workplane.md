@@ -219,6 +219,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 
 그룹 목록의 {{ui:workspace.ribbonGroupShown}} 아래에 있는 {{ui:workspace.ribbonFold}} 설정은 창 공간이 부족할 때 해당 그룹이 어떻게 접힐지 정합니다. {{ui:workspace.ribbonFoldAuto}} 모드가 기본값으로, 덜 쓰는 그룹부터 먼저 접힙니다. {{ui:workspace.ribbonFoldAlways}} 모드는 넓은 창에서도 그룹을 버튼 하나로 접어 두어 자리를 적게 차지하면서도 필요할 때 바로 꺼내 쓸 수 있게 합니다. {{ui:workspace.ribbonFoldKeep}} 모드는 다른 모든 그룹이 접힌 뒤에야 마지막으로 접히게 합니다. {{ui:workspace.ribbonResetOrder}} 버튼은 이 접기 설정도 초기화합니다. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}}, {{ui:editor.section.surface}} 항목은 각각 독립된 네 개의 그룹으로, 개별적으로 순서를 옮기거나 접거나 숨길 수 있습니다. 목록 위의 {{ui:workspace.ribbonFoldAll}}는 모든 그룹을 한 번에 접어 리본 메뉴를 짧게 유지하고, 각 그룹은 마우스를 올리면 열립니다. {{ui:workspace.ribbonUnfoldAll}}는 이를 되돌립니다.
 
+리본에서 바로 할 수도 있습니다. 그룹 이름을 마우스 오른쪽 버튼으로 클릭하세요(태블릿에서는 길게 누르기). 메뉴에서 접는 방식을 고르고, 왼쪽이나 오른쪽으로 옮기고, 리본에서 빼거나 {{ui:ribbonMenu.settings}} 항목을 열 수 있습니다. 뺀 그룹은 설정에서 다시 가져옵니다. 간편 모드에는 이 메뉴가 없습니다.
+
 {{ui:favorites.title}} 기능은 어느 그룹에 있든 가장 자주 쓰는 도구들을 한곳에 모아 줍니다. 리본의 버튼이나 라이브러리의 도형을 오른쪽 클릭해 {{ui:favorites.add}} 항목을 선택하세요(태블릿에서는 길게 누르세요). 위 설정 목록에서 버튼 옆의 별표를 눌러도 됩니다. 즐겨찾기는 {{ui:editor.group.file}} 옆에 별도의 그룹으로 자리합니다. 그룹 이름을 작업 화면 쪽으로 드래그해 내리면 측정 막대처럼 화면 위에 떠 있는 도구 막대가 됩니다. 첫 번째 버튼은 막대를 접고, 그 버튼을 드래그해 막대를 옮길 수 있으며, 리본 위로 끌어다 놓으면 다시 리본에 붙습니다. 오른쪽 아래 모서리의 손잡이를 드래그하면 한 줄에서 한 열까지 가로로 놓일 버튼 수를 조절할 수 있습니다. 즐겨찾기 버튼을 다른 즐겨찾기 버튼 위로 드래그하거나(태블릿에서는 잠시 눌렀다가 이동) 오른쪽 클릭하여 순서를 바꿀 수 있습니다. 원래 그룹에서 버튼을 빼더라도 즐겨찾기에 추가한 버튼은 그대로 유지됩니다. 모든 설정은 이 브라우저에 저장되며 {{ui:workspace.exportSettings}} 파일에도 포함됩니다. 설정의 {{ui:favorites.title}}에서 {{ui:workspace.ribbonGroupShown}} 선택을 해제하면 즐겨찾기가 리본에서 사라지고 떠 있는 도구 막대도 숨겨집니다. 라이브러리의 즐겨찾기는 그대로이며, 표시한 항목도 설정 목록에 남습니다.
 
 ### 모양: 빠른 모드
@@ -327,6 +329,8 @@ X 버튼과 [[Esc]] 키는 도구 창을 닫습니다. 측정이 진행 중일 �
 같은 탭의 {{ui:workspace.customSnapGrids}}에서는 이름과 밀리미터 크기를 지정해 나만의 스냅 간격을 추가할 수 있습니다. 예를 들어 DIP 칩, 핀 헤더, 만능기판 구멍 간격용으로 `"Pin pitch 2.54 mm"`, 키보드 키캡 간격용으로 `"MX Key Unit"`에 `19.05 mm`를 등록할 수 있습니다. 그러면 스냅 간격 메뉴에 해당 간격의 1배, ½배, ¼배(`1 ×`, `½ ×`, `¼ ×`)가 함께 표시되어 1피치, 반 피치, 1/4피치 단위로 도형을 움직일 수 있습니다. 딱 그 크기 하나만 쓰고 싶다면 옆의 {{ui:workspace.customSnapGridParts}} 체크를 해제하세요. 그러면 메뉴에 해당 값 하나만 표시됩니다. 사용자 지정 간격은 디자인에 저장되며 {{ui:workspace.makeDefault}}를 누르면 기본 설정에도 포함됩니다. 메뉴에는 표준 간격들 아래에 목록 순서대로 나열되며, 항목 앞의 손잡이를 드래그하거나 손잡이 옆의 화살표로 순서를 옮기거나, {{ui:workspace.customSnapGridSort}} 버튼으로 한 번에 작은 값부터 큰 값 순으로 정렬할 수 있습니다.
 
 {{ui:workspace.browserBackLeaves}}: 브라우저의 뒤로 버튼은 디자인에서 시작 페이지로 이동합니다. 틸트 휠이나 마우스 측면 버튼 때문에 실수로 디자인에서 나가게 되면 끄세요. 끄면 뒤로를 눌러도 디자인이 열린 채로 있고, 홈 버튼으로는 계속 나갈 수 있습니다. 보기를 이동하려고 가운데 버튼을 누르고 있는 동안에는 설정과 관계없이 뒤로가 무시됩니다.
+
+{{ui:workspace.cornerRulerColor}}: 직각자의 팔, 눈금, 손잡이가 이 색으로 표시되며, 이 브라우저의 모든 디자인에 적용됩니다. 색을 따로 고르지 않으면 밝은 테마에서는 갈색, 어두운 테마에서는 주황색입니다. 색상 창의 둥근 화살표를 누르면 이 상태로 돌아갑니다.
 
 {{ui:workspace.startWithCornerRuler}} 옵션을 켜면 이 브라우저에서 새로 만드는 모든 디자인이 원점에 직각자가 놓인 상태로 시작합니다(자세한 내용은 [측정과 메모](chapter:measuring-and-notes) 장 참고). 기존 디자인은 영향을 받지 않으며, 디자인에서 직각자를 한 번 삭제하면 삭제된 채로 유지됩니다. 그 아래의 {{ui:workspace.startCornerRulerPlace}} 옵션에서는 {{ui:workspace.startCornerRulerPlace.origin}} 또는 {{ui:workspace.startCornerRulerPlace.plateCorner}} 중 위치를 고를 수 있습니다. 후자를 고르면 디자인의 빌드 플레이트 전체 크기에 맞춰 왼쪽 앞 모서리를 기준으로 직각자가 놓입니다.
 

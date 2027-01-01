@@ -10,7 +10,8 @@ import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 /**
  * The paint tool's window: fill, circle, brush, lasso and the magnetic lasso, the design's colours and one of one's own, the eraser, the angle of
- * a fill and the size of a circle, how many strokes the body carries, Clear all and Done.
+ * a fill and the size of a circle, how many strokes the body carries, Clear all and Done; the tool that smooths the
+ * borders between the colours, and the mirror.
  */
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -28,7 +29,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[] } = {}) {
+function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[]; units?: string } = {}) {
   const calls: string[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -40,7 +41,7 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       colors: ["#1c7ed6", "#2f9e44", "#ffffff"],
       strokes: props.strokes ?? 0,
       wholeFaces: props.wholeFaces ?? false,
-      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      workspace: props.units ? { ...DEFAULT_WORKPLANE_WORKSPACE, units: props.units } : DEFAULT_WORKPLANE_WORKSPACE,
       onChange: (patch) => calls.push(JSON.stringify(patch)),
       picking: props.picking,
       shownColors: props.shownColors,
@@ -48,6 +49,7 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       onReplaceColor: (from, to) => calls.push(`replace ${from} ${to}`),
       onClear: () => calls.push("clear"),
       onFillGaps: () => calls.push("fill-gaps"),
+      onSmoothAll: () => calls.push("smooth-all"),
       onClose: () => calls.push("close"),
     }));
   });
@@ -61,8 +63,8 @@ describe("the paint tool's window", () => {
   it("offers fill, circle, brush, lasso and the magnetic lasso, with the fill's angle and what a click does", () => {
     const { panel, calls } = mount();
     const modes = [...panel.querySelectorAll<HTMLButtonElement>("[role=radiogroup] [role=radio]")].filter((entry) => entry.textContent);
-    expect(modes.map((entry) => entry.textContent)).toEqual(["Fill", "Circle", "Brush", "Height band", "Lasso", "Magnetic lasso"]);
-    expect(modes.map((entry) => entry.getAttribute("aria-checked"))).toEqual(["true", "false", "false", "false", "false", "false"]);
+    expect(modes.map((entry) => entry.textContent)).toEqual(["Fill", "Circle", "Brush", "Height band", "Lasso", "Magnetic lasso", "Smooth borders"]);
+    expect(modes.map((entry) => entry.getAttribute("aria-checked"))).toEqual(["true", "false", "false", "false", "false", "false", "false"]);
     expect(panel.querySelector("[role=status]")?.textContent).toBe("Click a face to fill it up to its sharp edges.");
     expect(panel.textContent).toContain("Stop at edges sharper than");
     expect(panel.textContent).not.toContain("Diameter");
@@ -71,7 +73,99 @@ describe("the paint tool's window", () => {
     click(modes[2]);
     click(modes[5]);
     click(modes[3]);
-    expect(calls).toEqual(["circle", "lasso", "brush", "magnet", "height"].map((mode) => JSON.stringify({ mode })));
+    click(modes[6]);
+    expect(calls).toEqual(["circle", "lasso", "brush", "magnet", "height", "smooth"].map((mode) => JSON.stringify({ mode })));
+  });
+
+  it("smooths the borders with a brush or all at once, with no colour to choose (Discussion #3232)", () => {
+    const { panel, calls } = mount({ settings: { mode: "smooth" }, strokes: 2 });
+    expect(panel.querySelector("[role=status]")?.textContent).toBe("Paint over a border to smooth it there. The lines show where the borders would run.");
+    const slider = (label: string) => panel.querySelector<HTMLInputElement>(`input[type=range][aria-label='${label}']`)!;
+    // Steps up to 2 mm go and corners from 45° stay, to begin with; the sliders reach to 10 mm and from 5° to 180°.
+    expect([slider("Even out steps up to").value, slider("Even out steps up to").max]).toEqual(["2", "10"]);
+    expect([slider("Keep corners and edges from").value, slider("Keep corners and edges from").min, slider("Keep corners and edges from").max]).toEqual(["45", "5", "180"]);
+    expect(slider("Brush size")).toBeTruthy();
+    expect(panel.textContent).toContain("A small spot or a thin line keeps its size.");
+    expect(panel.textContent).toContain("180° rounds every corner.");
+    // Nothing is painted, so there is no colour, no eraser and none of the brush's own settings.
+    expect(panel.querySelector(".color-grid")).toBeNull();
+    expect(button(panel, "Eraser")).toBeUndefined();
+    expect(button(panel, "Pick up a colour")).toBeUndefined();
+    expect(panel.textContent).not.toContain("Pen pressure");
+    expect(panel.textContent).not.toContain("Diameter");
+    click(button(panel, "Smooth all borders"));
+    expect(calls).toEqual(["smooth-all"]);
+    // The other tools do not show it.
+    act(() => root?.unmount());
+    container?.remove();
+    expect(button(mount({ settings: { mode: "brush" }, strokes: 2 }).panel, "Smooth all borders")).toBeUndefined();
+  });
+
+  it("shows the lengths of the tool that smooths in inches when the design is in inches", () => {
+    const { panel } = mount({ settings: { mode: "smooth", smoothStrength: 2.54, diameter: 12.7 }, strokes: 1, units: "Imperial" });
+    const shown = (label: string) => {
+      const field = panel.querySelector<HTMLInputElement>(`input[type=range][aria-label='${label}']`)!.closest("label")!;
+      return [field.querySelector<HTMLInputElement>("input:not([type=range])")!.value, field.querySelector(".range-value-unit")!.textContent];
+    };
+    expect(shown("Even out steps up to")).toEqual(["0.10", "in"]);
+    expect(shown("Brush size")).toEqual(["0.50", "in"]);
+    // The angle is an angle in any design.
+    expect(shown("Keep corners and edges from")).toEqual(["45", "°"]);
+  });
+
+  it("still takes a colour of one's own after the tool that smooths was used, or was the one the panel opened with", () => {
+    const calls: string[] = [];
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const show = (mode: PaintToolSettings["mode"]) => act(() => root!.render(createElement(PaintPanel, {
+      targetName: "Box", settings: normalizePaintTool({ ...DEFAULT_PAINT_TOOL, color: "#2f9e44", mode }), colors: ["#1c7ed6"], strokes: 1, wholeFaces: false,
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: (patch) => calls.push(JSON.stringify(patch)), onPickColor: () => {}, onReplaceColor: () => {},
+      onClear: () => {}, onFillGaps: () => {}, onSmoothAll: () => {}, onClose: () => {},
+    })));
+    const pick = (color: string) => {
+      const input = container!.querySelector<HTMLInputElement>("input[type=color]")!;
+      input.value = color;
+      act(() => { input.dispatchEvent(new Event("change", { bubbles: true })); });
+    };
+    // Opened with the tool that smooths, as it was left the last time: no picker yet.
+    show("smooth");
+    expect(container.querySelector("input[type=color]")).toBeNull();
+    show("brush");
+    pick("#123456");
+    show("smooth");
+    show("circle");
+    pick("#654321");
+    expect(calls).toEqual([JSON.stringify({ color: "#123456", erase: false }), JSON.stringify({ color: "#654321", erase: false })]);
+  });
+
+  it("offers nothing to smooth all at once while the bodies carry no paint", () => {
+    const { panel } = mount({ settings: { mode: "smooth" }, strokes: 0 });
+    expect(button(panel, "Smooth all borders")?.disabled).toBe(true);
+  });
+
+  it("mirrors the strokes across the body's middle, one way or several (Discussion #3232)", () => {
+    const { panel, calls } = mount();
+    const mirror = panel.querySelector("[role=group][aria-label='Mirror']")!;
+    const sides = [...mirror.querySelectorAll<HTMLButtonElement>("button")];
+    expect(sides.map((entry) => [entry.textContent, entry.getAttribute("aria-pressed")])).toEqual([["Left–right", "false"], ["Top–bottom", "false"], ["Front–back", "false"]]);
+    // What the mirror does is told once it is on.
+    expect(panel.textContent).not.toContain("Every stroke is laid on the other side of the body too");
+    sides.forEach((entry) => click(entry));
+    expect(calls).toEqual([{ mirrorX: true }, { mirrorY: true }, { mirrorZ: true }].map((patch) => JSON.stringify(patch)));
+    act(() => root?.unmount());
+    container?.remove();
+    const on = mount({ settings: { mirrorX: true, mirrorZ: true } });
+    const pressed = [...on.panel.querySelectorAll<HTMLButtonElement>("[role=group][aria-label='Mirror'] button")];
+    expect(pressed.map((entry) => entry.getAttribute("aria-pressed"))).toEqual(["true", "false", "true"]);
+    expect(on.panel.textContent).toContain("Every stroke is laid on the other side of the body too");
+    expect(on.panel.textContent).toContain("A lasso paints what is seen inside its mirrored outline, and a band runs at the mirrored height.");
+    click(pressed[0]);
+    expect(on.calls).toEqual([JSON.stringify({ mirrorX: false })]);
+    // It is there for the tool that smooths as well: its brush is mirrored like any other.
+    act(() => root?.unmount());
+    container?.remove();
+    expect(mount({ settings: { mode: "smooth" } }).panel.querySelector("[role=group][aria-label='Mirror']")).not.toBeNull();
   });
 
   it("gives the brush its width and the pen's pressure (Discussion #1778)", () => {
@@ -204,7 +298,13 @@ describe("the paint tool's window", () => {
     await setLanguage("de", false);
     const { panel } = mount({ settings: { mode: "lasso" } });
     expect(panel.textContent).toContain("Bemalen");
-    expect([...panel.querySelectorAll("[role=radio]")].map((entry) => entry.textContent).filter(Boolean)).toEqual(["Füllen", "Kreis", "Pinsel", "Höhenband", "Lasso", "Magnet-Lasso"]);
+    expect([...panel.querySelectorAll("[role=radio]")].map((entry) => entry.textContent).filter(Boolean)).toEqual(["Füllen", "Kreis", "Pinsel", "Höhenband", "Lasso", "Magnet-Lasso", "Ränder glätten"]);
     expect(panel.querySelector("[role=status]")?.textContent).toBe("Halte die Maustaste gedrückt und umfahre den Bereich.");
+    expect([...panel.querySelectorAll("[role=group][aria-label='Spiegeln'] button")].map((entry) => entry.textContent)).toEqual(["Links–rechts", "Oben–unten", "Vorn–hinten"]);
+    act(() => root?.unmount());
+    container?.remove();
+    const smooth = mount({ settings: { mode: "smooth" }, strokes: 1 });
+    expect(smooth.panel.querySelector("[role=status]")?.textContent).toBe("Fahre über einen Farbrand, um ihn dort zu glätten. Die Linien zeigen, wo die Ränder dann verlaufen.");
+    expect(button(smooth.panel, "Alle Ränder glätten")).toBeTruthy();
   });
 });

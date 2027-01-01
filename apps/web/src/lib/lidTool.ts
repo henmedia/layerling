@@ -50,7 +50,10 @@ import type { WorkplaneShape } from "@/types/layerling";
  *   end to end and stay open all the way through;
  * - bayonet: a twist lock (Discussion #1424), for a round body too: lugs standing out of the outside of its top, grouped
  *   with it, and a cap with an L-shaped slot inside its rim for each, pushed down over them and turned to lock, where a
- *   rib behind each lug makes it click (see `bayonetPlan`).
+ *   rib behind each lug makes it click (see `bayonetPlan`);
+ * - bayonetIn: the other way round (Discussion #3267), for a round body with a round opening: the lugs stand in from the
+ *   wall inside the opening, grouped with the body, whose outside stays as it is, and the lid is a plate as large as the
+ *   body with a plug below it that has the L-shaped slots round its outside (see `bayonetInPlan`).
  * - slide: a plate that slides in through one wall of a box (Discussion #1443), like a wooden pencil box's: its edges are
  *   tongues that run in grooves in the other three walls, and the wall it slides in through is cut down to its
  *   underside, so it goes in over that wall; its end then fills the cut, flush with that wall's outside, and its top is
@@ -109,7 +112,7 @@ import type { WorkplaneShape } from "@/types/layerling";
  * print. Everything is worked out with Manifold, in a frame where z is up (the scene's y).
  */
 
-export type LidType = "plug" | "cap" | "both" | "flat" | "screw" | "screwIn" | "bayonet" | "slide" | "slideOver";
+export type LidType = "plug" | "cap" | "both" | "flat" | "screw" | "screwIn" | "bayonet" | "bayonetIn" | "slide" | "slideOver";
 
 /**
  * The side of the body a hinge goes along, or a slide-in lid slides in through, as seen in the starting view (the back
@@ -166,6 +169,7 @@ export type LidTopEdge = "square" | "round" | "chamfer";
  * room per side across the radius, round the lugs and along the body's wall; `bayonetAxialGap` is the room along the
  * axis between the lugs' undersides and the ledge of the cap under them, how far the locked cap lifts before it holds;
  * `bayonetDetent` how far the rib behind each locked lug reaches past the gap (0: none). The wall is the cap's rim's.
+ * The bayonet lid inside the opening takes the same; its wall is the plug's, inside its slots, BAYONET_MIN_WALL at least.
  * A slide-in lid slides in through the `slideSide` wall, the front unless another is picked; its gap is the play per side
  * in the grooves and in the cut it slides in through, its thickness the plate's, and depth and wall do not count. Its
  * click bumps are one bump under its end at that wall, which clicks past the wall's inner edge, and its finger notch is
@@ -478,7 +482,7 @@ export const MIN_LID_SLIDER_PLAY = 0.15;
 export const MAX_LID_SLIDER_PLAY = 0.5;
 export const MAX_LID_LATCH_LABEL = 12;
 
-export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide", "slideOver"];
+export const LID_TYPES: readonly LidType[] = ["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "bayonetIn", "slide", "slideOver"];
 export const LID_DEFAULTS: LidOptions = {
   type: "plug", thickness: 2, gap: 0.2, depth: 4, wall: 1.6, magnets: false, magnetDiameter: 6, magnetHeight: 2, magnetGap: 0.1, magnetShape: "round",
   cornerScrews: false, cornerScrewSize: "M3", cornerScrewFastener: "insert", cornerScrewHead: "countersunk", twoCorners: false,
@@ -1348,7 +1352,12 @@ export function lidLabelsFit(options: Pick<LidOptions, "type">) {
  * thread and a bayonet lid by its lugs, all turned to close, so none of them does.
  */
 export function lidTakesExtras(options: Pick<LidOptions, "type">) {
-  return options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet";
+  return options.type !== "screw" && options.type !== "screwIn" && !lidIsBayonet(options);
+}
+
+/** Whether this is a bayonet lid, its lugs on the body's outside or inside its opening (Discussion #3267). */
+export function lidIsBayonet(options: Pick<LidOptions, "type">) {
+  return options.type === "bayonet" || options.type === "bayonetIn";
 }
 
 /**
@@ -1612,7 +1621,7 @@ function latchInPlaceSection(runtime: ManifoldToplevel, parts: ReturnType<typeof
   return keep(created, keep(created, closed.add(rect(parts.foot))).subtract(rect(parts.clear)));
 }
 
-/** The kinds of lid a stacking top goes with: all but the screw-in lid and the slide-in lid, so far. */
+/** The kinds of lid a stacking top goes with: all but the lids that turn in the opening (screwed in, a bayonet inside) and the slide-in lid, so far. */
 export const LID_STACK_TOP_TYPES: readonly LidType[] = ["plug", "flat", "cap", "both", "screw", "bayonet"];
 export function lidStackTopFits(options: Pick<LidOptions, "type">) {
   return LID_STACK_TOP_TYPES.includes(options.type);
@@ -2389,10 +2398,10 @@ export type LidError =
   | { code: "screwInNotRound" }
   | { code: "screwInShallow"; height: number }
   | { code: "screwInSmallOpening"; diameter: number }
-  | { code: "bayonetExtras" | "bayonetNotRound" | "bayonetThinWall" | "bayonetNoRoom" }
-  | { code: "bayonetTooLow" | "bayonetRimRound"; height: number }
+  | { code: "bayonetExtras" | "bayonetNotRound" | "bayonetInNotRound" | "bayonetThinWall" | "bayonetNoRoom" | "bayonetInNoRoom" }
+  | { code: "bayonetTooLow" | "bayonetInShallow" | "bayonetRimRound" | "bayonetInRimRound"; height: number }
   | { code: "bayonetGapDeep"; gap: number }
-  | { code: "bayonetShallow"; depth: number }
+  | { code: "bayonetShallow" | "bayonetInShort"; depth: number }
   | { code: "slideExtras" | "slideNotBox" }
   | { code: "slideThinWall"; wall: number }
   | { code: "slideThinLid"; thickness: number }
@@ -2908,16 +2917,21 @@ function rimShoulder(sliceAt: LidSlicer, rim: number, lowest: number): number | 
  * The round body a screw lid's thread or a bayonet's lugs go on, `reach` down from the top of its straight wall, and that
  * top (`wallTop`): as `roundBody` finds it from the rim down, with a wall of at least `minWall`; or else, under a rim
  * rounded or chamfered (`rimShoulder`), the same from where the rounding begins (Discussion #1426). What is refused says
- * why: not round, a wall too thin, or a rounding that leaves too little straight wall below it, down to `lowest`.
+ * why: not round, a wall too thin, or a rounding that leaves too little straight wall below it, down to `lowest`. For a
+ * lid that goes `inside`, the opening must be round there as well, and comes with the body as its `hole`.
  */
-function roundWall(sliceAt: LidSlicer, top: number, rim: number, reach: number, lowest: number, minWall: number, gap: number):
-  { body: RoundBody; wallTop: number } | { error: "notRound" | "thinWall" | "rimRound" } {
-  const atRim = roundBody(sliceAt, rim, top - reach + 0.05, gap);
+function roundWall(sliceAt: LidSlicer, top: number, rim: number, reach: number, lowest: number, minWall: number, gap: number, inside = false):
+  { body: RoundBody & { hole: { radius: number; inner: number } | null }; wallTop: number } | { error: "notRound" | "thinWall" | "rimRound" } {
+  const roundFrom = (from: number, wallTop: number) => {
+    const body = roundBody(sliceAt, from, wallTop - reach + 0.05, gap, inside);
+    return inside && !body?.hole ? null : body;
+  };
+  const atRim = roundFrom(rim, top);
   if (atRim && atRim.wall >= minWall - 1e-9) return { body: atRim, wallTop: top };
   const shoulder = rimShoulder(sliceAt, rim, lowest);
   if (shoulder === null) return { error: atRim ? "thinWall" : "notRound" };
   if (shoulder - reach < lowest) return { error: "rimRound" };
-  const below = roundBody(sliceAt, shoulder, shoulder - reach + 0.05, gap);
+  const below = roundFrom(shoulder, shoulder);
   if (!below) return { error: "notRound" };
   if (below.wall < minWall - 1e-9) return { error: "thinWall" };
   return { body: below, wallTop: shoulder };
@@ -3006,42 +3020,119 @@ export function bayonetPlan(sliceAt: LidSlicer, options: LidOptions, top: number
   // the lugs' outer faces.
   const needed = wallTop - (lugLow - options.bayonetAxialGap + gap - height - BAYONET_MIN_LEDGE);
   if (depth < needed - 1e-9) return { error: { code: "bayonetShallow", depth: Math.ceil(needed * 10 - 1e-6) / 10 } };
-  const count = options.bayonetLugs;
-  // Round the axis, in radians: the lugs' outer faces at `outer`, the cap's ring from `inside` out to its rim's inner face.
   const outer = radius + height;
-  const inside = radius + gap;
   const rimInside = outer + gap;
-  const entry = BAYONET_ENTRY_PLAY / inside;
-  const stop = gap / inside;
+  const lock = bayonetLock(options, size.width, { face: outer, back: rimInside, near: radius + gap, side: 1 });
+  if (!lock) return { error: { code: "bayonetNoRoom" } };
+  return { centre, radius, inner, reach: Math.min(SCREW_REACH, wall / 2), height, ...lock, lugTop, lugLow, from, wallTop, capRadius: rimInside + options.wall };
+}
+
+/** A bayonet lid inside a body's opening as `bayonetInPlan` works it out, in the frame where z is up and the body's rim is at `top`. */
+export type BayonetInPlan = Omit<BayonetPlan, "inner" | "capRadius"> & {
+  /** How near the opening's face comes to the axis: the lugs stand their height further in, the plug keeps the gap. */
+  opening: number;
+  /** How far it lies from the axis at most: the lugs start a little beyond it, in the wall. */
+  openingFar: number;
+  /** How far the plug reaches from the axis, between the lugs: the opening less the gap. */
+  plugRadius: number;
+  /** How far the plug reaches behind the lugs, at the back of its slots: their inner faces less the gap. */
+  coreRadius: number;
+  /** The hole in the plug, its wall inside the slots; 0 where the plug stays solid. */
+  holeRadius: number;
+};
+
+/**
+ * A bayonet lid inside a round body's opening (Discussion #3267), the other way round from `bayonetPlan` as `screwInPlan`
+ * is from `screwPlan`: the lugs stand in from the opening's face and reach into the wall, and the lid is a plate as large
+ * as the body, lying on its rim, with a plug below it that has the L-shaped slots round its outside. The body's outside
+ * stays as it is, and its wall keeps its strength: nothing is cut out of it, so a thin one takes the lugs as well.
+ * Lugs, slots, ledge, stop, rib and turn are those of a bayonet cap, turned inside out: the lugs' undersides slope at 45
+ * degrees back into the wall, the ledge under them the axial gap lower, so both parts print without support. The play is
+ * kept where the plug comes nearest the axis, at the back of its slots, so it is no less anywhere.
+ * The body must be round as for a bayonet cap and its opening too, round the same middle, with BAYONET_MIN_WALL of wall;
+ * the opening must go on SCREW_FLOOR below the plug's end, so the plug stays clear of a floor. The plug is a ring with the
+ * lid's wall inside its slots, BAYONET_MIN_WALL at least, where the hole that leaves is SCREW_IN_MIN_HOLE across or more, and
+ * solid where it is not.
+ */
+export function bayonetInPlan(sliceAt: LidSlicer, options: LidOptions, top: number, bottom: number, rim: number): BayonetInPlan | { error: LidError } {
+  const depth = options.bayonetDepth;
+  const reachDown = Math.round(depth * 10) / 10;
+  if (top - depth < bottom + SCREW_FLOOR) return { error: { code: "bayonetInShallow", height: reachDown } };
+  // Said before the opening's shape is: under a floor there is none, however round it is above.
+  if (sliceAt(rim).opening.length && !sliceAt(Math.max(top - depth - SCREW_FLOOR, bottom + 0.01)).opening.length) return { error: { code: "bayonetInShallow", height: reachDown } };
+  const found = roundWall(sliceAt, top, rim, depth, bottom + SCREW_FLOOR, BAYONET_MIN_WALL, options.gap, true);
+  if ("error" in found) return { error: found.error === "notRound" ? { code: "bayonetInNotRound" } : found.error === "thinWall" ? { code: "bayonetThinWall" } : { code: "bayonetInRimRound", height: reachDown } };
+  const { centre, radius, wall, hole } = found.body;
+  if (!hole) return { error: { code: "bayonetInNotRound" } };
+  const wallTop = found.wallTop;
+  const from = wallTop - depth;
+  if (!sliceAt(Math.max(from - SCREW_FLOOR, bottom + 0.01)).opening.length) return { error: { code: "bayonetInShallow", height: Math.round((top - from) * 10) / 10 } };
+  const size = bayonetLugSize(2 * hole.inner);
+  const height = size.height;
+  const gap = options.gap;
+  if (gap > height / 2 + 1e-9) return { error: { code: "bayonetGapDeep", gap: Math.floor((height / 2) * 100 + 1e-6) / 100 } };
+  const lugTop = wallTop - LUG_TOP_INSET;
+  const lugLow = lugTop - height;
+  // As under a cap: the ledge is height lower out at the gap from the wall than in at the lugs' inner faces.
+  const needed = wallTop - (lugLow - options.bayonetAxialGap + gap - height - BAYONET_MIN_LEDGE);
+  if (depth < needed - 1e-9) return { error: { code: "bayonetInShort", depth: Math.ceil(needed * 10 - 1e-6) / 10 } };
+  const face = hole.inner - height;
+  const coreRadius = face - gap;
+  if (2 * coreRadius < SCREW_IN_MIN_PLUG - 1e-9) return { error: { code: "bayonetInNoRoom" } };
+  const lock = bayonetLock(options, size.width, { face, back: coreRadius, near: coreRadius, side: -1 });
+  if (!lock) return { error: { code: "bayonetInNoRoom" } };
+  const inside = coreRadius - Math.max(options.wall, BAYONET_MIN_WALL);
+  return {
+    centre, radius, opening: hole.inner, openingFar: hole.radius, reach: Math.min(SCREW_REACH, wall / 2), height, ...lock, lugTop, lugLow, from, wallTop,
+    plugRadius: hole.inner - gap, coreRadius, holeRadius: 2 * inside >= SCREW_IN_MIN_HOLE - 1e-9 ? inside : 0,
+  };
+}
+
+/** How a bayonet's lugs turn in their slots, as `bayonetLock` works it out: a part of a `BayonetPlan`. */
+type BayonetLock = Pick<BayonetPlan, "angles" | "turn" | "width" | "half" | "slotHalf" | "stop" | "rib">;
+
+/**
+ * How wide a bayonet's lugs are and how far they turn, as `bayonetPlan` tells, for lugs whose free faces lie `face` from
+ * the axis, at most `widest` wide: `back` is where the slots' back lies, the gap past those faces, and `near` the least
+ * distance from the axis the play round the lugs must be kept at. The rib stands on the slots' back and into the lugs' way:
+ * towards the axis in a cap (`side` 1), away from it on a plug (-1). Null where the lugs do not fit round with room to turn.
+ */
+function bayonetLock(options: LidOptions, widest: number, { face, back, near, side }: { face: number; back: number; near: number; side: 1 | -1 }): BayonetLock | null {
+  const count = options.bayonetLugs;
+  // Round the axis, in radians.
+  const entry = BAYONET_ENTRY_PLAY / near;
+  const stop = options.gap / near;
   // The rib's round stands `detent` past the gap into the lugs' way; it lies behind the locked lug so that the lug's
-  // outer corner keeps the gap from it, and reaches on to where it meets the rim's inner face.
+  // corner keeps the gap from it, and reaches on to where it meets the slots' back.
   const detent = options.bayonetDetent;
+  const middle = face + side * (DETENT_RADIUS - detent);
+  if (detent > 0 && middle <= 0) return null;
   const rib = detent > 0 ? (() => {
-    const middle = outer - detent + DETENT_RADIUS;
-    const behind = Math.acos((outer ** 2 + middle ** 2 - (DETENT_RADIUS + gap) ** 2) / (2 * outer * middle));
-    return { middle, behind, far: behind + Math.acos((rimInside ** 2 + middle ** 2 - DETENT_RADIUS ** 2) / (2 * rimInside * middle)) };
+    const behind = Math.acos((face ** 2 + middle ** 2 - (DETENT_RADIUS + options.gap) ** 2) / (2 * face * middle));
+    return { behind, far: behind + Math.acos((back ** 2 + middle ** 2 - DETENT_RADIUS ** 2) / (2 * back * middle)) };
   })() : null;
+  // On a plug a few mm across, the rib's round is wider than the plug: there is no such corner, and no room.
+  if (rib && !Number.isFinite(rib.far)) return null;
   // A locked lug's back is the turn less its width and the slot's play past the slot; there lie the rib and the margin.
-  const lugWidth = (turn: number) => Math.min(size.width, outer * ((turn * Math.PI) / 180 - entry - (rib?.far ?? 0)) - BAYONET_LEDGE_MARGIN);
+  const lugWidth = (turn: number) => Math.min(widest, face * ((turn * Math.PI) / 180 - entry - (rib?.far ?? 0)) - BAYONET_LEDGE_MARGIN);
   const degrees = (radians: number) => (radians * 180) / Math.PI;
   let turn = bayonetTurn(count);
   if (options.bayonetTurn > 0) {
     // What a turn leaves of the ring between the end of a lug's channel and the next lug's slot, where the ring is
     // nearest the axis: the way to the next lug less the turn, the lug, the slot's play and the stop's gap.
-    const stopLength = (turn: number) => inside * ((2 * Math.PI) / count - (turn * Math.PI) / 180 - lugWidth(turn) / outer - entry - stop);
-    const least = Math.ceil(degrees(entry + (rib?.far ?? 0) + (MIN_LUG_WIDTH + BAYONET_LEDGE_MARGIN) / outer) - 1e-9);
+    const stopLength = (turn: number) => near * ((2 * Math.PI) / count - (turn * Math.PI) / 180 - lugWidth(turn) / face - entry - stop);
+    const least = Math.ceil(degrees(entry + (rib?.far ?? 0) + (MIN_LUG_WIDTH + BAYONET_LEDGE_MARGIN) / face) - 1e-9);
     let most = MAX_BAYONET_TURN;
     while (most > least && stopLength(most) < BAYONET_MIN_STOP - 1e-9) most -= 1;
-    if (stopLength(most) < BAYONET_MIN_STOP - 1e-9) return { error: { code: "bayonetNoRoom" } };
+    if (stopLength(most) < BAYONET_MIN_STOP - 1e-9) return null;
     turn = clamp(options.bayonetTurn, least, most);
   }
   const width = lugWidth(turn);
-  if (width < MIN_LUG_WIDTH - 1e-9) return { error: { code: "bayonetNoRoom" } };
-  const half = degrees(width / 2 / outer);
+  if (width < MIN_LUG_WIDTH - 1e-9) return null;
+  const half = degrees(width / 2 / face);
   return {
-    centre, radius, inner, reach: Math.min(SCREW_REACH, wall / 2), angles: Array.from({ length: count }, (_, index) => -90 + (360 * index) / count), turn,
-    height, width, half, slotHalf: half + degrees(entry), stop: degrees(stop), rib: rib ? { middle: rib.middle, behind: degrees(rib.behind) } : null,
-    lugTop, lugLow, from, wallTop, capRadius: rimInside + options.wall,
+    angles: Array.from({ length: count }, (_, index) => -90 + (360 * index) / count), turn, width, half, slotHalf: half + degrees(entry), stop: degrees(stop),
+    rib: rib ? { middle, behind: degrees(rib.behind) } : null,
   };
 }
 
@@ -3867,6 +3958,30 @@ function screwInSolids(runtime: ManifoldToplevel, plan: ScrewInPlan, options: Li
 }
 
 /**
+ * Draws parts turned about a body's axis at `centre`: a profile of (distance from the axis, height) points turned from
+ * `start` degrees on by `degrees`, anticlockwise seen from above, with a point every SCREW_STEP or so round `radius`.
+ */
+function profilesTurned(runtime: ManifoldToplevel, centre: Point, radius: number, created: { delete?: () => void }[]) {
+  const sides = Math.min(512, Math.max(96, 4 * Math.ceil((2 * Math.PI * radius) / SCREW_STEP / 4)));
+  return (points: [number, number][], start: number, degrees: number) => {
+    const profile = keep(created, new runtime.CrossSection([points], "NonZero"));
+    const solid = keep(created, profile.revolve(Math.max(2, Math.ceil((sides * degrees) / 360)), degrees));
+    return keep(created, keep(created, solid.rotate([0, 0, start])).translate([centre[0], centre[1], 0]));
+  };
+}
+
+/** A bayonet's ribs as upright round bars behind each locked lug, from below the lid's mouth to above the rim: the caller keeps what lies in the channel. */
+function bayonetRibs(runtime: ManifoldToplevel, plan: Pick<BayonetPlan, "angles" | "centre" | "from" | "half" | "rib">, top: number, created: { delete?: () => void }[]) {
+  const { rib } = plan;
+  if (!rib) return [];
+  return plan.angles.map((angle) => {
+    const at = ((angle - plan.half - rib.behind) * Math.PI) / 180;
+    const disc = keep(created, keep(created, runtime.CrossSection.circle(DETENT_RADIUS, 48)).translate([plan.centre[0] + rib.middle * Math.cos(at), plan.centre[1] + rib.middle * Math.sin(at)]));
+    return keep(created, keep(created, disc.extrude(top - plan.from + 2)).translate([0, 0, plan.from - 1]));
+  });
+}
+
+/**
  * The two parts of a bayonet lid, in the frame where z is up, as they sit locked: the lugs for the body and the cap.
  * Each is a profile seen from the side (distance from the axis, height) turned about the axis, with a point every
  * SCREW_STEP or so round the cap, so the faces that come close keep their gap everywhere.
@@ -3884,14 +3999,7 @@ function screwInSolids(runtime: ManifoldToplevel, plan: ScrewInPlan, options: Li
  *   locked lug, the gap behind it: it reaches the detent past the gap into the lug's way.
  */
 function bayonetSolids(runtime: ManifoldToplevel, plan: BayonetPlan, options: LidOptions, top: number, created: { delete?: () => void }[]) {
-  const sides = Math.min(512, Math.max(96, 4 * Math.ceil((2 * Math.PI * plan.capRadius) / SCREW_STEP / 4)));
-  // A profile of (distance from the axis, height) points turned about the body's axis from `start` degrees on by
-  // `degrees`, anticlockwise seen from above: the profile's x is the distance, its y the height.
-  const turned = (points: [number, number][], start: number, degrees: number) => {
-    const profile = keep(created, new runtime.CrossSection([points], "NonZero"));
-    const solid = keep(created, profile.revolve(Math.max(2, Math.ceil((sides * degrees) / 360)), degrees));
-    return keep(created, keep(created, solid.rotate([0, 0, start])).translate([plan.centre[0], plan.centre[1], 0]));
-  };
+  const turned = profilesTurned(runtime, plan.centre, plan.capRadius, created);
   const unionOf = (solids: ManifoldSolid[]) => (solids.length === 1 ? solids[0] : keep(created, runtime.Manifold.union(solids)));
   const gap = options.gap;
   const outer = plan.radius + plan.height;
@@ -3914,18 +4022,50 @@ function bayonetSolids(runtime: ManifoldToplevel, plan: BayonetPlan, options: Li
   });
   const plate = turned([[0, top], [plan.capRadius, top], [plan.capRadius, top + options.thickness], [0, top + options.thickness]], 0, 360);
   const parts = [keep(created, ring.subtract(unionOf(cuts))), plate];
-  const { rib } = plan;
-  if (rib) {
+  if (plan.rib) {
     // Upright, so it prints as it stands on the plate; kept to the channel, reaching DETENT_OVERLAP into the cap round it.
-    const ribs = plan.angles.map((angle) => {
-      const at = ((angle - half - rib.behind) * Math.PI) / 180;
-      const disc = keep(created, keep(created, runtime.CrossSection.circle(DETENT_RADIUS, 48)).translate([plan.centre[0] + rib.middle * Math.cos(at), plan.centre[1] + rib.middle * Math.sin(at)]));
-      return keep(created, keep(created, disc.extrude(top - plan.from + 2)).translate([0, 0, plan.from - 1]));
-    });
+    const ribs = bayonetRibs(runtime, plan, top, created);
     const room = turned([[inside, ledge(inside) - DETENT_OVERLAP], [rimInside + DETENT_OVERLAP, ledge(rimInside + DETENT_OVERLAP) - DETENT_OVERLAP], [rimInside + DETENT_OVERLAP, top + DETENT_OVERLAP], [inside, top + DETENT_OVERLAP]], 0, 360);
     parts.push(keep(created, unionOf(ribs).intersect(room)));
   }
   return { lugs, cap: keep(created, runtime.Manifold.union(parts)) };
+}
+
+/**
+ * The two parts of a bayonet lid inside the opening (Discussion #3267), in the frame where z is up, as they sit locked:
+ * `bayonetSolids` turned inside out.
+ * - Each lug stands from `reach` inside the wall in to `height` before the opening's face, with the same flat top, upright
+ *   free face and underside at 45 degrees, to be grouped with the body.
+ * - The lid is a plate as large as the body on its rim and a plug below it down to `from`, the gap from the opening's
+ *   face, its end's edge cut back at 45 degrees. Round its outside it has, for each lug, a slot from its end up to the
+ *   plate and from it the channel the lug turns in, with the ledge, the stop and the rib as in a cap. The plug is a ring
+ *   with a hole up to the plate, or solid where the hole would be too narrow. Turned over, the lid prints on its plate.
+ */
+function bayonetInSolids(runtime: ManifoldToplevel, plan: BayonetInPlan, options: LidOptions, top: number, created: { delete?: () => void }[]) {
+  const turned = profilesTurned(runtime, plan.centre, plan.radius, created);
+  const unionOf = (solids: ManifoldSolid[]) => (solids.length === 1 ? solids[0] : keep(created, runtime.Manifold.union(solids)));
+  const { half, plugRadius, coreRadius, holeRadius } = plan;
+  const face = plan.opening - plan.height;
+  const root = plan.openingFar + plan.reach;
+  const lugs = unionOf(plan.angles.map((angle) => turned([[face, plan.lugTop], [face, plan.lugLow], [root, plan.lugLow - (root - face)], [root, plan.lugTop]], angle - half, 2 * half)));
+  // The ledge's slope at a distance from the axis: the lugs' underside, the axial gap lower.
+  const ledge = (distance: number) => plan.lugLow - options.bayonetAxialGap - (distance - face);
+  const plug = turned([[holeRadius, top], [holeRadius, plan.from], [plugRadius - BAYONET_MOUTH, plan.from], [plugRadius, plan.from + BAYONET_MOUTH], [plugRadius, top]], 0, 360);
+  // As in a cap, the slot reaches a little further into the plug than the channel, so the two never share a face there.
+  const cuts = plan.angles.flatMap((angle) => {
+    const slot = angle - plan.turn;
+    return [
+      turned([[coreRadius - SLOT_EXTRA, plan.from - 1], [plugRadius + 1, plan.from - 1], [plugRadius + 1, top + 1], [coreRadius - SLOT_EXTRA, top + 1]], slot - plan.slotHalf, 2 * plan.slotHalf),
+      turned([[coreRadius, ledge(coreRadius)], [plugRadius + 1, ledge(plugRadius + 1)], [plugRadius + 1, top + 1], [coreRadius, top + 1]], slot, plan.turn + half + plan.stop),
+    ];
+  });
+  const plate = turned([[0, top], [plan.radius, top], [plan.radius, top + options.thickness], [0, top + options.thickness]], 0, 360);
+  const parts = [keep(created, plug.subtract(unionOf(cuts))), plate];
+  if (plan.rib) {
+    const room = turned([[coreRadius - DETENT_OVERLAP, ledge(coreRadius - DETENT_OVERLAP) - DETENT_OVERLAP], [plugRadius, ledge(plugRadius) - DETENT_OVERLAP], [plugRadius, top + DETENT_OVERLAP], [coreRadius - DETENT_OVERLAP, top + DETENT_OVERLAP]], 0, 360);
+    parts.push(keep(created, unionOf(bayonetRibs(runtime, plan, top, created)).intersect(room)));
+  }
+  return { lugs, lid: keep(created, runtime.Manifold.union(parts)) };
 }
 
 /**
@@ -4668,9 +4808,10 @@ export type LidScrew = { thread: ManifoldSolid | null; pitch: number; turns: num
 /**
  * A bayonet lid's: the lugs for the body (one solid, to be grouped with it, in the scene's frame), how many, how far the
  * cap turns to lock in degrees, how far a lug stands out and how wide it is, and how wide the cap is across, in mm;
- * `rimRounding` as for a screw lid.
+ * `rimRounding` as for a screw lid. With its lugs `inside` the opening, `diameter` is how wide the plug is across, and
+ * `hollow` whether it is a ring; a cap never is.
  */
-export type LidBayonet = { lugs: ManifoldSolid; count: number; turn: number; height: number; width: number; diameter: number; rimRounding: number };
+export type LidBayonet = { lugs: ManifoldSolid; count: number; turn: number; height: number; width: number; diameter: number; inside: boolean; hollow: boolean; rimRounding: number };
 
 /**
  * A slide-in lid's: the cut for the body (the grooves and where its wall is cut down, one solid to cut out of it, in the
@@ -5620,9 +5761,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       return { error: { code: rimOpenAtSide(outline, created) ? "sideOpen" : "notOpen" } };
     }
     // A screw lid's rim and a screw-in lid's plug reach down as far as their thread does, a bayonet's by its own depth, not by `depth`; a slide-in lid has neither lip nor rim.
-    if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && options.type !== "bayonet" && !lidSlides(options) && options.depth >= height) return { error: { code: "tooShallow" } };
+    if (options.type !== "flat" && options.type !== "screw" && options.type !== "screwIn" && !lidIsBayonet(options) && !lidSlides(options) && options.depth >= height) return { error: { code: "tooShallow" } };
     // A screw lid holds by its thread alone, screwed on or in, and a bayonet lid by its lugs, all turned to close.
-    if (!lidTakesExtras(options) && (options.magnets || options.cornerScrews || options.hinge || options.clickBumps || options.handle !== "none")) return { error: { code: options.type === "bayonet" ? "bayonetExtras" : "screwExtras" } };
+    if (!lidTakesExtras(options) && (options.magnets || options.cornerScrews || options.hinge || options.clickBumps || options.handle !== "none")) return { error: { code: lidIsBayonet(options) ? "bayonetExtras" : "screwExtras" } };
     // A slide-in lid holds in its grooves and slides out: no rim under its plate for magnets, nor a side to hinge on.
     if (!lidTakesMagnets(options) && lidTakesExtras(options) && (options.magnets || options.cornerScrews || options.hinge)) return { error: { code: "slideExtras" } };
     // Screws go where the magnets would: the corners hold one or the other.
@@ -6031,6 +6172,7 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
     let screw: { plan: ScrewPlan; thread: ManifoldSolid | null; flush: boolean } | null = null;
     let screwIn: { plan: ScrewInPlan; thread: ManifoldSolid } | null = null;
     let bayonet: { plan: BayonetPlan; lugs: ManifoldSolid } | null = null;
+    let bayonetIn: { plan: BayonetInPlan; lugs: ManifoldSolid } | null = null;
     let grip: LidGrip | null = null;
     // A screw or bayonet cap with its finger notches, if it has any, and then its top rim rounded or chamfered: over the
     // ridges, so they are rounded too.
@@ -6040,6 +6182,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const gripped = grip ? capWithGrip(runtime, cap, centre, capRadius, low, plateTop, grip, options.wall, created) : cap;
       return capWithTopEdge(runtime, gripped, centre, grip ? grip.outer : capRadius, plateTop, options, created);
     };
+    // An opening right through the body is cut through a lid with a plug that turns in it only within `clear` of the axis: one
+    // that reaches into the plug's wall, its thread or its slots (a tube narrower lower down) would cut them away.
+    const insidePlug = (area: CrossSection, centre: Point, clear: number) => farthestFrom(area.toPolygons() as Point[][], centre) <= clear + 1e-6;
     let slide: { plan: SlidePlan; cuts: ManifoldSolid; bumps: number; stops: number; stopBumps: number } | null = null;
     const sliceAt: LidSlicer = (z) => {
       const cut = keep(created, up.slice(z));
@@ -6146,16 +6291,21 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const solids = screwInSolids(runtime, plan, options, top, created);
       parts.push(solids.lid);
       screwIn = { plan, thread: solids.thread };
-      // An opening right through the body is cut through the lid only inside the plug: one that reaches into the plug's
-      // wall or its thread (a tube narrower lower down) would cut them away. Open through, only inside the ring's hole.
-      const clear = options.openThrough ? plan.holeRadius : plan.plugRadius - plan.depth - SCREW_MIN_WALL;
-      if (through && (through.area.toPolygons() as Point[][]).some((ring) => ring.some(([x, y]) => Math.hypot(x - plan.centre[0], y - plan.centre[1]) > clear + 1e-6))) through = null;
+      // Open through, only inside the ring's hole.
+      if (through && !insidePlug(through.area, plan.centre, options.openThrough ? plan.holeRadius : plan.plugRadius - plan.depth - SCREW_MIN_WALL)) through = null;
     } else if (options.type === "bayonet") {
       const plan = bayonetPlan(sliceAt, options, top, box.min[2], rim);
       if ("error" in plan) return { error: plan.error };
       const solids = bayonetSolids(runtime, plan, options, top, created);
       parts.push(finishedCap(solids.cap, plan.centre, plan.capRadius, plan.from));
       bayonet = { plan, lugs: solids.lugs };
+    } else if (options.type === "bayonetIn") {
+      const plan = bayonetInPlan(sliceAt, options, top, box.min[2], rim);
+      if ("error" in plan) return { error: plan.error };
+      const solids = bayonetInSolids(runtime, plan, options, top, created);
+      parts.push(solids.lid);
+      bayonetIn = { plan, lugs: solids.lugs };
+      if (through && !insidePlug(through.area, plan.centre, plan.coreRadius - BAYONET_MIN_WALL)) through = null;
     } else if (lidSlides(options)) {
       // Worked out with the box turned back square, if it stands turned on the plate (`slideBoxTurn`), and the wall it
       // slides in through at the front, then turned back: the side's turn to the back and half a turn more, and the box's.
@@ -7830,7 +7980,13 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       const lugs = bayonet.lugs.transform(UP_TO_SCENE);
       handed.add(lugs);
       const { plan } = bayonet;
-      bayonetResult = { lugs, count: plan.angles.length, turn: plan.turn, height: plan.height, width: plan.width, diameter: capWidth(plan.capRadius), rimRounding: top - plan.wallTop };
+      bayonetResult = { lugs, count: plan.angles.length, turn: plan.turn, height: plan.height, width: plan.width, diameter: capWidth(plan.capRadius), inside: false, hollow: false, rimRounding: top - plan.wallTop };
+    }
+    if (bayonetIn) {
+      const lugs = bayonetIn.lugs.transform(UP_TO_SCENE);
+      handed.add(lugs);
+      const { plan } = bayonetIn;
+      bayonetResult = { lugs, count: plan.angles.length, turn: plan.turn, height: plan.height, width: plan.width, diameter: 2 * plan.plugRadius, inside: true, hollow: plan.holeRadius > 0, rimRounding: top - plan.wallTop };
     }
     const flipTopResult: LidFlipTop | undefined = flipTop
       ? { opening: flipTop.opening, flap: 2 * flipTop.radius, hingeWidth: flipTop.hingeWidth, hingeLength: flipTop.hingeLength, hingeThickness: flipTop.hingeThickness }
@@ -8023,6 +8179,16 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
       return t("lid.error.bayonetExtras");
     case "bayonetNotRound":
       return t("lid.error.bayonetNotRound");
+    case "bayonetInNotRound":
+      return t("lid.error.bayonetInNotRound");
+    case "bayonetInShallow":
+      return t("lid.error.bayonetInShallow", { height: len(error.height) });
+    case "bayonetInRimRound":
+      return t("lid.error.bayonetInRimRound", { height: len(error.height) });
+    case "bayonetInShort":
+      return t("lid.error.bayonetInShort", { depth: len(error.depth) });
+    case "bayonetInNoRoom":
+      return t("lid.error.bayonetInNoRoom");
     case "bayonetThinWall":
       return t("lid.error.bayonetThinWall", { wall: len(BAYONET_MIN_WALL) });
     case "bayonetTooLow":
@@ -8138,7 +8304,7 @@ export type LidShapeHandle = { style: Exclude<LidHandle, "none">; notch: Workpla
 export type LidShapeScrew = { thread: WorkplaneShape | null; pitch: number; turns: number; depth: number; diameter: number; standard: LidThreadStandard; capOnly: LidCapOnly | null; inside: boolean; hollow: boolean; rimRounding: number; flushBase?: boolean; openThrough?: number };
 
 /** With a bayonet lid, the lugs for the body (one mesh, grouped with it as a screw lid's thread is), the turn and the sizes. */
-export type LidShapeBayonet = { lugs: WorkplaneShape; count: number; turn: number; height: number; width: number; diameter: number; rimRounding: number };
+export type LidShapeBayonet = { lugs: WorkplaneShape; count: number; turn: number; height: number; width: number; diameter: number; inside: boolean; hollow: boolean; rimRounding: number };
 
 /**
  * With a slide-in lid, the cut for the body (a hole grouped with it, as a flush hinge's slots are), the side the lid slides
@@ -8580,8 +8746,8 @@ export async function lidForShapes(targets: readonly WorkplaneShape[], given: Li
     if (result.bayonet) {
       const lugs = splitShapeFromWorldPositions(source, positionsOf(result.bayonet.lugs.getMesh()), createLocalId(`${partId}-lugs`), t("lid.bayonetLugsName", { name: displayShapeName(source) }));
       if (!lugs) return { lid: null, error: lidErrorMessage({ code: "empty" }) };
-      const { count, turn, height, width, diameter, rimRounding } = result.bayonet;
-      bayonet = { lugs: canonicalizeShape({ ...lugs, hidden: false }), count, turn, height, width, diameter, rimRounding };
+      const { count, turn, height, width, diameter, inside, hollow, rimRounding } = result.bayonet;
+      bayonet = { lugs: canonicalizeShape({ ...lugs, hidden: false }), count, turn, height, width, diameter, inside, hollow, rimRounding };
     }
     let tether: LidShapeTether | undefined;
     if (result.tether) {

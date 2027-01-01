@@ -4,6 +4,9 @@ import { subscribeToToolbarSize } from "@/lib/toolbarSize";
 import { editorStageActive } from "@/lib/editorKeyTargets";
 import { escapeWasHandled, markEscapeHandled } from "@/lib/escapeHandled";
 
+/** Sent to the ribbon's content to shut every opened folded group and drop a pending one (a group's menu opens). */
+export const CLOSE_FOLDED_GROUPS_EVENT = "layerling:close-folded-groups";
+
 /** How long the pointer rests on a folded group before it opens, and how long it may be away before it closes, in ms. */
 const OPEN_DELAY = 120;
 const CLOSE_DELAY = 300;
@@ -161,6 +164,11 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       closeAll();
       markEscapeHandled(event);
     };
+    const onCloseAll = () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+      closeAll();
+    };
+    content.addEventListener(CLOSE_FOLDED_GROUPS_EVENT, onCloseAll);
     content.addEventListener("pointerover", onPointerOver);
     content.addEventListener("pointerout", onPointerOut);
     content.addEventListener("click", onClick);
@@ -170,6 +178,7 @@ export function useToolbarCollapse(contentRef: RefObject<HTMLElement | null>, en
       observer?.disconnect();
       stopSizeChange();
       timers.forEach((timer) => window.clearTimeout(timer));
+      content.removeEventListener(CLOSE_FOLDED_GROUPS_EVENT, onCloseAll);
       content.removeEventListener("pointerover", onPointerOver);
       content.removeEventListener("pointerout", onPointerOut);
       content.removeEventListener("click", onClick);

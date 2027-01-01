@@ -60,7 +60,7 @@ Gdy grupa staje się dłuższa, szersza albo wyższa, jej części rozciągają 
 
 Płyta z otworem 5 mm od każdego narożnika i rowkiem pośrodku, wydłużona o 40 mm, zachowuje więc okrągłe otwory 5 mm od narożników i rowek pośrodku. Nie stoi za tym żaden solver więzów i niczego nie ustawiasz część po części: ta sama reguła obowiązuje wszystkie części, więc z góry wiesz, co się stanie. Obrócona część liczy się z prostopadłościanem, który zajmuje w grupie, i pozostaje obrócona; grupa wewnątrz grupy liczy się jako jedna część. Gdy taka grupa wewnętrzna się rozciąga, bo sięga przez całość, w jej środku obowiązuje ta sama reguła, więc zgrupowane razem otwory też zostają okrągłe. Gdy ciągniesz uchwyt, grupa rozciąga się w całości; gdy go puścisz, jest budowana od nowa, w tym samym kroku cofania. Jeśli grupa stanie się mniejsza, niż część potrzebuje razem ze swoją odległością, ta część jak dotąd zmniejsza się razem z nią, a komunikat o tym informuje. Grupa odbita lustrzanie, zwężana lub skręcona oraz grupa z własnymi zaokrągleniami, fazowaniami lub teksturą zawsze rozciąga wszystko. Wybrane dla grupy, która jest już rozciągnięta, ustawienie od razu rozmieszcza jej części na nowo.
 
-Gwinty w grupie o zmienionym rozmiarze rządzą się własną zasadą, niezależnie od tego, czy grupa się rozciąga, czy zachowuje części. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie albo maleje na średnicy razem z nim, gdy oba kierunki w poprzek osi zmieniają się równo. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Gwint w płycie lub bez takiej okrągłej ścianki zachowuje swój rozmiar, aby śruba nadal pasowała.
+Gwinty w grupie o zmienionym rozmiarze rządzą się własną zasadą, niezależnie od tego, czy grupa się rozciąga, czy zachowuje części. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie albo maleje na średnicy razem z nim, gdy oba kierunki w poprzek osi zmieniają się równo. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Gwint w płycie lub bez takiej okrągłej ścianki zachowuje swój rozmiar, aby śruba nadal pasowała. Otwór gwintowany wycięty wprost w cienkim okrągłym pierścieniu, bez własnego otworu, także rośnie razem z pierścieniem.
 
 ![Płyta z otworem 5 mm od każdego narożnika i rowkiem pośrodku, wydłużona o 40 mm z opcją „Zachowaj otwory i małe części”: otwory są nadal okrągłe i 5 mm od narożników, rowek nadal pośrodku.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Czasem części mają tylko trzymać się razem, nie stając się jednym, na prz
 ![Kula na słupku na płycie, stopione razem: przejścia są łagodne, krawędzie płyty pozostają ostre.](shot:blend)
 
 {{ui:editor.tool.adapter}} łączy dwie bryły trzecią: zaznacz dwie z odstępem między nimi, a nowa bryła pobiegnie od obrysu końca jednej do obrysu końca drugiej. Okrągłe przyłącze na kwadratowy kanał, koło zębate na wałek, którego zęby biegną dalej w adapterze, łuk z góry na bok. Inaczej niż {{ui:editor.tool.hull}} nie owija obu brył: pozostają bez zmian, a adapter jest osobną bryłą. Okno znajduje dwa końce zwrócone ku sobie i pokazuje adapter, zanim go utworzysz; dla każdej bryły można też wybrać inną stronę. Aby wybrać stronę bezpośrednio na modelu, naciśnij {{ui:adapter.pick}} i kliknij ją na jednej z obu brył; ściana pochyła lub okrągła przyjmuje stronę, która jest jej najbliższa. W środku jest wypełniony, ma przelot ze ścianką ({{ui:adapter.inside.wall}}) albo przelot od otworu jednej bryły do otworu drugiej ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} zamienia proste ścianki w krzywe, a {{ui:adapter.reach}} pozwala adapterowi zacząć się wewnątrz brył, przy zaokrąglonych końcach albo żeby późniejsza grupa dobrze je połączyła. {{ui:adapter.keepSize}} prowadzi adapter po krzywej i utrzymuje na łuku taką samą grubość jak na końcach, na przykład dla rury lub węża; bez tego ukośny lub wygięty odcinek robi się cieńszy. Między dwoma różnymi końcami rozmiar zmienia się wtedy równomiernie. Podobnie jak otoczka, adapter jest siatką, więc okrągłe kształty mają widoczne płaskie ścianki.
+
+Koniec może też wsuwać się na swoją bryłę, dzięki czemu adapter można znów zdjąć. Dla każdej bryły wybierz {{ui:adapter.join.plug}} lub {{ui:adapter.join.sleeve}}: czop wchodzi w otwór bryły, tuleja nachodzi na jej zewnętrzną stronę, a oba podążają za tamtejszym obrysem, okrągłym lub nie. {{ui:adapter.joinDepth}} wynosi na początku 10 mm, {{ui:adapter.joinGap}} 0,2 mm z każdej strony albo tyle, ile luz twojej drukarki, gdy zmierzysz go testem pasowania. Bryła musi zachować szerokość na całej tej głębokości; gdzie tak nie jest, okno o tym mówi.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Połowy są zwykłymi siatkami: ustawienia takie jak liczba boków walca albo na
 Grupa jest wyjątkiem: podzielona bez łączników zamienia się w dwie grupy. Część przecięta przez płaszczyznę zostaje rozcięta i staje się siatką, każda inna trafia na swoją stronę bez zmian, a otwór grupy przecięty przez płaszczyznę trafia w całości do obu połówek, więc pozostaje tym samym okrągłym otworem. {{ui:editor.tool.ungroup}} przywraca części każdej połówki. Z łącznikami grupa jest cięta jako jedna bryła, tak samo jak otoczka, część wspólna, przejście oraz grupa odbita, zdeformowana albo mająca własne zaokrąglenia, fazy, teksturę lub owinięcie.
 
 Zaimportowana siatka potrzebuje zamkniętej powierzchni, żeby dało się ją podzielić, zgrupować albo przyciąć. Jeśli ma otwory, na przykład niezamknięte oczy figurki albo pęknięcie w skanie, layerling najpierw zamyka je płaską zaślepką i mówi, ile ich zamknął. Zamyka małe otwory i płaskie otwory dowolnej wielkości. Duży otwór o wygiętym brzegu zostawia Tobie i informuje o tym komunikat. Zamknij go w programie, z którego pochodzi model, albo narzędziem do naprawy siatek i zaimportuj ponownie.
+
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} w sekcji {{ui:editor.section.splitShape}} to narzędzie, które tnie płaską bryłę na elementy puzzli. Bryła może mieć dowolny kontur: płytka, serce, plakietka z imieniem, zaimportowany rysunek. Namalowany na niej obrazek, na przykład poleceniem {{ui:referenceImage.paint}} na karcie obrazu referencyjnego, a także wypukłe lub wygrawerowane litery zostają na elementach, podobnie jak otwory w bryle.
+
+![Niebieska płytka z wypukłym sercem pocięta na elementy puzzli, a obok niej ramka z cięciami zaznaczonymi na dnie.](shot:jigsaw-puzzle)
+
+Zaznacz bryłę (kilka części zostaje połączonych, a otwory wśród nich odjęte) i kliknij {{ui:editor.tool.jigsaw}}. Białe linie na bryle pokazują, gdzie zostanie pocięta, i zmieniają się z każdym ustawieniem:
+
+- {{ui:jigsaw.columns}} i {{ui:jigsaw.rows}}: ile będzie elementów. Poniżej okno podaje, jak duży jest każdy z nich. Gdy bryła nie jest prostokątem, niektóre miejsca przy krawędzi byłyby za małe na własny element; zostają wtedy dołączone do sąsiedniego, więc serce ma kilka elementów mniej niż płytka.
+- {{ui:jigsaw.play}}: szczelina wokół każdego elementu, na początku 0,2 mm. Gdy zmierzysz luz swojej drukarki testem pasowania (w rozdziale o drukowaniu), wartość zaczyna się od niego.
+- {{ui:jigsaw.tabShape}} i {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} mają klasyczną główkę, {{ui:jigsaw.tabShape.wide}} są niższe i szersze, {{ui:jigsaw.tabShape.angular}} wyglądają jak w piankowych puzzlach podłogowych dla dzieci. Każda główka jest szersza niż jej szyjka, więc elementy trzymają się nawzajem. Tam, gdzie wypustka znalazłaby się za blisko krawędzi, otworu albo innej wypustki, sama odsuwa się na bok lub robi się mniejsza.
+- {{ui:jigsaw.irregular}}: przy 0 wszystkie cięcia są proste, a elementy podobne do siebie; im wyższa wartość, tym wyraźniej widać, że każdy element ma tylko jedno miejsce.
+- {{ui:jigsaw.another}} miesza cięcia na nowo. Liczba w polu {{ui:jigsaw.seed}} przywraca te same puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} zostawia elementy tak, jak leżą w ułożonych puzzlach. Dzięki szczelinie między nimi możesz je tak wydrukować wszystkie naraz. {{ui:jigsaw.result.apart}} kładzie każdy element oddzielnie, a {{ui:jigsaw.spread}} określa, jak daleko.
+- {{ui:jigsaw.numbers}}: na spodzie każdego elementu zostaje wygrawerowany numer, co pomaga przy puzzlach bez obrazka.
+- {{ui:jigsaw.tray}}: obok puzzli pojawia się ramka, w którą się je układa. Gdy włączysz {{ui:jigsaw.trayLines}}, widać w niej, gdzie pasuje każdy element, co jest dobre dla małych dzieci.
+
+{{ui:jigsaw.apply}} wstawia elementy w miejsce bryły jako zestaw. {{ui:editor.tool.ungroup}} pozwala przesuwać pojedyncze elementy, a jedno Cofnij przywraca bryłę. Ramka jest osobną bryłą. Także bryła, która stoi albo leży obrócona, jest cięta prostopadle do swojej płaskiej strony.
+
+Jeśli bryła jest dokładna, każdy element też jest dokładną bryłą CAD: trafia do pliku STEP z płaskimi i okrągłymi ściankami i można go zaokrąglać i fazować. Elementy zaimportowanej siatki, na przykład z pliku STL, pozostają siatkami, tak samo jak ramka, która ma na dnie cięcia ponad 60 elementów. Mniej więcej od 120 elementów cięcie chwilę trwa; najwięcej może ich być 400.
+
+> **Wskazówka:** Najpierw wydrukuj małe puzzle złożone z 2 × 2 elementów i sprawdź, czy luz pasuje do twojej drukarki. Jeśli elementy sklejają się tylko na dole, rozlała się pierwsza warstwa: włącz w slicerze kompensację stopy słonia. Płytka o grubości od 3 do 4 mm dobrze leży w dłoni.
+
+> **Dzieci:** Małe elementy nie są dla dzieci poniżej 3 lat, bo mogłyby je połknąć. Co przechodzi przez rolkę po papierze toaletowym, jest dla nich za małe.
 
 ## Rozdzielanie części
 

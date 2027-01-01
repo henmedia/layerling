@@ -1,0 +1,79 @@
+{
+  "on": "켜짐",
+  "off": "꺼짐",
+  "freeText": "자유 입력",
+  "typeRange": "({low}~{high} 직접 입력 가능)",
+  "typeUpTo": "(최대 {high}까지 직접 입력 가능)",
+  "typeDownTo": "(최소 {low}까지 직접 입력 가능)",
+  "above": "{value} 초과",
+  "andMore": "{list} 외 {count}개",
+  "condition": "{label}: {value}",
+  "or": "또는",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "선택한 바디에 쓰는 도구이며, 전용 창이 있습니다.",
+  "noteNameTag": "이름, 레이어, 열쇠고리는 “{t:shape.nameTag}” 카드에서 설정합니다. 글자에는 “{t:shape.text}”의 설정이 적용됩니다.",
+  "noteWormGearSet": "웜과 웜 휠을 배치합니다. 둘 다 “{t:inspector.gearType}” 항목을 포함한 “{t:shape.gear}”의 설정을 갖습니다.",
+  "noteGridfinity": "칸, 칸막이, 라벨은 전용 카드에서 설정합니다.",
+  "noteBentTube": "구간(길이와 굽힘 각도)은 전용 카드에서 설정합니다.",
+  "noteArchPart": "스타일과 모델은 “{t:shape.archPart}” 카드에서 고르며, 이 카드에서 벽의 개구부도 추가할 수 있습니다.",
+  "windowIconTag": "전용 창에서 SVG, PNG, JPG 파일로 만든 다음 “{t:iconTag.title}” 카드에서 조정합니다.",
+  "windowQrCode": "전용 창에서 텍스트로 만듭니다.",
+  "windowLightLetters": "전용 창에서 텍스트, 납작한 바디 또는 SVG 파일로 만듭니다. ‘텍스트와 설정 변경’을 누르면 창이 다시 열립니다.",
+  "windowToolInsert": "전용 창에서 공구 사진이나 그림으로 만들며, 바닥은 Gridfinity 또는 일반 상자입니다. “{t:toolInsert.edit}” 버튼을 누르면 창이 다시 열립니다.",
+  "boardWithCamera": "{t:sbcBoard.board}: 카메라가 있는 보드",
+  "upThroughLid": "리본 케이블, GPIO 헤더 또는 카메라 렌즈의 위쪽 뚜껑 관통: {on}",
+  "title": "도형과 설정",
+  "coverTitleStart": "도형과",
+  "coverTitleEnd": "설정",
+  "coverText": "도형 라이브러리 전체와 모든 설정의 시작값, 범위, 기능을 담았습니다.",
+  "version": "버전 {version}",
+  "shapeCount": "도형 {count}개",
+  "sectionCount": "섹션 {count}개",
+  "howToTitle": "이 카탈로그 읽는 법",
+  "howToPage": "읽는 법",
+  "howToLead": "라이브러리의 모든 도형과 그 속성 패널의 모든 설정을, 프로그램이 직접 보여 주는 이름, 범위, 선택 항목, 도움말과 함께 실었습니다. 프로그램에서 생성되므로 {version} 버전과 일치합니다.",
+  "howTo": [
+    [
+      "범위 또는 선택 항목",
+      "숫자의 경우 슬라이더가 제공하는 범위입니다. 길이는 mm, 각도는 도 단위입니다. + 표시는 입력란에 더 큰 값을 {maximum}까지 입력할 수 있다는 뜻이며, 직접 입력의 한계가 다른 경우에는 그 한계를 표시합니다. 일부 한계는 도형 크기에 따라 달라지며, 라이브러리에서 새로 꺼낸 도형을 기준으로 적었습니다."
+    ],
+    [
+      "시작값",
+      "새 도형이 갖는 값입니다. 저장한 사용자 기본값이나 프린터에서 측정한 맞춤값에 따라 달라질 수 있습니다."
+    ],
+    [
+      "표시 조건: …",
+      "이 설정은 다른 설정이 표시된 값일 때만 나타납니다. 예를 들어 스위치가 켜짐 또는 꺼짐이거나 숫자가 0보다 클 때입니다."
+    ],
+    [
+      "솔리드 또는 구멍",
+      "모든 도형은 솔리드 아니면 구멍입니다. 구멍은 함께 그룹으로 묶은 솔리드에서 재료를 덜어 냅니다. 색상은 “{t:inspector.solid}” 버튼에서 고르며, 모든 도형은 투명하게 만들 수 있습니다."
+    ],
+    [
+      "위치와 회전",
+      "모든 도형은 핸들을 끌거나 숫자를 입력해 옮기고 돌릴 수 있습니다. 이 항목은 도형마다 반복해 적지 않습니다."
+    ],
+    [
+      "고유 설정",
+      "일부 도형에는 전용 패널이 있습니다. 예를 들어 네임택의 레이어나 공구 트레이의 홈이 그렇습니다. 단순 도형에는 “{t:inspector.keepShapeZone}” 스위치도 있어 도형을 보조 도구로 만듭니다. 다른 바디에서 이 도형이 덮는 부분은 그 바디의 크기를 조절하거나 늘여도 그대로 유지됩니다. 자세한 설명은 layerling.com의 사용자 가이드에 있습니다."
+    ]
+  ],
+  "contents": "차례",
+  "shapesOne": "도형 1개",
+  "shapesMany": "도형 {count}개",
+  "index": "이름순 색인",
+  "indexPage": "색인",
+  "sectionNumber": "섹션 {number}",
+  "continued": "{name} (계속)",
+  "forExample": "예: {example}",
+  "sameAs": "설정은 {name} 참조({page}쪽).",
+  "notHere": "여기에 없는 항목: {list}.",
+  "differentHere": "다른 점:",
+  "hintAsFor": "{name} 참조, {page}쪽.",
+  "shownWith": "표시 조건: {condition}",
+  "choicesInAll": "(총 {count}개 선택 항목)",
+  "colSetting": "설정",
+  "colStart": "시작값",
+  "colValues": "범위 또는 선택 항목",
+  "colHint": "기능"
+}

@@ -104,6 +104,14 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "latchWidth",
   "ribLength",
   "marbleTrackLength",
+  // A lithophane's form, its photo and its stand
+  "lithophane.form",
+  "lithophane.corner",
+  "lithophanePhoto.zoom",
+  "lithophanePhoto.brightness",
+  "lithophanePhoto.contrast",
+  "lithophaneStand.form",
+  "lithophaneStand.corner",
   // Loft dimensions
   "loftBottomDepth",
   "loftBottomWidth",
@@ -203,6 +211,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "towerPipeWall",
   "towerPlan",
   "towerPlate",
+  "towerScaleOwn",
   "towerTaper",
   // Panel scale dimensions and self-evident value/number fields
   "panelScaleDiameter",

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { markEscapeHandled } from "@/lib/escapeHandled";
-import { numberLocale, shownNumber } from "@/lib/i18n";
+import { getLanguage, numberLocale, shownNumber } from "@/lib/i18n";
 import {
   displayToMillimeters,
   formatFractionalInches,
@@ -112,7 +112,8 @@ export function formatSettingsLengthPair(
   const firstText = formatLengthWithUnit(firstMm, workspace);
   const suffix = ` ${unit.label}`;
   const first = firstText.endsWith(suffix) ? firstText.slice(0, -suffix.length) : firstText;
-  return `${first} × ${formatLengthWithUnit(secondMm, workspace)}`;
+  const text = `${first} × ${formatLengthWithUnit(secondMm, workspace)}`;
+  return getLanguage() === "ar" || getLanguage() === "he" ? `\u2066${text}\u2069` : text;
 }
 
 /**

@@ -197,6 +197,29 @@ Il riquadro {{ui:qrCode.title}} in cima alle impostazioni contiene il testo. Mod
 
 Scansiona il codice con il telefono prima di stamparlo e di nuovo dopo la stampa. I codici scuri su uno sfondo chiaro sono più facili da leggere; non tutti i telefoni riescono a leggere un codice chiaro su una piastra scura.
 
+## Lettere luminose
+
+Con {{ui:shape.lightLetters}} crei i pezzi di un'insegna luminosa: il nome di un negozio, APERTO per il bar, il nome di un bambino sopra il letto. Ogni lettera diventa un involucro, cavo all'interno e con lo spazio per una striscia LED, e un coperchio chiaro che va sul davanti.
+
+Scegli {{ui:shape.lightLetters}} nella libreria delle forme, scrivi le tue parole in {{ui:lightLetters.text}} e scegli un carattere. Vanno bene anche i tuoi caratteri, e Invio inizia una nuova riga. L'immagine mostra l'insegna accesa: i punti sono i LED, dalle aperture tra le lettere passa il cavo e i tratti troppo stretti per la tua striscia diventano rossi. Una nota sotto elenca queste lettere e dice da quale altezza in su la striscia entra dappertutto.
+
+![La finestra delle lettere luminose: la parola scritta e l'insegna accesa nell'immagine, con il percorso della sua striscia LED.](shot:light-letters)
+
+Al posto di un testo puoi usare un {{ui:lightLetters.source.outline}}: seleziona prima un corpo piatto, per esempio un cuore, uno schizzo o un logo importato, e fai clic su {{ui:lightLetters.useSelection}}, oppure scegli un file SVG.
+
+- **{{ui:lightLetters.depth}}:** se i LED sono troppo vicini al coperchio, si vedono come singoli punti. Come regola pratica, la distanza tra il coperchio e i LED dovrebbe essere almeno pari a quella tra un LED e l'altro: circa 17 mm con 60 LED al metro, 8 mm con 120. Le strisce COB non hanno punti visibili e possono stare più vicine. La nota sotto l'immagine fa il calcolo per la tua insegna.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, così si illumina anche il suo bordo, oppure a filo, {{ui:lightLetters.cover.in}}, con un bordo scuro. Stampalo in filamento bianco o traslucido, spesso da 1 a 2 mm. {{ui:lightLetters.cover.fused}} è per le stampanti a più colori: coperchio e parete diventano un unico pezzo, e il fondo con la striscia si inserisce a pressione da dietro.
+- **{{ui:lightLetters.clearance}}** e **{{ui:lightLetters.grip}}:** il gioco parte da quello della tua stampante, una volta che l'hai misurato con la [prova di accoppiamento](chapter:printing). Piccole nervature sul coperchio lo tengono senza colla. Stampa prima una sola lettera: se il coperchio è troppo stretto, dagli più gioco; se è lento, più presa.
+- **{{ui:lightLetters.section.strip}}:** scegli la sua larghezza; quasi tutte sono larghe 8 o 10 mm. In piano illumina direttamente il coperchio, ma una striscia normale non si piega di lato, quindi nelle curve tagliala sui suoi segni. {{ui:lightLetters.stripPlace.wall}} segue ogni curva ed entra in lettere più sottili. Una scanalatura o due guide basse possono mostrare dove va. In una forma larga come un cuore corre su più file.
+- **{{ui:lightLetters.section.mounting}}:** un foro per il cavo nella prima lettera o in ognuna, aperture da lettera a lettera, e fori per viti o asole a buco di serratura nel fondo. In {{ui:lightLetters.base}} unisci le lettere con una barra dietro, con una piastra che segue il loro contorno o con un rettangolo; altrimenti ogni lettera è un corpo a sé, il che va bene per insegne più grandi del piano di stampa.
+- **Posizioni a scelta:** i punti blu nell'immagine sono il foro del cavo e i fori di fissaggio. Trascinane uno dove lo vuoi, oppure selezionalo e usa i tasti freccia. Un foro del cavo trascinato su una parete esce attraverso quella parete, così il cavo può uscire anche di lato o in basso. {{ui:lightLetters.addCable}} e {{ui:lightLetters.addMount}} ne aggiungono uno, un doppio clic ne toglie uno, e {{ui:lightLetters.placesReset}} lascia di nuovo le posizioni al programma.
+- **{{ui:lightLetters.section.stand}}:** per un'insegna che sta su uno scaffale o su un bancone. {{ui:lightLetters.stand.each}} ti lascia disporre le lettere liberamente, {{ui:lightLetters.stand.linked}} si incastrano sui lati con code di rondine, e {{ui:lightLetters.stand.whole}} porta tutta la parola. Le lettere si infilano da dietro con una coda di rondine che usa lo stesso gioco dei coperchi. La base è cava: il cavo scende attraverso il piede della lettera ed esce da una tacca nel bordo inferiore. Con {{ui:lightLetters.standScrews}} riceve dei fori per fissarla a un'asse. L'immagine piccola la mostra dall'alto, e anche lì trascini i punti.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} mette ogni pezzo in piano, pronto per lo slicer. {{ui:lightLetters.layout.assembled}} mostra l'insegna finita.
+
+{{ui:lightLetters.ok}} costruisce i pezzi come corpi CAD esatti in un unico insieme. In un file 3MF o STEP sono corpi separati, gli involucri scuri e i coperchi chiari. L'insegna conserva le sue impostazioni: {{ui:lightLetters.edit}} nelle sue proprietà riapre la finestra e la ricrea dove si trova.
+
+Qualche consiglio per il montaggio: un involucro scuro o nero trattiene la luce all'interno, e una striscia bianca sotto un coperchio bianco è la più luminosa. Prova la striscia, poi mettila al suo posto prima di premere i coperchi. Usa solo strisce a bassa tensione (5, 12 o 24 V) con un alimentatore adatto, mai la tensione di rete in un involucro stampato. Il PLA si ammorbidisce a circa 55 °C; per strisce potenti, una vetrina calda o l'esterno, meglio PETG o ASA.
+
 ## Testo su un arco circolare
 
 Vuoi che il testo segua il bordo di una moneta, un coperchio o un anello invece di procedere in linea retta? Usa l’impostazione {{ui:prop.textCurved}}.
