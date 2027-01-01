@@ -1,5 +1,6 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { MeshData } from "@/lib/editorMeshCore";
+import { isKernelMemoryFault } from "@/lib/kernelFault";
 import { composePreservingCavities, hasThickness } from "@/lib/manifoldSkin";
 import { MORE_SHAKES, SHAKES, shakenMesh } from "@/lib/touchingShells";
 import type { SplitFitDivider } from "@/lib/splitFit";
@@ -240,18 +241,6 @@ function keepBodiesInCavities(
   return cutHolds && sameFigures(whole.volume(), whole.surfaceArea(), cut.volume(), cut.surfaceArea()) ? cut : whole;
 }
 
-/**
- * Merges overlapping bodies into one before a split. A closed hollow comes
- * apart into its outer skin and an inward-facing cavity; a union would fill
- * that cavity, so only the outward-facing bodies are united and the cavities
- * are cut back out afterwards. A body lying in such a cavity stays
- * (keepBodiesInCavities).
- *
- * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
- * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
- * for more than ten minutes, and the export of the roof with six pin holes gave up after three. They stay in the
- * mesh as they were, and a cut through it takes a quarter of a second.
- */
 /** Share of total volume a union of shells may deviate before it is checked against pairwise overlaps (same as READ_VOLUME_LOSS). */
 const UNION_VOLUME_LOSS = 1e-4;
 /** Skip pairwise overlap verification and shaking above this triangle count to avoid slowing down huge meshes. */
@@ -326,9 +315,7 @@ function unionBodiesWhole(runtime: ManifoldToplevel, bodies: readonly ManifoldSo
         meshObj.tolerance = 0;
         middled = runtime.Manifold.ofMesh(meshObj);
       } catch (error) {
-        if (error instanceof WebAssembly.RuntimeError || (error instanceof Error && /out of memory|oom|abort/i.test(error.message))) {
-          throw error;
-        }
+        if (isKernelMemoryFault(error)) throw error;
         ok = false;
         break;
       } finally {
@@ -356,6 +343,18 @@ function unionBodiesWhole(runtime: ManifoldToplevel, bodies: readonly ManifoldSo
   return best;
 }
 
+/**
+ * Merges overlapping bodies into one before a split. A closed hollow comes
+ * apart into its outer skin and an inward-facing cavity; a union would fill
+ * that cavity, so only the outward-facing bodies are united and the cavities
+ * are cut back out afterwards. A body lying in such a cavity stays
+ * (keepBodiesInCavities).
+ *
+ * Skins without thickness left in an imported mesh (#2510: a painted roof of 111,000 triangles with nine flat pieces
+ * thinner than a micrometre beside it) are neither bodies nor cavities: united with the body they held the kernel
+ * for more than ten minutes, and the export of the roof with six pin holes gave up after three. They stay in the
+ * mesh as they were, and a cut through it takes a quarter of a second.
+ */
 export function unionSplitManifoldComponents(runtime: ManifoldToplevel, source: ManifoldSolid) {
   const components = source.decompose();
   const created: ManifoldSolid[] = [...components];
