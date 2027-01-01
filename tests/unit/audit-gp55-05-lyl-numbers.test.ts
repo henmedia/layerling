@@ -36,6 +36,15 @@ describe("numbers of a damaged design file", () => {
   });
 
   it("says that a file is damaged where the shared list of its bodies is", () => {
-    for (const message of ["State 'state-3' references a missing node", "Project has too many stored objects for the project format"]) expect(localizedError(message)).toBe("The file is damaged or incomplete.");
+    for (const message of ["State 'state-3' references a missing node", "Project has too many stored objects for the project format", "Duplicate state ID 'state-3'", "Duplicate asset ID 'a'", "Duplicate feature ID 'feature/b'", "Duplicate attachment ID 'c'"]) expect(localizedError(message)).toBe("The file is damaged or incomplete.");
+  });
+
+  it("names the asset whose path is no text", async () => {
+    const files = unzipSync(await exportLylProject({
+      projectId: "p", projectName: "Path", createdAt: 1, modifiedAt: 2, shapes: [shapeOf("box")], assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    }));
+    const document = JSON.parse(strFromU8(files["project.json"]));
+    document.assets = [{ id: "a", kind: "source", path: 7, byteLength: 1, sha256: "0" }];
+    await expect(importLylProject(zipSync({ ...files, "project.json": strToU8(JSON.stringify(document)) }))).rejects.toThrow("Asset 'a' has an unsafe or duplicate path");
   });
 });

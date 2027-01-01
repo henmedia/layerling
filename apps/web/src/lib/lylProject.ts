@@ -563,7 +563,7 @@ function safeNodeToken(value: string) {
 }
 
 function safeArchivePath(path: string) {
-  return Boolean(path)
+  return typeof path === "string" && Boolean(path)
     && !path.startsWith("/")
     && !path.startsWith("\\")
     && !/^[a-z]:/i.test(path)
