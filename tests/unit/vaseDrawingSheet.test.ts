@@ -132,9 +132,9 @@ describe("points snap to the step of the snap grid field (Discussion #3091)", ()
     expect(spot(1)[0]).toBeCloseTo(-45, 6);
     expect(spot(1)[1]).toBeCloseTo(60, 6);
     snap.step = 0.25;
-    drag(1, -43.7, 61.8);
-    expect(spot(1)[0]).toBeCloseTo(-43.75, 6);
-    expect(spot(1)[1]).toBeCloseTo(61.75, 6);
+    drag(1, -38.7, 66.8);
+    expect(spot(1)[0]).toBeCloseTo(-38.75, 6);
+    expect(spot(1)[1]).toBeCloseTo(66.75, 6);
     snap.step = 0;
     drag(1, -43.7, 61.8);
     expect(spot(1)[0]).toBeCloseTo(-43.7, 6);

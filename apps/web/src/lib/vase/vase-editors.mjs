@@ -1210,7 +1210,7 @@ function drawingBoard(api) {
           selected = i
           // A click here does something of its own with the tool on or with Alt: only a real move then drags the point.
           const click = event.button !== 0 ? null : pointTool ? 'remove' : event.altKey ? 'kind' : null
-          drag = { kind: 'point', index: i, whole: shapeInView(), click, start: [event.clientX, event.clientY] }
+          drag = { kind: 'point', index: i, whole: shapeInView(), click, start: [event.clientX, event.clientY], moved: false, off: offsetFrom([pt.x, pt.y], event) }
           capturePointer(svg, event.pointerId)
           svg.focus({ preventScroll: true })
           render()
@@ -1233,7 +1233,7 @@ function drawingBoard(api) {
             event.preventDefault()
             event.stopPropagation()
             // With Alt the two sides split, as in the sketch, and only this one moves.
-            drag = { kind: 'tangent', index: selected, sign, split: event.altKey, whole: shapeInView() }
+            drag = { kind: 'tangent', index: selected, sign, split: event.altKey, whole: shapeInView(), start: [event.clientX, event.clientY], moved: false, off: offsetFrom([ex, ey], event) }
             capturePointer(svg, event.pointerId)
             svg.focus({ preventScroll: true })
           })
@@ -1262,6 +1262,16 @@ function drawingBoard(api) {
   }
 
   /* ---------- Input ---------- */
+  // A point or handle moves by the way the pointer has gone, not to where the pointer is: a press beside its middle,
+  // or a pointer the browser places a little off, leaves it where it stands (Discussion #3274).
+  const offsetFrom = ([x, y], event) => {
+    const [px, py] = mmOf(event)
+    return [x - px, y - py]
+  }
+  const dragged = (event) => {
+    const [x, y] = mmOf(event)
+    return [x + drag.off[0], y + drag.off[1]]
+  }
   svg.addEventListener('pointerdown', (event) => {
     pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (pointers.size === 2 && (!drag || drag.kind === 'pan')) {
@@ -1313,9 +1323,9 @@ function drawingBoard(api) {
       if (d > 0 && drag.dist > 0) zoomAt(drag.dist / d, drag.center[0], drag.center[1])
       drag.dist = d
     } else if (drag.kind === 'point') {
-      if (!drag.click || leftStart(event)) api.movePoint(drag.index, snapped(mmOf(event)), true)
+      if (leftStart(event)) api.movePoint(drag.index, snapped(dragged(event)), true)
     } else if (drag.kind === 'tangent') {
-      api.moveTangent(drag.index, mmOf(event), drag.sign, pxPerMm(), true, drag.split)
+      if (leftStart(event)) api.moveTangent(drag.index, dragged(event), drag.sign, pxPerMm(), true, drag.split)
     } else if (drag.kind === 'bend' && leftStart(event)) {
       const [x, y] = mmOf(event)
       api.bend(drag.held, snapped([x + drag.off[0], y + drag.off[1]]), true)
@@ -1355,7 +1365,7 @@ function drawingBoard(api) {
       selected = null
       render()
     }
-    if (was.kind === 'bend' && !was.moved) return
+    if ((was.kind === 'bend' || was.kind === 'tangent') && !was.moved) return
     if (was.kind === 'point' && was.click && !was.moved) {
       if (event.type !== 'pointerup') return
       if (was.click === 'kind') api.setKind(was.index, api.pointsMm()[was.index]?.kind === 'ecke' ? 'rund' : 'ecke')
@@ -1366,6 +1376,7 @@ function drawingBoard(api) {
       render()
       return
     }
+    if (was.kind === 'point' && !was.moved) return
     if (was.kind === 'point' || was.kind === 'tangent' || was.kind === 'bend') {
       api.finish() // recompute finely
       // If the shape has grown beyond a view that showed all of it (diameter, height), let the view follow; zoomed in

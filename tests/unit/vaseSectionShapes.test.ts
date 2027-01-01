@@ -189,3 +189,26 @@ describe("ready-made cross-sections to start from (Discussion #3274)", () => {
     }
   });
 });
+
+describe("a point moves by the way the pointer has gone (Discussion #3274)", () => {
+  it("stays where it is when the press lands beside it and barely moves", () => {
+    const { points, svg, changes } = board();
+    const hit = svg.querySelectorAll(".vz-hit")[0];
+    const before = points()[0];
+    pointer("pointerdown", hit, before[0] + 10, before[1] - 6);
+    pointer("pointermove", svg, before[0] + 11, before[1] - 6);
+    pointer("pointerup", svg, before[0] + 11, before[1] - 6);
+    expect(changes).toEqual([]);
+    expect(points()[0]).toEqual(before);
+  });
+
+  it("does not jump to the pointer when dragged from beside its middle", () => {
+    const { points, svg } = board();
+    const hit = svg.querySelectorAll(".vz-hit")[1];
+    const [x, y] = points()[1];
+    pointer("pointerdown", hit, x - 12, y);
+    pointer("pointermove", svg, x - 7, y);
+    pointer("pointerup", svg, x - 7, y);
+    expect(points()[1][0]).toBeCloseTo(x + 5, 6);
+  });
+});
