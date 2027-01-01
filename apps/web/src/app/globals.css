@@ -7564,7 +7564,7 @@ html[dir="rtl"] .export-format-slider[data-format="drawing"]::before {
 
 .top-action-body p {
   margin: 0;
-  color: #7c6751;
+  color: var(--window-note, #7c6751);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
@@ -19401,11 +19401,11 @@ html[data-theme="dark"] .workspace-modal-footer {
   background: #2a2015;
 }
 
-html[data-theme="dark"] .workspace-modal-header button,
-:where(html[data-theme="dark"]) .top-action-body p {
-  color: #c3ae97;
+html[data-theme="dark"] .top-action-body {
+  --window-note: #c3ae97;
 }
 
+html[data-theme="dark"] .workspace-modal-header button,
 html[data-theme="dark"] .top-action-panel header button {
   color: #c3ae97;
 }

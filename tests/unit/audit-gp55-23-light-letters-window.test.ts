@@ -33,7 +33,7 @@ describe("the text of the windows from the shape library (Light letters, Tool in
 
   it("reads well in the sentence at the top with the dark theme", () => {
     // The ground of these windows in the dark, as measured in the browser.
-    expect(contrast(rule(':where(html[data-theme="dark"]) .top-action-body p').color, "#2c2117")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(/\nhtml\[data-theme="dark"\] \.top-action-body \{\s*--window-note: (#\w+)/.exec(css)![1], "#2c2117")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("reads well in the reason why a body could not be made and in the warnings, with the dark theme", () => {
