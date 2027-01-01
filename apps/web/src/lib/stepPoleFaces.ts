@@ -4,8 +4,9 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 /**
  * A flattened or stretched ball with a hole in its side goes into a STEP file and comes back as little more than the
  * hole: a face that runs from pole to pole has no edge round it but its own seam, and the kernel's STEP reader then
- * takes the hole's rim for the outline (measured on occt-wasm 5.29.0; a round ball is a sphere there and is fine). A
- * turned arc that ends in the lower pole breaks the same way. Only the body for the file is put right, never the one
+ * takes the hole's rim for the outline (measured on occt-wasm 5.29.0). A round ball breaks as
+ * well where its seam runs into the edges of a cut or join: turned by a third of a degree, one with a bar through it came
+ * back without the bar, and a hair decides which ones do. A turned arc that ends in the lower pole breaks the same way. Only the body for the file is put right, never the one
  * the edge tool works on, whose edge numbers saved fillets name - and only where reading the file back shows the fault.
  *
  * The question is put to the one face with the pole, which takes a few milliseconds however large the body is: alone it
@@ -40,8 +41,8 @@ function letGo(release: () => void) {
 type PoleFace = { face: ShapeHandle; poles: Vec3[] };
 
 /**
- * The faces of a solid that have a pole and can break there. Spheres and cones come back whole, and so does a B-spline
- * face with nothing but a seam between its poles (a plain ellipsoid) or with one pole and up to three edges more (an oval
+ * The faces of a solid that have a pole and can break there. Cones come back whole, and so does a sphere or B-spline
+ * face with nothing but a seam between its poles (a plain ball or ellipsoid) or with one pole and up to three edges more (an oval
  * dome or cone, the corners of a rounded box that was stretched: a design can have hundreds). Every handle but the faces' own is let go again.
  */
 function poleFaces(kernel: OcctKernel, solid: ShapeHandle): PoleFace[] {
@@ -55,9 +56,9 @@ function poleFaces(kernel: OcctKernel, solid: ShapeHandle): PoleFace[] {
   try {
     for (const face of partsOf(solid, "face")) {
       const surface = kernel.surfaceType(face);
-      if (surface !== "revolution" && surface !== "bspline") continue;
+      if (surface !== "revolution" && surface !== "bspline" && surface !== "sphere") continue;
       const edges = kernel.subShapeCount(face, "edge");
-      if (surface === "bspline" && edges <= 3) continue;
+      if (surface !== "revolution" && edges <= 3) continue;
       const poles: Vec3[] = [];
       for (const edge of partsOf(face, "edge")) {
         // An edge without a curve in space is reported as "other": it stands on one point.
@@ -65,7 +66,7 @@ function poleFaces(kernel: OcctKernel, solid: ShapeHandle): PoleFace[] {
         const [vertex] = partsOf(edge, "vertex");
         if (vertex !== undefined) poles.push(kernel.vertexPosition(vertex));
       }
-      if (poles.length === 0 || (surface === "bspline" && poles.length === 1 && edges <= 4)) continue;
+      if (poles.length === 0 || (surface !== "revolution" && poles.length === 1 && edges <= 4)) continue;
       found.push({ face, poles });
       spare.delete(face);
     }
