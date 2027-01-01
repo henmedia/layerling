@@ -183,6 +183,7 @@ import { moveFrame, movesAlongShapeAxes, shapeGivingAxes, shapeMoveWorkplane } f
 import { dragAxisLock, frameBox, frameCoordinates, framePointInWorld, shapeDragFrame, shapeWorkplanePreview, showsShapeWorkplane, snappedFrameMove, turnedAlike, type FrameBox } from "@/lib/shapeAxisDrag";
 import { shapeAxisKeyHeld, useShapeAxisKey, useShapeAxisKeyHeld } from "@/lib/shapeAxisKey";
 import { bentTubeEndPatch, bentTubeEnds, bentTubeEndSegment, isBentTubeEndKey } from "@/lib/bentTubeEnds";
+import { lidFollows } from "@/lib/bentTubeLid";
 import { dragHasStarted } from "@/lib/dragStart";
 import { axisLockedPoint, circleOfEdgePoints, perpendicularFootOnSegment, pointAcrossCircle, pointOnCircle, resizedRoundEdge, tapeAxisLengthShift, tapeLengthShift } from "@/lib/tapeCircle";
 import { TAPE_SCENE_AXIS, tapeLengthMcpRefusal, type TapeAxis, type TapeLengthTypedRefusal, type TapeMeasurementsAnswer, type TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
@@ -478,6 +479,8 @@ type WorkplaneViewportProps = {
   onPortPresetWithScrewHoles?: (patch: Partial<WorkplaneShape>) => void;
   uChannelHasLid?: boolean;
   onUChannelLid?: (on: boolean) => void;
+  uChannelLidFollows?: boolean;
+  onUChannelLidFollows?: (follow: boolean) => void;
   profileBarFill?: ProfileBarFillControls;
   profileBarSnap?: ProfileBarFillControls;
   /** The selected name tag as its card shows it (#215). */
@@ -2927,6 +2930,8 @@ export function WorkplaneViewport({
   onPortPresetWithScrewHoles,
   uChannelHasLid,
   onUChannelLid,
+  uChannelLidFollows,
+  onUChannelLidFollows,
   profileBarFill,
   profileBarSnap,
   textLayerStack,
@@ -7670,7 +7675,7 @@ export function WorkplaneViewport({
         ? (slopeAlongWidth(normalizeSlopeSide(shape.kind, shape.narrowSide)) ? dotFrame.zAxis : dotFrame.xAxis).clone().normalize()
         : handleKey.startsWith("corner-radius") ? dotFrame.xAxis.clone().normalize() : null;
       // A bent tube's end is pulled along the tube, out of its opening.
-      const tubeEnd = isBentTubeEndKey(handleKey) ? bentTubeEnds(shape).find((entry) => entry.key === handleKey) : undefined;
+      const tubeEnd = isBentTubeEndKey(handleKey) ? bentTubeEnds(shape, shapesRef.current).find((entry) => entry.key === handleKey) : undefined;
       if (isBentTubeEndKey(handleKey) && !tubeEnd) return;
       // An X or Y arrow (Discussion #1434) moves the selection along that axis of the workplane. The way is
       // measured on a plane through the axis that faces the camera, as for the lift arrow, so it follows the
@@ -8081,7 +8086,7 @@ export function WorkplaneViewport({
         // A bent tube's end: the straight piece at that end, its length on the grid, with the length beside it.
         if (isBentTubeEndKey(transform.handleKey)) {
           const key = transform.handleKey;
-          const end = bentTubeEnds(transform.startShape).find((entry) => entry.key === key);
+          const end = bentTubeEnds(transform.startShape, shapesRef.current).find((entry) => entry.key === key);
           const pulled = end ? bentTubeEndPatch(transform.startShape, key, snapValue(end.length + rawDelta / end.factor, step) + nudge) : null;
           const view = threeRef.current;
           if (!end || !pulled) return false;
@@ -8599,7 +8604,7 @@ export function WorkplaneViewport({
     // showed, so its bend angle still turns the same bend.
     if (!transform.hasMoved && isBentTubeEndKey(transform.handleKey)) {
       const { id: shapeId } = transform.startShape;
-      const index = bentTubeEndSegment(transform.startShape, transform.handleKey);
+      const index = bentTubeEndSegment(transform.startShape, transform.handleKey, shapesRef.current);
       if (index !== null) setBentTubePick((current) => ({ shapeId, index, selected: true, count: (current?.count ?? 0) + 1 }));
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
@@ -11429,7 +11434,7 @@ export function WorkplaneViewport({
       // A click that stays a click picks the segment under it (finishDrag); a drag moves the tube as ever.
       // Part of a multi-selection stays selected together on click, so its single-shape panel does not open.
       const staysInMulti = selectedIdsSnapshot.length > 1 && selectedIdsSnapshot.includes(id);
-      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey && !staysInMulti
+      const tubeSpot = shape?.kind === "bentTube" && !lidFollows(shape, shapesRef.current) && !additive && !held && !event.altKey && !staysInMulti
         ? pressedSpotOf(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id)
         : null;
       bentTubePressRef.current = shape && tubeSpot
@@ -15162,6 +15167,9 @@ export function WorkplaneViewport({
           onPortPresetWithScrewHoles={onPortPresetWithScrewHoles}
           uChannelHasLid={uChannelHasLid}
           onUChannelLid={onUChannelLid}
+          uChannelLidFollows={uChannelLidFollows}
+          lidOfChannel={lidFollows(selectedShape, shapes)}
+          onUChannelLidFollows={onUChannelLidFollows}
           profileBarFill={profileBarFill}
           profileBarSnap={profileBarSnap}
           textLayerStack={textLayerStack}

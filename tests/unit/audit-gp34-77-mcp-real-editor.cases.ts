@@ -322,6 +322,34 @@ describe("a U channel and its lid (cross-read, 1 and 4)", () => {
     }
   });
 
+  it("takes its settings from the AI only on its own, and then as the lid it is (Discussion #2929)", async () => {
+    const segments = [{ length: 140, bendAngle: 0 }];
+    const editor = await openEditor({}, await channelWithLid());
+    const before = editor.find("lid");
+    for (const change of [{ bentTubeSegments: segments }, { width: 90 }, { bentTubeProfile: "round" }]) {
+      expect((await editor.run("update_object", { id: "lid", ...change })).error).toContain("follows its channel");
+    }
+    expect(editor.find("lid")).toMatchObject({ x: before.x, width: before.width });
+    await act(async () => root?.unmount());
+
+    const [channel, lid] = await channelWithLid();
+    const own = await openEditor({}, [channel, { ...lid, bentTubeLid: { ...lid.bentTubeLid!, own: true } }]);
+    expect((await own.run("update_object", { id: "lid", bentTubeProfile: "round" })).error).toContain("stays uChannel");
+    const { bentTubeNaturalDimensions } = await import("@/lib/bentTubeGeometry");
+    const answer = await own.run("update_object", { id: "lid", bentTubeSegments: segments });
+    expect(answer.data?.object).toMatchObject({ uChannelLid: { follows: false, gap: 0.2 } });
+    const longer = own.find("lid");
+    // One whose channel is not there is answered as the scene has it.
+    await act(async () => root?.unmount());
+    const alone = await openEditor({}, [lid]);
+    expect((await alone.run("update_object", { id: "lid", name: "L" })).data?.object).toMatchObject({ uChannelLid: { follows: false } });
+    const natural = bentTubeNaturalDimensions(longer);
+    const asChannel = bentTubeNaturalDimensions({ ...longer, bentTubeLid: undefined });
+    expect([longer.width, longer.depth, longer.height]).toEqual([natural.width, natural.depth, natural.height]);
+    expect(natural.width).toBeCloseTo(140, 6);
+    expect(natural.height).toBeLessThan(asChannel.height);
+  });
+
   it("whose link is found again does not stop a sketch body's change when the person moves a third body", async () => {
     const { withUChannelLidsFollowing } = await import("@/lib/bentTubeLid");
     const [channel, lid] = await channelWithLid("ch-ungroup-1");

@@ -2468,6 +2468,7 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
     if (lid.of !== undefined && (typeof lid.of !== "string" || !lid.of)) throw new Error(`${label}.bentTubeLid.of must be the channel's id`);
     const play = finiteNumber(lid.play, `${label}.bentTubeLid.play`);
     if (play < 0 || play > 5) throw new Error(`${label}.bentTubeLid.play is outside the supported range`);
+    if (lid.own !== undefined && lid.own !== true) throw new Error(`${label}.bentTubeLid.own must be true`);
     if (definition.bentTubeProfile !== "uChannel") throw new Error(`${label}.bentTubeLid needs bentTubeProfile uChannel`);
   }
   if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
