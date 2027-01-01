@@ -112,6 +112,12 @@ Windows와 Mac용 한 줄 빠른 시작, 바로 쓸 수 있는 Docker 이미지(
 
 자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
+### 내 사본이 "JavaScript heap out of memory"로 멈춥니다. 어떻게 하나요?
+
+컴퓨터의 작은 서버가 layerling을 준비하는 동안 메모리가 부족해졌습니다. 메모리가 약 8 GB인 컴퓨터에서 생기던 문제이며, 새 버전은 훨씬 적게 사용합니다. "layerling server" 창을 닫고 바로 가기 "Start layerling"으로 layerling을 시작하세요. 먼저 업데이트를 가져옵니다. layerling을 ZIP 파일로 내려받았다면 최신 파일을 내려받으세요. 사본이 다시 실행될 때까지는 컴퓨터에 서버가 필요 없는 layerling.com을 사용할 수 있습니다. 브라우저가 주소마다 따로 보관하므로 내 사본의 디자인은 그곳에 나타나지 않지만, 사라진 것은 아닙니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
+
 ### 어떤 브라우저와 태블릿에서 작동하나요?
 
 컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다). 태블릿에서는 길게 누르면 우클릭 메뉴와 {{ui:contextMenu.selectMultiple}}가 열리고, 두 손가락으로 확대·이동하며, 보기 막대의 {{ui:camera.touchRotate}}와 터치 핸들 버튼으로 실수 이동을 막을 수 있습니다. Apple Pencil이나 S Pen은 손가락보다 정밀하게 작동합니다. iPad나 iPhone에서는 공유 → “홈 화면에 추가”로 설치해야 Safari의 7일 데이터 삭제 규칙으로 디자인이 지워지지 않습니다.

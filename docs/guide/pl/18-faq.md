@@ -112,6 +112,12 @@ Dostępny jest jednoliniowy szybki start dla Windows i Mac, gotowy obraz Docker 
 
 Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
+### Moja własna kopia kończy pracę z komunikatem „JavaScript heap out of memory”. Co teraz?
+
+Małemu serwerowi na twoim komputerze zabrakło pamięci, gdy przygotowywał layerling. Zdarzało się to na komputerach z około 8 GB pamięci; nowsze wersje potrzebują jej znacznie mniej. Zamknij okno „layerling server” i uruchom layerling skrótem „Start layerling”: najpierw pobierze on aktualizację. Jeśli layerling został pobrany jako plik ZIP, pobierz aktualny. Dopóki twoja kopia nie działa, możesz używać layerling.com, które nie potrzebuje serwera na twoim komputerze. Projekty z własnej kopii tam się nie pojawią, bo przeglądarka przechowuje je osobno dla każdego adresu; nie są stracone.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
+
 ### Jakie przeglądarki i tablety działają?
 
 Chrome, Edge, Firefox i Safari, na komputerze, tablecie lub telefonie; widok 3D wymaga WebGL. Kilka rzeczy potrafią tylko Chrome i Edge: zapisywanie do Twoich własnych plików i folderów, folder kopii oraz otwieranie plików .lyl dwukrotnym kliknięciem. Na tablecie palec robi to, co lewy przycisk myszy. Brave też potrafi zapisywać do twoich plików i folderu kopii zapasowych, gdy otworzysz `brave://flags`, ustawisz **File System Access API** na Enabled i uruchomisz Brave ponownie; domyślnie jest to tam wyłączone. Na tablecie długie przytrzymanie otwiera menu kontekstowe wraz z {{ui:contextMenu.selectMultiple}}, dwa palce powiększają i przesuwają widok, a {{ui:camera.touchRotate}} oraz przycisk uchwytów dotykowych na pasku widoku chronią przed przypadkowym przesuwaniem; rysik Apple Pencil lub S Pen działa dokładniej niż palec. Na iPadzie lub iPhonie zainstaluj layerling przez Udostępnij → „Dodaj do ekranu początkowego”, aby siedmiodniowa reguła Safari nie usunęła projektów.

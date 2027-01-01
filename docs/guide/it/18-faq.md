@@ -112,6 +112,12 @@ Sono disponibili un avvio rapido in una sola riga per Windows e Mac, un'immagine
 
 Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
 
+### La mia copia si ferma con "JavaScript heap out of memory". E adesso?
+
+Il piccolo server sul tuo computer ha esaurito la memoria mentre preparava layerling. Succedeva su computer con circa 8 GB di memoria; le versioni più recenti ne richiedono molta meno. Chiudi la finestra "layerling server" e avvia layerling con il collegamento "Start layerling": prima scarica l'aggiornamento. Se hai scaricato layerling come file ZIP, scarica quello attuale. Finché la tua copia non funziona di nuovo, puoi usare layerling.com, che non ha bisogno di un server sul tuo computer. I progetti della tua copia non compaiono lì, perché il browser li conserva separatamente per ogni indirizzo; non sono persi.
+
+Per saperne di più: [Usare layerling sul proprio computer o server](chapter:offline-and-install#usare-layerling-sul-proprio-computer-o-server)
+
 ### Quali browser e tablet funzionano?
 
 Chrome, Edge, Firefox e Safari, su computer, tablet o telefono; la vista 3D richiede WebGL. Alcune cose le sanno fare solo Chrome ed Edge: scrivere nei tuoi file e nelle tue cartelle, usare la cartella di backup e aprire i file .lyl con un doppio clic. Su un tablet un dito fa quello che fa il tasto sinistro del mouse. Anche Brave può scrivere nei tuoi file e nella cartella dei backup se apri `brave://flags`, imposti **File System Access API** su Enabled e riavvii Brave; lì all'inizio è disattivato. Su tablet una pressione prolungata apre il menu contestuale con {{ui:contextMenu.selectMultiple}}, due dita eseguono zoom e spostamento, e {{ui:camera.touchRotate}} insieme al pulsante delle maniglie touch nella barra di vista evita spostamenti accidentali; una Apple Pencil o S Pen è più precisa del dito. Su iPad o iPhone, installa layerling tramite Condividi → «Aggiungi alla schermata Home» affinché la regola dei sette giorni di Safari non elimini i tuoi progetti.

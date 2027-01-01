@@ -112,6 +112,12 @@ Er is een snelstart van één regel voor Windows en Mac, een kant-en-klaar Docke
 
 Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
 
+### Mijn eigen kopie stopt met "JavaScript heap out of memory". Wat nu?
+
+De kleine server op je computer had te weinig geheugen terwijl hij layerling klaarzette. Dat gebeurde op computers met ongeveer 8 GB geheugen; nieuwere versies hebben veel minder nodig. Sluit het venster "layerling server" en start layerling met de snelkoppeling "Start layerling": die haalt eerst de update op. Heb je layerling als ZIP-bestand gedownload, download dan het huidige. Tot je kopie weer werkt, kun je layerling.com gebruiken, dat heeft geen server op je computer nodig. De ontwerpen uit je eigen kopie verschijnen daar niet, omdat de browser ze per adres apart bewaart; ze zijn niet verloren.
+
+Meer: [Zelf draaien](chapter:offline-and-install#zelf-draaien)
+
 ### Welke browsers en tablets werken?
 
 Chrome, Edge, Firefox en Safari, op een computer, tablet of telefoon; de 3D-weergave heeft WebGL nodig. Een paar dingen kunnen alleen Chrome en Edge: in je eigen bestanden en mappen schrijven, de back-upmap en .lyl-bestanden openen met een dubbelklik. Op een tablet doet een vinger wat de linkermuisknop doet. Brave kan ook in je eigen bestanden en de back-upmap schrijven als je `brave://flags` opent, **File System Access API** op Enabled zet en Brave opnieuw start; daar staat het in het begin uit. Op een tablet opent lang indrukken het rechtermuisknopmenu met {{ui:contextMenu.selectMultiple}}, zoomen en verschuiven twee vingers het beeld, en voorkomen {{ui:camera.touchRotate}} en de knop voor aanraakhandgrepen in de weergavebalk onbedoeld verplaatsen; een Apple Pencil of S Pen werkt nauwkeuriger dan een vinger. Installeer layerling op een iPad of iPhone via Delen → ‘Zet op beginscherm’, zodat Safari’s zevendagenregel je ontwerpen niet wist.

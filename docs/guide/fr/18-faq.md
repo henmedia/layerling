@@ -112,6 +112,12 @@ Il existe un démarrage rapide en une ligne pour Windows et Mac, une image Docke
 
 Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
+### Ma propre copie s'arrête avec « JavaScript heap out of memory ». Que faire ?
+
+Le petit serveur sur votre ordinateur a manqué de mémoire pendant qu'il préparait layerling. Cela arrivait sur des ordinateurs avec environ 8 GB de mémoire ; les versions récentes en demandent beaucoup moins. Fermez la fenêtre « layerling server » et lancez layerling avec le raccourci « Start layerling » : il récupère d'abord la mise à jour. Si vous avez téléchargé layerling en fichier ZIP, téléchargez la version actuelle. En attendant que votre copie fonctionne à nouveau, vous pouvez utiliser layerling.com, qui n'a pas besoin de serveur sur votre ordinateur. Les designs de votre propre copie n'y apparaissent pas, car le navigateur les garde séparément pour chaque adresse ; ils ne sont pas perdus.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
+
 ### Quels navigateurs et quelles tablettes conviennent ?
 
 Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ. Sur tablette, un appui long ouvre le menu contextuel avec {{ui:contextMenu.selectMultiple}}, deux doigts zooment et déplacent la vue, et {{ui:camera.touchRotate}} ainsi que le bouton des poignées tactiles dans la barre de vue évitent les déplacements involontaires ; un Apple Pencil ou un S Pen est plus précis que le doigt. Sur iPad ou iPhone, installez layerling via Partager → « Sur l'écran d'accueil » afin que la règle des sept jours de Safari ne supprime pas vos projets.

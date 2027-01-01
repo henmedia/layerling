@@ -112,6 +112,12 @@ Elérhető egysoros gyorsindítás Windowsra és Macre, kész Docker-kép (`henm
 
 Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
+### A saját példányom „JavaScript heap out of memory” hibával leáll. Mit tegyek?
+
+A számítógépeden futó kis szerver kifogyott a memóriából, miközben előkészítette a layerlinget. Ez nagyjából 8 GB memóriájú gépeken fordult elő; az újabb verzióknak sokkal kevesebb kell. Zárd be a „layerling server” ablakot, és indítsd a layerlinget a „Start layerling” parancsikonnal: először letölti a frissítést. Ha ZIP-fájlként töltötted le a layerlinget, töltsd le az aktuálisat. Amíg a példányod újra el nem indul, használhatod a layerling.com oldalt, amelyhez nem kell szerver a gépeden. A saját példányod tervei ott nem jelennek meg, mert a böngésző címenként külön tárolja őket; nem vesztek el.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
+
 ### Mely böngészők és táblagépek működnek?
 
 A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva. Tableten a hosszú nyomás nyitja meg a jobb klikk menüt és a {{ui:contextMenu.selectMultiple}} módot, két ujjal nagyíthatsz és mozgathatsz, a nézetsáv {{ui:camera.touchRotate}} és érintőfogantyú-gombja pedig megelőzi a véletlen elmozdítást; az Apple Pencil vagy S Pen pontosabb az ujjnál. iPaden vagy iPhone-on telepítsd a layerlinget a Megosztás → „Főképernyőhöz adás” paranccsal, hogy a Safari hétnapos szabálya ne törölje a terveidet.

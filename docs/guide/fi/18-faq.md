@@ -112,6 +112,12 @@ Käytettävissä on yksirivinen pika-aloitus Windowsille ja Macille, valmis Dock
 
 Lisätietoja: [Oma isännöinti](chapter:offline-and-install#oma-isaennoeinti)
 
+### Oma kopioni pysähtyy virheeseen ”JavaScript heap out of memory”. Mitä nyt?
+
+Tietokoneesi pieneltä palvelimelta loppui muisti, kun se valmisteli layerlingiä. Näin kävi tietokoneissa, joissa on noin 8 GB muistia; uudemmat versiot tarvitsevat paljon vähemmän. Sulje ”layerling server” -ikkuna ja käynnistä layerling pikakuvakkeesta ”Start layerling”: se hakee ensin päivityksen. Jos latasit layerlingin ZIP-tiedostona, lataa nykyinen. Kunnes kopiosi toimii taas, voit käyttää osoitetta layerling.com, joka ei tarvitse palvelinta tietokoneellesi. Oman kopiosi suunnitelmat eivät näy siellä, koska selain säilyttää ne erikseen joka osoitteelle; ne eivät ole kadonneet.
+
+Lisätietoja: [Oma isännöinti](chapter:offline-and-install#oma-isaennoeinti)
+
 ### Mitkä selaimet ja tabletit toimivat?
 
 Chrome, Edge, Firefox ja Safari tietokoneella, tabletilla tai puhelimella; 3D-näkymä edellyttää WebGL-tukea. Muutamat toiminnot onnistuvat vain Chromessa ja Edgessä: kirjoittaminen suoraan omiin tiedostoihin ja kansioihin, varmuuskopiokansio sekä .lyl-tiedostojen avaaminen kaksoisnapsautuksella. Tabletilla sormi vastaa hiiren vasenta painiketta. Myös Brave pystyy kirjoittamaan omiin tiedostoihin ja varmuuskopiokansioon, kun avaat osoitteen `brave://flags`, asetat kohdan **File System Access API** tilaan Enabled ja käynnistät Braven uudelleen; oletuksena se on pois päältä. Tabletilla pitkä painallus avaa kontekstivalikon ja {{ui:contextMenu.selectMultiple}}-tilan, kaksi sormea zoomaa ja siirtää näkymää, ja näkymäpalkin {{ui:camera.touchRotate}} sekä kosketuskahvapainike estävät vahingossa siirtämisen; Apple Pencil tai S Pen toimii sormea tarkemmin. Asenna layerling iPadilla tai iPhonella valitsemalla Jaa → ”Lisää Koti-valikkoon”, jotta Safarin seitsemän päivän sääntö ei poista mallejasi.

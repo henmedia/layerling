@@ -112,6 +112,12 @@ Terdapat mula pantas satu baris untuk Windows dan Mac, imej Docker sedia guna (`
 
 Lagi: [Menjalankannya sendiri](chapter:offline-and-install#menjalankannya-sendiri)
 
+### Salinan saya sendiri berhenti dengan "JavaScript heap out of memory". Apa perlu dibuat?
+
+Pelayan kecil pada komputer anda kehabisan memori semasa menyediakan layerling. Ini berlaku pada komputer dengan kira-kira 8 GB memori; versi yang lebih baharu memerlukan jauh lebih sedikit. Tutup tetingkap "layerling server" dan mulakan layerling dengan pintasan "Start layerling": ia mengambil kemas kini dahulu. Jika anda memuat turun layerling sebagai fail ZIP, muat turun yang terkini. Sehingga salinan anda berjalan semula, anda boleh menggunakan layerling.com, yang tidak memerlukan pelayan pada komputer anda. Reka bentuk daripada salinan anda sendiri tidak muncul di sana, kerana pelayar menyimpannya secara berasingan bagi setiap alamat; ia tidak hilang.
+
+Lagi: [Menjalankannya sendiri](chapter:offline-and-install#menjalankannya-sendiri)
+
 ### Pelayar dan tablet manakah yang berfungsi?
 
 Chrome, Edge, Firefox dan Safari, pada komputer, tablet atau telefon; paparan 3D memerlukan WebGL. Beberapa perkara hanya boleh dilakukan oleh Chrome dan Edge: menulis ke dalam fail dan folder anda sendiri, folder sandaran dan membuka fail .lyl dengan klik dua kali. Pada tablet, jari melakukan perkara yang sama seperti butang kiri tetikus. Brave juga boleh menulis ke dalam fail anda sendiri dan folder sandaran sebaik sahaja anda membuka `brave://flags`, menetapkan **File System Access API** kepada Enabled dan melancarkan semula Brave; ia dimatikan di situ pada mulanya. Pada tablet, tekan lama membuka menu klik kanan bersama {{ui:contextMenu.selectMultiple}}, dua jari mengezum dan menggerakkan paparan, manakala {{ui:camera.touchRotate}} dan butang pemegang sentuh dalam bar paparan mengelakkan pergerakan tidak sengaja; Apple Pencil atau S Pen berfungsi lebih tepat daripada jari. Pada iPad atau iPhone, pasang layerling melalui Kongsi → “Tambah ke Skrin Utama” supaya peraturan tujuh hari Safari tidak memadamkan reka bentuk anda.

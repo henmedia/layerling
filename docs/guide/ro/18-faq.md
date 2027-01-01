@@ -112,6 +112,12 @@ Există o pornire rapidă într-o singură linie pentru Windows și Mac, o imagi
 
 Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
 
+### Copia mea se oprește cu „JavaScript heap out of memory”. Ce fac acum?
+
+Micul server de pe calculatorul tău a rămas fără memorie în timp ce pregătea layerling. Se întâmpla pe calculatoare cu aproximativ 8 GB de memorie; versiunile mai noi au nevoie de mult mai puțină. Închide fereastra „layerling server” și pornește layerling cu scurtătura „Start layerling”: mai întâi descarcă actualizarea. Dacă ai descărcat layerling ca fișier ZIP, descarcă-l pe cel actual. Până când copia ta merge din nou, poți folosi layerling.com, care nu are nevoie de un server pe calculatorul tău. Proiectele din copia ta nu apar acolo, pentru că browserul le păstrează separat pentru fiecare adresă; nu sunt pierdute.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#rularea-pe-cont-propriu)
+
 ### Ce browsere și tablete funcționează?
 
 Chrome, Edge, Firefox și Safari, pe calculator, tabletă sau telefon; vederea 3D are nevoie de WebGL. Câteva lucruri le pot face doar Chrome și Edge: scrierea în propriile fișiere și dosare, dosarul de copii de siguranță și deschiderea fișierelor .lyl cu dublu clic. Pe tabletă, degetul face ce face butonul stâng al mouse-ului. Brave poate scrie și el în propriile fișiere și în dosarul de copii de siguranță, după ce deschizi `brave://flags`, setezi **File System Access API** pe Enabled și repornești Brave; acolo este dezactivat de la început. Pe tabletă, o apăsare lungă deschide meniul de clic dreapta cu {{ui:contextMenu.selectMultiple}}, două degete fac zoom și deplasează vederea, iar {{ui:camera.touchRotate}} și butonul de mânere tactile din bara de vizualizare previn mutările accidentale; un Apple Pencil sau S Pen lucrează mai precis decât degetul. Pe iPad sau iPhone, instalează layerling prin Partajare → „Adăugați la ecranul principal” ca regula de șapte zile a Safari să nu îți șteargă proiectele.

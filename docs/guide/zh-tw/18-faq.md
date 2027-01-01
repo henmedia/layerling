@@ -112,6 +112,12 @@ layerling 提供適用於 Windows 與 Mac 的一行快速啟動、現成的 Dock
 
 更多：[自行執行](chapter:offline-and-install#running-it-yourself)
 
+### 我自己的副本因「JavaScript heap out of memory」而停止。怎麼辦？
+
+您電腦上的小型伺服器在準備 layerling 時記憶體不足。這曾發生在記憶體約 8 GB 的電腦上；新版本需要的記憶體少得多。請關閉「layerling server」視窗，然後用捷徑「Start layerling」啟動 layerling：它會先取得更新。如果您是以 ZIP 檔案下載 layerling，請下載最新的檔案。在您的副本恢復運作之前，可以使用 layerling.com，它不需要在您的電腦上執行伺服器。您自己副本中的設計不會出現在那裡，因為瀏覽器會依網址分別保存；它們並沒有遺失。
+
+更多：[自行執行](chapter:offline-and-install#running-it-yourself)
+
 ### 支援哪些瀏覽器和平板電腦？
 
 電腦、平板電腦或手機上的 Chrome、Edge、Firefox 和 Safari；3D 檢視需要 WebGL。有幾件事只有 Chrome 和 Edge 做得到：寫入你自己的檔案和資料夾、備份資料夾，以及雙擊開啟 .lyl 檔案。在平板電腦上，手指的作用等同滑鼠左鍵。 Brave 也可以寫入你自己的檔案和備份資料夾：開啟 `brave://flags`，把 **File System Access API** 設為 Enabled，然後重新啟動 Brave；它在 Brave 中預設是關閉的。在平板上長按可開啟右鍵選單與 {{ui:contextMenu.selectMultiple}}，雙指可縮放與平移視角，檢視列中的 {{ui:camera.touchRotate}} 與觸控控制點按鈕可避免誤移動；Apple Pencil 或 S Pen 比手指更精準。在 iPad 或 iPhone 上，請透過分享 →「加入主畫面」安裝 layerling，以免 Safari 的七天清除規則刪除你的設計。

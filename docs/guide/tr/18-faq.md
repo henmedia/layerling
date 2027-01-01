@@ -112,6 +112,12 @@ Windows ve Mac için tek satırlık hızlı kurulum, hazır Docker imajı (Docke
 
 Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
 
+### Kendi kopyam "JavaScript heap out of memory" hatasıyla duruyor. Ne yapmalıyım?
+
+Bilgisayarınızdaki küçük sunucunun belleği, layerling'i hazırlarken yetmedi. Bu, yaklaşık 8 GB belleği olan bilgisayarlarda oluyordu; yeni sürümler çok daha azını kullanır. "layerling server" penceresini kapatın ve layerling'i "Start layerling" kısayoluyla başlatın: önce güncellemeyi indirir. layerling'i ZIP dosyası olarak indirdiyseniz güncel olanı indirin. Kopyanız yeniden çalışana kadar layerling.com'u kullanabilirsiniz; bilgisayarınızda sunucu gerektirmez. Kendi kopyanızdaki tasarımlar orada görünmez, çünkü tarayıcı onları her adres için ayrı saklar; kaybolmadılar.
+
+Ayrıntılar: [Kendi bilgisayarınızda veya sunucunuzda çalıştırma](chapter:offline-and-install#kendi-bilgisayar-n-zda-veya-sunucunuzda-cal-st-rma)
+
 ### Hangi tarayıcılar ve tabletler çalışır?
 
 Bir bilgisayarda, tablette veya telefonda Chrome, Edge, Firefox ve Safari; 3B görünüm WebGL gerektirir. Yalnızca Chrome ve Edge'in yapabildiği birkaç şey vardır: kendi dosya ve klasörlerinize yazma, yedekleme klasörü ve .lyl dosyalarını çift tıklayarak açma. Tablette parmak, sol fare düğmesinin işlevini görür. Brave, `brave://flags` sayfasını açıp **File System Access API** ayarını Enabled olarak belirledikten ve Brave'i yeniden başlattıktan sonra kendi dosya ve klasörlerinize ve yedekleme klasörüne yazabilir; başlangıçta orada kapalıdır. Tablette uzun basmak sağ tık menüsünü ve {{ui:contextMenu.selectMultiple}} modunu açar, iki parmak yakınlaştırıp kaydırır ve görünüm çubuğundaki {{ui:camera.touchRotate}} ile dokunmatik tutamaç düğmesi yanlışlıkla taşımayı önler; Apple Pencil veya S Pen parmaktan daha hassas çalışır. iPad veya iPhone'da Safari'nin yedi günlük veri silme kuralının tasarımlarınızı silmemesi için layerling'i Paylaş → “Ana Ekrana Ekle” ile kurun.

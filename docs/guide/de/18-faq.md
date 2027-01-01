@@ -112,6 +112,12 @@ Es gibt einen einzeiligen Schnellstart für Windows und Mac, ein fertiges Docker
 
 Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
 
+### Meine eigene Kopie bricht mit „JavaScript heap out of memory“ ab. Was nun?
+
+Dem kleinen Server auf deinem Rechner ging der Arbeitsspeicher aus, während er layerling vorbereitet hat. Das kam auf Rechnern mit etwa 8 GB Arbeitsspeicher vor; neuere Versionen brauchen viel weniger. Schließe das Fenster „layerling server“ und starte layerling über die Verknüpfung „Start layerling“: Sie holt zuerst das Update. Hast du layerling als ZIP-Datei heruntergeladen, lade die aktuelle herunter. Bis deine Kopie wieder läuft, kannst du layerling.com benutzen, das braucht keinen Server auf deinem Rechner. Die Entwürfe aus deiner eigenen Kopie erscheinen dort nicht, weil der Browser sie für jede Adresse getrennt aufbewahrt; verloren sind sie nicht.
+
+Mehr dazu: [Selbst betreiben](chapter:offline-and-install#selbst-betreiben)
+
 ### Welche Browser und Tablets gehen?
 
 Chrome, Edge, Firefox und Safari, am Rechner, auf dem Tablet oder dem Telefon; die 3D-Ansicht braucht WebGL. Ein paar Dinge können nur Chrome und Edge: in eigene Dateien und Ordner schreiben, der Sicherungsordner und das Öffnen von .lyl-Dateien per Doppelklick. Auf dem Tablet tut ein Finger, was sonst die linke Maustaste tut. Brave kann auch in deine Dateien und den Sicherungsordner schreiben, wenn du `brave://flags` öffnest, **File System Access API** auf Enabled stellst und Brave neu startest; dort ist es anfangs ausgeschaltet. Auf dem Tablet öffnet ein langes Drücken das Rechtsklick-Menü samt {{ui:contextMenu.selectMultiple}}, zwei Finger zoomen und verschieben, und {{ui:camera.touchRotate}} sowie der Griff-Knopf in der Ansichtsleiste verhindern versehentliches Verschieben; ein Apple Pencil oder S Pen arbeitet feiner als ein Finger. Installiere layerling auf iPad oder iPhone über Teilen → „Zum Home-Bildschirm“, damit Safaris Sieben-Tage-Regel deine Entwürfe nicht löscht.

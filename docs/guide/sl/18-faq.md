@@ -112,6 +112,12 @@ Na voljo so enovrstični hitri zagon za Windows in Mac, pripravljena slika Docke
 
 Več: [Lastno upravljanje](chapter:offline-and-install#lastno-upravljanje)
 
+### Moja lastna kopija se ustavi z »JavaScript heap out of memory«. Kaj zdaj?
+
+Majhnemu strežniku na tvojem računalniku je zmanjkalo pomnilnika, ko je pripravljal layerling. To se je dogajalo na računalnikih s približno 8 GB pomnilnika; novejše različice ga potrebujejo veliko manj. Zapri okno »layerling server« in zaženi layerling z bližnjico »Start layerling«: najprej prenese posodobitev. Če imaš layerling iz datoteke ZIP, prenesi trenutno. Dokler tvoja kopija spet ne deluje, lahko uporabljaš layerling.com, ki ne potrebuje strežnika na tvojem računalniku. Modeli iz tvoje lastne kopije se tam ne pokažejo, ker jih brskalnik hrani ločeno za vsak naslov; niso izgubljeni.
+
+Več: [Lastno upravljanje](chapter:offline-and-install#lastno-upravljanje)
+
 ### Kateri brskalniki in tablice delujejo?
 
 Chrome, Edge, Firefox in Safari, na računalniku, tablici ali telefonu; 3D-pogled potrebuje WebGL. Nekaj stvari zmoreta samo Chrome in Edge: pisanje v tvoje datoteke in mape, mapo za varnostne kopije in odpiranje datotek .lyl z dvoklikom. Na tablici prst naredi to, kar sicer leva miškina tipka. Tudi Brave lahko piše v tvoje datoteke in mapo varnostnih kopij, če odpreš `brave://flags`, nastaviš **File System Access API** na Enabled in znova zaženeš Brave; tam je sprva izklopljeno. Na tablici dolg pritisk odpre meni desnega klika in {{ui:contextMenu.selectMultiple}}, dva prsta povečujeta in premikata pogled, {{ui:camera.touchRotate}} ter gumb za ročice na dotik v vrstici pogleda pa preprečujeta nenamerne premike; Apple Pencil ali S Pen delujeta natančneje kot prst. Na iPadu ali iPhonu namesti layerling prek Deli → »Dodaj na domači zaslon«, da Safarijevo sedemdnevno pravilo ne izbriše tvojih načrtov.

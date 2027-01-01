@@ -112,6 +112,12 @@ Windows と Mac 向けの1行クイックスタート、既製の Docker イメ�
 
 くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
 
+### 自分のコピーが「JavaScript heap out of memory」で止まります。どうすればよいですか？
+
+パソコン上の小さなサーバーが、layerling を準備している間にメモリ不足になりました。メモリが約 8 GB のパソコンで起きていましたが、新しいバージョンではずっと少なくてすみます。「layerling server」のウィンドウを閉じ、ショートカット「Start layerling」で layerling を起動してください。先にアップデートを取得します。ZIP ファイルでダウンロードした場合は、最新のものをダウンロードしてください。自分のコピーがまた動くまでは、パソコンにサーバーがいらない layerling.com を使えます。ブラウザーはアドレスごとに分けて保存するため、自分のコピーのデザインはそこには表示されませんが、失われてはいません。
+
+くわしくは：[自分で動かす](chapter:offline-and-install#running-it-yourself)
+
 ### どのブラウザーやタブレットで使えますか？
 
 コンピューター、タブレット、スマートフォンの Chrome、Edge、Firefox、Safari で動きます。3D ビューには WebGL が必要です。自分のファイルやフォルダーへの書きこみ、バックアップフォルダー、ダブルクリックで .lyl ファイルを開く機能など、いくつかは Chrome と Edge だけで使えます。タブレットでは、指がマウスの左ボタンと同じ働きをします。Brave でも、`brave://flags` を開いて **File System Access API** を Enabled にしてから Brave を再起動すると、自分のファイルやバックアップフォルダーに書きこめるようになります（最初はオフになっています）。タブレットでは長押しで右クリックメニューと {{ui:contextMenu.selectMultiple}} が開き、2本指で拡大縮小と移動ができ、ビューバーの {{ui:camera.touchRotate}} とタッチハンドルボタンで誤操作を防げます。Apple Pencil や S Pen は指より精密に操作できます。iPad や iPhone では共有 →「ホーム画面に追加」からインストールすると、Safari の7日間データ削除ルールの対象外になります。

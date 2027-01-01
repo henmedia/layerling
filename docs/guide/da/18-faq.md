@@ -112,6 +112,12 @@ Der findes en hurtig start på én linje til Windows og Mac, et færdigt Docker-
 
 Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
+### Min egen kopi stopper med "JavaScript heap out of memory". Hvad nu?
+
+Den lille server på din computer løb tør for hukommelse, mens den gjorde layerling klar. Det skete på computere med omkring 8 GB hukommelse; nyere versioner bruger meget mindre. Luk vinduet "layerling server", og start layerling med genvejen "Start layerling": den henter først opdateringen. Har du hentet layerling som ZIP-fil, så hent den aktuelle. Indtil din kopi kører igen, kan du bruge layerling.com, som ikke kræver en server på din computer. Designene fra din egen kopi vises ikke der, fordi browseren gemmer dem adskilt for hver adresse; de er ikke gået tabt.
+
+Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
+
 ### Hvilke browsere og tablets virker?
 
 Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten. På en tablet åbner et langt tryk højrekliksmenuen med {{ui:contextMenu.selectMultiple}}, to fingre zoomer og panorerer, og {{ui:camera.touchRotate}} samt knappen til berøringsgreb i visningslinjen forhindrer utilsigtede flytninger; en Apple Pencil eller S Pen arbejder mere præcist end en finger. På iPad eller iPhone bør du installere layerling via Del → ”Føj til hjemmeskærm”, så Safaris syvdagesregel ikke sletter dine designs.
