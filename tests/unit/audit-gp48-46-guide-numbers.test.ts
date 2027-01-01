@@ -153,7 +153,7 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["hu"],
     reason: "Written as Hungarian word ('kilenc')",
   },
-  "18-faq.md#55:2": {
+  "18-faq.md#56:2": {
     langs: ["ar"],
     reason: "Arabic dual form ('مليونين' = two million) without a digit",
   },

@@ -39,10 +39,10 @@ function storedExtrasOpen() {
   }
 }
 
-/** The panel's error in words; a wall that is too thick on a box with rounded top and bottom edges says why (#401). */
-function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
+/** The panel's error in words; a wall that is too thick on a box with rounded top and bottom edges, or takes too long there, says why (#401). */
+export function shellErrorMessage(error: string, roundedEdgesHint?: boolean) {
   const message = cadModifierUserErrorMessage(error);
-  if (roundedEdgesHint && message === t("shell.errorTooThick")) return `${message} ${t("shell.errorRoundedEdges")}`;
+  if (roundedEdgesHint && (message === t("shell.errorTooThick") || message === t("shell.errorTooSlow"))) return `${message} ${t("shell.errorRoundedEdges")}`;
   return message;
 }
 

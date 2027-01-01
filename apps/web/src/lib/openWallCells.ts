@@ -294,6 +294,11 @@ export type OpenWallCellOptions = {
   clipsFor?: (seed: OpenWallSeed) => readonly [Vec3, number][];
   /** Per-seed outward clip distance past `seed.point` along `seed.normal`; omitted leaves the box bound as is. */
   outerReach?: number;
+  /**
+   * How far a finished block may reach from its seed: `out` past the wall along its normal, `side` along the wall each
+   * way. Taken last, after the pointed top, so a block that never reached further is cut as it always was.
+   */
+  reach?: { out: number; side: number };
   /** Per-seed depth into the body along `-seed.normal`, measured after neighbour and keep-out clips; returns <= 0 to skip. */
   depthAt?: (seed: OpenWallSeed, faces: Face[]) => number;
   /** Print-up direction for `pointedCellTop` at this seed; defaults to world y-up. */
@@ -303,6 +308,25 @@ export type OpenWallCellOptions = {
   /** Optional filter/visitor on the finished convex polyhedron's faces; return false to drop a tiny or invalid cell. */
   onCell?: (faces: Face[], seed: OpenWallSeed) => boolean;
 };
+
+/** A cell's block cut back to what lies within reach of its seed (OpenWallCellOptions.reach). */
+function withinReach(faces: Face[], seed: OpenWallSeed, { out, side }: { out: number; side: number }): Face[] {
+  const across = cross(Math.abs(seed.normal[1]) < 0.9 ? UP : [1, 0, 0], seed.normal);
+  const u = scaled(across, 1 / length(across));
+  const v = cross(seed.normal, u);
+  const planes: [Vec3, number][] = [[seed.normal, out]];
+  // Eight sides along the wall: four let a corner of the square reach 1.4 times as far.
+  for (let step = 0; step < 8; step += 1) {
+    const angle = (step * Math.PI) / 4, cos = Math.cos(angle), sin = Math.sin(angle);
+    planes.push([[u[0] * cos + v[0] * sin, u[1] * cos + v[1] * sin, u[2] * cos + v[2] * sin], side]);
+  }
+  let kept = faces;
+  for (const [normal, distance] of planes) {
+    if (kept.length === 0) break;
+    kept = clipConvex(kept, normal, dot(normal, seed.point) + distance);
+  }
+  return kept;
+}
 
 /**
  * The corners of each cell's block that is to be cut out: the seed's Voronoi cell, cut back by half the web towards each
@@ -389,6 +413,7 @@ export function openWallCells(
       const inWall = clipConvex(faces, seed.normal, dot(seed.normal, seed.point));
       faces = pointedCellTop(faces, inWall, seed.normal, options?.upFor ? options.upFor(seed) : UP, options?.pitchFor ? options.pitchFor(seed, faces, inWall) : 1);
     }
+    if (options?.reach && length(seed.normal) > 0.5) faces = withinReach(faces, seed, options.reach);
     if (faces.length === 0) continue;
     if (options?.onCell && !options.onCell(faces, seed)) continue;
     const corners: Vec3[] = [];

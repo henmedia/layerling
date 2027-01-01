@@ -3449,6 +3449,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: konturer som inte sluter sig utelämnades: {count}.",
   "status.importDxfSkipped": "{name}: objekt som inte är konturer utelämnades ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: delar som filen hänvisar till men inte innehåller utelämnades: {count}.",
+  "status.import3mfTexture": "{name} hämtar färger från en bild som ligger över ytan. layerling kan inte läsa dem och har utelämnat dem.",
   "status.importDxfBinary": "En binär DXF kan inte läsas; spara den som en ASCII-DXF.",
   "status.importDxfEmpty": "DXF-filen innehåller ingen sluten kontur.",
   "status.importDxfTooComplex": "DXF-filen har för många linjer och kurvor för en skiss (högst 2500).",

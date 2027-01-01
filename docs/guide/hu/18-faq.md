@@ -112,6 +112,12 @@ Elérhető egysoros gyorsindítás Windowsra és Macre, kész Docker-kép (`henm
 
 Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
+### A saját példányom „JavaScript heap out of memory” hibával leáll. Mit tegyek?
+
+A számítógépeden futó kis szerver kifogyott a memóriából, miközben előkészítette a layerlinget. Ez nagyjából 8 GB memóriájú gépeken fordult elő; az újabb verzióknak sokkal kevesebb kell. Zárd be a „layerling server” ablakot, és indítsd a layerlinget a „Start layerling” parancsikonnal: először letölti a frissítést. Ha ZIP-fájlként töltötted le a layerlinget, töltsd le az aktuálisat. Amíg a példányod újra el nem indul, használhatod a layerling.com oldalt, amelyhez nem kell szerver a gépeden. A saját példányod tervei ott nem jelennek meg, mert a böngésző címenként külön tárolja őket; nem vesztek el.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
+
 ### Mely böngészők és táblagépek működnek?
 
 A Chrome, az Edge, a Firefox és a Safari számítógépen, táblagépen vagy telefonon; a 3D nézethez WebGL kell. Néhány dolgot csak a Chrome és az Edge tud: a saját fájljaidba és mappáidba írást, a mentési mappát és a .lyl-fájlok dupla kattintással való megnyitását. Táblagépen az ujj azt teszi, amit a bal egérgomb. A Brave is tud írni a saját fájljaidba és a biztonsági mentés mappájába, ha megnyitod a `brave://flags` oldalt, a **File System Access API** beállítást Enabled értékre állítod, és újraindítod a Brave-et; ott alapból ki van kapcsolva. Tableten a hosszú nyomás nyitja meg a jobb klikk menüt és a {{ui:contextMenu.selectMultiple}} módot, két ujjal nagyíthatsz és mozgathatsz, a nézetsáv {{ui:camera.touchRotate}} és érintőfogantyú-gombja pedig megelőzi a véletlen elmozdítást; az Apple Pencil vagy S Pen pontosabb az ujjnál. iPaden vagy iPhone-on telepítsd a layerlinget a Megosztás → „Főképernyőhöz adás” paranccsal, hogy a Safari hétnapos szabálya ne törölje a terveidet.
@@ -555,6 +561,14 @@ Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 Vedd elő a(z) {{ui:shape.loft}} alakzatot az alakzatkönyvtárból (itt: {{ui:library.section.vessels}}). Állítsd mindkét körvonalat {{ui:loft.round}} értékre, adj az alsó és a felső végnek saját szélességet és hosszat (a két átmérőd), állítsd be a magasságot és a(z) {{ui:prop.loftWall}} értékét, például 3 mm: a test mindkét végén nyitott csővé válik. A(z) {{ui:prop.loftTopWall}} a felső végnek saját falat ad, a felső vég eltolása és dőlése oldalra dönti, például egy kiöntőcsőrhöz, a(z) {{ui:prop.loftSegments}} pedig azt szabja meg, mennyire lesz kerek.
 
 Bővebben: [Átmenet](chapter:threads-and-mechanics#atmenet)
+
+### Hogyan készíthetek Voronoi-mintát bármilyen testre?
+
+Jelöld ki a testet, kattints erre: {{ui:editor.tool.hollow}}, hagyd az irányt ezen: {{ui:shell.direction.inward}}, és kapcsold be ezt: {{ui:shell.openWall}}. A Voronoi-cellák a teljes falon átmennek. A minta finomságát ez a két érték adja meg: {{ui:shell.openWallCell}} és {{ui:shell.openWallWeb}}. Ha a cellákat nem lehet kivágni, például kis vagy lapos testnél, állítsd őket kisebbre. A {{ui:shape.vase}} és a nyitható {{ui:shape.egg}} saját beállításai között ugyanez a kapcsoló megtalálható.
+
+Ha a minta csak a felületen legyen, használd ezt: {{ui:inspector.surfaceTexture}}, a {{ui:surfaceTexture.cells}} mintával. Lapos, cellás laphoz a {{ui:shape.patties}} való a {{ui:patties.pattern.cells}} mintával; ha a {{ui:prop.pattiesMode}} értéke {{ui:patties.mode.pieces}}, és a forma {{ui:inspector.hole}}, akkor csoportosításkor a cellákat egy másik testbe vágja.
+
+Bővebben: [Testek kiüregelése](chapter:edges-and-hollowing#testek-kiueregelese)
 
 ### Hogyan készíthetek Voronoi-mintát egy kinyitható tojásra?
 

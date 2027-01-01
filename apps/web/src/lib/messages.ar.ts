@@ -3741,6 +3741,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfOpen": "{name}: تُركت الحدود الخارجية غير المغلقة: {count}.",
   "status.importDxfSkipped": "{name}: تُركت عناصر ليست حدودًا خارجية ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: أجزاء يشير إليها الملف ولا يحتويها، فتُركت: {count}.",
+  "status.import3mfTexture": "{name} يأخذ ألوانًا من صورة موضوعة على سطحه. لا يستطيع layerling قراءتها، فتُركت.",
   "status.importDxfBinary": "لا يمكن قراءة ملف DXF ثنائي؛ احفظه بصيغة ASCII DXF.",
   "status.importDxfEmpty": "لا يحتوي ملف DXF على أي حد خارجي مغلق.",
   "status.importDxfTooComplex": "في ملف DXF خطوط ومنحنيات أكثر مما يتسع له رسم تخطيطي (2500 على الأكثر).",

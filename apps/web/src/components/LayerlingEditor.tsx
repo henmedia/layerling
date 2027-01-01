@@ -15,7 +15,7 @@ import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
 import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
-import { readSelectionSets } from "@/lib/selectionSets";
+import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStableCallbacks, useStableObjectListShapes, useStablePlateBarPlates, useStableStringArray, useStableToolbarObjects } from "@/lib/editorRenderStability";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
@@ -99,7 +99,7 @@ import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -254,7 +254,7 @@ import { canToggleGroupColors, colorForParts, groupShowsPartColors, multicolorBy
 import { rememberGroupMulticolor, withRememberedMulticolor } from "@/lib/groupColorsMemory";
 import { withPaintColorReplaced } from "@/lib/paintColorReplace";
 import { levelsWithNewPaint, multicolorOfRebuiltGroup, rebuiltMulticolorIsFromPaint, withPaintOfClosedGroup, type NewPartPaint } from "@/lib/groupPaint";
-import { clampShellStackHeight, normalizeShellStackFoot, shellStackFloor, type ShellStackFoot } from "@/lib/shellStackLimits";
+import { clampShellStackHeight, normalizeShellStackFoot, SHELL_STACK_GRIP_SIDES, shellStackFloor, type ShellStackFoot, type ShellStackGripSide } from "@/lib/shellStackLimits";
 import { normalizeShellFloor, shellFloorApplies, shellMaxFloor } from "@/lib/shellFloor";
 import { GRIDFINITY_GRID } from "@/lib/gridfinityGeometry";
 import { magnetsGridLeastSize, magnetsMeetGridCells } from "@/lib/shellGridMagnets";
@@ -263,12 +263,12 @@ import { shellPocketOutlines } from "@/lib/shellWalls";
 import { RAILS_NEED_SIDE_MESSAGE, SHELL_RAIL_KINDS, clampShellRailSize, shellRailSeat } from "@/lib/shellRailLimits";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
-import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_CLEARANCE, MAX_SHELL_OUTWARD_WALL, normalizeShellClearance, SHELL_SIDES, shellClearanceSides, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, HOLLOW_TIME_UP_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_CLEARANCE, MAX_SHELL_OUTWARD_WALL, normalizeShellClearance, SHELL_SIDES, shellClearanceSides, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { combineAbortSignals, createHollowWatch, HollowCalledOff, hollowCalledOff } from "@/lib/hollowCallOff";
 import { hollowedAlreadyRefusal } from "@/lib/hollowRoom";
 import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib/shellPreview";
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
-import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
+import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
 import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
@@ -332,7 +332,7 @@ import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
-import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
+import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameBodies, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { memoryMeterLevel, memoryMeterShown, readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
 import { HistoryMemoryMeter } from "./workplane/HistoryMemoryMeter";
 import { deleteHistoryEntries, formatHistoryBytes, historyFreedBytes, historyIndexAfterDelete, historyTotalBytes, largeHistoryNotice, veryLargeHistoryNotice } from "@/lib/historyStepSizes";
@@ -385,7 +385,7 @@ import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, 
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { rememberDesignBackups, type BackupNoteState } from "@/lib/backupState";
-import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
+import { copyNamePatterns, createCopyNamer, shapeNamesIn } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
@@ -549,10 +549,14 @@ import { SECTION_CUT_FACES, type SectionCutFace } from "@/lib/sectionCaps";
 import { faceSketchLoops } from "@/lib/faceSketchOutline";
 import { FACE_SKETCH_DEPTH, MAX_SECTION_SKETCH_SEGMENTS, outlineSketchProfile, sectionSketchProfile } from "@/lib/sectionSketch";
 import { workplaneOutlineLoops } from "@/lib/outlineSketch";
+import { sectionPiecesOfBodies } from "@/lib/sectionPartColors";
 import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_VIEW_FACE, sectionSvgDocument, sliceMeshContours } from "@/lib/sectionSvg";
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
+import { mcpCoordinate, mcpLimitNote, mcpMeshNumbers, mcpReadSwitches, mcpTextField, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
+import { mcpCookieCutterUsed, mcpHolePatternUsed, mcpLidUsed, mcpMoldUsed } from "@/lib/mcpActiveParts";
+import { mcpHollowUsed } from "@/lib/mcpHollowUsed";
 import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
@@ -3818,8 +3822,9 @@ function mcpNumberArray(value: unknown): number[] {
   return Array.isArray(value) ? value.filter((entry): entry is number => typeof entry === "number" && Number.isInteger(entry)) : [];
 }
 
+/** The numbers of a point, or none when one of them is no number: left out, the next moved into its place. */
 function mcpFiniteNumberArray(value: unknown): number[] {
-  return Array.isArray(value) ? value.filter((entry): entry is number => typeof entry === "number" && Number.isFinite(entry)) : [];
+  return Array.isArray(value) && value.every((entry) => typeof entry === "number" && Number.isFinite(entry)) ? value as number[] : [];
 }
 
 function readMcpEditorIdentity() {
@@ -9987,6 +9992,12 @@ export function LayerlingEditor({
         setNotice(t("status.objectLocked"));
         return;
       }
+      // Moved, coloured or resized while it was built: the new body carries what the old one was before, and that change
+      // went with it. Finish pressed again takes it along.
+      if (editedBody && projectShapesFingerprint([currentEdited]) !== projectShapesFingerprint([editedBody])) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
     }
     if (!resolved) {
       markOpenEnds(t("status.closeProfile"));
@@ -11176,12 +11187,12 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const takenNames = shapeNamesIn(shapes);
+    const nameCopy = createCopyNamer(shapeNamesIn(shapes));
     const deltas = nextDuplicateDeltas(smartDuplicateRef.current, selectedShapes);
     // Copied together, so a support rib copied with its part stays its part's (cloneWorkplaneShapesWithFreshIds).
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
-      applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), deltas[index]));
+      applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), deltas[index]));
     commitShapes(
       [...shapes, ...duplicates],
       duplicates.map((shape) => shape.id),
@@ -11362,7 +11373,7 @@ export function LayerlingEditor({
   const duplicateShapeAt = useCallback((id: string, position: { x: number; z: number }) => {
     const shape = shapesRef.current.find((entry) => entry.id === id);
     if (!shape) return;
-    const duplicate = { ...withCopyName(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), shapeNamesIn(shapesRef.current), copyNamePatterns()), x: position.x, z: position.z };
+    const duplicate = { ...createCopyNamer(shapeNamesIn(shapesRef.current))(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), copyNamePatterns()), x: position.x, z: position.z };
     commitShapes([...shapesRef.current, duplicate], [duplicate.id], t("status.duplicatedOne"));
   }, [commitShapes]);
 
@@ -11380,7 +11391,7 @@ export function LayerlingEditor({
       const pose = poseById.get(shape.id);
       return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
     });
-    const takenNames = shapeNamesIn(current);
+    const nameCopy = createCopyNamer(shapeNamesIn(current));
     const picked = starts.flatMap((start) => {
       const patch = rotated[start.id];
       const base = current.find((entry) => entry.id === start.id);
@@ -11388,7 +11399,7 @@ export function LayerlingEditor({
     });
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const clones = cloneWorkplaneShapesWithFreshIds(picked.map((entry) => entry.base), "copy");
-    const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(withCopyName(clones[at]!, takenNames, copyNamePatterns()), patch, true));
+    const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(nameCopy(clones[at]!, copyNamePatterns()), patch, true));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = chainOfDraggedCopies(duplicates, picked.map((entry) => entry.base));
     // The pivot set for several shapes goes with the copies, which are selected now (as for a pattern).
@@ -11414,11 +11425,11 @@ export function LayerlingEditor({
     const current = origins
       ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
       : shapesRef.current;
-    const takenNames = shapeNamesIn(current);
+    const nameCopy = createCopyNamer(shapeNamesIn(current));
     const found = ids.flatMap((id) => current.find((entry) => entry.id === id) ?? []);
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
-      .map((clone) => applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
+      .map((clone) => applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = chainOfDraggedCopies(duplicates, found);
     commitShapes(
@@ -11501,9 +11512,9 @@ export function LayerlingEditor({
       clipboardCopiedAtRef.current = newest.copiedAt;
       setClipboard(sourceClipboard);
     }
-    const takenNames = shapeNamesIn(shapesRef.current);
+    const nameCopy = createCopyNamer(shapeNamesIn(shapesRef.current));
     const existingIds = new Set(shapesRef.current.map((shape) => shape.id));
-    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => withCopyName(clone, takenNames, copyNamePatterns(), true));
+    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => nameCopy(clone, copyNamePatterns(), true));
     // With "Paste in the middle and drop" the parts come together to the middle of the workplane and stand on it,
     // wherever the other program had them (#876); else each is moved a little from where it was. Both
     // this and "Paste here" move by whole steps of the snap grid (Discussion #3034).
@@ -13951,7 +13962,7 @@ export function LayerlingEditor({
       if (fromOutlines && cadWorkerCouldNot(error)) return fromOutlines;
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
-      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
+      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
       if (!cannot || !byLevels || !shape.importedMesh) throw error;
       const hollow = await hollowByLevels().catch((reason: unknown) => {
         if (hollowCalledOff(reason)) kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
@@ -14023,14 +14034,14 @@ export function LayerlingEditor({
       return await shellShapeExact(...args);
     } catch (error) {
       if (error instanceof HollowCalledOff) throw error;
-      const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
+      const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE].some((message) => error.message.includes(message));
       if (extras.wanted?.aborted || extras.hardCancel?.aborted) {
         if (!extras.outward && calledOffRefusalLasts(shape, error)) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw new HollowCalledOff();
       }
       if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
       if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) {
-        // Too thick for a body the kernel has exactly: its answer, and the same one next time.
+        // Too thick for a body the kernel has exactly, or out of time over it: the same answer next time, without the wait.
         if (refusal && !shape.importedMesh) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw error;
       }
@@ -17145,7 +17156,8 @@ export function LayerlingEditor({
           // A sealed cavity cannot be seen from outside (#658): the preview is see-through then. An open wall shows its
           // inside through its cells, and see-through hid the cells (Discussion #1880).
           if (!insert) shellPreviewBuiltRef.current = { key, shape };
-          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 && (tool.outward || !tool.openWall) ? { ...shape, transparent: true } : shape });
+          const named = keepDefaultName(target, shape);
+          setShellPreview({ targetId: target.id, fingerprint, shape: shellOpenSides(tool.openings).length === 0 && (tool.outward || !tool.openWall) ? { ...named, transparent: true } : named });
           setShellPreviewBusy(false);
         })
         .catch((error: unknown) => {
@@ -22730,13 +22742,12 @@ export function LayerlingEditor({
     };
     const bodies = adapterTargets(targets);
     if (bodies.length !== 2) return fail(t("adapter.error.needsTwo"));
-    const sourceFingerprint = projectShapesFingerprint(bodies);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const result = await adapterForShapesOffThread(bodies, normalizeAdapterOptions(given), cancel);
     if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
     const live = bodies.map((shape) => shapesRef.current.find((current) => current.id === shape.id));
-    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || projectShapesFingerprint(live as WorkplaneShape[]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || live.some((shape) => !shape) || !sameBodies(bodies, live as WorkplaneShape[])) {
       return fail(t("status.adapterChanged"));
     }
     if (!result.adapter) return fail(result.error);
@@ -25247,6 +25258,7 @@ export function LayerlingEditor({
   /** The tool insert window's button: the tray with its pockets and grip recesses as one group on the middle of the plate, selected. */
   const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++toolInsertCreateRunRef.current;
     toolInsertAbortRef.current?.abort();
     const controller = new AbortController();
@@ -25266,6 +25278,8 @@ export function LayerlingEditor({
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted) return;
     if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    // An undo meanwhile keeps its steps to redo; the window says why there is no insert. Where none are left it goes in.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"))) return;
     setToolInsertPanelOpen(false);
@@ -25365,12 +25379,15 @@ export function LayerlingEditor({
     lightLettersAbortRef.current = null;
   }, []);
 
+  // The body an outline was taken of, as it was then.
+  const lightOutlineBodyRef = useRef(new WeakMap<LightOutline, string>());
   /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
   const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
     const shape = shapesRef.current.find((one) => one.id === id);
     const loops = shape && !isNonSolidShape(shape) ? await topViewLoops([withHoleMode(shape, false)]) : null;
     const outline = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
-    if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
+    if (!shape || !outline) throw new Error(t("lightLetters.outlineUnreadable"));
+    lightOutlineBodyRef.current.set(outline, projectShapesFingerprint([shape]));
     return outline;
   }, []);
 
@@ -25402,17 +25419,29 @@ export function LayerlingEditor({
   /** The light letters window's button: the sign on the middle of the plate, or where the body lay whose outline it was made from, selected. */
   const createLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
     const sourceHistoryJump = historyJumpRef.current;
-    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress, plan }));
+    const source = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
+    const sourceFingerprint = source ? projectShapesFingerprint([source]) : null;
+    const built = await buildLightLetters(async (options) => {
+      // Resized or turned after its outline was taken, the body would give way to a sign of its old form. Moved or coloured
+      // it still has the same outline, and the sign is made.
+      const taken = outline ? lightOutlineBodyRef.current.get(outline) : undefined;
+      if (source && outline && taken !== undefined && taken !== sourceFingerprint && !sameLightOutline(outline, await lightLettersOutline(source.id).catch(() => null))) {
+        throw new Error(t("threadInsert.status.changedWhile"));
+      }
+      return lightLettersShape(settings, outline, { ...options, onProgress, plan });
+    });
     if (!built) return;
     // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
+    // The sign takes the body's place: what was changed on it while the sign was built would go with it.
+    if (source && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
-  }, [buildLightLetters, commitShapes, ontoActivePlate]);
+  }, [buildLightLetters, commitShapes, lightLettersOutline, ontoActivePlate]);
 
   /** The same button when the window was opened again for a sign: made anew where it stands. Changed or removed meanwhile, nothing is replaced and the window says so. */
   const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {
@@ -25649,6 +25678,7 @@ export function LayerlingEditor({
    */
   const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string, words: { building: string; failed: string } = { building: t("fitTest.building"), failed: t("fitTest.failed") }, dropped?: () => boolean): Promise<{ shape: WorkplaneShape } | { error: string }> => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(words.building, true);
     try {
       const built = await wholeOnThePage(build);
@@ -25658,6 +25688,11 @@ export function LayerlingEditor({
       if (dropped?.()) {
         setNotice("");
         return { error: words.failed };
+      }
+      // After an Undo the piece would wipe the steps left to redo. Where there are none, nothing is lost and it goes in.
+      if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return { error: t("threadInsert.status.changedWhile") };
       }
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
@@ -25711,7 +25746,7 @@ export function LayerlingEditor({
     const changed = () => {
       if (historyJumpRef.current !== sourceHistoryJump) return true;
       const current = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-      return !current || current.hidden || projectShapesFingerprint([current]) !== tool.geometryFingerprint;
+      return !current || current.hidden || !sameBodies([live], [current]);
     };
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
@@ -26625,8 +26660,9 @@ export function LayerlingEditor({
       asked.waiting -= 1;
     });
   }, [callOffSectionMeshes, makeSectionMeshes]);
-  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, needed = true) => {
-    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = await sectionMeshes(needed);
+  const sectionBodiesAt = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null, needed = true, inColours = false) => {
+    const made = await sectionMeshes(needed);
+    const { solidsCount, meshes, parts, gescheitert, hiddenNote, hiddenCount } = made;
     if (solidsCount === 0) return { bodies: [], hiddenNote, hiddenCount, unionFailed: false };
     const bodies = meshes.map((mesh, index) => {
       const part = parts[index];
@@ -26640,11 +26676,15 @@ export function LayerlingEditor({
         loops: sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset),
       };
     });
-    return { bodies, hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
+    // The colours of a Multicolor group's parts, for what shows or writes colours: a sketch or a measurement takes each body whole.
+    const runtime = inColours && made.colorGroups?.length ? loadedManifoldRuntime() ?? await getManifoldRuntime().catch(() => null) : null;
+    if (!runtime) return { bodies, hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
+    const pieces = sectionPiecesOfBodies(runtime, made, bodies.map((body) => body.loops), (mesh) => sliceMeshContours(sectionMeshInFrame(mesh, frame), axis, offset));
+    return { bodies: bodies.map((body, index) => (pieces[index] ? { ...body, pieces: pieces[index] } : body)), hiddenNote, hiddenCount, unionFailed: gescheitert > 0 };
   }, [sectionMeshes]);
 
   /** The bodies of the cut with their colours, for the filled cut face of the section view (#516). */
-  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame, false)).bodies, [sectionBodiesAt]);
+  const sectionBodies = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => (await sectionBodiesAt(axis, offset, frame, false, true)).bodies, [sectionBodiesAt]);
 
   const buildSectionSvg = useCallback(async (axis: SectionPlaneAxis, offset: number, frame: SectionFrame | null = null) => {
     const { bodies, hiddenNote, hiddenCount, unionFailed } = await sectionBodiesAt(axis, offset, frame);
@@ -27070,56 +27110,64 @@ export function LayerlingEditor({
           const value = params[key];
           if (value !== undefined && value !== null && (typeof value !== "string" || !value.trim())) throw new Error(`${key} must be a non-empty name`);
         }
-        if (params.removeSet !== undefined && params.removeSet !== null) {
-          if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
-          if (params.set === undefined && params.saveAs === undefined && params.ids === undefined && params.id === undefined) return { selectedIds: selectedIdsRef.current, ...setResult() };
-        }
-        if (params.set !== undefined && params.set !== null) {
-          if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
-          const nextIds = pickSelectionSet(params.set);
-          if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
-          if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
-        }
-        if (params.saveAs !== undefined && params.saveAs !== null) {
-          if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
-          const explicitIds = explicitEmptyIds ? [] : requestedIds;
-          const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
-          if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
-          if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
-          selectSetIds(ids);
-          return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
-        }
-        if (params.invert === true) {
-          // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
-          const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
-        }
-        if (params.plate !== undefined && params.plate !== null) {
-          // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
-          const count = buildPlateCount(workspaceSettingsRef.current);
-          if (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > count) {
-            throw new Error(`plate must be a number from 1 to ${count}`);
+        // What removeSet took away comes back when the rest of the call is refused: an error means nothing changed.
+        const keptProjectId = projectInfoRef.current.projectId;
+        const keptSets = readSelectionSets(keptProjectId);
+        try {
+          if (params.removeSet !== undefined && params.removeSet !== null) {
+            if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
+            if (["set", "saveAs", "ids", "id", "plate"].every((key) => params[key] === undefined) && params.invert !== true && params.sameColor !== true) return { selectedIds: selectedIdsRef.current, ...setResult() };
           }
-          const plate = params.plate;
-          const nextIds = selectPlateBodies(plate - 1);
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          if (params.set !== undefined && params.set !== null) {
+            if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
+            const nextIds = pickSelectionSet(params.set);
+            if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
+            if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+          }
+          if (params.saveAs !== undefined && params.saveAs !== null) {
+            if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
+            const explicitIds = explicitEmptyIds ? [] : requestedIds;
+            const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
+            if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
+            if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
+            selectSetIds(ids);
+            return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+          }
+          if (params.invert === true) {
+            // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
+            const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          if (params.plate !== undefined && params.plate !== null) {
+            // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
+            const count = buildPlateCount(workspaceSettingsRef.current);
+            if (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > count) {
+              throw new Error(`plate must be a number from 1 to ${count}`);
+            }
+            const plate = params.plate;
+            const nextIds = selectPlateBodies(plate - 1);
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          if (params.sameColor === true) {
+            // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
+            const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
+            if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
+            const nextIds = selectSameColor(fromIds);
+            if (nextIds.length === 0) throw new Error("No visible object has this colour");
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          const validIds = requestedIds;
+          setSelectedIds(validIds);
+          selectedIdsRef.current = validIds;
+          setNotice(validIds.length === 0
+            ? t("status.mcpCleared")
+            : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
+          return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
+        } catch (error) {
+          if (params.removeSet !== undefined && params.removeSet !== null) writeSelectionSets(keptProjectId, keptSets);
+          throw error;
         }
-        if (params.sameColor === true) {
-          // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
-          const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
-          if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
-          const nextIds = selectSameColor(fromIds);
-          if (nextIds.length === 0) throw new Error("No visible object has this colour");
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
-        }
-        const validIds = requestedIds;
-        setSelectedIds(validIds);
-        selectedIdsRef.current = validIds;
-        setNotice(validIds.length === 0
-          ? t("status.mcpCleared")
-          : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
-        return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
       }
 
       if (command.action === "list_backups") {
@@ -27637,7 +27685,7 @@ export function LayerlingEditor({
           const notPossible = [...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
-        return { object: mcpShapeSummary(committedShape), ...(depthNotTaken ? { notPossible: [MCP_ROUND_DEPTH_NOT_TAKEN] } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
+        return withMcpLimitNote({ object: mcpShapeSummary(committedShape), ...(depthNotTaken ? { notPossible: [MCP_ROUND_DEPTH_NOT_TAKEN] } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, shape.kind === "slot" ? { slotEndRatio: shape.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "import_mesh") {
@@ -27646,8 +27694,8 @@ export function LayerlingEditor({
           const value = params[key];
           if (typeof value === "number" && value < 0) throw new Error(`${key} must be 0 or greater`);
         });
-        const positions = mcpFiniteNumberArray(params.positions);
-        const normals = mcpFiniteNumberArray(params.normals);
+        const positions = mcpMeshNumbers(params.positions, "positions");
+        const normals = mcpMeshNumbers(params.normals, "normals");
         if (positions.length < 9 || positions.length % 9 !== 0) {
           throw new Error("import_mesh requires positions as triangle xyz values");
         }
@@ -27716,7 +27764,10 @@ export function LayerlingEditor({
           hidden: false,
         } satisfies WorkplaneShape);
         commitShapes([...currentShapes(), shape], shape.id, t("status.shapeImportedMcp", { name: displayShapeName(shape) }));
-        return { object: mcpShapeSummary(shape) };
+        return withMcpNotes(
+          withMcpLimitNote({ object: mcpShapeSummary(shape) }, params, { width, depth, height }),
+          normals.length > 0 && normals.length !== positions.length ? "normals had no effect: there must be as many numbers as in positions." : null,
+        );
       }
 
       if (command.action === "update_object") {
@@ -28698,7 +28749,7 @@ export function LayerlingEditor({
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
         const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
-        return { object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
+        return withMcpLimitNote({ object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "open_group") {
@@ -28966,6 +29017,7 @@ export function LayerlingEditor({
         if (params.point !== undefined && params.point !== null && !vec3(params.point)) throw new Error("place_on_face point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        let on: WorkplaneShape | undefined;
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("place_on_face normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const target = all.find((shape) => shape.id === params.targetId);
@@ -28980,8 +29032,9 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          on = target;
         }
-        const patches = carriedOntoFace(all, [...ids], { point, normal }, measuredOf(movable)[0].id);
+        const patches = carriedOntoFace(all, [...ids], { point, normal, on }, measuredOf(movable)[0].id);
         const nextShapes = all.map((shape) => {
           const patch = patches.get(shape.id);
           return patch ? canonicalizeShape({ ...shape, ...patch }) : shape;
@@ -29163,7 +29216,8 @@ export function LayerlingEditor({
           ? tPlural(plan.holes.length, "status.holePatternCreatedPiecesOne", "status.holePatternCreatedPieces")
           : tPlural(plan.holes.length, "status.holePatternCreatedOne", "status.holePatternCreated"), result),
         );
-        return {
+        const used = mcpHolePatternUsed(settings, isRoundWallFace(read.face) && read.face.round.outline.closed);
+        return withMcpLimitNote({
           object: committedSummary(editableGroup),
           ...cutResultAnswer(result),
           holes: plan.holes.length,
@@ -29186,7 +29240,7 @@ export function LayerlingEditor({
             },
           } : {}),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-        };
+        }, params, used);
       }
 
       if (command.action === "thread_insert") {
@@ -29309,6 +29363,7 @@ export function LayerlingEditor({
         if (asked && wantedHoles !== null) throw new Error("drilling_jig takes spots (new ones) or holes (the ones the face has), not both");
         const { point, normal, given } = mcpFaceSpot(target, params, "drilling_jig");
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         const read = readHolePatternFace(triangles, point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; drilling_jig needs a flat face or the outside wall of a cylinder or tube" : "drilling_jig found no face there");
@@ -29336,7 +29391,16 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
         const report = mcpDrillJigReport(plan, settings, places.map((at) => spotWorkplane(face, at)), sizes);
         if (dryRun) return { made: false, ...report };
-        const made = await placeDrillJig(face, places, settings, laidOut?.middle);
+        // Undone while the face was read: as in placeTestPiece, the jig leaves the steps to redo.
+        if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+          throw new Error("The design was changed by an undo while the jig was made; run the command again");
+        }
+        const targetChanged = () => {
+          const live = findShape(target.id);
+          return !live || !sameBodies([target], [live]);
+        };
+        const made = await placeDrillJig(face, places, settings, laidOut?.middle, targetChanged);
+        if ("error" in made && projectInfoRef.current.projectId === sourceProjectId && targetChanged()) throw new Error("The object changed while the jig was made; run the command again");
         if ("error" in made) throw new Error(made.error);
         return { made: true, object: committedSummary(made.shape), ...report };
       }
@@ -29663,6 +29727,7 @@ export function LayerlingEditor({
         if (sources.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before adding stencil bridges");
         if (sources.some((shape) => shape.hidden)) throw new Error("Show the objects before adding stencil bridges");
         if (sources.some((shape) => isNonSolidShape(shape)) || sources.every((shape) => shape.hole)) throw new Error("stencil_bridges needs a solid body, not only holes");
+        mcpCheckFiniteNumbers(params, ["width", "count", "height"]);
         const given = (key: string) => mcpOptionalNumber(params[key]);
         if (params.position !== undefined && !STENCIL_BRIDGE_POSITIONS.includes(params.position as StencilBridgePosition)) {
           throw new Error(`position must be one of ${STENCIL_BRIDGE_POSITIONS.join(", ")}`);
@@ -29695,7 +29760,7 @@ export function LayerlingEditor({
         commitShapes([...currentShapes().filter((shape) => !removed.has(shape.id)), built.group], built.group.id, message);
         const levels = stencilBridgeLevels(built.plan.minY, built.plan.maxY, settings);
         const round = (value: number) => Number(value.toFixed(4));
-        return {
+        return withMcpLimitNote({
           object: committedSummary(built.group),
           parts: built.plan.parts,
           bridges: built.bridges.length,
@@ -29704,7 +29769,7 @@ export function LayerlingEditor({
           bridgeHeight: round(levels.height),
           bridgeElevation: round(levels.elevation),
           settings,
-        };
+        }, params, { width: settings.width, count: settings.count, height: settings.height ?? undefined });
       }
 
       if (command.action === "support_rib") {
@@ -29717,8 +29782,13 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        mcpCheckFiniteNumbers(params, ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness"]);
+        const bundled = mcpReadSwitches(params, ["bundle"]).bundle !== false;
+        // A damaged place was passed over, and the rib stood under the middle of the face.
+        if ((params.point ?? null) !== null && !vec3(params.point)) throw new Error("support_rib point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if ((params.normal ?? null) !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("support_rib normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "bottom");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29745,7 +29815,7 @@ export function LayerlingEditor({
           bridgeWidth: given("bridgeWidth") ?? null,
           ...(given("bridgeGap") !== undefined ? { bridgeGap: given("bridgeGap") } : {}),
           footThickness: given("footThickness") ?? null,
-          bundle: params.bundle !== false,
+          bundle: bundled,
         });
         const reasons: Record<string, string> = {
           notDown: "That face does not look down; support_rib needs the lower face of a tilted part",
@@ -29778,7 +29848,7 @@ export function LayerlingEditor({
         if (bundle) commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), bundle], bundle.id, message);
         else commitShapes([...currentShapes(), rib], rib.id, message);
         const round = (value: number) => Number(value.toFixed(4));
-        return {
+        return withMcpLimitNote({
           object: committedSummary(bundle ?? rib),
           rib: committedSummary(rib),
           bundled: Boolean(bundle),
@@ -29789,7 +29859,7 @@ export function LayerlingEditor({
           measures: Object.fromEntries(Object.entries(built.plan.measures).map(([key, value]) => [key, round(value)])),
           settings,
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-        };
+        }, params, { ...settings });
       }
 
       if (command.action === "push_face") {
@@ -29813,14 +29883,16 @@ export function LayerlingEditor({
           return { point: center.clone().addScaledVector(normal, reach - center.dot(normal)), normal };
         });
         if (params.direction !== undefined && params.direction !== "out" && params.direction !== "in") throw new Error("push_face direction must be out or in");
+        mcpCheckFiniteNumbers(params, ["inset", "radius", "depth"]);
         const requested = normalizeFaceTool({
           direction: params.direction === "in" ? "in" : "out",
           inset: mcpNumber(params.inset, 0),
           radius: mcpNumber(params.radius, 0),
           depth: mcpNumber(params.depth, DEFAULT_FACE_TOOL.depth),
-          separate: params.separate === true,
+          separate: mcpReadSwitches(params, ["separate"]).separate === true,
         });
-        const sourceFingerprint = projectShapesFingerprint(currentShapes());
+        const sourceShapes = currentShapes();
+        const sourceFingerprint = projectShapesFingerprint(sourceShapes);
         const sourceProjectId = projectInfoRef.current.projectId;
         const positions = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         // With several faces an error says which of them it is about.
@@ -29844,11 +29916,12 @@ export function LayerlingEditor({
         const normals = picks.map(({ normal }) => [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))));
         const pushed = { settings, ...(targetFaces ? { normals } : { normal: normals[0] }) };
         if (settings.separate) {
-          if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
+          // The body stays as it is: renamed or coloured meanwhile, it is still the same to build on.
+          if (projectInfoRef.current.projectId !== sourceProjectId || !sameBodies(sourceShapes, currentShapes())) {
             throw new Error("The scene changed while pushing the face; run the command again");
           }
           commitShapes([...currentShapes(), ...parts], parts.map((part) => part.id), pushedMessage);
-          return { ...(targetFaces ? { objects: parts.map(committedSummary) } : { object: committedSummary(parts[0]) }), ...pushed };
+          return withMcpLimitNote({ ...(targetFaces ? { objects: parts.map(committedSummary) } : { object: committedSummary(parts[0]) }), ...pushed }, params, { inset: settings.inset, radius: settings.radius, depth: settings.depth });
         }
         const result = await buildGroupedShapeOffThread([target, ...parts.map((part) => ({ ...part, transparent: target.transparent }))], workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
         if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(currentShapes()) !== sourceFingerprint) {
@@ -29861,7 +29934,7 @@ export function LayerlingEditor({
           editableGroup.id,
           cutResultNotice(pushedMessage, result),
         );
-        return { object: committedSummary(editableGroup), ...pushed, ...cutResultAnswer(result) };
+        return withMcpLimitNote({ object: committedSummary(editableGroup), ...pushed, ...cutResultAnswer(result) }, params, { inset: settings.inset, radius: settings.radius, depth: settings.depth });
       }
 
       if (command.action === "align_objects") {
@@ -30118,14 +30191,16 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while layering text; run the command again");
         }
-        const names = Array.isArray(params.names) ? mcpStringArray(params.names).map((name) => limitedText(name.trim())).filter((name) => name.trim()).slice(0, 100) : [];
+        const allNames = Array.isArray(params.names) ? params.names.map((name, index) => mcpTextField(name, `names[${index}]`)).map((name) => limitedText(name.trim())).filter((name) => name.trim()) : [];
+        const names = allNames.slice(0, 100);
         if (names.length) {
-          const gap = typeof params.gap === "number" && Number.isFinite(params.gap) ? Math.max(0, params.gap) : 5;
+          mcpCheckFiniteNumbers(params, ["gap"]);
+          const gap = Math.max(0, mcpNumber(params.gap, 5));
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
           const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), tPlural(tags.length, "status.mcpTextTagsMade", "status.mcpTextTagsMade"));
-          return { objects: tags.map(committedSummary) };
+          return withMcpNotes(withMcpLimitNote({ objects: tags.map(committedSummary) }, params, { gap }), allNames.length > 100 ? "Only the first 100 names were used." : null);
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
@@ -30317,6 +30392,13 @@ export function LayerlingEditor({
           }
           settings = { ...settings, source: "outline", ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
+        // What the sign is made from or takes the place of, as it is now: changed while it is built, that change would be lost.
+        const replaced = existing ?? (params.replace === true ? body : null);
+        const replacedFingerprint = replaced ? projectShapesFingerprint([replaced]) : null;
+        const replacedChanged = () => {
+          const now = replaced && currentShapes().find((shape) => shape.id === replaced.id);
+          return Boolean(replaced) && (!now || projectShapesFingerprint([now]) !== replacedFingerprint);
+        };
         let plan!: LightLettersPlan;
         const options = { plateWidth: workspaceSettingsRef.current.width, onPlan: (made: LightLettersPlan) => { plan = made; } };
         const built = existing ? await regeneratedLightLettersShape(existing, settings, outline, options) : await lightLettersShape(settings, outline, options);
@@ -30326,6 +30408,7 @@ export function LayerlingEditor({
           const target = currentShapes().find((shape) => shape.id === existing.id);
           if (!target) throw new Error("The sign was removed meanwhile");
           if (bodyLocked(target)) throw new Error("Unlock the object first");
+          if (replacedChanged()) throw new Error("The sign was changed meanwhile; run the command again");
           const next = canonicalizeShape({ ...built, ...named });
           if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         } else {
@@ -30333,6 +30416,7 @@ export function LayerlingEditor({
           const takes = body && params.replace === true ? body.id : null;
           const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
+          if (takes && replacedChanged()) throw new Error("The body was changed meanwhile; run the command again");
           if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
@@ -30813,14 +30897,9 @@ export function LayerlingEditor({
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
         }
         if (params.pinBase !== undefined && params.makeFitTest !== true) throw new Error("pinBase goes with makeFitTest");
-        if (params.play !== undefined) {
-          if (params.clear === true) throw new Error("Pass play or clear, not both");
-          const play = typeof params.play === "number" && params.play <= MAX_PRINTER_PLAY ? normalizePrinterPlay(params.play) : null;
-          if (play === null) throw new Error(`play must be a number from ${MIN_PRINTER_PLAY} to ${MAX_PRINTER_PLAY} (mm per side)`);
-          setPrinterPlay(play);
-        } else if (params.clear === true) {
-          setPrinterPlay(null);
-        }
+        if (params.play !== undefined && params.clear === true) throw new Error("Pass play or clear, not both");
+        const askedPlay = typeof params.play === "number" && params.play <= MAX_PRINTER_PLAY ? normalizePrinterPlay(params.play) : null;
+        if (params.play !== undefined && askedPlay === null) throw new Error(`play must be a number from ${MIN_PRINTER_PLAY} to ${MAX_PRINTER_PLAY} (mm per side)`);
         let fitTest: Record<string, unknown> | null = null;
         if (params.makeFitTest === true) {
           // The pin on its breakaway base as asked, or as the settings window's box last had it (breakawayBase.ts).
@@ -30837,6 +30916,8 @@ export function LayerlingEditor({
             holes: fitTestHoles().map(({ clearance, diameter, label }) => ({ clearance, diameter, label })),
           };
         }
+        // Kept only now: where the fit test could not be placed the call is an error, and the play stays as it was.
+        if (params.play !== undefined || params.clear === true) setPrinterPlay(askedPlay);
         const play = getPrinterPlay();
         // One play per printer (Discussion #1406): the design's printer, and whether the play is its own.
         const printerId = printerPlayPrinter();
@@ -30907,7 +30988,8 @@ export function LayerlingEditor({
           }
           return iconWidthInFinished(finished, built);
         };
-        const count = params.count === undefined ? 1 : normalizeIconTagCount(Number(params.count));
+        mcpCheckFiniteNumbers(params, ["count"], { allowNumericString: true });
+        const count = params.count === undefined ? 1 : normalizeIconTagCount(mcpCoordinate(params.count));
         const keyringArgument = layerTextKeyringArgument(params.keyring);
         if (keyringArgument && "error" in keyringArgument) throw new Error(keyringArgument.error);
         // Laid in flush (#215): left out it stays as the tag has it.
@@ -30956,7 +31038,7 @@ export function LayerlingEditor({
         commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade") : status);
         const made = iconLayerStack(tag);
         const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), layers: made.layers, keyring: made.keyring, flush: made.flush, back: made.back } : {};
-        return count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes };
+        return withMcpLimitNote(count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes }, params, { count });
       }
 
       if (command.action === "intersect_objects") {
@@ -31037,10 +31119,13 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make a cookie cutter from");
-        const result = await makeCookieCutter({ wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge, mirror: params.mirror, inner: params.inner, imprint: params.imprint, innerEdge: params.innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight, plate: params.plate, fillet: params.fillet }, targets);
+        mcpCheckFiniteNumbers(params, ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet"], { allowNumericString: true });
+        const { mirror, inner, innerEdge } = mcpReadSwitches(params, ["mirror", "inner", "innerEdge"]);
+        const asked = { wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge, mirror, inner, imprint: params.imprint, innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight, plate: params.plate, fillet: params.fillet };
+        const result = await makeCookieCutter(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const cutter = currentShapes().find((shape) => shape.id === result.id);
-        return { object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) };
+        return withMcpLimitNote({ object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) }, asked, mcpCookieCutterUsed(normalizeCookieCutterOptions(asked)));
       }
 
       if (command.action === "make_adapter") {
@@ -31063,10 +31148,15 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make flexi links from");
-        const result = await makeFlexi({ axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end }, targets);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
+        mcpCheckEnum(params.bend, ["side", "fold"], "bend", { caseInsensitive: true });
+        mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size", "start", "end"], { allowNumericString: true });
+        const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end };
+        const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
-        return { object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend };
+        const { clearance, size } = normalizeFlexiOptions(asked);
+        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size });
       }
 
       if (command.action === "jigsaw_puzzle") {
@@ -31114,7 +31204,7 @@ export function LayerlingEditor({
         const analysis = result.analysis;
         const round = (value: number) => Number(value.toFixed(2));
         const figures = result.figures;
-        return {
+        return withMcpLimitNote({
           kind: result.kind, parts: made.map((shape) => mcpShapeSummary(shape)), notes: result.notes,
           // What the pour comes to: the volume, and what to mix for it with the allowance, by the mixing ratio.
           ...(figures ? {
@@ -31146,7 +31236,7 @@ export function LayerlingEditor({
           } : {}),
           // A slip mold: its pieces, what each locks or drags on, the optimal setup and the flags, as the panel shows them.
           ...(figures?.slip ? { slip: slipReportForMcp(figures.slip) } : {}),
-        };
+        }, params, mcpMoldUsed(normalizeMoldOptions(given as Partial<Record<keyof MoldOptions, unknown>>), analysis?.axis));
       }
       if (command.action === "make_lid") {
         mcpValidateMakeLidParams(params, LID_TYPES);
@@ -31300,13 +31390,14 @@ export function LayerlingEditor({
         const moved = { ...("onBox" in result && result.onBox ? { onBox: true } : {}), ...("moved" in result && result.moved ? { moved: result.moved } : {}) };
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = { ...("changed" in result && result.changed ? { changed: true } : {}), ...("insertNotMade" in result && result.insertNotMade ? { insertNotMade: result.insertNotMade } : {}) };
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted };
+        const used = mcpLidUsed(normalizeLidOptions(params), "slide" in result && Boolean(result.slide?.stopBumps));
+        if (!("bodyId" in result)) return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted }, params, used);
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
         const tether = "tether" in result && result.tether ? currentShapes().find((shape) => shape.id === result.tether!.partId) : null;
         const clips = "latches" in result && result.latches ? currentShapes().find((shape) => shape.id === result.latches!.clipsId) : null;
-        return {
+        return withMcpLimitNote({
           object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, body: body ? mcpShapeSummary(body) : { id: result.bodyId }, ...changed, ...moved, magnets: result.magnets, posts: result.posts,
           ...("lids" in result && result.lids ? { lids: result.lids } : {}),
           ...("cornerScrews" in result && result.cornerScrews ? { cornerScrews: result.cornerScrews } : {}),
@@ -31339,7 +31430,7 @@ export function LayerlingEditor({
             return { part: ring ? mcpShapeSummary(ring) : { id: ringId }, ...measures };
           })() } : {}),
           ...fitted,
-        };
+        }, params, used);
       }
 
       if (command.action === "bar_between_points") {
@@ -31370,7 +31461,7 @@ export function LayerlingEditor({
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or cut the channel into one of its parts");
         const coordinates = (value: unknown, name: string): CableVec3 => {
           const point = value as { x?: unknown; y?: unknown; z?: unknown } | null;
-          const numbers = [point?.x, point?.y, point?.z].map(Number);
+          const numbers = [point?.x, point?.y, point?.z].map(mcpCoordinate);
           if (!point || numbers.some((entry) => !Number.isFinite(entry))) throw new Error(`Pass ${name} as { x, y, z }`);
           return numbers as CableVec3;
         };
@@ -31381,15 +31472,18 @@ export function LayerlingEditor({
         const entry = cableEndNear(triangles, coordinates(params.entry, "entry"));
         const exit = cableEndNear(triangles, coordinates(params.exit, "exit"));
         if (!entry || !exit) throw new Error(t("cable.error.noBody"));
+        mcpCheckFiniteNumbers(params, ["diameter", "width", "minBend", "minWall"], { allowNumericString: true });
+        const switches = mcpReadSwitches(params, ["upright", "level", "apply"]);
         const options = normalizeCableOptions({
-          diameter: Number(params.diameter ?? NaN),
+          diameter: mcpCoordinate(params.diameter),
           shape: typeof params.shape === "string" ? params.shape as CableChannelOptions["shape"] : undefined,
-          width: Number(params.width ?? NaN),
-          upright: params.upright === true,
-          level: params.level === true,
-          minBend: Number(params.minBend ?? NaN),
-          minWall: Number(params.minWall ?? NaN),
+          width: mcpCoordinate(params.width),
+          upright: switches.upright === true,
+          level: switches.level === true,
+          minBend: mcpCoordinate(params.minBend),
+          minWall: mcpCoordinate(params.minWall),
         });
+        const used = { diameter: options.diameter, ...(options.shape === "slot" ? { width: options.width } : {}), minBend: options.minBend, minWall: options.minWall };
         if (params.shape !== undefined && params.shape !== options.shape) throw new Error("Pass shape as round, square or slot");
         const result = await searchCableChannel(target, entry, exit, options);
         if (!result.ok) throw new Error(cableErrorMessage(result.error));
@@ -31409,13 +31503,13 @@ export function LayerlingEditor({
           shape: options.shape,
           ...(options.shape === "slot" ? { width: options.width, upright: options.upright } : {}),
         };
-        if (params.apply === false) return { channel };
+        if (switches.apply === false) return withMcpLimitNote({ channel }, params, used);
         const liveTarget = currentShapes().find((shape) => shape.id === target.id);
         if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while routing the cable channel; run the command again");
         }
         const { group, news } = await makeCableChannel(target, result, options);
-        return { object: committedSummary(group), channel, ...news };
+        return withMcpLimitNote({ object: committedSummary(group), channel, ...news }, params, used);
       }
 
       if (command.action === "loft_sketches") {
@@ -32011,8 +32105,16 @@ export function LayerlingEditor({
           snapHold: params.snapHold,
         }, splitConnectorDefaults(getPrinterPlay()));
         // What the connectors came to, for the answer: the settings used and the tally.
+        const connectorNote = mcpLimitNote(params, {
+          // Connectors on points set by hand are as many as the points.
+          connectorCount: connectors.spots?.length ? undefined : connectors.count, connectorDiameter: connectors.diameter, connectorDepth: connectors.depth, connectorClearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
+          dovetailWidth: connectors.dovetailWidth, dovetailDepth: connectors.dovetailDepth, dovetailAngle: connectors.dovetailAngle, dovetailDirection: connectors.dovetailTurn, dovetailStop: connectors.dovetailStop,
+          magnetDiameter: connectors.magnetDiameter, magnetHeight: connectors.magnetHeight, lipWidth: connectors.lipWidth, teethDepth: connectors.teethDepth, teethDirection: connectors.teethTurn, teethEdge: connectors.teethEdge,
+          snapDepth: connectors.snapDepth, snapThickness: connectors.snapThickness, snapHold: connectors.snapHold,
+        });
         const connectorAnswer = (tally?: SplitConnectorTally) =>
           (connectors.kind === "none" ? {} : {
+            ...(connectorNote ? { note: connectorNote } : {}),
             connectors: {
               kind: connectors.kind,
               count: connectors.count,
@@ -32294,11 +32396,12 @@ export function LayerlingEditor({
       if (command.action === "list_edges") {
         const target = findViewedShape(params.id);
         if (!target) throw new Error("Object not found");
+        mcpCheckFiniteNumbers(params, ["sharpAngle"]);
         invalidateCadModifierSession();
         const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
         const { response } = await prepareCadModifierForMcp(target, sharpAngle);
         const selectableEdgeIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
-        return { object: mcpShapeSummary(target), sharpAngle, selectableEdgeIds, edges: response.edges };
+        return withMcpLimitNote({ object: mcpShapeSummary(target), sharpAngle, selectableEdgeIds, edges: response.edges }, params, { sharpAngle });
       }
 
       if (command.action === "list_faces") {
@@ -32324,7 +32427,7 @@ export function LayerlingEditor({
         if (target.groupOperation === "bundle") throw new Error("A bundle is not one body; group it (layerling_group_objects) or delete faces of its parts one by one");
         if (target.hidden) throw new Error("Show the object before deleting its faces");
         const faceIds = [...new Set(mcpNumberArray(params.faceIds))];
-        if (faceIds.length === 0) throw new Error("Give faceIds from layerling_list_faces");
+        if (faceIds.length === 0 || (params.faceIds as unknown[]).some((id) => !Number.isInteger(id))) throw new Error("Give faceIds from layerling_list_faces");
         const { shape: modifiedShape, deletedIds } = await deleteFacesShape(target, faceIds);
         if (!historyViewStateRef.current) notesRef.current = notesOnNewFrame(notesRef.current, target, modifiedShape);
         commitShapes(
@@ -32345,7 +32448,17 @@ export function LayerlingEditor({
         if (bodyLocked(target)) throw new Error("Unlock the object before hollowing it");
         if (target.hidden) throw new Error("Show the object before hollowing it");
         if (isNonSolidShape(target)) throw new Error("hollow_object needs a solid body");
-        mcpCheckFiniteNumbers(params, ["stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
+        // Words and numbers that cannot be meant are refused here; they were passed over, and the box came without the part asked for.
+        Object.assign(params, mcpReadSwitches(params, ["outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"]));
+        const lists = Object.fromEntries((["dividerWalls", "scoops", "pockets"] as const).filter((name) => params[name] !== undefined).map((name) => {
+          const list = shellSettingsList(params[name]);
+          if (!list) throw new Error(`${name} must be a list`);
+          return [name, list.length];
+        }));
+        if (params.stackGripSides !== undefined && (!Array.isArray(params.stackGripSides) || params.stackGripSides.some((side) => !SHELL_STACK_GRIP_SIDES.includes(side as ShellStackGripSide)))) {
+          throw new Error(`stackGripSides must be a list of ${SHELL_STACK_GRIP_SIDES.join(", ")}`);
+        }
+        mcpCheckFiniteNumbers(params, ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "stackGripDepth", "stackGripHeight", "dividersX", "dividersZ", "dividerHeight", "dividerThickness", "scoopRadius", "insertPlay", "insertKnobSize", "insertRailSize", "shelfHeight", "shelfCount", "shelfSpacing", "openWallCell", "openWallWeb", "openWallSeed"]);
         mcpCheckPositiveNumbers(params, ["thickness", "floor"]);
         mcpCheckPositiveNumbers(params, ["stack", "shelf", "clearance"], { allowZero: true });
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
@@ -32458,7 +32571,7 @@ export function LayerlingEditor({
         const insertMade = lids.insert === "made" || lids.insert === "remade" ? lids.shapes.find((shape) => shape.insertFor?.body === modifiedShape.id) : undefined;
         // A box a lid's parts were grouped with stands in the design as that group again: the answer names what stands there.
         const standing = lids.shapes.find((shape) => shape.id === modifiedShape.id) ?? modifiedShape;
-        return { object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) };
+        return withMcpLimitNote({ object: committedSummary(standing), ...(lids.remade ? { lidsRemade: lids.remade } : {}), ...(lids.failed !== null ? { lidNotRemade: lids.failed } : {}), ...(insertMade ? { insertId: insertMade.id } : {}), ...(lids.insert === "removed" ? { insertRemoved: true } : {}), ...(lids.insertFailed ? { insertNotMade: lids.insertFailed } : {}), thickness, openings, edges, ...(hollowedAsMesh(closedShape) ? { asMesh: true } : {}), ...(outward ? { outward: true, clearance, ...(clearance > 0 ? { clearanceSides } : {}) } : {}), ...(keepsOriginal ? { original: target.id } : {}), ...(outwardHollowNote(body, modifiedShape, keepsOriginal) ? { paintRemoved: true } : {}), ...(stack > 0 ? { stack } : {}), ...(stackFoot?.hollow ? { stackHollow: true } : {}), ...(stackFoot?.grip ? { stackGrip: stackFoot.grip, stackGripDepth: stackFoot.gripDepth, stackGripSides: stackFoot.gripSides, ...(stackFoot.gripHeight !== undefined ? { stackGripHeight: stackFoot.gripHeight } : {}), ...(stackFoot.gripAt ? { stackGripAt: stackFoot.gripAt } : {}) } : {}), ...(grid ? { gridCells: grid.cells, gridFit: grid.fit, ...(grid.magnets ? { gridMagnets: true } : {}), ...(grid.screws ? { gridScrews: true } : {}) } : {}), ...(dividers ? { dividersX: dividers.x, dividersZ: dividers.z, ...(dividers.height !== undefined ? { dividerHeight: dividers.height } : {}), ...(dividers.thickness !== undefined ? { dividerThickness: dividers.thickness } : {}), ...(dividers.insertKnob ? { insertKnob: dividers.insertKnob } : {}), ...(dividers.insertRails ? { insertRails: dividers.insertRails, insertRailSize: clampShellRailSize(dividers.insertRailSize) } : {}), ...(dividers.insertFront ? { insertFront: dividers.insertFront } : {}) } : {}), ...(shelf ? { shelf: shelf.width, shelfHeight: shelf.height, ...(shelf.slope ? { shelfSlope: true } : {}), ...((shelf.count ?? 1) > 1 ? { shelfCount: shelf.count, shelfSpacing: shelf.spacing } : {}) } : {}), ...(floor !== null ? { floor } : {}) }, { ...params, ...lists }, mcpHollowUsed({ thickness, floor, clearance: outward ? clearance : null, stack, stackFoot, grid, dividers, shelf, openWall }));
       }
 
       if (command.action === "offset_object") {
@@ -32471,6 +32584,7 @@ export function LayerlingEditor({
         const notSolid = mcpNonSolidRefusal([target], "can't be offset");
         if (notSolid) throw new Error(notSolid);
         mcpCheckPositiveNumbers(params, ["distance"]);
+        Object.assign(params, mcpReadSwitches(params, ["shrink", "asHole", "sideways"]));
         mcpCheckEnum(params.edges, ["round", "sharp"], "edges");
         const distance = Math.min(10, Math.max(0.01, mcpNumber(params.distance, 0.2)));
         const shrink = params.shrink === true;
@@ -32493,7 +32607,7 @@ export function LayerlingEditor({
         );
         const updatedOriginal = copyRole === "solid" ? nextShapes.find((candidate) => candidate.id === target.id) : undefined;
         // A mesh the kernel could not offset was offset as a mesh, with round edges (Issue #1562).
-        return { object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}), ...(!copyRole && lostItsColors(target, offset) ? { paintRemoved: true } : {}) };
+        return withMcpLimitNote({ object: committedSummary(offset), ...(updatedOriginal ? { original: committedSummary(updatedOriginal) } : {}), distance, shrink, sideways, edges: asMesh ? "round" : edges, asHole, ...(copyRole ? { copyAs: copyRole } : {}), ...(asMesh ? { asMesh: true } : {}), ...(!copyRole && lostItsColors(target, offset) ? { paintRemoved: true } : {}) }, params, { distance });
       }
 
       if (command.action === "cut_out") {
@@ -32689,7 +32803,9 @@ export function LayerlingEditor({
           } : {}),
           fit,
         };
-        const settings = madeToKeep(() => arraySettingsResolved(asked, sources, currentShapes()));
+        const resolved = madeToKeep(() => arraySettingsResolved(asked, sources, currentShapes()));
+        // The layers that are built: past 100 pieces in all the rest is left out, and the answer names those that stand.
+        const settings = resolved.layers === undefined ? resolved : { ...resolved, layers: arrayLayerCount(resolved) };
         const copies = madeToKeep(() => arrayCopies(sources, settings));
         if (copies.length === 0) {
           throw new Error(mode === "circle"
@@ -32702,6 +32818,12 @@ export function LayerlingEditor({
         const gridSize = grid ? arrayGridSize(settings) : null;
         // With rings asked for, what each holds: rings are left out past 100 pieces.
         const made = mode === "circle" && (settings.rings ?? 1) > 1 ? arrayRings(settings) : null;
+        const builtSize = {
+          ...(gridSize ? { count: gridSize.columns, rows: gridSize.rows } : { count: settings.count }),
+          ...(settings.layers !== undefined ? { layers: settings.layers } : {}),
+          ...(mode === "circle" ? { rings: made?.rings.length ?? 1 } : {}),
+          ...(fit ? { edgeGap: Math.max(0, mcpNumber(params.edgeGap, 0)) } : {}),
+        };
         const pivotAnswer = circlePivot
           ? { pivot: { x: circlePivot.x, y: -circlePivot.z, z: circlePivot.y }, ...(made ? { rings: { pieces: made.rings.map((ring) => ring.count), ...(made.capped ? { capped: true } : {}) } } : {}) }
           : gridSize ? { grid: { columns: gridSize.columns, rows: gridSize.rows, ...(gridSize.capped ? { capped: true } : {}) } } : {};
@@ -32709,7 +32831,7 @@ export function LayerlingEditor({
           const ids = [...sources.map((shape) => shape.id), ...copies.map((shape) => shape.id)];
           commitShapes([...withMovedSources(shapesRef.current), ...copies], ids, message);
           if (circlePivot) setRotationPivot({ selectionKey: ids.join("|"), point: circlePivot });
-          return { settings, originals: sources.map((shape) => shape.id), copies: copies.map(committedSummary), ...pivotAnswer, ...(warning ? { warning } : {}) };
+          return withMcpLimitNote({ settings, originals: sources.map((shape) => shape.id), copies: copies.map(committedSummary), ...pivotAnswer, ...(warning ? { warning } : {}) }, params, builtSize);
         };
         // `group: true` groups the originals and the copies as the Pattern window's box does (#828); left out, they stay loose.
         if (params.group !== true) return looseResult(tPlural(copies.length, "status.arrayCreatedOne", "status.arrayCreated"));
@@ -32735,7 +32857,7 @@ export function LayerlingEditor({
         const sourceIds = new Set(sources.map((shape) => shape.id));
         const editableGroup = withSelectionPivot(canonicalizeShape({ ...result.group, ...nameForNewGroup(sources, result.group.name), groupOperation: "group" }), circlePivot);
         commitShapes([...currentShapes().filter((shape) => !sourceIds.has(shape.id)), editableGroup], editableGroup.id, cutResultNotice(tPlural(pieces.length, "status.groupedMany", "status.groupedMany"), result));
-        return { settings, group: committedSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...cutResultAnswer(result) };
+        return withMcpLimitNote({ settings, group: committedSummary(editableGroup), pieces: pieces.length, ...pivotAnswer, ...cutResultAnswer(result) }, params, builtSize);
       }
 
       if (command.action === "apply_edge_treatment") {
@@ -32771,6 +32893,8 @@ export function LayerlingEditor({
       if (command.action === "measure_section") {
         // Wie "Messen" in der Schnittansicht: beide Punkte rasten am Umriss
         // des Schnitts ein, der zweite bevorzugt im rechten Winkel zur Wand.
+        mcpCheckFiniteNumbers(params, ["offset", "snapRadius"]);
+        mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -32785,6 +32909,9 @@ export function LayerlingEditor({
         const readPoint = (value: unknown, name: string): [number, number, number] => {
           if (!value || typeof value !== "object") throw new Error(`${name} must be an object with x, z and elevation`);
           const point = value as Record<string, unknown>;
+          for (const key of ["x", "z", "elevation"]) {
+            if (point[key] !== undefined && point[key] !== null && !Number.isFinite(mcpNumber(point[key], Number.NaN))) throw new Error(`${name}.${key} must be a finite number`);
+          }
           const x = mcpNumber(point.x, axis === "x" ? offset : 0);
           const z = mcpNumber(point.z, axis === "z" ? offset : 0);
           const elevation = mcpNumber(point.elevation, axis === "y" ? offset : 0);
@@ -32809,7 +32936,7 @@ export function LayerlingEditor({
           measured.deltaHeight = by - ay;
           measured.deltaDepth = bz - az;
         }
-        return {
+        return withMcpLimitNote({
           axis,
           offset,
           ...(frame ? { orientation: current?.orientation ?? "world" } : {}),
@@ -32821,7 +32948,7 @@ export function LayerlingEditor({
           deltaZ: Number(measured.deltaDepth.toFixed(4)),
           deltaElevation: Number(measured.deltaHeight.toFixed(4)),
           circle: measured.circle,
-        };
+        }, params, { snapRadius: radius });
       }
 
       if (command.action === "show_overhangs") {
@@ -32865,9 +32992,9 @@ export function LayerlingEditor({
         if (Array.isArray(params.points)) {
           positions = params.points.map((entry) => {
             const point = (entry ?? {}) as Record<string, unknown>;
-            const x = Number(point.x);
-            const z = Number(point.z);
-            const y = Number(point.elevation ?? 0);
+            const x = mcpCoordinate(point.x);
+            const z = mcpCoordinate(point.z);
+            const y = mcpCoordinate(point.elevation ?? 0);
             if (![x, y, z].every(Number.isFinite)) throw new Error("Each point needs a number for x and z, and optionally for elevation");
             mcpCheckRange([["x", x], ["z", z], ["elevation", y]], MCP_MAX_POSITION, true);
             return { x, y, z };
@@ -32915,11 +33042,11 @@ export function LayerlingEditor({
         if (Array.isArray(params.lines)) {
           segments = params.lines.map((entry) => {
             const line = (entry ?? {}) as Record<string, unknown>;
-            const x = Number(line.x);
-            const z = Number(line.z);
-            const x2 = Number(line.x2);
-            const z2 = Number(line.z2);
-            const y = Number(line.elevation ?? 0);
+            const x = mcpCoordinate(line.x);
+            const z = mcpCoordinate(line.z);
+            const x2 = mcpCoordinate(line.x2);
+            const z2 = mcpCoordinate(line.z2);
+            const y = mcpCoordinate(line.elevation ?? 0);
             if (![x, y, z, x2, z2].every(Number.isFinite)) throw new Error("Each guide line needs numbers for x, z, x2 and z2, and optionally for elevation");
             mcpCheckRange([["x", x], ["z", z], ["x2", x2], ["z2", z2], ["elevation", y]], MCP_MAX_POSITION, true);
             if (Math.hypot(x2 - x, z2 - z) < 1e-6) throw new Error("A guide line needs two different ends");
@@ -32931,7 +33058,7 @@ export function LayerlingEditor({
           if (edges.length === 0 || edges.length !== rawEdges.length) {
             throw new Error("edges must be an array of left, right, front or back");
           }
-          const offset = params.offset === undefined ? 0 : Number(params.offset);
+          const offset = mcpCoordinate(params.offset ?? 0);
           if (!Number.isFinite(offset)) throw new Error("offset must be a finite number in mm");
           mcpCheckRange([["offset", offset]], MCP_MAX_POSITION, true);
           const requestedIds = mcpObjectIds(params.ids ?? params.id);
@@ -32986,7 +33113,7 @@ export function LayerlingEditor({
         const at = (params.at ?? null) as Record<string, unknown> | null;
         let spot: { x: number; y: number; z: number };
         if (at && typeof at === "object") {
-          spot = { x: Number(at.x), y: Number(at.elevation ?? 0), z: Number(at.z) };
+          spot = { x: mcpCoordinate(at.x), y: mcpCoordinate(at.elevation ?? 0), z: mcpCoordinate(at.z) };
           if (![spot.x, spot.y, spot.z].every(Number.isFinite)) throw new Error("at needs a number for x and z, and optionally for elevation");
           mcpCheckRange([["x", spot.x], ["z", spot.z], ["elevation", spot.y]], MCP_MAX_POSITION, true);
         } else if (target) {
@@ -33140,6 +33267,7 @@ export function LayerlingEditor({
         const source = currentShapes().filter((shape) => ids.includes(shape.id));
         if (source.some((shape) => !clearanceSourceShapes([shape]).length)) throw new Error("fit_piece needs two visible solid bodies");
         const around = clearanceSurroundings(source, currentShapes());
+        const sourceProjectId = projectInfoRef.current.projectId;
         const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
         const key = fitPairKey(result, ids);
         if (!key) {
@@ -33148,6 +33276,8 @@ export function LayerlingEditor({
         const pair = fitPairOf(result, key)!;
         const made = await fitPieceOffThread([...source, ...around.all], pair, { size: params.size as number | undefined, make: true });
         if (made.refused !== null) throw new Error(fitPieceRefusalText(made.refused));
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
+        if (!sameBodies(source, currentShapes().filter((shape) => ids.includes(shape.id)))) throw new Error("The objects were changed while the pieces were cut; run the command again");
         const placed = placeFitPieces(made.pieces!);
         if ("error" in placed) throw new Error(placed.error);
         return {
@@ -33254,7 +33384,7 @@ export function LayerlingEditor({
               places: places.map((place) => ({ id: place.id, name: place.name, thinnestMm: mm(place.thinnestMm), areaMm2: mm2(place.areaMm2), at: point(place.point) })),
             }
             : { measured: false, triangles: result.wallTriangles },
-          floating: printCheckFloating(result).map((piece) => ({ ids: piece.ids, name: piece.name, aboveMm: mm(Math.max(0, piece.box.min[1])) })),
+          floating: printCheckFloating(result).map((piece) => ({ ids: piece.ids, name: piece.name, aboveMm: mm(Math.max(0, piece.box.min[1])), ...(piece.belowPlate ? { belowPlate: true, deepMm: mm(-piece.box.min[1]) } : {}) })),
           smallContact: printCheckSmallContacts(result).map((piece) => ({ ids: piece.ids, name: piece.name, footprintMm2: mm2(piece.footprintMm2 ?? 0), heightMm: mm(piece.heightMm) })),
           overhangs: {
             angle: result.overhang.angle,
@@ -33267,7 +33397,7 @@ export function LayerlingEditor({
           pieces: result.pieces.map((piece) => ({ key: piece.key, ids: piece.ids, name: piece.name, onPlate: piece.onPlate, floating: piece.floating, heightMm: mm(piece.heightMm), footprintMm2: piece.footprintMm2 === null ? null : mm2(piece.footprintMm2) })),
           unchecked: result.unchecked,
           joined: result.joined,
-          note: "Measured on the triangle meshes the slicer gets, overlapping bodies joined. A wall below minimumWallMm (two lines of the nozzle) is thin; thin places under 1 mm² and sharp edges are left out. A piece within 0.05 mm of the plate or of a piece that stands stands; smallContact: under 0.5 mm² of footprint (its cross-section 0.1 mm above the plate) per mm of height. Points: x, z (towards the front) and elevation in mm.",
+          note: "Measured on the triangle meshes the slicer gets, overlapping bodies joined. A wall below minimumWallMm (two lines of the nozzle) is thin; thin places under 1 mm² and sharp edges are left out. A piece within 0.05 mm of the plate or of a piece that stands stands; floating with belowPlate: it lies wholly below the plate (deepMm) and is not printed; smallContact: under 0.5 mm² of footprint (its cross-section 0.1 mm above the plate) per mm of height. Points: x, z (towards the front) and elevation in mm.",
         };
       }
 
@@ -33366,17 +33496,19 @@ export function LayerlingEditor({
         if (view !== "editor" && view !== "sketch") throw new Error("view must be editor or sketch");
         if (params.level !== undefined) {
           if (!isDetailLevel(params.level)) throw new Error("level must be a whole number from 1 (only the model) to 5 (everything)");
-          setDetailLevel(view, params.level);
         }
+        let entries: [string, unknown][] = [];
         if (params.show !== undefined) {
           if (!params.show || typeof params.show !== "object" || Array.isArray(params.show)) throw new Error("show must be an object of true or false values");
           const items = detailItems(view);
-          const entries = Object.entries(params.show as Record<string, unknown>);
+          entries = Object.entries(params.show as Record<string, unknown>);
           for (const [item, shown] of entries) {
             if (!(items as string[]).includes(item) || typeof shown !== "boolean") throw new Error(`show takes true or false for: ${items.join(", ")}`);
           }
-          entries.forEach(([item, shown]) => setDetail(view, item as DetailItem, shown as boolean));
         }
+        // Both are checked before either is set.
+        if (isDetailLevel(params.level)) setDetailLevel(view, params.level);
+        entries.forEach(([item, shown]) => setDetail(view, item as DetailItem, shown as boolean));
         const { state } = detailSnapshot(view);
         return { view, level: state.level, own: isOwnDetail(state), show: detailFlags(view, state) };
       }
@@ -33490,7 +33622,7 @@ export function LayerlingEditor({
         mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
-          const number = Number(value);
+          const number = mcpCoordinate(value);
           if (!Number.isInteger(number) || number < 1 || number > buildPlateCount(workspaceSettingsRef.current)) throw new Error(`${name} must be a plate number from 1 to ${buildPlateCount(workspaceSettingsRef.current)}`);
           return number - 1;
         };
@@ -33527,7 +33659,7 @@ export function LayerlingEditor({
           const result = buildPlates.arrange(objectIds());
           extra = { arranged: result.arranged, leftOver: result.leftOver };
         } else if (op === "layout") {
-          const perRow = Number(params.perRow);
+          const perRow = mcpCoordinate(params.perRow);
           if (!Number.isInteger(perRow) || perRow < 0 || perRow >= MAX_BUILD_PLATES) throw new Error(`perRow must be a whole number from 0 (all plates in one row) to ${MAX_BUILD_PLATES - 1}`);
           buildPlates.setPerRow(perRow);
         } else if (op === "show") {
@@ -33626,20 +33758,27 @@ export function LayerlingEditor({
         const bytes = hasText
           ? new TextEncoder().encode(params.text as string)
           : Uint8Array.from(atob(params.base64 as string), (char) => char.charCodeAt(0));
+        mcpCheckFiniteNumbers(params, ["svgWidth", "svgHeight"], { allowNumericString: true });
+        const switches = mcpReadSwitches(params, ["keepPagePosition", "keepFilePosition", "splitColourChanges"]);
+        const size = (["svgWidth", "svgHeight"] as const).map((name) => {
+          const value = mcpCoordinate(params[name]);
+          return value > 0 ? value : null;
+        });
+        const sizeNotTaken = (["svgWidth", "svgHeight"] as const).filter((name) => mcpCoordinate(params[name]) <= 0);
         // A project is opened, not imported: the importer would open it and then report that nothing came in.
         if (/\.(lyl|skf)$/i.test(fileName)) return openMcpProjectFile(fileName, bytes);
         const files = [new File([bytes as BlobPart], fileName)];
         if (typeof params.mtl === "string") files.push(new File([params.mtl], fileName.replace(/\.[^.]+$/, "") + ".mtl"));
         // Through MCP the answer does not depend on a setting of the browser: only a wish keeps the page.
-        const result = await importer(files, undefined, { keepSvgPage: params.keepPagePosition === true, svgWidth: typeof params.svgWidth === "number" && params.svgWidth > 0 ? params.svgWidth : null, svgHeight: typeof params.svgHeight === "number" && params.svgHeight > 0 ? params.svgHeight : null, keepMeshPosition: params.keepFilePosition === true, color: typeof params.color === "string" && /^#[0-9a-f]{6}$/i.test(params.color) ? params.color.toLowerCase() : DEFAULT_IMPORT_COLOR, splitColourChanges: params.splitColourChanges === true });
+        const result = await importer(files, undefined, { keepSvgPage: switches.keepPagePosition === true, svgWidth: size[0], svgHeight: size[1], keepMeshPosition: switches.keepFilePosition === true, color: typeof params.color === "string" && /^#[0-9a-f]{6}$/i.test(params.color) ? params.color.toLowerCase() : DEFAULT_IMPORT_COLOR, splitColourChanges: switches.splitColourChanges === true });
         if (!result.importedIds.length) throw new Error(result.failures.map((failure) => `${failure.fileName}: ${failure.reason}`).join("; ") || "Nothing was imported");
         const imported = currentShapes().filter((shape) => result.importedIds.includes(shape.id));
-        return {
+        return withMcpNotes({
           imported: imported.map((shape) => ({ id: shape.id, name: shape.name, color: shape.color, width: shape.width, depth: shape.depth, height: shape.height, x: shape.x, z: shape.z, elevation: shape.elevation ?? 0 })),
           failures: result.failures,
           // The editor's own warning about very large meshes (Discussion #1652), when it gave one.
           ...(result.warning ? { warning: result.warning } : {}),
-        };
+        }, sizeNotTaken.length ? `${sizeNotTaken.join(" and ")} must be above 0 and was not used.` : null);
       }
 
       if (command.action === "export_section_svg") {
@@ -33809,9 +33948,9 @@ export function LayerlingEditor({
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // drawingNumber, revision and drawnBy fill the title block for this drawing only; left out, the ones kept for the design go in.
         const given: Partial<DrawingInfo> = {};
-        if (params.drawingNumber !== undefined) given.number = mcpString(params.drawingNumber, "");
-        if (params.revision !== undefined) given.revision = mcpString(params.revision, "");
-        if (params.drawnBy !== undefined) given.drawnBy = mcpString(params.drawnBy, "");
+        if (params.drawingNumber !== undefined) given.number = mcpTextField(params.drawingNumber, "drawingNumber");
+        if (params.revision !== undefined) given.revision = mcpTextField(params.revision, "revision");
+        if (params.drawnBy !== undefined) given.drawnBy = mcpTextField(params.drawnBy, "drawnBy");
         // Dimensions picked by hand (forum, Lofo 628562): given, they replace the design's own for this drawing only.
         if (params.dimensions !== undefined) {
           if (!Array.isArray(params.dimensions)) throw new Error("dimensions must be an array");
@@ -34047,14 +34186,14 @@ export function LayerlingEditor({
         }
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
-        return {
+        return withMcpLimitNote({
           fileName: projectExportFileName(saveFields.projectName, "lyl"),
           bytes: bytes.length,
           objects: projectShapes.length,
           historySteps: exportedHistory.entries.length,
           historyView: Boolean(view),
           base64: btoa(binary),
-        };
+        }, params, { history: typeof historyLimit === "number" ? historyLimit : undefined });
       }
 
       if (command.action === "set_workplane") {
@@ -34112,7 +34251,9 @@ export function LayerlingEditor({
 
       throw new Error(`Unknown MCP command: ${command.action}`);
     } catch (error) {
-      const message = localizedThrownError(error);
+      // What came too late for the design is said in the person's language; the assistant reads the sentence as it is.
+      const late = getLanguage() !== "en" && error instanceof Error && /\bchanged\b.*; run the command again$/.test(error.message);
+      const message = late ? t("threadInsert.status.changedWhile") : localizedThrownError(error);
       lastMcpErrorRef.current = message;
       reportErrorsRef.current = rememberBugReportEvent(reportErrorsRef.current, `MCP ${command.action}: ${message}`);
       setNotice(message);

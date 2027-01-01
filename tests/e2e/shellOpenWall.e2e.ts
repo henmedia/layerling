@@ -3,7 +3,8 @@ import manifoldModule from "manifold-3d";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { splitShapeFromWorldPositions } from "@/lib/modelSplit";
-import { openWallPositions } from "@/lib/shellOpenWall";
+import { openWallCells, openWallPositions } from "@/lib/shellOpenWall";
+import type { Vec3 } from "@/lib/editorMeshCore";
 import type { WorkplaneShape } from "@/types/layerling";
 
 // Discussion #1880: Voronoi cells cut right through the wall of any hollowed body, an egg as well as a vase.
@@ -138,6 +139,48 @@ describe("an open Voronoi wall on a hollowed body", () => {
       if (!("positions" in plain) || !("positions" in pointed)) throw new Error("no open wall");
       expect(pointed.cells).toBe(plain.cells);
       expect(solidOf(pointed.positions).genus()).toBeGreaterThanOrEqual(solidOf(plain.positions).genus() * 0.95);
+    }
+  });
+
+  // A cell's block was bounded by its nearest seeds alone and ran on across a gap into the part facing it.
+  it.each([[30, 10, false], [60, 10, false], [20, 6, false], [30, 10, true]] as const)("leaves the part across a gap of %i mm whole (cells of %i mm, without supports: %s)", async (gap, cell, supportFree) => {
+    const at = (x: number, size: number) => runtime.Manifold.cube([size, size, size], true).translate([x, 20, 0]);
+    const middle = 20 + gap / 2;
+    const outer = runtime.Manifold.union([at(-middle, 40), at(middle, 40)]);
+    const hollowed = outer.subtract(runtime.Manifold.union([at(-middle, 36), at(middle, 36)]));
+    const made = await openWallPositions(meshShape(outer, "outer"), meshShape(hollowed, "hollowed"), { cell, web: 2, seed: 1, ...(supportFree ? { supportFree } : {}) }, 2, [], runtime);
+    if (!("positions" in made)) throw new Error(`no open wall: ${JSON.stringify(made)}`);
+    const pieces = solidOf(made.positions).decompose();
+    expect(pieces.length).toBe(2);
+    for (const piece of pieces) {
+      expect(piece.boundingBox().max[1]).toBeCloseTo(40, 3);
+      expect(piece.genus()).toBeGreaterThan(made.cells * 0.4);
+    }
+  });
+
+  it("keeps the two arms of a U in one piece", async () => {
+    const block = (x: number, y: number, z: number, high: number) => runtime.Manifold.cube([x, y, z], true).translate([0, high, 0]);
+    const outer = block(90, 60, 30, 30).subtract(block(50, 60, 40, 50));
+    const hollowed = outer.subtract(block(86, 56, 26, 30).subtract(block(54, 60, 40, 48)));
+    const made = await openWallPositions(meshShape(outer, "outer"), meshShape(hollowed, "hollowed"), { cell: 10, web: 2, seed: 1 }, 2, [], runtime);
+    if (!("positions" in made)) throw new Error(`no open wall: ${JSON.stringify(made)}`);
+    const result = solidOf(made.positions);
+    expect(result.decompose().length).toBe(1);
+    expect(result.genus()).toBeGreaterThan(made.cells * 0.7);
+  });
+
+  // Antigravity, 01.01.2027: a low part facing a gap carries no cells of its own that would hold a block off, and the
+  // corners of a square reach lay 1.4 times as far out as its sides.
+  it("ends a block with no neighbour near about as far off in every direction along the wall", () => {
+    for (const normal of [[0, 1, 0], [0, 0, 1], [1, 0, 0], [0.6, 0, 0.8]] as Vec3[]) {
+      const box = { min: [-200, -200, -200] as Vec3, max: [200, 200, 200] as Vec3 };
+      const [block] = openWallCells([{ point: [0, 0, 0], normal }], { cell: 10, web: 2, seed: 1 }, box, 4, [], { reach: { out: 10, side: 15 } });
+      const outward = block.map((p) => p[0] * normal[0] + p[1] * normal[1] + p[2] * normal[2]);
+      expect(Math.max(...outward)).toBeCloseTo(10, 6);
+      expect(Math.min(...outward)).toBeCloseTo(-4, 6);
+      const along = block.map((p, index) => Math.sqrt(p[0] ** 2 + p[1] ** 2 + p[2] ** 2 - outward[index] ** 2));
+      expect(Math.max(...along)).toBeLessThan(16.3);
+      expect(Math.min(...along)).toBeGreaterThan(14.9);
     }
   });
 });

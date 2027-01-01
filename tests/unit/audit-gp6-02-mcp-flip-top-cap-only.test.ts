@@ -14,7 +14,7 @@ describe("Audit gp6-02: make_lid returns flipTop on cap-only standard screw caps
 
     const mcpStart = editorSource.indexOf('if (command.action === "make_lid")');
     expect(mcpStart).toBeGreaterThan(-1);
-    const mcpBranchStart = editorSource.indexOf('if (!("bodyId" in result)) return {', mcpStart);
+    const mcpBranchStart = editorSource.indexOf('if (!("bodyId" in result)) return withMcpLimitNote({', mcpStart);
     expect(mcpBranchStart).toBeGreaterThan(-1);
     const mcpBranchLine = editorSource.slice(mcpBranchStart, editorSource.indexOf("\n", mcpBranchStart));
     expect(mcpBranchLine).toContain("flipTop");

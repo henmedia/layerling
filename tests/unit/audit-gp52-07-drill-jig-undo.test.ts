@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { sameBodies } from "@/lib/editorHistory";
 
 const editorSource = () => readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
 
@@ -41,7 +42,7 @@ function buildApplyDrillJig(mutateDuringBuild?: (state: { shapesRef: { current: 
   const applyDrillJig = new Function(
     "useCallback", "threadInsertTool", "drillJigPlaces", "shapesRef", "projectShapesFingerprint",
     "setNotice", "t", "historyJumpRef", "setThreadInsertTool", "threadInsertRunRef",
-    "placeDrillJig", "drillJig", "drillJigFrom", "spotState", "closeThreadInsert",
+    "placeDrillJig", "drillJig", "drillJigFrom", "spotState", "closeThreadInsert", "sameBodies",
     js,
   )(
     (cb: unknown) => cb,
@@ -64,6 +65,7 @@ function buildApplyDrillJig(mutateDuringBuild?: (state: { shapesRef: { current: 
     "spots",
     { middle: undefined },
     () => { closed = true; threadInsertRunRef.current += 1; toolState = null; },
+    sameBodies,
   ) as () => Promise<void>;
 
   return { applyDrillJig, commits, notices, isClosed: () => closed };

@@ -414,6 +414,7 @@ html[data-simple-mode="on"] .favorites-section:not([data-collapsed]) {
 /* A long press on a button or a shape opens the favourites menu, on a group's name its own; the browser's own callout would cover it. */
 .secondary-toolbar .toolbar-section-label,
 .secondary-toolbar [data-collapse-trigger],
+.secondary-toolbar [data-more-trigger],
 .secondary-toolbar [data-favorite-id],
 .layerling-editor .shape-menu-item[data-favorite-id] {
   /* Pinned, the shape library stands in the view, outside the toolbar. */

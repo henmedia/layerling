@@ -187,6 +187,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.importDxfOpen": "{name}: vynechané neuzavřené obrysy: {count}.",
   "status.importDxfSkipped": "{name}: vynechané prvky, které nejsou obrysem ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: vynechané díly, na které soubor odkazuje, ale neobsahuje je: {count}.",
+  "status.import3mfTexture": "{name} bere barvy z obrázku položeného na povrchu. layerling je neumí načíst, a proto je vynechal.",
   "status.importDxfBinary": "Binární DXF nelze načíst; uložte jej jako ASCII DXF.",
   "status.importDxfEmpty": "DXF neobsahuje žádný uzavřený obrys.",
   "status.importDxfTooComplex": "DXF má příliš mnoho úseček a křivek pro náčrt (nejvýše 2500).",

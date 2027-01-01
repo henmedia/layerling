@@ -879,6 +879,31 @@ export function outlineBox(hull: readonly Point2[]) {
   return best;
 }
 
+/** Below this turn, in radians, a face lies straight in its frame: a hair of rounding is no turn. */
+const STRAIGHT_TURN = 1e-4;
+
+/**
+ * How far a rectangular face is turned in its frame, in radians from `u` towards `v` (-45 to 45 degrees): the side of the
+ * smallest rectangle round it, where the face has an edge along at least half of each of its four sides (rounded corners
+ * and notches count). 0 for any other face, whose slanted side is no way for it to lie.
+ */
+export function rectangleTurn(loops: readonly Point2[][]): number {
+  const hull = convexHull(loops.flat());
+  const box = hull.length >= 4 && !roundOutline(hull) ? outlineBox(hull) : null;
+  if (!box || Math.abs(box.angle) < STRAIGHT_TURN) return 0;
+  const cos = Math.cos(box.angle);
+  const sin = Math.sin(box.angle);
+  const corners = hull.map((point) => ({ a: point.u * cos + point.v * sin, b: -point.u * sin + point.v * cos }));
+  const near = 1e-3 * Math.max(box.maxA - box.minA, box.maxB - box.minB);
+  const along = (axis: "a" | "b", at: number) => corners.reduce((sum, p, index) => {
+    const q = corners[(index + 1) % corners.length];
+    return Math.abs(p[axis] - at) < near && Math.abs(q[axis] - at) < near ? sum + Math.hypot(q.a - p.a, q.b - p.b) : sum;
+  }, 0);
+  const halfA = (box.maxA - box.minA) / 2;
+  const halfB = (box.maxB - box.minB) / 2;
+  return along("b", box.minB) >= halfA && along("b", box.maxB) >= halfA && along("a", box.minA) >= halfB && along("a", box.maxA) >= halfB ? box.angle : 0;
+}
+
 /**
  * 19" rack holes: four slots in the corners of the smallest rectangle round the face, its long side across the rack.
  * Across they sit 465.1 mm apart about its middle; up it either as a standard panel of 1U to 6U has them, or for any
@@ -1796,7 +1821,10 @@ function shareOut(lengths: readonly number[], total: number) {
   const exact = lengths.map((length) => (length / sum) * total);
   const counts = exact.map((value) => Math.max(1, Math.floor(value)));
   let left = total - counts.reduce((a, b) => a + b, 0);
-  const order = exact.map((value, index) => ({ index, rest: value - Math.floor(value) })).sort((a, b) => b.rest - a.rest);
+  // Sides with the same remainder but for the rounding: the one with the widest gap first, so that sides alike get alike.
+  const order = exact
+    .map((value, index) => ({ index, rest: Math.round((value - Math.floor(value)) * 1e6), gap: Math.round((lengths[index] / counts[index]) * 1e6) }))
+    .sort((a, b) => b.rest - a.rest || b.gap - a.gap || a.index - b.index);
   for (let k = 0; left > 0; k = (k + 1) % order.length, left -= 1) counts[order[k].index] += 1;
   // Short sides floored up to 1 can push the sum past `total`: take the excess back from sides above 1, lowest remainder first.
   while (left < 0) {
@@ -1816,9 +1844,10 @@ function shareOut(lengths: readonly number[], total: number) {
 
 /**
  * The line `inset` in from a face's outer edge that a ring of holes goes round on, counter-clockwise in the face's frame,
- * and where its corners lie along it (none without `withCorners`). Null where the edge leaves no room for one.
+ * and where its corners lie along it (none without `withCorners`). It goes round the outlines in `clear` as well. Null where
+ * the edge leaves no room for one.
  */
-function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: number, withCorners: boolean): { path: MeasuredPath; cornerAlong: number[] } | null {
+function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: number, withCorners: boolean, clear: readonly Point2[][] = []): { path: MeasuredPath; cornerAlong: number[] } | null {
   const made: { delete(): void }[] = [];
   let polygons: Point2[][];
   try {
@@ -1829,7 +1858,14 @@ function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: nu
     const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
     const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
     if (shrunk !== region) made.push(shrunk);
-    const simple = shrunk.simplify(1e-6);
+    let free = shrunk;
+    for (const outline of clear) {
+      const taken = new runtime.CrossSection([outline.map((point): [number, number] => [point.u, point.v])], "NonZero");
+      made.push(taken);
+      free = free.subtract(taken);
+      made.push(free);
+    }
+    const simple = free.simplify(1e-6);
     made.push(simple);
     polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
   } finally {
@@ -1864,6 +1900,27 @@ function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: nu
 }
 
 /**
+ * Where the middle of a square or a rectangle may not lie because of a side slanted to it, which it stands a corner
+ * towards: closer to that side than half its unturned size, or every hole there was left out. An outline for each such
+ * side, so the straight ones keep their own distance. Only real sides count, not the facets of a rounded corner.
+ */
+function slantedSides(outer: readonly Point2[], settings: HolePatternSettings, reach: number, room: number): Point2[][] {
+  if (settings.form !== "square" && settings.form !== "rectangle") return [];
+  const size = holeFootprintSize(settings);
+  const footprint = holeFootprintPolygon(settings);
+  const turns = Array.from({ length: 128 }, (_, index) => (index * Math.PI) / 64);
+  return outer.flatMap((a, index) => {
+    const b = outer[(index + 1) % outer.length];
+    const long = Math.hypot(b.u - a.u, b.v - a.v);
+    if (long < Math.max(size.width, size.height)) return [];
+    const across = { u: (b.v - a.v) / long, v: (a.u - b.u) / long };
+    if (footprint.every((point) => Math.abs(point.u * across.u + point.v * across.v) <= reach + EPSILON)) return [];
+    const around = [across, { u: -across.u, v: -across.v }, ...turns.map((turn) => ({ u: Math.cos(turn), v: Math.sin(turn) }))];
+    return [convexHull([a, b].flatMap((end) => footprint.flatMap((point) => around.map((way) => ({ u: end.u - point.u + way.u * room, v: end.v - point.v + way.v * room })))))];
+  });
+}
+
+/**
  * The hole centres of a ring along the face's outer edge (#1232), before they are checked against the face: the
  * edge is set in by the margin and half a hole, so each hole keeps the margin to it, and the holes go round that
  * line evenly with no gap where the ring closes. With corner holes every bend sharper than a circle's facets gets a
@@ -1893,8 +1950,9 @@ function perimeterRing(
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
   }
-  const inset = Math.max(0, settings.margin) + reach + shift;
-  const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false);
+  const room = Math.max(0, settings.margin) + shift;
+  const inset = room + reach;
+  const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false, slantedSides(outer, settings, reach, room));
   if (!edge) return none;
   const { path, cornerAlong } = edge;
 

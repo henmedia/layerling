@@ -3344,6 +3344,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: garis luar yang tidak tertutup tidak disertakan: {count}.",
   "status.importDxfSkipped": "{name}: item yang bukan garis luar tidak disertakan ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: bahagian yang dirujuk oleh fail tetapi tiada di dalamnya tidak disertakan: {count}.",
+  "status.import3mfTexture": "{name} mengambil warna daripada gambar yang diletakkan pada permukaannya. layerling tidak dapat membacanya, jadi warna itu tidak disertakan.",
   "status.importDxfBinary": "DXF binari tidak boleh dibaca; simpan sebagai DXF ASCII.",
   "status.importDxfEmpty": "DXF tidak mengandungi garis luar tertutup.",
   "status.importDxfTooComplex": "DXF mempunyai terlalu banyak garisan dan lengkung untuk lakaran (maksimum 2500).",

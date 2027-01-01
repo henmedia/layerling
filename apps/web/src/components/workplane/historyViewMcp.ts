@@ -3,6 +3,7 @@ import { historyStatePartsTree } from "@/lib/historyRestore";
 import { historyFreedBytes, historyStepSizes } from "@/lib/historyStepSizes";
 import { describeHistoryStep, historyStepsAround, type HistoryStepDescription, type OpenGroupCount } from "@/lib/historyStepDescription";
 import { historyStepTextIn } from "@/lib/historyStepText";
+import { mcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the History commands of the MCP bridge need from the editor. */
@@ -158,12 +159,22 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
     if (params.index == null) throw new Error("Give the index of the state to bring objects back from (layerling_set_history_view lists the states)");
     const index = Math.round(finiteNumber(params.index, -1));
     if (index < 0 || index >= entries.length) throw new Error(`There is no state ${index}; the history has states 0 to ${entries.length - 1}`);
-    const ids = Array.isArray(params.ids) ? params.ids.filter((id): id is string => typeof id === "string") : [];
+    const given: unknown[] = Array.isArray(params.ids) ? params.ids : [];
+    const ids = given.filter((id): id is string => typeof id === "string");
     if (ids.length === 0) throw new Error("Give the ids of the objects to bring back, as layerling_set_history_view lists them for that state");
     if (context.busy()) throw new Error("Finish the current action before bringing objects back");
     const copies = context.bringBack(index, ids);
     if (copies.length === 0) throw new Error(`State ${index} holds none of these objects: ${ids.join(", ")}`);
-    return { broughtBack: copies.map(context.summary), states: context.entries().length, current: context.current() };
+    // What the state does not hold is named: the rest came back all the same.
+    const held = new Set<string>();
+    const collect = (shapes: readonly WorkplaneShape[]) => shapes.forEach((shape) => { held.add(shape.id); collect(shape.groupedShapes ?? []); });
+    collect(historyStateAt(entries, index)?.shapes ?? []);
+    const missing = given.filter((id) => typeof id !== "string" || !held.has(id));
+    return withMcpNotes(
+      { broughtBack: copies.map(context.summary), states: context.entries().length, current: context.current(), ...(missing.length ? { notFound: missing } : {}) },
+      mcpLimitNote(params, { index }),
+      missing.length ? `State ${index} holds no object with these ids: ${missing.map(String).join(", ")}.` : null,
+    );
   }
 
   return undefined;

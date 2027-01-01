@@ -114,6 +114,7 @@ export function mcpDrillJigReport(
     ...(plan.sides.length ? { sides: plan.sides } : {}),
     ...(plan.stopDepth ? { stopDepth: round(plan.stopDepth) } : {}),
     ...(settings.mirror && plan.form === "plate" ? { mirrored: true } : {}),
+    ...(settings.mirror && plan.form !== "plate" ? { mirrorNote: "mirror had no effect: a jig on a round wall is not mirrored" } : {}),
     offeredStops: plan.offered.stops,
     guides: places.map(({ origin, normal }) => ({ point: [round(origin.x), round(origin.y), round(origin.z)], normal: [round(normal.x), round(normal.y), round(normal.z)] })),
     ...(holesInFace.length ? { holesInFace: holesInFace.map((size) => ({ diameter: size.diameter, count: size.holes.length })) } : {}),

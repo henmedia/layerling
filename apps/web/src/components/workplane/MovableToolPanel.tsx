@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { useEffect, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 /**
@@ -18,6 +20,8 @@ const TOOL_PANEL: MovablePanelOptions = {
 
 /** About three rows of fields. */
 const KEPT_ROWS_HEIGHT = 120;
+/** Below this height a picture that stays in sight would cover all the settings under it (Light letters). */
+const LOW_PANEL_HEIGHT = 430;
 
 /**
  * Dragged down, a tool panel keeps its title bar, a few rows and its buttons (Cancel, Apply) in view, and so does the
@@ -25,9 +29,24 @@ const KEPT_ROWS_HEIGHT = 120;
  */
 export function toolPanelKeptHeight(panel: HTMLElement): number {
   const header = panel.querySelector<HTMLElement>(":scope > .movable");
-  const footer = panel.querySelector<HTMLElement>(":scope > .edge-modifier-footer, :scope > .split-panel-footer");
+  const footer = panel.querySelector<HTMLElement>(":scope > .edge-modifier-footer, :scope > .split-panel-footer, :scope > .top-action-body > .light-letters-footer");
   const headerBottom = header ? header.offsetTop + header.offsetHeight : 0;
   return panel.clientTop * 2 + headerBottom + KEPT_ROWS_HEIGHT + (footer?.offsetHeight ?? 0);
+}
+
+/**
+ * Escape in a text field, a text box or a list leaves it, as it leaves a number field, and the next one closes the window:
+ * these keep their keys from the editor, so Escape did nothing at all there. A field with an Escape of its own comes first.
+ */
+function leaveFieldOnEscape(event: ReactKeyboardEvent<HTMLElement>) {
+  if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) return;
+  const field = event.target;
+  // What a field opens over the page (the list of fonts) is no part of the window, though React hands its keys on.
+  if (!(field instanceof HTMLElement) || !event.currentTarget.contains(field) || !isTypingTarget(field)) return;
+  if (isNonTextControl(field) && !(field instanceof HTMLSelectElement)) return;
+  event.preventDefault();
+  markEscapeHandled(event.nativeEvent);
+  field.blur();
 }
 
 export type MovableHandleProps = ReturnType<typeof useMovablePanel>["handleProps"];
@@ -61,6 +80,7 @@ export function MovableToolPanel({
       }
     };
   }, [focusOnOpen, panelRef]);
+  const { maxHeight } = movable.style ?? {};
   return (
     <aside
       ref={movable.panelRef}
@@ -69,6 +89,8 @@ export function MovableToolPanel({
       tabIndex={focusOnOpen ? -1 : undefined}
       aria-label={ariaLabel}
       data-help-panel={ariaLabel}
+      data-low={typeof maxHeight === "number" && maxHeight < LOW_PANEL_HEIGHT ? "" : undefined}
+      onKeyDown={leaveFieldOnEscape}
     >
       {children(movable.handleProps)}
     </aside>

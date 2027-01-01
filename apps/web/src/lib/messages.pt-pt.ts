@@ -3344,6 +3344,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: contornos excluídos por não estarem fechados: {count}.",
   "status.importDxfSkipped": "{name}: elementos excluídos por não serem contornos ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: peças a que o ficheiro faz referência, mas que não contém, excluídas: {count}.",
+  "status.import3mfTexture": "{name} usa cores de uma imagem aplicada sobre a superfície. O layerling não consegue ler essas cores e excluiu-as.",
   "status.importDxfBinary": "Não é possível ler um DXF binário; guarda-o como DXF ASCII.",
   "status.importDxfEmpty": "O DXF não contém nenhum contorno fechado.",
   "status.importDxfTooComplex": "O DXF tem demasiadas linhas e curvas para um esboço (máximo de 2500).",
