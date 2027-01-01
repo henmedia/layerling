@@ -31,7 +31,7 @@ const SHAPE_DEFAULT_FIELDS = [
   "textSize", "textInward", "textFlipped", "textKerning",
   // Fields that came later and were left out, so "Save as default" dropped them (checked 11.11.2026). A hinge's
   // opening angle stays out on purpose: new hinges start flat (#1336).
-  "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "ringRackHelixAngle", "ringRackHerringbone", "bevelHelixAngle",
+  "screwHoleSlot", "screwHoleRecess", "screwHoleChamfer", "screwHoleBridge", "ringRackHelixAngle", "ringRackHerringbone", "bevelHelixAngle",
   "threadTaper", "threadHeadDiameter", "threadNutSize", "threadWingWidth", "threadKnobLobes", "threadKnobNotch", "threadDriveSize", "threadDriveDepth", "threadCollarHeight", "threadCollarDiameter",
   "polygonFlat",
   // The worm gear's own settings (Discussion #2603); dropped until Antigravity round 36.

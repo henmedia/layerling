@@ -54,7 +54,7 @@ import { teardropExactSection } from "@/lib/teardropGeometry";
 import { coveArc, coveLand } from "@/lib/coveGeometry";
 import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorners } from "@/lib/portGeometry";
 import { normalizePyramidTop, pyramidOutline, pyramidTopMiddle, pyramidTopOutline } from "@/lib/pyramidGeometry";
-import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
+import { screwHoleOutlines, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
@@ -1192,7 +1192,7 @@ function glyphProfilesOf(shape: WorkplaneShape, options?: { uncut?: boolean }) {
  * `local` maps the solid the profile builds (extruded along +y from y = 0, or
  * turned around the Z axis) into the shape's local frame.
  */
-type ProfileFrame = { kind: "extrusion" | "revolution" | "sweep"; height: number; local: THREE.Matrix4; path?: CadModifierSweepPiece[]; slot?: CadModifierProfilePart["slot"] };
+type ProfileFrame = { kind: "extrusion" | "revolution" | "sweep"; height: number; local: THREE.Matrix4; path?: CadModifierSweepPiece[]; slot?: CadModifierProfilePart["slot"]; separateParts?: boolean };
 
 /**
  * The bent tube: its cross-section swept along straight runs and true
@@ -1716,14 +1716,16 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       // Drawn with few sides it is faceted and stays on its display mesh.
       const headDiameter = slot ? slot.head : width;
       if (!drawnRound(shape.sides, ROUND_FROM_SIDES, Math.floor(roundSideCount(shape.sides, width, depth)), headDiameter, headDiameter)) return null;
-      const points = screwHoleProfile({ kind: shape.kind, width: headDiameter, height: shape.height, screwHoleShaft: shape.screwHoleShaft, screwHoleHeadDepth: shape.screwHoleHeadDepth, screwHoleAngle: shape.screwHoleAngle, screwHoleRecess: shape.screwHoleRecess, screwHoleChamfer: shape.screwHoleChamfer, drillPointAngle: shapeDrillPointAngle(shape) })
-        .map(({ r, y }) => ({ x: r, z: y }));
+      const outlines = screwHoleOutlines({ kind: shape.kind, width: headDiameter, height: shape.height, screwHoleShaft: shape.screwHoleShaft, screwHoleHeadDepth: shape.screwHoleHeadDepth, screwHoleAngle: shape.screwHoleAngle, screwHoleRecess: shape.screwHoleRecess, screwHoleChamfer: shape.screwHoleChamfer, screwHoleBridge: shape.screwHoleBridge, drillPointAngle: shapeDrillPointAngle(shape) })
+        .map((outline) => outline.map(({ r, y }) => ({ x: r, z: y })));
       // A drill point's tip (Discussion #621) lies on the axis already; the loop leaves out the edge of no length to it.
-      const section = [{ x: 0, z: points[0].z }, ...points, { x: 0, z: points[points.length - 1].z }];
+      const loops = outlines.map((points) => polygonLoop([{ x: 0, z: points[0].z }, ...points, { x: 0, z: points[points.length - 1].z }]));
+      // With a bridge layer (Discussion #3327) the shaft and the pocket are two solids.
+      const apart = loops.length > 1 ? { separateParts: true } : {};
       // solid (x, y, z) -> local (x, z, -y): the turned body stands along z, the shape's height runs along y, and a
       // slot along the solid's y runs along the shape's depth, one along its x along the width.
       const along = slot && slot.length > 1e-6 ? { slot: { length: slot.length, alongX: slot.alongX } } : {};
-      return { loops: [polygonLoop(section)], frame: { kind: "revolution", height: shape.height, local: new THREE.Matrix4().makeRotationX(-Math.PI / 2), ...along } };
+      return { loops, frame: { kind: "revolution", height: shape.height, local: new THREE.Matrix4().makeRotationX(-Math.PI / 2), ...along, ...apart } };
     }
     case "finishingWasher": {
       // createFinishingWasherGeometry: the bottom, the rim, the dome as its true quarter ellipse, the seat and the
@@ -2277,6 +2279,7 @@ export function cadModifierProfileForShape(shape: WorkplaneShape, options: { des
     };
     if (profile.frame?.path) part.path = profile.frame.path;
     if (profile.frame?.slot) part.slot = profile.frame.slot;
+    if (profile.frame?.separateParts) part.separateParts = true;
     if (profile.capFillet) part.capFillet = profile.capFillet;
     if (profile.capFilletBottom !== undefined) part.capFilletBottom = profile.capFilletBottom;
     if (profile.capChamfer) part.capChamfer = profile.capChamfer;

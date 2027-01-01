@@ -1,0 +1,124 @@
+import manifoldModule, { type ManifoldToplevel } from "manifold-3d";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { maxScrewHoleBridge, normalizeScrewHoleBridge, screwHoleOutlines, screwHoleProfile } from "@/lib/screwHoleGeometry";
+import { meshForShape } from "@/lib/editorMeshCore";
+import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
+import { analyzeTriangleSoup } from "@/lib/svgImport";
+import { editorHistoryEntry } from "@/lib/editorHistory";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import type { WorkplaneShape } from "@/types/layerling";
+
+/*
+ * A counterbore's bridge layer (Discussion #3327): a closed layer between the pocket and the shaft, for a part printed
+ * with the head down. The hole is then two closed bodies, and the layer is taken from the shaft.
+ */
+
+const kernel = vi.hoisted(() => ({ runtime: null as Promise<ManifoldToplevel> | null }));
+vi.mock("@/lib/editorMeshCore", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/editorMeshCore")>()),
+  getManifoldRuntime: () => kernel.runtime,
+}));
+
+beforeAll(async () => {
+  const runtime = await manifoldModule();
+  runtime.setup();
+  rememberManifoldRuntime(runtime);
+  kernel.runtime = Promise.resolve(runtime);
+});
+
+const fields = { kind: "counterbore" as const, width: 6.4, height: 12, screwHoleShaft: 3.4, screwHoleHeadDepth: 3.2 };
+
+function shape(extra: Partial<WorkplaneShape> = {}): WorkplaneShape {
+  return { id: "bore", name: "bore", color: "#888888", x: 0, z: 0, elevation: 0, size: 6.4, depth: 6.4, rotation: 0, hole: true, screwHoleBridge: 0.2, sides: 96, ...fields, ...extra } as WorkplaneShape;
+}
+
+function soup(source: WorkplaneShape) {
+  const mesh = meshForShape(source);
+  return analyzeTriangleSoup(mesh.faces.flatMap((face) => face.flatMap((index) => mesh.vertices[index])));
+}
+
+const polygonArea = (radius: number, corners = 96) => (corners / 2) * radius * radius * Math.sin((2 * Math.PI) / corners);
+const rounded = (points: Array<{ r: number; y: number }>) => points.map(({ r, y }) => [Number(r.toFixed(4)), Number(y.toFixed(4))]);
+
+describe("the bridge layer's measures", () => {
+  it("is off when left out, leaves half the shaft, and only the counterbore takes it", () => {
+    expect(normalizeScrewHoleBridge(undefined, 12, 3.2)).toBe(0);
+    expect(normalizeScrewHoleBridge(0, 12, 3.2)).toBe(0);
+    expect(normalizeScrewHoleBridge(0.2, 12, 3.2)).toBe(0.2);
+    expect(normalizeScrewHoleBridge(0.001, 12, 3.2)).toBe(0.05);
+    expect(normalizeScrewHoleBridge(50, 12, 3.2)).toBe(2);
+    // A hole with hardly any shaft still takes one.
+    expect(normalizeScrewHoleBridge(0.2, 3.4, 3.2)).toBeCloseTo(0.1, 9);
+    expect(maxScrewHoleBridge(12, 3.2, "countersink")).toBe(0);
+  });
+
+  it("ends the shaft short of the pocket and keeps pocket and length", () => {
+    const [shaft, pocket] = screwHoleOutlines({ ...fields, screwHoleBridge: 0.2 });
+    expect(rounded(shaft)).toEqual([[1.7, 0], [1.7, 8.6]]);
+    expect(rounded(pocket)).toEqual([[3.2, 8.8], [3.2, 12]]);
+    expect(screwHoleOutlines(fields)).toEqual([screwHoleProfile(fields)]);
+  });
+
+  it("goes with the rim chamfer and the drill point", () => {
+    const [shaft, pocket] = screwHoleOutlines({ ...fields, screwHoleBridge: 0.3, screwHoleChamfer: 1, drillPointAngle: 118 });
+    expect(shaft[0].r).toBe(0);
+    expect(rounded(shaft.slice(1))).toEqual([[1.7, 0], [1.7, 8.5]]);
+    expect(rounded(pocket)).toEqual([[3.2, 8.8], [3.2, 11], [4.2, 12]]);
+  });
+});
+
+describe("a bridged counterbore's mesh", () => {
+  it.each([["round", {}], ["slotted", { width: 14, screwHoleSlot: true }], ["with a drill point", { drillPointAngle: 118 }]] as const)("%s: closed, and the layer is missing from the shaft", (_name, extra) => {
+    const bridged = soup(shape(extra));
+    const open = soup(shape({ ...extra, screwHoleBridge: undefined }));
+    expect(bridged.boundaryEdges).toBe(0);
+    expect(bridged.nonManifoldEdges).toBe(0);
+    const slot = "width" in extra ? 7.6 * 3.4 : 0;
+    expect(open.volume - bridged.volume).toBeCloseTo((polygonArea(1.7) + slot) * 0.2, 2);
+  });
+
+  it("grouped with a plate it leaves the layer standing: one closed part, no open way through", async () => {
+    const plate = { id: "plate", name: "plate", kind: "box", color: "#cccccc", x: 0, z: 0, elevation: 0, size: 20, width: 20, depth: 20, height: 12, rotation: 0 } as WorkplaneShape;
+    const volumeWith = async (hole: WorkplaneShape) => {
+      const { group } = await buildGroupedShapeFromSelection([plate, hole], 400_000);
+      const stats = analyzeTriangleSoup(Array.from(group!.importedMesh!.positions));
+      expect([stats.boundaryEdges, stats.nonManifoldEdges]).toEqual([0, 0]);
+      return stats.volume;
+    };
+    const layer = (await volumeWith(shape())) - (await volumeWith(shape({ screwHoleBridge: undefined })));
+    // The hole is cut a thousandth wider on every side, so the layer is two thousandths thinner.
+    expect(layer / polygonArea(1.7)).toBeCloseTo(0.198, 2);
+  });
+
+  it("is built again when the layer changes, and counts as a change", () => {
+    const off = shape({ screwHoleBridge: undefined });
+    expect(shapeGeometrySignature(shape())).not.toBe(shapeGeometrySignature(off));
+    expect(workplaneShapesEqual(shape(), off)).toBe(false);
+    expect(workplaneShapesEqual(off, { ...off, screwHoleBridge: 0 })).toBe(true);
+  });
+
+  it("keeps it through a saved design", async () => {
+    const list = [shape()];
+    const project = (shapes: WorkplaneShape[]) => exportLylProject({
+      projectId: "bridge", projectName: "Bridge layer", createdAt: 1_700_000_000_000, modifiedAt: 1_700_000_100_000,
+      shapes, history: [editorHistoryEntry(shapes, [])], historyIndex: 0, assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+    });
+    const restored = (await importLylProject(await project(list))).shapes[0];
+    expect(restored.screwHoleBridge).toBe(0.2);
+    expect(meshForShape(restored)).toEqual(meshForShape(list[0]));
+    await expect(importLylProject(await project([{ ...list[0], screwHoleBridge: "thin" } as unknown as WorkplaneShape]))).rejects.toThrow(/screwHoleBridge/);
+  });
+
+  it("made through the AI bridge it keeps the layer, and the countersink takes none", () => {
+    const make = (kind: WorkplaneShape["kind"], params: Record<string, unknown>) => makeShapeFromAsset(toolbarShapeAssets.find((entry) => entry.kind === kind)!, { x: 0, z: 0 }, { ...(normalizeShapeCustomizations({ [kind]: params })[kind] ?? {}), width: 6.4, depth: 6.4, height: 12 });
+    expect(make("counterbore", { screwHoleBridge: 0.2 }).screwHoleBridge).toBe(0.2);
+    expect(make("counterbore", { screwHoleBridge: 0 }).screwHoleBridge).toBeUndefined();
+    expect(make("countersink", { screwHoleBridge: 0.2 }).screwHoleBridge).toBeUndefined();
+  });
+});

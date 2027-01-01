@@ -332,6 +332,7 @@ export const settingKinds = {
   screwHoleSlot: ["counterbore","countersink","doubleCountersink"],
   screwHoleRecess: ["countersink","doubleCountersink"],
   screwHoleChamfer: ["counterbore"],
+  screwHoleBridge: ["counterbore"],
   loftBottomOutline: ["loft"],
   loftTopOutline: ["loft"],
   loftBottomWidth: ["loft"],

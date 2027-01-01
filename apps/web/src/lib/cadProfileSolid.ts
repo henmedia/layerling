@@ -1481,7 +1481,11 @@ export function profileExtrusionSolid(cad: OcctKernel, profile: CadModifierProfi
       return profile.capChamfer && profile.capChamfer.size > 1e-4 ? own(chamferedLoft(cad, solid, profile)) : solid;
     });
   }
-  if (profile.kind === "revolution" && profile.slot && profile.slot.length > 0) return slottedRevolutionSolid(cad, profile, tolerance);
+  if (profile.kind === "revolution" && profile.slot && profile.slot.length > 0) {
+    if (!profile.separateParts || profile.loops.length < 2) return slottedRevolutionSolid(cad, profile, tolerance);
+    // A slotted hole in two bodies (a counterbore's bridge layer, Discussion #3327): each along the slot on its own.
+    return withSolidHandles(cad, (own) => own(cad.makeCompound(profile.loops.map((loop) => own(slottedRevolutionSolid(cad, { ...profile, loops: [loop] }, tolerance))))));
+  }
   if (profile.kind === "revolution" && profile.separateParts) {
     return withSolidHandles(cad, (own) => {
       const parts: ShapeHandle[] = [];

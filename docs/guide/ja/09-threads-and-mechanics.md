@@ -592,6 +592,8 @@ Raspberry Pi ボードでは、microSD カードスロットも左はしのコ�
 
 座ぐりのふちの鋭い角を取りたいときは、{{ui:shape.counterbore}}で{{ui:prop.screwHoleChamfer}}を設定してください（Discussion #1632）。くぼみの上端が 45° でその mm ぶんだけ外へ開きます。面取りは{{ui:prop.screwHoleHead}}の外側に付くのでねじ頭はそのまま入り、{{ui:prop.screwHoleHeadDepth}}より浅く保たれます。0 にするとこれまでどおり鋭いふちのままで、長穴でも使えて正確なボディのままです。
 
+ねじの頭側を造形プレートに向けて印刷しますか？その場合は{{ui:shape.counterbore}}で{{ui:prop.screwHoleBridge}}をオンにしてください。広いくぼみと細い軸の間に、閉じた層が1枚残ります。プリンターはこの層をくぼみの上にかけ渡すので、内部にサポートは要らず、軸はその上から始まります。印刷後、ドリルかねじで層を突き破ってください。{{ui:prop.screwHoleBridgeThickness}}はスライサーの積層ピッチに合わせます。層の分だけ軸が短くなり、{{ui:prop.screwHoleHeadDepth}}と{{ui:prop.screwHoleLength}}は変わりません。
+
 六角穴付きボルトは頭の下からの長さで売られており、皿ねじは頭を含めた全長で売られています。そこで{{ui:shape.counterbore}}には 2 つ目の項目である{{ui:prop.screwHoleLengthBelowHead}}があります（Discussion #1670）。そこにねじの長さを入れると、{{ui:prop.screwHoleHeadDepth}}が足されて{{ui:prop.screwHoleLength}}になります。M3 × 12 のねじに 3.2 mm の座ぐりを付けると、穴の全長は 15.2 mm になります。皿穴は 1 つの長さのままです。
 
 {{ui:shape.finishingWasher}}（飾り座金・ロゼット、Discussion #1131）は、木材やカバーの表面をきれいに見せるために皿ねじや丸皿ねじの下に敷くドーム型のワッシャーです。底が平らなソリッドの部品で、低いふちからドームが盛り上がり、ねじ頭を受ける円すいの座面とその下の穴があります。{{ui:prop.screwHoleSize}}で M2 から M20 を選ぶと、穴はそのサイズのバカ穴、座面はそのサイズの皿穴になり、{{ui:prop.diameter}}と{{ui:prop.height}}もそれに合わせて決まります（M3 は 10.3 × 2.95 mm、M6 は 16.6 × 4.5 mm）。{{ui:prop.diameter}}、{{ui:prop.height}}、{{ui:prop.centerHole}}、座面の上の{{ui:prop.screwHoleHead}}、{{ui:prop.screwHoleAngle}}を自分で入力することもできます。形は丸く保たれ、正確なボディなのでエッジツールや STEP エクスポートが使えます。

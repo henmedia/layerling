@@ -2222,6 +2222,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     screwHoleSlot: shape.screwHoleSlot,
     screwHoleRecess: shape.screwHoleRecess,
     screwHoleChamfer: shape.screwHoleChamfer,
+    screwHoleBridge: shape.screwHoleBridge,
     portProfile: shape.portProfile,
     portClearance: shape.portClearance,
     cornerFillet: shape.cornerFillet,
@@ -3392,6 +3393,8 @@ export function makeShapeFromAsset(
     screwHoleRecess: (asset.kind === "countersink" || asset.kind === "doubleCountersink") && (customization.screwHoleRecess ?? 0) > 0 ? customization.screwHoleRecess : undefined,
     // A chamfer at the rim of a counterbore (Discussion #1632); left out when off, as the editor leaves it.
     screwHoleChamfer: asset.kind === "counterbore" && (customization.screwHoleChamfer ?? 0) > 0 ? customization.screwHoleChamfer : undefined,
+    // A bridge layer between its pocket and its shaft (Discussion #3327), likewise.
+    screwHoleBridge: asset.kind === "counterbore" && (customization.screwHoleBridge ?? 0) > 0 ? customization.screwHoleBridge : undefined,
     cornerFillet: asset.kind === "roundedBox" ? normalizeCornerFillet(customization.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET, Math.min(width, depth) / 2)
       : asset.kind === "port" ? normalizePortCorner(customization.cornerFillet, width, height, customization.portProfile)
         // A polygon's rounded corners (roundedPolygonGeometry.ts); left out while they are sharp.

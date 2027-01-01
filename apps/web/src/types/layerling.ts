@@ -1391,6 +1391,8 @@ export type ShapeCustomization = {
   screwHoleRecess?: number;
   /** Counterbore: a 45-degree chamfer in mm at the rim of the pocket (Discussion #1632), as on the shape. */
   screwHoleChamfer?: number;
+  /** Counterbore: a closed layer in mm between the pocket and the shaft (Discussion #3327), as on the shape. */
+  screwHoleBridge?: number;
   /** Port opening: rounded corners, or the lower ones cut off as on an HDMI or DisplayPort socket. */
   portProfile?: PortProfile;
   /** Port opening: extra room in mm on every side on top of the preset's, already in width and height; it lets the preset be recognised. */
@@ -3566,6 +3568,11 @@ export type WorkplaneShape = {
    * outside the head's diameter, so the pocket keeps its width; it stays shallower than the pocket. Missing or 0: none.
    */
   screwHoleChamfer?: number;
+  /**
+   * Counterbore: a closed layer this thick in mm between the pocket and the shaft (Discussion #3327), for printing with
+   * the head down: the printer bridges it without supports, and it is pierced afterwards. Missing or 0: none.
+   */
+  screwHoleBridge?: number;
   /** Port opening: rounded corners, or the lower ones cut off as on an HDMI or DisplayPort socket. */
   portProfile?: PortProfile;
   /** Port opening: extra room in mm on every side on top of the preset's, already in width and height; it lets the preset be recognised. */

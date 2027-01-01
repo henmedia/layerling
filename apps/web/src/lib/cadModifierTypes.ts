@@ -273,7 +273,8 @@ export type CadModifierProfilePart = {
   pulleyBore?: { radius: number; flat: CadModifierBoreFlat };
   /**
    * Revolution only: revolve each loop in `loops` into its own solid and combine them as a compound
-   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts).
+   * (e.g. a print-in-place bearing whose inner and outer rings stay separate parts, or a
+   * counterbore with a bridge layer between its pocket and its shaft). With `slot` each runs along the slot.
    */
   separateParts?: boolean;
   /**

@@ -592,6 +592,8 @@ Raspberry Pi 보드에서는 microSD 카드 슬롯 역시 보드 아래쪽(Zero 
 
 카운터보어 구멍 가장자리의 날카로운 모서리를 다듬으려면 {{ui:shape.counterbore}} 도형에서 {{ui:prop.screwHoleChamfer}} 값을 설정하세요. 그러면 포켓 입구가 입력한 밀리미터만큼 45°로 열립니다. 모따기는 {{ui:prop.screwHoleHead}} 바깥쪽으로 넓어지므로 나사 머리가 들어가는 데 지장이 없으며, {{ui:prop.screwHoleHeadDepth}} 값보다 깊어지지 않도록 제한됩니다. 값이 0이면 날카로운 모서리가 유지되며, 장공 구멍에도 적용할 수 있고 정밀 바디로 유지됩니다.
 
+나사 머리 쪽이 출력 베드에 놓이나요? 그러면 {{ui:shape.counterbore}} 도형에서 {{ui:prop.screwHoleBridge}} 옵션을 켜세요. 넓은 홈과 좁은 축 사이에 막힌 레이어가 남습니다. 프린터가 이 레이어로 홈 위를 이어 안쪽에 서포트가 필요 없고, 축은 그 위에서 시작합니다. 출력 후 드릴이나 나사로 레이어를 뚫으세요. {{ui:prop.screwHoleBridgeThickness}} 값은 슬라이서의 레이어 높이에 맞추세요. 레이어는 축에서 빠지며 {{ui:prop.screwHoleHeadDepth}} 및 {{ui:prop.screwHoleLength}} 값은 그대로입니다.
+
 소켓 헤드 캡 스크류(렌치 볼트)는 머리 아래 길이로 팔리는 반면 접시머리 나사는 머리까지 포함한 전체 길이로 팔립니다. 그래서 {{ui:shape.counterbore}} 도형에는 두 번째 길이 입력 필드인 {{ui:prop.screwHoleLengthBelowHead}} 항목이 있습니다. 여기에 나사의 규격 길이를 입력하면 {{ui:prop.screwHoleHeadDepth}} 값이 더해져 전체 {{ui:prop.screwHoleLength}} 길이가 자동 계산됩니다. 예를 들어 3.2 mm 포켓 깊이에 M3 × 12 나사를 넣으면 구멍 전체 길이는 15.2 mm가 됩니다. 카운터싱크는 원래대로 하나의 길이 필드만 씁니다.
 
 {{ui:shape.finishingWasher}}(로제트 와셔)는 목재나 덮개 위에 접시머리 나사나 둥근 접시머리 나사를 깔끔하게 마감할 때 아래에 받치는 돔 모양 와셔입니다. 바닥이 평평한 솔리드 부품으로, 낮은 테두리에서 돔이 솟아올라 나사 머리가 앉는 원뿔 자리와 그 아래 축 구멍을 이룹니다. {{ui:prop.screwHoleSize}} 목록에서 M2~M20을 고르면 축 구멍은 해당 규격의 틈새 구멍, 머리 자리는 카운터싱크 규격에 맞춰지고 {{ui:prop.diameter}} 및 {{ui:prop.height}} 값이 자동으로 따라옵니다(M3: 10.3 × 2.95 mm, M6: 16.6 × 4.5 mm). {{ui:prop.diameter}}, {{ui:prop.height}}, {{ui:prop.centerHole}}, 자리 윗부분의 {{ui:prop.screwHoleHead}} 지름과 {{ui:prop.screwHoleAngle}} 각도를 직접 설정할 수도 있습니다. 원형 비율을 유지하며 정밀 바디이므로 모서리 도구와 STEP 내보내기가 작동합니다.

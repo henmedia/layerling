@@ -229,6 +229,7 @@ describe("Audit gp28-01: ring, counterbore, doubleCountersink, and flared/tapere
     const counterbores: Array<[string, WorkplaneShape, { skipLoose?: boolean }?]> = [
       ["counterbore-default", makeDefault("counterbore")],
       ["counterbore-chamfer", makeDefault("counterbore", { screwHoleChamfer: 1 })],
+      ["counterbore-bridge", makeDefault("counterbore", { screwHoleBridge: 0.2 })],
       ["counterbore-slot", makeDefault("counterbore", { screwHoleSlot: true, width: 14, depth: 6.4 })],
       ["counterbore-drill118", makeDefault("counterbore", { hole: true, drillPointAngle: 118 }), { skipLoose: true }],
       ["counterbore-oval", makeDefault("counterbore", { width: 10, depth: 6.4 })],
@@ -368,6 +369,7 @@ describe("Audit gp28-01: ring, counterbore, doubleCountersink, and flared/tapere
       ["ring", makeDefault("ring")],
       ["counterbore", makeDefault("counterbore")],
       ["counterbore-chamfer", makeDefault("counterbore", { screwHoleChamfer: 1 })],
+      ["counterbore-bridge", makeDefault("counterbore", { screwHoleBridge: 0.2 })],
       ["counterbore-drill118", makeDefault("counterbore", { hole: true, drillPointAngle: 118 })],
       ["doubleCountersink", makeDefault("doubleCountersink")],
       ["doubleCountersink-120deg", makeDefault("doubleCountersink", { screwHoleAngle: 120 })],
