@@ -784,6 +784,8 @@ Voor een modelspoorbaan kies je eerst de {{ui:archPart.scale}}: alle maten van d
 
 Om de onderdelen in het ontwerp samen te zetten, lijn je ze uit op hun midden en til je elk deel op tot zijn voet boven op de poten eronder staat. De pennen staan dan in de gaten.
 
+Wil je een mast die naar boven toe smaller wordt, zet dan bij een mastdeel of een top {{ui:latticeTower.faceTop}} kleiner dan {{ui:latticeTower.face}}. Het volgende deel erboven krijgt deze waarde als {{ui:latticeTower.face}}. Bij drie poten liggen de middens van zulke delen niet boven elkaar, zet ze daarom in elkaar met {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} bij {{ui:latticeTower.part}} houdt de mast aan een muur. De twee ringen zitten om twee poten en twee schroeven houden de strip aan de muur. {{ui:latticeTower.reach}} wordt gemeten tot het midden van de poten. Je print hem plat liggend. Hij hoort waar twee mastdelen samenkomen: schuif de ringen van boven over de poten en zet dan het volgende mastdeel erop. {{ui:latticeTower.end}} van beide mastdelen samen moet groter zijn dan {{ui:latticeTower.bracketHeight}}.
 
 ## Buisklem

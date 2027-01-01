@@ -784,6 +784,8 @@ Pentru o machetă feroviară, alege mai întâi {{ui:archPart.scale}}: toate mă
 
 Ca să asamblezi piesele în proiect, aliniază-le după mijloc și ridică fiecare piesă până când baza ei stă pe capătul de sus al picioarelor de dedesubt. Cepurile stau atunci în găuri.
 
+Pentru un turn care se îngustează spre vârf, setează la un tronson sau la un vârf {{ui:latticeTower.faceTop}} mai mică decât {{ui:latticeTower.face}}. Următoarea piesă de deasupra preia apoi această valoare la {{ui:latticeTower.face}}. La trei picioare, centrele acestor piese nu se află unul deasupra altuia, așa că asamblează-le cu {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} la {{ui:latticeTower.part}} prinde turnul de un perete. Cele două inele cuprind două picioare, iar două șuruburi țin bara pe perete. {{ui:latticeTower.reach}} se măsoară până la mijlocul picioarelor. Se printează culcat. Locul lui este acolo unde se întâlnesc două tronsoane: trage inelele peste picioare de sus, apoi pune tronsonul următor. {{ui:latticeTower.end}} de la ambele tronsoane trebuie să fie împreună mai mare decât {{ui:latticeTower.bracketHeight}}.
 
 ## Colier de țeavă

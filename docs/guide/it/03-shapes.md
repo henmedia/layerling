@@ -784,6 +784,8 @@ Per un plastico ferroviario scegli prima {{ui:archPart.scale}}: tutte le misure 
 
 Per montare le parti nel progetto, allineale al centro e solleva ognuna finché il suo piede poggia sulla cima delle gambe sottostanti. I perni stanno allora nei fori.
 
+Per un traliccio che si restringe verso l'alto, in un modulo o in una testa imposta {{ui:latticeTower.faceTop}} minore di {{ui:latticeTower.face}}. La parte successiva sopra prende poi questo valore come {{ui:latticeTower.face}}. Con tre gambe i centri di queste parti non stanno uno sopra l'altro, quindi uniscile con {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} in {{ui:latticeTower.part}} fissa il traliccio a un muro. I suoi due anelli stanno attorno a due gambe e due viti tengono la barra al muro. {{ui:latticeTower.reach}} si misura fino al centro delle gambe. Si stampa sdraiata. Va dove si incontrano due moduli: infila gli anelli sulle gambe dall'alto, poi monta il modulo successivo. {{ui:latticeTower.end}} dei due moduli insieme deve superare {{ui:latticeTower.bracketHeight}}.
 
 ## Fascetta per tubo

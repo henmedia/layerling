@@ -34,4 +34,11 @@ export const LATTICE_TOWER_CASES: [string, LatticeTowerFields][] = [
   ["a base plate at N", { towerPart: "basePlate", towerScale: 160, towerMinRod: 0.8, towerFace: 1.875, towerLeg: 0.25, towerBrace: 0.1, towerBay: 1.875, towerEnd: 0.375, towerTaper: 1.5, towerPlate: 0.1875, towerMargin: 0.5, towerPipe: 0.375, towerPipeWall: 0.1, towerPipeLength: 1, towerPin: 0.125, towerPinLength: 0.375 }],
   ["a top plate at N", { towerPart: "topPlate", towerScale: 160, towerMinRod: 0.8, towerFace: 1.875, towerLeg: 0.25, towerBrace: 0.1, towerBay: 1.875, towerEnd: 0.375, towerTaper: 1.5, towerPlate: 0.1875, towerMargin: 0.5, towerPipe: 0.375, towerPipeWall: 0.1, towerPipeLength: 1, towerPin: 0.125, towerPinLength: 0.375 }],
   ["a section at H0", { towerPart: "section", towerScale: 87, towerMinRod: 0.8, towerFace: 3.44828, towerLeg: 0.45977, towerBrace: 0.183908, towerBay: 3.44828, towerEnd: 0.689655, towerTaper: 2.75862, towerPlate: 0.344828, towerMargin: 0.91954, towerPipe: 0.689655, towerPipeWall: 0.183908, towerPipeLength: 1.83908, towerPin: 0.229885, towerPinLength: 0.689655, towerHeight: 35 }],
+  ["a section that gets narrower (#3259)", { towerFaceTop: 20 }],
+  ["a square section that gets narrower, with crossed braces", { towerPlan: "square", towerBracing: "cross", towerFace: 45, towerFaceTop: 20, towerHeight: 100, towerPin: 0 }],
+  ["a zigzag section that gets narrower", { towerBracing: "zigzag", towerFace: 60, towerFaceTop: 30, towerHeight: 100, towerPin: 0 }],
+  ["a square top section that gets narrower", { towerPart: "top", towerPlan: "square", towerFace: 40, towerFaceTop: 25, towerHeight: 80, towerTaper: 20 }],
+  ["a narrowing section as steep as it gets", { towerFaceTop: 4, towerHeight: 20, towerBay: 20, towerEnd: 3, towerPin: 0 }],
+  ["a narrowing top section whose legs straighten up", { towerPart: "top", towerFace: 60, towerFaceTop: 16, towerHeight: 50, towerBay: 50, towerTaper: 60, towerPin: 0 }],
+  ["a narrowing one-piece mast at N", { towerPart: "top", towerScale: 160, towerMinRod: 0.8, towerFace: 12, towerFaceTop: 4, towerLeg: 0.25, towerBrace: 0.1, towerBay: 12, towerEnd: 0.4, towerTaper: 3, towerPipe: 0.8, towerPipeWall: 0.4, towerPipeLength: 2, towerPin: 0, towerHeight: 92.25 }],
 ];

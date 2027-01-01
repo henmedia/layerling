@@ -25,8 +25,10 @@ function sidesOf(radius: number) {
   return Math.min(64, Math.max(16, 4 * Math.ceil((2 * Math.PI) / step / 4)));
 }
 
-function rodPiece({ from, to, radius }: LatticeTowerRod): Piece {
+function rodPiece({ from, to, radius, level }: LatticeTowerRod): Piece {
   const along = new THREE.Vector3(to.x - from.x, to.y - from.y, to.z - from.z).normalize();
+  // A leaning leg cut level has the rings of an upright one, its far ring moved aside.
+  if (level) along.set(0, 1, 0);
   const upright = Math.abs(along.y) > 1 - 1e-9;
   // Across the rod: along x and z on an upright one, level and square to the rod on any other.
   const across = upright ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0).cross(along).normalize();

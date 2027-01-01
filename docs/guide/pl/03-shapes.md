@@ -784,6 +784,8 @@ Do makiety kolejowej najpierw wybierz {{ui:archPart.scale}}: wszystkie wymiary m
 
 Aby złożyć części w projekcie, wyrównaj je do środków i podnieś każdą, aż jej spód stanie na górze nóg pod nią. Czopy są wtedy w otworach.
 
+Aby maszt zwężał się ku górze, ustaw w segmencie lub szczycie {{ui:latticeTower.faceTop}} mniejszy niż {{ui:latticeTower.face}}. Następna część nad nią przyjmuje wtedy tę wartość jako {{ui:latticeTower.face}}. Przy trzech nogach środki takich części nie leżą nad sobą, dlatego złóż je za pomocą {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} w polu {{ui:latticeTower.part}} mocuje maszt do ściany. Dwa pierścienie obejmują dwie nogi, a dwie śruby trzymają listwę na ścianie. {{ui:latticeTower.reach}} mierzy się do środków nóg. Drukuje się go na leżąco. Jego miejsce jest tam, gdzie spotykają się dwa segmenty: nasuń pierścienie na nogi od góry, a potem załóż następny segment. {{ui:latticeTower.end}} obu segmentów razem musi być większe niż {{ui:latticeTower.bracketHeight}}.
 
 ## Obejma rurowa

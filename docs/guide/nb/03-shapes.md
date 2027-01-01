@@ -784,6 +784,8 @@ Til en modelljernbane velger du først {{ui:archPart.scale}}: alle målene på t
 
 For å sette delene sammen i designet justerer du dem etter midten og løfter hver del til foten står oppå beina under den. Da står tappene i hullene.
 
+Skal masten bli smalere oppover, setter du {{ui:latticeTower.faceTop}} mindre enn {{ui:latticeTower.face}} i en seksjon eller en topp. Den neste delen over får da denne verdien som {{ui:latticeTower.face}}. Med tre bein ligger ikke midten av slike deler over hverandre, så sett dem sammen med {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten til en vegg. De to ringene sitter rundt to bein, og to skruer holder listen på veggen. {{ui:latticeTower.reach}} måles til midten av beina. Det skrives ut liggende flatt. Det hører hjemme der to seksjoner møtes: træ ringene ned over beina ovenfra, og sett så på neste seksjon. {{ui:latticeTower.end}} for begge seksjonene må til sammen være større enn {{ui:latticeTower.bracketHeight}}.
 
 ## Rørklemme

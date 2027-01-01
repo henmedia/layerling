@@ -784,6 +784,8 @@ Pro modelovou železnici nejdřív zvolte {{ui:archPart.scale}}: všechny rozmě
 
 Chcete-li díly složit v návrhu, zarovnejte je podle středů a každý zvedněte tak, aby jeho pata stála na horním konci noh pod ním. Čepy pak stojí v otvorech.
 
+Má-li se stožár směrem nahoru zužovat, nastavte u dílce nebo vrcholu {{ui:latticeTower.faceTop}} menší než {{ui:latticeTower.face}}. Další díl nad ním pak dostane tuto hodnotu jako {{ui:latticeTower.face}}. U tří noh neleží středy takových dílů nad sebou, proto je sestavte pomocí {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} v nabídce {{ui:latticeTower.part}} drží stožár u zdi. Dva kroužky obepínají dvě nohy a dva šrouby drží lištu na zdi. {{ui:latticeTower.reach}} se měří ke středům nohou. Tiskne se naležato. Patří tam, kde se setkávají dva dílce: nasuňte kroužky shora na nohy a pak nasaďte další dílec. {{ui:latticeTower.end}} obou dílců dohromady musí být větší než {{ui:latticeTower.bracketHeight}}.
 
 ## Trubková objímka

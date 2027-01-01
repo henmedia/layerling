@@ -784,6 +784,8 @@ Za modelno železnico najprej izberi {{ui:archPart.scale}}: vse mere stolpa mu s
 
 Če želiš dele sestaviti v načrtu, jih poravnaj po sredinah in vsakega dvigni, dokler njegovo dno ne stoji na vrhu nog pod njim. Čepi so potem v luknjah.
 
+Če naj se stolp proti vrhu oži, pri odseku ali vrhu nastavi {{ui:latticeTower.faceTop}} manjše kot {{ui:latticeTower.face}}. Naslednji del nad njim dobi to vrednost kot {{ui:latticeTower.face}}. Pri treh nogah sredine takih delov ne ležijo druga nad drugo, zato jih sestavi z načinom {{ui:mate.mode.point}}.
+
 {{ui:latticeTower.wallBracket}} pri {{ui:latticeTower.part}} drži stolp na steni. Obroča objemata dve nogi, dva vijaka pa držita letev na steni. {{ui:latticeTower.reach}} se meri do sredine nog. Natisne se leže. Sodi tja, kjer se stikata dva odseka: obroča natakni na nogi od zgoraj, nato postavi naslednji odsek. {{ui:latticeTower.end}} obeh odsekov mora biti skupaj večje od {{ui:latticeTower.bracketHeight}}.
 
 ## Objemka za cev
