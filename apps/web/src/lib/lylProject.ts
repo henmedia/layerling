@@ -140,7 +140,7 @@ export const LYL_LIMITS = {
   displayEdgeNumbers: 30_000_000,
 } as const;
 
-/** The panels end at 512 sides and 256 steps; an assistant can ask for more, which is kept as far as it can be built. */
+/** The panels and the assistant's commands end at 512 sides, 256 steps and 24 segments; well above that a body can still be built. */
 const MAX_DIVISIONS = [["sides", 4096], ["segments", 1024], ["steps", 1024]] as const;
 
 const SHAPE_KINDS = new Set([
