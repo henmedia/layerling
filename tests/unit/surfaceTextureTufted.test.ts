@@ -399,3 +399,19 @@ describe("what tufting needs of the mesh", () => {
     }
   });
 });
+
+describe("tufting beyond the budget", () => {
+  it("gives up early on tiny cushions, closed and said to be limited, instead of cutting for minutes", () => {
+    const limit = 60000;
+    const made = createSurfaceTextureSession(BODIES.box).apply(normalizeSurfaceTexture({ pattern: "tufted", spacing: 0.5, detail: "coarse" }), { maxTriangles: limit });
+    expect(made.stats.limited).toBe(true);
+    expect(made.stats.triangles).toBeLessThanOrEqual(limit);
+    expect(surfaceMeshReport(made.indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it("says the width the cushions have round a cylinder, not the one asked for", () => {
+    const { stats } = createSurfaceTextureSession(BODIES.cylinder).apply(normalizeSurfaceTexture({ pattern: "tufted", spacing: 12, detail: "coarse" }));
+    expect(stats.around).toBe(9);
+    expect(stats.spacing).toBeCloseTo((2 * Math.PI * 18) / 9, 1);
+  });
+});

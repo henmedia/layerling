@@ -9396,13 +9396,17 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       fine = buttons;
       break;
     }
+    // Cuts only add triangles: once they go beyond the budget the rest of a pass is not begun, as its result is not taken.
+    let over = false;
     /** Cut along the places `levels` of a distance (mm), only in triangles that reach them and lie within `within`. */
     const cutAt = (m: SurfaceMesh, group: TuftGroup, levels: number[], within: number, at: (u: number, v: number, frame: TuftFrame) => number, only: ((u: number, v: number, frame: TuftFrame) => boolean) | null = null) => {
+      over ||= m.indices.length / 3 > maxTriangles;
+      if (over) return m;
       const field = fieldOf(m, group, at);
       const lo = Math.min(...levels), hi = Math.max(...levels);
       const I = m.indices;
       const sliced = new Uint8Array(I.length / 3);
-      let any = false;
+      let any = false, count = sliced.length;
       const allowed = only ? fieldOf(m, group, (u, v, frame) => (only(u, v, frame) ? 1 : 0)) : null;
       // An input face of this lattice each point lies on.
       const face = new Int32Array(field.length);
@@ -9422,7 +9426,11 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
         if (allowed && !(allowed[a] || allowed[b] || allowed[c])) continue;
         sliced[f] = 1;
         any = true;
+        // Every level through a triangle makes at least one more of it. Tiny cushions on a large body made millions, over minutes.
+        for (const level of levels) if (level > least + SURFACE_MIN_EDGE && level < most - SURFACE_MIN_EDGE) count += 1;
       }
+      over = count > maxTriangles;
+      if (over) return m;
       // A period beyond any distance: every level is cut once.
       return any ? sliceByField(m, field, (i, j) => field[j] - field[i], 1e7, levels, sliced, null, false, null, between) : m;
     };
@@ -9432,9 +9440,10 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
       // The cuts take a good half as many triangles again as there are, or more: not begun where they cannot fit in.
       if (pass < besides.length - 1 && (fine.indices.length / 3) * (pass === 0 ? 1.5 : 1.25) > maxTriangles) continue;
       let out = fine;
+      over = false;
       for (const group of groups) {
         const { chart } = group;
-        if (out.indices.length / 3 > maxTriangles) break;
+        if (over) break;
         const frame = frames[chart], { button, seam } = sizes[chart];
         // Along its ends the cushions are drawn down, steeply at first, as at a seam; beyond them is the plain frame's wall.
         const ends = tuftEnds(s, frame);
@@ -9464,7 +9473,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
           for (let k = 0; smoothFaced && k < tuftButtonCreases(s); k += 1) out = cutAt(out, group, [0], 1e6, (u, v, f) => tuftCreaseAway(u, v, k, s, f), (u, v, f) => tuftButtonAway(u, v, s, f) < -SURFACE_MIN_EDGE);
         }
       }
-      if (out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
+      if (!over && out.indices.length / 3 <= maxTriangles && soundOr(fine, out) === out) return asInput(out);
     }
     return asInput(fine);
   }
@@ -11372,7 +11381,7 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     }
     // Squares and triangles keep their size round a body too; their gap is rounded instead (see stats.tiles).
     // Laid evenly the points come as a whole number over the body's surface: the spacing they have (see sitesFor).
-    const spacing = s.projection === "even" && (layout.sites || layout.tuftBall) ? layout.cell : s.projection === "cylinder" && !tilePattern(s) ? (CELL_PATTERNS.includes(s.pattern) ? layout.cell : layout.period) : s.spacing;
+    const spacing = s.projection === "even" && (layout.sites || layout.tuftBall) ? layout.cell : s.projection === "cylinder" && !tilePattern(s) ? (CELL_PATTERNS.includes(s.pattern) || s.pattern === "tufted" ? layout.cell : layout.period) : s.spacing;
     return {
       vertices: screenToInsidePositions(out),
       indices,
