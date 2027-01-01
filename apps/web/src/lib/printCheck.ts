@@ -3,7 +3,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
+import { CUTTER_LATERAL_PADDING, getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
@@ -12,6 +12,7 @@ import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { EdgeTable } from "@/lib/edgeTable";
 import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
+import { ROUND_DEVIATION_TOLERANCE } from "@/lib/roundness";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
@@ -69,10 +70,18 @@ export const PRINT_CHECK_WALL_TRIANGLE_LIMIT = 2_000_000;
 const MAX_SPLIT = 64;
 /** The ray starts this far inside the surface (mm), and a face it meets within this much more is the same place. */
 const RAY_OFFSET = 1e-3;
-/** Float32 vertex rounding margin (mm) so a wall at exact minimumWall or a body at exact PRINT_CHECK_TOUCH_MM is not falsely flagged. */
-const THIN_WALL_TOLERANCE = 1e-4;
-/** Polygonal chord-faceting share on circular walls (1 - cos(pi / 32) = 0.0048) so an exact minimumWall round tube or fitting is not flagged. */
-const THIN_WALL_FACET_TOLERANCE = 0.005;
+/**
+ * How much thinner than typed a round wall of exactly the minimum may measure (mm). A round hole in a round body: both
+ * are polygons, each within ROUND_DEVIATION_TOLERANCE of its circle, and the hole is CUTTER_LATERAL_PADDING wider; measured
+ * up to 0.0059 at every diameter. Two shells of the same facets (a hollow ball, a tube of its own) are thinner by a share
+ * of the wall: 1 - cos(pi / 32) = 0.0048, on a ball 0.0058, beside the same padding.
+ */
+const THIN_WALL_ROUND_TOLERANCE = ROUND_DEVIATION_TOLERANCE + CUTTER_LATERAL_PADDING;
+const THIN_WALL_FACET_TOLERANCE = 0.006;
+function thinWallTolerance(minimumWall: number) {
+  return Math.max(THIN_WALL_ROUND_TOLERANCE, minimumWall * THIN_WALL_FACET_TOLERANCE + CUTTER_LATERAL_PADDING);
+}
+/** Float32 vertex rounding margin (mm), so a body at exactly PRINT_CHECK_TOUCH_MM still touches. */
 const TOUCH_TOLERANCE = 1e-5;
 const WALL_PARALLEL_COS = Math.cos((PRINT_CHECK_WALL_PARALLEL_DEGREES * Math.PI) / 180);
 
@@ -227,6 +236,7 @@ export function measureThinWalls(
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);
   const ray = new THREE.Ray();
+  const wallTolerance = thinWallTolerance(minimumWall);
 
   const castTriangles = (bvh: MeshBVH, triList: Int32Array | null) => {
     const count = triList ? triList.length : triangles;
@@ -250,7 +260,7 @@ export function measureThinWalls(
         if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
         const across = hit.distance + RAY_OFFSET;
         const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
-        const tolerance = Math.max(THIN_WALL_TOLERANCE, minimumWall * THIN_WALL_FACET_TOLERANCE, coordMag * 2 ** -22);
+        const tolerance = Math.max(wallTolerance, coordMag * 2 ** -22);
         if (across >= minimumWall - tolerance) return;
         thickness[baseOffset + pieceIndex] = across;
         thinCount[tri] += 1;
