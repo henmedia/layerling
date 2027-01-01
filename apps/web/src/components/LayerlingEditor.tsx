@@ -4896,6 +4896,12 @@ export function LayerlingEditor({
   const historyRef = useRef(history);
   /** Bumped on Undo, Redo, history jump, or project load/reload so in-flight async writes never land on a different history branch. */
   const historyJumpRef = useRef(0);
+  /**
+   * For work that ends after an Undo (`sourceHistoryJump`: historyJumpRef as it began): laid in then, it would wipe the
+   * steps that Undo left to redo. Asked after the check for another design, as opening one counts as a jump too. Without
+   * steps to redo nothing is lost, and the work goes in; who asks says why it did not.
+   */
+  const undoneMeanwhile = useCallback((sourceHistoryJump: number) => historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1, []);
   // What undo and redo would take back or bring again, named on their buttons (#1023). Worked out when the
   // pointer comes onto them, not at every step: reading a step compares the two states.
   const [undoRedoHints, setUndoRedoHints] = useState<{ history: EditorHistoryEntry[]; index: number; language: ReturnType<typeof getLanguage>; undo: string | null; redo: string | null } | null>(null);
@@ -8095,6 +8101,7 @@ export function LayerlingEditor({
     }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const restored = await restoreEdgeTreatmentInShape(selectedShape, option.path, option.entryId, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (!restored) {
@@ -8104,7 +8111,7 @@ export function LayerlingEditor({
       return;
     }
     const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
@@ -8157,6 +8164,7 @@ export function LayerlingEditor({
     }
     const sourceFingerprint = projectShapesFingerprint([selectedShape]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const restored = await restoreEdgeTreatmentInShape(selectedShape, option.path, option.entryId, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (!restored) {
@@ -8166,7 +8174,7 @@ export function LayerlingEditor({
       return;
     }
     const currentTarget = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
       setNotice(t("status.edgeRemoveChanged"));
       return;
     }
@@ -8193,7 +8201,7 @@ export function LayerlingEditor({
       }
       if (geometryAbortRef.current?.signal.aborted) return;
       const afterMatch = shapesRef.current.find((shape) => shape.id === selectedShape.id);
-      if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint) {
+      if (projectInfoRef.current.projectId !== sourceProjectId || !afterMatch || projectShapesFingerprint([afterMatch]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
         setNotice(t("status.edgeRemoveChanged"));
         return;
       }
@@ -14931,6 +14939,7 @@ export function LayerlingEditor({
     if (!punchTool?.ruin || punchTool.busy || !found || found.key !== ruinKey) return;
     const { targetId } = punchTool;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const sourceFingerprint = projectShapesFingerprint([found.opened.house]);
     const run = ++punchRunRef.current;
     setPunchTool((current) => current ? { ...current, busy: true, error: null } : current);
@@ -14942,7 +14951,7 @@ export function LayerlingEditor({
         if (droppedUnderHistory(sourceProjectId, punchRunRef, run)) return;
         if (punchRunRef.current !== run) return;
         const house = shapesRef.current.find((shape) => shape.id === targetId);
-        if (!house || projectShapesFingerprint([house]) !== sourceFingerprint) throw new Error(t("status.punchChanged"));
+        if (!house || projectShapesFingerprint([house]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) throw new Error(t("status.punchChanged"));
         setPunchTool(null);
         commitShapes(shapesRef.current.map((shape) => shape.id === targetId ? ruin : shape), ruin.id, tPlural(found.result.gone.length, "status.ruinDoneOne", "status.ruinDoneMany"));
       })
@@ -17177,6 +17186,7 @@ export function LayerlingEditor({
   const keepHollowing = useCallback(async (target: WorkplaneShape, tool: NonNullable<typeof shellTool>) => {
     const fingerprint = projectShapesFingerprint([target]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     // In the design it may be the group a lid's parts were put in with the box (lidGroupBody): that is what must not change.
     const standing = shapesRef.current.find((candidate) => candidate.id === target.id);
     if (!standing || standing.hidden || bodyLocked(standing) || historyViewStateRef.current) {
@@ -17195,7 +17205,7 @@ export function LayerlingEditor({
       const keepsOriginal = shellKeepsOriginal(tool, target);
       const modifiedShape = made && keepsOriginal ? hollowedBesideOriginal(made) : made;
       const unchanged = () => {
-        if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return false;
+        if (projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current || undoneMeanwhile(sourceHistoryJump)) return false;
         if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted) return false;
         const now = shapesRef.current.find((candidate) => candidate.id === target.id);
         return Boolean(now) && !now!.hidden && !bodyLocked(now!) && projectShapesFingerprint([now!]) === standingFingerprint;
@@ -17288,6 +17298,7 @@ export function LayerlingEditor({
       edgeTreatmentHistory: undefined,
     });
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setShellTool((current) => current ? { ...current, busy: true, cancelDisabled: false, cancelled: false, error: null } : current);
     shellRunRef.current += 1;
     const run = shellRunRef.current;
@@ -17313,7 +17324,7 @@ export function LayerlingEditor({
           return;
         }
         const liveTarget = shapesRef.current.find((shape) => shape.id === target.id);
-        if (!liveTarget) {
+        if (!liveTarget || undoneMeanwhile(sourceHistoryJump)) {
           setNotice(t("shell.errorProjectChanged"));
           setShellTool(null);
           return;
@@ -25026,6 +25037,7 @@ export function LayerlingEditor({
       setNotice(t("status.buildingSketch"), true);
       iconLayerBuildingRef.current = wanted;
       const sourceProjectId = projectInfoRef.current.projectId;
+      const sourceHistoryJump = historyJumpRef.current;
       const sourceFingerprint = projectShapesFingerprint([current]);
       void (async () => {
         // A tag keeps its finished width (Discussion #2059): the bottom layer stays as wide, and the icon
@@ -25046,7 +25058,7 @@ export function LayerlingEditor({
         .then(({ next, area }) => {
           if (geometryAbortRef.current?.signal.aborted) return;
           const liveTarget = shapesRef.current.find((shape) => shape.id === next.id);
-          if (iconLayerRequestRef.current !== request || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+          if (iconLayerRequestRef.current !== request || projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
             if (iconLayerRequestRef.current === request && projectInfoRef.current.projectId === sourceProjectId) {
               setNotice(liveTarget && bodyLocked(liveTarget) ? bodyLockRefusalMessage([liveTarget]) : t("threadInsert.status.changedWhile"));
             }
@@ -25209,11 +25221,13 @@ export function LayerlingEditor({
   /** The icon tag window's OK: the SVG (or the traced picture) as a new icon tag on the plate, selected. */
   const createIconTag = useCallback(async (source: IconSource, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++iconTagCreateRunRef.current;
     const built = await iconTagFromSvg(source.name, source.svg, width, Boolean(source.picture));
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, iconTagCreateRunRef, run)) return;
     if (iconTagCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (undoneMeanwhile(sourceHistoryJump)) throw new Error(t("threadInsert.status.changedWhile"));
     // On the middle of the plate you are on, as a new shape lands (Antigravity round 27).
     const [tag] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, tag], [tag.id], t("status.iconTagAdded", { name: displayShapeName(tag) }))) return;
@@ -25234,11 +25248,13 @@ export function LayerlingEditor({
   /** The QR code window's OK (#553): the code as a new body on the plate's middle, selected. */
   const createQrCode = useCallback(async (settings: QrCodeSettings, width: number) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++qrCodeCreateRunRef.current;
     const built = await qrCodeShape(settings, width, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, qrCodeCreateRunRef, run)) return;
     if (qrCodeCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    if (undoneMeanwhile(sourceHistoryJump)) throw new Error(t("threadInsert.status.changedWhile"));
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.qrCodeAdded"))) return;
     setQrCodePanelOpen(false);
@@ -25466,6 +25482,7 @@ export function LayerlingEditor({
     if (!current || !settings) return;
     const sourceFingerprint = projectShapesFingerprint([current]);
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const next = await regeneratedQrCodeShape(current, { ...settings, text }, workspaceSettingsRef.current.booleanTriangleLimit);
     if (geometryAbortRef.current?.signal.aborted) return;
     if (historyViewStateRef.current) {
@@ -25473,7 +25490,7 @@ export function LayerlingEditor({
       return;
     }
     const currentTarget = shapesRef.current.find((shape) => shape.id === current.id);
-    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
+    if (projectInfoRef.current.projectId !== sourceProjectId || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
       setNotice(t("status.qrCodeChanged"));
       return;
     }
@@ -25523,10 +25540,15 @@ export function LayerlingEditor({
   /** The SBC board from the library (#1098): the default board, standing on the workplane at the point, selected. */
   const placeSbcBoard = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("sbcBoard.building"), true);
     try {
       const built = await wholeOnThePage(() => sbcBoardShape({ board: DEFAULT_SBC_BOARD, clearance: 0, reach: 0 }, workspaceSettingsRef.current.booleanTriangleLimit));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
@@ -25540,10 +25562,15 @@ export function LayerlingEditor({
   /** The fan from the library (Discussion #1962): the default fan, standing on the workplane at the point, selected. */
   const placeFan = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("fan.building"), true);
     try {
       const built = await fanShape({ fan: DEFAULT_FAN, clearance: 0 });
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.fanAdded", { name: displayShapeName(shape) }));
@@ -25557,10 +25584,15 @@ export function LayerlingEditor({
   /** The stepper motor from the library: the default motor, standing on the workplane at the point, selected. */
   const placeStepperMotor = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("stepperMotor.building"), true);
     try {
       const built = await stepperMotorShape({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }, workspaceSettingsRef.current.booleanTriangleLimit);
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
@@ -25607,11 +25639,16 @@ export function LayerlingEditor({
    */
   const placeFrenchCleat = useCallback(async (point?: PlacementPoint, onFace?: PlacementWorkplane) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("frenchCleat.building"), true);
     try {
       const play = getPrinterPlay();
       const built = await wholeOnThePage(() => frenchCleatShape({ ...FRENCH_CLEAT_DEFAULTS, ...(play === null ? {} : { play }) }));
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || droppedUnderHistory(sourceProjectId)) return;
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const workplane = onFace ?? placementWorkplaneRef.current;
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, workplane, point ?? newShapeOrigin(workplane)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.frenchCleatAdded", { name: displayShapeName(shape) }));
@@ -25628,6 +25665,7 @@ export function LayerlingEditor({
    */
   const placeEnergyChain = useCallback(async (point?: PlacementPoint) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(t("energyChain.building"), true);
     try {
       // The printer's measured play, where there is one, held to the chain's limits.
@@ -25639,6 +25677,10 @@ export function LayerlingEditor({
       if (geometryAbortRef.current?.signal.aborted) return;
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
       if (droppedUnderHistory(sourceProjectId)) return;
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
       const base = horizontalPlacementWorkplane();
       const shape = canonicalizeShape({ ...built, ...placementPatchForNewShape(built, base, point ?? newShapeOrigin(base)) });
       commitShapes([...shapesRef.current, shape], [shape.id], t("status.energyChainAdded", { name: displayShapeName(shape) }));
@@ -25656,6 +25698,7 @@ export function LayerlingEditor({
    */
   const placeTestPiece = useCallback(async (build: () => Promise<WorkplaneShape>, added: string, words: { building: string; failed: string } = { building: t("fitTest.building"), failed: t("fitTest.failed") }, dropped?: () => boolean): Promise<{ shape: WorkplaneShape } | { error: string }> => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     setNotice(words.building, true);
     try {
       const built = await wholeOnThePage(build);
@@ -25665,6 +25708,10 @@ export function LayerlingEditor({
       if (dropped?.()) {
         setNotice("");
         return { error: words.failed };
+      }
+      if (undoneMeanwhile(sourceHistoryJump)) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return { error: t("threadInsert.status.changedWhile") };
       }
       // Always on the plate, never on a face the workplane was set on: it is printed as it lies.
       const base = horizontalPlacementWorkplane();
@@ -26466,6 +26513,7 @@ export function LayerlingEditor({
     const target = simplifyToolShape;
     if (!target?.importedMesh || bodyLocked(target)) return;
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const sourceFingerprint = projectShapesFingerprint([target]);
     await readyForGroupColors([target], { signal });
     if (signal.aborted || geometryAbortRef.current?.signal.aborted) return;
@@ -26484,7 +26532,7 @@ export function LayerlingEditor({
       return;
     }
     const liveTarget = shapesRef.current.find((shape) => shape.id === target.id);
-    if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
+    if (!liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint || undoneMeanwhile(sourceHistoryJump)) {
       setNotice(liveTarget && bodyLocked(liveTarget) ? bodyLockRefusalMessage([liveTarget]) : t("threadInsert.status.changedWhile"));
       setSimplifyToolId(null);
       return;
