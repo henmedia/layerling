@@ -86,4 +86,20 @@ describe("parts that fit together (Audit gp55-24)", () => {
       }
     }
   });
+
+  it("keeps the set clearance round the cones of a folding flexi hinge", async () => {
+    for (const [height, clearance] of [[6, 0.1], [6, 0.4], [20, 1]]) {
+      const result = await articulateShapes([shape("bar", "box", 120, 30, height)], { bend: "fold", clearance, swing: 30 });
+      const created: ManifoldSolid[] = [];
+      try {
+        const links = result.links!.map((link) => targetsToManifoldSolid(runtime, [link], created)!);
+        links.slice(1).forEach((link, index) => {
+          expect(link.minGap(links[index], 2)).toBeGreaterThan(clearance - 0.02);
+          expect(link.minGap(links[index], 2)).toBeLessThan(clearance + 0.02);
+        });
+      } finally {
+        dispose(created);
+      }
+    }
+  });
 });

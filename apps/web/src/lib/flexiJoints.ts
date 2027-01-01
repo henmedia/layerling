@@ -651,7 +651,8 @@ function foldSides(runtime: ManifoldToplevel, plan: FlexiFoldPlan, clearance: nu
     const faceA = bound - (direction * clearance) / 2;
     const faceB = bound + (direction * clearance) / 2;
     pins.push(rod(faceA - direction * 0.05, faceB, plan.pin, plan.pin), rod(faceB, faceB + direction * plan.reach, plan.pin, plan.tip));
-    sockets.push(rod(faceB - direction * 0.05, faceB + direction * (plan.reach + gap), plan.pin + gap, plan.tip));
+    // As much wider where it starts before the face, so that its cone keeps its distance from the pin's.
+    sockets.push(rod(faceB - direction * 0.05, faceB + direction * (plan.reach + gap), plan.pin + gap + 0.05, plan.tip));
   });
   const outerA = track(sideA.subtract(clear));
   const outerB = track(sideB.subtract(clear));
