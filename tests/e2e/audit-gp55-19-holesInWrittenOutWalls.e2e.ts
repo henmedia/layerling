@@ -58,13 +58,14 @@ const hasMoved = (cad: OcctKernel) => (shape: ShapeHandle) => cad.getSubShapes(s
 describe("holes in a body with a written-out free wall", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it("cuts a hole into one with the wall written out without the kernel's volume or precise box of it", async () => {
+  it.each(["square", "round"])("cuts a %s hole into one with the wall written out without the kernel's volume or precise box of it", async (form) => {
     const cad = await initOffsetSidewaysKernel();
     const body = cad.generalTransform(grownBlock(cad), [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
     expect(hasMoved(cad)(body)).toBe(false);
     expect(writtenOutWall(cad, body)).toBe("all");
     const before = meshed(cad, body).volume;
-    const hole = cad.makeBoxFromCorners({ x: -3, y: 10, z: -25 }, { x: 3, y: 16, z: -7 });
+    // A coarse mesh tells a round hole less closely: then a fine one is asked, not the kernel.
+    const hole = form === "round" ? cad.translate(cad.makeCylinder(3, 18), 0, 13, -25) : cad.makeBoxFromCorners({ x: -3, y: 10, z: -25 }, { x: 3, y: 16, z: -7 });
     const slow = (shape: ShapeHandle) => writtenOutWall(cad, shape) !== null;
     const asked = askedOver(cad, slow);
     const box = cad.getBoundingBox.bind(cad);
@@ -77,7 +78,7 @@ describe("holes in a body with a written-out free wall", () => {
     const cut = checkedHoleCut(cad, body, hole, valid, merges);
     expect(cutTookNothing(cad, body, cut, hole, merges)).toBe(false);
     expect(asked).toEqual([]);
-    expect(Math.abs(before - meshed(cad, cut).volume - 6 * 6 * 10)).toBeLessThan(1);
+    expect(Math.abs(before - meshed(cad, cut).volume - (form === "round" ? Math.PI * 9 : 36) * 10)).toBeLessThan(form === "round" ? 8 : 1);
   });
 
   it("asks for the precise box of a body only once over its holes", async () => {

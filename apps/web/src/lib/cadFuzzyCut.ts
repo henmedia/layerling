@@ -512,8 +512,8 @@ function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, 
   if (fits(taken, 0)) return true;
   if (!unsure || !fits(taken, unsure)) return false;
   const { body } = reference;
-  // Over a written-out wall the kernel is quicker than a fine mesh.
-  const moved = knownMoved(cad, body, merges) || knownMoved(cad, cut, merges);
+  // Over a written-out wall with planes beside it the kernel is quicker than a fine mesh, not where all was written out.
+  const moved = [body, cut].some((shape) => knownMoved(cad, shape, merges) || knownHeavy(cad, shape, merges) === "all");
   const before = moved ? knownFineMesh(cad, body, merges) : null;
   const left = before && knownFineMesh(cad, cut, merges);
   if (!before || !left) return fits(knownVolume(cad, body, merges) - knownVolume(cad, cut, merges), 0);
@@ -852,7 +852,7 @@ export function checkedHoleCut(
       const cut = fuzzyCut(cad, given, hole);
       // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group held
       // nothing after it. What a body measured by its mesh lost is read off that body later on, so there a copy is repaired.
-      const copy = cachedRef?.meshed ? cad.copy(cut) : null;
+      const copy = (cachedRef ? cachedRef.meshed : measuredByMesh(cad, body, hole, merges)) ? cad.copy(cut) : null;
       try {
         return cad.fixShape(copy ?? cut);
       } finally {
