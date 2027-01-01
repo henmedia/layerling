@@ -112,6 +112,12 @@ Käytettävissä on yksirivinen pika-aloitus Windowsille ja Macille, valmis Dock
 
 Lisätietoja: [Oma isännöinti](chapter:offline-and-install#oma-isaennoeinti)
 
+### Oma kopioni pysähtyy virheeseen ”JavaScript heap out of memory”. Mitä nyt?
+
+Tietokoneesi pieneltä palvelimelta loppui muisti, kun se valmisteli layerlingiä. Näin kävi tietokoneissa, joissa on noin 8 GB muistia; uudemmat versiot tarvitsevat paljon vähemmän. Sulje ”layerling server” -ikkuna ja käynnistä layerling pikakuvakkeesta ”Start layerling”: se hakee ensin päivityksen. Jos latasit layerlingin ZIP-tiedostona, lataa nykyinen. Kunnes kopiosi toimii taas, voit käyttää osoitetta layerling.com, joka ei tarvitse palvelinta tietokoneellesi. Oman kopiosi suunnitelmat eivät näy siellä, koska selain säilyttää ne erikseen joka osoitteelle; ne eivät ole kadonneet.
+
+Lisätietoja: [Oma isännöinti](chapter:offline-and-install#oma-isaennoeinti)
+
 ### Mitkä selaimet ja tabletit toimivat?
 
 Chrome, Edge, Firefox ja Safari tietokoneella, tabletilla tai puhelimella; 3D-näkymä edellyttää WebGL-tukea. Muutamat toiminnot onnistuvat vain Chromessa ja Edgessä: kirjoittaminen suoraan omiin tiedostoihin ja kansioihin, varmuuskopiokansio sekä .lyl-tiedostojen avaaminen kaksoisnapsautuksella. Tabletilla sormi vastaa hiiren vasenta painiketta. Myös Brave pystyy kirjoittamaan omiin tiedostoihin ja varmuuskopiokansioon, kun avaat osoitteen `brave://flags`, asetat kohdan **File System Access API** tilaan Enabled ja käynnistät Braven uudelleen; oletuksena se on pois päältä. Tabletilla pitkä painallus avaa kontekstivalikon ja {{ui:contextMenu.selectMultiple}}-tilan, kaksi sormea zoomaa ja siirtää näkymää, ja näkymäpalkin {{ui:camera.touchRotate}} sekä kosketuskahvapainike estävät vahingossa siirtämisen; Apple Pencil tai S Pen toimii sormea tarkemmin. Asenna layerling iPadilla tai iPhonella valitsemalla Jaa → ”Lisää Koti-valikkoon”, jotta Safarin seitsemän päivän sääntö ei poista mallejasi.
@@ -555,6 +561,14 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 Ota {{ui:shape.loft}} muotokirjastosta (kohdasta {{ui:library.section.vessels}}). Aseta molemmat ääriviivat arvoon {{ui:loft.round}}, anna pohjalle ja yläosalle omat leveytensä ja pituutensa (kaksi halkaisijaasi), aseta korkeus ja {{ui:prop.loftWall}}, esimerkiksi 3 mm: kappaleesta tulee putki, joka on auki molemmista päistä. {{ui:prop.loftTopWall}} antaa yläosalle oman seinämän, yläosan siirto ja kallistus kallistavat sen sivulle, kuten kaatonokassa, ja {{ui:prop.loftSegments}} määrää, kuinka pyöreä se on.
 
 Lisätietoja: [Loft](chapter:threads-and-mechanics#loft)
+
+### Miten saan Voronoi-kuvion mihin tahansa kappaleeseen?
+
+Valitse kappale, napsauta {{ui:editor.tool.hollow}}, jätä suunnaksi {{ui:shell.direction.inward}} ja kytke {{ui:shell.openWall}} päälle: Voronoi-solut leikataan koko seinämän läpi. {{ui:shell.openWallCell}} ja {{ui:shell.openWallWeb}} määräävät, kuinka hieno kuviosta tulee. Jos soluja ei voi leikata, esimerkiksi pieneen tai litteään kappaleeseen, pienennä niitä. Muodolla {{ui:shape.vase}} ja avattavalla muodolla {{ui:shape.egg}} on sama kytkin omissa asetuksissaan.
+
+Jos kuvion pitää olla vain pinnalla, käytä työkalua {{ui:inspector.surfaceTexture}} ja kuviota {{ui:surfaceTexture.cells}}. Litteään solulevyyn käytä muotoa {{ui:shape.patties}} ja kuviota {{ui:patties.pattern.cells}}; kun {{ui:prop.pattiesMode}} on {{ui:patties.mode.pieces}} ja muodoksi on valittu {{ui:inspector.hole}}, se leikkaa solut toiseen kappaleeseen, kun molemmat ryhmitetään.
+
+Lisätietoja: [Kappaleiden kovertaminen ontoksi](chapter:edges-and-hollowing#kappaleiden-kovertaminen-ontoksi)
 
 ### Miten saan Voronoi-kuvion avattavaan munaan?
 

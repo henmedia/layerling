@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Ribbon: buttons taken out stay at hand",
+      "de": "Menüband: Herausgenommene Knöpfe bleiben zur Hand",
+      "da": "Båndet: Knapper, der er taget ud, er stadig lige ved hånden"
+    },
+    "body": {
+      "en": "A group you took buttons out of now has a small arrow at its lower edge. Rest the mouse on it or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. If you don't want it, switch it off under Settings > Ribbon.",
+      "de": "Eine Gruppe, aus der du Knöpfe genommen hast, hat jetzt unten einen kleinen Pfeil. Maus darauf oder antippen, und diese Knöpfe öffnen sich darunter und lassen sich gleich benutzen. In einer eingeklappten Gruppe sitzt der Pfeil am Rand des geöffneten Kastens. Magst du ihn nicht, schalte ihn unter Einstellungen > Menüband ab.",
+      "da": "En gruppe, du har taget knapper ud af, har nu en lille pil ved sin nederste kant. Hold musen over den, eller tryk på den, så åbner knapperne under den, klar til brug. I en foldet gruppe sidder pilen ved kanten af den åbnede boks. Vil du ikke have den, så slå den fra under Indstillinger > Bånd."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
       "en": "Align: the dots stay in sight when you zoom in",
       "de": "Ausrichten: Die Punkte bleiben beim Heranzoomen im Bild",
       "da": "Justér: Punkterne bliver i billedet, når du zoomer ind"
@@ -12,6 +27,81 @@
     },
     "guide": {
       "chapter": "select"
+    }
+  },
+  {
+    "title": {
+      "en": "Voronoi cells: easier to find, and no more cut-up parts",
+      "de": "Voronoi-Zellen: leichter zu finden, und keine zerschnittenen Teile mehr",
+      "da": "Voronoi-celler: lettere at finde, og ingen sønderskårne dele mere"
+    },
+    "body": {
+      "en": "Type “Voronoi” into the search and it now leads to Hollow, whose “Voronoi cells” cut a pattern right through the wall of almost any body. In a group of parts standing apart, or in a U-shaped body, these cells no longer cut into the part across the gap. The FAQ shows all the ways to a Voronoi pattern.",
+      "de": "Wer „Voronoi“ in die Suche tippt, landet jetzt auch beim Aushöhlen: Dessen „Voronoi-Zellen“ schneiden ein Muster ganz durch die Wand fast jedes Körpers. Stehen in einer Gruppe Teile mit Abstand, oder ist der Körper U-förmig, schneiden diese Zellen nicht mehr in das Teil gegenüber. Die Häufigen Fragen zeigen alle Wege zu einem Voronoi-Muster.",
+      "da": "Skriver du “Voronoi” i søgningen, finder du nu også Udhul: Dens Voronoi-celler skærer et mønster helt gennem væggen på næsten enhver form. Står delene i en gruppe med afstand, eller er formen U-formet, skærer cellerne ikke længere ind i delen overfor. De ofte stillede spørgsmål viser alle veje til et Voronoi-mønster."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
+  },
+  {
+    "title": {
+      "en": "Lofts and free curves: hollowing and growing many times faster",
+      "de": "Übergänge und freie Kurven: Aushöhlen und Vergrößern viel schneller",
+      "da": "Overgange og frie kurver: udhuling og udvidelse går meget hurtigere"
+    },
+    "body": {
+      "en": "Bodies with freely curved walls are hollowed, grown and shrunk two to sixty times faster, and some that were refused before now work. Holes in them and STEP files take seconds instead of up to minutes.",
+      "de": "Körper mit frei geschwungenen Wänden werden zwei- bis sechzigmal schneller ausgehöhlt, vergrößert und verkleinert, und manche, die vorher abgelehnt wurden, gehen jetzt. Löcher darin und STEP-Dateien brauchen Sekunden statt bis zu Minuten.",
+      "da": "Legemer med frit buede vægge udhules, udvides og formindskes to til tres gange hurtigere, og nogle, der før blev afvist, kan nu laves. Huller i dem og STEP-filer tager sekunder i stedet for op til flere minutter."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
+  },
+  {
+    "title": {
+      "en": "Section view: every part in its own colour",
+      "de": "Schnittansicht: jedes Teil in seiner Farbe",
+      "da": "Snitvisning: hver del i sin egen farve"
+    },
+    "body": {
+      "en": "Cut open a group of several colours and the cut surface now shows each part in its own colour. It was all in one colour before.",
+      "de": "Schneidest du eine mehrfarbige Gruppe auf, zeigt die Schnittfläche jetzt jedes Teil in seiner Farbe. Vorher war sie einfarbig.",
+      "da": "Når du skærer en gruppe i flere farver op, viser snitfladen nu hver del i sin egen farve. Før var den i én farve."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
+      "en": "Print check: finds more, and fewer false alarms",
+      "de": "Druck prüfen: findet mehr und warnt seltener falsch",
+      "da": "Tjek print: finder mere og advarer sjældnere forkert"
+    },
+    "body": {
+      "en": "A part that lies completely below the workplane is now reported, and so are narrow overhangs just past 45°. Round walls of exactly two nozzle lines no longer count as too thin.",
+      "de": "Ein Teil, das ganz unter der Arbeitsebene liegt, wird jetzt gemeldet, ebenso schmale Überhänge knapp über 45°. Runde Wände von genau zwei Düsenbreiten gelten nicht mehr als zu dünn.",
+      "da": "En del, der ligger helt under arbejdsplanet, bliver nu meldt, og det samme gør smalle overhæng lige over 45°. Runde vægge på præcis to dysebredder regnes ikke længere for at være for tynde."
+    },
+    "guide": {
+      "chapter": "printing"
+    }
+  },
+  {
+    "title": {
+      "en": "3MF: colours come in and go out as you see them",
+      "de": "3MF: Farben kommen so an, wie du sie siehst",
+      "da": "3MF: farverne følger med, som du ser dem"
+    },
+    "body": {
+      "en": "3MF files with mixed materials now come in with their colours. When you export a painted body with a hole in it, the wall of the hole has the body's own colour, as in the view.",
+      "de": "3MF-Dateien mit gemischten Materialien kommen jetzt mit ihren Farben an. Gibst du einen bemalten Körper mit Loch aus, hat die Wand des Lochs die Farbe des Körpers, wie in der Ansicht.",
+      "da": "3MF-filer med blandede materialer kommer nu ind med deres farver. Når du eksporterer et malet legeme med et hul, har hullets væg legemets egen farve, som i visningen."
+    },
+    "guide": {
+      "chapter": "files"
     }
   }
 ]

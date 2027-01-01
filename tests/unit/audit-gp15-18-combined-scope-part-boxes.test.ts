@@ -15,6 +15,9 @@ function makeMockCad(bodyBox: Box, holeBox: Box, volumes: Record<number, number>
     fixShape,
     copy: vi.fn((h: ShapeHandle) => h),
     isSolid: vi.fn(() => true),
+    // A box of flat faces: nothing of it was moved by an offset.
+    getSubShapes: vi.fn(() => [9001 as ShapeHandle]),
+    surfaceType: vi.fn(() => "plane"),
     subShapeCount: vi.fn(() => 1),
     simplify: vi.fn((h: ShapeHandle) => h),
     unifySameDomain: vi.fn((h: ShapeHandle) => h),

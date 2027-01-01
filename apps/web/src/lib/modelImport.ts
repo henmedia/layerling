@@ -13,6 +13,7 @@ import { DXF_SKETCH_HEIGHT, DxfImportError, sketchProfileFromDxf } from "@/lib/d
 import { importedPictureSvg, isPictureFile, svgEmbeddedPicture } from "@/lib/pictureIcon";
 import { createLocalId } from "@/lib/localIds";
 import { loadRepairing, reportIfProgramLoadError } from "@/lib/programFileRepair";
+import { LYL_MAX_DIMENSION } from "@/lib/lylConstants";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import { shapePivotFromWorld } from "@/lib/rotationPivot";
 import type { ProjectAsset, SketchProfile, WorkplaneShape } from "@/types/layerling";
@@ -152,6 +153,14 @@ export function heightColourQuestion(fileName: string, shapes: readonly Workplan
   return { fileName, heights: [...heights].sort((a, b) => a - b), colors };
 }
 
+/**
+ * A damaged file often has one corner far away (a few changed bits of its number). The body it gives could be saved, and
+ * the design with it was refused when it was opened again: such a file is refused here instead.
+ */
+function refuseBodiesTooLargeToStore(shapes: readonly WorkplaneShape[]) {
+  if (shapes.some((shape) => !(Math.max(shape.width, shape.depth, shape.height) <= LYL_MAX_DIMENSION))) throw new Error("Mesh coordinates are out of range");
+}
+
 export async function importModelFiles(
   selected: readonly File[],
   options: {
@@ -258,6 +267,7 @@ export async function importModelFiles(
             rotationZ: 0,
           }));
         });
+        refuseBodiesTooLargeToStore(shapes);
         result.shapes.push(...shapes);
         result.importedFileNames.push(file.name);
         if (dxf.unit) result.notes.push(t("status.importDxfUnit", { name: file.name, unit: dxf.unit }));
@@ -313,11 +323,13 @@ export async function importModelFiles(
           ? await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromObjOffThread(file.name, objSource, mtlSourcesFor(objSource, file.name, prepared.places.get(file), prepared.mtlSources), placement)
           : importedShapesFrom3mf(file.name, buffer, placement);
         if (options.cancelled?.()) return null;
+        refuseBodiesTooLargeToStore(colored.shapes);
         if ("missingMaterialColors" in colored && colored.missingMaterialColors) result.notes.push(t("status.importObjNoMtl", { name: file.name }));
         if ("droppedVertexColors" in colored && colored.droppedVertexColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         // The same words fit a 3MF whose object has a colour at almost every point (#1867).
         if ("droppedColors" in colored && colored.droppedColors) result.notes.push(t("status.importObjVertexColors", { name: file.name }));
         if ("missingParts" in colored && colored.missingParts > 0) result.notes.push(t("status.import3mfMissingParts", { name: file.name, count: colored.missingParts }));
+        if ("textureColors" in colored && colored.textureColors) result.notes.push(t("status.import3mfTexture", { name: file.name }));
         // Colour changes by height (Discussion #2108): asked whether to cut the bodies there into a band per colour.
         if ("heightChanges" in colored && colored.heightChanges.size && options.askHeightColours
           && await options.askHeightColours(heightColourQuestion(file.name, colored.shapes, colored.heightChanges))) {
@@ -365,6 +377,7 @@ export async function importModelFiles(
         // Read off the page: several solids come in as one body each (#830), anything else as one body.
         const step = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapesFromStepOffThread(file.name, buffer);
         if (options.cancelled?.()) return null;
+        refuseBodiesTooLargeToStore(step.shapes);
         if (step.assembly) {
           // The file's assemblies become bundles, one inside the other, so a whole one hides or moves at once (#830).
           const placed = step.tree ? await (await loadRepairing(() => import("@/lib/stepAssemblyBundles"))).bundledStepAssembly(step.shapes, step.tree) : step.shapes;
@@ -422,6 +435,7 @@ export async function importModelFiles(
             svg = importedShapeFromSvgWithReport(file.name, text, { keepPagePosition });
           }
         }
+        refuseBodiesTooLargeToStore([svg.shape]);
         shape = { ...svg.shape, mirrorZ: true, color: importColor };
         if (svg.pageKept === false) result.notes.push(t("status.importSvgNoPage", { name: file.name }));
         // A drawing of several colours comes in as one body per colour, each in its colour and in its place (#818). A body
@@ -522,6 +536,7 @@ export async function importModelFiles(
         // Read off the page (lib/geometryWorker.ts), loaded only when a file needs it.
         shape = await (await loadRepairing(() => import("@/lib/geometryWorker"))).importedShapeFromStlOffThread(file.name, buffer, placement);
         if (options.cancelled?.()) return null;
+        refuseBodiesTooLargeToStore([shape]);
       }
       // Eine eigene OBJ traegt ihr Netz selbst ("json") und braucht die Datei nicht.
       if (shape.importedMesh?.sourceFormat === "json") {

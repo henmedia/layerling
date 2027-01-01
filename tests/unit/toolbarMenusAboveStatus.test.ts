@@ -16,7 +16,7 @@ function zIndexOf(selector: string) {
 
 // Discussion #1849: "Deleted 1 shape - Undo - x" lay over the visibility menu opened right after deleting.
 describe("a menu hanging from the toolbar and the status message", () => {
-  const OPEN_MENU = ".secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu)";
+  const OPEN_MENU = ".secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .toolbar-section[data-more-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu)";
 
   it("the toolbar at rest stays under the message, which floats over the workplane", () => {
     expect(zIndexOf(".secondary-toolbar")).toBeLessThan(zIndexOf(".editor-status"));

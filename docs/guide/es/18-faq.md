@@ -112,6 +112,12 @@ Hay un inicio rápido de una sola línea para Windows y Mac, una imagen Docker l
 
 Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
+### Mi propia copia se detiene con «JavaScript heap out of memory». ¿Y ahora qué?
+
+El pequeño servidor de tu ordenador se quedó sin memoria mientras preparaba layerling. Ocurría en ordenadores con unos 8 GB de memoria; las versiones más recientes necesitan mucha menos. Cierra la ventana «layerling server» e inicia layerling con el acceso directo «Start layerling»: primero descarga la actualización. Si descargaste layerling como archivo ZIP, descarga el actual. Hasta que tu copia vuelva a funcionar, puedes usar layerling.com, que no necesita ningún servidor en tu ordenador. Los diseños de tu propia copia no aparecen allí, porque el navegador los guarda por separado para cada dirección; no se han perdido.
+
+Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
+
 ### ¿Qué navegadores y tabletas funcionan?
 
 Chrome, Edge, Firefox y Safari, en un ordenador, una tableta o un teléfono; la vista 3D necesita WebGL. Algunas cosas solo las pueden hacer Chrome y Edge: escribir en tus propios archivos y carpetas, la carpeta de copias de seguridad y abrir archivos .lyl con un doble clic. En una tableta, un dedo hace lo mismo que el botón izquierdo del ratón. Brave también puede escribir en tus archivos y en la carpeta de copias si abres `brave://flags`, pones **File System Access API** en Enabled y reinicias Brave; ahí viene desactivado de entrada. En una tableta, una pulsación larga abre el menú contextual con {{ui:contextMenu.selectMultiple}}, dos dedos hacen zoom y desplazan la vista, y {{ui:camera.touchRotate}} junto con el botón de manejadores táctiles en la barra de vista evitan movimientos accidentales; un Apple Pencil o S Pen ofrece mayor precisión que el dedo. En iPad o iPhone, instala layerling mediante Compartir → «Añadir a pantalla de inicio» para que la regla de siete días de Safari no borre tus diseños.
@@ -555,6 +561,14 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 Toma {{ui:shape.loft}} de la biblioteca de formas (en {{ui:library.section.vessels}}). Pon los dos contornos en {{ui:loft.round}}, da a la base y a la parte superior su propio ancho y largo (tus dos diámetros), ajusta la altura y una {{ui:prop.loftWall}}, por ejemplo 3 mm: el cuerpo se convierte en un tubo abierto por los dos extremos. {{ui:prop.loftTopWall}} da a la parte superior una pared propia, el desplazamiento y la inclinación de la parte superior la ladean, como para un pico vertedor, y {{ui:prop.loftSegments}} ajusta lo redondo que queda.
 
 Más información: [Recubrimiento](chapter:threads-and-mechanics#recubrimiento)
+
+### ¿Cómo consigo un patrón Voronoi en cualquier cuerpo?
+
+Selecciona el cuerpo, haz clic en {{ui:editor.tool.hollow}}, deja la dirección en {{ui:shell.direction.inward}} y activa {{ui:shell.openWall}}: las celdas de Voronoi atraviesan toda la pared. {{ui:shell.openWallCell}} y {{ui:shell.openWallWeb}} determinan lo fino que es el patrón. Si no se pueden cortar las celdas, por ejemplo en un cuerpo pequeño o plano, hazlas más pequeñas. {{ui:shape.vase}} y un {{ui:shape.egg}} que se abre tienen la misma opción en sus propios ajustes.
+
+Si el patrón solo debe quedar en la superficie, usa {{ui:inspector.surfaceTexture}} con el patrón {{ui:surfaceTexture.cells}}. Para una placa plana con celdas, usa {{ui:shape.patties}} con el patrón {{ui:patties.pattern.cells}}; con {{ui:prop.pattiesMode}} en {{ui:patties.mode.pieces}} y convertidas en {{ui:inspector.hole}}, cortan las celdas en otro cuerpo al agrupar ambos.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
 
 ### ¿Cómo consigo un patrón Voronoi en un huevo que se abre?
 

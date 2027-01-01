@@ -472,7 +472,8 @@ describe("STEP export checkedCut fallback for pure exact holes (Audit gp27-04)",
     const boolSpy = vi.spyOn(cad, "booleanOp");
     try {
       const { blob, skipped, exportedCount } = await exportShapesToStep([plate, bore]);
-      expect(validSpy).toHaveBeenCalledTimes(2);
+      // Twice for the cut, and twice for the file read back (lib/stepReadBack.ts).
+      expect(validSpy).toHaveBeenCalledTimes(4);
       expect(boolSpy).not.toHaveBeenCalled();
       expect(skipped).toEqual([]);
       expect(exportedCount).toBe(1);

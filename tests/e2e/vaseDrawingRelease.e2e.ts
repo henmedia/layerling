@@ -75,8 +75,12 @@ function pointer(target: Element, type: string, x: number, y: number) {
 async function dragPoint(panel: HTMLElement, index: number) {
   const svg = panel.querySelector<SVGSVGElement>(".vase-drawing-host svg")!;
   (svg as unknown as { setPointerCapture: () => void }).setPointerCapture = () => {};
-  // jsdom lays nothing out: every place on the board is its origin, where the point is dragged to.
-  (SVGElement.prototype as unknown as { getScreenCTM: () => null }).getScreenCTM ??= () => null;
+  // jsdom lays nothing out: 1 px is 1 mm, y upwards, so the point moves by the way the pointer goes (#3274).
+  (SVGElement.prototype as unknown as { getScreenCTM: () => unknown }).getScreenCTM = () => ({ inverse: () => ({}) });
+  vi.stubGlobal("DOMPoint", class {
+    constructor(public x: number, public y: number) {}
+    matrixTransform() { return { x: this.x, y: -this.y }; }
+  });
   const hit = panel.querySelectorAll(".vase-drawing-host .vz-hit")[index];
   act(() => pointer(hit, "pointerdown", 10, 10));
   for (const x of [14, 18, 22]) {

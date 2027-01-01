@@ -22,6 +22,7 @@ import {
   holeTurn,
   holeVariations,
   rackSlotSettings,
+  rectangleTurn,
   roundWallCenters,
   withoutHoleTilt,
   type FaceOutline,
@@ -659,6 +660,26 @@ function clearOfSurface(radius: number, half: number, inward: boolean) {
 }
 
 /**
+ * The face as a pattern is laid on it: a rectangular one turned in its plane (a plate turned on the workplane) in a frame
+ * turned with it, so the rows and the holes lie along its sides as on the same plate standing straight. Left as it is: any
+ * other face, holes scattered at random, and on a face that stands or leans a teardrop, whose point goes up, and a slope,
+ * which is counted from the level.
+ */
+function faceAlongItsSides(face: PerforableFace, settings: HolePatternSettings, tilt: number): PerforableFace {
+  if (settings.arrangement === "random") return face;
+  if ((settings.form === "teardrop" || tilt !== 0) && Math.abs(face.workplane.normal.y) < 0.999) return face;
+  const turn = rectangleTurn(face.outline.loops.filter((loop) => loop.length >= 3));
+  if (turn === 0) return face;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  return {
+    ...face,
+    workplane: turnedWorkplane(face.workplane, turn),
+    outline: { ...face.outline, loops: face.outline.loops.map((loop) => loop.map((point) => ({ ...point, u: point.u * cos + point.v * sin, v: -point.u * sin + point.v * cos }))) },
+  };
+}
+
+/**
  * The hole shapes of a pattern on a face: ordinary hole shapes standing on the
  * face, reaching `depth` into the body and a little out of it. Nothing is cut
  * here - grouping them with the body does that, and ungrouping frees them.
@@ -683,6 +704,7 @@ export function holePatternShapes(
   const layer = holePatternTopLayer(settings, face.thickness);
   if (layer) settings = { ...settings, depth: layer.thickness + TOP_LAYER_OVERCUT };
   const tilt = holeTiltRadians(settings);
+  face = faceAlongItsSides(face, settings, tilt);
   const wall = face.wall ?? face.thickness;
   const { centers, tooMany, ring, roundFace, boltCircle, rack, edgeCut, centerHole, countShort } = holePatternCenters(face.outline, settings, tilt === 0 ? 0 : wall);
   // The slots lie along the panel's width, however the face's frame runs.

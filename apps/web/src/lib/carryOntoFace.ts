@@ -108,7 +108,8 @@ function rotatedShapeNormalSpan(
 export function carriedOntoFace(
   shapes: readonly WorkplaneShape[],
   ids: readonly string[],
-  target: { point: Vec; normal: Vec; workplane?: PlacementWorkplane },
+  /** `on`: the body the face belongs to, where no workplane on it says which way it lies. */
+  target: { point: Vec; normal: Vec; workplane?: PlacementWorkplane; on?: WorkplaneShape },
   leadId?: string,
   /** Sunk into the face: the top of the selection, as it stands, on the point, so the parts go below it (#940). */
   sunk = false,
@@ -124,7 +125,7 @@ export function carriedOntoFace(
   // The lead as it would stand before its resting turn: a roof's "up" is its corner, not its polygon axis (#1956).
   const standing = quaternionForShape(lead).multiply(restingTurn(lead).invert());
   // The way the face's frame points: a part resting on a face has its own up axis along it.
-  const faceFrame = target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal);
+  const faceFrame = target.workplane ? placementWorkplaneQuaternion(target.workplane) : frameFacing(target.normal, target.on);
   const faceUp = new THREE.Vector3(0, 1, 0).applyQuaternion(faceFrame).normalize();
   const standingUp = new THREE.Vector3(0, 1, 0).applyQuaternion(standing).normalize();
   // Upside down on purpose: the frame is counted from the top, turned half about the part's own X axis. Only on a face
@@ -216,10 +217,19 @@ function restingTurn(shape: WorkplaneShape) {
 /**
  * The frame a face pointing along `normal` gets when nothing else decides it: on a lying face
  * x along the plate's x, on a standing or sloped one x level and "up" up the slope - the same
- * rules the workplane follows on a face, so a part carried from face to face keeps its edges in line.
+ * rules the workplane follows on a face, so a part carried from face to face keeps its edges in line. On a lying face of
+ * the body `on`, x runs along that body, as the view has it for the face under the pointer (pickPlacementSurface).
  */
-function frameFacing(normal: Vec) {
-  return placementWorkplaneQuaternion(faceFrameWorkplane({ x: 0, y: 0, z: 0 }, normal));
+function frameFacing(normal: Vec, on?: WorkplaneShape) {
+  const origin = { x: 0, y: 0, z: 0 };
+  const n = new THREE.Vector3(normal.x, normal.y, normal.z).normalize();
+  if (on && Math.abs(n.y) > 0.999) {
+    const along = new THREE.Vector3(1, 0, 0).applyQuaternion(quaternionForShape(on)).projectOnPlane(n);
+    if (along.lengthSq() < 1e-8) along.set(0, 0, 1).applyQuaternion(quaternionForShape(on)).projectOnPlane(n);
+    if (along.x < 0) along.negate();
+    return placementWorkplaneQuaternion(placementWorkplaneFromSurface(origin, n, along));
+  }
+  return placementWorkplaneQuaternion(faceFrameWorkplane(origin, normal));
 }
 
 /** The workplane frame a face pointing along `normal` gets (see frameFacing), with its origin at `origin`. */

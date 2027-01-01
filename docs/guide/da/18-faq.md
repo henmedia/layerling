@@ -112,6 +112,12 @@ Der findes en hurtig start på én linje til Windows og Mac, et færdigt Docker-
 
 Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
 
+### Min egen kopi stopper med "JavaScript heap out of memory". Hvad nu?
+
+Den lille server på din computer løb tør for hukommelse, mens den gjorde layerling klar. Det skete på computere med omkring 8 GB hukommelse; nyere versioner bruger meget mindre. Luk vinduet "layerling server", og start layerling med genvejen "Start layerling": den henter først opdateringen. Har du hentet layerling som ZIP-fil, så hent den aktuelle. Indtil din kopi kører igen, kan du bruge layerling.com, som ikke kræver en server på din computer. Designene fra din egen kopi vises ikke der, fordi browseren gemmer dem adskilt for hver adresse; de er ikke gået tabt.
+
+Mere: [Kør det selv](chapter:offline-and-install#k-r-det-selv)
+
 ### Hvilke browsere og tablets virker?
 
 Chrome, Edge, Firefox og Safari, på en computer, en tablet eller en telefon; 3D-visningen kræver WebGL. Et par ting kan kun Chrome og Edge: skrive i dine egne filer og mapper, mappen til sikkerhedskopier og åbne .lyl-filer med et dobbeltklik. På en tablet gør en finger det, som venstre museknap gør. Brave kan også skrive i dine egne filer og backupmappen, når du åbner `brave://flags`, sætter **File System Access API** til Enabled og genstarter Brave; der er det slået fra fra starten. På en tablet åbner et langt tryk højrekliksmenuen med {{ui:contextMenu.selectMultiple}}, to fingre zoomer og panorerer, og {{ui:camera.touchRotate}} samt knappen til berøringsgreb i visningslinjen forhindrer utilsigtede flytninger; en Apple Pencil eller S Pen arbejder mere præcist end en finger. På iPad eller iPhone bør du installere layerling via Del → ”Føj til hjemmeskærm”, så Safaris syvdagesregel ikke sletter dine designs.
@@ -555,6 +561,14 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 Tag {{ui:shape.loft}} fra formbiblioteket (under {{ui:library.section.vessels}}). Sæt begge konturer til {{ui:loft.round}}, giv bunden og toppen hver sin bredde og længde (dine to diametre), indstil højden og en {{ui:prop.loftWall}}, for eksempel 3 mm: kroppen bliver et rør, der er åbent i begge ender. {{ui:prop.loftTopWall}} giver toppen en egen væg, forskydningen og hældningen af toppen vipper den til siden, som til en hældetud, og {{ui:prop.loftSegments}} bestemmer, hvor rund den bliver.
 
 Mere: [Loft](chapter:threads-and-mechanics#loft)
+
+### Hvordan får jeg et Voronoi-mønster på en vilkårlig form?
+
+Vælg formen, klik på {{ui:editor.tool.hollow}}, lad retningen stå på {{ui:shell.direction.inward}}, og slå {{ui:shell.openWall}} til: Voronoi-celler skæres helt gennem væggen. {{ui:shell.openWallCell}} og {{ui:shell.openWallWeb}} bestemmer, hvor fint mønstret bliver. Hvis cellerne ikke kan skæres, for eksempel i en lille eller flad form, så gør dem mindre. {{ui:shape.vase}} og et {{ui:shape.egg}}, der kan åbnes, har samme kontakt i deres egne indstillinger.
+
+Skal mønstret kun ligge på overfladen, så brug {{ui:inspector.surfaceTexture}} med mønstret {{ui:surfaceTexture.cells}}. Til en flad plade med celler bruger du {{ui:shape.patties}} med mønstret {{ui:patties.pattern.cells}}; med {{ui:prop.pattiesMode}} sat til {{ui:patties.mode.pieces}} og som {{ui:inspector.hole}} skærer de cellerne i en anden form, når begge grupperes.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
 
 ### Hvordan får jeg et Voronoi-mønster på et æg, der kan åbnes?
 

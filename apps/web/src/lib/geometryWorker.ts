@@ -17,7 +17,8 @@ import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, ty
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
-import { extractLightTextLines, lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import { extractLightTextLines, lightLettersPlan, type LightLayer, type LightLettersPlan } from "@/lib/lightLettersPlan";
+import { lightStackMesh, type LightStack } from "@/lib/lightLettersStack";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -1146,6 +1147,27 @@ export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: Abort
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);
+}
+
+/**
+ * A light letter part's layers put together off the page (lightLettersStack.ts): the plate behind a long sign takes well
+ * over a hundred of them, and the page stood still for as long as they were cut into one another.
+ */
+export async function lightStackOffThread(layers: LightLayer[], signal?: AbortSignal): Promise<LightStack | null> {
+  if (signal?.aborted) return new Promise<LightStack | null>(() => {});
+  return runGeometryTask<LightStack | null>(
+    "lightStack",
+    { layers },
+    async () => lightStackMesh(await getManifoldRuntime(), layers),
+    () => {
+      throw new Error(t("status.computeTimedOut"));
+    },
+    signal,
+    false,
+    undefined,
+    false,
+    true,
+  );
 }
 
 /**

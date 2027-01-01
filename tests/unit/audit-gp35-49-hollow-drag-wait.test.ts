@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { partsLaidOver } from "@/lib/drawerRebuild";
 import { projectShapesFingerprint } from "@/lib/editorHistory";
+import { mcpReadSwitches, withMcpLimitNote } from "@/lib/mcpLimits";
 import { sceneShape } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
 import { editorPiece, editorSource } from "./editorPiece";
@@ -218,6 +219,9 @@ function createStage(projectIdValue = "p1") {
       shellKeepsOriginal: () => false,
       findShape: (id: string) => shapesRef.current.find((s) => s.id === id) ?? null,
       mcpCheckFiniteNumbers: () => undefined,
+      mcpReadSwitches,
+      withMcpLimitNote,
+      mcpHollowUsed: () => ({}),
       mcpCheckPositiveNumbers: () => undefined,
       mcpCheckEnum: () => undefined,
       mcpNumber: (_v: unknown, fallback: number) => fallback,

@@ -29,12 +29,13 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, openedPartLiesElsewhere, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
-import { shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import {
   classifyStepSource as classifyStepSourceBase,
   EXACT_KINDS,
@@ -51,7 +52,9 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
+import { hasHeavyWall } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
+import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
@@ -640,7 +643,8 @@ const ELEMENTARY_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "
 
 /**
  * Whether the kernel takes long over the volume of a body: planes beside free-form faces, as in a plate with holes that was
- * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed.
+ * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed, but for
+ * one with a wall written out after an offset (withoutStepOffsetGeometry), which writes its flat faces out as well.
  */
 function volumeTakesLong(solid: unknown): boolean {
   const body = kernelBodyOf(solid);
@@ -650,7 +654,7 @@ function volumeTakesLong(solid: unknown): boolean {
   try {
     faces = kernel.getSubShapes(id, "face");
     const kinds = new Set<string>(faces.map((face) => kernel.surfaceType(face)));
-    return kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind));
+    return (kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind))) || hasHeavyWall(kernel, faces);
   } catch (error) {
     throwIfKernelBroken(error);
     return false;
@@ -838,7 +842,9 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
 function buildEnclosureBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierEnclosureForShape(shape, { forStep: true });
-  return buildPlacedBody(brep, part, (kernel) => enclosurePartSolid(kernel, part!, { forStep: true }));
+  const built = buildPlacedBody(brep, part, (kernel) => enclosurePartSolid(kernel, part!, { forStep: true }));
+  // A tyre at the size its settings give is never a speck, and the kernel takes seconds to measure its tread.
+  return part?.kind === "tyre" && !part.stretch && "solid" in built ? { ...built, knownNonSpeckSolid: true } : built;
 }
 
 /** A Gridfinity bin or baseplate as its exact body, built and placed as the CAD worker does. */
@@ -1431,6 +1437,8 @@ type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readon
 const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 /** Groups the editor opened when it cut the group they are in: their parts are drawn at the size opening gave them. */
 const openedByTheCut = new WeakSet<WorkplaneShape>();
+/** For such a group in a cut group that was resized afterwards: the group as it was cut, and the stretch of the one round it, which its parts are drawn with. */
+const stretchedSinceTheCut = new WeakMap<WorkplaneShape, { asCut: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number] }>();
 
 /**
  * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own, where the editor cut
@@ -1452,16 +1460,40 @@ function openedGroupParts(group: WorkplaneShape): WorkplaneShape[] {
     group.groupedShapes!.forEach((part, index) => {
       // A thread is drawn at the size opening gives it (groupedThreadAtStretch); a group in the group is opened in its turn.
       if (part.kind !== "thread" && !part.groupedShapes?.length) partOrigins.set(opened[index], { part, group, stretch });
+      else if (openedByTheCut.has(opened[index])) stretchedSinceTheCut.set(opened[index], { asCut: part, group, stretch });
+    });
+  }
+  const since = stretchedSinceTheCut.get(group);
+  if (since) {
+    restoreGroupedChildren(since.asCut).forEach((part, index) => {
+      if (part.kind !== "thread" && !part.groupedShapes?.length) partOrigins.set(opened[index], { part, group: since.group, stretch: since.stretch });
     });
   }
   return opened.filter((child) => !child.hidden);
+}
+
+/** How far (mm) the surface of an opened part may lie from the drawn one. The facets of round faces alone come to 0.06. */
+const OPENED_PART_GAP = 0.1;
+
+/**
+ * A ball, cylinder or cone standing along the axes, without a measure of its own in millimetres: with its box it lies where
+ * it is drawn. Comparing the surfaces takes some 30 ms each, as its sides are counted anew at the new size, and a pegboard
+ * has hundreds of them.
+ */
+function hasNothingToShift(part: WorkplaneShape) {
+  const along = !part.rotationX && !part.rotationZ && Math.abs((part.rotation ?? 0) % 90) < 1e-9;
+  if (!along || shapeHasShapeDeform(part) || shapeFlare(part) || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return false;
+  return part.kind === "sphere"
+    || (part.kind === "cylinder" && shapeCylinderSlice(part) === undefined && shapeDrillPointAngle(part) === undefined)
+    || (part.kind === "cone" && !part.topRadius);
 }
 
 /**
  * Whether an opened part differs from what its group is drawn as. Opened, a part takes the group's size by its own
  * measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The drawing
  * stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a small
- * difference (a rounding that stays round) is left: only an opened part keeps its flat faces and true circles then.
+ * difference in volume is left where the surfaces lie as drawn: only an opened part keeps its flat faces and true circles
+ * then. The volume alone does not tell: the webs of a stencil lay 5.8 mm beside the drawn ones with 1 % less volume.
  */
 function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>): boolean {
   // A stored body is stretched with its box, unless its treated edges keep their size.
@@ -1472,7 +1504,8 @@ function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap
   const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
   let differs: boolean;
   try {
-    differs = openedPartDeviation(part, group, stretch) > tolerance;
+    differs = openedPartDeviation(part, group, stretch) > tolerance
+      || (!stretchIsEven(stretch) && !hasNothingToShift(part) && openedPartLiesElsewhere(part, group, stretch, OPENED_PART_GAP));
   } catch (error) {
     throwIfKernelBroken(error);
     differs = false;
@@ -2831,6 +2864,46 @@ function withPoleFacesForFile(brep: Brep, solid: BrepSolid, budget: PoleFaceBudg
   }
 }
 
+type FilePart = { shape: BrepSolid; ownName: string; kind: WorkplaneShape["kind"] };
+
+/**
+ * The parts of a finished file, each as it comes back from there (lib/stepReadBack.ts): one that would come back as
+ * another body goes in with flat faces instead. Where that fails, one that only comes back unsound goes in as it is, and one
+ * with another volume or number of solids is left out and named.
+ */
+function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[], step: string, write: (parts: Part[]) => string): { parts: Part[]; leftOut: SkippedShape[]; changed: boolean } {
+  const asItWas = { parts, leftOut: [], changed: false };
+  const kernel = occtKernel();
+  const ids = parts.map((part) => kernelBodyOf(part.shape)?.id);
+  if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
+  const until = performance.now() + READ_BACK_BUDGET_MS;
+  const asked = bodiesToReadBack(kernel, ids, until);
+  if (!asked.length || performance.now() > until) return asItWas;
+  const comesBack = (list: Part[], text = write(list), evenUnsound = false) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text, evenUnsound);
+  const some = asked.map((index) => parts[index]);
+  if (comesBack(some, some.length === parts.length ? step : write(some))) return asItWas;
+  const leftOut: SkippedShape[] = [];
+  const sure = parts.flatMap((part, index) => {
+    // A body the cuts left unsound in the kernel goes in as it is: flat faces would only make the wrong body look sound.
+    if (!asked.includes(index) || performance.now() > until || !kernel.isValid(ids[index]) || (some.length > 1 && comesBack([part]))) return [part];
+    for (const way of FACET_WAYS) {
+      if (performance.now() > until) return [part];
+      const text = facettedBrep(kernel, ids[index], way);
+      const restored = text === null ? null : brep.fromBREP(text);
+      if (!restored?.ok) continue;
+      const flat = { ...part, shape: restored.value as unknown as BrepSolid };
+      if (comesBack([flat])) return [flat];
+      deleteSolid(flat.shape);
+    }
+    if (performance.now() > until) return [part];
+    // Only marked as unsound, but with its volume: other programs often heal it, so it goes in as it is.
+    if (comesBack([part], write([part]), true)) return [part];
+    leftOut.push({ name: part.ownName, kind: part.kind, reason: "failed: the body does not come back from a STEP file as it went in", code: "failed" });
+    return [];
+  });
+  return { parts: sure, leftOut, changed: leftOut.length > 0 || sure.some((part, index) => part !== parts[index]) };
+}
+
 /**
  * Works with the exact bodies of a selection as the STEP file would get them, in the scene's coordinates: the solids
  * that touch joined into one, the holes cut. Null, without calling `use`, as soon as one of them has no exact body (a
@@ -2930,6 +3003,8 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     const parts = (await buildScope(activeBrep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS, importedStepCache, energyChainCache, differsCache })).map((part) => ({
       shape: toCadZUp(activeBrep, part.solid),
       name: sanitizeStepPartName(part.name),
+      ownName: part.name,
+      kind: part.kind,
       color: part.color,
       ...(part.knownNonSpeckSolid ? { knownNonSpeckSolid: true as const } : {}),
     }));
@@ -2945,18 +3020,31 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
       // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
       throw new StepExportEmptyError(skipped);
     }
-    exportedCount = parts.length;
     const poleFaces = poleFaceBudget();
     for (const part of parts) part.shape = withPoleFacesForFile(activeBrep, part.shape, poleFaces);
 
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
-    const kernel = activeBrep.getKernel();
-    const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
-    try {
-      step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
-    } finally {
-      tidyUp(() => doc.delete());
+    const write = (list: typeof parts) => {
+      const kernel = activeBrep.getKernel();
+      const doc = kernel.createXCAFDocument(list.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+      try {
+        return kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+      } finally {
+        tidyUp(() => doc.delete());
+      }
+    };
+    step = write(parts);
+    let sure: ReturnType<typeof withBodiesThatComeBack<(typeof parts)[number]>> = { parts, leftOut: [], changed: false };
+    // The file is written already: what goes wrong while it is looked at is no reason to lose it.
+    tidyUp(() => {
+      sure = withBodiesThatComeBack(activeBrep, parts, step, write);
+    });
+    if (sure.changed) {
+      skipped.push(...sure.leftOut);
+      if (sure.parts.length === 0) throw new StepExportEmptyError(skipped);
+      step = write(sure.parts);
     }
+    exportedCount = sure.parts.length;
   } catch (error) {
     // The cuts, the joins and the writing run in brepjs, with nothing round them: a kernel whose memory broke there
     // is dropped here, so the next export or import loads a fresh one instead of working on with the broken one.

@@ -154,6 +154,8 @@ export type FlexiJointPlan = {
   swing: number;
   /** Half the body's width across the cut, from v (the V opens over all of it). */
   halfWidth: number;
+  /** Set where the link before the joint comes apart beside it: no smaller joint there would keep it whole. */
+  apart?: true;
 };
 
 /** The heights of a knuckle `knuckle` wide in a body `height` high: how high each cone is, and its radius at foot and top. */
@@ -316,6 +318,8 @@ function planJoints(
     if (knuckle < MIN_KNUCKLE) return { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     let plan: FlexiJointPlan | null = null;
     let splitLink0 = false;
+    // The largest joint that fits but for a link it would cut apart: taken where no smaller one keeps that link whole.
+    let largest: FlexiJointPlan | null = null;
     while (knuckle >= MIN_KNUCKLE) {
       const { bulge, foot } = flexiKnuckleProfile(knuckle, height);
       if (bulge < MIN_BULGE) return { code: "tooFlat", joint: index + 1, value: height };
@@ -333,27 +337,33 @@ function planJoints(
       const neck = flexiNeck(knuckle, foot, options.clearance, options.swing);
       if (inside.volume() >= 0.97 * probe.volume() && neck) {
         const candidate: FlexiJointPlan = { u, v: site.v, bottom: site.bottom, top: site.top, knuckle, foot, bulge, ring, neck: neck.neck, opening: neck.opening, swing: neck.swing, halfWidth: site.halfWidth };
-        // For the first joint, verify the actual cut keeps link 0 in one piece: if the socket's clearance circle slices
-        // past the start of link 0 and disconnects the neck from its side wings, try a smaller knuckle. Negative-volume
-        // shells are internal cavities inside link 0, not disconnected solid pieces.
-        if (index === 0) {
-          const sideA = jointSideA(runtime, candidate, options.clearance, low, high, far, created);
-          const link0 = body.intersect(sideA);
-          created.push(link0);
-          const pieces = link0.decompose();
-          created.push(...pieces);
-          const bodies = pieces.filter((piece) => piece.volume() > 0);
-          if (bodies.length > 1) {
-            const beforeCut = body.trimByPlane([-1, 0, 0], -(candidate.u + candidate.knuckle));
-            created.push(beforeCut);
-            const baseParts = beforeCut.decompose();
-            created.push(...baseParts);
-            const baseBodies = baseParts.filter((piece) => piece.volume() > 0).length;
-            if (bodies.length > baseBodies) {
-              splitLink0 = true;
-              knuckle *= 0.85;
-              continue;
-            }
+        // Verify the actual cut keeps the link before it in one piece: if the socket's clearance circle slices past the
+        // start of the body, or past the near side of a leg that stands across (an L), and disconnects the neck from the
+        // side wings, try a smaller knuckle. Negative-volume shells are internal cavities inside the link, not
+        // disconnected solid pieces.
+        const behind = plans[plans.length - 1];
+        let near = body;
+        if (behind) {
+          near = body.trimByPlane([1, 0, 0], behind.u);
+          created.push(near);
+        }
+        const sideA = jointSideA(runtime, candidate, options.clearance, low, high, far, created);
+        const link = near.intersect(sideA);
+        created.push(link);
+        const pieces = link.decompose();
+        created.push(...pieces);
+        const bodies = pieces.filter((piece) => piece.volume() > 0);
+        if (bodies.length > 1) {
+          const beforeCut = near.trimByPlane([-1, 0, 0], -(candidate.u + candidate.knuckle));
+          created.push(beforeCut);
+          const baseParts = beforeCut.decompose();
+          created.push(...baseParts);
+          const baseBodies = baseParts.filter((piece) => piece.volume() > 0).length;
+          if (bodies.length > baseBodies) {
+            if (behind) largest ??= { ...candidate, apart: true };
+            else splitLink0 = true;
+            knuckle *= 0.85;
+            continue;
           }
         }
         plan = candidate;
@@ -361,6 +371,7 @@ function planJoints(
       }
       knuckle *= 0.85;
     }
+    plan ??= largest;
     if (!plan) return splitLink0 ? { code: "tooShort" } : { code: "tooThin", joint: index + 1, value: 2 * site.halfWidth };
     const previous = plans[plans.length - 1];
     if (previous && plan.u - previous.u < flexiMinimumSpacing(previous, plan, options.clearance)) {
@@ -640,7 +651,8 @@ function foldSides(runtime: ManifoldToplevel, plan: FlexiFoldPlan, clearance: nu
     const faceA = bound - (direction * clearance) / 2;
     const faceB = bound + (direction * clearance) / 2;
     pins.push(rod(faceA - direction * 0.05, faceB, plan.pin, plan.pin), rod(faceB, faceB + direction * plan.reach, plan.pin, plan.tip));
-    sockets.push(rod(faceB - direction * 0.05, faceB + direction * (plan.reach + gap), plan.pin + gap, plan.tip));
+    // As much wider where it starts before the face, so that its cone keeps its distance from the pin's.
+    sockets.push(rod(faceB - direction * 0.05, faceB + direction * (plan.reach + gap), plan.pin + gap + 0.05, plan.tip));
   });
   const outerA = track(sideA.subtract(clear));
   const outerB = track(sideB.subtract(clear));
@@ -703,15 +715,21 @@ export function articulateSolid(runtime: ManifoldToplevel, body: ManifoldSolid, 
     const fold = options.bend === "fold";
     let count = options.joints ?? (fold ? automaticFoldJoints(length) : automaticFlexiJoints(length, width, options.clearance, options.swing));
     let plans: FlexiJointPlan[] | FlexiFoldPlan[] | FlexiError;
+    // As many joints as suit the body but one of which cuts a link apart: fewer may all stand where none does.
+    let apart: FlexiJointPlan[] | null = null;
     for (;;) {
       const positions = flexiJointPositions(bounds.min[0], bounds.max[0], count, options.start, options.end);
       if (positions.some((u) => u <= bounds.min[0] + 1 || u >= bounds.max[0] - 1) || positions.some((u, index) => index > 0 && u <= positions[index - 1])) {
         return { error: { code: "tooShort" } };
       }
       plans = fold ? planFolds(runtime, local, positions, options, created) : planJoints(runtime, local, positions, options, low, high, far, created);
-      if (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort")) || options.joints !== undefined || count <= 1) break;
+      const cutsApart = !fold && !("code" in plans) && (plans as FlexiJointPlan[]).some((plan) => plan.apart);
+      if (cutsApart) apart ??= plans as FlexiJointPlan[];
+      if (options.joints !== undefined || count <= 1) break;
+      if (!cutsApart && (!("code" in plans) || (plans.code !== "tooClose" && !(fold && plans.code === "tooShort") && !apart))) break;
       count -= 1;
     }
+    if (apart && ("code" in plans || (plans as FlexiJointPlan[]).some((plan) => plan.apart))) plans = apart;
     if ("code" in plans) return { error: plans };
 
     const sides = fold

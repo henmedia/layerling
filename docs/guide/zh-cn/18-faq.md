@@ -112,6 +112,12 @@ layerling 提供适用于 Windows 和 Mac 的一行快速启动、现成的 Dock
 
 更多：[自行运行](chapter:offline-and-install#running-it-yourself)
 
+### 我自己的副本因“JavaScript heap out of memory”而停止。怎么办？
+
+您电脑上的小型服务器在准备 layerling 时内存不足。这曾发生在内存约 8 GB 的电脑上；新版本需要的内存少得多。请关闭“layerling server”窗口，然后用快捷方式“Start layerling”启动 layerling：它会先获取更新。如果您是以 ZIP 文件下载的 layerling，请下载最新的文件。在您的副本恢复运行之前，可以使用 layerling.com，它不需要在您的电脑上运行服务器。您自己副本中的设计不会出现在那里，因为浏览器按地址分别保存；它们并没有丢失。
+
+更多：[自行运行](chapter:offline-and-install#running-it-yourself)
+
 ### 支持哪些浏览器和平板电脑？
 
 电脑、平板电脑或手机上的 Chrome、Edge、Firefox 和 Safari；3D 视图需要 WebGL。有几件事只有 Chrome 和 Edge 能做：写入你自己的文件和文件夹、备份文件夹，以及双击打开 .lyl 文件。在平板电脑上，手指的作用相当于鼠标左键。 Brave 也可以写入你自己的文件和备份文件夹：打开 `brave://flags`，把 **File System Access API** 设为 Enabled，然后重启 Brave；它在 Brave 中默认是关闭的。在平板上长按可打开右键菜单及 {{ui:contextMenu.selectMultiple}}，双指可缩放和平移视图，视图栏中的 {{ui:camera.touchRotate}} 与触控手柄按钮可避免误移动；Apple Pencil 或 S Pen 比手指更精准。在 iPad 或 iPhone 上，请通过共享 →「添加到主屏幕」安装 layerling，以免 Safari 的七天清理规则删除你的设计。
@@ -555,6 +561,14 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 从形状库（{{ui:library.section.vessels}}）中选取{{ui:shape.loft}}。将两个轮廓都设为{{ui:loft.round}}，给底部和顶部各自设定宽度和长度（即你的两个直径），再设定高度和{{ui:prop.loftWall}}（例如 3 mm）：实体就变成两端开口的管。{{ui:prop.loftTopWall}}可给顶部单独的壁厚，顶部的偏移和倾斜可使其向一侧倾斜（如倒料嘴），{{ui:prop.loftSegments}}决定它有多圆。
 
 更多：[放样](chapter:threads-and-mechanics#loft)
+
+### 怎样给任意实体加上沃罗诺伊图案？
+
+选中实体，点击 {{ui:editor.tool.hollow}}，方向保持为 {{ui:shell.direction.inward}}，然后开启 {{ui:shell.openWall}}：沃罗诺伊单元会贯穿整个壁。{{ui:shell.openWallCell}} 和 {{ui:shell.openWallWeb}} 决定图案的疏密。如果无法切出单元，例如实体很小或很扁，请把单元调小。{{ui:shape.vase}} 和可打开的 {{ui:shape.egg}} 在各自的设置中有同样的开关。
+
+如果图案只需留在表面，请使用 {{ui:inspector.surfaceTexture}} 并选择图案 {{ui:surfaceTexture.cells}}。需要带单元的平板时，使用 {{ui:shape.patties}} 并选择图案 {{ui:patties.pattern.cells}}；把 {{ui:prop.pattiesMode}} 设为 {{ui:patties.mode.pieces}} 并将其变为 {{ui:inspector.hole}}，与另一个实体编组后，就会在该实体上切出这些单元。
+
+更多：[抽壳实体](chapter:edges-and-hollowing#hollowing-bodies)
 
 ### 怎样给可打开的蛋形加上沃罗诺伊镂空图案？
 

@@ -10,7 +10,7 @@ import { isWheelChoice, isWheelSwitch, isWheelText, WHEEL_CHOICES, WHEEL_SIGNED_
 import { GRATING_PLATFORM_BARS_ALONG, GRATING_PLATFORM_GRATINGS, GRATING_PLATFORM_KEYS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_SWITCHES } from "@/lib/gratingPlatform";
 import { BRICK_ALL_TYPES, BRICK_KEYS, BRICK_LIMITS, BRICK_SCALE_CHOICES, BRICK_STUDS, BRICK_WALL_LIMITS, type BrickNumberKey } from "@/lib/brick";
 import { BRAILLE_KEYS, BRAILLE_LIMITS, BRAILLE_PLATE_MAX_SIZE, isValidBrailleCells, type BrailleNumberKey } from "@/lib/braille";
-import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
+import { LYL_CREATED_WITH_VERSION, LYL_MAX_DIMENSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE } from "@/lib/lylConstants";
 import { customFontEntry, readingPassingFonts, registerCustomFont } from "@/lib/textFonts";
 // webpack takes a name for the file's own when its import stands below this line, and the build fails.
 export { readingPassingFonts, LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, LYL_THUMBNAIL_FILE };
@@ -139,6 +139,9 @@ export const LYL_LIMITS = {
   meshNumbers: 30_000_000,
   displayEdgeNumbers: 30_000_000,
 } as const;
+
+/** The panels and the assistant's commands end at 512 sides, 256 steps and 24 segments; well above that a body can still be built. */
+const MAX_DIVISIONS = [["sides", 2048], ["segments", 128], ["steps", 512]] as const;
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
@@ -560,7 +563,7 @@ function safeNodeToken(value: string) {
 }
 
 function safeArchivePath(path: string) {
-  return Boolean(path)
+  return typeof path === "string" && Boolean(path)
     && !path.startsWith("/")
     && !path.startsWith("\\")
     && !/^[a-z]:/i.test(path)
@@ -1982,6 +1985,8 @@ export async function exportLylProject(input: LylProjectExportInput) {
   let hasPhotoSettingPicture = false;
   const poolFits = () => references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
   const addState = (id: string, parts: StateParts) => {
+    // More bodies than the reader takes: refused here, not written and then refused on opening.
+    if (parts.nodes.length > LYL_LIMITS.objectsPerState) throw new Error(PROJECT_TOO_LARGE_TEXT);
     if (parts.hasPhotoPicture) hasPhotoSettingPicture = true;
     const listed = parts.nodes.map((text, index) => {
       let number = numbers.get(text);
@@ -2505,10 +2510,20 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   for (const field of ["y", "rotationX", "rotationZ"] as const) {
     if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
   }
+  // How finely a round body is divided: a count far beyond what any control gives kept the page busy for good.
+  // What is no number counts as not set, so the other bodies of the design still open.
+  for (const [field, most] of MAX_DIVISIONS) {
+    const value = definition[field];
+    if (value === undefined || value === null) continue;
+    if (typeof value !== "number") delete definition[field];
+    else if (value > most) definition[field] = most;
+  }
+  // A height above the plate that is no number is read as a missing one is, which a number without a value is saved as.
+  if (definition.elevation !== undefined && !Number.isFinite(definition.elevation)) definition.elevation = null;
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
   }
-  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > 1e9)) {
+  if ([definition.width, definition.depth, definition.height].some((value) => Math.abs(value as number) > LYL_MAX_DIMENSION)) {
     throw new Error(`${label} dimensions exceed the supported range`);
   }
   if (definition.importedMesh || definition.groupedShapes || definition.edgeTreatmentHistory || definition.cadBrep) {
@@ -2844,7 +2859,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     ["width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"].forEach((field) => {
       finiteNumber(source[field], `${label}.parametricSource.${field}`);
     });
-    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > 1e9)) {
+    if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > LYL_MAX_DIMENSION)) {
       throw new Error(`${label}.parametricSource dimensions are outside the supported range`);
     }
   }

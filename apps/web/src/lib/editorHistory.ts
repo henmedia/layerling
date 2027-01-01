@@ -595,6 +595,22 @@ export function sameButForPaint(before: WorkplaneShape, now: WorkplaneShape) {
   return before === now || unpainted(before) === unpainted(now);
 }
 
+/** What says nothing about the form or the place of a body: its name, colours, folder, locks and how it is shown. */
+const LOOKS_ONLY: Partial<WorkplaneShape> = {
+  name: "body", nameTyped: undefined, defaultNameOf: undefined, color: "#000000", paint: undefined, listFolder: undefined, locked: false, shapeLocked: undefined,
+  transparent: undefined, finish: undefined, pinnedSizes: undefined, pinnedSelections: undefined,
+};
+
+/**
+ * Whether bodies are still the same for work that only reads them (a test piece, a jig, a cutter made from them): one
+ * renamed, coloured, filed or locked meanwhile is not a changed one. What goes back in their place compares all of it
+ * (projectShapesFingerprint), or such a change would be taken back.
+ */
+export function sameBodies(before: readonly WorkplaneShape[], now: readonly WorkplaneShape[]) {
+  const bare = (shape: WorkplaneShape): WorkplaneShape => ({ ...shape, ...LOOKS_ONLY, ...(shape.groupedShapes ? { groupedShapes: shape.groupedShapes.map(bare) } : {}) });
+  return before.length === now.length && (before.every((shape, index) => shape === now[index]) || projectShapesFingerprint(before.map(bare)) === projectShapesFingerprint(now.map(bare)));
+}
+
 /** Koerper, Notizen und Arbeitsebene in einem Fingerabdruck - ein Stand ist alles zusammen. */
 function sceneFingerprint(shapeFingerprint: string, notes: WorkplaneNote[], workplane?: PlacementWorkplane) {
   const text = notesSignature(notes);

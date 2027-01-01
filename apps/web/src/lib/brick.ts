@@ -753,7 +753,7 @@ export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures)
   });
   const hole = holeWiderBy(0);
   // The play is in mm and does not grow with the figure, but what the bead has to give way by does.
-  const headHole = holeWiderBy((BRICK_FIGURE_HEAD_PLAY * Math.max(0, s - 1)) / 2);
+  const headHole = s > 1 ? holeWiderBy((BRICK_FIGURE_HEAD_PLAY * (s - 1)) / 2) : hole;
 
   // The head: the same ball, cut flat a little lower, so it stands on a ring wide enough to print on.
   const ball = 3.6 * s;

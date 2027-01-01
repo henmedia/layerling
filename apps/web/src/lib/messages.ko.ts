@@ -3344,6 +3344,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: 닫히지 않은 윤곽선 {count}개를 제외했습니다.",
   "status.importDxfSkipped": "{name}: 윤곽선이 아닌 항목({kinds}) {count}개를 제외했습니다.",
   "status.import3mfMissingParts": "{name}: 파일이 참조하지만 들어 있지 않은 부품 {count}개를 제외했습니다.",
+  "status.import3mfTexture": "{name} 파일은 표면에 입힌 이미지에서 색상을 가져옵니다. layerling에서는 이를 읽을 수 없어 제외했습니다.",
   "status.importDxfBinary": "바이너리 DXF 파일은 읽을 수 없습니다. ASCII DXF 형식으로 저장하세요.",
   "status.importDxfEmpty": "DXF 파일에 닫힌 윤곽선이 없습니다.",
   "status.importDxfTooComplex": "DXF 파일에 스케치로 가져오기에는 선과 곡선이 너무 많습니다(최대 2500개).",

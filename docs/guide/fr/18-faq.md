@@ -112,6 +112,12 @@ Il existe un démarrage rapide en une ligne pour Windows et Mac, une image Docke
 
 Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
 
+### Ma propre copie s'arrête avec « JavaScript heap out of memory ». Que faire ?
+
+Le petit serveur sur votre ordinateur a manqué de mémoire pendant qu'il préparait layerling. Cela arrivait sur des ordinateurs avec environ 8 GB de mémoire ; les versions récentes en demandent beaucoup moins. Fermez la fenêtre « layerling server » et lancez layerling avec le raccourci « Start layerling » : il récupère d'abord la mise à jour. Si vous avez téléchargé layerling en fichier ZIP, téléchargez la version actuelle. En attendant que votre copie fonctionne à nouveau, vous pouvez utiliser layerling.com, qui n'a pas besoin de serveur sur votre ordinateur. Les designs de votre propre copie n'y apparaissent pas, car le navigateur les garde séparément pour chaque adresse ; ils ne sont pas perdus.
+
+Pour en savoir plus : [Exécutez-le vous-même](chapter:offline-and-install#executez-le-vous-meme)
+
 ### Quels navigateurs et quelles tablettes conviennent ?
 
 Chrome, Edge, Firefox et Safari, sur un ordinateur, une tablette ou un téléphone ; la vue 3D a besoin de WebGL. Seuls Chrome et Edge savent faire certaines choses : écrire dans vos propres fichiers et dossiers, utiliser le dossier de sauvegarde et ouvrir les fichiers .lyl par un double-clic. Sur une tablette, un doigt fait ce que fait le bouton gauche de la souris. Brave peut aussi écrire dans vos fichiers et le dossier de sauvegarde si vous ouvrez `brave://flags`, mettez **File System Access API** sur Enabled et relancez Brave ; c'est désactivé au départ. Sur tablette, un appui long ouvre le menu contextuel avec {{ui:contextMenu.selectMultiple}}, deux doigts zooment et déplacent la vue, et {{ui:camera.touchRotate}} ainsi que le bouton des poignées tactiles dans la barre de vue évitent les déplacements involontaires ; un Apple Pencil ou un S Pen est plus précis que le doigt. Sur iPad ou iPhone, installez layerling via Partager → « Sur l'écran d'accueil » afin que la règle des sept jours de Safari ne supprime pas vos projets.
@@ -555,6 +561,14 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 Prenez {{ui:shape.loft}} dans la bibliothèque de formes (sous {{ui:library.section.vessels}}). Réglez les deux contours sur {{ui:loft.round}}, donnez au bas et au haut leur propre largeur et longueur (vos deux diamètres), réglez la hauteur et une {{ui:prop.loftWall}}, 3 mm par exemple : le corps devient un tube ouvert aux deux bouts. {{ui:prop.loftTopWall}} donne au haut sa propre paroi, le décalage et l'inclinaison du haut le penchent de côté, comme pour un bec verseur, et {{ui:prop.loftSegments}} règle son arrondi.
 
 Pour en savoir plus : [Transition](chapter:threads-and-mechanics#transition)
+
+### Comment mettre un motif de Voronoï sur n'importe quel corps ?
+
+Sélectionnez le corps, cliquez sur {{ui:editor.tool.hollow}}, laissez la direction sur {{ui:shell.direction.inward}} et activez {{ui:shell.openWall}} : des cellules de Voronoï sont découpées à travers toute la paroi. {{ui:shell.openWallCell}} et {{ui:shell.openWallWeb}} règlent la finesse du motif. Si les cellules ne peuvent pas être découpées, par exemple sur un corps petit ou plat, réduisez leur taille. La forme {{ui:shape.vase}} et la forme {{ui:shape.egg}} qui s'ouvre ont la même option dans leurs propres réglages.
+
+Pour un motif seulement en surface, prenez {{ui:inspector.surfaceTexture}} avec le motif {{ui:surfaceTexture.cells}}. Pour une plaque plate à cellules, prenez {{ui:shape.patties}} avec le motif {{ui:patties.pattern.cells}} ; avec {{ui:prop.pattiesMode}} sur {{ui:patties.mode.pieces}} et transformées en {{ui:inspector.hole}}, elles découpent les cellules dans un autre corps une fois les deux groupés.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
 
 ### Comment mettre un motif de Voronoï sur un œuf qui s'ouvre ?
 

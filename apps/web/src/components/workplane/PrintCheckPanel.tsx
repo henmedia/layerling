@@ -99,14 +99,21 @@ export function printCheckRows(result: PrintCheckResult, workspace: Pick<Workpla
       }
       : { line: "thin", state: "ok", title: t("printCheck.thin.title"), detail: t("printCheck.thin.ok", { wall }), meaning: null });
 
+  // A part below the plate is named in the words of the print analysis: it is not in the air, it is not printed at all.
   const floating = printCheckFloating(result);
+  const sunk = floating.filter((piece) => piece.belowPlate);
   rows.push(floating.length
     ? {
       line: "floating",
       state: "warning",
-      title: t("printCheck.floating.title"),
-      detail: namedList(floating.map((piece) => t("printCheck.floating.item", { name: piece.name, height: length(Math.max(0, piece.box.min[1])) }))),
-      meaning: t("printCheck.floating.meaning"),
+      title: sunk.length === floating.length ? t("finding.kind.inBed") : t("printCheck.floating.title"),
+      detail: namedList(floating.map((piece) => (piece.belowPlate
+        ? `"${piece.name}": ${sunk.length === floating.length ? "" : `${t("finding.kind.inBed")}, `}${t("finding.value.deep", { length: length(-piece.box.min[1]) })}`
+        : t("printCheck.floating.item", { name: piece.name, height: length(Math.max(0, piece.box.min[1])) })))),
+      meaning: [
+        ...(sunk.length < floating.length ? [t("printCheck.floating.meaning")] : []),
+        ...(sunk.length ? [t("finding.remedy.inBed")] : []),
+      ].join(" "),
     }
     : { line: "floating", state: "ok", title: t("printCheck.floating.title"), detail: t("printCheck.floating.ok"), meaning: null });
 

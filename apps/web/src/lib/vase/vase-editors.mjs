@@ -443,7 +443,15 @@ function drawingBoard(api) {
     view.w = w
     render()
   }
+  // From the board's own box and view: some browsers place the screen matrix of the flipped group wrongly, and then
+  // every press lands up and to the left of the pointer (Discussion #3274). The matrix only where there is no box.
   const mmOf = (event) => {
+    const box = svg.getBoundingClientRect()
+    // Inside the border: that is what the view is drawn into.
+    if (view?.h && box.width > 0 && svg.clientWidth > 0) {
+      const ppm = svg.clientWidth / view.w
+      return [view.x0 + (event.clientX - box.left - svg.clientLeft) / ppm, view.y0 + view.h - (event.clientY - box.top - svg.clientTop) / ppm]
+    }
     const m = world.getScreenCTM()
     if (!m) return [0, 0]
     const pt = new DOMPoint(event.clientX, event.clientY).matrixTransform(m.inverse())
@@ -1207,10 +1215,12 @@ function drawingBoard(api) {
         hit.addEventListener('pointerdown', (event) => {
           event.preventDefault()
           event.stopPropagation()
+          // One drag at a time: a second finger does not take over the one that runs.
+          if (drag) return
           selected = i
           // A click here does something of its own with the tool on or with Alt: only a real move then drags the point.
           const click = event.button !== 0 ? null : pointTool ? 'remove' : event.altKey ? 'kind' : null
-          drag = { kind: 'point', index: i, whole: shapeInView(), click, start: [event.clientX, event.clientY] }
+          drag = { kind: 'point', pointerId: event.pointerId, index: i, whole: shapeInView(), click, start: [event.clientX, event.clientY], moved: false, off: offsetFrom([pt.x, pt.y], event) }
           capturePointer(svg, event.pointerId)
           svg.focus({ preventScroll: true })
           render()
@@ -1232,8 +1242,9 @@ function drawingBoard(api) {
           hit.addEventListener('pointerdown', (event) => {
             event.preventDefault()
             event.stopPropagation()
+            if (drag) return
             // With Alt the two sides split, as in the sketch, and only this one moves.
-            drag = { kind: 'tangent', index: selected, sign, split: event.altKey, whole: shapeInView() }
+            drag = { kind: 'tangent', pointerId: event.pointerId, index: selected, sign, split: event.altKey, whole: shapeInView(), start: [event.clientX, event.clientY], moved: false, off: offsetFrom([ex, ey], event) }
             capturePointer(svg, event.pointerId)
             svg.focus({ preventScroll: true })
           })
@@ -1262,6 +1273,16 @@ function drawingBoard(api) {
   }
 
   /* ---------- Input ---------- */
+  // A point or handle moves by the way the pointer has gone, not to where the pointer is: a press beside its middle,
+  // or a pointer the browser places a little off, leaves it where it stands (Discussion #3274).
+  const offsetFrom = ([x, y], event) => {
+    const [px, py] = mmOf(event)
+    return [x - px, y - py]
+  }
+  const dragged = (event) => {
+    const [x, y] = mmOf(event)
+    return [x + drag.off[0], y + drag.off[1]]
+  }
   svg.addEventListener('pointerdown', (event) => {
     pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (pointers.size === 2 && (!drag || drag.kind === 'pan')) {
@@ -1281,15 +1302,17 @@ function drawingBoard(api) {
       if (held) {
         event.preventDefault()
         svg.focus({ preventScroll: true })
-        drag = { kind: 'bend', held, off: [held.grab[0] - at[0], held.grab[1] - at[1]], start: [event.clientX, event.clientY], moved: false, whole: shapeInView() }
+        drag = { kind: 'bend', pointerId: event.pointerId, held, off: [held.grab[0] - at[0], held.grab[1] - at[1]], start: [event.clientX, event.clientY], moved: false, whole: shapeInView() }
         svg.classList.add('vz-bending')
         return
       }
     }
     // `line`: pressed on the line - two such clicks are a double click, which adds a point there (see `end`).
-    drag = { kind: 'pan', start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: onLine }
+    drag = { kind: 'pan', pointerId: event.pointerId, start: [event.clientX, event.clientY], view: { ...view }, moved: false, line: onLine }
     svg.classList.add('vz-panning')
   })
+  /** Whether this is another pointer than the one that drags (a pinch takes both, a blur has none). */
+  const otherPointer = (event) => drag.pointerId !== undefined && event.pointerId !== undefined && event.pointerId !== drag.pointerId
   /** Whether a drag has left the place it was pressed at; until then it may be a click. */
   const leftStart = (event) => {
     if (!drag.moved && Math.hypot(event.clientX - drag.start[0], event.clientY - drag.start[1]) > 3) drag.moved = true
@@ -1299,6 +1322,7 @@ function drawingBoard(api) {
     showAlt(event)
     if (pointers.has(event.pointerId)) pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (!drag) { lassoHover(event); return }
+    if (otherPointer(event)) return
     event.preventDefault()
     if (drag.kind === 'pan') {
       const ppm = pxPerMm()
@@ -1313,9 +1337,9 @@ function drawingBoard(api) {
       if (d > 0 && drag.dist > 0) zoomAt(drag.dist / d, drag.center[0], drag.center[1])
       drag.dist = d
     } else if (drag.kind === 'point') {
-      if (!drag.click || leftStart(event)) api.movePoint(drag.index, snapped(mmOf(event)), true)
+      if (leftStart(event)) api.movePoint(drag.index, snapped(dragged(event)), true)
     } else if (drag.kind === 'tangent') {
-      api.moveTangent(drag.index, mmOf(event), drag.sign, pxPerMm(), true, drag.split)
+      if (leftStart(event)) api.moveTangent(drag.index, dragged(event), drag.sign, pxPerMm(), true, drag.split)
     } else if (drag.kind === 'bend' && leftStart(event)) {
       const [x, y] = mmOf(event)
       api.bend(drag.held, snapped([x + drag.off[0], y + drag.off[1]]), true)
@@ -1332,7 +1356,7 @@ function drawingBoard(api) {
   let toolAdded = null
   const end = (event) => {
     pointers.delete(event.pointerId)
-    if (!drag) return
+    if (!drag || otherPointer(event)) return
     const was = drag
     drag = null
     const prev = lineClick
@@ -1355,7 +1379,7 @@ function drawingBoard(api) {
       selected = null
       render()
     }
-    if (was.kind === 'bend' && !was.moved) return
+    if ((was.kind === 'bend' || was.kind === 'tangent') && !was.moved) return
     if (was.kind === 'point' && was.click && !was.moved) {
       if (event.type !== 'pointerup') return
       if (was.click === 'kind') api.setKind(was.index, api.pointsMm()[was.index]?.kind === 'ecke' ? 'rund' : 'ecke')
@@ -1366,6 +1390,7 @@ function drawingBoard(api) {
       render()
       return
     }
+    if (was.kind === 'point' && !was.moved) return
     if (was.kind === 'point' || was.kind === 'tangent' || was.kind === 'bend') {
       api.finish() // recompute finely
       // If the shape has grown beyond a view that showed all of it (diameter, height), let the view follow; zoomed in
