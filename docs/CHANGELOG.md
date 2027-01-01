@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Start page: folders follow the sort order (Discussion #3323, svitol1803):** "Recent" and "Created" only sorted the designs, folders always stood by name. Now folders in this browser and on the server follow the choice too. With "Recent", the folder with the latest change to a design inside it (subfolders included) comes first. With "Created", folders in this browser go by the day they were made; folders on the server carry no such day and go by their latest change.
+
 - **Draw the vase: a point no longer jumps when you take hold of it (Discussion #3274, tomzehner1):** A point or handle in the drawing window now moves only by the way you drag it, on the body form, the cross-section and the twist, instead of jumping to where the pointer is. The pointer is also placed right in browsers that reported it a little off, and a second finger no longer takes over a drag.
 
 - **Ribbon: an arrow shows the buttons taken out (Discussion #3319, uninteressant2026):** A group you took buttons out of in the settings has a small arrow at its lower edge. Rest the mouse on it, or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. **Arrow for the buttons taken out** in **Settings > Ribbon** switches it off; the choice goes into the settings file. A group taken out as a whole has no arrow, nor does the simple mode.
