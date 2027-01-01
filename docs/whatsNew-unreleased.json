@@ -877,5 +877,20 @@
     "guide": {
       "chapter": "view"
     }
+  },
+  {
+    "title": {
+      "en": "Smooth lofts: offset and hollow without a standstill",
+      "de": "Glatte Übergänge: Versetzen und Aushöhlen ohne Stillstand",
+      "da": "Glatte overgange: forskydning og udhuling uden stilstand"
+    },
+    "body": {
+      "en": "On a smooth body made from several sketches, Offset with “Sides only” could run for minutes and then give up. Now it grows by the distance you set, and flat tops and bottoms stay at their height.\n\nHollowing outward with an open bottom works on such bodies too.",
+      "de": "Bei einem glatten Körper aus mehreren Skizzen konnte „Körper versetzen“ mit „Nur seitlich“ minutenlang rechnen und dann aufgeben. Jetzt wächst er um den eingestellten Abstand, und flache Ober- und Unterseiten bleiben auf ihrer Höhe.\n\nAuch das Aushöhlen nach außen mit offener Unterseite klappt bei solchen Körpern.",
+      "da": "På et glat legeme lavet af flere skitser kunne »Forskyd legeme« med »Kun til siderne« regne i minutter og så give op. Nu vokser det med den valgte afstand, og flade over- og undersider bliver i deres højde.\n\nUdhuling udad med åben bund virker også på sådanne legemer."
+    },
+    "guide": {
+      "section": "offset"
+    }
   }
 ]

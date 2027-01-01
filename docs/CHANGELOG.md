@@ -130,6 +130,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **OBJ export: goes out as a 3D model, so Apple devices should no longer add ".txt" to the name (reported in the drucktipps3d forum by MacoA10):** The file went out marked as plain text, and Apple devices could save it as "….obj.txt", which other programs do not open. It now goes out as a 3D model, as STL and 3MF do. A new question in the FAQ says how to design something bigger than the printer's bed and spread it over build plates afterwards.
 
+- **Offset and Hollow: a smooth loft can be grown sideways and hollowed outward (Issue #3296, jjramsey):** On a loft with **Smooth through the sketches**, **Offset** with **Sides only** could run for minutes and then stop with "The calculation took too long". **Hollow** outward with an open bottom could hang on such a body as well. Both now work, in about ten to thirty seconds, and flat tops and bottoms stay exactly at their height. On the loft reported, three things are still refused with a message: making it smaller with **Sides only**, growing it with **Sharp** corners, and hollowing outward with a clearance.
+
 ## 1.220.0
 
 ### New shapes and threads
