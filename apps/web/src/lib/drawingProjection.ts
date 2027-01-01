@@ -126,9 +126,17 @@ function edgeCrossings(candidates: readonly number[], points: readonly THREE.Vec
         if ((left > same && right > same) || (left < -same && right < -same)) continue;
         if (Math.abs(left) <= same && Math.abs(right) <= same) {
           const t0 = ((p.x - a.x) * dx + (p.y - a.y) * dy) / (length * length), t1 = ((q.x - a.x) * dx + (q.y - a.y) * dy) / (length * length);
-          const from = Math.max(0, Math.min(t0, t1)), to = Math.min(1, Math.max(t0, t1));
-          const middle = (from + to) / 2;
-          if ((to - from) * length <= same * 2 || p.z + (q.z - p.z) * ((middle - t0) / (t1 - t0)) < a.z + (b.z - a.z) * middle + tolerance) continue;
+          let from = Math.max(0, Math.min(t0, t1)), to = Math.min(1, Math.max(t0, t1));
+          if ((to - from) * length <= same * 2) continue;
+          // One of the two may rise through the other, as a ramp beside a level edge: only the stretch below it is under it.
+          const above = (t: number) => p.z + (q.z - p.z) * ((t - t0) / (t1 - t0)) - a.z - (b.z - a.z) * t - tolerance;
+          const first = above(from), last = above(to);
+          if (first < 0 && last < 0) continue;
+          if (first < 0 || last < 0) {
+            const level = from + (to - from) * (first / (first - last));
+            if (first < 0) from = level;
+            else to = level;
+          }
           under.push([from, to]);
           if (from * length > reach) found.push(from);
           if ((1 - to) * length > reach) found.push(to);

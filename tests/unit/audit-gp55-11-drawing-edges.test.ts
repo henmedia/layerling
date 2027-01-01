@@ -111,4 +111,20 @@ describe("visible and hidden edges of a drawing", () => {
       expect([out - 0.1, out + 0.1].map(solid), `precise ${precise}`).toEqual([true, false]);
     }
   });
+
+  it("keeps the edge of a ramp solid where it rises above a level edge beside it", () => {
+    const ramp = (x0: number, x1: number, y0: number, y1: number, left: number, right: number): DrawingMesh => {
+      const mesh = box(x0, x1, y0, y1, 0, 1);
+      return { ...mesh, vertices: mesh.vertices.map(([x, y, z]): DrawingPoint3 => [x, y, z < 0.5 ? -5 : left + ((right - left) * (x - x0)) / (x1 - x0)]) };
+    };
+    for (const precise of [false, true]) for (const [from, to] of [[0, 100], [10, 90]]) {
+      // The ramp climbs from 0 to 30 mm, the block beside it is 20 mm high: they are level at two thirds of the way.
+      for (const beside of [ramp(from, to, 0, 10, 20, 20), ramp(from, to, 0, 10, 20.0001, 19.9999)]) {
+        const view = projectDrawingMeshes([ramp(0, 100, -10, 0, 0, 30), beside], [0, 0, 0], precise);
+        const solid = (x: number, source: number) => linesAt(view, x, 0).some((line) => line.source === source && !line.hidden);
+        for (const x of [70, 80, 88]) expect([solid(x, 0), solid(x, 1)], `${from}-${to} at ${x}`).toEqual([true, false]);
+        for (const x of [15, 40, 63]) expect([solid(x, 0), solid(x, 1)], `${from}-${to} at ${x}`).toEqual([false, true]);
+      }
+    }
+  });
 });
