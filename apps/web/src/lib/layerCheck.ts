@@ -1,5 +1,5 @@
 import type { CrossSection, ManifoldToplevel, Mat4, Rect } from "manifold-3d";
-import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
+import { BREAKAWAY_BASE, BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import type { ClearanceBox, ClearanceVec3 } from "@/lib/clearanceCheck";
 import { clearanceCheckShapes, rightWayRound } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
@@ -252,8 +252,8 @@ export class LayerCheckStopped extends Error {
  */
 export type LayerCheckOwner = {
   id: string; name: string; box: ClearanceBox; volume?: number;
-  /** It stands on a breakaway base: up to this height (mm) its foot hangs over the socket on purpose (#1633). */
-  footTop?: number;
+  /** The body itself (the scene's frame), where it stands on a breakaway base: its foot hangs over the socket on purpose (#1633). */
+  onBreakawayBase?: ManifoldSolid;
 };
 /** Two volumes no further apart than this, mm³, and a hundred-billionth of them are the same. */
 const SAME_VOLUME = 1e-3;
@@ -291,6 +291,32 @@ type Run = Omit<Raw, "layer" | "polygons" | "centroid"> & {
 
 /** How a value of a kind is kept when layers join: the steepest angle and the widest span, the thinnest wall, the smallest island. */
 const KEEP_LOWEST = new Set<FindingKind>(["thinWall", "smallIsland"]);
+
+/**
+ * The feet of the pins of a body (z up) on a breakaway base: the islands of its cut at the foot's height that lie
+ * inside a socket, and the heights between which they hang. A socket is a hole of the cut just under the feet with a nub
+ * standing in it, so a tab or a cap of the same body is no foot, and neither is a pin that something joins to the wall.
+ */
+function breakawayFeet(runtime: ManifoldToplevel, body: ManifoldSolid, keep: <T extends { delete?: () => void }>(value: T) => T) {
+  const bottom = body.boundingBox().min[2];
+  const signedArea = (ring: ReadonlyArray<readonly [number, number]>) => ring.reduce((sum, [x, y], at) => {
+    const [nextX, nextY] = ring[(at + 1) % ring.length];
+    return sum + x * nextY - nextX * y;
+  }, 0) / 2;
+  const boxOf = (ring: ReadonlyArray<readonly [number, number]>): Rect => ring.reduce<Rect>((box, [x, y]) => ({
+    min: [Math.min(box.min[0], x), Math.min(box.min[1], y)], max: [Math.max(box.max[0], x), Math.max(box.max[1], y)],
+  }), { min: [Infinity, Infinity], max: [-Infinity, -Infinity] });
+  const rings = keep(body.slice(bottom + (BREAKAWAY_BASE.floor + BREAKAWAY_BASE.lift) / 2)).toPolygons().map((ring) => ({ area: signedArea(ring), box: boxOf(ring) }));
+  const sockets = rings.filter(({ area, box }) => area < 0 && rings.some((nub) => nub.area > 0 && rectHolds(box, nub.box)));
+  if (!sockets.length) return null;
+  const high = bottom + BREAKAWAY_FOOT_MM;
+  const islands = keep(body.slice(high)).decompose().map(keep);
+  const pins = islands.filter((island) => {
+    const at = island.bounds();
+    return sockets.some(({ box }) => rectHolds(box, at));
+  });
+  return pins.length ? { low: bottom + BREAKAWAY_BASE.floor, high, section: keep(runtime.CrossSection.compose(pins)) } : null;
+}
 
 function flatten(section: CrossSection): number[][] {
   return section.toPolygons().map((polygon) => {
@@ -771,6 +797,19 @@ export function checkLayersOfSolid(
         }
       }
     }
+    // The feet of pins on a breakaway base hang over their sockets on purpose: the print check leaves them out as well.
+    const feet = owners.flatMap(({ onBreakawayBase }) => {
+      const foot = onBreakawayBase && breakawayFeet(runtime, keep(onBreakawayBase.transform(SCENE_TO_UP)), keep);
+      return foot ? [foot] : [];
+    });
+    for (const { section } of feet) lasting.add(section);
+    /** Whether a place that hangs in this layer is such a foot and nothing else. What hangs beside it, or joined to it, is not. */
+    const isFoot = (place: CrossSection, from: number, to: number) => feet.some(({ low, high, section }) => {
+      if (from >= high || to <= low) return false;
+      // A layer cut further up shows what leans out from the foot by less than an overhang as well.
+      const lean = Math.max(0, to - high) * Math.tan(((options.overhangHint + ANGLE_TOLERANCE) * Math.PI) / 180) + 0.01;
+      return keep(place.subtract(keep(section.offset(lean, "Round", 2, 32)))).area() <= 1e-4;
+    });
     let previous: CrossSection | null = null;
     let previousMiddle = 0;
     let previousIslands = new CutIslands([]);
@@ -944,6 +983,7 @@ export function checkLayersOfSolid(
               const placeArea = place.area();
               const sliver = placeArea < options.minArea;
               if (sliver && (placeArea < leastLoose(found.steep) || perimeterOf(flatten(place)) / 2 < SLIVER_REACHES * hintReach)) continue;
+              if (isFoot(place, previousMiddle, middle)) continue;
               // The lowest layer of a floating part: the floating finding says it already.
               if (!below && index === lowestLayer) continue;
               const pb = floating.length || own.length > 1 ? place.bounds() : null;
@@ -1217,16 +1257,11 @@ export function checkLayersOfSolid(
       const allowed = owners.filter((owner) => partsOfOwner.get(owner)?.has(part) ?? true);
       namesOf.set(part, allowed.length ? allowed : [...owners]);
     }
-    // The foot of a pin on a breakaway base hangs over its socket on purpose: the print check leaves it out as well.
-    // It lies between the middles of a layer and the one below it, and is one layer's finding.
-    const feet = owners.flatMap(({ footTop, box }) => (footTop === undefined ? [] : [{ footTop, rect: { min: [box.min[0], -box.max[2]], max: [box.max[0], -box.min[2]] } as Rect }]));
     for (const run of closed) {
       const zFrom = (run.from - 1) * layerHeight;
       const zTo = Math.min(top, run.to * layerHeight);
       if (run.kind === "smallIsland" && zTo - zFrom < SMALL_ISLAND_MIN_HEIGHT - 1e-6) continue;
       if (run.sliver && zTo - zFrom < SLIVER_MIN_HEIGHT - 1e-6) continue;
-      if ((run.kind === "overhang" || run.kind === "unsupported" || run.kind === "bridge") && feet.some(({ footTop, rect }) => zFrom - layerHeight / 2 < footTop
-        && run.to === run.from && rectHolds(rect, { min: [run.rect[0], run.rect[1]], max: [run.rect[2], run.rect[3]] }))) continue;
       const weight = Math.max(1e-9, run.area);
       const point = scenePoint(run.sum[0] / weight, run.sum[1] / weight, run.sum[2] / weight);
       const action = run.kind === "overhang" ? "layFlat" : run.kind === "unsupported" || run.kind === "bridge" ? "supportRib" : undefined;
@@ -1300,7 +1335,7 @@ export async function checkLayers(source: readonly WorkplaneShape[], given: Part
       }
       solid = rightWayRound(runtime, solid, created);
       const box = solid.boundingBox();
-      owners.push({ id: ownerId, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] }, volume: solid.volume(), ...(standsOnBreakawayBase(shape) ? { footTop: box.min[1] + BREAKAWAY_FOOT_MM } : {}) });
+      owners.push({ id: ownerId, name: displayShapeName(shape), box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] }, volume: solid.volume(), ...(standsOnBreakawayBase(shape) ? { onBreakawayBase: solid } : {}) });
       solids.push(solid);
       checked.push(shape);
     }
