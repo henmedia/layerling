@@ -53,6 +53,7 @@ import {
 } from "@/lib/surfaceTexture";
 import * as THREE from "three";
 import type { LooseBrick } from "@/lib/surfaceTextureLooseBricks";
+import type { TuftButton, TuftButtonSurface, TuftSeam, TuftStyle } from "@/lib/surfaceTextureTufted";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { groupedShape, mergedPlainGroupMesh, needsPlainGroupMerge, restoreGroupedChildren } from "@/lib/editorBooleans";
 import { canonicalizeShape, cleanNearZero, isNonSolidShape, shapeDepth, shapeHasExtrudeDeform, shapeHasTaper, shapeWidth } from "@/lib/workplaneShapes";
@@ -74,14 +75,15 @@ export type SurfaceTextureWorkerRequest = {
 };
 
 export type SurfaceTextureWorkerResponse =
-  | { requestId: number; positions: Float64Array; stats: SurfaceTextureStats; fill: Float64Array | null; part: Float64Array | null }
+  | { requestId: number; positions: Float64Array; stats: SurfaceTextureStats; fill: Float64Array | null; part: Float64Array | null; under: Float64Array | null }
   | { requestId: number; error: string };
 
 /**
  * The textured body's triangles and, for cracks with gold, the triangles of the gold filling their notch; with the
- * pattern as a part of its own, the triangles of that part (see SurfaceTextureResult.part).
+ * pattern as a part of its own, the triangles of that part and, for tufting's buttons alone, of the body under them (see
+ * SurfaceTextureResult.part and .under).
  */
-export type SurfaceTextureOutcome = { positions: Float64Array; stats: SurfaceTextureStats; fill: Float64Array | null; part: Float64Array | null };
+export type SurfaceTextureOutcome = { positions: Float64Array; stats: SurfaceTextureStats; fill: Float64Array | null; part: Float64Array | null; under: Float64Array | null };
 
 /** The colour the gold of the cracks comes in. */
 export const SURFACE_TEXTURE_GOLD = "#d4a72c";
@@ -184,6 +186,11 @@ export const SURFACE_TEXTURE_LABELS: {
   woodCutHint: Record<SurfaceTextureWoodCut, MessageKey>;
   image: Record<SurfaceTextureImage, MessageKey>;
   tiling: Record<SurfaceTextureTiling, MessageKey>;
+  tuftStyle: Record<TuftStyle, MessageKey>;
+  tuftSeam: Record<TuftSeam, MessageKey>;
+  tuftButton: Record<TuftButton, MessageKey>;
+  /** What tufting's cushions and its buttons are covered with: the buttons have a few more. */
+  tuftSurface: Record<TuftButtonSurface, MessageKey>;
   capStyle: Record<SurfaceTextureCapStyle, MessageKey>;
   capEdge: Record<SurfaceTextureCapEdge, MessageKey>;
   capEdgeHint: Record<SurfaceTextureCapEdge, MessageKey>;
@@ -208,6 +215,7 @@ export const SURFACE_TEXTURE_LABELS: {
     rope: "surfaceTexture.rope",
     weave: "surfaceTexture.weave",
     carbon: "surfaceTexture.carbon",
+    tufted: "surfaceTexture.tufted",
     bark: "surfaceTexture.bark",
     wood: "surfaceTexture.wood",
     grain: "surfaceTexture.grain",
@@ -292,6 +300,21 @@ export const SURFACE_TEXTURE_LABELS: {
     own: "surfaceTexture.imageOwn",
   },
   tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },
+  tuftStyle: { diamond: "surfaceTexture.tuftDiamond", square: "surfaceTexture.tuftSquare", offset: "surfaceTexture.tuftOffset", hexagon: "surfaceTexture.tuftHexagon", channels: "surfaceTexture.tuftChannels", puffer: "surfaceTexture.tuftPuffer" },
+  tuftSeam: { crease: "surfaceTexture.tuftSeamCrease", flat: "surfaceTexture.tuftSeamFlat", cord: "surfaceTexture.tuftSeamCord", stitched: "surfaceTexture.tuftSeamStitched" },
+  tuftButton: { none: "surfaceTexture.tuftButtonNone", round: "surfaceTexture.tuftButtonRound", flat: "surfaceTexture.tuftButtonFlat", ring: "surfaceTexture.tuftButtonRing", faceted: "surfaceTexture.tuftButtonFaceted", square: "surfaceTexture.tuftButtonSquare" },
+  tuftSurface: {
+    smooth: "surfaceTexture.tuftSmooth",
+    leather: "surfaceTexture.tuftLeather",
+    linen: "surfaceTexture.tuftLinen",
+    grooves: "surfaceTexture.grooves",
+    knurl: "surfaceTexture.knurl",
+    honeycomb: "surfaceTexture.honeycomb",
+    dots: "surfaceTexture.bumps",
+    rings: "surfaceTexture.tuftRings",
+    holes: "surfaceTexture.tuftHoles",
+    image: "surfaceTexture.image",
+  },
   capStyle: { auto: "surfaceTexture.capAuto", rows: "surfaceTexture.capRows", rings: "surfaceTexture.capRings" },
   capEdge: { auto: "surfaceTexture.edgeAuto", sharp: "surfaceTexture.edgeSharp", over: "surfaceTexture.edgeOver", fold: "surfaceTexture.edgeFold", bead: "surfaceTexture.edgeBead" },
   capEdgeHint: { auto: "surfaceTexture.edgeAutoHint", sharp: "surfaceTexture.edgeSharpHint", over: "surfaceTexture.edgeOverHint", fold: "surfaceTexture.edgeFoldHint", bead: "surfaceTexture.edgeBeadHint" },
@@ -564,6 +587,7 @@ export function textureSurfacePositions(positions: Float64Array, settings: Surfa
     stats: result.stats,
     fill: result.fill ? surfaceTexturePositions(result.fill) : null,
     part: result.part ? surfaceTexturePositions(result.part) : null,
+    under: result.under ? surfaceTexturePositions(result.under) : null,
   };
 }
 
@@ -574,14 +598,15 @@ export function textureSurfacePositions(positions: Float64Array, settings: Surfa
  * other on the same body, each on the triangles the one before left, so a face keeps the pattern of the layer it belongs
  * to. Regions share a face (Discussion #1579): every layer leaves the regions of the layers after it smooth, so where
  * two overlap the later one's pattern goes, and the faces round them keep the first layer's - or stay smooth, when the
- * first has a region of its own.
+ * first has a region of its own. Tufting's buttons alone are a part of their own only where it is the only layer: the
+ * next one's body would be made of the cushions without them.
  */
 export function surfaceTextureLayersToMake(first: SurfaceTextureSettings, more: readonly SurfaceTextureSettings[]) {
   // The pattern as a part of its own is the first layer's choice for all of them, when they all go one way.
   const patternPart = surfacePatternPartWay(first, more) !== null;
-  const others = more.filter(surfaceTextureLayerPlaced).map((layer) => (layer.patternPart === patternPart ? layer : { ...layer, patternPart }));
+  const others = more.filter(surfaceTextureLayerPlaced).map((layer) => (layer.patternPart === patternPart && !layer.tuftButtonPart ? layer : { ...layer, patternPart, tuftButtonPart: false }));
   const taken = others.flatMap((layer) => layer.faces);
-  const lead = normalizeSurfaceTexture({ ...first, exceptFaces: first.faces.length ? [] : taken, patternPart });
+  const lead = normalizeSurfaceTexture({ ...first, exceptFaces: first.faces.length ? [] : taken, patternPart, tuftButtonPart: first.tuftButtonPart && !others.length });
   const all = [lead, ...others];
   return all.map((layer, index) => {
     const later = all.slice(index + 1).flatMap((other) => (other.region ? [other.region] : []));
@@ -799,15 +824,17 @@ export function surfacePatternBundle(
   look: { color: string; patternName: string },
   createdAt = Date.now(),
   layers: readonly SurfaceTextureSettings[] = [],
+  under: ArrayLike<number> | null = null,
 ): WorkplaneShape | null {
   const normalized = normalizeSurfaceTexture({ ...settings, exceptFaces: [], exceptRegions: [] });
   const more = layers.filter(surfaceTextureLayerPlaced).map((layer) => normalizeSurfaceTexture({ ...layer, exceptRegions: [] }));
   const way = surfacePatternPartWay(normalized, more);
   if (!way || shape.hole || positions.length < 9 || part.length < 9) return null;
-  // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh.
-  const body = way === "outward"
+  // The body: raised, the very body as it was (still a box, still its own settings); cut in, the textured mesh. Under
+  // tufting's buttons alone, the cushions (`under`).
+  const body = way === "outward" && !under
     ? bodyAsPart(shape)
-    : keepDefaultName(shape, canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(positions), locked: false, hidden: false }));
+    : keepDefaultName(shape, canonicalizeShape({ id: createLocalId("mesh"), name: shape.name, kind: "mesh", color: shape.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(under ?? positions), locked: false, hidden: false }));
   const pattern = canonicalizeShape({ id: createLocalId("mesh"), name: look.patternName, kind: "mesh", color: look.color, rotation: 0, rotationX: 0, rotationZ: 0, ...placedMesh(part), locked: false, hidden: false });
   return texturedBundle(shape, [body, pattern], normalized, more, createdAt);
 }
@@ -923,7 +950,7 @@ export function surfaceTextureResultShape(
   if (outcome.stats.nothing) return null;
   if (outcome.part && surfacePatternPartWay(settings, layers)) {
     const color = settings.patternColor || looseBrickColors(previous).brick || surfacePatternColor(settings, source.color);
-    const bundle = surfacePatternBundle(source, outcome.positions, outcome.part, settings, { color, patternName }, createdAt, layers);
+    const bundle = surfacePatternBundle(source, outcome.positions, outcome.part, settings, { color, patternName }, createdAt, layers, outcome.under);
     if (bundle) return bundle;
   }
   return surfaceTexturedShape(source, outcome.positions, settings, createdAt, layers);
@@ -969,7 +996,7 @@ function ensureWorker() {
     window.clearTimeout(entry.timer);
     pending.delete(event.data.requestId);
     if ("error" in event.data) entry.reject(new Error(event.data.error));
-    else entry.resolve({ positions: event.data.positions, stats: event.data.stats, fill: event.data.fill, part: event.data.part });
+    else entry.resolve({ positions: event.data.positions, stats: event.data.stats, fill: event.data.fill, part: event.data.part, under: event.data.under });
   };
   next.onerror = (event) => {
     event?.preventDefault?.();
