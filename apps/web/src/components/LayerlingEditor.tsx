@@ -25333,8 +25333,8 @@ export function LayerlingEditor({
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
@@ -25447,12 +25447,13 @@ export function LayerlingEditor({
       return lightLettersShape(settings, outline, { ...options, onProgress, plan });
     });
     if (!built) return;
-    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign. With no steps left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
-    // The sign takes the body's place: what was changed on it while the sign was built would go with it.
-    if (source && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
+    // The sign takes the body's place: what was changed on it while the sign was built would go with it, and a body that came back
+    // meanwhile was never looked at.
+    if ((source || body) && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
@@ -25468,8 +25469,8 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress, plan }));
     if (!next) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.lightLettersUpdated"))) return;
