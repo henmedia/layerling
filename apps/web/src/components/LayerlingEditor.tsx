@@ -25656,15 +25656,26 @@ export function LayerlingEditor({
     const tool = threadInsertTool;
     if (tool?.kind !== "jig" || !tool.face || tool.busy || drillJigPlaces.length === 0) return;
     const live = shapesRef.current.find((shape) => shape.id === tool.sourceId);
-    if (!live || tool.geometryFingerprint !== projectShapesFingerprint([live])) {
+    if (!live || live.hidden || tool.geometryFingerprint !== projectShapesFingerprint([live])) {
       setNotice(t("threadInsert.status.changed"), true);
       return;
     }
+    const sourceHistoryJump = historyJumpRef.current;
+    const changed = () => {
+      if (historyJumpRef.current !== sourceHistoryJump) return true;
+      const current = shapesRef.current.find((shape) => shape.id === tool.sourceId);
+      return !current || current.hidden || projectShapesFingerprint([current]) !== tool.geometryFingerprint;
+    };
     setThreadInsertTool({ ...tool, busy: true });
     const run = threadInsertRunRef.current;
-    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined, () => threadInsertRunRef.current !== run);
+    const made = await placeDrillJig(tool.face, drillJigPlaces, drillJig, drillJigFrom === "spots" ? spotState?.middle : undefined, () => threadInsertRunRef.current !== run || changed());
     // Made, the jig is selected and the window closes; otherwise it stays open with what was set.
     if (threadInsertRunRef.current !== run) return;
+    if (changed()) {
+      closeThreadInsert();
+      setNotice(t("threadInsert.status.changedWhile"));
+      return;
+    }
     if ("error" in made) setThreadInsertTool((current) => (current ? { ...current, busy: false } : current));
     else closeThreadInsert();
   }, [threadInsertTool, drillJig, drillJigFrom, drillJigPlaces, spotState?.middle, placeDrillJig, closeThreadInsert]);
