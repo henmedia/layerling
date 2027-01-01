@@ -100,7 +100,7 @@ import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -136,6 +136,7 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { mcpToolInsertTest, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
 import { regeneratedSbcBoardShape, sbcBoardOf, sbcBoardShape } from "@/lib/editorSbcBoard";
@@ -25732,6 +25733,26 @@ export function LayerlingEditor({
     [placeTestPiece],
   );
 
+  /** The test print of a tool insert (toolInsertTest.ts, Discussion #2427): the window's button and the MCP tool place it. */
+  const placeToolInsertTest = useCallback(
+    (outline: PocketOutline, settings: ToolInsertSettings, test: Partial<ToolInsertTest>, name?: string, dropped?: () => boolean) => placeTestPiece(
+      async () => {
+        const made = await toolInsertTestShape(outline, settings, test, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        return name ? canonicalizeShape({ ...made, name }) : made;
+      },
+      t("status.toolInsertTestAdded", { field: t("toolInsert.clearance") }),
+      { building: t("toolInsert.building"), failed: t("toolInsert.testFailed") },
+      dropped,
+    ),
+    [placeTestPiece],
+  );
+  // The window stays open, so the insert itself can be made from the same photo; closed meanwhile, nothing is placed.
+  const makeToolInsertTest = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings, test: ToolInsertTest) => {
+    const run = ++toolInsertCreateRunRef.current;
+    const made = await placeToolInsertTest(outline, settings, test, undefined, () => toolInsertCreateRunRef.current !== run);
+    return "error" in made ? made.error : null;
+  }, [placeToolInsertTest]);
+
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
     const current = selectedShapes.length === 1 ? selectedShape : null;
@@ -30358,6 +30379,22 @@ export function LayerlingEditor({
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
         const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
+        // Instead of the insert, its thin test print (Discussion #2427), placed as the window's button places it.
+        if (params.testPrint !== undefined) {
+          const given = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : undefined;
+          const made = await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
+          if ("error" in made) throw new Error(made.error);
+          return {
+            object: mcpShapeSummary(made.shape),
+            pockets: outline.rings.length,
+            size: { width: made.shape.width, depth: made.shape.depth, height: made.shape.height },
+            insertSize: { width: plan.width, depth: plan.depth, height: plan.height },
+            pocketPlaces: mcpToolInsertPockets(outline, settings, order),
+            sensitivity: settings.sensitivity,
+            ...(sheet ? { sheet } : {}),
+            ...(page ? { page } : {}),
+          };
+        }
         const built = await toolInsertShape(outline, settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
@@ -33990,6 +34027,7 @@ export function LayerlingEditor({
     placeFitTest,
     placeBrickFitTest,
     placePipeTestRings,
+    placeToolInsertTest,
     holePatternGroup,
     alignSizeLimit,
     buildSectionSvg,
@@ -39802,6 +39840,7 @@ export function LayerlingEditor({
           selection={toolInsertSelection}
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
+          onTestPrint={makeToolInsertTest}
         />
       ) : null}
       {lightLettersPanelOpen && !historyViewState ? (

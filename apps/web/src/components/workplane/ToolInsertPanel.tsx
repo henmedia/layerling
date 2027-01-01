@@ -87,6 +87,14 @@ import {
 } from "@/lib/toolInsertOutline";
 import { labelOfPocket, labelPathData, loadToolInsertLabelFonts, numberedPockets, pocketSpot, toolInsertLayout, withPocketLabel } from "@/lib/toolInsertLabels";
 import {
+  MAX_TOOL_INSERT_TEST_THICKNESS,
+  MIN_TOOL_INSERT_TEST_THICKNESS,
+  TOOL_INSERT_TEST_DEFAULTS,
+  TOOL_INSERT_TEST_PARTS,
+  toolInsertTestPlan,
+  type ToolInsertTest,
+} from "@/lib/toolInsertTest";
+import {
   deleteToolInsertPreset,
   MAX_TOOL_INSERT_PRESET_NAME,
   readToolInsertPaper,
@@ -216,14 +224,19 @@ function rememberChosen(key: string, chosen: Chosen) {
  * settings and pockets the insert was made with, and its button makes the insert anew where it stands. While the editor
  * is open it still has the photo it was made from, so everything can be changed; from a saved project only the pockets
  * are kept, and choosing the photo again finds them anew.
+ *
+ * Under "Test print" it puts thin pieces on the plate, to try the tools' outlines and the insert's outside edge before
+ * the insert itself is printed; the window stays open for that.
  */
-export function ToolInsertPanel({ workspace, projectId = null, editing = null, selection = null, onClose, onCreate }: {
+export function ToolInsertPanel({ workspace, projectId = null, editing = null, selection = null, onClose, onCreate, onTestPrint }: {
   workspace: WorkplaneWorkspaceSettings;
   projectId?: string | null;
   editing?: { id: string; record: ToolInsertRecord } | null;
   selection?: ToolInsertSelection | null;
   onClose: () => void;
   onCreate: (outline: PocketOutline, settings: ToolInsertSettings) => Promise<string | void>;
+  /** Puts the test print on the plate; gives the sentence why it could not, or null. */
+  onTestPrint?: (outline: PocketOutline, settings: ToolInsertSettings, test: ToolInsertTest) => Promise<string | null>;
 }) {
   useLanguage();
   // Taken once, when the window opens: the editor gives it a new key for another insert.
@@ -261,6 +274,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   // An outline's point being dragged: the pocket's outline as it was shown, the one the point is moved in - with the point
   // just set, if one was -, where the point is, and the corrections, the labels and the picture's frame as they were.
   const [outlineDrag, setOutlineDrag] = useState<{ shown: PocketRing; ring: PocketRing; index: number; at: TracePoint; added: boolean; moved: boolean; startX: number; startY: number; dx: number; dy: number; corrections: PocketCorrection[]; labels: ToolInsertSettings["labels"]; frame: { left: number; top: number; width: number; height: number } } | null>(null);
+  const [test, setTest] = useState<ToolInsertTest>(TOOL_INSERT_TEST_DEFAULTS);
+  const [testOpen, setTestOpen] = useState(false);
+  // Spots in the pockets chosen for the test print, as for those taken out: none stands for all pockets.
+  const [testSpots, setTestSpots] = useState<TracePoint[]>([]);
   const [clickMode, setClickMode] = useState<ClickMode>("grip");
   const [enlarged, setEnlarged] = useState(false);
   // The part of each picture that is shown, zoomed in on; null is the whole picture (Discussion #3084).
@@ -288,6 +305,11 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const change = (patch: Partial<ToolInsertSettings>) => {
     setError("");
     setSettings((current) => ({ ...current, ...patch }));
+  };
+
+  const changeTest = (patch: Partial<ToolInsertTest>) => {
+    setError("");
+    setTest((current) => ({ ...current, ...patch }));
   };
 
   const customWidth = parseLengthInput(paperWidth);
@@ -379,6 +401,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     setCorners(null);
     setOutline(null);
     setDropped([]);
+    setTestSpots([]);
     setCorrections([]);
     setCorrectionSteps([]);
     setOutlineDrag(null);
@@ -475,20 +498,45 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     change(withPocketLabel(settings, ring, patch, `label-${labelCountRef.current}`));
   };
   const ready = Boolean(kept?.rings.length) && !problem && !busy;
-  const create = async () => {
-    if (!kept || !ready || creatingRef.current) return;
-    let activeKept = kept;
+  /** The pockets as they are set now: found anew when a setting changed a moment ago and they are not yet. Null when they cannot be made. */
+  const pocketsNow = (): PocketOutline | null => {
+    if (!kept || !ready) return null;
     const last = outlineInputsRef.current;
-    if (picture && (!last || last.picture !== picture || last.sensitivity !== settings.sensitivity || last.clearance !== settings.clearance || last.smoothing !== settings.smoothing)) {
-      const cached = fieldRef.current;
-      const field = cached && cached.picture === picture && cached.sensitivity === settings.sensitivity ? cached.field : toolField(picture, settings.sensitivity);
-      fieldRef.current = { picture, sensitivity: settings.sensitivity, field };
-      const fresh = pocketOutline(field, settings.clearance, settings.smoothing);
-      outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
-      setOutline(fresh);
-      activeKept = correctedWithout(correctedOutline(fresh, corrections), corrections, dropped);
-      if (!activeKept.rings.length || clashingPockets(activeKept.rings, corrections).rings.length || toolInsertProblemText(toolInsertLayout(activeKept, settings).plan)) return;
+    if (!picture || (last && last.picture === picture && last.sensitivity === settings.sensitivity && last.clearance === settings.clearance && last.smoothing === settings.smoothing)) return kept;
+    const cached = fieldRef.current;
+    const field = cached && cached.picture === picture && cached.sensitivity === settings.sensitivity ? cached.field : toolField(picture, settings.sensitivity);
+    fieldRef.current = { picture, sensitivity: settings.sensitivity, field };
+    const fresh = pocketOutline(field, settings.clearance, settings.smoothing);
+    outlineInputsRef.current = { picture, sensitivity: settings.sensitivity, clearance: settings.clearance, smoothing: settings.smoothing };
+    setOutline(fresh);
+    const found = correctedWithout(correctedOutline(fresh, corrections), corrections, dropped);
+    return !found.rings.length || clashingPockets(found.rings, corrections).rings.length || toolInsertProblemText(toolInsertLayout(found, settings).plan) ? null : found;
+  };
+  /** The test print as it is set, for the pockets given: the chosen ones by their places among them. */
+  const testFor = (pockets: PocketOutline): ToolInsertTest => ({ ...test, pockets: pockets.rings.flatMap((ring, index) => (testSpots.some((spot) => pocketContains(ring, spot)) ? [index] : [])) });
+  const testWanted = testOpen && kept?.box && !problem ? testFor(kept) : null;
+  const testPlan = testWanted && kept ? toolInsertTestPlan(kept, settings, testWanted) : null;
+  const makeTest = async () => {
+    if (!onTestPrint || creatingRef.current) return;
+    const pockets = pocketsNow();
+    if (!pockets) return;
+    creatingRef.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const failed = await onTestPrint(pockets, settings, testFor(pockets));
+      if (failed && mountedRef.current) setError(failed);
+    } catch (reason) {
+      if (mountedRef.current) setError(errorText(reason));
+    } finally {
+      creatingRef.current = false;
+      if (mountedRef.current) setBusy(false);
     }
+  };
+  const create = async () => {
+    if (creatingRef.current) return;
+    const activeKept = pocketsNow();
+    if (!activeKept) return;
     creatingRef.current = true;
     setBusy(true);
     setError("");
@@ -629,6 +677,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     droppedInputsRef.current = inputs;
     if (!before || inputs.every((value, index) => Object.is(value, before[index]))) return;
     setDropped((current) => (current.length ? [] : current));
+    setTestSpots((current) => (current.length ? [] : current));
     // Another scale takes the corrected outlines along; a sheet read from other corners shows the tools elsewhere.
     if (corners !== before[4]) {
       setCorrections((current) => (current.length ? [] : current));
@@ -858,6 +907,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       {kept?.rings.length ? <path className="tool-insert-pocket" d={pocketPathData(kept)} data-testid="tool-insert-pocket" pointerEvents="none" /> : null}
       {droppedRings.length ? <path className="tool-insert-pocket dropped" d={pocketPathData({ rings: droppedRings })} data-testid="tool-insert-pocket-dropped" pointerEvents="none" /> : null}
       {clashing.rings.length ? <path className="tool-insert-pocket clash" d={pocketPathData(clashing)} data-testid="tool-insert-pocket-clash" pointerEvents="none" /> : null}
+      {testWanted?.pockets.length && kept ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: testWanted.pockets.map((index) => kept.rings[index]) })} data-testid="tool-insert-pocket-tested" pointerEvents="none" /> : null}
       {labelFocus && kept?.rings.includes(labelFocus) ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: [labelFocus] })} data-testid="tool-insert-pocket-labelled" pointerEvents="none" /> : null}
       {numbered.length > 1 ? numbered.map(({ spot }, index) => (
         <text key={index} className="tool-insert-number" x={spot.x} y={spot.y} fontSize={numberSize} textAnchor="middle" dominantBaseline="central" pointerEvents="none" aria-hidden="true">{index + 1}</text>
@@ -1166,6 +1216,58 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
         <button className="icon-tag-ok" type="button" disabled={!ready} data-testid="tool-insert-ok" onClick={() => void create()}>
           {busy && (source || keptPockets) ? t("toolInsert.building") : start ? t("toolInsert.update") : t("toolInsert.ok")}
         </button>
+        {onTestPrint && kept?.rings.length ? (
+          <details className="edge-modifier-field tool-insert-test" open={testOpen} data-testid="tool-insert-test" onToggle={(event) => setTestOpen(event.currentTarget.open)}>
+            <summary>{t("toolInsert.test")}</summary>
+            <div className="tool-insert-test-body">
+              <small className="qr-code-note">{t("toolInsert.testHint")}</small>
+              <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.testPart")}>
+                <span {...settingHintProps(t("toolInsert.testPart"), t("toolInsert.testHint"))}>{t("toolInsert.testPart")}</span>
+                <div className="shell-opening-options">
+                  {TOOL_INSERT_TEST_PARTS.map((option) => (
+                    <button key={option} type="button" role="radio" aria-checked={test.part === option} className={test.part === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-test-${option}`} onClick={() => changeTest({ part: option })}>
+                      {t(option === "pockets" ? "toolInsert.part.pockets" : `toolInsert.testPart.${option}`)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <EdgeModifierSlider label={t("toolInsert.testThickness")} value={test.thickness} min={MIN_TOOL_INSERT_TEST_THICKNESS} max={MAX_TOOL_INSERT_TEST_THICKNESS} step={0.2} workspace={workspace} length disabled={busy} onChange={(value) => changeTest({ thickness: value })} />
+              {test.part !== "edge" ? (<>
+                {numbered.length > 1 ? (
+                  <div className="tool-insert-test-pockets" role="group" aria-label={t("toolInsert.testPockets")}>
+                    <span {...settingHintProps(t("toolInsert.testPockets"), t("toolInsert.testPocketsHint"))}>{t("toolInsert.testPockets")}</span>
+                    <div>
+                      {numbered.map(({ ring, spot }, index) => {
+                        const inside = testSpots.filter((entry) => pocketContains(ring, entry));
+                        return (
+                          <button key={index} type="button" aria-pressed={inside.length > 0} aria-label={t("toolInsert.testPocket", { number: index + 1 })} disabled={busy} data-testid={`tool-insert-test-pocket-${index + 1}`} onClick={() => { setError(""); setTestSpots(inside.length ? testSpots.filter((entry) => !inside.includes(entry)) : [...testSpots, spot]); }}>
+                            {index + 1}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <small className="qr-code-note">{t("toolInsert.testPocketsHint")}</small>
+                  </div>
+                ) : null}
+                {settings.grips.length ? (
+                  <label className="qr-code-check">
+                    <input type="checkbox" checked={test.grips} disabled={busy} data-testid="tool-insert-test-grips" onChange={(event) => changeTest({ grips: event.currentTarget.checked })} />
+                    <span>{t("toolInsert.testGrips")}</span>
+                  </label>
+                ) : null}
+                {labelPlaces.length ? (
+                  <label className="qr-code-check">
+                    <input type="checkbox" checked={test.labels} disabled={busy} data-testid="tool-insert-test-labels" onChange={(event) => changeTest({ labels: event.currentTarget.checked })} />
+                    <span>{t("toolInsert.testLabels")}</span>
+                  </label>
+                ) : null}
+              </>) : null}
+              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { width: formatMm(testPlan.plate.width), depth: formatMm(testPlan.plate.depth), height: formatMm(test.thickness) })}</small> : null}
+              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { width: formatMm(testPlan.frame.width), depth: formatMm(testPlan.frame.depth), height: formatMm(test.thickness) })}</small> : null}
+              <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-test-ok" onClick={() => void makeTest()}>{t("toolInsert.testOk")}</button>
+            </div>
+          </details>
+        ) : null}
       </div>
       </>)}
     </MovableToolPanel>

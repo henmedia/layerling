@@ -309,6 +309,8 @@ V poli {{ui:toolInsert.base}} zvolíte, k čemu vložka je:
 
 Řádek pod nastavením uvádí hotovou velikost. {{ui:toolInsert.ok}} postaví vložku doprostřed podložky jako skupinu z podnosu a jeho výřezů: otevřete skupinu, chcete-li jedno lůžko prohloubit, posunout prohlubeň pro prsty nebo změnit podnos. Než začnete velkou vložku tisknout, porovnejte jeden rozměr v pohledu se skutečným nástrojem.
 
+Chcete-li před tiskem velké vložky vyzkoušet, zda vše sedí, otevřete pod tlačítkem {{ui:toolInsert.test}}. Na podložku se položí tenké díly, zprvu o tloušťce 1 mm: lůžka jako deska s otvory skrz naskrz, vnější okraj vložky jako úzký rámeček, který položíte do krabice nebo zásuvky, nebo obojí. Kliknutím na čísla jednotlivých lůžek vytisknete jen ta; prohlubně pro prsty a popisky lze vynechat. U boxu Gridfinity má rámeček rozměr nad nožkami; samotné nožky se nezkoušejí. Okno zůstane otevřené, takže když vše sedí, {{ui:toolInsert.ok}} vytvoří samotnou vložku. Chcete-li pokračovat jiný den, vytvořte i vložku a znovu ji otevřete pomocí {{ui:toolInsert.edit}}.
+
 U {{ui:toolInsert.base.gridfinity}} dá {{ui:toolInsert.magnets}} boxu obvyklé otvory pro magnety 6 × 2 mm pod nožkami, aby držel na základně s magnety. Chcete-li hotovou vložku změnit, vyberte ji a v panelu vlastností klikněte na {{ui:toolInsert.edit}}: okno se znovu otevře s nastavením a lůžky, se kterými byla vytvořena, a {{ui:toolInsert.update}} ji vytvoří znovu na jejím místě. Dokud editor zůstane otevřený, jsou fotky posledních tří vložek stále po ruce a dá se změnit vše; ve znovu otevřeném projektu jsou uložena jen lůžka, takže {{ui:toolInsert.clearance}} a {{ui:toolInsert.smoothing}} zůstanou, jak byly, dokud fotku nevyberete znovu.
 
 ## Wall-System

@@ -23245,6 +23245,49 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   opacity: 0.45;
 }
 
+/* The test print: the pockets to try as small numbered buttons. */
+.tool-insert-test-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tool-insert-test-pockets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-test-pockets > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button[aria-pressed="true"] {
+  color: #fff;
+  background: #2f6fb3;
+  border-color: #2f6fb3;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-panel .tool-insert-clash {
   color: #b3261e;
 }
@@ -23418,6 +23461,7 @@ html[data-theme="dark"] .tool-insert-preset-row > select,
 html[data-theme="dark"] .tool-insert-preset-row > input,
 html[data-theme="dark"] .top-action-body .tool-insert-preset-row > button,
 html[data-theme="dark"] .tool-insert-label-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-test-pockets > div > button:not([aria-pressed="true"]),
 html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
   color: #ddccb9;
   background: #35281b;
@@ -25779,6 +25823,7 @@ html[lang="he"] {
     height: 40px;
   }
 
+  .top-action-body .tool-insert-test-pockets > div > button,
   .top-action-body .tool-insert-preset-row > button {
     min-width: 40px;
     min-height: 40px;
