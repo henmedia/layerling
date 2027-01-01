@@ -157,6 +157,10 @@ describe("a bridged counterbore's mesh", () => {
       expect(bridgeLayersOf([holes])).toHaveLength(holes.hole ? 2 : 0);
       expect(bridgeLayersOf([{ ...holes, hole: true }])).toHaveLength(2);
       expect(bridgeLayersOf([{ ...holes, hole: false }])).toHaveLength(0);
+      // A hidden solid among them is not there.
+      const withHidden = { ...holes, groupedShapes: [...holes.groupedShapes!, box("away", { hidden: true })] };
+      expect(bridgeLayersOf([{ ...withHidden, hole: true }])).toHaveLength(2);
+      expect(bridgeLayersOf([{ ...withHidden, hole: false }])).toHaveLength(0);
       const made = await group(box("plate", {}), bore());
       expect(bridgeLayersOf([made])).toHaveLength(1);
       expect(bridgeLayersOf([{ ...made, groupedShapes: made.groupedShapes!.map((part) => ({ ...part, hidden: part.kind === "counterbore" })) }])).toHaveLength(0);

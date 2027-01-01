@@ -174,7 +174,7 @@ export function bridgeLayersOf(source: readonly WorkplaneShape[]): BridgeLayer[]
       // In a group that is a hole the solid parts cut and its holes leave material; one of nothing but holes is the body
       // they make together. A bundle's parts stay by themselves: its holes cut, and every part does when it is one.
       const bundle = shape.groupOperation === "bundle";
-      const allHoles = children.every((child) => child.hole);
+      const allHoles = children.every((child) => child.hidden || child.hole);
       const childCuts = (child: WorkplaneShape) => (bundle ? cuts || Boolean(child.hole) : allHoles ? cuts : Boolean(child.hole) !== cuts);
       children.forEach((child) => visit(child, toWorld, childCuts(child)));
       return;
