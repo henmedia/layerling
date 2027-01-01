@@ -1984,7 +1984,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
             else low[axis] = cutAt;
           }
           // A cut at an open side would not come back through a moved free wall (#3296).
-          const written = withOffsetFacesWrittenOut(cad, grown, measured.volume);
+          const written = closesToTinyEnd(cad, target) ? null : withOffsetFacesWrittenOut(cad, grown, measured.volume);
           const room = own(cad.common(written === null ? grown : own(written), own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))));
           const around = own(cad.cut(room, target));
           if (written === null) return checked(around, cad.getVolume(room) - bodyVolume);
@@ -2107,7 +2107,7 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
         if (!grown) continue;
         let room = own(grown.solid);
         // The cuts below would not come back through a moved free wall (#3296).
-        const written = withOffsetFacesWrittenOut(cad, room, grown.volume);
+        const written = closesToTinyEnd(cad, solid) ? null : withOffsetFacesWrittenOut(cad, room, grown.volume);
         if (written !== null) room = own(written);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
         const solids = cad.isSolid(room) ? [cad.copy(room)] : cad.getSubShapes(room, "solid");
@@ -2696,6 +2696,16 @@ export function hasHorizontalFlatFace(cad: OcctKernel, solid: ShapeHandle, bound
   return planHasHorizontalFlatFace(horizontalSidewaysPlan(cad, solid, bounds));
 }
 
+/** Whether a body closes to a tiny tangent end, such as the crown of an oval head (#3175). */
+function closesToTinyEnd(cad: OcctKernel, solid: ShapeHandle) {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    return tinyTangentEndFaceIndices(cad, solid, faces, (face, type) => type === "plane" || isPlanarFace(cad, face)).size > 0;
+  } finally {
+    releaseAll(cad, faces);
+  }
+}
+
 /** How far the volume may move when a body's offset faces are written out as free surfaces. */
 const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
 
@@ -2704,7 +2714,8 @@ const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
  * null when it has none or the faces do not close again. Cutting a plane through such a moved face can keep the kernel
  * busy without end (#3296: a smooth loft grown sideways); through the written-out face it takes a moment. The other
  * faces stay what they are, so planes and cylinders are still planes and cylinders. `knownVolume` is the body's volume
- * where it is measured already: through moved faces that alone takes seconds.
+ * where it is measured already: through moved faces that alone takes seconds. Not for a body that closes to a tiny tangent
+ * end, such as an oval head: written out, its crown comes out uneven there (#3175), and cutting it never hung.
  */
 function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
@@ -2858,7 +2869,7 @@ function offsetSolidSidewaysWithPlan(
   const offsetToCut = (piece: ShapeHandle, pieceShrink: boolean, pieceEdges: ShellEdges) => {
     const { solid: moved, volume } = offsetSolidMeasured(cad, piece, distance, pieceShrink, pieceEdges);
     keep(moved);
-    const written = withOffsetFacesWrittenOut(cad, moved, volume);
+    const written = plan.hasTinyEndCap ? null : withOffsetFacesWrittenOut(cad, moved, volume);
     if (written === null) return moved;
     anyWrittenOut = true;
     return keep(written);
