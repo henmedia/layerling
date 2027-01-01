@@ -31836,6 +31836,12 @@ export function LayerlingEditor({
         }
         if (params.brickLoose === true && settings.pattern !== "bricks") throw new Error(`brickLoose is for the pattern bricks, not for ${settings.pattern}`);
         if (Array.isArray(params.layers) && params.layers.some((layer: { brickLoose?: unknown }) => layer.brickLoose === true)) throw new Error("brickLoose needs the bricks to be the only layer");
+        if (params.tuftButtonPart === true) {
+          if (settings.pattern !== "tufted") throw new Error(`tuftButtonPart is for the pattern tufted, not for ${settings.pattern}`);
+          if (!settings.patternPart) throw new Error("tuftButtonPart needs patternPart true");
+          if (settings.tuftButton === "none") throw new Error("tuftButtonPart needs buttons: set tuftButton");
+          if (layerSettings.length > 0) throw new Error("tuftButtonPart needs the tufting to be the only layer");
+        }
         if (settings.brickLoose && settings.pattern === "bricks") {
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");
