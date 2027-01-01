@@ -527,7 +527,10 @@ function gridfinityPlateFloor(swallowtail: boolean, magnets: boolean, magnetDept
  */
 export function withoutStaleBaseplateMagnets<T extends GridfinityShapeFields & { kind?: string; height: number; groupedShapes?: T[] }>(shape: T): T {
   let next = shape;
-  if (shape.kind === "gridfinity" && shape.gridfinityMagnets === true && normalizeGridfinityType(shape.gridfinityType) === "baseplate" && shape.height < GRIDFINITY_BASEPLATE_HEIGHT + GRIDFINITY_FLOOR + plateMagnetDepth(shape) - 0.01) {
+  // A baseplate with a magnet taller than 2 mm opened and saved in 2.0.0 had its height clamped to 8.6 mm
+  // (the standard 2 mm magnet floor): never treat a plate that already has at least that floor as a stale pre-#2236 plate.
+  const floorMagnetDepth = Math.min(plateMagnetDepth(shape), GRIDFINITY_MAGNET_DEPTH);
+  if (shape.kind === "gridfinity" && shape.gridfinityMagnets === true && normalizeGridfinityType(shape.gridfinityType) === "baseplate" && shape.height < GRIDFINITY_BASEPLATE_HEIGHT + GRIDFINITY_FLOOR + floorMagnetDepth - 0.01) {
     next = { ...next, gridfinityMagnets: false };
   }
   if (shape.groupedShapes?.length) {
