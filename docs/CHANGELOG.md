@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Own fonts no longer opens behind the window it was opened from (Discussion #3276, PabloJonesUK):** Picking your own fonts in the font list of **Light letters** opened their window underneath, so it looked as if nothing had happened. It now lies on top, and **Esc** closes it first.
+
 - **FAQ: cutting in one place only (Discussion #3298, freddotu):** The question about splitting only part of a model now also tells how to cut in one spot, say a finger off a figure: a box as a hole and **Group**, or a solid box and **Cut out** with **Keep both pieces** to keep the piece, in every language.
 
 ## 2.0.0
