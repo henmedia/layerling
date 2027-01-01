@@ -35,7 +35,7 @@ import { groupShowsPartPaint, showsForeignPaint } from "@/lib/groupPaint";
 import { coloredSolid, cutterInPartColors, partSolids, partsJoinedInColors, partsSharingGround, shavedFacesInColors } from "@/lib/colorsThroughCuts";
 import { paintedSourceSolid, pieceFaceColors, recoloredSolid, runColors, withFaceColors } from "@/lib/pieceOfPaintedBody";
 import { gridfinityBuiltLabelColor, gridfinityLabelColor, gridfinityLetterMeshes } from "@/lib/gridfinityLetterColor";
-import { acceleratedRaycast, computeBoundsTree } from "three-mesh-bvh";
+import { acceleratedRaycast, computeBoundsTree, MeshBVH } from "three-mesh-bvh";
 import { findPatternPeriod, patternCopies, PATTERN_PERIOD_MIN, type StretchFill, type StretchOptions } from "@/lib/stretchPattern";
 import { groupCanKeepParts, groupedContentScale, groupedPartSizeScale, scaleGroupedVertices, type GroupPartPlacement } from "@/lib/groupScale";
 import { hasThickness } from "@/lib/manifoldSkin";
@@ -6992,6 +6992,16 @@ function measuredWith() {
   return `${manifoldRevision()}|${measuresStandIns() ? 1 : 0}|${textFontsLoaded() ? 1 : 0}|${fontChangeCount()}`;
 }
 
+/** A part as opening its group builds it, without the group's own turn, so it lies along the same axes as the part itself. */
+function openedUpright(part: WorkplaneShape, group: WorkplaneShape, stretch: readonly [number, number, number]): WorkplaneShape {
+  // Keep mixed-group hole semantics: restoreGroupedChildren only turns parts into holes when none of the group's children already cut as holes.
+  const inheritHole = Boolean(group.hole && !group.groupedShapes?.some(cutsAsHoleInGroup));
+  return restoreGroupedChildren({
+    ...group, hole: inheritHole, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
+    groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
+  })[0];
+}
+
 /**
  * How far a part opened out of a resized group is from what the group draws, as a share of the drawn volume or spread:
  * opened, a part takes the group's size by its own measures and keeps those it has in millimetres.
@@ -7002,13 +7012,7 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   const before = known.get(part);
   const using = `${measuredWith()}|${stretch[0]}|${stretch[1]}|${stretch[2]}`;
   if (before?.with === using) return before.deviation;
-  // Opened without the group's own turn, so both are measured along the same axes.
-  // Keep mixed-group hole semantics: restoreGroupedChildren only turns parts into holes when none of the group's children already cut as holes.
-  const inheritHole = Boolean(group.hole && !group.groupedShapes?.some(cutsAsHoleInGroup));
-  const [upright] = restoreGroupedChildren({
-    ...group, hole: inheritHole, groupedShapes: [part], rotation: 0, rotationX: 0, rotationZ: 0, mirrorX: undefined, mirrorY: undefined, mirrorZ: undefined,
-    groupedBaseWidth: shapeWidth(group) / stretch[0], groupedBaseHeight: group.height / stretch[1], groupedBaseDepth: shapeDepth(group) / stretch[2],
-  });
+  const upright = openedUpright(part, group, stretch);
   const drawn = meshMeasures(meshForShape(part), stretch);
   const own = meshMeasures(meshForShape(upright), [1, 1, 1]);
   const off = (value: number, wanted: number) => {
@@ -7019,6 +7023,39 @@ export function openedPartDeviation(part: WorkplaneShape, group: WorkplaneShape,
   const deviation = Math.max(off(own.volume, drawn.volume), ...drawn.spread.map((spread, axis) => off(own.spread[axis], spread)));
   known.set(part, { with: using, deviation });
   return deviation;
+}
+
+/**
+ * Whether a part opened out of a resized group has a surface further than `limit` (mm) from the one the group draws. What
+ * openedPartDeviation does not see: webs, holes or a slot that lie elsewhere, but take away as much as before.
+ */
+export function openedPartLiesElsewhere(part: WorkplaneShape, group: WorkplaneShape, stretch: readonly [number, number, number], limit: number): boolean {
+  const own = meshForShape(openedUpright(part, { ...group, x: 0, z: 0, elevation: 0 }, stretch));
+  const mesh = meshForShape(part);
+  const drawn: MeshData = { ...mesh, vertices: mesh.vertices.map(([x, y, z]) => [x * stretch[0], y * stretch[1], z * stretch[2]]) };
+  const near = (a: readonly number[], b: readonly number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= limit;
+  // Mostly the same triangles in the same order.
+  if (own.faces.length === drawn.faces.length
+    && own.faces.every((face, index) => face.every((corner, at) => near(own.vertices[corner], drawn.vertices[drawn.faces[index][at]])))) return false;
+  const point = new THREE.Vector3();
+  const target = { point: new THREE.Vector3(), distance: 0, faceIndex: 0 };
+  const strays = (from: MeshData, to: MeshData) => {
+    if (!from.faces.length || !to.faces.length) return from.faces.length !== to.faces.length;
+    const positions = new Float32Array(to.faces.length * 9);
+    to.faces.forEach((face, index) => face.forEach((corner, at) => positions.set(to.vertices[corner], index * 9 + at * 3)));
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const tree = new MeshBVH(geometry, { indirect: true });
+    // Corners, the middle of each side and of each face: a hole that moved within a flat face shows by its rim.
+    // Told a limit, the tree still hands out what it finds beyond it in the same leaf.
+    const off = (x: number, y: number, z: number) => (tree.closestPointToPoint(point.set(x, y, z), target, 0, limit)?.distance ?? Infinity) > limit;
+    return from.vertices.some(([x, y, z]) => off(x, y, z)) || from.faces.some((face) => {
+      const [a, b, c] = face.map((corner) => from.vertices[corner]);
+const midway = (p: readonly number[], q: readonly number[]) => off((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2);
+      return off((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3) || midway(a, b) || midway(b, c) || midway(c, a);
+    });
+  };
+  return strays(own, drawn) || strays(drawn, own);
 }
 
 /** From which deviation on (openedPartDeviation) a group stretched evenly is cut as it is drawn: the STEP file and the edge tool then have its parts just as exact. */

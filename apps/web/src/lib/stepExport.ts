@@ -29,7 +29,7 @@ import { enclosurePartSolid } from "@/lib/enclosureSolid";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
-import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
+import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, openedPartLiesElsewhere, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
@@ -1433,6 +1433,8 @@ type PartOrigin = { part: WorkplaneShape; group: WorkplaneShape; stretch: readon
 const partOrigins = new WeakMap<WorkplaneShape, PartOrigin>();
 /** Groups the editor opened when it cut the group they are in: their parts are drawn at the size opening gave them. */
 const openedByTheCut = new WeakSet<WorkplaneShape>();
+/** For such a group in a cut group that was resized afterwards: the group as it was cut, and the stretch of the one round it, which its parts are drawn with. */
+const stretchedSinceTheCut = new WeakMap<WorkplaneShape, { asCut: WorkplaneShape; group: WorkplaneShape; stretch: readonly [number, number, number] }>();
 
 /**
  * Marks the groups in a cut group that were resized before the cut and carry no mesh of their own, where the editor cut
@@ -1454,16 +1456,27 @@ function openedGroupParts(group: WorkplaneShape): WorkplaneShape[] {
     group.groupedShapes!.forEach((part, index) => {
       // A thread is drawn at the size opening gives it (groupedThreadAtStretch); a group in the group is opened in its turn.
       if (part.kind !== "thread" && !part.groupedShapes?.length) partOrigins.set(opened[index], { part, group, stretch });
+      else if (openedByTheCut.has(opened[index])) stretchedSinceTheCut.set(opened[index], { asCut: part, group, stretch });
+    });
+  }
+  const since = stretchedSinceTheCut.get(group);
+  if (since) {
+    restoreGroupedChildren(since.asCut).forEach((part, index) => {
+      if (part.kind !== "thread" && !part.groupedShapes?.length) partOrigins.set(opened[index], { part, group: since.group, stretch: since.stretch });
     });
   }
   return opened.filter((child) => !child.hidden);
 }
 
+/** How far (mm) the surface of an opened part may lie from the drawn one. The facets of round faces alone come to 0.06. */
+const OPENED_PART_GAP = 0.1;
+
 /**
  * Whether an opened part differs from what its group is drawn as. Opened, a part takes the group's size by its own
  * measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The drawing
  * stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a small
- * difference (a rounding that stays round) is left: only an opened part keeps its flat faces and true circles then.
+ * difference in volume is left where the surfaces lie as drawn: only an opened part keeps its flat faces and true circles
+ * then. The volume alone does not tell: the webs of a stencil lay 5.8 mm beside the drawn ones with 1 % less volume.
  */
 function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap<WorkplaneShape, WeakMap<WorkplaneShape, boolean>>): boolean {
   // A stored body is stretched with its box, unless its treated edges keep their size.
@@ -1474,7 +1487,7 @@ function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap
   const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
   let differs: boolean;
   try {
-    differs = openedPartDeviation(part, group, stretch) > tolerance;
+    differs = openedPartDeviation(part, group, stretch) > tolerance || openedPartLiesElsewhere(part, group, stretch, OPENED_PART_GAP);
   } catch (error) {
     throwIfKernelBroken(error);
     differs = false;
