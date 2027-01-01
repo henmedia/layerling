@@ -247,7 +247,7 @@ function shellByOpenedCavity(cad: OcctKernel, solid: ShapeHandle, open: ShapeHan
  * body with sharp edges, grown over its open faces like shellByExtension, and cut from the body as it
  * is: the outside keeps its roundings.
  */
-function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, preSharpExtended?: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null) {
+function shellBySharpenedExtension(cad: OcctKernel, solid: ShapeHandle, sharp: ShapeHandle | null, openings: ShellOpenings, wall: number, tolerance: number, joinType: JoinType.Arc | JoinType.Intersection, preSharpExtended?: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null) {
   if (preSharpExtended) {
     const prepared = preSharpExtended();
     if (!prepared) throw new Error("invalid shell");
@@ -378,6 +378,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Computed lazily because adaptive volume integration on B-spline blends takes ~400 ms.
     let cachedSolidVolume: number | null = null;
     const getSolidVolume = () => (cachedSolidVolume ??= cad.getVolume(solid));
+    // Of a body with a moved wall only the meshes are asked where they tell for certain: its volume takes up to a minute.
+    let solidMesh: ReturnType<typeof heldByMesh> | undefined;
+    const isLessThanSolid = (body: ShapeHandle): boolean => {
+      solidMesh ??= cachedSolidVolume === undefined && hasMovedFace(cad, solid) ? heldByMesh(cad, solid) : null;
+      const clear = solidMesh && volumeClearOf(cad, body, solidMesh.volume, solidMesh.slack);
+      if (solidMesh && clear !== null) return clear < solidMesh.volume;
+      const volume = volumeAgainst(cad, body, getSolidVolume());
+      return volume > 0 && volume < getSolidVolume() * (1 - 1e-6);
+    };
     if (open.some((face) => cad.surfaceType(face) !== "plane")) {
       const merged = unifyForPlanarOpenings(cad, solid, openings, getSolidVolume(), owned);
       if (merged) {
@@ -403,7 +412,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
     let cachedTargetBounds: BoundingBox | null = null;
-    const getTargetBase = () => ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
+    // Of a body with a moved wall left to checkedOffsetMeasured, which asks the kernel only where the meshes cannot tell.
+    const baseOf = (body: ShapeHandle) => (hasMovedFace(cad, body) ? undefined : { volume: cad.getVolume(body), bounds: cad.getBoundingBox(body, false) });
+    const getTargetBase = () => hasMovedFace(cad, target) ? undefined : ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
     const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
       // worked out once for every (joinType, tolerance) try below.
@@ -415,7 +426,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended !== undefined) return extended;
         try {
           extended = extendOverOpenings(cad, target, open, wall);
-          if (extended !== null) extendedBase = { volume: cad.getVolume(extended), bounds: cad.getBoundingBox(extended, false) };
+          if (extended !== null) extendedBase = baseOf(extended);
           return extended;
         } catch (error) {
           if (extended !== null && extended !== undefined) releaseAll(cad, [extended]);
@@ -429,7 +440,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         const grown = extendedOverOpen();
         return (sharpExtended = grown !== null ? withoutSmallOutsideRounds(cad, grown, wall) : null);
       };
-      let sharpOpenGrown: { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null | undefined;
+      let sharpOpenGrown: { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null | undefined;
       const sharpOpenHandles: ShapeHandle[] = [];
       const preSharpExtended = () => {
         if (sharpOpenGrown !== undefined) return sharpOpenGrown;
@@ -443,7 +454,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           const grown = extendOverOpenings(cad, s, sOpen, wall);
           if (grown === null) return (sharpOpenGrown = null);
           sharpOpenHandles.push(grown);
-          return (sharpOpenGrown = { grown, open: sOpen, base: { volume: cad.getVolume(grown), bounds: cad.getBoundingBox(grown, false) } });
+          return (sharpOpenGrown = { grown, open: sOpen, base: baseOf(grown) });
         } catch (error) {
           if (mustSurface(error)) throw error;
           return (sharpOpenGrown = null);
@@ -458,7 +469,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -509,8 +520,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
             let handedOn = false;
             try {
               result = build();
-              const volume = shapeIsValid(cad, result) ? volumeAgainst(cad, result, getSolidVolume()) : 0;
-              const skin = volume > 0 && volume < getSolidVolume() * (1 - 1e-6) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
+              const skin = shapeIsValid(cad, result) && isLessThanSolid(result) ? (open.length > 0 && wall === thickness ? skinOf(cad, target, result) : "sound") : "broken";
               if (skin === "torn" && torn === null) {
                 handedOn = true;
                 owned.push((torn = result));
@@ -3217,7 +3227,7 @@ function offsetSolidSidewaysWithPlan(
         const reach = keep(slab(index === 0 ? bounds.ymin - margin : bottom, index === layerCount - 1 ? bounds.ymax + margin : top));
         // A cut leaves faces split where they used to run on; OCCT's offset fails on those, so they are merged first.
         layer = keep(cad.unifySameDomain(keep(cad.common(solid, reach))));
-        if (!(cad.getVolume(layer) > 0)) continue;
+        if (!(volumeAgainst(cad, layer, 0) > 0)) continue;
       }
       if (shrink) {
         // When shrinking with sharp corners on a body that has a tiny tangent closing disc (e.g. an oval head, #3175),
@@ -3254,7 +3264,7 @@ function offsetSolidSidewaysWithPlan(
     let handedOn = false;
     try {
       const held = !shapeIsValid(cad, result) ? null
-        : layers.length > 1 ? { volume: cad.getVolume(result), base: cad.getVolume(solid) }
+        : layers.length > 1 && !hasMovedFace(cad, solid) ? { volume: cad.getVolume(result), base: cad.getVolume(solid) }
           : layerCount === 1 && grownVolume ? grownVolume : heldBeside(result, solid);
       const { volume, base: baseVolume } = held ?? { volume: 0, base: 0 };
       if (volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6))) {

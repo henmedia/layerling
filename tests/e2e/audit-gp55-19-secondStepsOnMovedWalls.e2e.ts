@@ -65,6 +65,16 @@ describe("a second step on a body with a moved free wall", () => {
     expect(Math.abs(meshed(cad, hollow).volume - 6613)).toBeLessThan(10);
   });
 
+  it("says without that wait that it can neither be hollowed nor slimmed with a hole in its floor", async () => {
+    const cad = await initOffsetSidewaysKernel();
+    const body = cad.cut(grownBlock(cad), cad.makeBoxFromCorners({ x: -2, y: -3, z: -2 }, { x: 3, y: 7, z: 3 }));
+    const asked = askedOver(cad, hasMoved(cad));
+    expect(() => shellSolid(cad, body, 1, ["top"], "round")).toThrow();
+    expect(asked).toEqual([]);
+    expect(() => offsetSolidSideways(cad, body, 1, true, "round")).toThrow();
+    expect(asked).toEqual([]);
+  });
+
   it("says at once that it cannot be grown a second time", async () => {
     const cad = await initOffsetSidewaysKernel();
     const body = grownBlock(cad);
