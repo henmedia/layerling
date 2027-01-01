@@ -797,6 +797,10 @@ function folder_name_ok(string $segment, bool $allowReserved = false): bool
     if ($segment === '' || $segment === '.' || $segment === '..' || $segment[0] === '.') {
         return false;
     }
+    // Bytes that are not UTF-8 would be listed with other letters than the folder has, and no page could open it.
+    if (preg_match('//u', $segment) !== 1) {
+        return false;
+    }
     // 80 as the page counts it (storeFolderName.ts, `trimmed.length`): UTF-16 units, not bytes, so a name in
     // umlauts or Chinese that the page accepts is not refused here.
     if (utf16_length($segment) > 80) {
