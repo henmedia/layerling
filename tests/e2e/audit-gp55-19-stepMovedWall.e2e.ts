@@ -78,6 +78,8 @@ describe("a body with a moved free wall in the STEP export", () => {
       const text = await blob.text();
       expect(text.match(/MANIFOLD_SOLID_BREP/g)).toHaveLength(1);
       expect(asked).toBe(0);
+      // The round hole is in the file, and only where it was asked for: its wall is the one cylinder there.
+      expect(text.includes("CYLINDRICAL_SURFACE")).toBe(shapes[0] === group);
     }
   });
 });
