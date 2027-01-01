@@ -1,6 +1,12 @@
+import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { brickHasBore, brickSettings } from "@/lib/brick";
+import { gridfinityLabelOutsideSlot, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
+import { latticeTowerSettings } from "@/lib/latticeTower";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { skadisDividerPlan } from "@/lib/skadisGeometry";
+import { channelDovetailPlan } from "@/lib/uChannelDovetail";
+import { shapeSupportsTaper } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -13,6 +19,48 @@ type Answer = { object?: { id?: unknown; kind?: unknown }; slide?: { stops?: unk
 
 const given = (value: unknown) => value !== undefined && value !== null;
 
+/** What leans or twists a body (workplaneShapes.ts): no table names their kinds, and a kind without them drops them. */
+const TAPER_KEYS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperAngleWidth", "taperAngleDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ"] as const;
+
+/** The settings of `names` that were given and switch something on: a 0, a false or "none" asks for nothing. */
+const asked = (params: Record<string, unknown>, names: readonly string[]) => names.filter((name) => given(params[name]) && params[name] !== 0 && params[name] !== false && params[name] !== "none");
+
+/** Settings that came with 2.0.0 and need another setting beside them, or another part of the same shape. */
+function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>): string[] {
+  const notes: string[] = [];
+  const say = (names: readonly string[], why: string) => { if (names.length) notes.push(`${names.join(", ")} had no effect: ${why}.`); };
+  if (!shapeSupportsTaper(shape.kind)) say(asked(params, TAPER_KEYS), `a ${shape.kind} cannot be tapered, twisted or leaned`);
+  if (shape.kind === "gridfinity") {
+    const heights = ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"];
+    if (shape.gridfinityLabelCatch !== true) say(heights.filter((name) => given(params[name])), "it needs gridfinityLabelCatch: true");
+    else if ([...heights, "gridfinityLabelCatch"].some((name) => given(params[name]))) {
+      const labels = gridfinitySwapLabels(shape);
+      if (!labels.length) say(asked(params, ["gridfinityLabelCatch", ...heights]), "no label has a slot to hold it in: set gridfinityLabelSwap with a label shelf, or a wall label such as gridfinityLabelOutsideBack");
+      else {
+        if (labels.every(({ shelf }) => gridfinityLabelOutsideSlot(shelf))) say(asked(params, ["gridfinityLabelCatchShelf"]), "no label shelf has a slot (gridfinityLabelSwap)");
+        if (!labels.some(({ shelf }) => gridfinityLabelOutsideSlot(shelf))) say(asked(params, ["gridfinityLabelCatchWall"]), "no outside wall takes a label (gridfinityLabelOutsideBack and its like)");
+      }
+    }
+  }
+  if (shape.kind === "brick" && asked(params, ["brickPlayBore"]).length && !brickHasBore(brickSettings(shape))) {
+    say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
+  }
+  if (shape.kind === "latticeTower") {
+    const { towerPart } = latticeTowerSettings(shape);
+    if (towerPart !== "section" && towerPart !== "top") say(asked(params, ["towerFaceTop"]), `only a section and a top get narrower, not a ${towerPart}`);
+    if (towerPart !== "wallBracket") say(asked(params, ["towerReach", "towerBracketHeight"]), "only towerPart wallBracket has them");
+  }
+  if (shape.kind === "skadis" && params.skadisPieceScrews === true && shape.skadisPieceScrews !== true) {
+    notes.push("skadisPieceScrews had no effect: it needs skadisPart board with screw holes, split with skadisSplitBed.");
+  }
+  if (shape.kind === "bentTube" && asked(params, ["channelDovetail", "channelDovetailGap"]).length) {
+    const { mode } = channelDovetailPlan(bentTubeSettings(shape));
+    if (mode === "none") say(asked(params, ["channelDovetail", "channelDovetailGap"]), "the dovetail ends need bentTubeProfile uChannel without its lid, wide and high enough, and enough straight run at the ends (see channelDovetail)");
+    else if (mode === "end") say(asked(params, ["channelDovetailGap"]), "only a socket carries the gap (channelDovetail start or both)");
+  }
+  return notes;
+}
+
 /** One sentence for the answer to `action`, or null where every setting it was given did something. */
 export function idleSettingNote(action: string, params: Record<string, unknown>, answer: unknown, shapes: readonly WorkplaneShape[]): string | null {
   if (!answer || typeof answer !== "object") return null;
@@ -23,6 +71,9 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if (action === "make_lid" && !slide?.stopBumps) {
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
+  }
+  if (action === "make_lid" && params.stackNoFoot === true && ((params.stackTop !== true && params.stackTop !== "true") || params.type === "flat")) {
+    return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, and a flat lid has none.";
   }
   if (action === "hollow_object" && params.dividerInsert !== true) {
     const idle = ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
@@ -86,6 +137,7 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
       if (given(params.boreTeeth) && form !== "spline") notes.push("boreTeeth had no effect: it only applies when boreForm is spline.");
       if (given(params.boreFlat) && form === "round") notes.push("boreFlat had no effect: it needs boreForm d, doubleD, spline or keyway.");
     }
+    if (shape) notes.push(...idleNewSettings(shape, params));
     if (notes.length) return notes.join(" ");
   }
   return null;
