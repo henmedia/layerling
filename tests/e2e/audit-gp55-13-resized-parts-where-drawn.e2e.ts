@@ -137,4 +137,12 @@ describe("the STEP file of an unevenly resized bundle or group has its parts whe
     expect(even.text).toContain("CYLINDRICAL_SURFACE");
     expect(even.text).not.toContain("B_SPLINE_SURFACE");
   }, 60000);
+
+  // Their surfaces are not compared one by one (hasNothingToShift): a pegboard of a hundred took three seconds longer.
+  it("has balls, cylinders and cones where they are drawn", async () => {
+    for (const more of [{}, { rotation: 90 }, { rotationX: 35 }]) {
+      const made = await together([part("cylinder", more), part("cone", { x: 60, ...more }), part("sphere", { x: 120 })], true);
+      expect((await gap(resized(made, [1.4, 0.8, 1]))).gap, JSON.stringify(more)).toBeLessThan(0.15);
+    }
+  }, 60000);
 });

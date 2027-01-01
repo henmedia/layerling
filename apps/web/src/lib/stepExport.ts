@@ -34,7 +34,7 @@ import { exportColorKey } from "@/lib/exportColors";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
-import { shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
 import {
   classifyStepSource as classifyStepSourceBase,
   EXACT_KINDS,
@@ -1475,6 +1475,19 @@ function openedGroupParts(group: WorkplaneShape): WorkplaneShape[] {
 const OPENED_PART_GAP = 0.1;
 
 /**
+ * A ball, cylinder or cone standing along the axes, without a measure of its own in millimetres: with its box it lies where
+ * it is drawn. Comparing the surfaces takes some 30 ms each, as its sides are counted anew at the new size, and a pegboard
+ * has hundreds of them.
+ */
+function hasNothingToShift(part: WorkplaneShape) {
+  const along = !part.rotationX && !part.rotationZ && Math.abs((part.rotation ?? 0) % 90) < 1e-9;
+  if (!along || shapeHasShapeDeform(part) || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return false;
+  return part.kind === "sphere"
+    || (part.kind === "cylinder" && shapeCylinderSlice(part) === undefined && shapeDrillPointAngle(part) === undefined)
+    || (part.kind === "cone" && !part.topRadius);
+}
+
+/**
  * Whether an opened part differs from what its group is drawn as. Opened, a part takes the group's size by its own
  * measures and keeps those it has in millimetres: a tube its wall, a bore its depth, a frame its bars. The drawing
  * stretches them along, so an evenly enlarged tube hole was 28 % too small in the file. Stretched unevenly, a small
@@ -1490,7 +1503,8 @@ function openedPartDiffers({ part, group, stretch }: PartOrigin, cache?: WeakMap
   const tolerance = stretchIsEven(stretch) ? 1e-3 : 0.02;
   let differs: boolean;
   try {
-    differs = openedPartDeviation(part, group, stretch) > tolerance || openedPartLiesElsewhere(part, group, stretch, OPENED_PART_GAP);
+    differs = openedPartDeviation(part, group, stretch) > tolerance
+      || (!stretchIsEven(stretch) && !hasNothingToShift(part) && openedPartLiesElsewhere(part, group, stretch, OPENED_PART_GAP));
   } catch (error) {
     throwIfKernelBroken(error);
     differs = false;
