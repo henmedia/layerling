@@ -1985,6 +1985,8 @@ export async function exportLylProject(input: LylProjectExportInput) {
   let hasPhotoSettingPicture = false;
   const poolFits = () => references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
   const addState = (id: string, parts: StateParts) => {
+    // More bodies than the reader takes: refused here, not written and then refused on opening.
+    if (parts.nodes.length > LYL_LIMITS.objectsPerState) throw new Error(PROJECT_TOO_LARGE_TEXT);
     if (parts.hasPhotoPicture) hasPhotoSettingPicture = true;
     const listed = parts.nodes.map((text, index) => {
       let number = numbers.get(text);
