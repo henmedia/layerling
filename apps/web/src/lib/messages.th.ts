@@ -8870,6 +8870,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "กำลังบันทึก เหลือ {seconds} วินาที: ขยับเมาส์ 3 มิติตอนนี้",
   "workspace.spaceMouseReportDone": "บันทึกแล้ว: เฉลี่ยหมุน {turn}°/วินาที และเคลื่อนที่ {move} มม./วินาที",
   "workspace.spaceMouseReportSave": "บันทึกรายงาน",
+  "spaceMouseTooFast.title": "เมาส์ 3D เร็วเกินไปหรือไม่",
+  "spaceMouseTooFast.body": "3DxWare อาจกำลังพากล้องบินผ่านฉาก สำหรับการทำงานกับชิ้นส่วน ให้เปิดการตั้งค่าของ 3DxWare สำหรับ Layerling แล้วตั้งโหมดการนำทางเป็น Object Mode",
   "workspace.spaceMouse3dx": "ผ่าน 3DxWare",
   "workspace.spaceMouseStopAtTop": "หยุดการเอียงที่ด้านบนและด้านล่าง",
   "workspace.spaceMouseStopAtTopHint": "การเอียงจะดำเนินต่อข้ามจุดสูงสุด หากทำเครื่องหมายที่ “หยุดการเอียงที่ด้านบนและด้านล่าง” จะหยุดเมื่อมองตรงจากด้านบนและตรงจากด้านล่าง เหมือนกับเมาส์",

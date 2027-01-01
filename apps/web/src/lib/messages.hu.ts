@@ -8876,6 +8876,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Felvétel folyik, még {seconds} mp: most mozgasd a 3D egeret.",
   "workspace.spaceMouseReportDone": "Felvéve: átlagosan {turn}°/s forgás és {move} mm/s mozgás.",
   "workspace.spaceMouseReportSave": "Jelentés mentése",
+  "spaceMouseTooFast.title": "Túl gyors a 3D egér?",
+  "spaceMouseTooFast.body": "Lehet, hogy a 3DxWare átrepíti a kamerát a jeleneten. Ha alkatrészeken dolgozol, nyisd meg a 3DxWare Layerlinghez tartozó beállításait, és állítsd a navigációs módot Object Mode-ra.",
   "workspace.spaceMouse3dx": "3DxWare-en keresztül",
   "workspace.spaceMouseStopAtTop": "A döntés megállítása felül és alul",
   "workspace.spaceMouseStopAtTopHint": "A döntés a legmagasabb ponton túl is folytatódik; ha a(z) „A döntés megállítása felül és alul” be van jelölve, pontosan felülnézetben és alulnézetben megáll, mint az egérrel.",

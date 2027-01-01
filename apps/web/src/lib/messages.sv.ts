@@ -8980,6 +8980,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Spelar in, {seconds} s kvar: rör 3D-musen nu.",
   "workspace.spaceMouseReportDone": "Inspelat: i snitt {turn}°/s vridning och {move} mm/s förflyttning.",
   "workspace.spaceMouseReportSave": "Spara rapport",
+  "spaceMouseTooFast.title": "Är 3D-musen för snabb?",
+  "spaceMouseTooFast.body": "3DxWare kanske flyger kameran genom scenen. När du arbetar med delar öppnar du 3DxWares inställningar för Layerling och ställer navigeringsläget på Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouseStopAtTop": "Stoppa lutningen högst upp och längst ner",
   "workspace.spaceMouseStopAtTopHint": "Lutningen fortsätter över toppen; med ”Stoppa lutningen högst upp och längst ner” ikryssat slutar den rakt ovanifrån och rakt underifrån, som med musen.",

@@ -8870,6 +8870,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "기록 중, {seconds}초 남음: 지금 3D 마우스를 움직이세요.",
   "workspace.spaceMouseReportDone": "기록됨: 평균 회전 {turn}°/초, 이동 {move} mm/초.",
   "workspace.spaceMouseReportSave": "보고서 저장",
+  "spaceMouseTooFast.title": "3D 마우스가 너무 빠른가요?",
+  "spaceMouseTooFast.body": "3DxWare가 카메라를 장면 속으로 날아다니게 하고 있을 수 있습니다. 부품 작업에는 3DxWare의 Layerling 설정을 열고 탐색 모드를 Object Mode로 설정하세요.",
   "workspace.spaceMouse3dx": "3DxWare 사용",
   "workspace.spaceMouseStopAtTop": "기울이기를 맨 위와 맨 아래에서 멈추기",
   "workspace.spaceMouseStopAtTopHint": "기울이기는 맨 위를 넘어 계속됩니다. “기울이기를 맨 위와 맨 아래에서 멈추기”에 체크하면 마우스처럼 바로 위와 바로 아래에서 멈춥니다.",

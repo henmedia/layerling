@@ -9587,6 +9587,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "جارٍ التسجيل، بقي {seconds} ث: حرّك الفأرة ثلاثية الأبعاد الآن.",
   "workspace.spaceMouseReportDone": "تم التسجيل: في المتوسط {turn}°/ث دوران و{move} مم/ث حركة.",
   "workspace.spaceMouseReportSave": "حفظ التقرير",
+  "spaceMouseTooFast.title": "هل الفأرة ثلاثية الأبعاد سريعة جدًا؟",
+  "spaceMouseTooFast.body": "ربما يطير 3DxWare بالكاميرا عبر المشهد. للعمل على القطع، افتح إعدادات 3DxWare الخاصة بـ Layerling واضبط وضع التنقل على Object Mode.",
   "workspace.spaceMouse3dx": "عبر 3DxWare",
   "workspace.spaceMouseStopAtTop": "إيقاف الإمالة عند الأعلى والأسفل",
   "workspace.spaceMouseStopAtTopHint": "تستمر الإمالة بعد أعلى نقطة؛ وعند تحديد «إيقاف الإمالة عند الأعلى والأسفل» تتوقف عند النظر من الأعلى تمامًا ومن الأسفل تمامًا، كما مع الفأرة العادية.",

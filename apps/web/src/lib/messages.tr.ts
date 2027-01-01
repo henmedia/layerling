@@ -8870,6 +8870,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Kaydediliyor, {seconds} sn kaldı: 3D fareyi şimdi hareket ettirin.",
   "workspace.spaceMouseReportDone": "Kaydedildi: ortalama {turn}°/sn dönme ve {move} mm/sn hareket.",
   "workspace.spaceMouseReportSave": "Raporu kaydet",
+  "spaceMouseTooFast.title": "3D fare çok mu hızlı?",
+  "spaceMouseTooFast.body": "3DxWare kamerayı sahnenin içinde uçuruyor olabilir. Parçalar üzerinde çalışmak için 3DxWare'in Layerling ayarlarını açın ve gezinme modunu Object Mode yapın.",
   "workspace.spaceMouse3dx": "3DxWare üzerinden",
   "workspace.spaceMouseStopAtTop": "Eğmeyi üstte ve altta durdur",
   "workspace.spaceMouseStopAtTopHint": "Eğme en üst noktanın ötesine de devam eder; “Eğmeyi üstte ve altta durdur” işaretliyse fareyle olduğu gibi tam üstten ve tam alttan görünümde durur.",

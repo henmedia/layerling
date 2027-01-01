@@ -8885,6 +8885,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "Enregistrement, encore {seconds} s : bougez la souris 3D maintenant.",
   "workspace.spaceMouseReportDone": "Enregistré : en moyenne {turn}°/s de rotation et {move} mm/s de déplacement.",
   "workspace.spaceMouseReportSave": "Enregistrer le rapport",
+  "spaceMouseTooFast.title": "La souris 3D est-elle trop rapide ?",
+  "spaceMouseTooFast.body": "3DxWare fait peut-être voler la caméra à travers la scène. Pour travailler sur des pièces, ouvrez les réglages de 3DxWare pour Layerling et choisissez le mode de navigation Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouseStopAtTop": "Arrêter l'inclinaison en haut et en bas",
   "workspace.spaceMouseStopAtTopHint": "L'inclinaison continue au-delà du sommet ; avec « Arrêter l'inclinaison en haut et en bas » coché, elle s'arrête à la verticale, vue de dessus et de dessous, comme avec la souris.",

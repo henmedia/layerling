@@ -8888,6 +8888,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "workspace.spaceMouseReportRecording": "Aufnahme läuft, noch {seconds} s: jetzt die 3D-Maus bewegen.",
   "workspace.spaceMouseReportDone": "Aufgenommen: im Mittel {turn}°/s Drehung und {move} mm/s Bewegung.",
   "workspace.spaceMouseReportSave": "Bericht speichern",
+  "spaceMouseTooFast.title": "Ist die 3D-Maus zu schnell?",
+  "spaceMouseTooFast.body": "Vielleicht fliegt 3DxWare die Kamera durch die Szene. Für die Arbeit an Teilen öffne die Einstellungen von 3DxWare für Layerling und stelle den Navigationsmodus auf Object Mode (Objektmodus).",
   "workspace.spaceMouse3dx": "Über 3DxWare",
   "workspace.spaceMouseStopAtTop": "Kippen oben und unten anhalten",
   "workspace.spaceMouseStopAtTopHint": "Das Kippen geht über den höchsten Punkt hinweg weiter; mit „Kippen oben und unten anhalten“ endet es senkrecht von oben und von unten, wie mit der Maus.",

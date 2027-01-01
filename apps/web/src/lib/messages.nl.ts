@@ -8889,6 +8889,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "workspace.spaceMouseReportRecording": "Opname loopt, nog {seconds} s: beweeg nu de 3D-muis.",
   "workspace.spaceMouseReportDone": "Opgenomen: gemiddeld {turn}°/s draaien en {move} mm/s bewegen.",
   "workspace.spaceMouseReportSave": "Rapport opslaan",
+  "spaceMouseTooFast.title": "Is de 3D-muis te snel?",
+  "spaceMouseTooFast.body": "Misschien laat 3DxWare de camera door de scène vliegen. Open voor het werken aan onderdelen de instellingen van 3DxWare voor Layerling en zet de navigatiemodus op Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouseStopAtTop": "Kantelen boven en onder stoppen",
   "workspace.spaceMouseStopAtTopHint": "Het kantelen gaat over het hoogste punt door; met “Kantelen boven en onder stoppen” aangevinkt eindigt het recht van boven en recht van onderen, zoals met de muis.",

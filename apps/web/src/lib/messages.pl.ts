@@ -9298,6 +9298,8 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "Nagrywanie, zostało {seconds} s: poruszaj teraz myszą 3D.",
   "workspace.spaceMouseReportDone": "Nagrano: średnio {turn}°/s obrotu i {move} mm/s ruchu.",
   "workspace.spaceMouseReportSave": "Zapisz raport",
+  "spaceMouseTooFast.title": "Czy mysz 3D jest za szybka?",
+  "spaceMouseTooFast.body": "Być może 3DxWare przelatuje kamerą przez scenę. Do pracy nad częściami otwórz ustawienia 3DxWare dla Layerling i ustaw tryb nawigacji na Object Mode.",
   "workspace.spaceMouse3dx": "Przez 3DxWare",
   "workspace.spaceMouseStopAtTop": "Zatrzymaj pochylanie na górze i na dole",
   "workspace.spaceMouseStopAtTopHint": "Pochylanie biegnie dalej ponad najwyższym punktem; gdy zaznaczone jest „Zatrzymaj pochylanie na górze i na dole”, kończy się pionowo z góry i z dołu, jak przy myszy.",

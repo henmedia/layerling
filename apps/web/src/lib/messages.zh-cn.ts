@@ -8878,6 +8878,8 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "正在录制，剩余 {seconds} 秒：请现在移动 3D 鼠标。",
   "workspace.spaceMouseReportDone": "已录制：平均旋转 {turn}°/秒，移动 {move} 毫米/秒。",
   "workspace.spaceMouseReportSave": "保存报告",
+  "spaceMouseTooFast.title": "3D 鼠标太快了吗？",
+  "spaceMouseTooFast.body": "3DxWare 可能正让相机在场景中飞行。处理零件时，请打开 3DxWare 中 Layerling 的设置，把导航模式设为 Object Mode。",
   "workspace.spaceMouse3dx": "通过 3DxWare",
   "workspace.spaceMouseStopAtTop": "倾斜在顶部和底部停止",
   "workspace.spaceMouseStopAtTopHint": "倾斜会越过最高点继续；勾选“倾斜在顶部和底部停止”后，会像鼠标一样停在正上方和正下方。",

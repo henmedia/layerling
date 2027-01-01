@@ -8870,6 +8870,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Tallennetaan, {seconds} s jäljellä: liikuta 3D-hiirtä nyt.",
   "workspace.spaceMouseReportDone": "Tallennettu: keskimäärin {turn}°/s kiertoa ja {move} mm/s liikettä.",
   "workspace.spaceMouseReportSave": "Tallenna raportti",
+  "spaceMouseTooFast.title": "Onko 3D-hiiri liian nopea?",
+  "spaceMouseTooFast.body": "3DxWare saattaa lennättää kameraa näkymän läpi. Kun työstät osia, avaa 3DxWaren Layerling-asetukset ja aseta navigointitilaksi Object Mode.",
   "workspace.spaceMouse3dx": "3DxWaren kautta",
   "workspace.spaceMouseStopAtTop": "Pysäytä kallistus ylhäällä ja alhaalla",
   "workspace.spaceMouseStopAtTopHint": "Kallistus jatkuu huipun yli; kun ”Pysäytä kallistus ylhäällä ja alhaalla” on valittu, se päättyy suoraan ylhäältä ja suoraan alhaalta, kuten hiirellä.",

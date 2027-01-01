@@ -8971,6 +8971,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Registrazione, mancano {seconds} s: muovi ora il mouse 3D.",
   "workspace.spaceMouseReportDone": "Registrato: in media {turn}°/s di rotazione e {move} mm/s di spostamento.",
   "workspace.spaceMouseReportSave": "Salva rapporto",
+  "spaceMouseTooFast.title": "Il mouse 3D è troppo veloce?",
+  "spaceMouseTooFast.body": "Forse 3DxWare fa volare la telecamera attraverso la scena. Per lavorare sui pezzi, apri le impostazioni di 3DxWare per Layerling e imposta la modalità di navigazione su Object Mode.",
   "workspace.spaceMouse3dx": "Tramite 3DxWare",
   "workspace.spaceMouseStopAtTop": "Ferma l'inclinazione in alto e in basso",
   "workspace.spaceMouseStopAtTopHint": "L'inclinazione prosegue oltre il punto più alto; con «Ferma l'inclinazione in alto e in basso» spuntato finisce in verticale, dall'alto e dal basso, come con il mouse.",

@@ -1977,6 +1977,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportRecording": "Optager, {seconds} s tilbage: bevæg 3D-musen nu.",
   "workspace.spaceMouseReportDone": "Optaget: i gennemsnit {turn}°/s drejning og {move} mm/s bevægelse.",
   "workspace.spaceMouseReportSave": "Gem rapport",
+  "spaceMouseTooFast.title": "Er 3D-musen for hurtig?",
+  "spaceMouseTooFast.body": "3DxWare flyver måske kameraet gennem scenen. Når du arbejder med dele, så åbn 3DxWares indstillinger for Layerling, og sæt navigationstilstanden til Object Mode.",
   "workspace.spaceMouse3dx": "Via 3DxWare",
   "workspace.spaceMouseStopAtTop": "Stop vippet øverst og nederst",
   "workspace.spaceMouseStopAtTopHint": "Vippet fortsætter hen over toppen; med “Stop vippet øverst og nederst” sat til ender det lodret ovenfra og nedefra, som med musen.",

@@ -8889,6 +8889,8 @@ export const MESSAGES_EN = {
   "workspace.spaceMouseReportRecording": "Recording, {seconds} s left: move the 3D mouse now.",
   "workspace.spaceMouseReportDone": "Recorded: on average {turn}°/s turning and {move} mm/s moving.",
   "workspace.spaceMouseReportSave": "Save report",
+  "spaceMouseTooFast.title": "Is the 3D mouse too fast?",
+  "spaceMouseTooFast.body": "3DxWare may be flying the camera through the scene. For working on parts, open 3DxWare's settings for Layerling and set the navigation mode to Object Mode.",
   "workspace.spaceMouse3dx": "Through 3DxWare",
   "workspace.spaceMouseStopAtTop": "Stop the tilt at the top and bottom",
   "workspace.spaceMouseStopAtTopHint": "Tilting goes on over the top; with “Stop the tilt at the top and bottom” ticked it ends at straight down and straight up, as with the mouse.",

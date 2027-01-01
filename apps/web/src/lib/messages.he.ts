@@ -9084,6 +9084,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportRecording": "מקליט, נותרו {seconds} שנ׳: הזיזו את עכבר התלת־ממד עכשיו.",
   "workspace.spaceMouseReportDone": "הוקלט: בממוצע {turn}°/ש׳ סיבוב ו־{move} מ״מ/ש׳ תנועה.",
   "workspace.spaceMouseReportSave": "שמירת הדוח",
+  "spaceMouseTooFast.title": "עכבר התלת־ממד מהיר מדי?",
+  "spaceMouseTooFast.body": "ייתכן ש־3DxWare מטיס את המצלמה דרך הסצנה. לעבודה על חלקים, יש לפתוח את ההגדרות של 3DxWare עבור Layerling ולקבוע את מצב הניווט ל־Object Mode.",
   "workspace.spaceMouse3dx": "דרך 3DxWare",
   "workspace.spaceMouseStopAtTop": "עצירת ההטיה למעלה ולמטה",
   "workspace.spaceMouseStopAtTopHint": "ההטיה ממשיכה מעבר לנקודה העליונה; כאשר «עצירת ההטיה למעלה ולמטה» מסומן, היא נעצרת בדיוק מלמעלה ובדיוק מלמטה, כמו עם העכבר.",
