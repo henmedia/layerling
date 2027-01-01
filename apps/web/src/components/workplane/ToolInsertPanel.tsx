@@ -112,6 +112,7 @@ import {
   writeToolInsertSettings,
   type ToolInsertBasics,
 } from "@/lib/toolInsertMemory";
+import { mmFieldSteps } from "@/lib/wheelAnyField";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { useModalDialog } from "@/lib/useModalDialog";
@@ -1054,18 +1055,18 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
           <div className="tool-insert-pair">
             <label className="icon-tag-width">
               <span>{t("toolInsert.paperWidth")}</span>
-              <input type="text" inputMode="decimal" value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeight)} />
+              <input type="text" inputMode="decimal" {...mmFieldSteps(MIN_PAPER_SIDE, MAX_PAPER_SIDE)} value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeight)} />
             </label>
             <label className="icon-tag-width">
               <span>{t("toolInsert.paperHeight")}</span>
-              <input type="text" inputMode="decimal" value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidth, event.currentTarget.value)} />
+              <input type="text" inputMode="decimal" {...mmFieldSteps(MIN_PAPER_SIDE, MAX_PAPER_SIDE)} value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidth, event.currentTarget.value)} />
             </label>
           </div>
         ) : null}
         {source?.kind === "drawing" ? (
           <label className="icon-tag-width">
             <span {...settingHintProps(t("toolInsert.drawingWidth"), t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH }))}>{t("toolInsert.drawingWidth")}</span>
-            <input type="text" inputMode="decimal" value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => setDrawingWidth(event.currentTarget.value)} />
+            <input type="text" inputMode="decimal" {...mmFieldSteps(MIN_DRAWING_WIDTH, MAX_DRAWING_WIDTH)} value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => setDrawingWidth(event.currentTarget.value)} />
             <small>{t("toolInsert.drawingWidthHint", { min: MIN_DRAWING_WIDTH, max: MAX_DRAWING_WIDTH })}</small>
           </label>
         ) : null}

@@ -261,18 +261,18 @@ export function EdgeModifierSlider({
   // The text the field showed when it was entered: leaving it unchanged (Tab through it) keeps the exact value underneath
   // instead of taking the rounded reading (Antigravity round 33, as RangeProperty does).
   const openedWithRef = useRef<string | null>(null);
-  useWheelField(numberInputRef, editing && !disabled, ({ direction, keys }) => {
+  useWheelField(numberInputRef, editing && !disabled, ({ direction, keys, shiftStep }) => {
     const parsed = readDraft(draftRef.current);
     const current = Number.isFinite(parsed) ? parsed : controlValue;
     const autoStep = wheelBaseStep(controlMin, controlMax, buttonStep ?? controlStep, length && unitLabel === "in");
-    const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys), current), controlMin, controlMax);
+    const next = clamp(acrossGap(wheelNextValue(current, direction, length ? lengthFieldWheelStep(autoStep) : autoStep, keys, lengthUnit ? shiftStep?.(lengthUnit.millimetersPerUnit) : undefined), current), controlMin, controlMax);
     const shown = formatSliderValue(next, workspace.accuracy, controlStep, shownDecimals);
     wheelShownRef.current = shown;
     // The value has changed under the field: typing back what it opened with is a change again.
     openedWithRef.current = null;
     setDraft(shown);
     onChange(clamp(toModelValue(next), safeMin, safeMax));
-  });
+  }, true);
 
   const wholeOnly = !length && step >= 1 && (decimals === undefined || decimals === 0);
   const readStepStart = () => {

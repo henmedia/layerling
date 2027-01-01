@@ -4,6 +4,7 @@ import { useEffect, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } f
 import { stepChoice } from "@/lib/choiceKeys";
 import { isNonTextControl, isTypingTarget } from "@/lib/editorKeyTargets";
 import { markEscapeHandled } from "@/lib/escapeHandled";
+import { stepFieldByArrow } from "@/lib/wheelAnyField";
 import { useMovablePanel, type MovablePanelOptions } from "@/lib/useMovablePanel";
 
 /**
@@ -58,6 +59,8 @@ function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
     event.preventDefault();
     // The editor's own arrow keys listen on the window: they would move the body.
     event.stopPropagation();
+  } else if (stepFieldByArrow(event.nativeEvent)) {
+    event.preventDefault();
   }
 }
 

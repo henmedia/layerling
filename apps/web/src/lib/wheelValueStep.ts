@@ -150,6 +150,18 @@ export function currentWheelSettings(): WheelSettings {
   return wheelSettings;
 }
 
+// The snap grid's step in millimetres (0 with the grid off), kept here for the same reason.
+let fieldSnapStep = 0;
+
+export function setFieldSnapStep(millimeters: number) {
+  fieldSnapStep = Number.isFinite(millimeters) && millimeters > 0 ? millimeters : 0;
+}
+
+/** What Shift with an arrow key adds to a length, in a field whose unit is `millimetersPerUnit` long: the snap grid's step, or undefined for ten steps. */
+export function arrowShiftStep(millimetersPerUnit: number): number | undefined {
+  return fieldSnapStep > 0 ? fieldSnapStep / millimetersPerUnit : undefined;
+}
+
 /** The step of one notch in a length field shown in the workspace unit: the set step, or `autoStep` on Auto. */
 export function lengthFieldWheelStep(autoStep: number): number {
   return wheelLengthFieldStep(autoStep, wheelSettings.fieldStep, wheelSettings.millimetersPerUnit);

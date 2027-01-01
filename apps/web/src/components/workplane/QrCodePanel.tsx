@@ -32,6 +32,7 @@ import {
   type QrErrorCorrection,
   type QrStyle,
 } from "@/lib/qrCode";
+import { mmFieldSteps } from "@/lib/wheelAnyField";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 
@@ -88,6 +89,8 @@ export function QrCodePanel({ onClose, onCreate }: {
   const sizeValue = parseLengthInput(size);
   const width = sizeBy === "width" ? sizeValue : sizeValue * across;
   const widthOk = Number.isFinite(width) && width >= MIN_QR_WIDTH && width <= MAX_QR_WIDTH;
+  // What the size field may hold: the width, or a module of it.
+  const sizeLimit = (limit: number) => (sizeBy === "module" && across ? limit / across : limit);
   const moduleSize = matrix && widthOk ? qrModuleSize(matrix.length, width, style, quietZone) : null;
   const heightValue = parseLengthInput(codeHeight);
   const heightOk = Number.isFinite(heightValue) && heightValue >= MIN_QR_HEIGHT && heightValue <= MAX_QR_HEIGHT;
@@ -221,7 +224,7 @@ export function QrCodePanel({ onClose, onCreate }: {
         </div>
         <label className="icon-tag-width">
           <span {...(sizeBy === "module" ? settingHintProps(t("qrCode.moduleSize"), t("qrCode.moduleSizeHint")) : {})}>{sizeBy === "width" ? t("qrCode.width") : t("qrCode.moduleSize")}</span>
-          <input type="text" inputMode="decimal" value={size} disabled={busy} aria-invalid={!widthOk && Boolean(matrix)} onChange={(event) => setSize(event.currentTarget.value)} />
+          <input type="text" inputMode="decimal" {...mmFieldSteps(sizeLimit(MIN_QR_WIDTH), sizeLimit(MAX_QR_WIDTH))} value={size} disabled={busy} aria-invalid={!widthOk && Boolean(matrix)} onChange={(event) => setSize(event.currentTarget.value)} />
           <small>
             {moduleSize !== null
               ? sizeBy === "width" ? t("qrCode.moduleInfo", { size: formatMm(moduleSize), count: matrix?.length ?? 0 }) : t("qrCode.widthInfo", { width: formatMm(width), count: matrix?.length ?? 0 })
@@ -236,13 +239,13 @@ export function QrCodePanel({ onClose, onCreate }: {
         <small className="qr-code-note">{onPlate ? t("qrCode.quietZoneHint") : t("qrCode.quietZoneAlone")}</small>
         <label className="icon-tag-width">
           <span {...(style === "code" ? {} : settingHintProps(heightLabel, t(style === "raised" ? "qrCode.heightRaisedHint" : "qrCode.heightEngravedHint")))}>{heightLabel}</span>
-          <input type="text" inputMode="decimal" value={codeHeight} disabled={busy} aria-invalid={!heightOk || !depthOk} onChange={(event) => setCodeHeight(event.currentTarget.value)} />
+          <input type="text" inputMode="decimal" {...mmFieldSteps(MIN_QR_HEIGHT, MAX_QR_HEIGHT)} value={codeHeight} disabled={busy} aria-invalid={!heightOk || !depthOk} onChange={(event) => setCodeHeight(event.currentTarget.value)} />
           {!depthOk && heightOk ? <small className="qr-code-warning">{t("qrCode.tooDeep")}</small> : null}
         </label>
         {onPlate ? (
           <label className="icon-tag-width">
             <span>{t("qrCode.plateThickness")}</span>
-            <input type="text" inputMode="decimal" value={plateThickness} disabled={busy} aria-invalid={!plateOk} onChange={(event) => setPlateThickness(event.currentTarget.value)} />
+            <input type="text" inputMode="decimal" {...mmFieldSteps(minPlate, MAX_QR_HEIGHT)} value={plateThickness} disabled={busy} aria-invalid={!plateOk} onChange={(event) => setPlateThickness(event.currentTarget.value)} />
           </label>
         ) : null}
         {error ? <p className="icon-tag-error" role="alert">{error}</p> : null}

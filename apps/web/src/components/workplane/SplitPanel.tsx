@@ -266,6 +266,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
         <input
           type="text"
           inputMode="text"
+          data-wheel-step="length"
           value={editing ? draft : formatted}
           aria-label={t("split.fromFaceAria")}
           title={t("split.fromFaceHint")}
@@ -494,16 +495,16 @@ export function SplitPanel({
       }
     }
   }, [displayStep, formattedPosition, positionEditing, positionUnitKey, workspace]);
-  useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
+  useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys, shiftStep }) => {
     const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
-    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
+    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys, shiftStep?.(lengthDisplayUnit(workspace).millimetersPerUnit))));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
     positionEditedRef.current = false;
     setPositionDraft(shown);
     applyDisplayPosition(next);
-  });
+  }, true);
   const readPositionStepStart = () => {
     if (positionLocked) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = displayPosition;
@@ -1421,7 +1422,7 @@ function SplitRotationControl({
     wheelShownRef.current = shown;
     setDraft(shown);
     onChange(next);
-  });
+  }, true);
   const readStepStart = () => {
     if (busy) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = rotation;
