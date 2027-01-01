@@ -25,7 +25,7 @@ describe("a .lyl file that cannot be opened", () => { it("says in German whether
     const error = await importLylProject(bytes).then(() => undefined, (thrown: unknown) => thrown);
     said[name] = unreadableShapeFilesText([{ name: "x", error }]).slice(3, -1);
   }
-  expect(said.newer).toMatch(/^Dieser Entwurf wurde mit layerling 99\.0\.0 gespeichert/);
+  expect(said.newer).toMatch(/^Dieser Entwurf wurde mit layerling 99\.0 gespeichert/);
   expect({ ...said, newer: "" }).toEqual({ cut: DAMAGED, empty: DAMAGED, badJson: DAMAGED, damagedJson: DAMAGED, flipped: DAMAGED, text: FOREIGN, json: FOREIGN, jsonNewer: FOREIGN, png: FOREIGN, otherZip: FOREIGN, foreign: FOREIGN, newer: "", newerNoVersion: NEWER, reader: NEWER });
   // The same for every language: no raw English left.
   for (const language of LANGUAGES) {
