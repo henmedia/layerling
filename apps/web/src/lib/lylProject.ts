@@ -654,6 +654,7 @@ async function storeSettingPictures<T>(value: T, builder: LylArchiveBuilder): Pr
       if (picture && typeof picture.data === "string" && picture.data.length >= SETTING_PICTURE_MIN_CHARS && picture.dataAssetId === undefined) {
         const { data, ...rest } = picture;
         const next = { ...rest, dataAssetId: (await builder.addTextAsset("image", data as string, SETTING_PICTURE_MEDIA_TYPE)).id };
+        if (key === "photo") builder.photoSettingPicture = true;
         ((frame.copy ??= { ...record }) as Record<string, unknown>)[key] = next;
         continue;
       }
@@ -1127,7 +1128,7 @@ const cleanGroupedObjectIds = new WeakSet<readonly WorkplaneShape[]>();
  * `chars` is the length of all of it without the placeholders of its id, `ids` how many of those there are, and
  * `fields` what its nodes come to in LYL_LIMITS.nodeFields.
  */
-type StateParts = { roots: string; nodes: string[]; tail: string; chars: number; ids: number; fields: number };
+type StateParts = { roots: string; nodes: string[]; tail: string; chars: number; ids: number; fields: number; hasPhotoPicture: boolean };
 
 const placeholdersIn = (text: string) => text.split(STATE_ID_PLACEHOLDER).length - 1;
 
@@ -1163,6 +1164,8 @@ function renameSerializedState(state: LylStateV1, from: string, to: string) {
 class LylArchiveBuilder {
   readonly files: Record<string, Uint8Array | LazyZipFile> = {};
   readonly assets: LylAssetRecordV1[] = [];
+  /** Set when a `photo` setting picture (lithophane or lampshade photoWall) is extracted as a file. */
+  photoSettingPicture = false;
   readonly sourceIdMap = new Map<string, string>();
   private readonly recordByKindAndHash = new Map<string, LylAssetRecordV1>();
   private paintFiles = 0;
@@ -1975,8 +1978,10 @@ export async function exportLylProject(input: LylProjectExportInput) {
   let stateChars = 0;
   let references = 0;
   let fields = 0;
+  let hasPhotoSettingPicture = false;
   const poolFits = () => references <= LYL_LIMITS.nodeRefs && fields <= LYL_LIMITS.nodeFields;
   const addState = (id: string, parts: StateParts) => {
+    if (parts.hasPhotoPicture) hasPhotoSettingPicture = true;
     const listed = parts.nodes.map((text, index) => {
       let number = numbers.get(text);
       if (number === undefined) {
@@ -2008,7 +2013,11 @@ export async function exportLylProject(input: LylProjectExportInput) {
         addState(stateId, cached.parts);
         reusedStates.set(stateId, cached);
       } else {
+        const hadPhotoBefore = builder.photoSettingPicture;
+        builder.photoSettingPicture = false;
         const { result: state, used } = await builder.recording(() => serializeState(STATE_ID_PLACEHOLDER, entry.shapes, builder, sourceAssetsByArchiveId, normalizeNotes(entry.notes), stateId as string));
+        const hasPhotoPicture = builder.photoSettingPicture;
+        builder.photoSettingPicture = hadPhotoBefore || hasPhotoPicture;
         const roots = JSON.stringify(state.rootNodeIds);
         const nodes = state.nodes.map((node) => JSON.stringify(node));
         const tail = state.notes ? `,"notes":${JSON.stringify(state.notes)}` : "";
@@ -2020,6 +2029,7 @@ export async function exportLylProject(input: LylProjectExportInput) {
           chars: nodes.reduce((chars, node) => chars + node.length + 1, roots.length + tail.length) - ids * STATE_ID_PLACEHOLDER.length,
           ids,
           fields: state.nodes.reduce((count, node) => count + nodeFieldCount(node), 0),
+          hasPhotoPicture,
         };
         serializedStateCache.set(entry, { sourceKey, parts, used });
         addState(stateId, parts);
@@ -2074,8 +2084,16 @@ export async function exportLylProject(input: LylProjectExportInput) {
   const cornerRulers = normalizeSavedCornerRulers(input.cornerRulers === undefined ? readCornerRulers(input.projectId) : input.cornerRulers);
   const tapeMeasurements = normalizeSavedTape(input.tapeMeasurements === undefined ? readTape(input.projectId) : input.tapeMeasurements);
   const selectedWorkplaneId = placementWorkplaneIsBase(placementWorkplane) ? "workplane-base" : "workplane-active";
-  const settingPicturesVersion = builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE) ? LYL_SETTING_PICTURES_FORMAT_VERSION : 0;
-  const filesVersion = builder.assets.some((asset) => asset.kind === "paint") ? LYL_PAINT_FILES_FORMAT_VERSION : settingPicturesVersion;
+  // Readers up to format 6 (1.220.0) only restore `imageOwn` and `patternImage` setting pictures;
+  // a `photo` asset (lampshade photoWall / lithophane) needs a format-7 reader so 1.220.0 refuses it
+  // instead of opening without the photo and dropping the asset on its next save.
+  const settingPicturesVersion = hasPhotoSettingPicture
+    ? LYL_NODE_POOL_FORMAT_VERSION
+    : builder.assets.some((asset) => asset.mediaType === SETTING_PICTURE_MEDIA_TYPE)
+      ? LYL_SETTING_PICTURES_FORMAT_VERSION
+      : 0;
+  const paintVersion = builder.assets.some((asset) => asset.kind === "paint") ? LYL_PAINT_FILES_FORMAT_VERSION : 0;
+  const filesVersion = Math.max(settingPicturesVersion, paintVersion);
   const poolVersion = pooled ? LYL_NODE_POOL_FORMAT_VERSION : 0;
   const document: Omit<LylProjectDocumentV1, "states"> & { states: typeof STATES_PLACEHOLDER; nodePool?: typeof NODE_POOL_PLACEHOLDER } = {
     schema: LYL_SCHEMA_ID,
