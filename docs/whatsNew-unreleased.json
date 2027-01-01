@@ -201,6 +201,26 @@
       "da": "Gevind, huller og låg"
     },
     "title": {
+      "en": "Lid: a stacked box sits right in the tray",
+      "de": "Deckel: die Box darüber sitzt richtig in der Mulde",
+      "da": "Låg: kassen ovenpå sidder rigtigt i bakken"
+    },
+    "body": {
+      "en": "With “Stacking top”, boxes with a rounded or slanted bottom edge now go into the lid's tray. New: “Without the solid foot” leaves more room in the box; print the lid with supports then.",
+      "de": "Mit „Stapelmulde oben“ passen jetzt auch Boxen mit runder oder schräger Bodenkante in die Mulde des Deckels. Neu: „Ohne massiven Fuß“ lässt mehr Platz in der Box; drucke den Deckel dann mit Stützen.",
+      "da": "Med “Stablebakke foroven” passer også kasser med rund eller skrå bundkant nu ned i lågets bakke. Nyt: “Uden massiv fod” giver mere plads i kassen; print så låget med støtte."
+    },
+    "guide": {
+      "section": "lid"
+    }
+  },
+  {
+    "topic": {
+      "en": "Threads, holes and lids",
+      "de": "Gewinde, Löcher und Deckel",
+      "da": "Gevind, huller og låg"
+    },
+    "title": {
       "en": "Adapter: push it on and pull it off",
       "de": "Adapter: aufstecken und abziehen",
       "da": "Adapter: sæt den på, og træk den af"
@@ -266,14 +286,14 @@
       "da": "Gridfinity og værktøjsindsatser"
     },
     "title": {
-      "en": "Tool insert: saved settings, shapes and PDFs as tools",
-      "de": "Werkzeugeinlage: gespeicherte Einstellungen, Formen und PDFs als Werkzeuge",
-      "da": "Værktøjsindsats: gemte indstillinger, former og PDF'er som værktøj"
+      "en": "Tool insert: test print, saved settings, shapes and PDFs as tools",
+      "de": "Werkzeugeinlage: Probedruck, gespeicherte Einstellungen, Formen und PDFs als Werkzeuge",
+      "da": "Værktøjsindsats: prøveprint, gemte indstillinger, former og PDF'er som værktøj"
     },
     "body": {
-      "en": "A new insert starts with the settings of the last one, and you can save settings under a name for a matching insert later.\n\nThe pockets can now also come from the selected shapes of your design or from a PDF, such as a scan of traced tools: it comes in at its true size. With Gridfinity there are half cells of 21 mm.",
-      "de": "Eine neue Einlage beginnt mit den Einstellungen der letzten, und du kannst Einstellungen unter einem Namen speichern, für eine passende Einlage später.\n\nDie Taschen können jetzt auch aus den ausgewählten Formen deines Entwurfs kommen oder aus einem PDF, etwa dem Scan umrandeter Werkzeuge: Es kommt in wahrer Größe herein. Mit Gridfinity gibt es halbe Zellen von 21 mm.",
-      "da": "En ny indsats begynder med indstillingerne fra den sidste, og du kan gemme indstillinger under et navn til en matchende indsats senere.\n\nLommerne kan nu også komme fra de valgte former i dit design eller fra en PDF, for eksempel en scanning af optegnet værktøj: den kommer ind i sand størrelse. Med Gridfinity er der halve celler på 21 mm."
+      "en": "A new insert starts with the settings of the last one, and you can save settings under a name for a matching insert later.\n\nThe pockets can now also come from the selected shapes of your design or from a PDF, such as a scan of traced tools: it comes in at its true size. With Gridfinity there are half cells of 21 mm.\n\n“Test print” makes a thin plate with the pockets and a frame of the outside edge, so you can try the fit before the long print. The grip recesses have a depth of their own.",
+      "de": "Eine neue Einlage beginnt mit den Einstellungen der letzten, und du kannst Einstellungen unter einem Namen speichern, für eine passende Einlage später.\n\nDie Mulden können jetzt auch aus den ausgewählten Formen deines Entwurfs kommen oder aus einem PDF, etwa dem Scan umrandeter Werkzeuge: Es kommt in wahrer Größe herein. Mit Gridfinity gibt es halbe Zellen von 21 mm.\n\n„Probedruck“ macht eine dünne Platte mit den Mulden und einen Rahmen in der Größe der Einlage. So prüfst du vor dem langen Druck, ob alles passt. Die Griffmulden haben jetzt eine eigene Tiefe.",
+      "da": "En ny indsats begynder med indstillingerne fra den sidste, og du kan gemme indstillinger under et navn til en matchende indsats senere.\n\nLommerne kan nu også komme fra de valgte former i dit design eller fra en PDF, for eksempel en scanning af optegnet værktøj: den kommer ind i sand størrelse. Med Gridfinity er der halve celler på 21 mm.\n\n“Prøveprint” laver en tynd plade med lommerne og en ramme i indsatsens størrelse, så du kan prøve pasformen før det lange print. Fingergrebene har nu deres egen dybde."
     },
     "guide": {
       "section": "toolInsert"
@@ -361,6 +381,66 @@
       "da": "Mere ud af kendte former"
     },
     "title": {
+      "en": "Lattice tower: narrower towards the top, and a wall bracket",
+      "de": "Gittermast: nach oben schmaler, und mit Wandhalterung",
+      "da": "Gittermast: smallere opad, og med vægbeslag"
+    },
+    "body": {
+      "en": "Set “Leg spacing at the top” smaller than at the foot, and the mast gets narrower. The next part up starts with that value.\n\nNew under “Part”: the wall bracket holds the mast to a wall with two rings and two screws.",
+      "de": "Stelle „Abstand der Beine oben“ kleiner als unten ein, und der Mast wird nach oben schmaler. Das nächste Teil darüber beginnt mit diesem Wert.\n\nNeu unter „Teil“: Die Wandhalterung hält den Mast mit zwei Ringen und zwei Schrauben an der Wand.",
+      "da": "Sæt “Afstand mellem benene foroven” mindre end forneden, så bliver masten smallere opad. Den næste del ovenpå begynder med den værdi.\n\nNyt under “Del”: vægbeslaget holder masten til en væg med to ringe og to skruer."
+    },
+    "guide": {
+      "section": "latticeTower"
+    }
+  },
+  {
+    "topic": {
+      "en": "More from the shapes you know",
+      "de": "Mehr aus bekannten Formen",
+      "da": "Mere ud af kendte former"
+    },
+    "title": {
+      "en": "Vases and lampshades: star, gear or heart, and tapered ends",
+      "de": "Vasen und Lampenschirme: Stern, Zahnrad oder Herz, und schmale Enden",
+      "da": "Vaser og lampeskærme: stjerne, tandhjul eller hjerte, og smalle ender"
+    },
+    "body": {
+      "en": "“Draw the vase” has twelve ready-made shapes under “Cross-section”. Click one, and drag its points as you like.\n\nLampshades have the new form “Straight, tapered ends”: straight in the middle, narrower at the top and the bottom, each from a height you type.",
+      "de": "„Vase zeichnen“ hat unter „Querschnitt“ zwölf fertige Formen. Klicke eine an und ziehe ihre Punkte, wie du magst.\n\nLampenschirme haben die neue Form „Gerade, Enden verjüngt“: in der Mitte gerade, oben und unten schmaler, jeweils ab einer Höhe, die du eintippst.",
+      "da": "“Tegn vasen” har tolv færdige former under “Tværsnit”. Klik på en, og træk i dens punkter, som du vil.\n\nLampeskærme har den nye form “Lige, tilspidsede ender”: lige på midten, smallere foroven og forneden, hver fra en højde du skriver."
+    },
+    "guide": {
+      "section": "vase"
+    }
+  },
+  {
+    "topic": {
+      "en": "More from the shapes you know",
+      "de": "Mehr aus bekannten Formen",
+      "da": "Mere ud af kendte former"
+    },
+    "title": {
+      "en": "Nordic Board: screw holes in every piece",
+      "de": "Nordic Board: Schraublöcher in jedem Stück",
+      "da": "Nordic Board: skruehuller i hvert stykke"
+    },
+    "body": {
+      "en": "A large board split for your printer can now have screw holes in the corners of every piece, so each piece holds on the wall by itself. The switch is right under the print bed.",
+      "de": "Ein großes Board, das für deinen Drucker geteilt wird, kann jetzt Schraublöcher in den Ecken jedes Stücks haben. So hält jedes Stück für sich an der Wand. Der Schalter steht direkt unter dem Druckbett.",
+      "da": "Et stort board, der deles til din printer, kan nu have skruehuller i hjørnerne af hvert stykke, så hvert stykke holder på væggen for sig selv. Kontakten sidder lige under printpladen."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "topic": {
+      "en": "More from the shapes you know",
+      "de": "Mehr aus bekannten Formen",
+      "da": "Mere ud af kendte former"
+    },
+    "title": {
       "en": "U channel: join long channels end to end",
       "de": "U-Kanal: lange Kanäle Ende an Ende verbinden",
       "da": "U-kanal: saml lange kanaler ende mod ende"
@@ -413,6 +493,26 @@
     },
     "guide": {
       "section": "surfaceTexture"
+    }
+  },
+  {
+    "topic": {
+      "en": "More from the shapes you know",
+      "de": "Mehr aus bekannten Formen",
+      "da": "Mere ud af kendte former"
+    },
+    "title": {
+      "en": "Bricks: a fit for the holes inside the tubes",
+      "de": "Bausteine: Passung für die Löcher in den Röhren",
+      "da": "Byggeklodser: pasning til hullerne i rørene"
+    },
+    "body": {
+      "en": "Bricks set half a stud over sit too tight? Turn on “Own fit underneath” and make the holes a little wider with “Fit inside the tubes”.",
+      "de": "Sitzen Bausteine zu stramm, wenn du sie um eine halbe Noppe versetzt? Schalte „Eigene Passung für die Unterseite“ ein und mache die Löcher mit „Passung in den Röhren“ etwas weiter.",
+      "da": "Sidder klodserne for stramt, når du forskyder dem en halv knop? Slå “Egen pasning til undersiden” til, og gør hullerne lidt større med “Pasning inde i rørene”."
+    },
+    "guide": {
+      "section": "brick"
     }
   },
   {
@@ -520,6 +620,26 @@
       "en": "Where two colours meet in steps or waves, “Smooth borders” makes a smooth line of it, under the brush or for the whole body at once. The surface stays as it is, and lines in the view show the result first.\n\n“Mirror” paints the other side along with every stroke: two eyes, two ears or four paws in one go.",
       "de": "Wo zwei Farben in Stufen oder Wellen aneinanderstoßen, macht „Ränder glätten“ daraus eine glatte Linie, unter dem Pinsel oder am ganzen Körper auf einmal. Die Oberfläche bleibt, wie sie ist, und Linien in der Ansicht zeigen das Ergebnis vorher.\n\n„Spiegeln“ malt bei jedem Strich die andere Seite mit: zwei Augen, zwei Ohren oder vier Pfoten in einem Zug.",
       "da": "Hvor to farver mødes i trin eller bølger, laver “Udglat farvekanter” en glat linje, under penslen eller på hele emnet på én gang. Overfladen forbliver, som den er, og linjer i visningen viser resultatet først.\n\n“Spejl” maler den anden side med ved hvert strøg: to øjne, to ører eller fire poter på én gang."
+    },
+    "guide": {
+      "section": "paint"
+    }
+  },
+  {
+    "topic": {
+      "en": "Colours",
+      "de": "Farben",
+      "da": "Farver"
+    },
+    "title": {
+      "en": "Paint: fill many areas in one go, and the height band by number",
+      "de": "Bemalen: viele Flächen in einem Zug, und das Höhenband mit Zahl",
+      "da": "Mal: mange flader i ét træk, og højdebåndet med tal"
+    },
+    "body": {
+      "en": "Fill: hold the button and move over the model. Every area you come over lights up, and when you let go, all of them are painted. Undo takes them back together.\n\nHeight band: you see beside the pointer how high the band will sit. Or type the height under “From the bottom” and paint it with the button below.",
+      "de": "Füllen: Halte die Maustaste gedrückt und fahre über das Modell. Jede Fläche auf dem Weg leuchtet auf, und beim Loslassen werden alle bemalt. Rückgängig nimmt sie zusammen zurück.\n\nHöhenband: Neben dem Mauszeiger steht jetzt, auf welcher Höhe das Band sitzen wird. Oder du tippst die Höhe bei „Von unten“ ein und malst es mit der Schaltfläche darunter.",
+      "da": "Fyld: hold museknappen nede, og bevæg dig hen over modellen. Hver flade på vejen lyser op, og når du slipper, bliver de alle malet. Fortryd tager dem tilbage samlet.\n\nHøjdebånd: ved siden af markøren står nu, hvor højt båndet kommer til at sidde. Eller skriv højden under “Fra bunden”, og mal det med knappen nedenunder."
     },
     "guide": {
       "section": "paint"
