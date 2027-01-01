@@ -99,7 +99,7 @@ import { LITHOPHANE_GLOW_GLSL } from "@/lib/lithophane/thickness";
 import { lithophaneSettingsKey } from "@/lib/lithophane/settings";
 import { lithophaneStandSettingsKey } from "@/lib/lithophane/stand";
 import { buildGroupDisplayMesh, drawnPartColorMeshes, groupCutsAsParts, groupOpensAsDrawn, restoreGroupedChildren } from "@/lib/editorBooleans";
-import { boundsForShapesOfVertices, localGroupBounds } from "@/lib/editorMeshCore";
+import { boundsForShapesOfVertices, groupedThreadAtStretch, localGroupBounds } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
 import { changesExtentAsHole } from "@/lib/holeRoom";
 import { customFontRevision, fontChangeCount } from "@/lib/textFonts";
@@ -2853,7 +2853,8 @@ export function syncShapeObjectAppearance(
     shape.groupedShapes
       .filter((child) => !child.hidden)
       .forEach((child) => {
-        const childObject = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
+        const held = groupedContent.children.find((entry): entry is THREE.Group => entry instanceof THREE.Group && entry.userData.groupChildId === child.id);
+        const childObject = held?.userData.holdsThread ? held.children[0] as THREE.Group : held;
         if (!childObject) return;
         const childShape = groupChildAppearance(shape, child);
         const childRank = childDepthRank(depthRank, shape, child.id);
@@ -4905,6 +4906,30 @@ function outgrowsItsFrame(shape: WorkplaneShape): boolean {
     || apart(shape.groupedBaseDepth, bounds.minZ, bounds.maxZ);
 }
 
+/**
+ * A thread in a resized group or bundle is not stretched with it but built again at the size the stretch gives it, as its
+ * mesh has it (groupedContentMesh, Discussion #1066) and so every file, cut and check: the view showed a nut in a bundle
+ * made larger pulled out of shape, and the STL had another one. It stands in a holder that takes the content's stretch back.
+ */
+function drawThreadsAtTheirSize(content: THREE.Group, shape: WorkplaneShape, draw: (thread: WorkplaneShape, child: WorkplaneShape) => THREE.Group) {
+  const threads = (shape.groupedShapes ?? []).filter((child) => child.kind === "thread" && !child.hidden && !child.importedMesh);
+  if (!threads.length) return;
+  const stretch = groupedContentScale(shape, measuredForView(() => localGroupBounds(shape.groupedShapes ?? [])));
+  if (stretch.every((factor) => Math.abs(factor - 1) < 1e-6)) return;
+  for (const child of threads) {
+    const stretched = content.children.find((entry) => entry.userData.groupChildId === child.id);
+    if (!stretched) continue;
+    const holder = new THREE.Group();
+    holder.userData.groupChildId = child.id;
+    holder.userData.holdsThread = true;
+    holder.scale.set(1 / content.scale.x, 1 / content.scale.y, 1 / content.scale.z);
+    holder.add(draw(groupedThreadAtStretch(child, stretch), child));
+    content.remove(stretched);
+    disposeObject(stretched);
+    content.add(holder);
+  }
+}
+
 export function createShapeObject(
   shape: WorkplaneShape,
   showEdges = false,
@@ -4986,6 +5011,7 @@ export function createShapeObject(
       shapeDepth(shape) / Math.max(0.001, contentSize.z),
     );
     content.position.y = -shape.height / 2;
+    drawThreadsAtTheirSize(content, shape, (thread, child) => createShapeObject(groupChildAppearance(shape, thread), showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor, childDepthRank(depthRank, shape, child.id), skipEdgeLines));
     group.add(content);
     applyGroupedContentTaper(content, shape, contentBox);
     group.traverse((child) => {
