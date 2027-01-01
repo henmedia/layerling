@@ -540,6 +540,8 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 如果整棟房子是一個實體，請先把屋頂切下來：將 {{ui:split.orientation}} 設為 **Z**，把切面移到屋頂正下方並分割。然後只選取下面的部分，在需要的位置分割。若要再切一刀與第一刀交叉，請同時選取兩半。
 
+如果只想切一處，例如切掉人偶的一根手指，可以用{{ui:shape.box}}當刀具。新增它，設為{{ui:inspector.hole}}，再移動和旋轉，讓它蓋住切口以外的全部部分而不碰到別處：它的面就是切割面。選取模型和{{ui:shape.box}}，按一下{{ui:editor.tool.group}}。若要把切下的部分保留為單獨的零件，讓{{ui:shape.box}}保持{{ui:inspector.solid}}，同時選取兩者，按一下{{ui:editor.tool.cutOut}}，將模型設為{{ui:cutOut.host}}，開啟{{ui:cutOut.keepBoth}}，並把{{ui:cutOut.clearance}}設為 0。
+
 更多：[分割](chapter:solids-and-holes#splitting)
 
 ### 如何選擇分割時哪一半帶凸銷？

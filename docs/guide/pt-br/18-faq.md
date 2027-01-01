@@ -540,6 +540,8 @@ Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
 Se a casa for um único corpo, separe primeiro o telhado: defina {{ui:split.orientation}} como **Z**, mova o plano para logo abaixo do telhado e divida. Depois selecione só a parte de baixo e divida-a onde quiser. Para um segundo corte que cruze o primeiro, selecione as duas metades.
 
+Para cortar em um só lugar, por exemplo um dedo de uma figura, use a forma {{ui:shape.box}} como ferramenta de corte. Adicione-a, defina-a como {{ui:inspector.hole}} e posicione e gire-a de modo que cubra tudo além do corte e nada mais: a face dela é o plano de corte. Selecione o modelo e a forma {{ui:shape.box}} e clique em {{ui:editor.tool.group}}. Para manter o pedaço cortado como uma peça própria, deixe a forma {{ui:shape.box}} como {{ui:inspector.solid}}, selecione os dois, clique em {{ui:editor.tool.cutOut}} com o modelo como {{ui:cutOut.host}}, ative {{ui:cutOut.keepBoth}} e defina {{ui:cutOut.clearance}} como 0.
+
 Saiba mais: [Dividindo](chapter:solids-and-holes#dividindo)
 
 ### Como escolho qual metade de uma divisão recebe os pinos?

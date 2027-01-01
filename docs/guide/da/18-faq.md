@@ -540,6 +540,8 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 
 Er huset ét samlet legeme, så skær taget af først: sæt {{ui:split.orientation}} til **Z**, flyt planet til lige under taget, og del. Vælg derefter kun den nederste del, og del den, hvor du vil. Til et andet snit på tværs af det første vælger du begge halvdele.
 
+Skal der kun skæres ét sted, fx en finger af en figur, så brug {{ui:shape.box}} som skæreværktøj. Indsæt den, sæt den til {{ui:inspector.hole}}, og flyt og drej den, så den dækker alt bag snittet og intet andet: dens flade er snitplanet. Vælg modellen og {{ui:shape.box}}, og klik på {{ui:editor.tool.group}}. Skal det afskårne stykke blive en del for sig, så lad {{ui:shape.box}} være {{ui:inspector.solid}}, vælg begge, klik på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slå {{ui:cutOut.keepBoth}} til, og sæt {{ui:cutOut.clearance}} til 0.
+
 Mere: [Deling](chapter:solids-and-holes#deling)
 
 ### Hvordan vælger jeg, hvilken halvdel af en deling der får tapperne?

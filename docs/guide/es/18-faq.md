@@ -540,6 +540,8 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 Si la casa es un único cuerpo, separa primero el tejado: pon {{ui:split.orientation}} en **Z**, mueve el plano justo por debajo del tejado y divide. Después selecciona solo la parte inferior y divídela donde quieras. Para un segundo corte que cruce el primero, selecciona las dos mitades.
 
+Para cortar solo en un sitio, por ejemplo un dedo de una figura, usa la forma {{ui:shape.box}} como herramienta de corte. Añádela, ponla en {{ui:inspector.hole}} y colócala y gírala de modo que cubra todo lo que queda más allá del corte y nada más: su cara es el plano de corte. Selecciona el modelo y la forma {{ui:shape.box}} y haz clic en {{ui:editor.tool.group}}. Para conservar el trozo cortado como pieza propia, deja la forma {{ui:shape.box}} en {{ui:inspector.solid}}, selecciona ambos, haz clic en {{ui:editor.tool.cutOut}} con el modelo como {{ui:cutOut.host}}, activa {{ui:cutOut.keepBoth}} y pon {{ui:cutOut.clearance}} en 0.
+
 Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### ¿Cómo elijo qué mitad de una división lleva las espigas?

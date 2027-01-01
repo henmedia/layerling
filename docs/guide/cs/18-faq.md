@@ -540,6 +540,8 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 Pokud je dům jediné těleso, nejdřív oddělte střechu: nastavte {{ui:split.orientation}} na **Z**, posuňte rovinu těsně pod střechu a rozdělte. Potom vyberte jen spodní část a rozdělte ji, kde chcete. Pro druhý řez napříč prvním vyberte obě poloviny.
 
+Chcete-li řezat jen na jednom místě, například uříznout figurce prst, použijte jako řezný nástroj tvar {{ui:shape.box}}. Vložte jej, nastavte na {{ui:inspector.hole}} a umístěte a otočte ho tak, aby zakrýval všechno za řezem a nic jiného: jeho stěna je rovina řezu. Vyberte model a {{ui:shape.box}} a klikněte na {{ui:editor.tool.group}}. Má-li uříznutý kus zůstat samostatným dílem, ponechte {{ui:shape.box}} jako {{ui:inspector.solid}}, vyberte oba, klikněte na {{ui:editor.tool.cutOut}} s modelem jako {{ui:cutOut.host}}, zapněte {{ui:cutOut.keepBoth}} a nastavte {{ui:cutOut.clearance}} na 0.
+
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Jak zvolím, která polovina po rozdělení dostane kolíky?

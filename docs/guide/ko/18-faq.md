@@ -540,6 +540,8 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 집이 하나의 바디라면 먼저 지붕을 떼어 냅니다. {{ui:split.orientation}} 항목을 **Z**로 설정하고 평면을 지붕 바로 아래로 옮겨 분할하세요. 그런 다음 아래쪽 부분만 선택해 원하는 위치에서 분할하세요. 첫 번째 절단을 가로지르는 두 번째 절단을 하려면 양쪽 절반을 모두 선택하세요.
 
+피규어의 손가락처럼 한 곳만 자르려면 {{ui:shape.box}}을(를) 절단 도구로 사용합니다. 추가한 뒤 {{ui:inspector.hole}}(으)로 설정하고, 자를 위치 바깥쪽 전부만 덮도록 놓고 회전합니다. 그 면이 절단면이 됩니다. 모델과 {{ui:shape.box}}을(를) 선택하고 {{ui:editor.tool.group}}을(를) 클릭합니다. 잘라낸 조각을 별도 부품으로 남기려면 {{ui:shape.box}}을(를) {{ui:inspector.solid}}(으)로 둔 채 둘을 선택하고 {{ui:editor.tool.cutOut}}을(를) 클릭해 모델을 {{ui:cutOut.host}}(으)로 정한 다음 {{ui:cutOut.keepBoth}}을(를) 켜고 {{ui:cutOut.clearance}}을(를) 0으로 설정합니다.
+
 자세히 보기: [분할](chapter:solids-and-holes#splitting)
 
 ### 분할 시 어느 쪽 절반에 핀을 둘지 어떻게 선택하나요?

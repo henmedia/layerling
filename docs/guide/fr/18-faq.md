@@ -540,6 +540,8 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 Si la maison est un seul corps, séparez d'abord le toit : réglez {{ui:split.orientation}} sur **Z**, placez le plan juste sous le toit et divisez. Sélectionnez ensuite uniquement la partie inférieure et divisez-la où vous voulez. Pour une deuxième coupe qui croise la première, sélectionnez les deux moitiés.
 
+Pour ne couper qu’à un seul endroit, par exemple un doigt d’une figurine, utilisez la forme {{ui:shape.box}} comme outil de coupe. Ajoutez-la, réglez-la sur {{ui:inspector.hole}}, puis placez-la et tournez-la de sorte qu’elle couvre tout ce qui est au-delà de la coupe et rien d’autre : sa face est le plan de coupe. Sélectionnez le modèle et la forme {{ui:shape.box}}, puis cliquez sur {{ui:editor.tool.group}}. Pour garder le morceau coupé comme pièce à part, laissez la forme {{ui:shape.box}} sur {{ui:inspector.solid}}, sélectionnez les deux, cliquez sur {{ui:editor.tool.cutOut}} avec le modèle comme {{ui:cutOut.host}}, activez {{ui:cutOut.keepBoth}} et réglez {{ui:cutOut.clearance}} sur 0.
+
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Comment choisir quelle moitié d'un fractionnement reçoit les tenons ?

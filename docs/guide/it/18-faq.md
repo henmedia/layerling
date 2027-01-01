@@ -540,6 +540,8 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 Se la casa è un unico corpo, stacca prima il tetto: imposta {{ui:split.orientation}} su **Z**, sposta il piano appena sotto il tetto e dividi. Poi seleziona solo la parte inferiore e dividila dove vuoi. Per un secondo taglio che incrocia il primo, seleziona entrambe le metà.
 
+Per tagliare in un solo punto, per esempio un dito di una figura, usa la forma {{ui:shape.box}} come utensile di taglio. Aggiungila, impostala su {{ui:inspector.hole}}, poi posizionala e ruotala in modo che copra tutto ciò che sta oltre il taglio e nient’altro: la sua faccia è il piano di taglio. Seleziona il modello e la forma {{ui:shape.box}} e fai clic su {{ui:editor.tool.group}}. Per conservare il pezzo tagliato come parte a sé, lascia la forma {{ui:shape.box}} su {{ui:inspector.solid}}, seleziona entrambi, fai clic su {{ui:editor.tool.cutOut}} con il modello come {{ui:cutOut.host}}, attiva {{ui:cutOut.keepBoth}} e imposta {{ui:cutOut.clearance}} su 0.
+
 Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Come scelgo quale metà di una divisione riceve i perni?

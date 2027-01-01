@@ -540,6 +540,8 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 Ist das Haus ein einziger Körper, trenne zuerst das Dach ab: Stelle {{ui:split.orientation}} auf **Z**, schiebe die Ebene knapp unter das Dach und teile. Wähle dann nur den unteren Teil aus und teile ihn, wo du willst. Für einen zweiten Schnitt quer zum ersten wähle beide Hälften aus.
 
+Soll nur an einer Stelle geschnitten werden, etwa ein Finger von einer Figur, nimm den {{ui:shape.box}} als Schnittwerkzeug. Füge ihn ein, stelle ihn auf {{ui:inspector.hole}} und schiebe und drehe ihn so, dass er alles jenseits des Schnitts bedeckt und sonst nichts: Seine Fläche ist die Schnittebene. Wähle Modell und {{ui:shape.box}} aus und klicke auf {{ui:editor.tool.group}}. Soll das abgeschnittene Stück als eigenes Teil erhalten bleiben, lass den {{ui:shape.box}} auf {{ui:inspector.solid}}, wähle beide aus, klicke auf {{ui:editor.tool.cutOut}} mit dem Modell als {{ui:cutOut.host}}, schalte {{ui:cutOut.keepBoth}} ein und setze {{ui:cutOut.clearance}} auf 0.
+
 Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 ### Wie wähle ich, welche Hälfte beim Teilen die Zapfen bekommt?

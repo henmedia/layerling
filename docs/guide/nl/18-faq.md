@@ -540,6 +540,8 @@ Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 Is het huis één lichaam, haal dan eerst het dak eraf: zet {{ui:split.orientation}} op **Z**, schuif het vlak tot net onder het dak en splits. Selecteer daarna alleen het onderste deel en splits dat waar je wilt. Voor een tweede snede dwars op de eerste selecteer je beide helften.
 
+Moet er maar op één plek gesneden worden, bijvoorbeeld een vinger van een figuur, gebruik dan {{ui:shape.box}} als snijgereedschap. Voeg hem toe, zet hem op {{ui:inspector.hole}} en plaats en draai hem zo dat hij alles voorbij de snede bedekt en verder niets: zijn vlak is het snijvlak. Selecteer het model en {{ui:shape.box}} en klik op {{ui:editor.tool.group}}. Wil je het afgesneden stuk als apart onderdeel houden, laat {{ui:shape.box}} dan op {{ui:inspector.solid}}, selecteer beide, klik op {{ui:editor.tool.cutOut}} met het model als {{ui:cutOut.host}}, zet {{ui:cutOut.keepBoth}} aan en stel {{ui:cutOut.clearance}} in op 0.
+
 Meer: [Splitsen](chapter:solids-and-holes#splitsen)
 
 ### Hoe kies ik welke helft bij het splitsen de pennen krijgt?

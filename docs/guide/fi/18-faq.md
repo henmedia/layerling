@@ -540,6 +540,8 @@ Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 Jos talo on yksi ainoa kappale, irrota katto ensin: aseta {{ui:split.orientation}} arvoon **Z**, siirrä taso juuri katon alapuolelle ja jaa. Valitse sitten vain alaosa ja jaa se haluamastasi kohdasta. Jos haluat toisen leikkauksen ensimmäisen poikki, valitse molemmat puoliskot.
 
+Jos haluat leikata vain yhdestä kohdasta, esimerkiksi sormen hahmolta, käytä leikkurina muotoa {{ui:shape.box}}. Lisää se, aseta se tilaan {{ui:inspector.hole}} ja sijoita ja käännä se niin, että se peittää kaiken leikkauksen takana olevan eikä muuta: sen sivu on leikkaustaso. Valitse malli ja {{ui:shape.box}} ja napsauta {{ui:editor.tool.group}}. Jos irtileikattu pala halutaan säilyttää omana osanaan, jätä {{ui:shape.box}} tilaan {{ui:inspector.solid}}, valitse molemmat, napsauta {{ui:editor.tool.cutOut}} niin että malli on {{ui:cutOut.host}}, ota {{ui:cutOut.keepBoth}} käyttöön ja aseta {{ui:cutOut.clearance}} arvoon 0.
+
 Lisätietoja: [Jakaminen](chapter:solids-and-holes#jakaminen)
 
 ### Miten valitsen, kumpi puolisko saa tapit jaettaessa?

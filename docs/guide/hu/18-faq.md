@@ -540,6 +540,8 @@ A {{ui:split.title}} csak azt vágja, ami ki van jelölve, és a sík mindig tel
 
 Ha a ház egyetlen test, előbb válaszd le a tetőt: állítsd a(z) {{ui:split.orientation}} beállítást **Z** értékre, vidd a síkot közvetlenül a tető alá, és vágd el. Ezután csak az alsó részt jelöld ki, és vágd el ott, ahol szeretnéd. Az elsőt keresztező második vágáshoz jelöld ki mindkét felet.
 
+Ha csak egy helyen kell vágni, például egy figura ujját levágni, használd a {{ui:shape.box}} alakzatot vágószerszámnak. Add hozzá, állítsd {{ui:inspector.hole}} módra, majd helyezd és forgasd úgy, hogy mindent lefedjen a vágáson túl, mást ne: a lapja a vágósík. Jelöld ki a modellt és a {{ui:shape.box}} alakzatot, majd kattints a {{ui:editor.tool.group}} gombra. Ha a levágott darab külön alkatrészként maradjon meg, hagyd a {{ui:shape.box}} alakzatot {{ui:inspector.solid}} módban, jelöld ki mindkettőt, kattints a {{ui:editor.tool.cutOut}} gombra úgy, hogy a modell legyen a {{ui:cutOut.host}}, kapcsold be a {{ui:cutOut.keepBoth}} lehetőséget, és állítsd a {{ui:cutOut.clearance}} értékét 0-ra.
+
 Bővebben: [Kettévágás](chapter:solids-and-holes#kettevagas)
 
 ### Hogyan választhatom ki, hogy kettévágáskor melyik fél kapja a csapokat?

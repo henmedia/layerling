@@ -540,6 +540,8 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 Jika rumah itu satu jasad sahaja, asingkan bumbung dahulu: tetapkan {{ui:split.orientation}} kepada **Z**, gerakkan satah betul-betul di bawah bumbung dan pisahkan. Kemudian pilih bahagian bawah sahaja dan pisahkan di tempat yang anda mahu. Untuk potongan kedua yang menyilang potongan pertama, pilih kedua-dua belahan.
 
+Untuk memotong di satu tempat sahaja, contohnya jari pada sebuah figura, gunakan {{ui:shape.box}} sebagai alat pemotong. Tambahkannya, tetapkan kepada {{ui:inspector.hole}}, kemudian letakkan dan putarkannya supaya ia menutupi semua yang berada di seberang potongan dan tiada yang lain: permukaannya ialah satah potongan. Pilih model dan {{ui:shape.box}}, lalu klik {{ui:editor.tool.group}}. Untuk menyimpan cebisan yang dipotong sebagai bahagian tersendiri, biarkan {{ui:shape.box}} sebagai {{ui:inspector.solid}}, pilih kedua-duanya, klik {{ui:editor.tool.cutOut}} dengan model sebagai {{ui:cutOut.host}}, hidupkan {{ui:cutOut.keepBoth}} dan tetapkan {{ui:cutOut.clearance}} kepada 0.
+
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 ### Bagaimanakah cara memilih separuh pembelahan mana yang mendapat pasak?

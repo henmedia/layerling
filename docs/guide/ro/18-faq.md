@@ -540,6 +540,8 @@ Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 Dacă toată casa este un singur corp, desprinde mai întâi acoperișul: setează {{ui:split.orientation}} la **Z**, mută planul chiar sub acoperiș și împarte. Apoi selectează doar partea de jos și împarte-o unde vrei. Pentru o a doua tăietură care o intersectează pe prima, selectează ambele jumătăți.
 
+Pentru a tăia într-un singur loc, de exemplu un deget de la o figurină, folosiți forma {{ui:shape.box}} ca unealtă de tăiere. Adăugați-o, setați-o pe {{ui:inspector.hole}}, apoi așezați-o și rotiți-o astfel încât să acopere tot ce este dincolo de tăietură și nimic altceva: fața ei este planul de tăiere. Selectați modelul și forma {{ui:shape.box}} și faceți clic pe {{ui:editor.tool.group}}. Pentru a păstra bucata tăiată ca piesă separată, lăsați forma {{ui:shape.box}} pe {{ui:inspector.solid}}, selectați-le pe amândouă, faceți clic pe {{ui:editor.tool.cutOut}} cu modelul ca {{ui:cutOut.host}}, activați {{ui:cutOut.keepBoth}} și setați {{ui:cutOut.clearance}} la 0.
+
 Mai mult: [Divizare](chapter:solids-and-holes#divizare)
 
 ### Cum aleg ce jumătate a unei divizări primește știfturile?

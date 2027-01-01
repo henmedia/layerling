@@ -540,6 +540,8 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 家が1つのボディなら、先に屋根を切り離します。{{ui:split.orientation}} を **Z** にし、平面を屋根のすぐ下へ動かして分割してください。次に下の部分だけを選び、好きな位置で分割します。最初の切断と交差する2回目の切断では、両方の半分を選択してください。
 
+フィギュアの指を切り落とすように、一か所だけを切りたいときは、{{ui:shape.box}}を切断用の道具にします。追加して{{ui:inspector.hole}}にし、切り口より先の部分だけをすべて覆うように配置して回転させます。その面が切断面になります。モデルと{{ui:shape.box}}を選択して{{ui:editor.tool.group}}をクリックします。切り落とした部分を別のパーツとして残すには、{{ui:shape.box}}を{{ui:inspector.solid}}のままにして両方を選択し、{{ui:editor.tool.cutOut}}をクリックして、モデルを{{ui:cutOut.host}}にし、{{ui:cutOut.keepBoth}}をオンにして{{ui:cutOut.clearance}}を0にします。
+
 くわしくは：[分割](chapter:solids-and-holes#splitting)
 
 ### 分割したどちらの半分にピンを付けるか選ぶには？

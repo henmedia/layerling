@@ -540,6 +540,8 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 Jeśli dom jest jedną bryłą, najpierw odetnij dach: ustaw {{ui:split.orientation}} na **Z**, przesuń płaszczyznę tuż pod dach i podziel. Potem zaznacz tylko dolną część i podziel ją tam, gdzie chcesz. Aby wykonać drugie cięcie w poprzek pierwszego, zaznacz obie połowy.
 
+Aby ciąć tylko w jednym miejscu, na przykład odciąć figurce palec, użyj kształtu {{ui:shape.box}} jako narzędzia tnącego. Dodaj go, ustaw jako {{ui:inspector.hole}}, a potem umieść i obróć tak, by zakrywał wszystko poza cięciem i nic więcej: jego ściana jest płaszczyzną cięcia. Zaznacz model i {{ui:shape.box}} i kliknij {{ui:editor.tool.group}}. Aby zachować odcięty kawałek jako osobną część, zostaw {{ui:shape.box}} jako {{ui:inspector.solid}}, zaznacz oba, kliknij {{ui:editor.tool.cutOut}} z modelem jako {{ui:cutOut.host}}, włącz {{ui:cutOut.keepBoth}} i ustaw {{ui:cutOut.clearance}} na 0.
+
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 ### Jak wybrać, która połowa po podziale dostanie kołki?

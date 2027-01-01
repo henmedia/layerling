@@ -540,6 +540,8 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
 
+Če želite rezati le na enem mestu, na primer odrezati prst figuri, uporabite obliko {{ui:shape.box}} kot rezalno orodje. Dodajte jo, nastavite na {{ui:inspector.hole}}, nato jo postavite in zavrtite tako, da pokrije vse za rezom in nič drugega: njena ploskev je rezalna ravnina. Izberite model in obliko {{ui:shape.box}} ter kliknite {{ui:editor.tool.group}}. Če naj odrezani kos ostane samostojen del, pustite obliko {{ui:shape.box}} kot {{ui:inspector.solid}}, izberite oba, kliknite {{ui:editor.tool.cutOut}} z modelom kot {{ui:cutOut.host}}, vklopite {{ui:cutOut.keepBoth}} in nastavite {{ui:cutOut.clearance}} na 0.
+
 Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 ### Kako izberem, katera polovica pri rezanju dobi čepe?

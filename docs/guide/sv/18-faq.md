@@ -540,6 +540,8 @@ Mer: [Dela](chapter:solids-and-holes#dela)
 
 Är huset en enda kropp tar du av taket först: sätt {{ui:split.orientation}} till **Z**, flytta planet till strax under taket och dela. Markera sedan bara den nedre delen och dela den där du vill. För ett andra snitt tvärs över det första markerar du båda halvorna.
 
+Ska du bara skära på ett ställe, till exempel ett finger av en figur, använder du {{ui:shape.box}} som skärverktyg. Lägg till den, sätt den till {{ui:inspector.hole}} och placera och vrid den så att den täcker allt bortom snittet och inget annat: dess yta är snittplanet. Markera modellen och {{ui:shape.box}} och klicka på {{ui:editor.tool.group}}. Vill du behålla den avskurna biten som en egen del, låt {{ui:shape.box}} vara {{ui:inspector.solid}}, markera båda, klicka på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slå på {{ui:cutOut.keepBoth}} och sätt {{ui:cutOut.clearance}} till 0.
+
 Mer: [Dela](chapter:solids-and-holes#dela)
 
 ### Hur väljer jag vilken halva vid delning som får tapparna?

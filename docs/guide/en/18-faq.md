@@ -540,6 +540,8 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 
 If the house is a single body, take the roof off first: set {{ui:split.orientation}} to **Z**, move the plane to just below the roof and split. Then select only the lower part and split it where you like. For a second cut across the first, select both halves.
 
+To cut in one place only, say a finger off a figure, use a {{ui:shape.box}} as the cutter. Add one, set it to {{ui:inspector.hole}}, then place and turn it so that it covers everything beyond the cut and nothing else: its face is the cut plane. Select the model and the {{ui:shape.box}} and click {{ui:editor.tool.group}}. To keep the cut-off piece as a part of its own, leave the {{ui:shape.box}} a {{ui:inspector.solid}}, select both, click {{ui:editor.tool.cutOut}} with the model as {{ui:cutOut.host}}, switch on {{ui:cutOut.keepBoth}} and set {{ui:cutOut.clearance}} to 0.
+
 More: [Splitting](chapter:solids-and-holes#splitting)
 
 ### How do I choose which half of a split gets the pegs?

@@ -540,6 +540,8 @@ Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 Ev tek bir gövdeyse önce çatıyı ayırın: {{ui:split.orientation}} ayarını **Z** yapın, düzlemi çatının hemen altına taşıyın ve bölün. Ardından yalnızca alt parçayı seçip istediğiniz yerden bölün. İlk kesimi çaprazlayan ikinci bir kesim için iki yarıyı da seçin.
 
+Yalnızca tek bir yerden kesmek için, örneğin bir figürün parmağını, kesici olarak {{ui:shape.box}} şeklini kullanın. Ekleyin, {{ui:inspector.hole}} yapın, sonra kesimin ötesindeki her şeyi ve yalnızca onu kaplayacak şekilde yerleştirip döndürün: yüzü kesme düzlemidir. Modeli ve {{ui:shape.box}} şeklini seçip {{ui:editor.tool.group}} düğmesine tıklayın. Kesilen parçayı ayrı bir parça olarak tutmak için {{ui:shape.box}} şeklini {{ui:inspector.solid}} bırakın, ikisini seçin, {{ui:editor.tool.cutOut}} düğmesine tıklayın, model {{ui:cutOut.host}} olsun, {{ui:cutOut.keepBoth}} seçeneğini açın ve {{ui:cutOut.clearance}} değerini 0 yapın.
+
 Ayrıntılar: [Bölme](chapter:solids-and-holes#boelme)
 
 ### Bölmede hangi yarının pimleri alacağını nasıl seçerim?
