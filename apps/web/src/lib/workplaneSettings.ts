@@ -69,6 +69,7 @@ import {
   MIN_RATCHET_TOOTH_DEPTH,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
   MIN_GRIDFINITY_LABEL_WEDGE_ANGLE,
+  normalizeGridfinityLabelCatchHeight,
   normalizeGridfinityLabelWedgePull,
   MIN_HIRTH_STEEP_FLANK,
   MIN_HIRTH_TEETH,
@@ -1176,6 +1177,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityLabelCorner = source.gridfinityLabelCorner === "round" || source.gridfinityLabelCorner === "chamfer" ? source.gridfinityLabelCorner : fallbackEntry?.gridfinityLabelCorner;
       entry.gridfinityLabelCornerSize = optionalShapeNumber(source.gridfinityLabelCornerSize, fallbackEntry?.gridfinityLabelCornerSize, 0, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityLabelSwap = typeof source.gridfinityLabelSwap === "boolean" ? source.gridfinityLabelSwap : fallbackEntry?.gridfinityLabelSwap;
+      entry.gridfinityLabelCatch = typeof source.gridfinityLabelCatch === "boolean" ? source.gridfinityLabelCatch : fallbackEntry?.gridfinityLabelCatch;
+      entry.gridfinityLabelCatchShelf = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchShelf) ?? fallbackEntry?.gridfinityLabelCatchShelf;
+      entry.gridfinityLabelCatchWall = normalizeGridfinityLabelCatchHeight(source.gridfinityLabelCatchWall) ?? fallbackEntry?.gridfinityLabelCatchWall;
       entry.gridfinityLabelOutsideBack = source.gridfinityLabelOutsideBack === "wall" || source.gridfinityLabelOutsideBack === "wedge" ? source.gridfinityLabelOutsideBack : fallbackEntry?.gridfinityLabelOutsideBack;
       entry.gridfinityLabelOutsideFront = source.gridfinityLabelOutsideFront === "wall" || source.gridfinityLabelOutsideFront === "wedge" ? source.gridfinityLabelOutsideFront : fallbackEntry?.gridfinityLabelOutsideFront;
       entry.gridfinityLabelOutsideLeft = source.gridfinityLabelOutsideLeft === "wall" || source.gridfinityLabelOutsideLeft === "wedge" ? source.gridfinityLabelOutsideLeft : fallbackEntry?.gridfinityLabelOutsideLeft;

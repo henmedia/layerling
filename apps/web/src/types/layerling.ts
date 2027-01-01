@@ -1027,6 +1027,12 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -3075,6 +3081,12 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
