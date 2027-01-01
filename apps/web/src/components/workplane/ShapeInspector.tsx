@@ -1427,8 +1427,8 @@ type TextPropertyConfig = {
   warning?: string;
   /** As a range row's: which of several things on the body the text belongs to. */
   target?: string;
-  /** Alt+Enter in a one-line field: what stands before and after the cursor (a selection is replaced), for a place that takes several lines (Discussion #3321). */
-  onNewLine?: (before: string, after: string) => void;
+  /** Alt+Enter or pasting several lines in a one-line field: what stands before and after the cursor (a selection is replaced) and what was inserted (defaults to a single line break), for a place that takes several lines (Discussion #3321). */
+  onNewLine?: (before: string, after: string, inserted?: string) => void;
   onChange: (value: string) => void;
 };
 
@@ -13183,7 +13183,7 @@ export function ShapeInspector({
     ? ownProperties.map((property) => property.type === "text" && property.id === "text" ? {
         ...property,
         hint: property.hint ?? t("prop.textNewLineHint"),
-        onNewLine: (before: string, after: string) => setTextNewLine({ shapeId: shape.id, value: `${before}\n${after}`, cursor: before.length + 1 }),
+        onNewLine: (before: string, after: string, inserted = "\n") => setTextNewLine({ shapeId: shape.id, value: `${before}${inserted}${after}`, cursor: before.length + inserted.length }),
       } : property)
     : ownProperties;
   const textWords = properties.find((property): property is TextPropertyConfig => property.type === "text" && property.id === "text");
@@ -21223,6 +21223,20 @@ export function TextProperty({ id, label, value, hint, showHint, warning, multil
         holdInteraction(false);
         event.currentTarget.blur();
       }
+    },
+    onPaste: (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      if (disabled || multiline || !onNewLine) return;
+      const raw = event.clipboardData?.getData("text/plain") ?? "";
+      if (!/[\r\n]/.test(raw)) return;
+      const normalized = raw.replace(/\r\n?/g, "\n");
+      const nonEmptyLines = normalized.split("\n").filter((line) => line.trim().length > 0);
+      if (nonEmptyLines.length < 2) return;
+      event.preventDefault();
+      const typed = event.currentTarget.value;
+      const from = event.currentTarget.selectionStart ?? typed.length;
+      const to = event.currentTarget.selectionEnd ?? from;
+      event.currentTarget.blur();
+      onNewLine(typed.slice(0, from), typed.slice(to), normalized);
     },
     onCompositionStart: () => {
       composing.current = true;
