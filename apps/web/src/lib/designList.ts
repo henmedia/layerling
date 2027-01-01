@@ -3,6 +3,8 @@
  * columns layerling knows about. What it does not know (material, print time) is filled in there.
  */
 
+import { compareNames, comparePaths } from "@/lib/nameOrder";
+
 export type DesignListRow = {
   name: string;
   /** The folder's path, "" at the top. */
@@ -48,7 +50,7 @@ function cell(value: string, separator: string): string {
 
 /** The whole file, with a byte order mark so that Excel reads umlauts and other letters as UTF-8. */
 export function designListCsv(rows: readonly DesignListRow[], headers: DesignListHeaders, separator: "," | ";"): string {
-  const sorted = [...rows].sort((a, b) => a.folder.localeCompare(b.folder) || a.name.localeCompare(b.name, undefined, { numeric: true }));
+  const sorted = [...rows].sort((a, b) => comparePaths(a.folder, b.folder) || compareNames(a.name, b.name));
   const lines = [
     COLUMNS.map((column) => cell(headers[column], separator)),
     ...sorted.map((row) => [
