@@ -385,7 +385,7 @@ import { dropEmptyFile, ensureLylFileWritable, forgetExportFile, forgetLylFile, 
 import { addFileBackup, allowBackupFolder, allowBackupFolderForSave, fileBackupsOfDesign, listFileBackups, OPEN_FILE_BACKUPS_EVENT, readFileBackupBytes, readFileBackupSettings } from "@/lib/fileBackups";
 import { backupFileBeforeOverwrite, takeEditorBackupReminder } from "@/components/workplane/fileBackupEditor";
 import { rememberDesignBackups, type BackupNoteState } from "@/lib/backupState";
-import { copyNamePatterns, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
+import { copyNamePatterns, createCopyNamer, shapeNamesIn } from "@/lib/shapeCopyName";
 import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
@@ -11185,12 +11185,12 @@ export function LayerlingEditor({
       setNotice(t("status.selectShapeFirst"));
       return;
     }
-    const takenNames = shapeNamesIn(shapes);
+    const nameCopy = createCopyNamer(shapeNamesIn(shapes));
     const deltas = nextDuplicateDeltas(smartDuplicateRef.current, selectedShapes);
     // Copied together, so a support rib copied with its part stays its part's (cloneWorkplaneShapesWithFreshIds).
     const clones = cloneWorkplaneShapesWithFreshIds(selectedShapes, "copy");
     const duplicates = clones.map((clone, index) =>
-      applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), deltas[index]));
+      applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), deltas[index]));
     commitShapes(
       [...shapes, ...duplicates],
       duplicates.map((shape) => shape.id),
@@ -11371,7 +11371,7 @@ export function LayerlingEditor({
   const duplicateShapeAt = useCallback((id: string, position: { x: number; z: number }) => {
     const shape = shapesRef.current.find((entry) => entry.id === id);
     if (!shape) return;
-    const duplicate = { ...withCopyName(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), shapeNamesIn(shapesRef.current), copyNamePatterns()), x: position.x, z: position.z };
+    const duplicate = { ...createCopyNamer(shapeNamesIn(shapesRef.current))(cloneWorkplaneShapeTreeWithFreshIds(shape, "copy"), copyNamePatterns()), x: position.x, z: position.z };
     commitShapes([...shapesRef.current, duplicate], [duplicate.id], t("status.duplicatedOne"));
   }, [commitShapes]);
 
@@ -11389,7 +11389,7 @@ export function LayerlingEditor({
       const pose = poseById.get(shape.id);
       return pose ? shapeWithInspectorPatch(shape, pose, false) : shape;
     });
-    const takenNames = shapeNamesIn(current);
+    const nameCopy = createCopyNamer(shapeNamesIn(current));
     const picked = starts.flatMap((start) => {
       const patch = rotated[start.id];
       const base = current.find((entry) => entry.id === start.id);
@@ -11397,7 +11397,7 @@ export function LayerlingEditor({
     });
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const clones = cloneWorkplaneShapesWithFreshIds(picked.map((entry) => entry.base), "copy");
-    const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(withCopyName(clones[at]!, takenNames, copyNamePatterns()), patch, true));
+    const duplicates = picked.map(({ patch }, at) => shapeWithInspectorPatch(nameCopy(clones[at]!, copyNamePatterns()), patch, true));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = chainOfDraggedCopies(duplicates, picked.map((entry) => entry.base));
     // The pivot set for several shapes goes with the copies, which are selected now (as for a pattern).
@@ -11423,11 +11423,11 @@ export function LayerlingEditor({
     const current = origins
       ? shapesRef.current.map((shape) => (origins[shape.id] ? shapeWithInspectorPatch(shape, origins[shape.id], false) : shape))
       : shapesRef.current;
-    const takenNames = shapeNamesIn(current);
+    const nameCopy = createCopyNamer(shapeNamesIn(current));
     const found = ids.flatMap((id) => current.find((entry) => entry.id === id) ?? []);
     // Copied as one set: a lid or rib copied with its body is the copy's (Antigravity round 29).
     const duplicates = cloneWorkplaneShapesWithFreshIds(found, "copy")
-      .map((clone) => applyShapeMoveDelta(withCopyName(clone, takenNames, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
+      .map((clone) => applyShapeMoveDelta(nameCopy(clone, copyNamePatterns()), { ...ZERO_MOVE_DELTA, ...delta }));
     if (duplicates.length === 0) return;
     smartDuplicateRef.current = chainOfDraggedCopies(duplicates, found);
     commitShapes(
@@ -11510,9 +11510,9 @@ export function LayerlingEditor({
       clipboardCopiedAtRef.current = newest.copiedAt;
       setClipboard(sourceClipboard);
     }
-    const takenNames = shapeNamesIn(shapesRef.current);
+    const nameCopy = createCopyNamer(shapeNamesIn(shapesRef.current));
     const existingIds = new Set(shapesRef.current.map((shape) => shape.id));
-    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => withCopyName(clone, takenNames, copyNamePatterns(), true));
+    const copies = cloneWorkplaneShapesWithFreshIds(sourceClipboard, "paste", existingIds).map((clone) => nameCopy(clone, copyNamePatterns(), true));
     // With "Paste in the middle and drop" the parts come together to the middle of the workplane and stand on it,
     // wherever the other program had them (#876); else each is moved a little from where it was. Both
     // this and "Paste here" move by whole steps of the snap grid (Discussion #3034).

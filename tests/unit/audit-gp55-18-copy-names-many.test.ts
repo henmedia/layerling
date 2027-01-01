@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MESSAGES_EN } from "@/lib/messages.en";
 import { duplicateName } from "@/lib/duplicateName";
 import { hasOwnShapeName, withNewName } from "@/lib/shapeCatalog";
-import { shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
+import { createCopyNamer, shapeNamesIn, withCopyName } from "@/lib/shapeCopyName";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const EN = { copy: MESSAGES_EN["dashboard.copyOf"], numbered: MESSAGES_EN["dashboard.copyOfNumbered"] };
@@ -38,9 +38,9 @@ afterEach(() => vi.restoreAllMocks());
 describe("audit gp55-18: the names of many copies made at once", () => {
   it.each(["the same name", "a name each"])("looks at each name a few times only, with %s", (kind) => {
     const bodies = Array.from({ length: 400 }, (_, index) => shape(kind === "a name each" ? `Part ${index}` : "Holder", index));
-    const taken = shapeNamesIn(bodies);
+    const known = shapeNamesIn(bodies);
     const compared = vi.spyOn(String.prototype, "toLowerCase");
-    const names = bodies.map((body) => withCopyName(body, taken, EN).name);
+    const names = bodies.map(((nameCopy) => (body: WorkplaneShape) => nameCopy(body, EN).name)(createCopyNamer(known)));
     const count = compared.mock.calls.length;
     vi.restoreAllMocks();
     expect(new Set(names).size).toBe(400);
@@ -59,6 +59,8 @@ describe("audit gp55-18: the names of many copies made at once", () => {
       const before = Array.from({ length: Math.floor(next() * 12) }, pick);
       const taken = [...before];
       const reference = [...before];
+      const atOnce = [...before];
+      const nameCopy = createCopyNamer(before);
       for (let index = 0; index < 25; index += 1) {
         const body = shape(pick(), index);
         const patterns = next() < 0.8 ? EN : AR;
@@ -71,10 +73,24 @@ describe("audit gp55-18: the names of many copies made at once", () => {
         }
         const expected = oneByOne(body, reference, patterns, onlyIfTaken);
         expect(withCopyName(body, taken, patterns, onlyIfTaken).name, `seed ${seed}, copy ${index}`).toBe(expected.name);
+        const inOneGo = oneByOne(body, atOnce, patterns, onlyIfTaken).name;
+        expect(nameCopy(body, patterns, onlyIfTaken).name, `seed ${seed}, copy ${index} in one go`).toBe(inOneGo);
         if (expected.name !== body.name) renamed += 1;
       }
       expect(taken).toEqual(reference);
     }
     expect(renamed).toBeGreaterThan(2000);
+  });
+
+  it("reads a plain list anew for every copy, however it was changed in between", () => {
+    const taken = ["Holder"];
+    expect(withCopyName(shape("Holder", 0), taken, EN).name).toBe("Holder (copy)");
+    expect(withCopyName(shape("Holder", 1), taken, EN).name).toBe("Holder (copy 2)");
+    taken.splice(1, 1);
+    expect(withCopyName(shape("Holder", 2), taken, EN).name).toBe("Holder (copy)");
+    taken[0] = "Other";
+    taken[1] = "Other 2";
+    expect(withCopyName(shape("Holder", 3), taken, EN, true).name).toBe("Holder");
+    expect(taken).toEqual(["Other", "Other 2", "Holder (copy)", "Holder"]);
   });
 });
