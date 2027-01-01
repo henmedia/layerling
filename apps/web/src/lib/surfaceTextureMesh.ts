@@ -1304,6 +1304,37 @@ export function normalsAndCreases(v: Float64Array, I: Uint32Array, edgeAngle: nu
   return { normals: cn, crease, down, up };
 }
 
+/**
+ * Of the points `crease` marks those that lie on an edge over which the body really bends by more than `edgeAngle`. Against
+ * the mean normal of a point (see normalsAndCreases) a bend of 20 degrees counted as sharp where nearly all of the area
+ * round it lay on one side, and so did the tip of a blunt cone: the pattern had a hole at each.
+ */
+export function sharpCreases(crease: Uint8Array, I: Uint32Array, parents: Uint32Array, base: { vertices: Float64Array; indices: Uint32Array }, edgeAngle: number) {
+  const own = surfaceFaceNormals(base), B = base.indices;
+  const limit = Math.cos((edgeAngle * Math.PI) / 180) - 1e-9;
+  /** Whether two of the body's faces share an edge and bend sharply over it. */
+  const bends = (f: number, g: number) => {
+    if (own[f * 3] * own[g * 3] + own[f * 3 + 1] * own[g * 3 + 1] + own[f * 3 + 2] * own[g * 3 + 2] >= limit) return false;
+    let shared = 0;
+    for (let k = 0; k < 9; k += 1) if (B[f * 3 + (k % 3)] === B[g * 3 + Math.floor(k / 3)]) shared += 1;
+    return shared > 1;
+  };
+  const faces = new Map<number, number[]>();
+  const sharp = new Uint8Array(crease.length);
+  for (let k = 0; k < I.length; k += 1) {
+    const i = I[k];
+    if (!crease[i] || sharp[i]) continue;
+    const f = parents[Math.floor(k / 3)];
+    const known = faces.get(i);
+    if (!known) faces.set(i, [f]);
+    else if (!known.includes(f)) {
+      if (known.some((g) => bends(f, g))) sharp[i] = 1;
+      known.push(f);
+    }
+  }
+  return sharp;
+}
+
 export type Adjacency = { start: Uint32Array; nb: Uint32Array };
 
 /** Neighbours of every point (compressed rows); edges listed twice do no harm to the path search. */

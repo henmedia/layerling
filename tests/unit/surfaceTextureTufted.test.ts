@@ -202,6 +202,25 @@ describe("the tufted pattern's cushions", () => {
     expect(Math.max(...between.map(([, change]) => change))).toBeGreaterThan(0.05);
   });
 
+  it("puts a button of staggered squares where an upright seam meets a level one, from above or from below, and nowhere else", () => {
+    const settings: Settings = { tuftStyle: "offset", tuftButton: "none" };
+    const { u0, v0, W, H } = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(BODIES.box)), normalizeSurfaceTexture({ pattern: "tufted", ...settings })).tufts![1];
+    const plain = front(settings), buttoned = front({ ...settings, tuftButton: "flat" });
+    const level = v0 + Math.round((20 - v0) / H) * H;
+    let met = 0;
+    for (let k = -4; k <= 4; k += 1) {
+      const x = u0 + (k * W) / 4;
+      if (Math.abs(x) > 14) continue;
+      // A quarter of a cushion above and below the level seam: is there a crease?
+      const creases = [-H / 4, H / 4].filter((up) => plain(x, level + up) < 0.5 * plain(x + W / 8, level + up)).length;
+      const button = buttoned(x, level) > 0.3;
+      expect(creases, `${k}`).toBe(k % 2 === 0 ? 1 : 0);
+      expect(button, `${k}`).toBe(creases === 1);
+      if (button) met += 1;
+    }
+    expect(met).toBeGreaterThan(1);
+  });
+
   it("closes round a body without a seam", () => {
     for (const tuftStyle of TUFT_STYLES) {
       const s = normalizeSurfaceTexture({ pattern: "tufted", tuftStyle, tuftSurface: "leather", tuftFolds: 0.5, projection: "cylinder" });

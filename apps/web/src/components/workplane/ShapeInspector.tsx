@@ -356,7 +356,7 @@ import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, ren
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
-import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, surfaceTextureShowsImage, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, surfaceTextureLiesEvenly, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, surfaceTextureShowsImage, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
 import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
 import { ROOF_CONE_KINDS } from "@/lib/surfaceTextureRoof";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
@@ -18586,9 +18586,10 @@ export function SurfaceTextureCard({
                   )}
                   {tufted ? (
                     <>
-                      {range("surfaceTuftHeight", t("inspector.surfaceTuftHeight"), settings.tuftHeight, [SURFACE_TEXTURE_LIMITS.tuftHeight[0], 50], 0.5, (tuftHeight) => set({ tuftHeight }))}
+                      {/* Laid evenly on a ball the cushions are as high as wide, and their seams straight. */}
+                      {settings.projection === "even" ? null : range("surfaceTuftHeight", t("inspector.surfaceTuftHeight"), settings.tuftHeight, [SURFACE_TEXTURE_LIMITS.tuftHeight[0], 50], 0.5, (tuftHeight) => set({ tuftHeight }))}
                       {percent("surfaceTuftPuff", t("inspector.surfaceTuftPuff"), settings.tuftPuff, (tuftPuff) => set({ tuftPuff }))}
-                      {settings.tuftStyle === "diamond" ? percent("surfaceTuftCurve", t("inspector.surfaceTuftCurve"), settings.tuftCurve, (tuftCurve) => set({ tuftCurve })) : null}
+                      {settings.tuftStyle === "diamond" && settings.projection !== "even" ? percent("surfaceTuftCurve", t("inspector.surfaceTuftCurve"), settings.tuftCurve, (tuftCurve) => set({ tuftCurve })) : null}
                       {percent("surfaceTuftFolds", t("inspector.surfaceTuftFolds"), settings.tuftFolds, (tuftFolds) => set({ tuftFolds }))}
                       <SelectProperty
                         type="select"
@@ -18813,8 +18814,8 @@ export function SurfaceTextureCard({
                   type="select"
                   label={t("inspector.surfaceProjection")}
                   value={settings.projection}
-                  // Laid evenly is only for patterns without a direction (see SURFACE_TEXTURE_EVEN_PATTERNS).
-                  options={options(SURFACE_TEXTURE_PROJECTIONS.filter((value) => value !== "even" || SURFACE_TEXTURE_EVEN_PATTERNS.includes(settings.pattern)), (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
+                  // Laid evenly is only for patterns without a direction (see surfaceTextureLiesEvenly).
+                  options={options(SURFACE_TEXTURE_PROJECTIONS.filter((value) => value !== "even" || surfaceTextureLiesEvenly(settings)), (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
                   hint={t(SURFACE_TEXTURE_LABELS.projectionHint[settings.projection])}
                   disabled={disabled || busy}
                   onChange={(value) => set({ projection: value as SurfaceTextureSettings["projection"] })}

@@ -10,6 +10,8 @@
  * Millimetres in the pattern's plane: u to the right, v up.
  */
 
+import type { TuftBall, TuftBallKind } from "@/lib/surfaceTextureTuftedBall";
+
 /**
  * How the cushions lie: diamonds (chesterfield), squares, rows of cushions set off by half a cushion, hexagons, upright
  * channels, and level rolls with faint upright seams and gathers along the rolls' seams (a puffer jacket).
@@ -122,8 +124,12 @@ type Place = {
   j: number;
   reach: number;
   within: number;
+  /** The cushion's middle (on a ball only, and for hexagons), and how large the lattice is there (see TuftBall.size). */
+  mu: number;
+  mv: number;
+  size: number;
 };
-const PLACE: Place = { seams: 0, away: new Float64Array(2), half: new Float64Array(2), along: new Float64Array(2), length: new Float64Array(2), share: new Float64Array(2), du: 0, dv: 0, i: 0, j: 0, reach: 1, within: 0 };
+const PLACE: Place = { mu: 0, mv: 0, size: 1, seams: 0, away: new Float64Array(2), half: new Float64Array(2), along: new Float64Array(2), length: new Float64Array(2), share: new Float64Array(2), du: 0, dv: 0, i: 0, j: 0, reach: 1, within: 0 };
 
 function seam(k: number, away: number, half: number, along: number, length: number, share = 1) {
   PLACE.away[k] = away;
@@ -183,6 +189,8 @@ function locate(u: number, v: number, W: number, H: number, style: TuftStyle, cu
         if (d < best) [best, row, cx] = [d, r, px];
       }
       const ou = u - cx, ov = t - row * rowH;
+      PLACE.mu = cx;
+      PLACE.mv = (row * rowH) / scale;
       const hex = Math.max(Math.abs(ou), Math.abs(ou * 0.5 + (ov * Math.sqrt(3)) / 2), Math.abs(-ou * 0.5 + (ov * Math.sqrt(3)) / 2));
       // The corner nearest in this hexagon: its top or bottom one, or one of the four beside them.
       const upright = Math.abs(ov) * 2 > Math.abs(ou) * Math.sqrt(3) + side;
@@ -227,6 +235,12 @@ function buttonShare(du: number, dv: number, R: number, form: TuftButton) {
   if (form === "square") return Math.max(a, b) / R;
   if (form === "faceted") return Math.max(a, b, (a + b) * Math.SQRT1_2) / R;
   return Math.hypot(a, b) / R;
+}
+
+/** How far outside a button's rim a place lies, mm (negative: inside). Round a stud's corners the lines of one distance are arcs: in squares they drew a crease out of each. */
+function buttonAway(du: number, dv: number, R: number, form: TuftButton) {
+  const inside = (buttonShare(du, dv, R, form) - 1) * R;
+  return form === "square" && inside > 0 ? Math.hypot(Math.max(0, Math.abs(du) - R), Math.max(0, Math.abs(dv) - R)) : inside;
 }
 
 /** How much of a half round a rounded button is (1: all of it). */
@@ -351,6 +365,8 @@ export type TuftFrame = {
   /** An image for the buttons: its grey value at a share of its width and height, and how high it is for its width. */
   image: ((tu: number, tv: number) => number) | null;
   imageRatio: number;
+  /** Laid evenly on a body like a ball: the chart of its this is the lattice of (see surfaceTextureTuftedBall.ts). */
+  ball: { on: TuftBall; chart: number } | null;
 };
 
 /** Styles whose lattice has no seam along the ends of what it covers: there the cushions are drawn down to one. */
@@ -372,6 +388,11 @@ const SQUEEZE_NONE = 0.12;
 /** Find a place of a frame in its lattice (see Place), its nearest button as large as it is there. */
 function find(u: number, v: number, s: TuftSettings, f: TuftFrame) {
   locate(u - f.u0, v - f.v0, f.W, f.H, s.tuftStyle, s.tuftCurve);
+  PLACE.size = 1;
+  if (f.ball) {
+    findOnBall(u, v, s, f, f.ball.on, f.ball.chart);
+    return;
+  }
   const { squeeze } = f.point;
   if (squeeze !== 1) {
     PLACE.du *= squeeze;
@@ -379,8 +400,41 @@ function find(u: number, v: number, s: TuftSettings, f: TuftFrame) {
   }
 }
 
+/**
+ * The place just found on a ball: as large as it is there, and from its button as the button lies, so that is round and the
+ * same from every chart. All buttons fit on the smallest cushion and come out as large.
+ */
+function findOnBall(u: number, v: number, s: TuftSettings, f: TuftFrame, ball: TuftBall, chart: number) {
+  const { W, H } = f;
+  PLACE.size = ball.size();
+  for (let k = 0; k < PLACE.seams; k += 1) {
+    PLACE.away[k] *= PLACE.size;
+    PLACE.half[k] *= PLACE.size;
+  }
+  const x = (u - f.u0) / W, y = (v - f.v0) / H;
+  if (s.tuftStyle === "diamond") {
+    const a = Math.floor(x + y) + 0.5, b = Math.floor(x - y) + 0.5;
+    PLACE.mu = ((a + b) / 2) * W;
+    PLACE.mv = ((a - b) / 2) * H;
+  } else if (s.tuftStyle !== "hexagon") {
+    PLACE.mu = (Math.floor(x) + 0.5) * W;
+    PLACE.mv = (Math.floor(y) + 0.5) * H;
+  }
+  BUTTON_AT[0] = u - PLACE.du;
+  BUTTON_AT[1] = v - PLACE.dv;
+  const from = ball.from(chart, BUTTON_AT[0], BUTTON_AT[1]);
+  PLACE.du = from.du;
+  PLACE.dv = from.dv;
+  PLACE.i = from.i;
+  PLACE.j = from.j;
+  PLACE.reach *= ball.least;
+}
+/** Where the nearest button lies in the lattice of a ball's chart. */
+const BUTTON_AT = new Float64Array(2);
+
 /** How far inside the tufting a place lies, mm (see inside and TuftPoint.edge). */
 function within(u: number, v: number, f: TuftFrame) {
+  if (f.ball) return f.ball.on.within();
   return Math.min(inside(u, f.rangeU), inside(v, f.rangeV), f.point.edge ? f.point.edge(u, v) : Infinity);
 }
 
@@ -389,6 +443,7 @@ function within(u: number, v: number, f: TuftFrame) {
  * tip there is none: it would be left as an empty ring.
  */
 function buttonWhole(u: number, v: number, R: number, f: TuftFrame) {
+  if (f.ball) return f.ball.on.withinAt(f.ball.chart, BUTTON_AT[0], BUTTON_AT[1]) >= R - 1e-6;
   if (f.narrow && f.narrow(v - PLACE.dv) < SQUEEZE_FULL) return false;
   return within(u - PLACE.du / f.point.squeeze, v - PLACE.dv, f) >= R - 1e-6;
 }
@@ -431,7 +486,7 @@ export function tuftedHeight(u: number, v: number, s: TuftSettings, f: TuftFrame
 
 function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest: number) {
   const { W, H } = f;
-  const inU = inside(u, f.rangeU), inV = inside(v, f.rangeV), inEdge = f.point.edge ? f.point.edge(u, v) : Infinity;
+  const inU = inside(u, f.rangeU), inV = inside(v, f.rangeV), inEdge = f.ball ? f.ball.on.within() : f.point.edge ? f.point.edge(u, v) : Infinity;
   const inner = Math.min(inU, inV, inEdge);
   if (inner <= 0) return rest * clamp01(-inner / f.wall);
   const x = u - f.u0, y = v - f.v0;
@@ -475,7 +530,7 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
       let round = 1 - (p.away[k] / r) ** 2;
       if (s.tuftSeam === "stitched") {
         // A whole number of stitches from button to button, the same from either side.
-        const count = Math.max(1, Math.round(p.length[k] / (STITCH_PITCH * 2 * r)));
+        const count = Math.max(1, Math.round(p.length[k] / (STITCH_PITCH * 2 * Math.min(s.tuftSeamWidth / 2, (0.45 * smallest) / p.size))));
         const at = (p.along[k] * count) / p.length[k] - 0.5;
         round -= (off(at) / (STITCH_SHARE / 2)) ** 2;
       }
@@ -489,7 +544,7 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
   // The button draws the cushions down to its foot.
   if (hasButton) {
     const pull = buttonPull(R, p.reach);
-    const near = 1 - clamp01(((t - 1) * R - SLACK) / pull);
+    const near = 1 - clamp01((buttonAway(p.du, p.dv, R, s.tuftButton) - SLACK) / pull);
     height *= 1 - near * near;
   }
   // So does the end of the tufting, where no seam of its own runs along it.
@@ -501,7 +556,12 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
     const fit = (length: number) => Math.max(2, 2 * Math.round(length / (2 * s.tuftSurfaceSize)));
     const nx = fit(W);
     const sunk = Math.min(0.6, s.tuftSurfaceDepth / s.depth);
-    const value = cover(s.tuftSurface, (x / W) * nx, (y / W) * nx, f.around * nx, s.seed);
+    let value: number;
+    if (f.ball) {
+      // Each cushion is covered from its own middle: the lattice's charts turn and mirror it.
+      const from = f.ball.on.from(f.ball.chart, p.mu + f.u0, p.mv + f.v0);
+      value = cover(s.tuftSurface, from.du / s.tuftSurfaceSize + 2 * (from.i % 64), from.dv / s.tuftSurfaceSize + 2 * (from.j % 64), 0, s.seed);
+    } else value = cover(s.tuftSurface, (x / W) * nx, (y / W) * nx, f.around * nx, s.seed);
     // It runs out towards a seam, so that stays one clean line, and what is sewn on it has no cover.
     if (!sewn) height -= sunk * (1 - value) * clamp01((height - floor) / (2 * sunk));
   }
@@ -522,15 +582,17 @@ export function tuftButtonAway(u: number, v: number, s: TuftSettings, f: TuftFra
   find(u, v, s, f);
   const R = buttonRadius(s, PLACE.reach);
   if (R <= 0 || !buttonWhole(u, v, R, f)) return Infinity;
-  return (buttonShare(PLACE.du, PLACE.dv, R, s.tuftButton) - 1) * R;
+  return buttonAway(PLACE.du, PLACE.dv, R, s.tuftButton);
 }
 
 /** Half a button across, how far beside it the cushions are drawn down, and half a sewn seam across, as they come out, mm (0: none). */
-export function tuftSizes(s: TuftSettings, f: Pick<TuftFrame, "W" | "H">) {
+export function tuftSizes(s: TuftSettings, f: Pick<TuftFrame, "W" | "H" | "ball">) {
   locate(0, 0, f.W, f.H, s.tuftStyle, s.tuftCurve);
   const smallest = PLACE.seams > 1 ? Math.min(PLACE.half[0], PLACE.half[1]) : PLACE.half[0];
+  const least = f.ball?.on.least ?? 1;
+  PLACE.reach *= least;
   const button = buttonRadius(s, PLACE.reach);
-  return { button, pull: button > 0 ? buttonPull(button, PLACE.reach) : 0, seam: s.tuftSeam === "crease" ? 0 : Math.min(s.tuftSeamWidth / 2, 0.45 * smallest) };
+  return { button, pull: button > 0 ? buttonPull(button, PLACE.reach) : 0, seam: s.tuftSeam === "crease" ? 0 : Math.min(s.tuftSeamWidth / 2, 0.45 * smallest * least) };
 }
 
 /** How many families of seams a style's mesh is cut along (see tuftSeamAway). */
@@ -542,6 +604,10 @@ export const TUFT_FAMILIES: Record<TuftStyle, number> = { diamond: 2, square: 2,
  * rows of set-off cushions, through a hexagon's middle): a cut there changes nothing.
  */
 export function tuftSeamAway(u: number, v: number, k: number, s: TuftSettings, f: TuftFrame) {
+  return seamAway(u, v, k, s, f) * (f.ball ? f.ball.on.size() : 1);
+}
+
+function seamAway(u: number, v: number, k: number, s: TuftSettings, f: TuftFrame) {
   const { W, H } = f;
   const x = (u - f.u0) / W, y = (v - f.v0) / H;
   const signed = (a: number) => a - Math.round(a);
@@ -568,7 +634,7 @@ export function tuftSeamAway(u: number, v: number, k: number, s: TuftSettings, f
 
 /** How far (u, v) lies from the nearest seam anything is sewn along, mm. */
 export function tuftSeamNear(u: number, v: number, s: TuftSettings, f: TuftFrame) {
-  locate(u - f.u0, v - f.v0, f.W, f.H, s.tuftStyle, s.tuftCurve);
+  find(u, v, s, f);
   let near = Infinity;
   for (let k = 0; k < PLACE.seams; k += 1) if (PLACE.share[k] === 1) near = Math.min(near, PLACE.away[k]);
   return near;
@@ -637,5 +703,18 @@ export function tuftFrame(s: TuftSettings & { spacing: number; tuftHeight: numbe
     H = s.tuftStyle === "channels" ? rangeV[1] - rangeV[0] : fitted(rangeV[0], rangeV[1], H, s.tuftStyle === "diamond");
     v0 = rangeV[0] + (s.tuftStyle === "hexagon" ? H / 2 : 0);
   } else v0 = middle[1] - mv * H;
-  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1 };
+  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: null };
+}
+
+/** The styles that can be laid evenly on a body like a ball: their cushions are as wide as high and look no way. */
+export const TUFT_BALL_STYLES: readonly TuftStyle[] = ["diamond", "square", "hexagon"];
+
+/** What a ball is divided like for a style (see surfaceTextureTuftedBall.ts). */
+export const tuftBallKind = (style: TuftStyle): TuftBallKind => (style === "hexagon" ? "football" : "cube");
+
+/** The lattice of each of a ball's charts: they all are the same one. */
+export function tuftBallFrames(on: TuftBall): TuftFrame[] {
+  const half = on.kind === "cube" ? (on.W * on.count) / 2 : 0;
+  const H = on.kind === "cube" ? on.W : on.W * TUFT_RATIO.hexagon;
+  return Array.from({ length: on.charts }, (_, chart) => ({ W: on.W, H, u0: -half, v0: -half, around: 0, rangeU: null, rangeV: null, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1, ball: { on, chart } }));
 }
