@@ -9995,6 +9995,12 @@ export function LayerlingEditor({
         setNotice(t("status.objectLocked"));
         return;
       }
+      // Moved, coloured or resized while it was built: the new body carries what the old one was before, and that change
+      // went with it. Finish pressed again takes it along.
+      if (editedBody && projectShapesFingerprint([currentEdited]) !== projectShapesFingerprint([editedBody])) {
+        setNotice(t("threadInsert.status.changedWhile"), true);
+        return;
+      }
     }
     if (!resolved) {
       markOpenEnds(t("status.closeProfile"));
