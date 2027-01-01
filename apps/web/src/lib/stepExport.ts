@@ -31,6 +31,7 @@ import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { hingeWorldParts } from "@/lib/hingeParts";
 import { expandBundles, exportBundleDeformSourceOf, exportBundleOriginOf, exportBundleScopeOf, groupOpensAsDrawn, keptWholeForItsDeform, meshMeasures, openedPartDeviation, openedPartLiesElsewhere, restoreGroupedChildren, splitBoreTube, stretchIsEven, type ExportBundleTransform } from "@/lib/editorBooleans";
 import { exportColorKey } from "@/lib/exportColors";
+import { shapeFlare } from "@/lib/shapeFlare";
 import { groupShowsPartColors, multicolorIsFromPaint } from "@/lib/groupColors";
 import { groupIsResized, localGroupBounds, meshForShape } from "@/lib/editorMeshCore";
 import { groupedContentScale } from "@/lib/groupScale";
@@ -1481,7 +1482,7 @@ const OPENED_PART_GAP = 0.1;
  */
 function hasNothingToShift(part: WorkplaneShape) {
   const along = !part.rotationX && !part.rotationZ && Math.abs((part.rotation ?? 0) % 90) < 1e-9;
-  if (!along || shapeHasShapeDeform(part) || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return false;
+  if (!along || shapeHasShapeDeform(part) || shapeFlare(part) || part.importedMesh || part.cadBrep || part.groupedShapes?.length) return false;
   return part.kind === "sphere"
     || (part.kind === "cylinder" && shapeCylinderSlice(part) === undefined && shapeDrillPointAngle(part) === undefined)
     || (part.kind === "cone" && !part.topRadius);
@@ -2877,7 +2878,7 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
   const until = performance.now() + READ_BACK_BUDGET_MS;
   const asked = bodiesToReadBack(kernel, ids, until);
-  if (!asked.length) return asItWas;
+  if (!asked.length || performance.now() > until) return asItWas;
   const comesBack = (list: Part[], text = write(list), evenUnsound = false) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text, evenUnsound);
   const some = asked.map((index) => parts[index]);
   if (comesBack(some, some.length === parts.length ? step : write(some))) return asItWas;
@@ -2894,6 +2895,7 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
       if (comesBack([flat])) return [flat];
       deleteSolid(flat.shape);
     }
+    if (performance.now() > until) return [part];
     // Only marked as unsound, but with its volume: other programs often heal it, so it goes in as it is.
     if (comesBack([part], write([part]), true)) return [part];
     leftOut.push({ name: part.ownName, kind: part.kind, reason: "failed: the body does not come back from a STEP file as it went in", code: "failed" });

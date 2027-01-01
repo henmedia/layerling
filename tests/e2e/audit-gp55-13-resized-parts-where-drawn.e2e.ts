@@ -145,4 +145,9 @@ describe("the STEP file of an unevenly resized bundle or group has its parts whe
       expect((await gap(resized(made, [1.4, 0.8, 1]))).gap, JSON.stringify(more)).toBeLessThan(0.15);
     }
   }, 60000);
+
+  it("has a cylinder with a foot of a fixed size where it is drawn", async () => {
+    const made = await together([part("cylinder", { flareBottom: 3 }), part("box", { x: 60 })], true);
+    for (const stretch of [[1.4, 0.8, 1], [0.6, 1, 1.8]]) expect((await gap(resized(made, stretch))).gap, stretch.join()).toBeLessThan(0.15);
+  }, 60000);
 });
