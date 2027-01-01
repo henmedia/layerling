@@ -4699,15 +4699,38 @@ function partColorSolid(world: MeshData, color: string, faceColors?: string[], t
   return { probe, box: geometry.boundingBox ?? new THREE.Box3(), color, ...(faceColors && faceColors.length === faces.length ? { faceColors } : {}) };
 }
 
-/** The colour a part gives a point a hair inside one of its faces: a painted part's that of its face nearest to it. */
-function partColorAt(solid: PartColorSolid, point: THREE.Vector3): string {
+/** How far inside a face its part is looked for, mm. */
+const PART_COLOR_INSET = 0.02;
+/** How far a face may lie from a painted part's own one and still be it, mm. */
+const PAINTED_FACE_REACH = 0.05;
+const PAINTED_FACE_RAY = new THREE.Raycaster();
+
+/**
+ * The colour a part gives a face, `point` a hair inside its middle: a painted part's that of its own face lying there and
+ * turned the same way. With `facing`, a face that is none of the part's own (the wall a hole cut into it) has the body's
+ * colour, as in the view: given the nearest face's, the upper half of a bore took the colour painted round its rim.
+ */
+function partColorAt(solid: PartColorSolid, point: THREE.Vector3, facing?: THREE.Vector3): string {
   if (!solid.faceColors) return solid.color;
   const geometry = solid.probe.geometry as THREE.BufferGeometry & { boundsTree?: { closestPointToPoint(point: THREE.Vector3): { faceIndex: number } | null } };
-  const hit = geometry.boundsTree?.closestPointToPoint(point);
-  if (!hit) return solid.color;
   // The tree may lay its own index over the faces (one per face of the solid, three corners each): back to the face.
-  const face = geometry.index ? Math.floor(geometry.index.getX(hit.faceIndex * 3) / 3) : hit.faceIndex;
-  return solid.faceColors[face] ?? solid.color;
+  const colorOf = (at: number) => solid.faceColors![geometry.index ? Math.floor(geometry.index.getX(at * 3) / 3) : at] ?? solid.color;
+  if (!facing) {
+    const hit = geometry.boundsTree?.closestPointToPoint(point);
+    return hit ? colorOf(hit.faceIndex) : solid.color;
+  }
+  const { ray } = PAINTED_FACE_RAY;
+  ray.origin.copy(point).addScaledVector(facing, PART_COLOR_INSET + PAINTED_FACE_REACH);
+  ray.direction.copy(facing).negate();
+  PAINTED_FACE_RAY.far = 2 * PAINTED_FACE_REACH;
+  const hits: THREE.Intersection[] = [];
+  solid.probe.raycast(PAINTED_FACE_RAY, hits);
+  let best: THREE.Intersection | null = null;
+  for (const hit of hits) {
+    if (!hit.face || hit.faceIndex === undefined || hit.faceIndex === null || Math.abs(hit.face.normal.dot(facing)) < 0.5) continue;
+    if (!best || Math.abs(hit.distance - PAINTED_FACE_REACH) < Math.abs(best.distance - PAINTED_FACE_REACH)) best = hit;
+  }
+  return best ? colorOf(best.faceIndex!) : solid.color;
 }
 
 const PART_COLOR_PROBE = new THREE.Vector3(0.5773, 0.5774, 0.5775).normalize();
@@ -4743,7 +4766,7 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
       continue;
     }
     normal.divideScalar(area);
-    point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -0.02);
+    point.addVectors(a, b).add(c).multiplyScalar(1 / 3).addScaledVector(normal, -PART_COLOR_INSET);
     containing.length = 0;
     for (let solidIndex = 0; solidIndex < solids.length; solidIndex += 1) {
       const solid = solids[solidIndex];
@@ -4757,11 +4780,11 @@ export function exportFaceColors(mesh: MeshData, solids: PartColorSolid[], fallb
     // Flush faces of two parts: the kernel can lay one triangle over their overlap and one part's own ground. The part
     // covering all of it owns it, as in the view; between equals the first, the one higher in the Objects list (#2212).
     if (containing.length > 1) {
-      result[faceIndex] = partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, bySolidOrder), point);
+      result[faceIndex] = partColorAt(ownerCoveringTriangle(containing, a, b, c, normal, 0.02, raycaster, bySolidOrder), point, normal);
       continue;
     }
     if (containing.length === 1) {
-      result[faceIndex] = partColorAt(containing[0], point);
+      result[faceIndex] = partColorAt(containing[0], point, normal);
       continue;
     }
     let best: PartColorSolid | null = null;
