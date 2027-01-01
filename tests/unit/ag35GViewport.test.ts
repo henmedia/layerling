@@ -139,7 +139,7 @@ describe("sources", () => {
 
   it("uses up an Escape that closes an opened toolbar group or the backup note", () => {
     const collapse = src("components/workplane/useToolbarCollapse.ts");
-    expect(collapse).toContain('if (!content.querySelector(".toolbar-section[data-open]")) return;');
+    expect(collapse).toContain('if (!more && !content.querySelector(".toolbar-section[data-open]")) return;');
     expect(collapse).toContain("markEscapeHandled(event);");
     expect(src("components/DesignTabs.tsx")).toContain("markEscapeHandled(event);");
   });

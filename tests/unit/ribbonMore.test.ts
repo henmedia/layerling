@@ -4,6 +4,7 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CLOSE_FOLDED_GROUPS_EVENT, useToolbarCollapse } from "@/components/workplane/useToolbarCollapse";
+import { escapeWasHandled } from "@/lib/escapeHandled";
 import { takenOutOfRibbon } from "@/lib/ribbonHidden";
 import { forgetRibbonMoreCache, readRibbonMore, RIBBON_MORE_STORAGE_KEY, writeRibbonMore } from "@/lib/ribbonMore";
 
@@ -120,6 +121,27 @@ describe("arrow of the buttons taken out of a ribbon group (Discussion #3319)", 
     press(el("open-tab"));
     el("bar").dispatchEvent(new Event(CLOSE_FOLDED_GROUPS_EVENT));
     expect(isOpen("open")).toBe(false);
+  });
+
+  it("shuts on Escape before the folded group it stands in, each press used up, the next one left to the editor", () => {
+    const stage = document.body.appendChild(document.createElement("div"));
+    stage.className = "workplane-stage";
+    const escape = () => {
+      const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+      document.body.dispatchEvent(event);
+      return event.defaultPrevented || escapeWasHandled(event);
+    };
+    press(section("folded").querySelector<HTMLElement>("[data-collapse-trigger]")!);
+    press(el("folded-tab"));
+    el("folded-out").focus();
+    expect(escape()).toBe(true);
+    expect(isOpen("folded")).toBe(false);
+    expect(document.activeElement).toBe(el("folded-tab"));
+    expect(section("folded").hasAttribute("data-open")).toBe(true);
+    expect(escape()).toBe(true);
+    expect(section("folded").hasAttribute("data-open")).toBe(false);
+    expect(escape()).toBe(false);
+    stage.remove();
   });
 
   it("does not open after a press elsewhere or Escape while it waited under the mouse", () => {
