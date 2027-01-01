@@ -21,6 +21,48 @@ function contains(outer: readonly SectionPoint[], point: SectionPoint) {
   return inside;
 }
 
+/** How close (mm) to an outline a point counts as lying on it. */
+const ON_OUTLINE = 1e-4;
+
+function liesOn(outline: readonly SectionPoint[], { u, v }: SectionPoint) {
+  for (let index = 0, last = outline.length - 1; index < outline.length; last = index, index += 1) {
+    const a = outline[last];
+    const b = outline[index];
+    // Nearly every side is far off: told by its box, before anything is worked out.
+    if ((a.u < u - ON_OUTLINE && b.u < u - ON_OUTLINE) || (a.u > u + ON_OUTLINE && b.u > u + ON_OUTLINE)
+      || (a.v < v - ON_OUTLINE && b.v < v - ON_OUTLINE) || (a.v > v + ON_OUTLINE && b.v > v + ON_OUTLINE)) continue;
+    const [du, dv] = [b.u - a.u, b.v - a.v];
+    const along = Math.min(1, Math.max(0, ((u - a.u) * du + (v - a.v) * dv) / (du * du + dv * dv || 1)));
+    if (Math.hypot(a.u + along * du - u, a.v + along * dv - v) < ON_OUTLINE) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether `outline` lies round `inner`, which does not cross it. Where the two touch, a point on both says nothing: by
+ * rounding it counts as inside or outside, and the cut lost the face beside it (GP55-43). Then the next corner is asked,
+ * and the middles of the sides after the corners.
+ */
+function liesRound(outline: readonly SectionPoint[], inner: readonly SectionPoint[]) {
+  const clear = inner.find((point) => !liesOn(outline, point))
+    ?? inner.map((point, index) => {
+      const next = inner[(index + 1) % inner.length];
+      return { u: (point.u + next.u) / 2, v: (point.v + next.v) / 2 };
+    }).find((point) => !liesOn(outline, point));
+  return contains(outline, clear ?? inner[0]);
+}
+
+/** The outline without the points it runs out to and straight back from: such a spike holds nothing, but the face was filled beside it. */
+function withoutSpikes(points: readonly SectionPoint[]) {
+  const kept = points.filter((point, index) => {
+    const before = points[(index + points.length - 1) % points.length];
+    const after = points[(index + 1) % points.length];
+    const [du, dv, eu, ev] = [point.u - before.u, point.v - before.v, after.u - point.u, after.v - point.v];
+    return du * eu + dv * ev >= 0 || Math.abs(du * ev - dv * eu) >= ON_OUTLINE * Math.max(Math.hypot(du, dv), Math.hypot(eu, ev));
+  });
+  return kept.length === points.length || kept.length < 3 ? points : kept;
+}
+
 function loopBox(points: readonly SectionPoint[]) {
   let [minU, maxU, minV, maxV] = [Infinity, -Infinity, Infinity, -Infinity];
   for (const point of points) {
@@ -32,20 +74,55 @@ function loopBox(points: readonly SectionPoint[]) {
   return { minU, maxU, minV, maxV };
 }
 
+/** How far (mm) a corner of a hole that lies on another outline is drawn into the hole while the face is divided. */
+const DRAWN_IN = 1e-3;
+
+type Outline = { points: readonly SectionPoint[]; area: number };
+
+/** The triangles between a rim and its holes, as numbers of their points: the rim's first, then each hole's. */
+function filledFaces(rim: Outline, holes: readonly Outline[]): number[][] {
+  const all = [rim, ...holes].flatMap((outline) => outline.points);
+  const divide = (inner: readonly (readonly SectionPoint[])[]) => {
+    const flat = (points: readonly SectionPoint[]) => points.map((point) => new THREE.Vector2(point.u, point.v));
+    const faces = THREE.ShapeUtils.triangulateShape(flat(rim.points), inner.map(flat));
+    return { faces, off: Math.abs(trianglesArea(all, faces.flat()) - wanted) };
+  };
+  const wanted = holes.reduce((area, hole) => area - hole.area, rim.area);
+  const plain = divide(holes.map((hole) => hole.points));
+  if (!holes.length || plain.off <= Math.max(1e-3, wanted * 1e-6)) return plain.faces;
+  // A hole that touches the rim or another hole in two corners cuts the face in two, which the division does not know of.
+  const drawnIn = divide(holes.map((hole) => {
+    const turn = Math.sign(loopArea(hole.points));
+    return hole.points.map((point, index) => {
+      if (![rim, ...holes].some((other) => other !== hole && liesOn(other.points, point))) return point;
+      const before = hole.points[(index + hole.points.length - 1) % hole.points.length];
+      const after = hole.points[(index + 1) % hole.points.length];
+      // Into the hole is square to both sides: between the neighbours it would be out of the hole at a corner that points in.
+      const [inLength, outLength] = [Math.hypot(point.u - before.u, point.v - before.v) || 1, Math.hypot(after.u - point.u, after.v - point.v) || 1];
+      const du = -turn * ((point.v - before.v) / inLength + (after.v - point.v) / outLength);
+      const dv = turn * ((point.u - before.u) / inLength + (after.u - point.u) / outLength);
+      const by = DRAWN_IN / (Math.hypot(du, dv) || 1);
+      return { u: point.u + du * by, v: point.v + dv * by };
+    });
+  }));
+  return drawnIn.off < plain.off ? drawnIn.faces : plain.faces;
+}
+
 export function sectionCapMesh(loops: readonly SectionLoop[]): SectionCapMesh {
   const usable = loops
     .filter((loop) => loop.closed && loop.points.length >= 3)
-    .map((loop) => ({ points: loop.points, area: Math.abs(loopArea(loop.points)), box: loopBox(loop.points) }))
+    .map((loop) => withoutSpikes(loop.points))
+    .map((points) => ({ points, area: Math.abs(loopArea(points)), box: loopBox(points) }))
     .filter((loop) => loop.area > 1e-9);
   // Each outline knows the outlines around it; their number says whether it is a rim (even) or a hole (odd).
-  // An outline whose box does not hold the point cannot hold it either: only those are walked (Antigravity round 33).
+  // An outline whose box does not hold the other's cannot lie round it either: only those are walked (Antigravity round 33).
   const parents = usable.map((loop, index) => {
-    const [u, v] = [loop.points[0].u, loop.points[0].v];
+    const { minU, maxU, minV, maxV } = loop.box;
     return usable
       .map((other, otherIndex) => ({ other, otherIndex }))
       .filter(({ other, otherIndex }) => otherIndex !== index && other.area > loop.area
-        && u >= other.box.minU && u <= other.box.maxU && v >= other.box.minV && v <= other.box.maxV
-        && contains(other.points, loop.points[0]))
+        && minU >= other.box.minU - ON_OUTLINE && maxU <= other.box.maxU + ON_OUTLINE && minV >= other.box.minV - ON_OUTLINE && maxV <= other.box.maxV + ON_OUTLINE
+        && liesRound(other.points, loop.points))
       .sort((a, b) => a.other.area - b.other.area);
   });
   // The holes of each rim, gathered once instead of a scan of all outlines per rim.
@@ -62,9 +139,7 @@ export function sectionCapMesh(loops: readonly SectionLoop[]): SectionCapMesh {
   usable.forEach((loop, index) => {
     if (parents[index].length % 2 !== 0) return;
     const holes = (holesByRim.get(index) ?? []).map((holeIndex) => usable[holeIndex]);
-    const contour = loop.points.map((point) => new THREE.Vector2(point.u, point.v));
-    const holeContours = holes.map((hole) => hole.points.map((point) => new THREE.Vector2(point.u, point.v)));
-    const faces = THREE.ShapeUtils.triangulateShape(contour, holeContours);
+    const faces = filledFaces(loop, holes);
     const base = points.length;
     // Loops, not spreads: a spread of some 125,000 points throws "Maximum call stack size exceeded" in V8 (fine scan meshes).
     for (const point of loop.points) points.push(point);
@@ -74,16 +149,20 @@ export function sectionCapMesh(loops: readonly SectionLoop[]): SectionCapMesh {
   return { points, triangles };
 }
 
-/** The area the cap covers, for tests and for telling an empty cut from a filled one. */
-export function sectionCapArea(mesh: SectionCapMesh) {
+function trianglesArea(points: readonly SectionPoint[], triangles: readonly number[]) {
   let area = 0;
-  for (let index = 0; index + 2 < mesh.triangles.length; index += 3) {
-    const a = mesh.points[mesh.triangles[index]];
-    const b = mesh.points[mesh.triangles[index + 1]];
-    const c = mesh.points[mesh.triangles[index + 2]];
+  for (let index = 0; index + 2 < triangles.length; index += 3) {
+    const a = points[triangles[index]];
+    const b = points[triangles[index + 1]];
+    const c = points[triangles[index + 2]];
     area += Math.abs((b.u - a.u) * (c.v - a.v) - (b.v - a.v) * (c.u - a.u)) / 2;
   }
   return area;
+}
+
+/** The area the cap covers, for tests and for telling an empty cut from a filled one. */
+export function sectionCapArea(mesh: SectionCapMesh) {
+  return trianglesArea(mesh.points, mesh.triangles);
 }
 
 /**

@@ -473,8 +473,8 @@ import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
 import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
-import { formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
-import { setWheelSettings } from "@/lib/wheelValueStep";
+import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
@@ -4332,6 +4332,8 @@ export function LayerlingEditor({
     setDismissedOverhangIds((current) => new Set([...current, ...shownOverhangs.map((overhang) => overhang.shape.id)]));
   }, [shownOverhangs]);
   const [snapGrid, setSnapGrid] = useState<GridSize>(() => normalizeSnapGrid(initialSnap));
+  // Shift with an arrow key in a length field of a tool window goes by it, as in the properties.
+  useLayoutEffect(() => setFieldSnapStep(snapGridStep(snapGrid)), [snapGrid]);
   const [workplaneMode, setWorkplaneMode] = useState(false);
   /** The workplane tool's click is taken for "Sketch from face" (#2127): the face clicked gets a sketch of its outline. */
   const [faceSketchPick, setFaceSketchPick] = useState(false);
@@ -14658,7 +14660,7 @@ export function LayerlingEditor({
         const singlePart = parts.length === 1 ? parts[0] : null;
         // Keep both pieces: the cutting shape has done its work and goes.
         const remaining = shapesRef.current.filter((shape) => shape.id !== host.id && !(piece && singlePart && shape.id === singlePart.id));
-        const size = statusLength(clearance, workspaceSettingsRef.current);
+        const size = formatGapWithUnit(clearance, { ...workspaceSettingsRef.current, accuracy: Math.max(workspaceSettingsRef.current.accuracy, 2) as MeasurementAccuracy });
         const hostName = displayShapeName(host);
         const message = piece && singlePart
           ? clearance > 0.0001 ? t("status.cutOutKeptBothClearance", { part: displayShapeName(singlePart), host: hostName, size }) : t("status.cutOutKeptBoth", { part: displayShapeName(singlePart), host: hostName })
@@ -15183,7 +15185,7 @@ export function LayerlingEditor({
     const body = withSelectionPivot(canonicalizeShape({ ...group, name: t("jigsaw.name", { name: source ? displayShapeName(source) : "" }), groupOperation: "bundle" }), activeRotationPivot);
     const consumed = new Set(targets.map((shape) => shape.id));
     const message = [
-      t("status.jigsawMade", { count: result.pieces.length, play: formatLengthWithUnit(options.play, workspace) }),
+      t("status.jigsawMade", { count: result.pieces.length, play: formatGapWithUnit(options.play, workspace) }),
       result.unnumbered ? t("status.jigsawUnnumbered", { count: result.unnumbered }) : "",
     ].filter(Boolean).join(" ");
     if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), body, ...(result.tray ? [result.tray] : [])], body.id, message)) {
@@ -25335,8 +25337,8 @@ export function LayerlingEditor({
     if (geometryAbortRef.current?.signal.aborted) return;
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted || toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("toolInsert.editGone"));
     if (bodyLocked(target)) throw new Error(bodyLockRefusalMessage([target]));
@@ -25450,12 +25452,13 @@ export function LayerlingEditor({
       return lightLettersShape(settings, outline, { ...options, onProgress, plan });
     });
     if (!built) return;
-    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign. With no steps left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const body = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     if (body && bodyLocked(body)) throw new Error(bodyLockRefusalMessage([body]));
-    // The sign takes the body's place: what was changed on it while the sign was built would go with it.
-    if (source && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
+    // The sign takes the body's place: what was changed on it while the sign was built would go with it, and a body that came back
+    // meanwhile was never looked at.
+    if ((source || body) && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
@@ -25471,8 +25474,8 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     const next = await buildLightLetters((options) => regeneratedLightLettersShape(current, settings, outline, { ...options, onProgress, plan }));
     if (!next) return;
-    // An undo meanwhile keeps its steps to redo; the window says why nothing changed.
-    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
+    // An undo meanwhile keeps its steps to redo; the window says why nothing changed. Where none are left it goes on.
+    if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
     if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) return;
@@ -31840,6 +31843,12 @@ export function LayerlingEditor({
         }
         if (params.brickLoose === true && settings.pattern !== "bricks") throw new Error(`brickLoose is for the pattern bricks, not for ${settings.pattern}`);
         if (Array.isArray(params.layers) && params.layers.some((layer: { brickLoose?: unknown }) => layer.brickLoose === true)) throw new Error("brickLoose needs the bricks to be the only layer");
+        if (params.tuftButtonPart === true) {
+          if (settings.pattern !== "tufted") throw new Error(`tuftButtonPart is for the pattern tufted, not for ${settings.pattern}`);
+          if (!settings.patternPart) throw new Error("tuftButtonPart needs patternPart true");
+          if (settings.tuftButton === "none") throw new Error("tuftButtonPart needs buttons: set tuftButton");
+          if (layerSettings.length > 0) throw new Error("tuftButtonPart needs the tufting to be the only layer");
+        }
         if (settings.brickLoose && settings.pattern === "bricks") {
           if (!settings.patternPart) throw new Error("brickLoose needs patternPart true");
           if (!laysLooseBricks(settings, layerSettings)) throw new Error("brickLoose needs the bricks to be the only layer");

@@ -591,7 +591,7 @@ describe("pipeFitting curved branch (Discussion #3230)", () => {
 
 describe("pipeFitting coupler (Discussion #3231)", () => {
   it("lists coupler after elbow while keeping elbow as default type", () => {
-    expect(PIPE_FITTING_TYPES).toEqual(["elbow", "coupler", "tee", "wye"]);
+    expect(PIPE_FITTING_TYPES).toEqual(["elbow", "coupler", "tee", "wye", "cross", "doubleWye", "doubleElbow"]);
     expect(DEFAULT_PIPE_FITTING_TYPE).toBe("elbow");
     expect(DEFAULT_PIPE_FITTING_MIDDLE_LENGTH).toBe(0);
     expect(PIPE_FITTING_MIN_MIDDLE_LENGTH).toBe(0);

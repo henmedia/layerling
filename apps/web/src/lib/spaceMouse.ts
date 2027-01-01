@@ -56,7 +56,7 @@ const FULL = 350;
 /** An axis as -1 to 1, with the rest band cut away and a gentle start, so small pushes give fine moves. */
 export function spaceMouseAmount(value: number) {
   const size = Math.abs(value);
-  if (size <= DEAD_ZONE) return 0;
+  if (!(size > DEAD_ZONE)) return 0;
   const share = Math.min(1, (size - DEAD_ZONE) / (FULL - DEAD_ZONE));
   return Math.sign(value) * share * share;
 }
@@ -248,10 +248,13 @@ export function moveCameraBySpaceMouse(
   // Twist about the world's up axis, tilt about the camera's own sideways axis, kept short of the poles.
   if (twist) offset.applyAxisAngle(new THREE.Vector3(0, 1, 0), -twist * TURN_PER_SECOND * seconds);
   if (tilt) {
-    const side = new THREE.Vector3().crossVectors(offset, camera.up).normalize();
+    const currentHeight = distance > 1e-12 ? offset.dot(camera.up) / distance : 0;
+    const side = new THREE.Vector3().crossVectors(offset, camera.up);
+    if (side.lengthSq() < 1e-12) side.set(-1, 0, 0).applyQuaternion(camera.quaternion);
+    else side.normalize();
     const turned = offset.clone().applyAxisAngle(side, -tilt * TURN_PER_SECOND * seconds);
     const height = turned.clone().normalize().dot(camera.up);
-    if (Math.abs(height) < 0.995) offset.copy(turned);
+    if (Math.abs(height) < 0.995 || Math.abs(height) < Math.abs(currentHeight)) offset.copy(turned);
   }
   // Shifts move camera and target together, by a share of what the view shows.
   const viewHeight = camera instanceof THREE.OrthographicCamera

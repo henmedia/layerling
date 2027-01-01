@@ -3,6 +3,7 @@ import { toCreasedNormals } from "@/lib/creasedNormals";
 import { automaticSideCount } from "@/lib/roundSideCount";
 import {
   couplerProfiles,
+  pipeFittingHasEndD,
   pipeFittingPlan,
   type PipeFittingEndPlan,
   type PipeFittingFields,
@@ -158,6 +159,42 @@ function addRimCap(mb: MeshBuilder, outerRim: number[], innerRim: number[]) {
   mb.stitchRings(outerRim, innerRim, true);
 }
 
+/** Builds an outward-facing end (reversing its profile from the body collar out to the open rim) and caps the rim. */
+function addOutwardEnd(
+  mb: MeshBuilder,
+  end: PipeFittingEndPlan,
+  collarCenter: Vec3,
+  outAxis: Vec3,
+  radU: Vec3,
+  radV: Vec3,
+  n: number,
+  outerCollar: number[],
+  innerCollar: number[],
+) {
+  const rev = (profile: PipeFittingProfilePoint[]) =>
+    [...profile].reverse().map((pt) => ({ s: end.totalEndLength - pt.s, r: pt.r }));
+  const build = (profile: PipeFittingProfilePoint[], startRing: number[], outward: boolean) => {
+    let prev = startRing;
+    const flip = !outward;
+    for (let i = 1; i < profile.length; i += 1) {
+      const { s, r } = profile[i];
+      const c: Vec3 = [
+        collarCenter[0] + outAxis[0] * s,
+        collarCenter[1] + outAxis[1] * s,
+        collarCenter[2] + outAxis[2] * s,
+      ];
+      const next = mb.addRing(circlePoints(c, radU, radV, r, n));
+      mb.stitchRings(prev, next, flip);
+      prev = next;
+    }
+    return prev;
+  };
+  const outerRim = build(rev(end.outerProfile), outerCollar, true);
+  const innerRim = build(rev(end.innerProfile), innerCollar, false);
+  // Open rim faces +outAxis -> flip = false
+  mb.stitchRings(outerRim, innerRim, false);
+}
+
 function buildElbowMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   const { xOffset, yOffset, bendRadius, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
   const endA = plan.ends.a;
@@ -246,14 +283,10 @@ function buildCouplerMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
 }
 
 /**
- * Builds the exact planar-ellipse junction surface of two equal-radius cylinders of radius `R`:
+ * Builds the exact planar-ellipse junction surface of equal-radius cylinders of radius `R`:
  * - Run cylinder along +Y from `yLow = junctionY - juncA` to `yHigh = junctionY + juncB`
- * - Branch cylinder along `u = (sinA, cosA, 0)` from the intersection seam to `sEnd = juncC`
- *
- * Returns the three open collar rings `{ runLowRing, runHighRing, branchEndRing }` in the exact
- * angle ordering expected by `circlePoints` with `(radU, radV)`:
- * - Run rings: `radU = (1, 0, 0)`, `radV = (0, 0, -1)` (so `radU x radV = (0, 1, 0) = +Y`)
- * - Branch ring: `radU = (cosA, -sinA, 0)`, `radV = (0, 0, -1)` (so `radU x radV = (sinA, cosA, 0) = +u`)
+ * - Branch C along `uC = (sinA, cosA, 0)` from the intersection seam to `sEnd = juncC`
+ * - Optional mirrored branch D (cross / doubleWye) along `uD = (-sinA, cosA, 0)` to `sEnd = juncD`
  */
 function addJunctionSurface(
   mb: MeshBuilder,
@@ -261,8 +294,9 @@ function addJunctionSurface(
   R: number,
   n: number,
   outward: boolean,
-): { runLowRing: number[]; runHighRing: number[]; branchEndRing: number[] } {
-  const { xOffset, junctionY, juncA, juncB, juncC, junctionAngleRad: angleRad } = plan;
+): { runLowRing: number[]; runHighRing: number[]; branchEndRing: number[]; branchDEndRing?: number[] } {
+  const { xOffset, junctionY, juncA, juncB, juncC, juncD, junctionAngleRad: angleRad } = plan;
+  const hasEndD = pipeFittingHasEndD(plan.type);
   const sinA = Math.sin(angleRad);
   const cosA = Math.cos(angleRad);
   const tanHalf = Math.tan(angleRad / 2);
@@ -282,21 +316,30 @@ function addJunctionSurface(
   const branchEndRing = mb.addRing(
     circlePoints([xOffset + juncC * sinA, junctionY + juncC * cosA, 0], radUBranch, radV, R, n),
   );
+  const branchDEndRing = hasEndD
+    ? mb.addRing(circlePoints([xOffset - juncD * sinA, junctionY + juncD * cosA, 0], [cosA, sinA, 0], radV, R, n))
+    : undefined;
 
-  // Seam vertices on the run (and shared by the branch):
-  // Note: with radU = (1,0,0) and radV = (0,0,-1), point at angle phi_k is:
+  // Seam vertices on the run (and shared by the branch/branches):
+  // With radU = (1,0,0) and radV = (0,0,-1), point at angle phi_k is:
   //   x = xOffset + R * cos(phi_k), z = -R * sin(phi_k)
-  // Front half (facing branch, cos >= 0): k in [0..Q] and [3Q..n-1].
-  // Back half (away from branch, cos <= 0): k in [Q..3Q].
+  // Front half (facing branch C, cos >= 0): k in [0..Q] and [3Q..n-1].
+  // Back half (facing branch D on cross/doubleWye, cos <= 0): k in [Q..3Q].
   const lowerSeam: number[] = new Array(n).fill(-1);
   const upperSeam: number[] = new Array(n).fill(-1);
   const backMid: number[] = new Array(n).fill(-1);
+  const lowerSeamD: number[] = hasEndD ? new Array(n).fill(-1) : [];
+  const upperSeamD: number[] = hasEndD ? new Array(n).fill(-1) : [];
 
   // Shared corner vertices at k = Q (phi = pi/2, z = -R) and k = 3Q (phi = 3pi/2, z = +R)
   const vQ = mb.addVertex(xOffset, junctionY, -R);
   const v3Q = mb.addVertex(xOffset, junctionY, +R);
   lowerSeam[Q] = upperSeam[Q] = backMid[Q] = vQ;
   lowerSeam[3 * Q] = upperSeam[3 * Q] = backMid[3 * Q] = v3Q;
+  if (hasEndD) {
+    lowerSeamD[Q] = upperSeamD[Q] = vQ;
+    lowerSeamD[3 * Q] = upperSeamD[3 * Q] = v3Q;
+  }
 
   for (let k = 0; k < n; k += 1) {
     if (k === Q || k === 3 * Q) continue;
@@ -309,6 +352,11 @@ function addJunctionSurface(
       // Front half: two distinct seams (lower and upper)
       lowerSeam[k] = mb.addVertex(x, junctionY - R * c * tanHalf, z);
       upperSeam[k] = mb.addVertex(x, junctionY + R * c * cotHalf, z);
+    } else if (hasEndD) {
+      // Back half with branch D: mirrored lower and upper seams
+      const cAbs = -c;
+      lowerSeamD[k] = mb.addVertex(x, junctionY - R * cAbs * tanHalf, z);
+      upperSeamD[k] = mb.addVertex(x, junctionY + R * cAbs * cotHalf, z);
     } else {
       // Back half: intermediate vertex at y = junctionY to meet vQ and v3Q cleanly
       backMid[k] = mb.addVertex(x, junctionY, z);
@@ -320,9 +368,14 @@ function addJunctionSurface(
     const next = (k + 1) % n;
     const isBack = k >= Q && k < 3 * Q;
     if (isBack) {
-      // Back half: two quads from yLow -> backMid -> yHigh
-      mb.pushQuad(runLowRing[k], runLowRing[next], backMid[next], backMid[k], flip);
-      mb.pushQuad(backMid[k], backMid[next], runHighRing[next], runHighRing[k], flip);
+      if (hasEndD) {
+        mb.pushQuad(runLowRing[k], runLowRing[next], lowerSeamD[next], lowerSeamD[k], flip);
+        mb.pushQuad(upperSeamD[k], upperSeamD[next], runHighRing[next], runHighRing[k], flip);
+      } else {
+        // Back half: two quads from yLow -> backMid -> yHigh
+        mb.pushQuad(runLowRing[k], runLowRing[next], backMid[next], backMid[k], flip);
+        mb.pushQuad(backMid[k], backMid[next], runHighRing[next], runHighRing[k], flip);
+      }
     } else {
       // Front half: lower strip (yLow -> lowerSeam) and upper strip (upperSeam -> yHigh)
       mb.pushQuad(runLowRing[k], runLowRing[next], lowerSeam[next], lowerSeam[k], flip);
@@ -330,14 +383,7 @@ function addJunctionSurface(
     }
   }
 
-  // 2. Branch cylinder panels from exact shared seam vertices out to branchEndRing
-  // For branch angle psi_k = 2*pi*k/n with radUBranch = (cosA, -sinA, 0), radV = (0, 0, -1):
-  // - Front/lower half (k in [0..Q] or [3Q..n-1], cos(psi_k) >= 0): matches lowerSeam[k]
-  // - Back/crotch half (k in [Q..3Q], cos(psi_k) <= 0): matches upperSeam[(2Q - k + n) % n]
-  //   Check: for k in [Q..3Q], let kRun = (2Q - k + n) % n.
-  //   Then phi(kRun) = pi - psi_k, so cos(phi) = -cos(psi_k) >= 0, sin(phi) = sin(psi_k) => same z = -R*sin!
-  //   And x = xOffset + R*cos(phi) = xOffset - R*cos(psi_k), y = junctionY + R*cos(phi)*cotHalf = junctionY - R*cos(psi_k)*cotHalf!
-  //   Exact match with branch point at s = -R*cos(psi_k)*cotHalf!
+  // 2. Branch C cylinder panels from exact shared seam vertices out to branchEndRing
   const branchSeam = (k: number): number => {
     const idx = ((k % n) + n) % n;
     if (idx >= Q && idx <= 3 * Q) {
@@ -352,7 +398,23 @@ function addJunctionSurface(
     mb.pushQuad(branchSeam(k), branchSeam(next), branchEndRing[next], branchEndRing[k], flip);
   }
 
-  return { runLowRing, runHighRing, branchEndRing };
+  // 3. Branch D cylinder panels (mirrored across x = xOffset; radUD = (cosA, sinA, 0), radV = (0, 0, -1))
+  if (branchDEndRing) {
+    const branchDSeam = (k: number): number => {
+      const idx = ((k % n) + n) % n;
+      if (idx >= Q && idx <= 3 * Q) {
+        return lowerSeamD[idx];
+      }
+      const kRun = (2 * Q - idx + n) % n;
+      return upperSeamD[kRun];
+    };
+    for (let k = 0; k < n; k += 1) {
+      const next = (k + 1) % n;
+      mb.pushQuad(branchDSeam(k), branchDSeam(next), branchDEndRing[next], branchDEndRing[k], flip);
+    }
+  }
+
+  return { runLowRing, runHighRing, branchEndRing, branchDEndRing };
 }
 
 function buildTeeOrWyeMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
@@ -372,42 +434,9 @@ function buildTeeOrWyeMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
   const aInner = addEndProfile(mb, plan.ends.a.innerProfile, [xOffset, 0, 0], axisA, radUA, radV, n, false, innerJunc.runLowRing);
   addRimCap(mb, aOuter.rimRing, aInner.rimRing);
 
-  // Helper for ends B and C whose profiles run from collarRing outward to the open rim
-  const buildOutwardEnd = (
-    end: PipeFittingEndPlan,
-    collarCenter: Vec3,
-    outAxis: Vec3,
-    radU: Vec3,
-    outerCollar: number[],
-    innerCollar: number[],
-  ) => {
-    const rev = (profile: PipeFittingProfilePoint[]) =>
-      [...profile].reverse().map((pt) => ({ s: end.totalEndLength - pt.s, r: pt.r }));
-    const build = (profile: PipeFittingProfilePoint[], startRing: number[], outward: boolean) => {
-      let prev = startRing;
-      const flip = !outward;
-      for (let i = 1; i < profile.length; i += 1) {
-        const { s, r } = profile[i];
-        const c: Vec3 = [
-          collarCenter[0] + outAxis[0] * s,
-          collarCenter[1] + outAxis[1] * s,
-          collarCenter[2] + outAxis[2] * s,
-        ];
-        const next = mb.addRing(circlePoints(c, radU, radV, r, n));
-        mb.stitchRings(prev, next, flip);
-        prev = next;
-      }
-      return prev;
-    };
-    const outerRim = build(rev(end.outerProfile), outerCollar, true);
-    const innerRim = build(rev(end.innerProfile), innerCollar, false);
-    // Open rim faces +outAxis -> flip = false
-    mb.stitchRings(outerRim, innerRim, false);
-  };
-
   // 3. End B (starts at y = junctionY + juncB, runs along +Y to y = runHeight)
   const collarB: Vec3 = [xOffset, runHeight - plan.ends.b.totalEndLength, 0];
-  buildOutwardEnd(plan.ends.b, collarB, [0, 1, 0], [1, 0, 0], outerJunc.runHighRing, innerJunc.runHighRing);
+  addOutwardEnd(mb, plan.ends.b, collarB, [0, 1, 0], [1, 0, 0], radV, n, outerJunc.runHighRing, innerJunc.runHighRing);
 
   // 4. End C: either straight from juncC along angleRad, or curved through a torus bend from junctionAngleRad to angleRad
   if (plan.curvedBranch) {
@@ -447,12 +476,207 @@ function buildTeeOrWyeMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
       prevOuter = nextOuter;
       prevInner = nextInner;
     }
-    buildOutwardEnd(plan.ends.c, collarC, outAxis, radUOut, prevOuter, prevInner);
+    addOutwardEnd(mb, plan.ends.c, collarC, outAxis, radUOut, radV, n, prevOuter, prevInner);
   } else {
     const sCollarC = branchTotalLength - plan.ends.c.totalEndLength;
     const collarC: Vec3 = [xOffset + sCollarC * sinA, junctionY + sCollarC * cosA, 0];
-    buildOutwardEnd(plan.ends.c, collarC, [sinA, cosA, 0], [cosA, -sinA, 0], outerJunc.branchEndRing, innerJunc.branchEndRing);
+    addOutwardEnd(mb, plan.ends.c, collarC, [sinA, cosA, 0], [cosA, -sinA, 0], radV, n, outerJunc.branchEndRing, innerJunc.branchEndRing);
+    if (outerJunc.branchDEndRing && innerJunc.branchDEndRing) {
+      const sCollarD = plan.branchDTotalLength - plan.ends.d.totalEndLength;
+      const collarD: Vec3 = [xOffset - sCollarD * sinA, junctionY + sCollarD * cosA, 0];
+      addOutwardEnd(mb, plan.ends.d, collarD, [-sinA, cosA, 0], [cosA, sinA, 0], radV, n, outerJunc.branchDEndRing, innerJunc.branchDEndRing);
+    }
   }
+}
+
+/**
+ * Builds the mirrored double-elbow mesh: inlet A splits at `x = xOffset` into two mirrored torus bends
+ * reaching right (end B) and left (end C). Outer and inner torus shells share one uniform `k x t` grid
+ * whose planar trapezoids are clipped against `x >= xOffset` and mirrored across `x = xOffset`, sharing
+ * every seam vertex so both shells remain strictly concentric, closed 2-manifold, and self-intersection-free.
+ */
+function buildDoubleElbowMesh(mb: MeshBuilder, plan: PipeFittingPlan, n: number) {
+  const { xOffset, bendRadius, angleRad, bodyOuterRadius, bodyInnerRadius } = plan;
+  const { a: endA, b: endB, c: endC } = plan.ends;
+  const sinA = Math.sin(angleRad);
+  const cosA = Math.cos(angleRad);
+  const Q = n / 4;
+  const wall = Math.max(1e-3, bodyOuterRadius - bodyInnerRadius);
+  // Keep arc chord sagitta <= 0.5 * wall on the outermost bend radius (R + r_out), shared by outer and inner shells.
+  const sagittaSteps = Math.ceil(angleRad / (2 * Math.sqrt(wall / (bendRadius + bodyOuterRadius))));
+  const bendSteps = Math.max(12, Math.ceil((angleRad / (2 * Math.PI)) * n), sagittaSteps);
+  const table = unitCircleTable(n);
+  const tSteps = new Float64Array(bendSteps + 1);
+  for (let step = 0; step <= bendSteps; step += 1) {
+    tSteps[step] = (angleRad * step) / bendSteps;
+  }
+
+  const radV: Vec3 = [0, 0, -1];
+  const axisA: Vec3 = [0, 1, 0];
+  const radUA: Vec3 = [1, 0, 0];
+
+  // 1. End A along +Y from y = 0 to yBend
+  const aOuter = addEndProfile(mb, endA.outerProfile, [xOffset, 0, 0], axisA, radUA, radV, n, true);
+  const aInner = addEndProfile(mb, endA.innerProfile, [xOffset, 0, 0], axisA, radUA, radV, n, false);
+  addRimCap(mb, aOuter.rimRing, aInner.rimRing);
+
+  const yBend = endA.totalEndLength;
+  // Snap grid vertices within 0.2 um of the mirror plane onto x = xOffset so right and mirrored left vertices never collide.
+  const SEAM_SNAP = 2e-4;
+
+  // 2. Clip the shared right-bend planar-trapezoid grid against x >= xOffset, then mirror across x = xOffset.
+  const addSplitTorusShell = (bodyRing: number[], r: number, outward: boolean): { rightEnd: number[]; leftEnd: number[] } => {
+    const flip = !outward;
+    const totalGrid = (bendSteps + 1) * n;
+    const gx = new Float64Array(totalGrid);
+    const gy = new Float64Array(totalGrid);
+    const gz = new Float64Array(totalGrid);
+    const gd = new Float64Array(totalGrid);
+
+    for (let step = 0; step <= bendSteps; step += 1) {
+      const t = tSteps[step];
+      const st = Math.sin(t);
+      const ct = Math.cos(t);
+      const baseX = bendRadius * (1 - ct);
+      const baseY = yBend + bendRadius * st;
+      const row = step * n;
+      for (let k = 0; k < n; k += 1) {
+        const g = row + k;
+        const c = table[k * 2] * r;
+        const s = table[k * 2 + 1] * r;
+        let dx = step === 0 ? c : baseX + ct * c;
+        if (step === 0 ? (k === Q || k === 3 * Q) : Math.abs(dx) <= SEAM_SNAP) {
+          dx = 0;
+        }
+        gx[g] = xOffset + dx;
+        gy[g] = step === 0 ? yBend : baseY - st * c;
+        gz[g] = -s;
+        gd[g] = dx;
+      }
+    }
+
+    const gridVertR = new Int32Array(totalGrid).fill(-1);
+    const mirrorMap = new Map<number, number>();
+    const edgeSeamVert = new Map<number, number>();
+
+    const getGridVertR = (g: number): number => {
+      let id = gridVertR[g];
+      if (id !== -1) return id;
+      if (g < n) {
+        id = bodyRing[g];
+        gridVertR[g] = id;
+        if (g === Q || g === 3 * Q) {
+          mirrorMap.set(id, id);
+        } else {
+          mirrorMap.set(id, bodyRing[(2 * Q - g + n) % n]);
+        }
+        return id;
+      }
+      id = mb.addVertex(gx[g], gy[g], gz[g]);
+      gridVertR[g] = id;
+      if (gd[g] === 0) {
+        mirrorMap.set(id, id);
+      } else {
+        mirrorMap.set(id, mb.addVertex(2 * xOffset - gx[g], gy[g], gz[g]));
+      }
+      return id;
+    };
+
+    const getEdgeSeamVert = (g1: number, g2: number): number => {
+      const lo = g1 < g2 ? g1 : g2;
+      const hi = g1 < g2 ? g2 : g1;
+      const key = lo * totalGrid + hi;
+      let id = edgeSeamVert.get(key);
+      if (id !== undefined) return id;
+      const d1 = gd[lo];
+      const d2 = gd[hi];
+      const alpha = d1 / (d1 - d2);
+      const y = gy[lo] + alpha * (gy[hi] - gy[lo]);
+      const z = gz[lo] + alpha * (gz[hi] - gz[lo]);
+      id = mb.addVertex(xOffset, y, z);
+      edgeSeamVert.set(key, id);
+      mirrorMap.set(id, id);
+      return id;
+    };
+
+    const emitDualTri = (a: number, b: number, c: number) => {
+      mb.pushTri(a, b, c);
+      mb.pushTri(mirrorMap.get(a)!, mirrorMap.get(c)!, mirrorMap.get(b)!);
+    };
+
+    const poly: number[] = [];
+    for (let step = 0; step < bendSteps; step += 1) {
+      const row0 = step * n;
+      const row1 = row0 + n;
+      for (let k = 0; k < n; k += 1) {
+        const next = (k + 1) % n;
+        const g0 = row0 + k;
+        const g1 = row0 + next;
+        const g2 = row1 + next;
+        const g3 = row1 + k;
+        const d0 = gd[g0];
+        const d1 = gd[g1];
+        const d2 = gd[g2];
+        const d3 = gd[g3];
+        if (d0 <= 0 && d1 <= 0 && d2 <= 0 && d3 <= 0) continue;
+
+        if (d0 >= 0 && d1 >= 0 && d2 >= 0 && d3 >= 0) {
+          const v0 = getGridVertR(g0);
+          const v1 = getGridVertR(g1);
+          const v2 = getGridVertR(g2);
+          const v3 = getGridVertR(g3);
+          if (flip) {
+            emitDualTri(v0, v2, v1);
+            emitDualTri(v0, v3, v2);
+          } else {
+            emitDualTri(v0, v1, v2);
+            emitDualTri(v0, v2, v3);
+          }
+          continue;
+        }
+
+        // Clip convex planar trapezoid [g0, g1, g2, g3] against x >= xOffset -> 3..5 vertices
+        poly.length = 0;
+        const quad = [g0, g1, g2, g3];
+        for (let e = 0; e < 4; e += 1) {
+          const a = quad[e];
+          const b = quad[(e + 1) & 3];
+          const da = gd[a];
+          const db = gd[b];
+          if (da >= 0) poly.push(getGridVertR(a));
+          if ((da > 0 && db < 0) || (da < 0 && db > 0)) {
+            poly.push(getEdgeSeamVert(a, b));
+          }
+        }
+        for (let i = 1; i + 1 < poly.length; i += 1) {
+          if (flip) {
+            emitDualTri(poly[0], poly[i + 1], poly[i]);
+          } else {
+            emitDualTri(poly[0], poly[i], poly[i + 1]);
+          }
+        }
+      }
+    }
+
+    const lastRow = bendSteps * n;
+    const rightEnd = new Array<number>(n);
+    const leftEnd = new Array<number>(n);
+    for (let k = 0; k < n; k += 1) {
+      const rId = getGridVertR(lastRow + k);
+      rightEnd[k] = rId;
+      leftEnd[(2 * Q - k + n) % n] = mirrorMap.get(rId)!;
+    }
+    return { rightEnd, leftEnd };
+  };
+
+  const outerTorus = addSplitTorusShell(aOuter.bodyRing, bodyOuterRadius, true);
+  const innerTorus = addSplitTorusShell(aInner.bodyRing, bodyInnerRadius, false);
+
+  // 3. Ends B (+X) and C (-X) outward from bend endpoints to their open rims
+  const pB0: Vec3 = [xOffset + bendRadius * (1 - cosA), yBend + bendRadius * sinA, 0];
+  const pC0: Vec3 = [xOffset - bendRadius * (1 - cosA), yBend + bendRadius * sinA, 0];
+  addOutwardEnd(mb, endB, pB0, [sinA, cosA, 0], [cosA, -sinA, 0], radV, n, outerTorus.rightEnd, innerTorus.rightEnd);
+  addOutwardEnd(mb, endC, pC0, [-sinA, cosA, 0], [cosA, sinA, 0], radV, n, outerTorus.leftEnd, innerTorus.leftEnd);
 }
 
 /** Raw indexed mesh for PipeFittingFields (no creased normals; shared by viewport and mesh export/bounds). */
@@ -465,6 +689,8 @@ export function pipeFittingRawMesh(fields: PipeFittingFields = {}, sides?: numbe
     buildElbowMesh(mb, plan, n);
   } else if (plan.type === "coupler") {
     buildCouplerMesh(mb, plan, n);
+  } else if (plan.type === "doubleElbow") {
+    buildDoubleElbowMesh(mb, plan, n);
   } else {
     buildTeeOrWyeMesh(mb, plan, n);
   }

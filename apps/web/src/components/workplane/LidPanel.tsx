@@ -1624,6 +1624,8 @@ function LidSplitCountsField({ counts, busy, onChange }: { counts: readonly numb
       <input
         type="text"
         inputMode="numeric"
+        // A list, not one number: a step made 3.1 of "2, 1".
+        data-wheel-step="off"
         data-testid="lid-split-counts"
         placeholder="2, 1"
         value={text}

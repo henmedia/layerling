@@ -60,7 +60,7 @@ export function SupportRibPanel({
         : t("supportRib.building");
   const maxHeight = face ? Math.max(1, Math.floor(face.high * 2) / 2) : 100;
   const slider = (key: keyof SupportRibSettings, label: string, value: number, min: number, max: number, step: number, hint?: string) => (
-    <EdgeModifierSlider label={label} hint={hint} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
+    <EdgeModifierSlider label={label} hint={hint} narrow={key === "gap" || key === "bridgeGap"} value={value} min={min} max={max} step={step} workspace={workspace} length onChange={(next) => onChange({ [key]: next } as Partial<SupportRibSettings>)} />
   );
 
   return (

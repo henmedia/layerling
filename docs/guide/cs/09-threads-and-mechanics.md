@@ -162,7 +162,7 @@ U kulaté trubky s kulatým otvorem rozšíří {{ui:prop.bellEnd}} začátek, k
 
 ## Potrubní tvarovky
 
-{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 180°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°) nebo {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°).
+{{ui:shape.pipeFitting}} spojuje trubky a hadice pro odsávání a větrání. Pod {{ui:prop.pipeFittingType}} zvolte {{ui:pipeFitting.type.elbow}} (15° až 180°), {{ui:pipeFitting.type.coupler}} (2 souosé konce), {{ui:pipeFitting.type.tee}} (odbočka 90°), {{ui:pipeFitting.type.wye}} (odbočka 30° až 60°), {{ui:pipeFitting.type.cross}} (4 konce, dvě odbočky 90°), {{ui:pipeFitting.type.doubleWye}} (4 konce, dvě odbočky 30° až 60°) nebo {{ui:pipeFitting.type.doubleElbow}} (3 konce, dva zrcadlové oblouky 60° až 90°).
 
 ![Koleno se dvěma rozměry a Y-odbočka se třemi rozměry na tiskové podložce.](shot:pipe-fitting)
 
@@ -172,7 +172,7 @@ U typu {{ui:pipeFitting.type.coupler}} sedí konec A dole a konec B nahoře na j
 
 U {{ui:pipeFitting.type.tee}} nebo {{ui:pipeFitting.type.wye}} zapnutí {{ui:prop.pipeFittingCurvedBranch}} vyvede odbočku plynulým obloukem z hlavního potrubí místo rovného napojení — jako sanitární T-kus (výstup pod 60° a oblouk na 90°) nebo dlouhá oblouková Y-odbočka (výstup pod 45° a oblouk na 60°–90°, výchozí 90°). {{ui:prop.pipeFittingBendRadius}} pak řídí oblouk stejně jako u kolena.
 
-Konec A stojí dole na podložce, konec B je výstup kolena nebo horní konec a konec C je odbočka. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno. {{ui:prop.pipeFittingClearance}} přidává vůli pro zasunutí na každé straně (výchozí hodnotou je naměřená vůle vaší tiskárny) a {{ui:prop.pipeFittingWall}} nastavuje všude stejnou tloušťku stěny.
+Konec A stojí dole na podložce, konec B je výstup kolena, pravý výstup dvojitého kolena nebo horní konec, konec C je odbočka (nebo levý výstup dvojitého kolena) a konec D je druhá odbočka u křížového kusu a dvojité Y-odbočky. Pro {{ui:pipeFitting.connection.socket}} zadejte **vnější průměr** vkládané trubky, pro {{ui:pipeFitting.connection.spigot}} **vnitřní průměr** trubky či tvarovky. Kombinace obou na kolenu vytvoří zásuvné koleno. {{ui:prop.pipeFittingClearance}} přidává vůli pro zasunutí na každé straně (výchozí hodnotou je naměřená vůle vaší tiskárny) a {{ui:prop.pipeFittingWall}} nastavuje všude stejnou tloušťku stěny.
 
 Tiskněte tvarovku nastojato na konci A. Y-odbočka 45° se tiskne bez podpěr, T-kus a vnější oblouk 90° kolena podpěry potřebují. {{ui:pipeFitting.testRings}} v nastavení položí na podložku pro každý konec kroužek vysoký 8 mm se stejnými průměry a vůlí: vytiskněte nejprve je a vyzkoušejte je na svých trubkách. PLA u teplého odtahu měkne; tištěné spoje nejsou zaručeně těsné pro zplodiny — spoje vždy zkontrolujte a podle potřeby utěsněte páskou.
 

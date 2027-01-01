@@ -1064,11 +1064,12 @@ export async function GET(request: Request) {
         list.push(path.join(design.folder, design.fileName));
       }
     }
+    const inCustomShapes = folderPath === CUSTOM_SHAPES_FOLDER || folderPath.startsWith(`${CUSTOM_SHAPES_FOLDER}/`);
     const folders = await Promise.all(entries
       .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
       .map(async (entry) => {
         const childFull = path.join(folder, entry.name);
-        if (studentsRest !== null || (folderPath === "" && entry.name === CUSTOM_SHAPES_FOLDER)) {
+        if (studentsRest !== null || inCustomShapes || (folderPath === "" && entry.name === CUSTOM_SHAPES_FOLDER)) {
           return { name: entry.name, ...(await folderSummary(childFull)) };
         }
         const [counts, designMtime] = await Promise.all([

@@ -168,6 +168,8 @@ export function IconTagPanel({ replacing, onClose, onCreate }: {
               type="text"
               inputMode="decimal"
               data-wheel-step="mm"
+              data-wheel-min={MIN_ICON_TAG_FINISHED_WIDTH}
+              data-wheel-max={MAX_ICON_TAG_FINISHED_WIDTH}
               value={width}
               disabled={busy}
               aria-invalid={!widthOk}

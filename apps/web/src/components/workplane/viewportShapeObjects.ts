@@ -731,6 +731,9 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
+    pipeFittingEndDConnection: shape.pipeFittingEndDConnection,
+    pipeFittingEndDDiameter: shape.pipeFittingEndDDiameter,
+    pipeFittingEndDLength: shape.pipeFittingEndDLength,
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
@@ -1786,6 +1789,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeFittingEndCConnection: shape.pipeFittingEndCConnection,
     pipeFittingEndCDiameter: shape.pipeFittingEndCDiameter,
     pipeFittingEndCLength: shape.pipeFittingEndCLength,
+    pipeFittingEndDConnection: shape.pipeFittingEndDConnection,
+    pipeFittingEndDDiameter: shape.pipeFittingEndDDiameter,
+    pipeFittingEndDLength: shape.pipeFittingEndDLength,
     bellEnd: shape.bellEnd,
     bellDepth: shape.bellDepth,
     bellClearance: shape.bellClearance,
@@ -7066,7 +7072,7 @@ export function createRoundRoofGeometry(width: number, height: number, depth: nu
   const geometry = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, steps: 1, curveSegments: segments });
   geometry.translate(0, 0, -depth / 2);
   geometry.scale(1, height / Math.max(0.001, radius), 1);
-  return geometry.toNonIndexed();
+  return geometry.index ? geometry.toNonIndexed() : geometry;
 }
 
 export function createHalfSphereGeometry(width: number, height: number, depth: number, steps = 32) {

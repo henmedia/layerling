@@ -162,7 +162,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 ## 配管継手
 
-{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜180°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）を選べます。
+{{ui:shape.pipeFitting}} は排気・集塵用のパイプやホースをつなぐ継手です。{{ui:prop.pipeFittingType}} から {{ui:pipeFitting.type.elbow}}（15°〜180°）、{{ui:pipeFitting.type.coupler}}（同軸2口）、{{ui:pipeFitting.type.tee}}（90°分岐）、{{ui:pipeFitting.type.wye}}（30°〜60°分岐）、{{ui:pipeFitting.type.cross}}（4口・両側90°分岐）、{{ui:pipeFitting.type.doubleWye}}（4口・両側30°〜60°分岐）、{{ui:pipeFitting.type.doubleElbow}}（3口・左右対称60°〜90°曲げ）を選べます。
 
 ![異なる2径のエルボと3径のY字継手をビルドプレートに並べた様子。](shot:pipe-fitting)
 
@@ -172,7 +172,7 @@ G サイズは ISO 228-1 に沿ったウィット規格の平行管用ねじで�
 
 {{ui:pipeFitting.type.tee}} または {{ui:pipeFitting.type.wye}} で {{ui:prop.pipeFittingCurvedBranch}} をオンにすると、分岐管が直線ではなく滑らかな曲線で本管から引き出されます（サニタリーTは60°で出て90°へ、ロングスイープYは45°で出て60°〜90°へ、既定90°）。曲線の半径はエルボと同じく {{ui:prop.pipeFittingBendRadius}} で調整できます。
 
-端 A がビルドプレート上の底面、端 B がエルボ出口または上部、端 C が分岐です。{{ui:pipeFitting.connection.socket}} では差し込むパイプの**外径**、{{ui:pipeFitting.connection.spigot}} では差し込み先パイプ・継手の**内径**を入力します。エルボで両方を組み合わせると、次の継手に直接差し込めるストリートエルボになります。{{ui:prop.pipeFittingClearance}} は片側あたりのはめ合いのすき間を加え（初期値はお使いのプリンターで測定したすき間）、{{ui:prop.pipeFittingWall}} は全体を同じ壁の厚さにします。
+端 A がビルドプレート上の底面、端 B が出口（ダブルエルボでは右）または上部、端 C が分岐（ダブルエルボでは左）、端 D がクロスとダブルY字継手の左分岐です。{{ui:pipeFitting.connection.socket}} では差し込むパイプの**外径**、{{ui:pipeFitting.connection.spigot}} では差し込み先パイプ・継手の**内径**を入力します。エルボで両方を組み合わせると、次の継手に直接差し込めるストリートエルボになります。{{ui:prop.pipeFittingClearance}} は片側あたりのはめ合いのすき間を加え（初期値はお使いのプリンターで測定したすき間）、{{ui:prop.pipeFittingWall}} は全体を同じ壁の厚さにします。
 
 端 A を下にして立てて造形します。45°のY字分岐はサポートなしで造形できますが、T分岐や90°エルボの外側はサポートが必要です。設定の {{ui:pipeFitting.testRings}} は、各端と同じ直径・クリアランスの高さ 8 mm のリングをプレートに置きます。先にこれを印刷して、手持ちのパイプで試してください。PLAは高温排気で軟化します。また造形した差し込み継手は気密性や排煙安全性を保証しないため、必ず接合部を確認し必要に応じてテープで密閉してください。
 

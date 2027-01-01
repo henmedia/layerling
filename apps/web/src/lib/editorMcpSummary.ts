@@ -8,7 +8,16 @@ import { loftEffectiveLips, loftMeasures } from "@/lib/loftGeometry";
 import { normalizeShapedFullness, normalizeShapedRim, normalizeShapedSide, normalizeShapedWall, normalizeShapedWidest, shapedBulges, shapedCylinderPlan } from "@/lib/shapedCylinder";
 import { TURNING_KNOB_KEYS, turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { SHELF_CONNECTOR_KEYS, shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
-import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFittingPlan } from "@/lib/pipeFittingPlan";
+import {
+  PIPE_FITTING_KEYS,
+  pipeFittingFieldsOf,
+  pipeFittingHasAngle,
+  pipeFittingHasBendRadius,
+  pipeFittingHasEndC,
+  pipeFittingHasEndD,
+  pipeFittingPlan,
+  pipeFittingSupportsCurvedBranch,
+} from "@/lib/pipeFittingPlan";
 import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
@@ -747,12 +756,11 @@ function mcpShelfConnectorSettings(shape: WorkplaneShape): Record<string, string
 /** The pipe fitting's active values as built (pipeFittingPlan), matching ShapeInspector. */
 function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | number | boolean> {
   const plan = pipeFittingPlan(pipeFittingFieldsOf(shape));
-  const hasBranch = pipeFittingHasBranch(plan.type);
   const out: Record<string, string | number | boolean> = {
     pipeFittingType: plan.type,
-    ...(hasBranch ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
-    ...(plan.type === "elbow" || plan.type === "wye" ? { pipeFittingAngle: plan.angle } : {}),
-    ...(plan.type === "elbow" || plan.curvedBranch ? { pipeFittingBendRadius: plan.bendRadius } : {}),
+    ...(pipeFittingSupportsCurvedBranch(plan.type) ? { pipeFittingCurvedBranch: plan.curvedBranch } : {}),
+    ...(pipeFittingHasAngle(plan.type) ? { pipeFittingAngle: plan.angle } : {}),
+    ...(pipeFittingHasBendRadius(plan.type, plan.curvedBranch) ? { pipeFittingBendRadius: plan.bendRadius } : {}),
     ...(plan.type === "coupler" ? { pipeFittingMiddleLength: plan.middleLength } : {}),
     pipeFittingWall: plan.wall,
     pipeFittingClearance: plan.clearance,
@@ -765,10 +773,15 @@ function mcpPipeFittingSettings(shape: WorkplaneShape): Record<string, string | 
     pipeFittingEndBLength: plan.ends.b.length,
     ...(plan.type === "elbow" ? { pipeFittingEndBCentre: plan.ends.b.centre } : {}),
   };
-  if (hasBranch) {
+  if (pipeFittingHasEndC(plan.type)) {
     out.pipeFittingEndCConnection = plan.ends.c.connection;
     out.pipeFittingEndCDiameter = plan.ends.c.diameter;
     out.pipeFittingEndCLength = plan.ends.c.length;
+  }
+  if (pipeFittingHasEndD(plan.type)) {
+    out.pipeFittingEndDConnection = plan.ends.d.connection;
+    out.pipeFittingEndDDiameter = plan.ends.d.diameter;
+    out.pipeFittingEndDLength = plan.ends.d.length;
   }
   return out;
 }

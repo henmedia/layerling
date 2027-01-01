@@ -14,6 +14,7 @@ import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { sketchProfileFromSvg } from "@/lib/svgSketch";
 import { pocketBevelPositions } from "@/lib/toolInsertBevel";
 import {
+  MAX_TOOL_INSERT_SIZE,
   drawingExtent,
   drawingPicture,
   MAX_DRAWING_WIDTH,
@@ -32,6 +33,7 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { currentLengthUnit, formatLengthsWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { loadToolInsertLabelFonts, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { normalizeToolInsertTest, TOOL_INSERT_TEST_GAP, toolInsertTestPlan, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { carryShapePivot } from "@/lib/rotationPivot";
@@ -199,8 +201,12 @@ export async function pdfImageSource({ mask, ...image }: PdfImage, maxSide = MAX
 /** The sentence for an insert that cannot be made as it is set; `labelled` says that its pockets have labels, which need room too. */
 export function toolInsertProblemText(plan: ToolInsertPlan, labelled = false) {
   if (plan.problem === "empty") return t("toolInsert.noTool");
-  if (plan.problem === "tooSmall") return t(labelled ? "toolInsert.tooSmallLabels" : "toolInsert.tooSmall", { width: plan.least.width, depth: plan.least.depth });
-  if (plan.problem === "tooLarge") return t(plan.cells ? "toolInsert.tooLargeGridfinity" : "toolInsert.tooLarge");
+  const unit = currentLengthUnit();
+  if (plan.problem === "tooSmall") {
+    const [width, depth] = formatLengthsWithUnit([plan.least.width, plan.least.depth].map((value) => leastLengthShown(value, unit)), unit);
+    return t(labelled ? "toolInsert.tooSmallLabels" : "toolInsert.tooSmall", { width, depth });
+  }
+  if (plan.problem === "tooLarge") return plan.cells ? t("toolInsert.tooLargeGridfinity") : t("toolInsert.tooLarge", { max: formatLengthsWithUnit([MAX_TOOL_INSERT_SIZE], unit)[0] });
   return null;
 }
 

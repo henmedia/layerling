@@ -826,6 +826,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.pipeFittingEndCConnection = source.pipeFittingEndCConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndCConnection) : fallbackEntry?.pipeFittingEndCConnection;
       entry.pipeFittingEndCDiameter = optionalShapeNumber(source.pipeFittingEndCDiameter, fallbackEntry?.pipeFittingEndCDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
       entry.pipeFittingEndCLength = optionalShapeNumber(source.pipeFittingEndCLength, fallbackEntry?.pipeFittingEndCLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
+      entry.pipeFittingEndDConnection = source.pipeFittingEndDConnection !== undefined ? normalizePipeFittingConnection(source.pipeFittingEndDConnection) : fallbackEntry?.pipeFittingEndDConnection;
+      entry.pipeFittingEndDDiameter = optionalShapeNumber(source.pipeFittingEndDDiameter, fallbackEntry?.pipeFittingEndDDiameter, PIPE_FITTING_MIN_DIAMETER, PIPE_FITTING_MAX_DIAMETER);
+      entry.pipeFittingEndDLength = optionalShapeNumber(source.pipeFittingEndDLength, fallbackEntry?.pipeFittingEndDLength, PIPE_FITTING_MIN_LENGTH, PIPE_FITTING_MAX_LENGTH);
     }
     if (kind === "tube" || kind === "ring") {
       entry.bevel = optionalShapeNumber(source.bevel, fallbackEntry?.bevel, 0.1, 250);

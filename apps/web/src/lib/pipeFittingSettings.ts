@@ -4,11 +4,11 @@
  * through workplaneSettings.ts and must not load three.js.
  */
 
-export type PipeFittingType = "elbow" | "coupler" | "tee" | "wye";
+export type PipeFittingType = "elbow" | "coupler" | "tee" | "wye" | "cross" | "doubleWye" | "doubleElbow";
 export type PipeFittingConnection = "socket" | "spigot";
-export type PipeFittingEndId = "a" | "b" | "c";
+export type PipeFittingEndId = "a" | "b" | "c" | "d";
 
-export const PIPE_FITTING_TYPES: readonly PipeFittingType[] = ["elbow", "coupler", "tee", "wye"];
+export const PIPE_FITTING_TYPES: readonly PipeFittingType[] = ["elbow", "coupler", "tee", "wye", "cross", "doubleWye", "doubleElbow"];
 export const PIPE_FITTING_CONNECTIONS: readonly PipeFittingConnection[] = ["socket", "spigot"];
 
 export const PIPE_FITTING_MIN_DIAMETER = 5;
@@ -30,6 +30,8 @@ export const PIPE_FITTING_WYE_MIN_ANGLE = 30;
 export const PIPE_FITTING_WYE_MAX_ANGLE = 60;
 export const PIPE_FITTING_CURVED_WYE_MIN_ANGLE = 60;
 export const PIPE_FITTING_CURVED_WYE_MAX_ANGLE = 90;
+export const PIPE_FITTING_DOUBLE_ELBOW_MIN_ANGLE = 60;
+export const PIPE_FITTING_DOUBLE_ELBOW_MAX_ANGLE = 90;
 /** Angle from the upward run (+Y) where a curved tee's branch leaves the run before sweeping to 90 deg. */
 export const PIPE_FITTING_CURVED_TEE_JUNCTION_ANGLE = 60;
 /** Angle from the upward run (+Y) where a curved wye's branch leaves the run before sweeping to the outlet angle. */
@@ -52,6 +54,7 @@ export const DEFAULT_PIPE_FITTING_TYPE: PipeFittingType = "elbow";
 export const DEFAULT_PIPE_FITTING_ELBOW_ANGLE = 90;
 export const DEFAULT_PIPE_FITTING_WYE_ANGLE = 45;
 export const DEFAULT_PIPE_FITTING_CURVED_WYE_ANGLE = 90;
+export const DEFAULT_PIPE_FITTING_DOUBLE_ELBOW_ANGLE = 90;
 export const DEFAULT_PIPE_FITTING_CONNECTION: PipeFittingConnection = "socket";
 export const DEFAULT_PIPE_FITTING_DIAMETER = 50;
 export const DEFAULT_PIPE_FITTING_LENGTH = 25;
@@ -80,6 +83,9 @@ export type PipeFittingFields = {
   pipeFittingEndCConnection?: PipeFittingConnection;
   pipeFittingEndCDiameter?: number;
   pipeFittingEndCLength?: number;
+  pipeFittingEndDConnection?: PipeFittingConnection;
+  pipeFittingEndDDiameter?: number;
+  pipeFittingEndDLength?: number;
 };
 
 export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
@@ -101,18 +107,48 @@ export const PIPE_FITTING_KEYS: readonly (keyof PipeFittingFields)[] = [
   "pipeFittingEndCConnection",
   "pipeFittingEndCDiameter",
   "pipeFittingEndCLength",
+  "pipeFittingEndDConnection",
+  "pipeFittingEndDDiameter",
+  "pipeFittingEndDLength",
 ] as const;
 
 export function isPipeFittingType(value: unknown): value is PipeFittingType {
-  return value === "elbow" || value === "coupler" || value === "tee" || value === "wye";
+  return value === "elbow"
+    || value === "coupler"
+    || value === "tee"
+    || value === "wye"
+    || value === "cross"
+    || value === "doubleWye"
+    || value === "doubleElbow";
 }
 
 export function normalizePipeFittingType(value: unknown): PipeFittingType {
   return isPipeFittingType(value) ? value : DEFAULT_PIPE_FITTING_TYPE;
 }
 
-export function pipeFittingHasBranch(type: PipeFittingType): boolean {
+/** True on tee and wye, the only types that support a curved branch. */
+export function pipeFittingSupportsCurvedBranch(type: PipeFittingType): boolean {
   return type === "tee" || type === "wye";
+}
+
+/** True when end C is active (tee, wye, cross, doubleWye, doubleElbow). */
+export function pipeFittingHasEndC(type: PipeFittingType): boolean {
+  return type !== "elbow" && type !== "coupler";
+}
+
+/** True when end D is active (cross, doubleWye). */
+export function pipeFittingHasEndD(type: PipeFittingType): boolean {
+  return type === "cross" || type === "doubleWye";
+}
+
+/** True when pipeFittingAngle is an editable setting (elbow, wye, doubleWye, doubleElbow). */
+export function pipeFittingHasAngle(type: PipeFittingType): boolean {
+  return type === "elbow" || type === "wye" || type === "doubleWye" || type === "doubleElbow";
+}
+
+/** True when pipeFittingBendRadius is active (elbow, doubleElbow, or curved tee/wye). */
+export function pipeFittingHasBendRadius(type: PipeFittingType, curvedBranch = false): boolean {
+  return type === "elbow" || type === "doubleElbow" || (pipeFittingSupportsCurvedBranch(type) && curvedBranch);
 }
 
 export function isPipeFittingConnection(value: unknown): value is PipeFittingConnection {
@@ -124,7 +160,9 @@ export function normalizePipeFittingConnection(value: unknown): PipeFittingConne
 }
 
 export function pipeFittingEndsForType(type: PipeFittingType): readonly PipeFittingEndId[] {
-  return pipeFittingHasBranch(type) ? ["a", "b", "c"] : ["a", "b"];
+  if (pipeFittingHasEndD(type)) return ["a", "b", "c", "d"];
+  if (pipeFittingHasEndC(type)) return ["a", "b", "c"];
+  return ["a", "b"];
 }
 
 export function pipeFittingAngleBounds(
@@ -141,8 +179,18 @@ export function pipeFittingAngleBounds(
     }
     return { min: PIPE_FITTING_WYE_MIN_ANGLE, max: PIPE_FITTING_WYE_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_WYE_ANGLE };
   }
-  if (type === "tee") {
+  if (type === "doubleWye") {
+    return { min: PIPE_FITTING_WYE_MIN_ANGLE, max: PIPE_FITTING_WYE_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_WYE_ANGLE };
+  }
+  if (type === "tee" || type === "cross") {
     return { min: 90, max: 90, fallback: 90 };
+  }
+  if (type === "doubleElbow") {
+    return {
+      min: PIPE_FITTING_DOUBLE_ELBOW_MIN_ANGLE,
+      max: PIPE_FITTING_DOUBLE_ELBOW_MAX_ANGLE,
+      fallback: DEFAULT_PIPE_FITTING_DOUBLE_ELBOW_ANGLE,
+    };
   }
   return { min: PIPE_FITTING_ELBOW_MIN_ANGLE, max: PIPE_FITTING_ELBOW_MAX_ANGLE, fallback: DEFAULT_PIPE_FITTING_ELBOW_ANGLE };
 }
@@ -158,7 +206,7 @@ export function validatePipeFittingMcpParams(
   if (params.pipeFittingCurvedBranch !== undefined && typeof params.pipeFittingCurvedBranch !== "boolean") {
     throw new Error("pipeFittingCurvedBranch must be true or false");
   }
-  for (const key of ["pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection"] as const) {
+  for (const key of ["pipeFittingEndAConnection", "pipeFittingEndBConnection", "pipeFittingEndCConnection", "pipeFittingEndDConnection"] as const) {
     if (params[key] !== undefined && !isPipeFittingConnection(params[key])) {
       throw new Error(`${key} must be one of ${PIPE_FITTING_CONNECTIONS.join(", ")}`);
     }
@@ -168,8 +216,8 @@ export function validatePipeFittingMcpParams(
     : current?.type ?? DEFAULT_PIPE_FITTING_TYPE;
   const curvedBranch = params.pipeFittingCurvedBranch !== undefined
     ? params.pipeFittingCurvedBranch === true
-    : pipeFittingHasBranch(type) && Boolean(current?.curvedBranch);
-  if (params.pipeFittingCurvedBranch === true && !pipeFittingHasBranch(type)) {
+    : pipeFittingSupportsCurvedBranch(type) && Boolean(current?.curvedBranch);
+  if (params.pipeFittingCurvedBranch === true && !pipeFittingSupportsCurvedBranch(type)) {
     throw new Error("pipeFittingCurvedBranch is only available on tee and wye fittings");
   }
   if (params.pipeFittingMiddleLength !== undefined) {
@@ -203,7 +251,7 @@ export function validatePipeFittingMcpParams(
       throw new Error(`pipeFittingClearance must be between ${PIPE_FITTING_MIN_CLEARANCE} and ${PIPE_FITTING_MAX_CLEARANCE} mm`);
     }
   }
-  for (const key of ["pipeFittingEndADiameter", "pipeFittingEndBDiameter", "pipeFittingEndCDiameter"] as const) {
+  for (const key of ["pipeFittingEndADiameter", "pipeFittingEndBDiameter", "pipeFittingEndCDiameter", "pipeFittingEndDDiameter"] as const) {
     const value = params[key];
     if (value === undefined) continue;
     if (typeof value !== "number" || !Number.isFinite(value)
@@ -211,7 +259,7 @@ export function validatePipeFittingMcpParams(
       throw new Error(`${key} must be between ${PIPE_FITTING_MIN_DIAMETER} and ${PIPE_FITTING_MAX_DIAMETER} mm`);
     }
   }
-  for (const key of ["pipeFittingEndALength", "pipeFittingEndBLength", "pipeFittingEndCLength"] as const) {
+  for (const key of ["pipeFittingEndALength", "pipeFittingEndBLength", "pipeFittingEndCLength", "pipeFittingEndDLength"] as const) {
     const value = params[key];
     if (value === undefined) continue;
     if (typeof value !== "number" || !Number.isFinite(value)
@@ -233,8 +281,8 @@ export function validatePipeFittingMcpParams(
     }
     const bounds = pipeFittingAngleBounds(type, curvedBranch);
     if (params.pipeFittingAngle < bounds.min || params.pipeFittingAngle > bounds.max) {
-      if (type === "tee") {
-        throw new Error("pipeFittingAngle on a tee fitting is fixed at 90 degrees");
+      if (type === "tee" || type === "cross") {
+        throw new Error(`pipeFittingAngle on a ${type} fitting is fixed at 90 degrees`);
       }
       throw new Error(`pipeFittingAngle for ${curvedBranch && type === "wye" ? "curved wye" : type} must be between ${bounds.min} and ${bounds.max} degrees`);
     }

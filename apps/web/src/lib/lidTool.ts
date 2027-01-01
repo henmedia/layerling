@@ -2,7 +2,7 @@ import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import { disposeManifold, restoreGroupedChildren, targetsToManifoldSolid, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { numberLocale, t } from "@/lib/i18n";
-import { formatLengthWithUnit } from "@/lib/measurementUnits";
+import { formatGapWithUnit, formatLengthWithUnit } from "@/lib/measurementUnits";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { isProgramLoadErrorMessage } from "@/lib/programLoadError";
@@ -8252,9 +8252,9 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
     case "screwRimRound":
       return t("lid.error.screwRimRound", { height: len(error.height) });
     case "screwGapDeep":
-      return t("lid.error.screwGapDeep", { gap: len(error.gap) });
+      return t("lid.error.screwGapDeep", { gap: formatGapWithUnit(error.gap, lenWs) });
     case "screwStandardGapDeep":
-      return t("lid.error.screwStandardGapDeep", { gap: len(error.gap) });
+      return t("lid.error.screwStandardGapDeep", { gap: formatGapWithUnit(error.gap, lenWs) });
     case "screwStandardTooLow":
       return t("lid.error.screwStandardTooLow", { standard: LID_THREAD_STANDARD_SPECS[error.standard].name, height: len(error.height) });
     case "screwStandardNeck": {
@@ -8288,7 +8288,7 @@ export function lidErrorMessage(error: LidError, workspace: WorkplaneWorkspaceSe
     case "bayonetRimRound":
       return t("lid.error.bayonetRimRound", { height: len(error.height) });
     case "bayonetGapDeep":
-      return t("lid.error.bayonetGapDeep", { gap: len(error.gap) });
+      return t("lid.error.bayonetGapDeep", { gap: formatGapWithUnit(error.gap, lenWs) });
     case "bayonetShallow":
       return t("lid.error.bayonetShallow", { depth: len(error.depth) });
     case "bayonetNoRoom":

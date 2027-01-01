@@ -59,8 +59,12 @@ function unionFind(count: number) {
  * volume was gone (GP34-80). Here the faces at an edge are paired as the material lies between them, and a point is
  * one only for the faces that hang together through such pairs. Where the angle is not sure, faces already known to be of
  * one body go together first; with `shellsFirst` they do so at every edge.
+ *
+ * Where a body touches itself along an edge both pairs keep the same two points, and the kernel, which knows an edge by
+ * its points, may still pair the faces there crosswise: a group of turned parts lost up to a fifth (GP55-43). With
+ * `edgesApart` all such pairs but one get a point of their own in the middle, and the faces beside it are divided.
  */
-export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshData | null {
+export function meshWithShellsApart(mesh: MeshData, shellsFirst = false, edgesApart = false): MeshData | null {
   const ids = new Map<string, number>();
   const points: Point[] = [];
   // As the kernel stores them: points one 32-bit number apart are two, points that round to the same are one.
@@ -127,6 +131,7 @@ export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshDa
     shared.push({ starts, ends, sureness: sureness / (dot(side, side) ** 0.5 * length || 1) });
   }
 
+  const paired: [number, number][] = [];
   shared.sort((a, b) => b.sureness - a.sureness);
   for (const { starts, ends, sureness } of shared) {
     const doubt = POINT_NOISE / sureness;
@@ -143,6 +148,7 @@ export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshDa
       if (taken.has(start) || taken.has(end)) continue;
       taken.add(start).add(end);
       join(start.corner, end.corner);
+      paired.push([start.corner, end.corner]);
     }
   }
 
@@ -158,11 +164,55 @@ export function meshWithShellsApart(mesh: MeshData, shellsFirst = false): MeshDa
     }
     return number;
   }) as MeshData["faces"][number]);
-  return { name: mesh.name, vertices, faces: apart };
+  if (!edgesApart) return { name: mesh.name, vertices, faces: apart };
+
+  const known = new Set<number>();
+  /** The point in the middle of a side, by the corner the side starts in. */
+  const middles = new Map<number, number>();
+  const cornerPoint = (corner: number) => apart[faceOf(corner)][corner % 3];
+  for (const [start, end] of paired) {
+    const from = cornerPoint(start);
+    const to = cornerPoint(next(start));
+    const key = Math.min(from, to) * vertices.length + Math.max(from, to);
+    if (!known.has(key)) {
+      known.add(key);
+      continue;
+    }
+    const middle = middles.size / 2;
+    middles.set(start, middle).set(end, middle);
+  }
+  if (!middles.size) return { name: mesh.name, vertices, faces: apart };
+  const count = vertices.length;
+  middles.forEach((middle, corner) => {
+    const [a, b] = [vertices[cornerPoint(corner)], vertices[cornerPoint(next(corner))]];
+    vertices[count + middle] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+  });
+  const divided = apart.flatMap((face, index): MeshData["faces"] => {
+    const ring: number[] = [];
+    let middleAt = -1;
+    for (let side = 0; side < 3; side += 1) {
+      ring.push(face[side]);
+      const middle = middles.get(index * 3 + side);
+      if (middle === undefined) continue;
+      middleAt = ring.length;
+      ring.push(count + middle);
+    }
+    if (middleAt < 0) return [face];
+    // Fanned from a middle: no three points of the ring then lie on one line.
+    const around = [...ring.slice(middleAt), ...ring.slice(0, middleAt)];
+    return around.slice(1, -1).map((point, at) => [around[0], point, around[at + 2]]);
+  });
+  return { name: mesh.name, vertices, faces: divided };
 }
 
 /** How far (mm) the points are moved to tell the two sides of a fold apart, try by try: the kernel takes 0.0001 mm for one place. */
 export const SHAKES = [1e-5, 2e-5, 4e-5] as const;
+
+/**
+ * More of them, for a mesh none of those was enough for: how the sides come to lie is chance, and each is one more throw.
+ * None moves a point by much more than what the kernel takes for one place.
+ */
+export const MORE_SHAKES = [8e-5, 16e-5, 7e-5, 15e-5, 9e-5, 14e-5, 6e-5, 13e-5] as const;
 
 /**
  * The mesh with its points moved by a hair, no two places alike, and laid round its middle (given back beside it), where a

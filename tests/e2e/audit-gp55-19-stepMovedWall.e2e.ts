@@ -71,6 +71,8 @@ describe("a body with a moved free wall in the STEP export", () => {
       // What the block holds, near enough: the real figure takes the kernel 40 seconds.
       return 51_700;
     });
+    // Nor its surface, when the file is read back (audit gp55-42): 20 seconds for each of the two bodies held against each other.
+    const surface = vi.spyOn(cad, "getSurfaceArea").mockReturnValue(7_000);
     for (const shapes of [[block], [group]]) {
       const { blob, skipped, exportedCount } = await exportShapesToStep(shapes);
       expect(skipped).toEqual([]);
@@ -78,6 +80,7 @@ describe("a body with a moved free wall in the STEP export", () => {
       const text = await blob.text();
       expect(text.match(/MANIFOLD_SOLID_BREP/g)).toHaveLength(1);
       expect(asked).toBe(0);
+      expect(surface).not.toHaveBeenCalled();
       // The round hole is in the file, and only where it was asked for: its wall is the one cylinder there.
       expect(text.includes("CYLINDRICAL_SURFACE")).toBe(shapes[0] === group);
     }

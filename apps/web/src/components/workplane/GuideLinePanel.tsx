@@ -113,6 +113,9 @@ export function GuideLinePanel({
             <input
               type="text"
               inputMode="text"
+              data-wheel-step="length"
+              data-wheel-min={millimetersToDisplay(-MAX_GUIDE_LINE_OFFSET, workspace)}
+              data-wheel-max={millimetersToDisplay(MAX_GUIDE_LINE_OFFSET, workspace)}
               data-testid="guide-line-offset"
               value={draft}
               autoFocus

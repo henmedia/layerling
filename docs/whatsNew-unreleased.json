@@ -41,6 +41,26 @@
   },
   {
     "title": {
+      "en": "Pipe fitting: cross, double wye and double elbow",
+      "de": "Rohrfitting: Kreuz, Doppel-Y und Doppelbogen",
+      "da": "Rørfitting: krydsstykke, dobbelt Y-stykke og dobbelt bøjning"
+    },
+    "body": {
+      "en": "Pipe furniture, a frame or cables that branch off both ways: the Pipe fitting has three new types. Cross has two opposite branches at a right angle, Double wye two slanted ones, and Double elbow splits one pipe into two bends, left and right.\n\nEvery end has its own diameter and length, and you choose whether the pipe goes in or the end goes into a pipe. Print the test rings first to check the fit.",
+      "de": "Möbel aus Rohren, ein Gestell oder Kabel, die nach beiden Seiten abzweigen: Das Rohrfitting hat drei neue Typen. Das Kreuz hat zwei gegenüberliegende Abzweige im rechten Winkel, das Doppel-Y zwei schräge, und der Doppelbogen teilt ein Rohr in zwei Bögen nach links und rechts.\n\nJedes Ende hat seinen eigenen Durchmesser und seine eigene Länge, und du wählst, ob das Rohr hineinkommt oder das Ende in ein Rohr gesteckt wird. Drucke zuerst die Testringe, um den Sitz zu prüfen.",
+      "da": "Møbler af rør, et stativ eller kabler, der grener af til begge sider: rørfittingen har tre nye typer. Krydsstykket har to modstående grene i en ret vinkel, det dobbelte Y-stykke to skrå, og den dobbelte bøjning deler et rør i to bøjninger, til venstre og højre.\n\nHver ende har sin egen diameter og længde, og du vælger, om røret går ind i enden, eller enden går ind i et rør. Print testringene først for at kontrollere pasformen."
+    },
+    "image": {
+      "file": "pipe-fitting-cross-double.jpg",
+      "width": 1200,
+      "height": 708
+    },
+    "guide": {
+      "section": "pipeFitting"
+    }
+  },
+  {
+    "title": {
       "en": "Threads up to 500 mm wide",
       "de": "Gewinde bis 500 mm Durchmesser",
       "da": "Gevind op til 500 mm i diameter"
@@ -217,6 +237,21 @@
     },
     "guide": {
       "chapter": "threads"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool windows: arrow keys, and inches throughout",
+      "de": "Werkzeugfenster: Pfeiltasten und durchgehend Zoll",
+      "da": "Værktøjsvinduer: piletaster og tommer hele vejen"
+    },
+    "body": {
+      "en": "In tool windows the arrow keys now switch between choices, and Up and Down change a number. Small gaps are shown exactly in inches, and Tool insert takes the size of your sheet in inches too.",
+      "de": "In Werkzeugfenstern wechselst du mit den Pfeiltasten jetzt die Auswahl, und Pfeil auf und ab ändern eine Zahl. Kleine Spiele stehen in Zoll genau da, und die Werkzeugeinlage nimmt auch das Blattmaß in Zoll.",
+      "da": "I værktøjsvinduer skifter piletasterne nu mellem valgene, og pil op og ned ændrer et tal. Små mellemrum vises præcist i tommer, og Værktøjsindsats tager også arkets mål i tommer."
+    },
+    "guide": {
+      "chapter": "shapes"
     }
   }
 ]

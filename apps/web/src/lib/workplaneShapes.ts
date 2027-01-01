@@ -1420,6 +1420,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.pipeFittingEndCConnection === b.pipeFittingEndCConnection &&
     a.pipeFittingEndCDiameter === b.pipeFittingEndCDiameter &&
     a.pipeFittingEndCLength === b.pipeFittingEndCLength &&
+    a.pipeFittingEndDConnection === b.pipeFittingEndDConnection &&
+    a.pipeFittingEndDDiameter === b.pipeFittingEndDDiameter &&
+    a.pipeFittingEndDLength === b.pipeFittingEndDLength &&
     a.arrowStyle === b.arrowStyle &&
     a.arrowShaft === b.arrowShaft &&
     a.arrowHead === b.arrowHead &&

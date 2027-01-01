@@ -186,8 +186,8 @@ export function turntableTurn(
   let next = elevation + tilt;
   if (stopAtTop && elevation >= 0) next = Math.min(Math.PI - POLE_GAP, Math.max(POLE_GAP, next));
   next = Math.atan2(Math.sin(next), Math.cos(next));
-  if (Math.abs(next) < POLE_GAP) next = tilt >= 0 ? POLE_GAP : -POLE_GAP;
-  else if (Math.abs(next) > Math.PI - POLE_GAP) next = tilt >= 0 ? -(Math.PI - POLE_GAP) : Math.PI - POLE_GAP;
+  if (Math.abs(next) < POLE_GAP) next = (tilt === 0 ? elevation >= 0 : tilt > 0) ? POLE_GAP : -POLE_GAP;
+  else if (Math.abs(next) > Math.PI - POLE_GAP) next = (tilt === 0 ? elevation < 0 : tilt > 0) ? -(Math.PI - POLE_GAP) : Math.PI - POLE_GAP;
   const nextRight = level.applyAxisAngle(WORLD_UP, around);
   const sideways = nextRight.clone().cross(WORLD_UP);
   const nextBack = WORLD_UP.clone().multiplyScalar(Math.cos(next)).addScaledVector(sideways, Math.sin(next));

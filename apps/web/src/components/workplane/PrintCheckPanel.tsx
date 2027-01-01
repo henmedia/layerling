@@ -17,6 +17,7 @@ import {
   PRINT_CHECK_CONTACT_MM2_PER_MM,
   PRINT_CHECK_FOOTPRINT_HEIGHT_MM,
   PRINT_CHECK_MIN_THIN_AREA_MM2,
+  PRINT_CHECK_NOZZLE_LIMITS,
   PRINT_CHECK_NOZZLES,
   PRINT_CHECK_TOUCH_MM,
   normalizePrintCheckOptions,
@@ -26,6 +27,7 @@ import {
   printCheckWarnings,
   type PrintCheckResult,
 } from "@/lib/printCheck";
+import { mmFieldSteps } from "@/lib/wheelAnyField";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -197,6 +199,7 @@ function NozzleChoice({ nozzle, disabled, workspace, onChange }: { nozzle: numbe
           <input
             type="text"
             inputMode="decimal"
+            {...mmFieldSteps(...PRINT_CHECK_NOZZLE_LIMITS)}
             aria-label={t("printCheck.nozzleField")}
             value={draft}
             disabled={disabled}

@@ -7,7 +7,7 @@ import { useSimpleMode } from "@/lib/useSimpleMode";
 import { STEP_LIMIT_EPS, useStepHold } from "@/lib/useStepHold";
 import { useWheelField } from "@/lib/useWheelField";
 import { lengthFieldWheelStep, stepButtonBaseStep, wheelBaseStep, wheelNextValue } from "@/lib/wheelValueStep";
-import { displayStepFromMillimeters, displayToMillimeters, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput, showsInchFractions } from "@/lib/measurementUnits";
+import { displayStepFromMillimeters, displayToMillimeters, formatGapWithUnit, formatLengthWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, parseMeasurementInput } from "@/lib/measurementUnits";
 import { MAX_SPLIT_PIECES, SPLIT_AXIS_DISPLAY_ORDER, clampSplitPieces, splitAxisLabel, splitPositionFromShown, splitRotationAxes, splitShownPosition, type SplitRotation } from "@/lib/modelSplit";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
@@ -182,23 +182,6 @@ export function splitConnectorSummary(
   return lines;
 }
 
-/** Formats a small non-zero clearance (such as the 0.1 mm grip-fin floor) in the workspace unit without rounding it to 0 in inches or feet. */
-function formatSmallClearanceWithUnit(
-  valueMm: number,
-  workspace: Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "accuracy"> & { inchFormat?: WorkplaneWorkspaceSettings["inchFormat"] },
-) {
-  const unit = lengthDisplayUnit(workspace);
-  const shown = valueMm / unit.millimetersPerUnit;
-  if (valueMm !== 0) {
-    const roundsToZeroFraction = unit.label === "in" && showsInchFractions(workspace) && Math.round(Math.abs(shown) * 64) === 0;
-    const minDecimals = Math.max(unit.label === "mm" ? 1 : 2, workspace.accuracy);
-    if (roundsToZeroFraction || Math.abs(shown) < 0.5 * 10 ** -minDecimals) {
-      return `${Number(formatMeasurementNumber(shown, workspace.accuracy)).toLocaleString(numberLocale(), { maximumFractionDigits: 6 })} ${unit.label}`;
-    }
-  }
-  return formatLengthWithUnit(valueMm, workspace);
-}
-
 /** A length for the panel's fields with the sums' last digits dropped: anything within a ten-thousandth of 0 is 0 (#2282). */
 export function splitDisplayNumber(value: number): number {
   return Number.isFinite(value) && Math.abs(value) >= 1e-4 ? value : 0;
@@ -266,6 +249,7 @@ function SplitFaceOffsetField({ value, unit, workspace, step, disabled, onCommit
         <input
           type="text"
           inputMode="text"
+          data-wheel-step="length"
           value={editing ? draft : formatted}
           aria-label={t("split.fromFaceAria")}
           title={t("split.fromFaceHint")}
@@ -494,16 +478,16 @@ export function SplitPanel({
       }
     }
   }, [displayStep, formattedPosition, positionEditing, positionUnitKey, workspace]);
-  useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys }) => {
+  useWheelField(positionInputRef, positionEditing && !busy, ({ direction, keys, shiftStep }) => {
     const parsed = parseLengthInput(positionDraftRef.current, workspace);
     const current = Number.isFinite(parsed) ? parsed : displayPosition;
-    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys)));
+    const next = Math.min(displayMax, Math.max(displayMin, wheelNextValue(current, direction, lengthFieldWheelStep(wheelBaseStep(displayMin, displayMax, displayStep, unit === "in")), keys, shiftStep?.(lengthDisplayUnit(workspace).millimetersPerUnit))));
     const shown = formatMeasurementNumber(next, workspace.accuracy, displayStep);
     positionWheelShownRef.current = shown;
     positionEditedRef.current = false;
     setPositionDraft(shown);
     applyDisplayPosition(next);
-  });
+  }, true);
   const readPositionStepStart = () => {
     if (positionLocked) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = displayPosition;
@@ -574,7 +558,7 @@ export function SplitPanel({
   };
 
   return (
-    <MovableToolPanel className="split-panel" ariaLabel={t("split.title")} focusOnOpen>
+    <MovableToolPanel className="split-panel" ariaLabel={t("split.title")} focusOnOpen arrowKeysTaken={!fit && !byColor && !evenly}>
       {(handleProps) => (<>
       <div className="split-panel-header movable" title={t("panel.moveHint")} {...handleProps}>
         <div>
@@ -1268,7 +1252,7 @@ export function SplitPanel({
         {fromPrinterPlay("split.connectorClearance", connectors.clearance, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
         {/* Grip fins keep a least clearance (MIN_SNAP_CLEARANCE): with less set, the one they are made with. */}
         {connectors.kind === "snaps" && snapFinMeasures(connectors).clearance > connectors.clearance + 1e-9 ? (
-          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatSmallClearanceWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
+          <span className="shell-openings-summary">{t("split.snapsClearanceRaised", { clearance: formatGapWithUnit(snapFinMeasures(connectors).clearance, workspace) })}</span>
         ) : null}
         <div className="split-connector-summary" role="status">
           {splitConnectorSummary(connectorPreview, connectors.kind, connectors.kind === "dowels" && !connectors.dowelFilament, fit || byColor || !connectorKindTakesSpots(connectors.kind) ? { ...connectors, spots: [] } : connectors, workspace).map((line) => <span key={line}>{line}</span>)}
@@ -1421,7 +1405,7 @@ function SplitRotationControl({
     wheelShownRef.current = shown;
     setDraft(shown);
     onChange(next);
-  });
+  }, true);
   const readStepStart = () => {
     if (busy) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = rotation;

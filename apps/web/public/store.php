@@ -2056,6 +2056,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
         fail('That folder is not on the server', 404);
     }
     $store = store_designs($root);
+    $inCustomShapes = $shownPath === 'Custom shapes' || strpos($shownPath, 'Custom shapes/') === 0;
     foreach ($entries ?: [] as $entry) {
         if ($entry === '.' || $entry === '..' || $entry[0] === '.') {
             continue;
@@ -2066,7 +2067,7 @@ function handle_list(string $root, string $folder, ?string $studentsRoot = null)
             continue;
         }
         if ($info['kind'] === 'dir') {
-            if ($studentsRoot !== null || ($shownPath === '' && $entry === 'Custom shapes')) {
+            if ($studentsRoot !== null || $inCustomShapes || ($shownPath === '' && $entry === 'Custom shapes')) {
                 $folders[] = ['name' => $entry] + @folder_summary($full, $info['mtime'] * 1000);
             } else {
                 $childKey = folder_key($root, $full);

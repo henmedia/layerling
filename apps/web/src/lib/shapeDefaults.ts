@@ -70,6 +70,7 @@ const SHAPE_DEFAULT_FIELDS = [
   "pipeFittingEndAConnection", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre",
   "pipeFittingEndBConnection", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre",
   "pipeFittingEndCConnection", "pipeFittingEndCDiameter", "pipeFittingEndCLength",
+  "pipeFittingEndDConnection", "pipeFittingEndDDiameter", "pipeFittingEndDLength",
   "gemCut", "gemTable", "gemCrown", "gemGirdle", "gemFlatBack",
   // Panel scale (Discussion #2731).
   "panelScaleType", "panelScaleDiameter", "panelScaleAngle", "panelScaleLength", "panelScaleFrom", "panelScaleTo",
