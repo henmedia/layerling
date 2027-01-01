@@ -129,7 +129,22 @@ function blankCanvas(width: number, height: number) {
 }
 
 /** A picture of a PDF's page as something a canvas draws. */
-async function pdfImageSource(image: PdfImage): Promise<CanvasImageSource> {
+async function pdfImageSource({ mask, ...image }: PdfImage): Promise<HTMLCanvasElement | ImageBitmap> {
+  if (mask) {
+    const picture = await pdfImageSource(image);
+    const { width, height } = picture;
+    const { canvas, context } = blankCanvas(width, height);
+    context.drawImage(picture, 0, 0);
+    const cover = blankCanvas(width, height).context;
+    cover.fillStyle = "#000000";
+    cover.fillRect(0, 0, width, height);
+    cover.drawImage(await pdfImageSource(mask), 0, 0, width, height);
+    const shown = context.getImageData(0, 0, width, height);
+    const { data } = cover.getImageData(0, 0, width, height);
+    for (let at = 0; at < data.length; at += 4) shown.data[at + 3] = (shown.data[at + 3] * data[at]) / 255;
+    context.putImageData(shown, 0, 0);
+    return canvas;
+  }
   if ("jpeg" in image) return createImageBitmap(new Blob([new Uint8Array(image.jpeg)], { type: "image/jpeg" }));
   const { canvas, context } = blankCanvas(image.width, image.height);
   context.putImageData(new ImageData(new Uint8ClampedArray(image.data), image.width, image.height), 0, 0);

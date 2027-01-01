@@ -395,8 +395,12 @@ class PdfFile {
 
 /** What the page is drawn on: the part of a canvas' context that is used. */
 export type PdfCanvas = Pick<CanvasRenderingContext2D, "save" | "restore" | "transform" | "beginPath" | "moveTo" | "lineTo" | "bezierCurveTo" | "closePath" | "fill" | "stroke" | "clip" | "drawImage" | "fillStyle" | "strokeStyle" | "lineWidth">;
-/** A picture of the page as it is handed on to be drawn: a JPEG file, or its pixels. */
-export type PdfImage = { jpeg: Uint8Array } | { width: number; height: number; data: Uint8ClampedArray };
+type PlainPdfImage = { jpeg: Uint8Array } | { width: number; height: number; data: Uint8ClampedArray };
+/**
+ * A picture of the page as it is handed on to be drawn: a JPEG file, or its pixels. `mask` is laid over the whole picture,
+ * whatever its own size: on black, it is white where the picture shows and grey where it is see-through.
+ */
+export type PdfImage = PlainPdfImage & { mask?: PlainPdfImage };
 
 const times = (a: Matrix, b: Matrix): Matrix => [
   a[0] * b[0] + a[1] * b[2], a[0] * b[1] + a[1] * b[3],
@@ -499,6 +503,17 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
     }
   }
   return { width, height, data: out };
+}
+
+/** What hides a part of a picture, as a photo with its background taken away has it, unless pixelsOf has worked it in. */
+function maskOf(file: PdfFile, { dict }: PdfStream, jpeg: boolean): PlainPdfImage | undefined {
+  const soft = file.stream(dict.get("SMask"));
+  const mask = soft ?? file.stream(dict.get("Mask"));
+  if (!mask) return undefined;
+  const same = ["Width", "Height"].every((key) => file.number(mask.dict.get(key)) === file.number(dict.get(key)));
+  const own = file.data(mask);
+  if (soft && !jpeg && !own.jpeg && same) return undefined;
+  return own.jpeg ? { jpeg: own.data } : pixelsOf(file, mask, own.data, [255, 255, 255]);
 }
 
 /** The size of a PDF's first page in mm, and how it is drawn. */
@@ -655,7 +670,8 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
               canvas.beginPath();
             } else if (kind === "Image") {
               const { data, jpeg } = file.data(stream);
-              const picture = await load(jpeg ? { jpeg: data } : pixelsOf(file, stream, data, state.fill));
+              const mask = maskOf(file, stream, jpeg);
+              const picture = await load({ ...(jpeg ? { jpeg: data } : pixelsOf(file, stream, data, state.fill)), ...(mask ? { mask } : {}) });
               canvas.save();
               // A picture fills the square from 0 to 1, its first row at the top.
               canvas.transform(1, 0, 0, -1, 0, 1);
