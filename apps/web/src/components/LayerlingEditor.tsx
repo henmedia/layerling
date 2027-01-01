@@ -15,7 +15,7 @@ import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
 import { SHAPE_FINISHES, isShapeFinish } from "@/lib/shapeFinish";
 import { useSelectionSets } from "@/components/workplane/useSelectionSets";
-import { readSelectionSets } from "@/lib/selectionSets";
+import { readSelectionSets, writeSelectionSets } from "@/lib/selectionSets";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useStableCallbacks, useStableObjectListShapes, useStablePlateBarPlates, useStableStringArray, useStableToolbarObjects } from "@/lib/editorRenderStability";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
@@ -27100,56 +27100,64 @@ export function LayerlingEditor({
           const value = params[key];
           if (value !== undefined && value !== null && (typeof value !== "string" || !value.trim())) throw new Error(`${key} must be a non-empty name`);
         }
-        if (params.removeSet !== undefined && params.removeSet !== null) {
-          if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
-          if (params.set === undefined && params.saveAs === undefined && params.ids === undefined && params.id === undefined) return { selectedIds: selectedIdsRef.current, ...setResult() };
-        }
-        if (params.set !== undefined && params.set !== null) {
-          if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
-          const nextIds = pickSelectionSet(params.set);
-          if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
-          if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
-        }
-        if (params.saveAs !== undefined && params.saveAs !== null) {
-          if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
-          const explicitIds = explicitEmptyIds ? [] : requestedIds;
-          const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
-          if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
-          if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
-          selectSetIds(ids);
-          return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
-        }
-        if (params.invert === true) {
-          // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
-          const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
-        }
-        if (params.plate !== undefined && params.plate !== null) {
-          // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
-          const count = buildPlateCount(workspaceSettingsRef.current);
-          if (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > count) {
-            throw new Error(`plate must be a number from 1 to ${count}`);
+        // What removeSet took away comes back when the rest of the call is refused: an error means nothing changed.
+        const keptProjectId = projectInfoRef.current.projectId;
+        const keptSets = readSelectionSets(keptProjectId);
+        try {
+          if (params.removeSet !== undefined && params.removeSet !== null) {
+            if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
+            if (["set", "saveAs", "ids", "id", "plate"].every((key) => params[key] === undefined) && params.invert !== true && params.sameColor !== true) return { selectedIds: selectedIdsRef.current, ...setResult() };
           }
-          const plate = params.plate;
-          const nextIds = selectPlateBodies(plate - 1);
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          if (params.set !== undefined && params.set !== null) {
+            if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
+            const nextIds = pickSelectionSet(params.set);
+            if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
+            if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+          }
+          if (params.saveAs !== undefined && params.saveAs !== null) {
+            if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
+            const explicitIds = explicitEmptyIds ? [] : requestedIds;
+            const ids = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : explicitIds;
+            if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
+            if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
+            selectSetIds(ids);
+            return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+          }
+          if (params.invert === true) {
+            // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
+            const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          if (params.plate !== undefined && params.plate !== null) {
+            // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
+            const count = buildPlateCount(workspaceSettingsRef.current);
+            if (typeof params.plate !== "number" || !Number.isInteger(params.plate) || params.plate < 1 || params.plate > count) {
+              throw new Error(`plate must be a number from 1 to ${count}`);
+            }
+            const plate = params.plate;
+            const nextIds = selectPlateBodies(plate - 1);
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          if (params.sameColor === true) {
+            // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
+            const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
+            if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
+            const nextIds = selectSameColor(fromIds);
+            if (nextIds.length === 0) throw new Error("No visible object has this colour");
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+          }
+          const validIds = requestedIds;
+          setSelectedIds(validIds);
+          selectedIdsRef.current = validIds;
+          setNotice(validIds.length === 0
+            ? t("status.mcpCleared")
+            : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
+          return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
+        } catch (error) {
+          if (params.removeSet !== undefined && params.removeSet !== null) writeSelectionSets(keptProjectId, keptSets);
+          throw error;
         }
-        if (params.sameColor === true) {
-          // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
-          const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
-          if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
-          const nextIds = selectSameColor(fromIds);
-          if (nextIds.length === 0) throw new Error("No visible object has this colour");
-          return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
-        }
-        const validIds = requestedIds;
-        setSelectedIds(validIds);
-        selectedIdsRef.current = validIds;
-        setNotice(validIds.length === 0
-          ? t("status.mcpCleared")
-          : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
-        return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
       }
 
       if (command.action === "list_backups") {
@@ -30865,14 +30873,9 @@ export function LayerlingEditor({
           if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
         }
         if (params.pinBase !== undefined && params.makeFitTest !== true) throw new Error("pinBase goes with makeFitTest");
-        if (params.play !== undefined) {
-          if (params.clear === true) throw new Error("Pass play or clear, not both");
-          const play = typeof params.play === "number" && params.play <= MAX_PRINTER_PLAY ? normalizePrinterPlay(params.play) : null;
-          if (play === null) throw new Error(`play must be a number from ${MIN_PRINTER_PLAY} to ${MAX_PRINTER_PLAY} (mm per side)`);
-          setPrinterPlay(play);
-        } else if (params.clear === true) {
-          setPrinterPlay(null);
-        }
+        if (params.play !== undefined && params.clear === true) throw new Error("Pass play or clear, not both");
+        const askedPlay = typeof params.play === "number" && params.play <= MAX_PRINTER_PLAY ? normalizePrinterPlay(params.play) : null;
+        if (params.play !== undefined && askedPlay === null) throw new Error(`play must be a number from ${MIN_PRINTER_PLAY} to ${MAX_PRINTER_PLAY} (mm per side)`);
         let fitTest: Record<string, unknown> | null = null;
         if (params.makeFitTest === true) {
           // The pin on its breakaway base as asked, or as the settings window's box last had it (breakawayBase.ts).
@@ -30889,6 +30892,8 @@ export function LayerlingEditor({
             holes: fitTestHoles().map(({ clearance, diameter, label }) => ({ clearance, diameter, label })),
           };
         }
+        // Kept only now: where the fit test could not be placed the call is an error, and the play stays as it was.
+        if (params.play !== undefined || params.clear === true) setPrinterPlay(askedPlay);
         const play = getPrinterPlay();
         // One play per printer (Discussion #1406): the design's printer, and whether the play is its own.
         const printerId = printerPlayPrinter();
@@ -33422,17 +33427,19 @@ export function LayerlingEditor({
         if (view !== "editor" && view !== "sketch") throw new Error("view must be editor or sketch");
         if (params.level !== undefined) {
           if (!isDetailLevel(params.level)) throw new Error("level must be a whole number from 1 (only the model) to 5 (everything)");
-          setDetailLevel(view, params.level);
         }
+        let entries: [string, unknown][] = [];
         if (params.show !== undefined) {
           if (!params.show || typeof params.show !== "object" || Array.isArray(params.show)) throw new Error("show must be an object of true or false values");
           const items = detailItems(view);
-          const entries = Object.entries(params.show as Record<string, unknown>);
+          entries = Object.entries(params.show as Record<string, unknown>);
           for (const [item, shown] of entries) {
             if (!(items as string[]).includes(item) || typeof shown !== "boolean") throw new Error(`show takes true or false for: ${items.join(", ")}`);
           }
-          entries.forEach(([item, shown]) => setDetail(view, item as DetailItem, shown as boolean));
         }
+        // Both are checked before either is set.
+        if (isDetailLevel(params.level)) setDetailLevel(view, params.level);
+        entries.forEach(([item, shown]) => setDetail(view, item as DetailItem, shown as boolean));
         const { state } = detailSnapshot(view);
         return { view, level: state.level, own: isOwnDetail(state), show: detailFlags(view, state) };
       }

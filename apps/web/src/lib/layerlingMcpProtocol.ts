@@ -451,7 +451,7 @@ export function mcpShapeParams(action: string, given: Record<string, unknown>): 
  * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
  * assistants send it for every field they do not use.
  */
-function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
+export function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (allowNumericString && typeof value === "string" && value.trim() !== "") {
     const parsed = Number(value);
