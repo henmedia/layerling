@@ -90,6 +90,7 @@ import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
 import { createPanelScaleGeometry } from "@/lib/panelScaleGeometry";
 import { createRimGeometry, createTyreGeometry, tyreTextState } from "@/lib/modelWheelGeometry";
 import { isWheelKind } from "@/lib/modelWheel";
+import { fillShapeFieldRecord, shapeFieldRecord } from "@/lib/shapeFieldRecord";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { pictureFrameSettingsKey } from "@/lib/pictureFrame/frameSettings";
@@ -1681,12 +1682,15 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     return JSON.stringify({ kind: "sphere", steps: shape.steps, taper, deform, size });
   }
 
-  return JSON.stringify({
+  // Read from one object that always has the same form (lib/shapeFieldRecord.ts); what works on the body itself gets the body.
+  const whole = shape;
+  shape = shapeFieldRecord(whole);
+  const fields = {
     kind: shape.kind,
     rulerInch: shape.kind === "ruler" ? rulerInchScale : undefined,
     geometryRevision: shape.kind === "pyramid" ? 2 : undefined,
-    width: shapeWidth(shape),
-    depth: shapeDepth(shape),
+    width: shapeWidth(whole),
+    depth: shapeDepth(whole),
     height: shape.height,
     radius: shape.radius,
     steps: shape.steps,
@@ -1818,7 +1822,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     eggOpenWallSupportFree: shape.eggOpenWallSupportFree,
     eggV2: shape.eggV2,
     // The knuckles of a hinged egg and the cells of an open-wall egg are built once the kernel is there (eggGeometry.ts).
-    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) ? manifoldRevision() : undefined,
+    eggKernel: shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(whole)) ? manifoldRevision() : undefined,
     eggTeeth: shape.eggTeeth,
     eggToothHeight: shape.eggToothHeight,
     eggCrackAt: shape.eggCrackAt,
@@ -1862,7 +1866,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     taperTopScale: shape.taperTopScale,
     taperBottomScale: shape.taperBottomScale,
     extrudeTwist: shape.extrudeTwist,
-    twistPivot: extrudeTwistPivot(shape),
+    twistPivot: extrudeTwistPivot(whole),
     extrudeTopOffsetX: shape.extrudeTopOffsetX,
     extrudeTopOffsetZ: shape.extrudeTopOffsetZ,
     slopeEnd: shape.slopeEnd,
@@ -2024,7 +2028,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     pipeClampDiameter2: shape.pipeClampDiameter2,
     pipeClampScrewRows: shape.pipeClampScrewRows,
     // A clamp for two pipes is cut by Manifold: until it has loaded the first ring is drawn alone (pipeClamp.ts).
-    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(shape) ? manifoldRevision() : undefined,
+    pipeClampKernel: shape.kind === "pipeClamp" && pipeClampNeedsKernel(whole) ? manifoldRevision() : undefined,
     ladderWidth: shape.ladderWidth,
     ladderRail: shape.ladderRail,
     ladderRung: shape.ladderRung,
@@ -2145,7 +2149,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     panelScaleFont: shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" ? fontChangeCount() : undefined,
     panelScaleKernel: shape.kind === "panelScale" && shape.panelScaleArc ? manifoldRevision() : undefined,
     // A tyre and a rim (Discussion #2875): grouped under one check so non-wheel shapes avoid 60 megamorphic lookups.
-    wheel: isWheelKind(shape.kind) ? wheelSignatureFields(shape) : undefined,
+    wheel: isWheelKind(shape.kind) ? wheelSignatureFields(whole) : undefined,
     brickType: shape.brickType,
     brickLength: shape.brickLength,
     brickWidth: shape.brickWidth,
@@ -2257,9 +2261,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityLabelFont: shape.gridfinityLabelFont,
     gridfinityLabelTextSize: shape.gridfinityLabelTextSize,
     // The letters on the shelves are laid out against the mirroring, so they come out of it the right way round (#1308).
-    gridfinityLabelMirror: shape.kind === "gridfinity" && gridfinityLabelTextGiven(shape) ? [shape.mirrorX, shape.mirrorY, shape.mirrorZ] : undefined,
+    gridfinityLabelMirror: shape.kind === "gridfinity" && gridfinityLabelTextGiven(whole) ? [shape.mirrorX, shape.mirrorY, shape.mirrorZ] : undefined,
     // The letters' faces are sorted into a group of their own once they have a colour of their own (#1308); which colour is the material's.
-    gridfinityLetterGroups: gridfinityLabelColor(shape) !== undefined,
+    gridfinityLetterGroups: gridfinityLabelColor(whole) !== undefined,
     gridfinityScoopBack: shape.gridfinityScoopBack,
     gridfinityScoopFront: shape.gridfinityScoopFront,
     gridfinityScoopLeft: shape.gridfinityScoopLeft,
@@ -2402,7 +2406,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     // A building part is joined into one body once the kernel is there (archPartShape.ts).
     archPartKernel: shape.kind === "archPart" ? manifoldRevision() : undefined,
     pictureFrame: shape.kind === "pictureFrame" ? pictureFrameSettingsKey(shape.pictureFrame) : undefined,
-    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(shape) ? "~lit" : ""}` : undefined,
+    lithophane: shape.kind === "lithophane" ? `${lithophaneSettingsKey(shape.lithophane)}${lithophaneGlows(whole) ? "~lit" : ""}` : undefined,
     lithophaneStand: shape.kind === "lithophaneStand" ? lithophaneStandSettingsKey(shape.lithophaneStand) : undefined,
     // A frame's keyhole hangers are cut once the kernel is there (pictureFrameShape.ts).
     pictureFrameKernel: shape.kind === "pictureFrame" ? pictureFrameKernelRevision(shape.pictureFrame) : undefined,
@@ -2415,7 +2419,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     screwHoleRecess: shape.screwHoleRecess,
     screwHoleChamfer: shape.screwHoleChamfer,
     // The drill point as built: a solid, the double countersink and a tapered body keep a flat end (drillPoint.ts).
-    drillPoint: shapeDrillPointAngle(shape),
+    drillPoint: shapeDrillPointAngle(whole),
     portProfile: shape.portProfile,
     // A dovetail or profile bar cut-out grows by its clearance, so body and socket differ.
     dovetailHole: shape.kind === "dovetail" || shape.kind === "profileBar" ? Boolean(shape.hole) : undefined,
@@ -2466,7 +2470,9 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     textFlipped: shape.textFlipped,
     textArcTight: shape.textArcTight,
     textPath: shape.textPath,
-  });
+  };
+  fillShapeFieldRecord(fields);
+  return JSON.stringify(fields);
 }
 
 
