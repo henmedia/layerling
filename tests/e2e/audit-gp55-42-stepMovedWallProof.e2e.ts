@@ -2,6 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import Manifold from "manifold-3d";
+import { BoxGeometry } from "three";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { cutHoldsByMesh, hasWrittenOutWall, joinHoldsByMesh } from "@/lib/stepMeshProof";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -63,9 +64,9 @@ const bore = (x = 0): WorkplaneShape => ({ id: `hole${x}`, name: "Hole", kind: "
 const post = (): WorkplaneShape => ({ id: "post", name: "Post", kind: "cylinder", color: "#0098c7", x: 0, z: 0, elevation: 25, size: 6, width: 6, depth: 6, height: 20, rotation: 0 }) as WorkplaneShape;
 const grouped = (...parts: WorkplaneShape[]) => ({ ...block, id: "group", name: "Group", kind: "group", cadBrep: undefined, cadBrepFrame: undefined, importedMesh: undefined, multicolor: false, groupedShapes: [block, ...parts] }) as WorkplaneShape;
 
-async function exported(shape: WorkplaneShape) {
+async function exported(...shapes: WorkplaneShape[]) {
   const { exportShapesToStep } = await import("@/lib/stepExport");
-  const { blob, skipped } = await exportShapesToStep([shape]);
+  const { blob, skipped } = await exportShapesToStep(shapes);
   const text = await blob.text();
   return {
     skipped: skipped.map(({ name, code }) => ({ name, code })),
@@ -192,6 +193,32 @@ describe("a cut or join of a body with a moved free wall that went wrong", () =>
       vi.spyOn(cad, "fuse").mockImplementation((body) => cad.copy(body));
       const apart = await withWrong("fuseAll", first as never, () => exported(grouped(post())));
       expect({ solids: apart.solids, bores: apart.bores }).toEqual({ solids: 2, bores: 1 });
+    });
+
+    it("joins with play at once where the plain fuse loses the part without a word (GP55-47)", async () => {
+      calm();
+      const first = (_real: unknown, [bodies]: Solid[][]) => brep.clone(bodies[0] as never);
+      vi.spyOn(cad, "fuse").mockImplementation((body) => cad.copy(body));
+      const { solids, bores } = await withWrong("fuseAll", first as never, () => exported(grouped(post())));
+      expect({ solids, bores }).toEqual({ solids: 1, bores: 1 });
+    });
+
+    it("keeps the file where a hole made from a mesh fails at two such bodies (GP55-47)", async () => {
+      calm();
+      const positions = Array.from(new BoxGeometry(60, 10, 10).toNonIndexed().translate(0, 5, 0).attributes.position.array);
+      const hole = {
+        id: "mesh-hole", name: "Mesh hole", kind: "mesh", color: "#0098c7", x: 0, z: 0, elevation: 10, size: 60, width: 60, depth: 10, height: 10, rotation: 0, hole: true,
+        importedMesh: { positions, baseWidth: 60, baseDepth: 10, baseHeight: 10, triangleCount: positions.length / 9 },
+      } as unknown as WorkplaneShape;
+      // Only from the first cut on: the hole itself is built with the same calls.
+      const fails = () => {
+        vi.spyOn(cad, "booleanOp").mockImplementation(() => { throw new Error("does not cut"); });
+        vi.spyOn(cad, "cut").mockImplementation(() => { throw new Error("does not cut"); });
+        return { ok: false, error: new Error("does not cut") };
+      };
+      const { skipped, solids } = await withWrong("cutAll", fails as never, () => exported({ ...block, id: "left", name: "Left", x: -24 }, { ...block, id: "right", name: "Right", x: 24 }, hole));
+      expect(solids).toBe(2);
+      expect(skipped.map(({ name }) => name)).toContain("Mesh hole");
     });
 
     it("leaves a right cut as it is", async () => {

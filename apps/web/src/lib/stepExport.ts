@@ -57,7 +57,7 @@ import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/li
 import { bodiesComeBack, bodiesToReadBack, FACET_WAYS, facettedBrep, READ_BACK_BUDGET_MS } from "@/lib/stepReadBack";
 import { flushMove } from "@/lib/cadFlushParts";
 import { cutHoldsByMesh, hasWrittenOutWall, joinHoldsByMesh, MESH_PROOF_TOTAL_MS, type MeshProof } from "@/lib/stepMeshProof";
-import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, fuzzyCut, fuzzyFuse, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, fuzzyCut, fuzzyJoin, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
 import { meshFaceComponents, withCavitiesJoined } from "@/lib/meshPartCount";
 import { ensureVasePatternMapsForShapes } from "@/lib/vasePatternMaps";
 
@@ -2114,13 +2114,13 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
           for (const hole of overlapping) poisonedHoles.add(hole);
         };
         if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals) && ![part.solid, ...originals].some(volumeTakesLong)) budget.stretching.unmeasured = true;
-        const named = skipped.length;
         const oneByOne = budget.stretching?.oneByOne && !overlapping.some((hole) => hole.madeFrom) ? checkedCut(brep, getSpareBody(), getSpares()) : null;
         const made = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
           ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
           : cutExactHoles(brep, part.solid, originals, getSpares, getSpareBody, onPlainUnsound);
-        // Holes left out on purpose are named already, and would count as not made.
-        const cut = made && skipped.length === named ? provenByMesh(
+        // Holes left out on purpose, here or at a body before, are named already, and would count as not made.
+        const leftOut = overlapping.some((hole) => hole.madeFrom && skipped.includes(hole.madeFrom));
+        const cut = made && made !== spareBody && !leftOut ? provenByMesh(
           brep, made, [part.solid, ...originals], () => [getSpareBody(), ...getSpares()], budget.proof,
           (kernel, [body, ...cutters], result, proof) => cutHoldsByMesh(kernel, body, cutters, result, proof), fuzzyCut,
         ) : made;
@@ -2491,7 +2491,8 @@ function provenByMesh(
     if (!wrong) return made;
   }
   const restored = text === null ? null : brep.fromBREP(text);
-  deleteSolid(made);
+  // One handed on as it is belongs to the caller still.
+  if (!given.includes(made) && !fresh().includes(made)) deleteSolid(made);
   return restored?.ok ? restored.value as unknown as BrepSolid : null;
 }
 
@@ -2656,7 +2657,7 @@ function joinedWhole(brep: Brep, bodies: BrepSolid[], proof?: MeshProof): BrepSo
   const ids = bodies.map((solid) => kernelBodyOf(solid)?.id);
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined) || bodies.some(volumeTakesLong)) {
     const joined = fuseBodies(brep, bodies);
-    return joined && provenByMesh(brep, joined, bodies, () => bodies, proof, joinHoldsByMesh, (cad, one, next) => fuzzyFuse(cad, one, next));
+    return joined && provenByMesh(brep, joined, bodies, () => bodies, proof, joinHoldsByMesh, fuzzyJoin);
   }
   const spares: ShapeHandle[] = [];
   const fits = (joined: BrepSolid, mended = false) => {
