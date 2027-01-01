@@ -862,7 +862,8 @@ export async function adapterForShapes(targets: readonly WorkplaneShape[], given
       const pieces = body.decompose();
       created.push(...pieces);
       // Unioning a tilted plug or sleeve at a nearly coplanar seam can leave a zero-volume numerical sliver (~1e-16 mm³).
-      const real = pieces.filter((piece) => piece.volume() > 1e-4);
+      // A closed room inside comes as a piece of negative volume: it stays one too many, and is refused.
+      const real = pieces.filter((piece) => Math.abs(piece.volume()) > 1e-4);
       if (real.length !== 1) throw new AdapterError("kernel");
       if (pieces.length !== 1) body = real[0];
     }
