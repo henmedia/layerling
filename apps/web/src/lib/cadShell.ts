@@ -3100,6 +3100,8 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
         const free = approxOffsetFace(cad, face);
         if (free === null) return null;
         owned.push(free);
+        // Held against the moved face as closely as the kernel's own copy: a narrow kink can lie between the samples the fit was checked at.
+        if (!(writtenOutGap(cad, face, free) <= WRITTEN_OUT_GAP)) return null;
         list.push(free);
       }
       return list;
