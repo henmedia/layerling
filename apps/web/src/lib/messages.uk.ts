@@ -3621,6 +3621,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfOpen": "{name}: пропущено незамкнених контурів: {count}.",
   "status.importDxfSkipped": "{name}: пропущено елементів, які не є контурами ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: пропущено деталі, на які файл посилається, але яких у ньому немає: {count}.",
+  "status.import3mfTexture": "{name} бере кольори із зображення, накладеного на поверхню. layerling не може їх прочитати, тому їх пропущено.",
   "status.importDxfBinary": "Двійковий DXF неможливо прочитати; збережіть його як DXF ASCII.",
   "status.importDxfEmpty": "DXF не містить замкнених контурів.",
   "status.importDxfTooComplex": "DXF має забагато ліній і кривих для ескізу (щонайбільше 2500).",

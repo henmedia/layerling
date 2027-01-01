@@ -3457,6 +3457,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: contornos no cerrados que se dejaron fuera: {count}.",
   "status.importDxfSkipped": "{name}: elementos que no son contornos y se dejaron fuera ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: piezas a las que el archivo hace referencia pero que no contiene y se dejaron fuera: {count}.",
+  "status.import3mfTexture": "{name} toma colores de una imagen colocada sobre su superficie. layerling no puede leerlos y los ha dejado fuera.",
   "status.importDxfBinary": "Un DXF binario no se puede leer; guárdalo como DXF ASCII.",
   "status.importDxfEmpty": "El DXF no contiene ningún contorno cerrado.",
   "status.importDxfTooComplex": "El DXF tiene demasiadas líneas y curvas para un boceto (como máximo 2500).",

@@ -3453,6 +3453,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfOpen": "{name}: קווי מתאר שלא נסגרים הושמטו: {count}.",
   "status.importDxfSkipped": "{name}: פריטים שאינם קו מתאר הושמטו ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: חלקים שהקובץ מפנה אליהם אך אינו מכיל הושמטו: {count}.",
+  "status.import3mfTexture": "{name} לוקח צבעים מתמונה שמונחת על פני השטח שלו. layerling לא יכול לקרוא אותם, ולכן הם הושמטו.",
   "status.importDxfBinary": "אי אפשר לקרוא DXF בינארי; יש לשמור אותו כ-DXF מסוג ASCII.",
   "status.importDxfEmpty": "ה-DXF לא מכיל קו מתאר סגור.",
   "status.importDxfTooComplex": "ל-DXF יש יותר מדי קווים ועקומות לסקיצה (לכל היותר 2500).",

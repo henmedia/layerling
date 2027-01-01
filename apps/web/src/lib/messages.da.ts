@@ -4081,6 +4081,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.importDxfOpen": "{name}: omrids der ikke blev lukket, er sprunget over: {count}.",
   "status.importDxfSkipped": "{name}: ting der ikke er omrids, er sprunget over ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: dele, som filen henviser til, men ikke indeholder, er sprunget over: {count}.",
+  "status.import3mfTexture": "{name} henter farver fra et billede, der ligger over overfladen. layerling kan ikke læse dem og har udeladt dem.",
   "status.importDxfBinary": "En binær DXF kan ikke læses; gem den som en ASCII-DXF.",
   "status.importDxfEmpty": "DXF’en indeholder intet lukket omrids.",
   "status.importDxfTooComplex": "DXF’en har for mange linjer og kurver til en skitse (højst 2500).",

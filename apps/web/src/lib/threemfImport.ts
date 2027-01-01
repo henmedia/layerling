@@ -86,6 +86,8 @@ function collapsesArea(m: Matrix4x3) {
 type PropertyGroups = {
   colorGroups: Map<string, Array<string | undefined>>;
   baseMaterials: Map<string, Array<{ name?: string; color?: string }>>;
+  /** The groups whose colours lie in a picture, which is not read: all of a group, or those of its entries that show one. */
+  textures: Map<string, "all" | Set<number>>;
 };
 
 type FastVertices = { coords: Float64Array; count: number };
@@ -180,8 +182,13 @@ function parseProperties(doc: Document): PropertyGroups {
       color: normalizeHexColor(base.getAttribute("displaycolor")),
     })));
   });
-  addMixedColors(doc, colorGroups, baseMaterials);
-  return { colorGroups, baseMaterials };
+  const textures: PropertyGroups["textures"] = new Map();
+  elementsByLocalName(doc, "texture2dgroup").forEach((group) => {
+    const id = group.getAttribute("id");
+    if (id) textures.set(id, "all");
+  });
+  addMixedColors(doc, colorGroups, baseMaterials, textures);
+  return { colorGroups, baseMaterials, textures };
 }
 
 /**
@@ -189,7 +196,7 @@ function parseProperties(doc: Document): PropertyGroups {
  * over one another (`multiproperties`), each entry with the one colour it shows, kept beside the colour groups. Bodies
  * that point at one came in without their colours, and nothing said so.
  */
-function addMixedColors(doc: Document, colorGroups: PropertyGroups["colorGroups"], baseMaterials: PropertyGroups["baseMaterials"]) {
+function addMixedColors(doc: Document, colorGroups: PropertyGroups["colorGroups"], baseMaterials: PropertyGroups["baseMaterials"], textures: PropertyGroups["textures"]) {
   const numbers = (element: Element, name: string) => (element.getAttribute(name) ?? "").trim().split(/\s+/).filter(Boolean).map(Number);
   elementsByLocalName(doc, "compositematerials").forEach((group) => {
     const id = group.getAttribute("id");
@@ -221,9 +228,11 @@ function addMixedColors(doc: Document, colorGroups: PropertyGroups["colorGroups"
     const id = group.getAttribute("id");
     if (!id) return;
     const layers = (group.getAttribute("pids") ?? "").trim().split(/\s+/).filter(Boolean);
-    colorGroups.set(id, [...group.children].filter((child) => localName(child) === "multi").map((multi) => {
+    const pictured = new Set<number>();
+    colorGroups.set(id, [...group.children].filter((child) => localName(child) === "multi").map((multi, entry) => {
       const indices = numbers(multi, "pindices");
       for (let layer = layers.length - 1; layer >= 0; layer -= 1) {
+        if (textures.has(layers[layer])) pictured.add(entry);
         // An index left out is the first one of its layer.
         const index = indices[layer] ?? 0;
         const color = colorGroups.get(layers[layer])?.[index] ?? baseMaterials.get(layers[layer])?.[index]?.color;
@@ -231,6 +240,7 @@ function addMixedColors(doc: Document, colorGroups: PropertyGroups["colorGroups"
       }
       return undefined;
     }));
+    if (pictured.size) textures.set(id, pictured);
   });
 }
 
@@ -995,6 +1005,8 @@ type ColoredTriangles = {
   ownKeys: Map<number, string>;
   /** The parts the file refers to and does not hold, by path and id. */
   missing: Set<string>;
+  /** A triangle that came in has its colour in a picture, which is not read. */
+  textured: boolean;
 };
 
 /** Woher ein Dreieck kommt: das Objekt im Bauraum und der Teil darin - fuer die Slicer-Angaben. */
@@ -1138,6 +1150,10 @@ function extractObjectMesh(
     const generic = !base.name || /^(colou?r|material|base)\s*\d*$/i.test(base.name.trim());
     return { key: `rgb:${base.color}`, color: base.color, label: generic ? undefined : base.name };
   };
+  const inPicture = (pid: string | null, index: number) => {
+    const entries = pid ? part.properties.textures.get(pid) : undefined;
+    return entries === "all" || Boolean(entries?.has(index));
+  };
   const extruderFor = (volume: { extruder: number } | undefined): FoundColor | undefined => {
     const extruder = volume?.extruder || partExtruder || objectExtruder;
     if (!extruder) return undefined;
@@ -1199,6 +1215,8 @@ function extractObjectMesh(
   let previousPid: string | null = null;
   let previousP1: string | null = null;
   let own = objectOwn;
+  const objectTextured = inPicture(objectPid, objectPindex);
+  let textured = objectTextured;
   const slicerPart = context.partId ? `${context.buildObjectId}/${context.partId}` : "";
   let notedKey: string | null = null;
   for (let i = 0; i < triangleCount; i++) {
@@ -1239,10 +1257,13 @@ function extractObjectMesh(
     if (trianglePid !== previousPid || p1 !== previousP1) {
       previousPid = trianglePid;
       previousP1 = p1;
-      own = trianglePid === null && p1 === null
-        ? objectOwn
-        : colorFor(trianglePid ?? objectPid, Number(p1 ?? (trianglePid ? 0 : objectPindex)));
+      const ofObject = trianglePid === null && p1 === null;
+      const pid = trianglePid ?? objectPid;
+      const index = Number(p1 ?? (trianglePid ? 0 : objectPindex));
+      own = ofObject ? objectOwn : colorFor(pid, index);
+      textured = ofObject ? objectTextured : inPicture(pid, index);
     }
+    if (textured) out.textured = true;
     const found = own ?? extruderFor(volume);
     const key = found?.key ?? "";
     if (found && !out.colors.has(key)) out.colors.set(key, { color: found.color, label: found.label });
@@ -1319,7 +1340,7 @@ function extractObjectMesh(
  * may nest.
  */
 function gatherMeshes(files: Record<string, Uint8Array>, mainKey: string, main: ModelPart, slicer: SlicerFilaments | null, options: ThreeMfReadOptions, curaAsParts = options.saved === true): ColoredTriangles {
-  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, skippedCollapsed: false, partOf: new Map(), cutKeys: new Map(), ownKeys: new Map(), missing: new Set() };
+  const out: ColoredTriangles = { positions: [], items: [], itemNames: [], itemObjectIds: [], keys: [], colors: new Map(), painted: 0, paints: options.paint ? [] : null, refined: new Set(), paintSplitWork: 0, paintDiscardedWork: 0, paintNibbles: 0, leftOutCura: false, skippedCollapsed: false, partOf: new Map(), cutKeys: new Map(), ownKeys: new Map(), missing: new Set(), textured: false };
   const mainPath = normalizePackagePath(mainKey);
   const parts = new Map<string, ModelPart>([[mainPath, main]]);
   const keyByLowerCase = new Map(Object.keys(files).map((key) => [normalizePackagePath(key), key]));
@@ -1573,9 +1594,11 @@ export type ThreeMfImportResult = {
   joinedColors: boolean;
   /** Parts the file refers to and does not hold: left out, and the import says how many. */
   missingParts: number;
+  /** Colours of the file lie in a picture over the surface (`m:texture2dgroup`): left out, and the import says so. */
+  textureColors: boolean;
 };
 
-type ShapesOfFile = Omit<ThreeMfImportResult, "missingParts" | "joinedColors">;
+type ShapesOfFile = Omit<ThreeMfImportResult, "missingParts" | "joinedColors" | "textureColors">;
 
 /** A body's colours by height: the colour at its bottom, if a change below it set one, and the changes inside it upwards. */
 export type HeightColourPlan = { startColor?: string; changes: HeightColourChange[] };
@@ -1701,7 +1724,7 @@ export function importedShapesFrom3mf(fileName: string, buffer: ArrayBuffer, pla
     triangles.cutKeys.forEach((cutKey, item) => recolourOpenscadCutFaces(triangles.positions, ofItem.get(item) ?? [], triangles.keys, cutKey));
   }
   const joinedColors = paintColouredBodies(triangles, { maxColours: MAX_3MF_COLOR_PARTS, oneBodyEach: triangles.byLayerling, color: placement.color });
-  return { ...shapesOfTriangles(fileName, triangles, placement), joinedColors, missingParts: triangles.missing.size };
+  return { ...shapesOfTriangles(fileName, triangles, placement), joinedColors, missingParts: triangles.missing.size, textureColors: triangles.textured };
 }
 
 function shapesOfTriangles(fileName: string, triangles: ReturnType<typeof readPackage>, placement: MeshPlacement): ShapesOfFile {

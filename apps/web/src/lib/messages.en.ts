@@ -3358,6 +3358,7 @@ export const MESSAGES_EN = {
   "status.importDxfOpen": "{name}: outlines that do not close were left out: {count}.",
   "status.importDxfSkipped": "{name}: items that are no outline were left out ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: parts the file refers to but does not contain were left out: {count}.",
+  "status.import3mfTexture": "{name} takes colours from a picture laid over its surface. layerling cannot read those, so they were left out.",
   "status.importDxfBinary": "A binary DXF cannot be read; save it as an ASCII DXF.",
   "status.importDxfEmpty": "The DXF holds no closed outline.",
   "status.importDxfTooComplex": "The DXF has too many lines and curves for a sketch (at most 2500).",

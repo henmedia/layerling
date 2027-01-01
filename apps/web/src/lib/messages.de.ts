@@ -3357,6 +3357,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.importDxfOpen": "{name}: nicht geschlossene Umrisse weggelassen: {count}.",
   "status.importDxfSkipped": "{name}: Elemente ohne Umriss weggelassen ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: Teile, auf die die Datei verweist, die aber darin fehlen, weggelassen: {count}.",
+  "status.import3mfTexture": "{name} holt Farben aus einem Bild, das über der Oberfläche liegt. Die kann layerling nicht lesen und hat sie weggelassen.",
   "status.importDxfBinary": "Eine binäre DXF lässt sich nicht lesen; speichere sie als ASCII-DXF.",
   "status.importDxfEmpty": "Die DXF enthält keinen geschlossenen Umriss.",
   "status.importDxfTooComplex": "Die DXF hat zu viele Linien und Kurven für eine Skizze (höchstens 2500).",

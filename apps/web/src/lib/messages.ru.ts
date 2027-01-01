@@ -3632,6 +3632,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.importDxfOpen": "{name}: пропущены незамкнутые контуры: {count}.",
   "status.importDxfSkipped": "{name}: пропущены элементы, не являющиеся контуром ({kinds}): {count}.",
   "status.import3mfMissingParts": "{name}: пропущены детали, на которые файл ссылается, но которых в нём нет: {count}.",
+  "status.import3mfTexture": "{name} берёт цвета из изображения, наложенного на поверхность. layerling не может их прочитать, поэтому они пропущены.",
   "status.importDxfBinary": "Двоичный DXF прочитать нельзя; сохраните его как ASCII DXF.",
   "status.importDxfEmpty": "В DXF нет замкнутого контура.",
   "status.importDxfTooComplex": "В DXF слишком много отрезков и кривых для эскиза (не более 2500).",
