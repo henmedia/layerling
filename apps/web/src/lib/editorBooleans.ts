@@ -4156,6 +4156,7 @@ function isLinearEvenPrimitive(shape: WorkplaneShape): boolean {
     && !shape.flareBottom
     && !shape.radius
     && !shape.boxFrame
+    && !shape.cornerRelief
     && !shape.edgeTreatments?.length
     && !shape.cadBrep
     && !shape.importedMesh

@@ -65,6 +65,15 @@ describe("parts of a resized bundle with measures in millimetres", () => {
     expect(Math.abs(volumeMm3 / measures(bundle).volume - 1)).toBeLessThan(5e-4);
   });
 
+  it.each([[1.5, 1.5, 1.5], [1.6, 1, 1]] as [number, number, number][])("go out as they are shown: a hole with rounds in its corners, %f x %f x %f", (...stretch) => {
+    const part = made("box", { hole: true, cornerRelief: 4 });
+    const own = measures(part);
+    const out = visibleExportShapes([bundleOf(part, stretch)]).visible.find((entry) => entry.hole)!;
+    const got = measures(out);
+    expect(Math.abs(got.volume / (own.volume * stretch[0] * stretch[1] * stretch[2]) - 1)).toBeLessThan(5e-4);
+    got.size.forEach((value, axis) => expect(value).toBeCloseTo(own.size[axis] * stretch[axis], 2));
+  });
+
   it("stay a box or a cylinder where the size says it all", () => {
     for (const kind of ["box", "cylinder", "cone"]) {
       const out = visibleExportShapes([bundleOf(made(kind, {}), [1.5, 1.5, 1.5])]).visible[0];
