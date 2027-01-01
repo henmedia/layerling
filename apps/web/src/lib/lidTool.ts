@@ -6206,6 +6206,9 @@ function lidByWalls(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOp
       }
       const reached = levels[levels.length - 1].area;
       if (reached.area() < MIN_OPENING_AREA) return plain(opening);
+      // Where the lowest cuts find nothing (a tip finer than a cut shows), the tray begins with what the first one finds.
+      const found = levels.findIndex(({ area }) => !area.isEmpty());
+      for (let index = 0; index < found; index += 1) levels[index].area = levels[found].area;
       // Labels lie over the box's compartments, which reach as far as the opening: with them the tray is never smaller.
       const roomAt = (area: CrossSection) => {
         const room = keep(created, keep(created, area.offset(options.gap, "Round", 2, 48)).simplify(0.005));

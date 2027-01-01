@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import Module from "manifold-3d";
-import { lidForSolid, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
+import { hingeKnuckleRadius, lidForSolid, normalizeLidOptions, type LidOptions } from "@/lib/lidTool";
 
 /*
  * The tray on a stacking top has the shape of the box's own bottom, and the solid foot under it can be left out
@@ -123,6 +123,20 @@ describe("a stacking top's tray has the shape of the box's bottom (Issue #3297, 
     expect(shared(lid, middle)).toBeLessThan(1e-3);
   });
 
+  it("a bottom with a tip too fine for a cut still gets its tray from the plate up", () => {
+    for (const tip of [0.0005, 0.00005, 0.000005]) {
+      // A needle 0.5 mm high under a flat bottom: the lowest cuts find nothing, or next to nothing.
+      const needle = keep(kernel.Manifold.cylinder(0.6, tip, tip, 4));
+      const upper = keep(turnedBody([[0, 25], [5, 30], [HEIGHT - 0.5, 30]]).translate([0, 0, 0.5]));
+      const inside = keep(keep(kernel.Manifold.cylinder(HEIGHT, 28, 28, 96)).translate([0, 0, 8]));
+      const body = scene(keep(keep(upper.subtract(inside)).add(needle)));
+      const { lid, whole } = made(body, { type: "cap" });
+      standsInTray(whole, lid, HEIGHT + 2);
+      // The tray is open from the flat bottom up, 0.5 mm over its floor, and not only at its top.
+      expect(levelAt(lid, HEIGHT + 2.6).area()).toBeLessThan(Math.PI * (32 * 32 - 25 * 25));
+    }
+  });
+
   it("with labels the tray is never smaller than the opening they lie over", () => {
     const body = leaningCup(20, 30);
     const plain = made(body, { type: "cap" }).lid;
@@ -149,6 +163,29 @@ describe("a stacking top without the solid foot (Issue #3297, real Manifold kern
       standsInTray(whole, lid, HEIGHT + 2);
     });
   }
+
+  it("goes with a hinge and with latches: the lid closes and opens without touching the box", () => {
+    const body = chamferedBox(3);
+    for (const asked of [{ type: "plug", hinge: true }, { type: "plug", hinge: true, latches: 1 }, { type: "plug", latches: 1 }] as const) {
+      const options = normalizeLidOptions({ thickness: 2, gap: GAP, depth: 4, stackTop: true, stackNoFoot: true, ...asked });
+      const result = lidForSolid(kernel, body, options);
+      if ("error" in result) throw new Error(JSON.stringify([asked, result.error]));
+      keep(result.lid);
+      expect(result.lid.decompose().map(keep).length).toBe(1);
+      const onBody = [body, ...(result.hinge ? [keep(result.hinge.knuckles)] : []), ...(result.latch ? [keep(result.latch.body)] : [])];
+      const whole = keep(kernel.Manifold.union(onBody));
+      const lid = keep(result.lid.transform(result.closed));
+      expect(shared(whole, lid)).toBeLessThan(1e-3);
+      if (!("hinge" in asked)) continue;
+      const box = lid.boundingBox();
+      const radius = hingeKnuckleRadius(options);
+      const [y, z] = [box.max[1] - radius, box.min[2] + radius];
+      for (let degrees = 15; degrees <= 180; degrees += 15) {
+        const open = keep(keep(keep(lid.translate([0, -y, -z])).rotate([-degrees, 0, 0])).translate([0, y, z]));
+        expect(shared(whole, open), `${degrees} degrees`).toBeLessThan(1e-3);
+      }
+    }
+  });
 
   it("changes nothing on a flat lid, which has no foot, nor without a stacking top", () => {
     const body = roundedCup(5);
