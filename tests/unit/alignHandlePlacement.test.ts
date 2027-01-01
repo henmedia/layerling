@@ -155,4 +155,38 @@ describe("the align overlay of a view zoomed in close (Discussion #3318)", () =>
     sync();
     expect(state.alignSides!.sides.z).toBe(1);
   });
+
+  it("leaves every handle under the pointer when a preview begins", () => {
+    const { state, sync } = overlayFor([-94.4, 66.3, 12.6], [-9.7, 10, -0.9], {
+      coveredRight: 320,
+      alignFrameInfo: { axes: world, bounds: { minX: -120, maxX: 120, minY: 0, maxY: 20, minZ: -10, maxZ: 10 } },
+    });
+    sync();
+    const before = sync().handles;
+    state.alignPreviewActive = true;
+    expect(sync().handles).toEqual(before);
+  });
+
+  it("never turns a line round whose end lies right at the camera's limit", () => {
+    const run = (minZ: number) => {
+      const { sync } = overlayFor([0, 0, 0], [0, 0, -10], { alignFrameInfo: { axes: world, bounds: { minX: -20, maxX: 20, minY: -5, maxY: 5, minZ, maxZ: 10 } } });
+      const at = (target: string) => sync().handles.find((handle) => handle.axis === "z" && handle.target === target);
+      const [min, max] = [at("min"), at("max")];
+      return min && max ? { x: max.x - min.x, y: max.y - min.y } : null;
+    };
+    const usual = run(-0.2)!;
+    for (const minZ of [-0.1502, -0.15016]) {
+      const line = run(minZ)!;
+      expect(line.x * usual.x + line.y * usual.y).toBeGreaterThan(0);
+    }
+    // As good as wholly behind the camera: no line at all.
+    expect(run(-0.15005)).toBeNull();
+  });
+
+  it("keeps the handles of a tiny box apart when only the box reaches behind the camera", () => {
+    const { sync } = overlayFor([0, 0, 0], [0, 0, 10], { alignFrameInfo: { axes: world, bounds: { minX: -0.01, maxX: 0.01, minY: -0.1, maxY: 0.1, minZ: -1, maxZ: 0.1 } } });
+    const line = sync().handles.filter((handle) => handle.axis === "x");
+    expect(distance(line[0], line[1])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
+    expect(distance(line[1], line[2])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
+  });
 });

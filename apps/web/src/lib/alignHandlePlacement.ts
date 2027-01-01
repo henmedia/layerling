@@ -123,7 +123,8 @@ export function placeAlignLines(requests: AlignLineRequest[], view: ScreenArea, 
   requests.forEach(({ sides, locked }, index) => {
     const usual = sides[0];
     if (!whole(usual)) return;
-    if (tooSmall || (locked === undefined && seen(usual) === 3)) places[index] = asIs(0, usual.dots);
+    // A line a preview holds on its usual side counts here too, or the others would give way to it differently.
+    if (tooSmall || (!locked && seen(usual) === 3)) places[index] = asIs(0, usual.dots);
   });
   if (tooSmall) return places;
 

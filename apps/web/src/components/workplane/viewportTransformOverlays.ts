@@ -1424,15 +1424,15 @@ export function syncAlignOverlay(
   ];
   // The stretch of a line in front of the camera, on the screen: a line running past the camera has an end that
   // has no place there.
-  const frontZ = -nearPlane * 1.5;
+  // A hair in front of the limit `project` keeps, so the rounding of the cut does not put it behind again.
+  const frontZ = -nearPlane * 1.5 * 1.001;
   const projectStretch = (start: THREE.Vector3, end: THREE.Vector3) => {
     const startZ = start.clone().applyMatrix4(state.camera.matrixWorldInverse).z;
     const endZ = end.clone().applyMatrix4(state.camera.matrixWorldInverse).z;
     if (startZ > frontZ && endZ > frontZ) return null;
-    // A hair in front of the limit, so the rounding of the cut does not put it behind again.
-    const cut = (limit: number) => start.clone().lerp(end, (limit - startZ) / (endZ - startZ));
-    const from = project(startZ > frontZ ? cut(frontZ * 1.001) : start);
-    const to = project(endZ > frontZ ? cut(frontZ * 1.001) : end);
+    const cut = () => start.clone().lerp(end, (frontZ - startZ) / (endZ - startZ));
+    const from = project(startZ > frontZ ? cut() : start);
+    const to = project(endZ > frontZ ? cut() : end);
     return from && to ? { from, to } : null;
   };
   const sideOnScreen = (place: (shift: number) => Triple, along: THREE.Vector3): (AlignLineSide & { outward: { x: number; y: number } }) | null => {
@@ -1460,6 +1460,11 @@ export function syncAlignOverlay(
     const index = projected.findIndex((point, at) => point && baseScreen[at]);
     const shrink = index < 0 ? 1 : alignHandleScreenShrink(projected[index]!, baseScreen[index]!);
     if (shrink === 1) {
+      if (projected.every(Boolean)) {
+        // Only the box itself reaches behind the camera; its handles are all in front.
+        const dots = spreadAlignHandles(projected[0]!, projected[1]!, projected[2]!, direction);
+        return { dots, line: { from: dots[0], to: dots[2] }, outward: { x: -direction.y, y: direction.x } };
+      }
       const line = projectStretch(points[0], points[2]);
       return line ? { dots: projected as AlignLineSide["dots"], line, outward: { x: 0, y: 0 } } : null;
     }
