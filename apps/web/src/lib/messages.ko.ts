@@ -6630,6 +6630,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "보드를 각각 프린터 베드에 맞는 조각으로 나누고, 보드 평면 안의 도브테일로 잇습니다. 모든 절단선은 슬롯 사이를 지납니다. 파트 분리로 조각을 출력용으로 따로 놓습니다.",
   "prop.skadisSplitBed": "프린트 베드",
   "skadis.splitBedHint": "조각: {pieces} · 가장 큰 조각 {width} × {height} (혀 포함) · 이음: {joints}",
+  "prop.skadisPieceScrews": "조각마다 나사 구멍",
+  "skadis.pieceScrewsHint": "조각마다 모서리에 자기 나사 구멍과 받침이 생겨 각각 따로 벽에 나사로 고정할 수 있습니다. 나사 간격은 각 조각 안에서 계산됩니다. 나사 구멍: {screws}",
   "prop.skadisScrewSpacing": "나사 간격",
   "skadis.screwSpacingHint": "큰 보드에 나사 구멍을 더 넣습니다. 가로와 세로로 대략 이 간격이며, 각 구멍은 그 열에 슬롯이 없는 자리에 있어 슬롯을 막지 않습니다. 0: 네 모서리만. 나사 구멍: {screws}",
   "prop.skadisScrewSize": "나사 크기",

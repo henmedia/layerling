@@ -6630,6 +6630,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Jakaa levyn paloihin, joista jokainen mahtuu tulostimesi alustalle, liitettyinä lohenpyrstöillä levyn tasossa. Jokainen leikkaus kulkee rakojen välistä. Erota osat asettaa palat erikseen tulostusta varten.",
   "prop.skadisSplitBed": "Tulostusalusta",
   "skadis.splitBedHint": "Palat: {pieces} · suurin {width} × {height} kielineen · liitokset: {joints}",
+  "prop.skadisPieceScrews": "Ruuvinreiät joka palaan",
+  "skadis.pieceScrewsHint": "Jokainen pala saa omat ruuvinreiät kulmiinsa, kukin välikkeineen, joten sen voi ruuvata seinään yksinään. Ruuvien väli lasketaan silloin palan sisällä. Ruuvinreiät: {screws}",
   "prop.skadisScrewSpacing": "Ruuvien väli",
   "skadis.screwSpacingHint": "Lisää ruuvinreikiä suureen levyyn, noin tämän verran toisistaan sivu- ja pystysuunnassa, kukin kohtaan, jossa sen sarakkeessa ei ole uraa, joten mikään ei peitä uraa. 0: vain neljä kulmaa. Ruuvinreiät: {screws}",
   "prop.skadisScrewSize": "Ruuvin koko",

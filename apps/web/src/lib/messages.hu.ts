@@ -6634,6 +6634,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "A táblát olyan darabokra vágja, amelyek egyenként elférnek a nyomtató tárgyasztalán, a tábla síkjában fecskefarkas illesztéssel. Minden vágás a rések között fut. A Részek szétválasztása külön teszi a darabokat nyomtatáshoz.",
   "prop.skadisSplitBed": "Tárgyasztal",
   "skadis.splitBedHint": "Darabok: {pieces} · a legnagyobb {width} × {height} a nyelvekkel · illesztések: {joints}",
+  "prop.skadisPieceScrews": "Csavarlyukak minden darabban",
+  "skadis.pieceScrewsHint": "Minden darab saját csavarlyukakat kap a sarkaiba, mindegyiket távtartóval, így önmagában is a falra csavarozható. A csavartávolság ekkor az egyes darabokon belül számít. Csavarlyukak: {screws}",
   "prop.skadisScrewSpacing": "Csavartávolság",
   "skadis.screwSpacingHint": "Több csavarlyuk egy nagy táblán, nagyjából ilyen távolságra vízszintesen és függőlegesen, mindegyik ott, ahol az oszlopában nincs rés, így egyik sem takar rést. 0: csak a négy sarok. Csavarlyukak: {screws}",
   "prop.skadisScrewSize": "Csavarméret",

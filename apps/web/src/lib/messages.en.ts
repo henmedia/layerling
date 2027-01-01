@@ -6647,6 +6647,8 @@ export const MESSAGES_EN = {
   "skadis.splitHint": "Cuts the board into pieces that each fit your printer's bed, joined by dovetails in the board's plane. Every cut runs between the slots. Separate Parts lays the pieces out for printing.",
   "prop.skadisSplitBed": "Print bed",
   "skadis.splitBedHint": "Pieces: {pieces} · largest {width} × {height} with its tongues · joints: {joints}",
+  "prop.skadisPieceScrews": "Screw holes in every piece",
+  "skadis.pieceScrewsHint": "Every piece gets screw holes of its own in its corners, each with its boss, so each can be screwed to the wall by itself. The screw spacing then counts within each piece. Screw holes: {screws}",
   "prop.skadisScrewSpacing": "Screw spacing",
   "skadis.screwSpacingHint": "More screw holes on a large board, about this far apart across and up it, each where its column has no slot, so none covers a slot. 0: the four corners only. Screw holes: {screws}",
   "prop.skadisScrewSize": "Screw size",

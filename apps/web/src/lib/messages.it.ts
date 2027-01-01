@@ -6731,6 +6731,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Divide il pannello in pezzi che stanno ciascuno sul piatto della tua stampante, uniti con code di rondine nel piano del pannello. Ogni taglio passa tra le fessure. Separa le parti li dispone separati per la stampa.",
   "prop.skadisSplitBed": "Piatto di stampa",
   "skadis.splitBedHint": "Pezzi: {pieces} · il più grande {width} × {height} con le linguette · giunti: {joints}",
+  "prop.skadisPieceScrews": "Fori per viti in ogni pezzo",
+  "skadis.pieceScrewsHint": "Ogni pezzo riceve i propri fori per viti negli angoli, ciascuno con il suo distanziale, e si può quindi avvitare da solo alla parete. La distanza delle viti vale allora all'interno di ogni pezzo. Fori: {screws}",
   "prop.skadisScrewSpacing": "Distanza delle viti",
   "skadis.screwSpacingHint": "Più fori per viti su un pannello grande, distanti circa così in larghezza e in altezza, ognuno dove la sua colonna non ha una fessura, così nessuno copre una fessura. 0: solo i quattro angoli. Fori per viti: {screws}",
   "prop.skadisScrewSize": "Misura della vite",

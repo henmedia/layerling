@@ -6630,6 +6630,8 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Corta o painel em pedaços que cabem cada um na base da sua impressora, unidos por rabos de andorinha no plano do painel. Cada corte passa entre as ranhuras. Separar peças coloca os pedaços separados para imprimir.",
   "prop.skadisSplitBed": "Base de impressão",
   "skadis.splitBedHint": "Pedaços: {pieces} · o maior {width} × {height} com as linguetas · encaixes: {joints}",
+  "prop.skadisPieceScrews": "Furos para parafusos em cada pedaço",
+  "skadis.pieceScrewsHint": "Cada pedaço recebe os seus próprios furos para parafusos nos cantos, cada um com o seu espaçador, e pode ser aparafusado sozinho à parede. O espaçamento dos parafusos conta então dentro de cada pedaço. Furos: {screws}",
   "prop.skadisScrewSpacing": "Espaçamento dos parafusos",
   "skadis.screwSpacingHint": "Mais furos para parafusos num painel grande, a cerca desta distância na largura e na altura, cada um onde a sua coluna não tem ranhura, assim nenhum tapa uma ranhura. 0: só os quatro cantos. Furos: {screws}",
   "prop.skadisScrewSize": "Tamanho do parafuso",

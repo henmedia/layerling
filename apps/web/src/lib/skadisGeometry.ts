@@ -841,7 +841,7 @@ export type SkadisGeometryOptions = Pick<
  * The bin's label holder and dividers, the bin's and cup's grip notches and hooks in every row, and the board's slot
  * chamfer and split.
  */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisPieceScrews" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -1121,6 +1121,21 @@ function skadisGridLines(low: number, high: number, slot: number, lowOpen: boole
   return lines.length > 0 ? lines : [{ at: lowOpen ? low : high, index: 0 }];
 }
 
+/** The board's slot grid, and the columns and rows of it a screw hole may sit in. */
+function skadisBoardGrid(width: number, height: number, gap: number, open: SkadisOpenEdges) {
+  const columns = skadisGridLines(-width / 2, width / 2, SKADIS_SLOT_WIDTH + 2 * gap, open.left, open.right);
+  const places = skadisGridLines(0, height, SKADIS_SLOT_HEIGHT + 2 * gap, open.bottom, open.top);
+  // A screw hole needs its whole boss on the board: not on a column or place that an open edge cuts.
+  const whole = (at: number, low: number, high: number, lowOpen: boolean, highOpen: boolean) =>
+    (!lowOpen || at - low >= SKADIS_BOSS_DIAMETER / 2 + 1e-6) && (!highOpen || high - at >= SKADIS_BOSS_DIAMETER / 2 + 1e-6);
+  return {
+    columns,
+    places,
+    inner: columns.filter((column) => whole(column.at, -width / 2, width / 2, open.left, open.right)),
+    rows: places.filter((place) => whole(place.at, 0, height, open.bottom, open.top)),
+  };
+}
+
 /**
  * The board's slots: columns 20 mm apart and places 20 mm apart up each column, centred on the board, with a slot on
  * every second place, the next column's shifted by one. That is the Skådis pattern: in each column the slots are 40 mm
@@ -1136,28 +1151,17 @@ function skadisGridLines(low: number, high: number, slot: number, lowOpen: boole
  */
 export function skadisBoardLayout(width: number, height: number, clearance?: number, screws = true, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES, spacing = 0): SkadisBoardLayout {
   const gap = normalizeSkadisClearance(clearance);
-  const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
-  const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
-  const columns = skadisGridLines(-width / 2, width / 2, slotWidth, open.left, open.right);
-  const places = skadisGridLines(0, height, slotHeight, open.bottom, open.top);
+  const { columns, places, inner, rows } = skadisBoardGrid(width, height, gap, open);
   const slots: Array<{ x: number; y: number }> = [];
   for (const column of columns) {
     for (const place of places) if ((column.index + place.index) % 2 === 0) slots.push({ x: column.at, y: place.at });
   }
   const found = new Map<string, { x: number; y: number }>();
-  // A screw hole needs its whole boss on the board: not on a column or place that an open edge cuts.
-  const whole = (at: number, low: number, high: number, lowOpen: boolean, highOpen: boolean) =>
-    (!lowOpen || at - low >= SKADIS_BOSS_DIAMETER / 2 + 1e-6) && (!highOpen || high - at >= SKADIS_BOSS_DIAMETER / 2 + 1e-6);
-  const inner = columns.filter((column) => whole(column.at, -width / 2, width / 2, open.left, open.right));
-  const rows = places.filter((place) => whole(place.at, 0, height, open.bottom, open.top));
   if (screws && rows.length >= 2 && inner.length > 0) {
     const every = normalizeSkadisScrewSpacing(spacing);
     const screwColumns = every > 0 ? spreadOut(inner, every) : [inner[0], inner[inner.length - 1]];
     // The heights the screw rows aim for: the lowest and the highest place, and as many evenly between as the spacing asks.
-    const low = rows[0].at;
-    const high = rows[rows.length - 1].at;
-    const gaps = every > 0 ? Math.max(1, Math.ceil((high - low) / every - 1e-6)) : 1;
-    const targets = Array.from({ length: gaps + 1 }, (_, index) => low + ((high - low) * index) / gaps);
+    const targets = screwRowTargets(rows, every);
     for (const column of screwColumns) {
       const free = rows.filter((place) => (column.index + place.index) % 2 === 1);
       if (free.length === 0) continue;
@@ -1166,6 +1170,14 @@ export function skadisBoardLayout(width: number, height: number, clearance?: num
     }
   }
   return { slots, screws: [...found.values()] };
+}
+
+/** The heights screw rows aim for: the lowest and the highest row, and as many evenly between as `every` asks (0: none). */
+function screwRowTargets(rows: ReadonlyArray<{ at: number; index: number }>, every: number) {
+  const low = rows[0].at;
+  const high = rows[rows.length - 1].at;
+  const gaps = every > 0 ? Math.max(1, Math.ceil((high - low) / every - 1e-6)) : 1;
+  return Array.from({ length: gaps + 1 }, (_, index) => low + ((high - low) * index) / gaps);
 }
 
 /** The grid line nearest to `target`; of two as near, the first. */
@@ -1255,6 +1267,21 @@ export function skadisJointRing(joint: SkadisBoardJoint, grow = 0): Ring {
     : local.map(([u, v]) => [joint.along - v, joint.at + u]);
 }
 
+/** The room a joint takes, its tongue with the play round it, grown by `margin`; the tongue's own piece only by `margin`. */
+function skadisJointBox(joint: SkadisBoardJoint, margin: number) {
+  const reach = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY;
+  const halfHead = SKADIS_JOINT_HEAD / 2 + SKADIS_JOINT_PLAY;
+  return joint.axis === "x"
+    ? { x0: joint.at - margin, x1: joint.at + reach + margin, y0: joint.along - halfHead - margin, y1: joint.along + halfHead + margin }
+    : { x0: joint.along - halfHead - margin, x1: joint.along + halfHead + margin, y0: joint.at - margin, y1: joint.at + reach + margin };
+}
+
+/** Whether the boss of a screw hole at a place reaches into a box, both taken as rectangles. */
+function skadisBossMeets({ x, y }: { x: number; y: number }, box: { x0: number; x1: number; y0: number; y1: number }) {
+  const boss = SKADIS_BOSS_DIAMETER / 2;
+  return box.x0 < x + boss && box.x1 > x - boss && box.y0 < y + boss && box.y1 > y - boss;
+}
+
 /** Where cuts go so that every piece, its tongues with it, fits `bed`: as even as the candidates allow. */
 function chooseCuts(from: number, to: number, candidates: number[], bed: number): number[] | null {
   const length = to - from;
@@ -1286,8 +1313,9 @@ function chooseCuts(from: number, to: number, candidates: number[], bed: number)
  * the board fits on as it is, gives one piece and no cuts. The cuts lie midway between columns (20 mm apart) and
  * between places (20 mm apart) of the slot grid, as evenly as those allow; the joints, about one per 60 mm of a cut
  * and at least one per piece of it, sit where they keep 2 mm from slots, screw bosses, the other cuts and the edges.
+ * They also leave their places to the screw holes `holesFor` wants in the pieces, as far as a stretch of a cut holds as many joints without them.
  */
-export function skadisBoardPieces(width: number, height: number, bed: number, clearance?: number, screws = true, corner = 0, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES, spacing = 0): SkadisBoardPieces {
+export function skadisBoardPieces(width: number, height: number, bed: number, clearance?: number, screws = true, corner = 0, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES, spacing = 0, holesFor?: (pieces: SkadisBoardPieces["pieces"]) => SkadisBoardLayout["screws"]): SkadisBoardPieces {
   const whole = { cutsX: [], cutsY: [], joints: [], pieces: [{ x0: -width / 2, x1: width / 2, y0: 0, y1: height }], largest: { width, height } };
   const size = normalizeSkadisSplitBed(bed);
   if (size <= 0 || (width <= size && height <= size)) return whole;
@@ -1311,6 +1339,22 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
   const cutsY = chooseCuts(0, height, between(places), size);
   if (!cutsX || !cutsY) return whole;
 
+  const xEdges = [-width / 2, ...cutsX, width / 2];
+  const yEdges = [0, ...cutsY, height];
+  const pieces: SkadisBoardPieces["pieces"] = [];
+  let largest = { width: 0, height: 0 };
+  for (let j = 0; j + 1 < yEdges.length; j += 1) {
+    for (let i = 0; i + 1 < xEdges.length; i += 1) {
+      const piece = { x0: xEdges[i], x1: xEdges[i + 1], y0: yEdges[j], y1: yEdges[j + 1] };
+      pieces.push(piece);
+      // Its tongues reach out on its right and top cuts.
+      const across = piece.x1 - piece.x0 + (i + 2 < xEdges.length ? SKADIS_JOINT_DEPTH : 0);
+      const up = piece.y1 - piece.y0 + (j + 2 < yEdges.length ? SKADIS_JOINT_DEPTH : 0);
+      largest = { width: Math.max(largest.width, across), height: Math.max(largest.height, up) };
+    }
+  }
+
+  const wanted = holesFor?.(pieces) ?? [];
   const keepOut = [
     ...layout.slots.map(({ x, y }) => ({ x0: x - slotWidth / 2, x1: x + slotWidth / 2, y0: y - slotHeight / 2, y1: y + slotHeight / 2 })),
     ...layout.screws.map(({ x, y }) => ({ x0: x - SKADIS_BOSS_DIAMETER / 2, x1: x + SKADIS_BOSS_DIAMETER / 2, y0: y - SKADIS_BOSS_DIAMETER / 2, y1: y + SKADIS_BOSS_DIAMETER / 2 })),
@@ -1318,9 +1362,7 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
   const reach = SKADIS_JOINT_DEPTH + SKADIS_JOINT_PLAY;
   const halfHead = SKADIS_JOINT_HEAD / 2 + SKADIS_JOINT_PLAY;
   const fits = (joint: SkadisBoardJoint, margin: number) => {
-    const box = joint.axis === "x"
-      ? { x0: joint.at - margin, x1: joint.at + reach + margin, y0: joint.along - halfHead - margin, y1: joint.along + halfHead + margin }
-      : { x0: joint.along - halfHead - margin, x1: joint.along + halfHead + margin, y0: joint.at - margin, y1: joint.at + reach + margin };
+    const box = skadisJointBox(joint, margin);
     return !keepOut.some((other) => other.x0 < box.x1 && other.x1 > box.x0 && other.y0 < box.y1 && other.y1 > box.y0);
   };
   // A cut is split into stretches by the cuts across it; each stretch gets its own joints.
@@ -1352,15 +1394,26 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
       }
       if (free.length === 0) continue;
       const count = Math.max(1, Math.min(free.length, Math.round((high - low) / JOINT_SPACING)));
-      const taken = new Set<number>();
-      for (let j = 0; j < count; j += 1) {
-        const target = low + ((high - low) * (j + 0.5)) / count;
-        let best: number | null = null;
-        for (const along of free) {
-          if (taken.has(along) || [...taken].some((other) => Math.abs(other - along) < SKADIS_JOINT_HEAD + 2 * JOINT_MARGIN)) continue;
-          if (best === null || Math.abs(along - target) < Math.abs(best - target)) best = along;
+      // The joints spread evenly over `places`, beside the ones in `start`, until there are `count`.
+      const spread = (places: number[], start: ReadonlySet<number> = new Set()) => {
+        const taken = new Set(start);
+        for (let j = 0; j < count && taken.size < count; j += 1) {
+          const target = low + ((high - low) * (j + 0.5)) / count;
+          let best: number | null = null;
+          for (const along of places) {
+            if (taken.has(along) || [...taken].some((other) => Math.abs(other - along) < SKADIS_JOINT_HEAD + 2 * JOINT_MARGIN)) continue;
+            if (best === null || Math.abs(along - target) < Math.abs(best - target)) best = along;
+          }
+          if (best !== null) taken.add(best);
         }
-        if (best !== null) taken.add(best);
+        return taken;
+      };
+      let taken = spread(free);
+      if (wanted.length > 0) {
+        // First the places that leave every hole its own, then, as far as joints are still missing, the others.
+        const beside = spread(free.filter((along) => !wanted.some((screw) => skadisBossMeets(screw, skadisJointBox({ axis, at, along }, JOINT_MARGIN)))));
+        const filled = spread(free, beside);
+        if (filled.size >= taken.size) taken = filled;
       }
       [...taken].sort((a, b) => a - b).forEach((along) => joints.push({ axis, at, along }));
     }
@@ -1370,21 +1423,88 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
     ...cutsX.flatMap((at) => jointsAlong("x", at, 0, height, cutsY)),
     ...cutsY.flatMap((at) => jointsAlong("y", at, -width / 2, width / 2, cutsX)),
   ];
-  const xEdges = [-width / 2, ...cutsX, width / 2];
-  const yEdges = [0, ...cutsY, height];
-  const pieces: SkadisBoardPieces["pieces"] = [];
-  let largest = { width: 0, height: 0 };
-  for (let j = 0; j + 1 < yEdges.length; j += 1) {
-    for (let i = 0; i + 1 < xEdges.length; i += 1) {
-      const piece = { x0: xEdges[i], x1: xEdges[i + 1], y0: yEdges[j], y1: yEdges[j + 1] };
-      pieces.push(piece);
-      // Its tongues reach out on its right and top cuts.
-      const across = piece.x1 - piece.x0 + (i + 2 < xEdges.length ? SKADIS_JOINT_DEPTH : 0);
-      const up = piece.y1 - piece.y0 + (j + 2 < yEdges.length ? SKADIS_JOINT_DEPTH : 0);
-      largest = { width: Math.max(largest.width, across), height: Math.max(largest.height, up) };
+  return { cutsX, cutsY, joints, pieces, largest };
+}
+
+/** What a board is laid out from: its size and the settings that place its slots, screw holes and cuts. */
+export type SkadisBoardPlanInput = {
+  width: number;
+  height: number;
+  /** The print bed the board is split for; 0 is not split. */
+  bed: number;
+  clearance?: number;
+  screws?: boolean;
+  corner?: number;
+  open?: SkadisOpenEdges;
+  spacing?: number;
+  /** Every piece of a split board gets screw holes of its own. */
+  pieceScrews?: boolean;
+};
+
+/**
+ * The board's slots and screw holes together with its pieces.
+ *
+ * With `pieceScrews` (Discussion #2674) every piece of a split board gets its own screw holes, as if it were a board of
+ * its own: in its four corners, and with a screw spacing also between them, counted within the piece. Two pieces then
+ * have a screw hole each on either side of their cut, and every piece can be screwed to the wall by itself. The cuts stay
+ * where they are without the setting, and every cut keeps as many joints, so the pieces hold together as well as before:
+ * the joints make way for the holes where the cut has room for both, and where it has not, the hole goes to the nearest
+ * free place of the grid in the same piece. The corners of the whole board always keep their holes. On a board in one
+ * piece the setting changes nothing.
+ */
+export function skadisBoardPlan(board: SkadisBoardPlanInput): { layout: SkadisBoardLayout; split: SkadisBoardPieces } {
+  const { width, height, bed, clearance, screws = true, corner = 0, open = SKADIS_CLOSED_EDGES, spacing = 0, pieceScrews = false } = board;
+  if (pieceScrews && screws) {
+    const layout = skadisBoardLayout(width, height, clearance, true, open, 0);
+    // The corner holes as they would be without joints, which the joints then make way for.
+    const split = skadisBoardPieces(width, height, bed, clearance, true, corner, open, 0, (pieces) => skadisPieceScrewHoles({ ...board, spacing: 0 }, { pieces, joints: [] }, layout.screws));
+    if (split.pieces.length > 1) {
+      return { layout: { slots: layout.slots, screws: skadisPieceScrewHoles(board, split, layout.screws) }, split };
     }
   }
-  return { cutsX, cutsY, joints, pieces, largest };
+  return {
+    layout: skadisBoardLayout(width, height, clearance, screws, open, spacing),
+    split: skadisBoardPieces(width, height, bed, clearance, screws, corner, open, spacing),
+  };
+}
+
+/** The screw holes of a split board whose pieces each have their own; `corners` are the whole board's. */
+function skadisPieceScrewHoles({ width, height, clearance, open = SKADIS_CLOSED_EDGES, spacing = 0 }: SkadisBoardPlanInput, split: Pick<SkadisBoardPieces, "pieces" | "joints">, corners: SkadisBoardLayout["screws"]): SkadisBoardLayout["screws"] {
+  const grid = skadisBoardGrid(width, height, normalizeSkadisClearance(clearance), open);
+  const every = normalizeSkadisScrewSpacing(spacing);
+  const found = new Map<string, { x: number; y: number }>();
+  for (const { x, y } of corners) found.set(`${x}:${y}`, { x, y });
+  for (const piece of split.pieces) {
+    const columns = grid.inner.filter((column) => column.at > piece.x0 && column.at < piece.x1);
+    const rows = grid.rows.filter((row) => row.at > piece.y0 && row.at < piece.y1);
+    if (columns.length === 0 || rows.length === 0) continue;
+    // The pockets its left and lower neighbours' tongues reach into; its own tongues lie outside the piece.
+    const pockets = split.joints
+      .filter((joint) => (joint.axis === "x"
+        ? joint.at === piece.x0 && joint.along > piece.y0 && joint.along < piece.y1
+        : joint.at === piece.y0 && joint.along > piece.x0 && joint.along < piece.x1))
+      .map((joint) => skadisJointBox(joint, JOINT_MARGIN));
+    const free = columns.flatMap((column) => rows
+      .filter((row) => (column.index + row.index) % 2 === 1)
+      .map((row) => ({ x: column.at, y: row.at }))
+      .filter(({ x, y }) => found.has(`${x}:${y}`) || !pockets.some((box) => skadisBossMeets({ x, y }, box))));
+    const across = every > 0 ? spreadOut(columns, every) : [...new Set([columns[0], columns[columns.length - 1]])];
+    const along = [...new Set(screwRowTargets(rows, every))];
+    const taken = new Set<{ x: number; y: number }>();
+    for (const column of across) {
+      for (const target of along) {
+        // The nearest free place counted along the grid that no other hole of the piece has taken; of two as near, the
+        // one in the hole's own column.
+        const away = (place: { x: number; y: number }) => Math.abs(place.x - column.at) * (1 + 1e-6) + Math.abs(place.y - target);
+        let best: { x: number; y: number } | null = null;
+        for (const place of free) if (!taken.has(place) && (best === null || away(place) < away(best) - 1e-9)) best = place;
+        if (!best) continue;
+        taken.add(best);
+        found.set(`${best.x}:${best.y}`, best);
+      }
+    }
+  }
+  return [...found.values()];
 }
 
 /*
@@ -2501,8 +2621,7 @@ function skadisPartSolid(runtime: ManifoldToplevel, options: SkadisGeometryOptio
     const screws = options.skadisScrewHoles !== false;
     const open = normalizeSkadisOpenEdges(options.skadisOpenEdges);
     const spacing = normalizeSkadisScrewSpacing(options.skadisScrewSpacing);
-    const layout = skadisBoardLayout(width, height, gap, screws, open, spacing);
-    const split = skadisBoardPieces(width, height, normalizeSkadisSplitBed(options.skadisSplitBed), gap, screws, corner, open, spacing);
+    const { layout, split } = skadisBoardPlan({ width, height, bed: normalizeSkadisSplitBed(options.skadisSplitBed), clearance: gap, screws, corner, open, spacing, pieceScrews: options.skadisPieceScrews === true });
     const chamfer = normalizeSkadisSlotChamfer(options.skadisSlotChamfer, board);
     // A corner is rounded only where both its edges are closed: at an open edge the next board goes on without a gap.
     const round = (a: SkadisBoardEdge, b: SkadisBoardEdge) => (open[a] || open[b] ? 0 : corner);

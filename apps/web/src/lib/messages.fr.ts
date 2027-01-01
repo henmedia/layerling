@@ -6645,6 +6645,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitHint": "Découpe le panneau en morceaux qui tiennent chacun sur le plateau de votre imprimante, assemblés par des queues d'aronde dans le plan du panneau. Chaque coupe passe entre les fentes. Séparer les pièces les dispose séparément pour l'impression.",
   "prop.skadisSplitBed": "Plateau d'impression",
   "skadis.splitBedHint": "Morceaux : {pieces} · le plus grand {width} × {height} avec ses tenons · assemblages : {joints}",
+  "prop.skadisPieceScrews": "Trous de vis dans chaque morceau",
+  "skadis.pieceScrewsHint": "Chaque morceau reçoit ses propres trous de vis dans ses coins, chacun avec son entretoise, et peut donc être vissé seul au mur. L'espacement des vis compte alors dans chaque morceau. Trous de vis : {screws}",
   "prop.skadisScrewSpacing": "Espacement des vis",
   "skadis.screwSpacingHint": "Plus de trous de vis sur un grand panneau, espacés d'environ cette distance en largeur et en hauteur, chacun là où sa colonne n'a pas de fente, donc aucun ne masque une fente. 0 : les quatre coins seulement. Trous de vis : {screws}",
   "prop.skadisScrewSize": "Taille des vis",

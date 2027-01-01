@@ -7318,6 +7318,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitHint": "يقسّم اللوح إلى قطع تناسب كل منها سرير طابعتك، تتصل بوصلات ذيل الحمامة في مستوى اللوح. كل قطع يمر بين الفتحات. «فصل الأجزاء» يضع القطع منفصلة للطباعة.",
   "prop.skadisSplitBed": "سرير الطباعة",
   "skadis.splitBedHint": "القطع: {pieces} · الأكبر \u2066{width} × {height}\u2069 مع ألسنتها · الوصلات: {joints}",
+  "prop.skadisPieceScrews": "ثقوب براغٍ في كل قطعة",
+  "skadis.pieceScrewsHint": "تحصل كل قطعة على ثقوب براغٍ خاصة بها في زواياها، ولكل ثقب دعامته، فيمكن تثبيتها على الحائط وحدها. يُحسب تباعد البراغي عندئذ داخل كل قطعة. ثقوب البراغي: {screws}",
   "prop.skadisScrewSpacing": "تباعد البراغي",
   "skadis.screwSpacingHint": "ثقوب براغٍ أكثر في لوح كبير، يفصل بينها هذا المقدار تقريبًا عرضًا وارتفاعًا، كل منها حيث لا توجد فتحة في عموده، فلا يغطي أي منها فتحةً. 0: الزوايا الأربع فقط. ثقوب البراغي: {screws}",
   "prop.skadisScrewSize": "حجم البرغي",
