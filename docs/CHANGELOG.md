@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Threads up to 500 mm wide (quadcom):** A thread's **Diameter** takes a typed value up to 500 mm instead of 160, for large jar lids, lamp shades and pipe fittings; the slider still ends at 160 mm. A wide thread gets more columns round the circle by itself, so it stays as round as one of 160 mm, and **Quality** goes up to 180. Saved designs, shape defaults and the AI bridge take the new sizes too.
+
 - **Align: the dots stay in sight when you are zoomed in (Discussion #3318, uninteressant2026):** Close to the parts, a line of dots could lie outside the view or under the properties panel. Such a line now moves to another side of the selection that can be seen, and where no side fits, its dots move along the line to the edge of the view, in the same order and far enough apart to be picked. This holds for all three directions, in the perspective and the flat view and with a workplane set on a face. A line that is in sight stays where it was.
 
 - **User guide: the logo leads to the start page, and the footer is the start page's:** The logo and name at the top of every guide page lead to the start page; the word next to it still leads to the guide's overview, and on narrow screens stands under the name instead of being hidden. The footer carries the same links as the start page's, and **What's new?** opens the list there. The line about the forum above the footer is gone.

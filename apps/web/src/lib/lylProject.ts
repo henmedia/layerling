@@ -25,7 +25,7 @@ import { canonicalShapeList, editorHistoryEntry, forgetStringSignatures, hydrate
 import { normalizePlacementWorkplane, placementWorkplaneIsBase, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { normalizeProjectAsset, sha256Hex } from "@/lib/projectAssets";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
-import { MAX_THREAD_DIAMETER, MIN_THREAD_DIAMETER } from "@/lib/threadGeometry";
+import { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY } from "@/lib/threadDiameterLimits";
 import { curvedTextMovedOver } from "@/lib/textGeometry";
 import { normalizeSketchStroke, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { SURFACE_TEXTURE_DEFAULTS } from "@/lib/surfaceTexture";
@@ -2912,7 +2912,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.threadQuality !== undefined) {
       const threadQuality = finiteNumber(definition.threadQuality, `${label}.threadQuality`);
-      if (!Number.isInteger(threadQuality) || threadQuality < 12 || threadQuality > 96) {
+      if (!Number.isInteger(threadQuality) || threadQuality < MIN_THREAD_QUALITY || threadQuality > MAX_THREAD_QUALITY) {
         throw new Error(`${label}.threadQuality is outside the supported range`);
       }
     }

@@ -9,6 +9,7 @@ import {
   THREAD_DIAMETER_SLIDER_MAX,
   createThreadGeometry,
   threadNaturalFootprint,
+  threadQualityForDiameter,
   threadSettings,
 } from "@/lib/threadGeometry";
 import type { ThreadRole } from "@/types/layerling";
@@ -33,6 +34,16 @@ describe("threads wider than 160 mm", () => {
     expect(geometry.getAttribute("position").count).toBeGreaterThan(0);
   });
 
+  it("keeps a wide thread as round as one of 160 mm", () => {
+    const off = (diameter: number) => (diameter / 2) * (1 - Math.cos(Math.PI / threadQualityForDiameter(diameter)));
+    expect(threadQualityForDiameter(160)).toBe(96);
+    for (const diameter of [161, 200, 250, 300, 400, 500]) {
+      expect(threadQualityForDiameter(diameter) % 12).toBe(0);
+      expect(off(diameter)).toBeLessThanOrEqual(off(160) * 1.001);
+    }
+    expect(threadQualityForDiameter(500)).toBe(180);
+  });
+
   it("does not shrink a wide thread when the shape is tidied", () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
     const shape = canonicalizeShape(makeShapeFromAsset(asset, { x: 0, z: 0 }, { threadRole: "rod", threadDiameter: 220, threadPitch: 3 }));
@@ -42,6 +53,7 @@ describe("threads wider than 160 mm", () => {
   it("opens a saved project with a 220 mm thread", async () => {
     const asset = toolbarShapeAssets.find((entry) => entry.kind === "thread")!;
     const shapes = [makeShapeFromAsset(asset, { x: 0, z: 0 }, { threadRole: "nut", threadDiameter: 220, threadPitch: 3 })];
+    expect(shapes[0].threadQuality).toBeGreaterThan(96);
     const bytes = await exportLylProject({
       projectId: "project-wide-thread",
       projectName: "Wide thread",

@@ -7,6 +7,7 @@ import { formatFractionalInches, formatLengthWithUnit, lengthDisplayUnit, showsI
 import { isThreadProfile } from "@/lib/threadProfiles";
 import { KNOB_LOBES, KNOB_SCALLOP_CENTER, KNOB_SCALLOP_RADIUS, MAX_KNOB_LOBES, MIN_KNOB_LOBES, MIN_KNOB_SCALLOP_RADIUS, maxKnobScallopShare, knobOutline, outlineAngles, outlineDepth, outlineRadius, tiersFootprint, type ThreadOutline, type ThreadOutlineTier } from "@/lib/threadOutline";
 import type { MessageKey } from "@/lib/messages.en";
+import { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
 
 export const DEFAULT_THREAD_ROLE: ThreadRole = "rod";
 export const DEFAULT_THREAD_HEAD: ThreadHead = "cylinder";
@@ -25,14 +26,7 @@ export const DEFAULT_THREAD_CLEARANCE = 0.4;
 export const LEGACY_THREAD_CLEARANCE = 0.2;
 export const DEFAULT_THREAD_QUALITY = 48;
 
-export const MIN_THREAD_DIAMETER = 1;
-/**
- * Typed, a thread may be as wide as a large jar lid or a pipe fitting; the slider still ends at
- * THREAD_DIAMETER_SLIDER_MAX so small sizes stay easy to pick. Pitch, depth, nut size and Quality all follow the
- * diameter, and MAX_THREAD_VERTICES keeps a wide, tall thread from running away.
- */
-export const MAX_THREAD_DIAMETER = 500;
-export const THREAD_DIAMETER_SLIDER_MAX = 160;
+export { MAX_THREAD_DIAMETER, MAX_THREAD_QUALITY, MIN_THREAD_DIAMETER, MIN_THREAD_QUALITY, THREAD_DIAMETER_SLIDER_MAX } from "@/lib/threadDiameterLimits";
 export const MIN_THREAD_PITCH = 0.2;
 export const MAX_THREAD_PITCH = 12;
 export const MIN_THREAD_CLEARANCE = 0;
@@ -76,8 +70,7 @@ const MIN_DEPTH_PER_PITCH = 0.1;
 const MAX_DEPTH_PER_DIAMETER = 0.4;
 /** A tapered pipe thread (NPT, also BSPT and R) narrows 1 in 16 on the diameter. */
 export const THREAD_TAPER_PER_DIAMETER = 1 / 16;
-export const MIN_THREAD_QUALITY = 12;
-export const MAX_THREAD_QUALITY = 96;
+const LARGE_THREAD_QUALITY = 96;
 
 /**
  * Ein Gewinde kann viele Gaenge haben, und jeder Gang kostet so viele Reihen
@@ -952,7 +945,8 @@ export function normalizeThreadQuality(value?: number) {
  * - Trapezoidal (30 deg) drops below 0.01 mm from Tr40x7 (and unchamfered P=6 overlaps from 40-58 mm) -> 40 mm.
  * - Round (shallow cosine) keeps ~0.019 mm up to 70 mm and touches at 94 mm -> 70 mm.
  * - Custom follows its flank angle: 30 mm at <= 20 deg, 40 mm below 45 deg (30 deg bottle/trapezoid), 60 mm from 45 deg.
- * 96 columns leave every profile free up to 160 mm.
+ * 96 columns leave every profile free up to 160 mm; above that the columns grow with the square root of the diameter, which
+ * keeps the flat sides as close to the circle as at 160 mm (0.04 mm).
  */
 export const LARGE_THREAD_DIAMETER = 60;
 
@@ -968,9 +962,15 @@ export function largeThreadDiameter(profile: ThreadProfile = DEFAULT_THREAD_PROF
   return LARGE_THREAD_DIAMETER;
 }
 
+/** 96 columns up to 160 mm, more above, in steps of twelve so that a corner stands on each axis. */
+function largeThreadQuality(diameter: number) {
+  const needed = Math.ceil((LARGE_THREAD_QUALITY * Math.sqrt(Math.max(1, diameter / THREAD_DIAMETER_SLIDER_MAX))) / 12 - 1e-9) * 12;
+  return clamp(needed, LARGE_THREAD_QUALITY, MAX_THREAD_QUALITY);
+}
+
 /** The quality a thread takes from its nominal diameter and profile while none is chosen; a rod and its nut have the same one. */
 export function threadQualityForDiameter(diameter: number, profile: ThreadProfile = DEFAULT_THREAD_PROFILE, flankAngle: number = DEFAULT_THREAD_FLANK_ANGLE) {
-  return diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? MAX_THREAD_QUALITY : DEFAULT_THREAD_QUALITY;
+  return diameter >= largeThreadDiameter(profile, flankAngle) - 1e-9 ? largeThreadQuality(diameter) : DEFAULT_THREAD_QUALITY;
 }
 
 /** The columns of a thread: by its diameter and profile while its quality follows them (`threadQualityAuto`), else as stored. */
