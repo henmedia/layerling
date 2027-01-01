@@ -2115,11 +2115,11 @@ async function buildScope(brep: Brep, shapes: WorkplaneShape[], skipped: Skipped
         };
         if (budget.stretching && !overlapping.some((hole) => hole.madeFrom) && !cutIsMeasured(part.solid, originals) && ![part.solid, ...originals].some(volumeTakesLong)) budget.stretching.unmeasured = true;
         const oneByOne = budget.stretching?.oneByOne && !overlapping.some((hole) => hole.madeFrom) ? checkedCut(brep, getSpareBody(), getSpares()) : null;
+        let leftOut = false;
         const made = oneByOne ? oneByOne : overlapping.some((hole) => hole.madeFrom)
-          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound)
+          ? cutWithMeshHoles(brep, part.solid, overlapping, originals, getSpares, skipped, getSpareBody, onPlainUnsound, () => { leftOut = true; })
           : cutExactHoles(brep, part.solid, originals, getSpares, getSpareBody, onPlainUnsound);
-        // Holes left out on purpose, here or at a body before, are named already, and would count as not made.
-        const leftOut = overlapping.some((hole) => hole.madeFrom && skipped.includes(hole.madeFrom));
+        // Holes left out of this body on purpose are named already, and would count as not made.
         const cut = made && made !== spareBody && !leftOut ? provenByMesh(
           brep, made, [part.solid, ...originals], () => [getSpareBody(), ...getSpares()], budget.proof,
           (kernel, [body, ...cutters], result, proof) => cutHoldsByMesh(kernel, body, cutters, result, proof), fuzzyCut,
@@ -2373,6 +2373,7 @@ function cutWithMeshHoles(
   skipped: SkippedShape[],
   getBodySpare?: () => BrepSolid,
   onPlainUnsound?: () => void,
+  onLeftOut?: () => void,
 ): BrepSolid | null {
   const kernelBefore = occtKernel();
   let ownedSpare: BrepSolid | undefined;
@@ -2394,6 +2395,7 @@ function cutWithMeshHoles(
       return checked;
     }
     if (plain) deleteSolid(plain);
+    onLeftOut?.();
     for (const name of new Set(cutters.flatMap((hole) => (hole.madeFrom ? [hole.madeFrom] : [])))) {
       if (!skipped.includes(name)) skipped.push(name);
     }

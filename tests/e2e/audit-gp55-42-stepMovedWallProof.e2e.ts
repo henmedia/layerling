@@ -203,13 +203,17 @@ describe("a cut or join of a body with a moved free wall that went wrong", () =>
       expect({ solids, bores }).toEqual({ solids: 1, bores: 1 });
     });
 
-    it("keeps the file where a hole made from a mesh fails at two such bodies (GP55-47)", async () => {
-      calm();
+    const meshHole = () => {
       const positions = Array.from(new BoxGeometry(60, 10, 10).toNonIndexed().translate(0, 5, 0).attributes.position.array);
-      const hole = {
+      return {
         id: "mesh-hole", name: "Mesh hole", kind: "mesh", color: "#0098c7", x: 0, z: 0, elevation: 10, size: 60, width: 60, depth: 10, height: 10, rotation: 0, hole: true,
         importedMesh: { positions, baseWidth: 60, baseDepth: 10, baseHeight: 10, triangleCount: positions.length / 9 },
       } as unknown as WorkplaneShape;
+    };
+
+    it("keeps the file where a hole made from a mesh fails at two such bodies (GP55-47)", async () => {
+      calm();
+      const hole = meshHole();
       // Only from the first cut on: the hole itself is built with the same calls.
       const fails = () => {
         vi.spyOn(cad, "booleanOp").mockImplementation(() => { throw new Error("does not cut"); });
@@ -219,6 +223,25 @@ describe("a cut or join of a body with a moved free wall that went wrong", () =>
       const { skipped, solids } = await withWrong("cutAll", fails as never, () => exported({ ...block, id: "left", name: "Left", x: -24 }, { ...block, id: "right", name: "Right", x: 24 }, hole));
       expect(solids).toBe(2);
       expect(skipped.map(({ name }) => name)).toContain("Mesh hole");
+    });
+
+    it("still looks at the second body where the hole made from a mesh failed at the first only (GP55-47)", async () => {
+      calm();
+      const [realBool, realCut] = [cad.booleanOp.bind(cad), cad.cut.bind(cad)];
+      let call = 0;
+      const first = (_real: unknown, [body]: Solid[]) => {
+        call += 1;
+        // The second body comes back uncut without a word.
+        if (call > 1) return brep.clone(body as never);
+        vi.spyOn(cad, "booleanOp").mockImplementation((...args) => { if (call === 1) throw new Error("does not cut"); return realBool(...args); });
+        vi.spyOn(cad, "cut").mockImplementation((...args) => { if (call === 1) throw new Error("does not cut"); return realCut(...args); });
+        return { ok: false, error: new Error("does not cut") };
+      };
+      const { skipped, solids, faces } = await withWrong("cutAll", first as never, () => exported({ ...block, id: "left", name: "Left", x: -24 }, { ...block, id: "right", name: "Right", x: 24 }, meshHole()));
+      expect(solids).toBe(2);
+      expect(skipped.map(({ name }) => name)).toEqual(["Mesh hole"]);
+      // Six of a block each; the hole adds its own to the second.
+      expect(faces).toBeGreaterThan(12);
     });
 
     it("leaves a right cut as it is", async () => {
