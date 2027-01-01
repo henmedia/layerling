@@ -75,8 +75,8 @@ export function isClosedOrientedMesh(faces: readonly (readonly [number, number, 
 
 /**
  * Sharp and silhouette edges from the actual mesh, with BVH-tested hidden lines. An edge that is partly hidden
- * is halved where its samples disagree, to find where it goes out of sight. For a drawing three samples and a
- * 16th of the edge are plenty; `precise` (an SVG a laser or plotter follows) also looks just inside both ends,
+ * is halved where its samples disagree, to find where it goes out of sight; a long one is looked at all along first.
+ * For a short edge of a drawing three samples and a 16th of it are plenty; `precise` (an SVG a laser or plotter follows) also looks just inside both ends,
  * where the three samples miss a change, and then pins a single change down by bisection. `triangles` takes every
  * triangle edge that faces the viewer on at least one side instead of only the sharp and silhouette ones: the
  * triangle mesh as a picture (Discussion #2103); edges with only back faces on both sides are behind anyway.
@@ -224,10 +224,18 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const tolerance = Math.max(0.0001, size.length() * 1e-6);
     const top = bounds.max.z - center[2] + size.length() + 1;
     const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+    // A surface seen nearly edge-on is hit well above its own edge, its corners being rounded to 32 bits in the BVH: a
+    // point in the plane of the triangle that was hit is not behind it.
+    const planeU = new THREE.Vector3(), planeV = new THREE.Vector3();
+    const liesOn = (p: THREE.Vector3, face: { a: number; b: number; c: number }) => {
+      const corner = points[face.a]!;
+      const normal = planeU.subVectors(points[face.b]!, corner).cross(planeV.subVectors(points[face.c]!, corner)).normalize();
+      return normal.lengthSq() > 0 && Math.abs(planeV.subVectors(p, corner).dot(normal)) < tolerance * 0.1;
+    };
     const hidden = (p: THREE.Vector3) => {
       ray.origin.set(p.x - center[0], p.y - center[1], top);
       const hit = bvh.raycastFirst(ray, THREE.DoubleSide);
-      return Boolean(hit && hit.distance < top - (p.z - center[2]) - tolerance);
+      return Boolean(hit && hit.distance < top - (p.z - center[2]) - tolerance && !(hit.face && liesOn(p, hit.face)));
     };
     // The mesh one sees first looking down at (x, y), or null where the view passes the design.
     const seenAt = (x: number, y: number) => {
@@ -288,7 +296,37 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       const middle = looks[middleSample]!;
       emit(a, b, source, middle.hidden, middle.sides);
     };
-    candidates.forEach((edge) => add(points[edgeStart[edge]]!, points[edgeEnd[edge]]!, edgeSource[edge]));
+    // On a long edge those few samples step over whole parts standing in front of it: it is looked at every hundredth of
+    // the view's size (less often with very many edges, each look being a ray), and each of a few changes is pinned down.
+    // Many changes (rays grazing a wall) are left to `add`.
+    const step = size.length() / 100;
+    const mostLooks = Math.min(48, Math.floor(60_000 / candidates.length));
+    const rounds = precise ? 30 : 12;
+    const addLong = (a: THREE.Vector3, b: THREE.Vector3, source: number) => {
+      const count = Math.min(mostLooks, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / step));
+      if (count < 4) { add(a, b, source); return; }
+      const shares = [0.001, ...Array.from({ length: count }, (_, index) => (index + 0.5) / count), 0.999];
+      const looks = shares.map((t) => lookAt(a, b, t));
+      const turns: number[] = [];
+      for (let index = 1; index < looks.length; index += 1) if (looks[index]!.key !== looks[index - 1]!.key) turns.push(index);
+      if (turns.length === 0 || turns.length > 6) { add(a, b, source); return; }
+      let from = a;
+      for (const at of turns) {
+        let low = shares[at - 1]!;
+        let high = shares[at]!;
+        for (let round = 0; round < rounds; round += 1) {
+          const middle = (low + high) / 2;
+          if (lookAt(a, b, middle).key === looks[at - 1]!.key) low = middle;
+          else high = middle;
+        }
+        const turn = a.clone().lerp(b, (low + high) / 2);
+        emit(from, turn, source, looks[at - 1]!.hidden, looks[at - 1]!.sides);
+        from = turn;
+      }
+      const last = looks[looks.length - 1]!;
+      emit(from, b, source, last.hidden, last.sides);
+    };
+    candidates.forEach((edge) => (triangles ? add : addLong)(points[edgeStart[edge]]!, points[edgeEnd[edge]]!, edgeSource[edge]));
   } finally { geometry.dispose(); }
   return { lines: [...lines.values()], center, width: size.x, height: size.y };
 }
