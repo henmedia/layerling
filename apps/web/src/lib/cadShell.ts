@@ -2933,6 +2933,53 @@ function offsetSolidSidewaysWithPlan(
       const room = own(slab(clampBottom ? bottom : bounds.ymin - margin, clampTop ? top : bounds.ymax + margin));
       const around = own(cad.unifySameDomain(own(cad.cut(room, layerCopy))));
       anyWrittenOut = false;
+  const liesOnRoomWall = (face: ShapeHandle) => {
+    if (cad.surfaceType(face) !== "plane") return false;
+    const { x, z } = cad.getSurfaceCenterOfMass(face);
+    return x < bounds.xmin - margin + 1e-3 || x > bounds.xmax + margin - 1e-3 || z < bounds.zmin - margin + 1e-3 || z > bounds.zmax + margin - 1e-3;
+  };
+  // The shrunk layer, whole, where the kernel parted the room along the grown surroundings and left them in it.
+  let partedLayer: ShapeHandle | null = null;
+  /** The one piece of a parted room clear of the room's walls, where it lies the distance inside the body; else null. */
+  const layerLeftInRoom = (rest: ShapeHandle, layerVolume: number, clampBottom: boolean, bottom: number, clampTop: boolean, top: number): ShapeHandle | null => {
+    const pieces = cad.getSubShapes(rest, "solid");
+    let kept: ShapeHandle | null = null;
+    try {
+      const inside = pieces.filter((piece) => {
+        const faces = cad.getSubShapes(piece, "face");
+        try {
+          return !faces.some(liesOnRoomWall);
+        } finally {
+          releaseAll(cad, faces);
+        }
+      });
+      if (inside.length !== 1 || inside.length === pieces.length) return null;
+      const [piece] = inside;
+      const volume = isClosedSolid(cad, piece) ? volumeBeside(piece, layerVolume) : 0;
+      if (!(volume > 0 && volume < layerVolume * (1 - 1e-6))) return null;
+      if (!openEndsShrunk(piece, clampBottom, bottom, clampTop, top)) return null;
+      // The kernel's box runs on past a cut free wall, so the sides are measured from slabs beside them, as extremeY does.
+      const box = cad.getBoundingBox(piece, { precise: false });
+      const reach = { xmin: Math.min(box.xmin, bounds.xmin) - 1, xmax: Math.max(box.xmax, bounds.xmax) + 1, zmin: Math.min(box.zmin, bounds.zmin) - 1, zmax: Math.max(box.zmax, bounds.zmax) + 1 };
+      const gapTo = (from: { x: number; z: number }, to: { x: number; z: number }) => {
+        const slabBeside = cad.makeBoxFromCorners({ x: from.x, y: box.ymin - 1, z: from.z }, { x: to.x, y: box.ymax + 1, z: to.z });
+        try {
+          return cad.distanceBetween(piece, slabBeside);
+        } finally {
+          releaseAll(cad, [slabBeside]);
+        }
+      };
+      const wanted = distance - slack;
+      if (reach.xmin + gapTo({ x: reach.xmin - 1, z: reach.zmin }, { x: reach.xmin, z: reach.zmax }) - bounds.xmin < wanted) return null;
+      if (bounds.xmax - reach.xmax + gapTo({ x: reach.xmax, z: reach.zmin }, { x: reach.xmax + 1, z: reach.zmax }) < wanted) return null;
+      if (reach.zmin + gapTo({ x: reach.xmin, z: reach.zmin - 1 }, { x: reach.xmax, z: reach.zmin }) - bounds.zmin < wanted) return null;
+      if (bounds.zmax - reach.zmax + gapTo({ x: reach.xmin, z: reach.zmax }, { x: reach.xmax, z: reach.zmax + 1 }) < wanted) return null;
+      kept = piece;
+      return piece;
+    } finally {
+      releaseAll(cad, pieces.filter((piece) => piece !== kept));
+    }
+  };
       const grown = offsetEachSolid(around, false, targetEdges);
       const taken = own(clipHorizontalEnds(cad, grown, clampBottom, bottom, clampTop, top));
       // What the grown surroundings leave of the room is the shrunk layer as well. Cut from the room, a written-out wall does
@@ -2946,12 +2993,11 @@ function offsetSolidSidewaysWithPlan(
       if (anyWrittenOut) {
         const faces = cad.getSubShapes(rest, "face");
         local.push(...faces);
-        const onRoomWall = faces.some((face) => {
-          if (cad.surfaceType(face) !== "plane") return false;
-          const { x, z } = cad.getSurfaceCenterOfMass(face);
-          return x < bounds.xmin - margin + 1e-3 || x > bounds.xmax + margin - 1e-3 || z < bounds.zmin - margin + 1e-3 || z > bounds.zmax + margin - 1e-3;
-        });
-        if (onRoomWall || restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
+        const onRoomWall = faces.some(liesOnRoomWall);
+        if (onRoomWall && partedLayer === null && cad.subShapeCount(around, "solid") === 1) {
+          partedLayer = layerLeftInRoom(rest, layerVolume, clampBottom, bottom, clampTop, top);
+        }
+        if (onRoomWall || restVolume >= layerVolume) return { kind: "failed" };
       }
       if (!isClosedSolid(cad, rest)) return { kind: "failed" };
       if (!openEndsShrunk(rest, clampBottom, bottom, clampTop, top)) return { kind: "bad_open_end" };
@@ -3082,7 +3128,7 @@ function offsetSolidSidewaysWithPlan(
           if (attempt.kind === "ok") {
             layers.push(attempt.shape);
           } else {
-            const fallback = shrinkLayerByExtension(layer, clampBottom, bottom, clampTop, top, edges);
+            const fallback = shrinkLayerByExtension(layer, clampBottom, bottom, clampTop, top, edges) ?? partedLayer;
             if (fallback === null) throw new Error(CANNOT_OFFSET_MESSAGE);
             layers.push(fallback);
           }
@@ -3095,6 +3141,8 @@ function offsetSolidSidewaysWithPlan(
     const joined = layers.length === 1 ? cad.copy(layers[0]) : keep(cad.fuseAll(layers));
     const result = layers.length === 1 ? joined : cad.unifySameDomain(joined);
     // Freed unless it is handed on, also when a check below throws.
+          if (partedLayer !== null) keep(partedLayer);
+          partedLayer = null;
     let handedOn = false;
     try {
       const baseVolume = cad.getVolume(solid);
@@ -3111,6 +3159,6 @@ function offsetSolidSidewaysWithPlan(
     if (mustSurface(error)) throw error;
     throw new Error(CANNOT_OFFSET_MESSAGE);
   } finally {
-    releaseAll(cad, [...handles, ...layers]);
+    releaseAll(cad, [...new Set([...handles, ...layers, ...(partedLayer === null ? [] : [partedLayer])])]);
   }
 }
