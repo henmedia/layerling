@@ -1,10 +1,11 @@
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { brickHasBore, brickSettings } from "@/lib/brick";
-import { gridfinityLabelOutsideSlot, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
+import { gridfinityLabelOutsideSlot, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMagnetHole, gridfinityPlan, gridfinitySwapLabels, type GridfinityMagnetHole } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
+import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { skadisDividerPlan } from "@/lib/skadisGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
@@ -30,12 +31,27 @@ const TAPER_KEYS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taper
 /** The settings of `names` that were given and switch something on: a 0, a false or "none" asks for nothing. */
 const asked = (params: Record<string, unknown>, names: readonly string[]) => names.filter((name) => given(params[name]) && params[name] !== 0 && params[name] !== false && params[name] !== "none");
 
+/** What an answer says about the magnet settings of `names` that were given (Discussion #2987), an empty text counting as left out; without a `hole` they did nothing, for the reason `why`. */
+function magnetNotes(params: Record<string, unknown>, names: readonly string[], hole: GridfinityMagnetHole | null, why: string): string[] {
+  const set = names.filter((name) => given(params[name]) && String(params[name]).trim());
+  if (!set.length) return [];
+  if (!hole) return [`${set.join(", ")} had no effect: ${why}.`];
+  return [
+    ...(hole.tooWide ? [`The magnet holes are ${Math.round(hole.width * 100) / 100} mm wide: no wider one leaves 1 mm of wall.`] : []),
+    ...(hole.tooTall ? [`The magnet holes are ${hole.depth} mm deep, up to the foot's top: a magnet may be ${Math.round((hole.depth - GRIDFINITY_MAGNET_EXTRA_DEPTH) * 100) / 100} mm tall at most.`] : []),
+  ];
+}
+
 /** Settings that came with 2.0.0 and need another setting beside them, or another part of the same shape. */
 function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>): string[] {
   const notes: string[] = [];
   const say = (names: readonly string[], why: string) => { if (names.length) notes.push(`${names.join(", ")} had no effect: ${why}.`); };
   if (!shapeSupportsTaper(shape.kind)) say(asked(params, TAPER_KEYS), `a ${shape.kind} cannot be tapered, twisted or leaned`);
   if (shape.kind === "gridfinity") {
+    const plan = gridfinityPlan(shape);
+    // A plate's separate padding has no holes either, but its floor follows the magnet's height as the plate's does.
+    const magnet = ["gridfinityMagnetDiameter", ...(plan.strip && plan.magnets ? [] : ["gridfinityMagnetHeight"]), "gridfinityMagnetGap", "gridfinityMagnetShape"];
+    notes.push(...magnetNotes(params, magnet, plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
     const heights = ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"];
     if (shape.gridfinityLabelCatch !== true) say(heights.filter((name) => given(params[name])), "it needs gridfinityLabelCatch: true");
     else if ([...heights, "gridfinityLabelCatch"].some((name) => given(params[name]))) {
@@ -83,9 +99,14 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if (action === "make_lid" && params.stackNoFoot === true && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: params.stackTop === true || params.stackTop === "true" })) {
     return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";
   }
-  if (action === "hollow_object" && !on(params.dividerInsert)) {
-    const idle = ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
-    if (idle.length) return `${idle.join(", ")} had no effect: a loose insert is made only with dividerInsert: true.`;
+  if (action === "hollow_object") {
+    const idle = on(params.dividerInsert) ? [] : ["insertKnob", "insertKnobSize", "insertPlay"].filter((name) => given(params[name]));
+    const grid = normalizeShellGrid({ cells: params.gridCells, magnets: on(params.gridMagnets), magnet: { diameter: params.gridMagnetDiameter, height: params.gridMagnetHeight, gap: params.gridMagnetGap, shape: params.gridMagnetShape } });
+    const notes = [
+      ...(idle.length ? [`${idle.join(", ")} had no effect: a loose insert is made only with dividerInsert: true.`] : []),
+      ...magnetNotes(params, ["gridMagnetDiameter", "gridMagnetHeight", "gridMagnetGap", "gridMagnetShape"], grid?.magnets ? shellGridMagnetHole(grid.magnet) : null, "the floor has no magnet holes, which need gridCells and gridMagnets: true"),
+    ];
+    if (notes.length) return notes.join(" ");
   }
   if (action === "jigsaw_puzzle" && params.tray !== true && given(params.trayLines)) {
     return "trayLines had no effect: it draws the cuts into the tray's floor, which is only made with tray: true.";

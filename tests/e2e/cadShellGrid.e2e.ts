@@ -81,6 +81,29 @@ describe("a Gridfinity floor, fit and dividers with the real OCCT kernel", () =>
     expect(more).toBeLessThan(2.4 * 96 * 76 - holes + 1);
   });
 
+  it("cuts the holes for the floor's own magnet, round or six-sided, as a baseplate has them (Discussion #2987)", () => {
+    const { original, shelled } = hollow(100, 80, 40);
+    for (const [magnet, width, depth] of [
+      [{ diameter: 5, height: 3, gap: 0 }, 5, 3.4],
+      [{ diameter: 8, height: 3, gap: 0.1, shape: "hex" }, 8.3 * Math.cos(Math.PI / 6), 3.4],
+      [{ shape: "hex" }, 5.9, 2.4],
+      [{ height: 1 }, 6.5, 1.4],
+    ] as const) {
+      const grid = { cells: 99, fit: false, magnets: true, magnet };
+      const made = shellGridSolid(kernel, original, shelled, grid);
+      expect(kernel.isValid(made)).toBe(true);
+      expect(kernel.getSubShapes(made, "solid")).toHaveLength(1);
+      // The floor's extra thickness over 96 x 76, less the eight holes, to half a cubic millimetre of some 20,000.
+      const plain = shellGridSolid(kernel, original, shelled, { cells: 99, fit: false });
+      const area = "shape" in magnet ? (Math.sqrt(3) / 2) * width * width : (Math.PI * width * width) / 4;
+      expect(shellGridFloor(grid)).toBeCloseTo(SHELL_GRID_FLOOR + depth, 6);
+      expect(kernel.getVolume(made) - kernel.getVolume(plain)).toBeCloseTo((96 * 76 - 8 * area) * depth, 0);
+      // 1.2 mm stays closed under the holes.
+      expect(solid(made, -21 + 13, 1.1, 13)).toBe(true);
+      expect(solid(made, -21 + 13, 1.3, 13)).toBe(false);
+    }
+  });
+
   it("cuts a countersunk screw hole through the middle of each socket, with the floor of the magnet holes (Discussion #1693)", () => {
     const { original, shelled } = hollow(100, 80, 40);
     const plain = shellGridSolid(kernel, original, shelled, { cells: 99, fit: false, magnets: true });

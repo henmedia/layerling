@@ -664,6 +664,13 @@ describe("a Gridfinity baseplate's split to fit the printer (#1388)", () => {
     expect(mount({ ...large, locked: true }, undefined, coreOne, actions).querySelector<HTMLInputElement>('[data-testid="gridfinity-split-strips"]')!.disabled).toBe(true);
   });
 
+  it("says nothing of magnet holes on a strip, which has none (Discussion #2987)", () => {
+    const fields = { gridfinityType: "baseplate" as const, width: 84, depth: 84, height: 8.6, gridfinityMagnets: true };
+    expect(mount(fields).textContent).toContain("Magnet holes: the plate stands on");
+    act(() => root?.unmount());
+    expect(mount({ ...fields, width: 20, gridfinityStrip: { right: [-21, 21] } }).textContent).not.toContain("Magnet holes: the plate stands on");
+  });
+
   it("shows a padding strip without units, padding, drawer or split, and says what it is", () => {
     const strip = { ...plate, width: 20, depth: 230, height: 7.4, gridfinitySwallowtail: true, gridfinityStrip: { back: [0], right: [-94, -52, -10, 32, 74, 105] } };
     const panel = mount(strip, undefined, coreOne, actions);

@@ -1,4 +1,5 @@
 import type { CadLidRequest } from "@/lib/cadLid";
+import type { MagnetPocketShape } from "@/lib/magnetPocketLimits";
 import type { MouldingProfile } from "@/lib/mouldingProfile";
 import type { MouldingSettings } from "@/lib/mouldingSettings";
 import type { ThreadOutlineTier } from "@/lib/threadOutline";
@@ -526,6 +527,10 @@ export type CadModifierGridfinityPart = {
   gridfinityType: GridfinityType;
   gridfinityLip: boolean;
   gridfinityMagnets: boolean;
+  gridfinityMagnetDiameter?: number;
+  gridfinityMagnetHeight?: number;
+  gridfinityMagnetGap?: number;
+  gridfinityMagnetShape?: MagnetPocketShape;
   gridfinityHalfGrid?: boolean;
   gridfinityLargePlate?: boolean;
   gridfinitySwallowtail?: boolean;
@@ -803,7 +808,7 @@ export type CadModifierWorkerRequest =
       shellStack?: number;
       shellStackFoot?: { hollow?: boolean; grip?: number; gripDepth?: number };
       // Only for "shell" with the top open: a Gridfinity floor with at most this many cells, the walls fitted to them, and dividers.
-      shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
+      shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; magnet?: { diameter?: number; height?: number; gap?: number; shape?: MagnetPocketShape }; screws?: boolean };
       shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar" | "bow" | "cup" | "notch"; insertKnobSize?: number; insertRails?: "under" | "sides"; insertRailSize?: number; insertFront?: "flat" | "bevel" | "frame" };
       // Only for "shell" with one upright side open (Discussion #2953): rails for the drawer, of this size (mm), for a drawer set to this height (unset: as high as there is room) in a body turned by this angle (degrees) about its height.
       shellRails?: { kind: "under" | "sides"; size: number; height?: number; angle?: number };

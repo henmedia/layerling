@@ -36,12 +36,18 @@ describe("hollow_object", () => {
     expect((await hollow({ openWallCell: 1, openWallWeb: 50 })).note).toBe("Not every number could be used as given: openWallCell 1 became 4, openWallWeb 50 became 2.4.");
   });
 
+  it("says which of the Gridfinity floor's magnet measures were brought to the limit (Discussion #2987)", async () => {
+    const magnets = { openings: ["top"], gridCells: 2, gridMagnets: true };
+    expect((await hollow({ ...magnets, gridMagnetDiameter: 99, gridMagnetHeight: 0.1, gridMagnetGap: 2 })).note).toMatch(/^Not every number could be used as given: gridMagnetDiameter 99 became 30, gridMagnetHeight 0\.1 became \S+, gridMagnetGap 2 became 0\.5\./);
+    expect((await hollow({ ...magnets, gridMagnetDiameter: 5, gridMagnetHeight: 3 })).note).toBeUndefined();
+  });
+
   it("says nothing where all was used", async () => {
     expect((await hollow({ shelf: 2, dividersX: 2, dividerHeight: 10, floor: 3 })).note).toBeUndefined();
     expect((await hollow({ floor: 2, openWall: null, scoops: null })).note).toBeUndefined();
   });
 
-  it.each([["gridCells", "four"], ["stackGrip", "wide"], ["outward", "yes"], ["scoops", "left"], ["stackGripSides", ["middle"]]])("refuses %s %j", async (name, value) => {
+  it.each([["gridCells", "four"], ["stackGrip", "wide"], ["outward", "yes"], ["scoops", "left"], ["stackGripSides", ["middle"]], ["gridMagnetDiameter", "six"], ["gridMagnetShape", "square"]])("refuses %s %j", async (name, value) => {
     await expect(hollow({ stack: 3, [name]: value })).rejects.toThrow(name);
   });
 });
