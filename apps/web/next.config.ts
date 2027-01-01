@@ -70,7 +70,7 @@ const nextConfig: NextConfig = {
   // there; Next.js 15 ignores it for webpack builds (#217).
   turbopack: {},
   webpack: (config, { dev, isServer, webpack }) => {
-    // Setting `devtool` does not work here, Next puts its own back. The maps come from a plugin, and that can go.
+    // `devtool` is off already: Next writes the maps of development with a plugin of its own, so that one goes.
     if (dev && !devSourceMaps) {
       config.plugins = config.plugins.filter((plugin: { constructor?: { name?: string } } | null) => plugin?.constructor?.name !== "EvalSourceMapDevToolPlugin");
     }
@@ -93,6 +93,8 @@ const nextConfig: NextConfig = {
     if (config.cache && typeof config.cache === "object") {
       config.cache.maxAge = 3 * 24 * 60 * 60 * 1000;
       if (!dev) config.cache.compression = "gzip";
+      // Modules keep the maps they were stored with, or none: one cache for each of the two.
+      else if (devSourceMaps) config.cache.version = `${config.cache.version ?? ""}|source-maps`;
     }
     return config;
   },
