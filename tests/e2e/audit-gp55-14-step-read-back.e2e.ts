@@ -81,7 +81,20 @@ describe("Audit gp55-14: no body goes into a STEP file that comes back from it a
     cad.release(read);
   }, 120_000);
 
-  it("leaves it out and names it where flat faces do not help", async () => {
+  it("keeps one that only comes back unsound as it is where flat faces do not help", async () => {
+    vi.mocked(readBack.facettedBrep).mockReturnValue(null);
+    try {
+      const file = await exportShapesToStep([standAndLatch()]);
+      expect(file.skipped).toEqual([]);
+      expect(file.exportedCount).toBe(1);
+    } finally {
+      vi.mocked(readBack.facettedBrep).mockRestore();
+    }
+  }, 120_000);
+
+  it("leaves one out and names it that comes back as another body whatever is done", async () => {
+    // Everything but a plain box comes back wrong.
+    vi.mocked(readBack.bodiesComeBack).mockImplementation((kernel, bodies) => bodies.every((body) => kernel.subShapeCount(body, "face") === 6));
     vi.mocked(readBack.facettedBrep).mockReturnValue(null);
     try {
       const shape = standAndLatch();
@@ -93,6 +106,7 @@ describe("Audit gp55-14: no body goes into a STEP file that comes back from it a
       expect(file.exportedCount).toBe(1);
       expect(file.skipped).toMatchObject([{ name: shape.name, code: "failed" }]);
     } finally {
+      vi.mocked(readBack.bodiesComeBack).mockRestore();
       vi.mocked(readBack.facettedBrep).mockRestore();
     }
   }, 120_000);

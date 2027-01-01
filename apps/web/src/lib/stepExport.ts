@@ -2853,7 +2853,8 @@ type FilePart = { shape: BrepSolid; ownName: string; kind: WorkplaneShape["kind"
 
 /**
  * The parts of a finished file, each as it comes back from there (lib/stepReadBack.ts): one that would come back as
- * another body goes in with flat faces instead, and one that does not come back that way either is left out and named.
+ * another body goes in with flat faces instead. Where that fails, one that only comes back unsound goes in as it is, and one
+ * with another volume or number of solids is left out and named.
  */
 function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[], step: string, write: (parts: Part[]) => string): { parts: Part[]; leftOut: SkippedShape[]; changed: boolean } {
   const asItWas = { parts, leftOut: [], changed: false };
@@ -2862,7 +2863,7 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
   if (!kernel || !ids.every((id): id is ShapeHandle => id !== undefined)) return asItWas;
   const asked = bodiesToReadBack(kernel, ids);
   if (!asked.length) return asItWas;
-  const comesBack = (list: Part[], text = write(list)) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text);
+  const comesBack = (list: Part[], text = write(list), evenUnsound = false) => bodiesComeBack(kernel, list.map((part) => kernelBodyOf(part.shape)!.id), text, evenUnsound);
   const some = asked.map((index) => parts[index]);
   if (comesBack(some, some.length === parts.length ? step : write(some))) return asItWas;
   const leftOut: SkippedShape[] = [];
@@ -2877,6 +2878,8 @@ function withBodiesThatComeBack<Part extends FilePart>(brep: Brep, parts: Part[]
       if (comesBack([flat])) return [flat];
       deleteSolid(flat.shape);
     }
+    // Only marked as unsound, but with its volume: other programs often heal it, so it goes in as it is.
+    if (comesBack([part], write([part]), true)) return [part];
     leftOut.push({ name: part.ownName, kind: part.kind, reason: "failed: the body does not come back from a STEP file as it went in", code: "failed" });
     return [];
   });

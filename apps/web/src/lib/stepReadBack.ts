@@ -71,8 +71,8 @@ export function bodiesToReadBack(kernel: OcctKernel, bodies: readonly ShapeHandl
   });
 }
 
-/** Whether a STEP file holds these bodies as they are in the kernel: as many solids, sound, each with its volume. */
-export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[], step: string): boolean {
+/** Whether a STEP file holds these bodies as they are in the kernel: as many solids, sound, each with its volume. With `evenUnsound`, sound or not. */
+export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[], step: string, evenUnsound = false): boolean {
   return withNothingLeft(kernel, () => {
     try {
       const back = kernel.importStep(step);
@@ -81,7 +81,7 @@ export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[
       const came = solidsOf(back);
       if (went.length !== came.length) return false;
       // A body the cuts left unsound goes out as before: it is no better in the kernel.
-      if (!kernel.isValid(back) && bodies.every((body) => kernel.isValid(body))) return false;
+      if (!evenUnsound && !kernel.isValid(back) && bodies.every((body) => kernel.isValid(body))) return false;
       // On copies, as a mesh stays on the body.
       const [before, after] = [went, came].map((solids) => solids
         .map((solid) => ({ solid: kernel.copy(solid), size: sizeOf(kernel, solid) }))
