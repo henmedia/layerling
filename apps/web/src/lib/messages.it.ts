@@ -11421,6 +11421,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Il diametro dell'asse.",
   "rim.axleSizeFlats": "La misura dell'asse tra i suoi lati piatti.",
   "rim.axleTooLarge": "L'asse è troppo grande per questo mozzo. Allarga il mozzo.",
+  "rim.boreTooLarge": "Il foro centrale è troppo grande per questo mozzo. Allarga il mozzo o riduci il foro.",
   "rim.axleDepth": "Profondità della sede",
   "rim.axleDepthHint": "Quanto l'asse entra nel mozzo da dietro. Se è profonda quanto il mozzo, la sede lo attraversa del tutto.",
   "rim.axlePlay": "Gioco dell'asse",

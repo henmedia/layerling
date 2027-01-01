@@ -824,7 +824,8 @@ export function tyrePlan(fields: WheelFields): TyrePlan {
         const margin = Math.min(0.3 * size, (free - size) / 2 - 0.05);
         taken.push([base - margin - 0.05, base + size + margin + 0.05]);
         const [low, high] = [placeAtRadius(section, base + size + margin), placeAtRadius(section, base - margin)];
-        const us = [low, high].map((place) => wheelChainAt(section.chain, section.crown + place).point.u);
+        // Every point of the band, not its two ends alone: a round sidewall stands out furthest between them.
+        const us = wheelChainPoints(wheelSubChain(section.chain, section.crown + Math.min(low, high), section.crown + Math.max(low, high))).map((point) => point.u);
         const reach = { from: Math.min(...us) - relief - 0.5, to: Math.max(...us) + relief + 0.5 };
         const band = clearOfRim(bandLoop(section, low, high, relief, 0, 0));
         if (band) {

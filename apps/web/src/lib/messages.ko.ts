@@ -11409,6 +11409,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "차축의 지름입니다.",
   "rim.axleSizeFlats": "차축의 평평한 면 사이를 잰 크기입니다.",
   "rim.axleTooLarge": "이 허브에는 차축이 너무 큽니다. 허브를 더 굵게 하세요.",
+  "rim.boreTooLarge": "이 허브에는 가운데 구멍이 너무 큽니다. 허브를 더 굵게 하거나 구멍을 작게 하세요.",
   "rim.axleDepth": "차축 자리 깊이",
   "rim.axleDepthHint": "차축이 허브 뒤쪽에서 들어가는 깊이입니다. 허브 길이와 같으면 완전히 관통합니다.",
   "rim.axlePlay": "차축 유격",

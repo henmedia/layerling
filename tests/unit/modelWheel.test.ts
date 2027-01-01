@@ -44,7 +44,7 @@ import { validateWheelMcpParams, wheelCompanion, wheelNotes, wheelSettingsPatch,
 import { wheelTriangles } from "@/lib/modelWheelGeometry";
 import { rimPlan, TYRE_EXACT_MAX_BLOCKS, TYRE_EXACT_MAX_LETTERS, TYRE_MAX_BLOCKS, tyrePlan, wheelMiddleHeight, wheelNaturalSize, wheelOffsetChain } from "@/lib/modelWheelPlan";
 import { wheelChainDistance, wheelChainPoints, wheelLine, wheelPoint, wheelSegmentLength } from "@/lib/modelWheelProfile";
-import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { makeShapeFromAsset, sceneShape, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { shapeDefaultsAsset } from "@/lib/shapeDefaults";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibraryData";
 import { loadTextFonts } from "@/lib/textFonts";
@@ -1121,5 +1121,40 @@ describe("the ways into the editor", () => {
     expect(localizedError("The rim came out as 2 solids")).toBe(MESSAGES_EN["error.solidNotValid"]);
     expect(localizedError("A block of the tyre's tread could not be sloped")).toBe(MESSAGES_EN["error.solidNotValid"]);
     expect(localizedError("The blocks of the tyre's tread could not be joined to it")).toBe(MESSAGES_EN["error.solidNotValid"]);
+  });
+});
+
+describe("found in the review of #3302", () => {
+  it("keeps sceneShape quick for every shape: the wheels' settings do not slow a box down", () => {
+    const box = sceneShape({ name: "Box", kind: "box", color: "#fff", width: 10, depth: 10, height: 10 });
+    const start = performance.now();
+    for (let index = 0; index < 1000; index += 1) sceneShape(box);
+    // About 20 ms; 6 seconds while the settings were spread inside the long list of fields.
+    expect(performance.now() - start).toBeLessThan(1500);
+    const rim = made("rim", { rimSpokes: 7 });
+    expect(sceneShape(rim)).toMatchObject({ rimSpokes: 7 });
+    expect(Object.keys(box).some((key) => (WHEEL_KEYS as string[]).includes(key))).toBe(false);
+  });
+
+  it("gives writing on a round sidewall its full height also where the sidewall stands out furthest", () => {
+    const fields: WheelFields = { wheelDesignation: "", wheelDiameter: 100, wheelWidth: 60, wheelRim: 55, wheelRimWidth: 35, wheelFlange: 2, tyreTreadWidth: 55, tyreSidewall: 30, tyreRelief: 1, tyreText: "205/55 R16", tyreTextSize: 4, tyreInnerSide: true };
+    const tyre = made("tyre", fields);
+    const plan = tyrePlan(tyre);
+    expect(plan.text!.to).toBeGreaterThan(60 / 2 + 1);
+    const points = wheelTriangles("tyre", tyre);
+    let low = Infinity;
+    let high = -Infinity;
+    for (let index = 1; index < points.length; index += 3) {
+      low = Math.min(low, points[index]);
+      high = Math.max(high, points[index]);
+    }
+    expect(high - low).toBeCloseTo(plan.height, 1);
+    expect(high - low).toBeGreaterThan(61);
+  });
+
+  it("holds a scale named with a preset against that preset's wheel, as a new one is", () => {
+    expect(() => validateWheelMcpParams("tyre", { wheelPreset: "tractor", wheelScale: 150 }, made("tyre"))).not.toThrow();
+    const tractor = made("tyre", wheelPresetFields("tractor", "tyre"));
+    expect(() => validateWheelMcpParams("tyre", { wheelPreset: "car", wheelScale: 160 }, tractor)).toThrow(/largest scale for it is 1:102.5/);
   });
 });

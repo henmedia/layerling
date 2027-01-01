@@ -11446,6 +11446,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "El diámetro del eje.",
   "rim.axleSizeFlats": "La medida del eje entre sus caras planas.",
   "rim.axleTooLarge": "El eje es demasiado grande para este cubo. Haz el cubo más ancho.",
+  "rim.boreTooLarge": "El agujero central es demasiado grande para este cubo. Haz el cubo más ancho o el agujero más pequeño.",
   "rim.axleDepth": "Profundidad del alojamiento",
   "rim.axleDepthHint": "Cuánto entra el eje en el cubo desde atrás. Si es tan profundo como el cubo, lo atraviesa del todo.",
   "rim.axlePlay": "Holgura del eje",

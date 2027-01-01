@@ -11409,6 +11409,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Diameter gandar.",
   "rim.axleSizeFlats": "Saiz gandar diukur antara sisi ratanya.",
   "rim.axleTooLarge": "Gandar terlalu besar untuk hab ini. Besarkan hab.",
+  "rim.boreTooLarge": "Lubang tengah terlalu besar untuk hab ini. Besarkan hab atau kecilkan lubang.",
   "rim.axleDepth": "Kedalaman dudukan",
   "rim.axleDepthHint": "Sedalam mana gandar masuk ke dalam hab dari belakang. Jika sedalam panjang hab, bukaan menembusi sepenuhnya.",
   "rim.axlePlay": "Kelegaan gandar",

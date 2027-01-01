@@ -11409,6 +11409,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Diameteren på akselen.",
   "rim.axleSizeFlats": "Målet på akselen over de flate sidene.",
   "rim.axleTooLarge": "Akselen er for stor for dette navet. Gjør navet bredere.",
+  "rim.boreTooLarge": "Midthullet er for stort for dette navet. Gjør navet bredere eller hullet mindre.",
   "rim.axleDepth": "Dybde på akselfestet",
   "rim.axleDepthHint": "Hvor dypt akselen går inn i navet bakfra. Er verdien like stor som navlengden, går åpningen rett gjennom.",
   "rim.axlePlay": "Klaring for akselen",

@@ -11409,6 +11409,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Aksın çapı.",
   "rim.axleSizeFlats": "Aksın düz kenarları arasındaki ölçüsü.",
   "rim.axleTooLarge": "Aks bu göbek için çok büyük. Göbeği genişletin.",
+  "rim.boreTooLarge": "Orta delik bu göbek için çok büyük. Göbeği genişletin veya deliği küçültün.",
   "rim.axleDepth": "Yuva derinliği",
   "rim.axleDepthHint": "Aksın göbeğe arkadan ne kadar girdiği. Göbek uzunluğu kadar olursa boydan boya geçer.",
   "rim.axlePlay": "Aks boşluk payı",

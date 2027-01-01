@@ -11418,6 +11418,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Akslens diameter.",
   "rim.axleSizeFlats": "Akslens mål hen over de flade sider.",
   "rim.axleTooLarge": "Akslen er for stor til dette nav. Gør navet bredere.",
+  "rim.boreTooLarge": "Midterhullet er for stort til dette nav. Gør navet bredere eller hullet mindre.",
   "rim.axleDepth": "Akselhullets dybde",
   "rim.axleDepthHint": "Hvor dybt akslen går ind i navet bagfra. Er værdien lige så stor som navlængden, går hullet helt igennem.",
   "rim.axlePlay": "Spillerum til akslen",

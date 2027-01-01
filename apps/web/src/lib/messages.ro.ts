@@ -11718,6 +11718,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Diametrul axului.",
   "rim.axleSizeFlats": "Mărimea axului, măsurată între fețele lui plate.",
   "rim.axleTooLarge": "Axul este prea mare pentru acest butuc. Fă butucul mai lat.",
+  "rim.boreTooLarge": "Gaura centrală este prea mare pentru acest butuc. Fă butucul mai lat sau gaura mai mică.",
   "rim.axleDepth": "Adâncimea locașului",
   "rim.axleDepthHint": "Cât de adânc intră axul în butuc din spate. Dacă e la fel de adânc ca butucul, locașul trece cu totul prin el.",
   "rim.axlePlay": "Jocul axului",

@@ -4856,7 +4856,7 @@ function getShapePropertiesWithAppLimits(
       range("rimHub", "rim.hub", 0.5, 60, { section: hub }),
       range("rimHubLength", "rim.hubLength", 0.5, 50, { section: hub, hint: t("rim.hubLengthHint") }),
       range("rimCap", "rim.cap", 0.5, 60, { section: hub, hint: t("rim.capHint") }),
-      range("rimBore", "rim.bore", 0.1, 30, { section: hub, hint: t(warned("boreTooLarge") ? "rim.axleTooLarge" : "rim.boreHint"), warn: warned("boreTooLarge") }),
+      range("rimBore", "rim.bore", 0.1, 30, { section: hub, hint: t(warned("boreTooLarge") ? "rim.boreTooLarge" : "rim.boreHint"), warn: warned("boreTooLarge") }),
       choice("rimAxle", "rim.axle", RIM_AXLES, { section: hub, hint: t("rim.axleHint") }),
       ...(axle
         ? [

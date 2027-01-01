@@ -11409,6 +11409,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "เส้นผ่านศูนย์กลางของเพลา",
   "rim.axleSizeFlats": "ขนาดของเพลาวัดระหว่างด้านเรียบ",
   "rim.axleTooLarge": "เพลาใหญ่เกินไปสำหรับดุมนี้ ทำดุมให้ใหญ่ขึ้น",
+  "rim.boreTooLarge": "รูตรงกลางใหญ่เกินไปสำหรับดุมนี้ ทำดุมให้ใหญ่ขึ้นหรือทำรูให้เล็กลง",
   "rim.axleDepth": "ความลึกเบ้าเพลา",
   "rim.axleDepthHint": "เพลาเข้าไปในดุมจากด้านหลังลึกเท่าใด ถ้าลึกเท่าความยาวดุม ช่องจะทะลุตลอด",
   "rim.axlePlay": "ระยะเผื่อเพลา",

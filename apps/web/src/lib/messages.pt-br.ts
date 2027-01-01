@@ -11415,6 +11415,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "O diâmetro do eixo.",
   "rim.axleSizeFlats": "A medida do eixo entre suas faces planas.",
   "rim.axleTooLarge": "O eixo é grande demais para este cubo. Deixe o cubo mais largo.",
+  "rim.boreTooLarge": "O furo central é grande demais para este cubo. Deixe o cubo mais largo ou o furo menor.",
   "rim.axleDepth": "Profundidade do encaixe",
   "rim.axleDepthHint": "Até onde o eixo entra no cubo por trás. Com a mesma profundidade do cubo, o encaixe o atravessa de lado a lado.",
   "rim.axlePlay": "Folga do eixo",

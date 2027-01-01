@@ -11417,6 +11417,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "車軸の直径です。",
   "rim.axleSizeFlats": "車軸の平らな面どうしの間の寸法です。",
   "rim.axleTooLarge": "このハブには車軸が大きすぎます。ハブを太くしてください。",
+  "rim.boreTooLarge": "このハブには中央の穴が大きすぎます。ハブを太くするか、穴を小さくしてください。",
   "rim.axleDepth": "軸穴の深さ",
   "rim.axleDepthHint": "車軸がハブの裏側からどれだけ深く入るかです。ハブの長さと同じにすると、穴が貫通します。",
   "rim.axlePlay": "車軸のすき間",

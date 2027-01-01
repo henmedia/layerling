@@ -11731,6 +11731,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "rim.axleSizeRound": "Průměr osy.",
   "rim.axleSizeFlats": "Rozměr osy přes ploché strany.",
   "rim.axleTooLarge": "Osa je pro tento náboj příliš velká. Zvětšete průměr náboje.",
+  "rim.boreTooLarge": "Středový otvor je pro tento náboj příliš velký. Zvětšete náboj nebo zmenšete otvor.",
   "rim.axleDepth": "Hloubka uložení",
   "rim.axleDepthHint": "Jak hluboko osa zezadu zasahuje do náboje. Je-li hloubka stejná jako délka náboje, otvor projde skrz.",
   "rim.axlePlay": "Vůle osy",

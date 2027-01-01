@@ -11444,6 +11444,7 @@ export const MESSAGES_EN = {
   "rim.axleSizeRound": "The diameter of the axle.",
   "rim.axleSizeFlats": "The size of the axle across its flat sides.",
   "rim.axleTooLarge": "The axle is too large for this hub. Make the hub wider.",
+  "rim.boreTooLarge": "The centre hole is too large for this hub. Make the hub wider or the hole smaller.",
   "rim.axleDepth": "Seat depth",
   "rim.axleDepthHint": "How deep the axle goes into the hub from behind. As deep as the hub, it goes right through.",
   "rim.axlePlay": "Axle play",

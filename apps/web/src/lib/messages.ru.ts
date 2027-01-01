@@ -12251,6 +12251,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Диаметр оси.",
   "rim.axleSizeFlats": "Размер оси по плоским сторонам.",
   "rim.axleTooLarge": "Ось слишком велика для этой ступицы. Увеличьте диаметр ступицы.",
+  "rim.boreTooLarge": "Центральное отверстие слишком велико для этой ступицы. Увеличьте диаметр ступицы или уменьшите отверстие.",
   "rim.axleDepth": "Глубина гнезда",
   "rim.axleDepthHint": "Насколько глубоко ось входит в ступицу сзади. Если глубина равна длине ступицы, гнездо сквозное.",
   "rim.axlePlay": "Зазор оси",

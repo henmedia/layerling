@@ -11409,6 +11409,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "Akselin halkaisija.",
   "rim.axleSizeFlats": "Akselin mitta tasaisten sivujen väliltä.",
   "rim.axleTooLarge": "Akseli on liian suuri tälle navalle. Tee navasta leveämpi.",
+  "rim.boreTooLarge": "Keskireikä on liian suuri tälle navalle. Tee navasta leveämpi tai reiästä pienempi.",
   "rim.axleDepth": "Akselikolon syvyys",
   "rim.axleDepthHint": "Kuinka syvälle akseli menee napaan takaa. Kun arvo on yhtä suuri kuin navan pituus, aukko menee kokonaan läpi.",
   "rim.axlePlay": "Akselin välys",

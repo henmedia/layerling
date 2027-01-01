@@ -12229,6 +12229,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Діаметр осі.",
   "rim.axleSizeFlats": "Розмір осі між пласкими боками.",
   "rim.axleTooLarge": "Вісь завелика для цієї маточини. Збільште діаметр маточини.",
+  "rim.boreTooLarge": "Центральний отвір завеликий для цієї маточини. Збільште діаметр маточини або зменште отвір.",
   "rim.axleDepth": "Глибина гнізда",
   "rim.axleDepthHint": "Наскільки глибоко вісь входить у маточину ззаду. Якщо глибина дорівнює довжині маточини, гніздо наскрізне.",
   "rim.axlePlay": "Зазор осі",

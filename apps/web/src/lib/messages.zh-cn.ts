@@ -11425,6 +11425,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "车轴的直径。",
   "rim.axleSizeFlats": "车轴两个平面之间的尺寸（对边）。",
   "rim.axleTooLarge": "车轴对这个轮毂来说太大。请把轮毂加粗。",
+  "rim.boreTooLarge": "中心孔对这个轮毂来说太大。请把轮毂加粗或把孔缩小。",
   "rim.axleDepth": "座孔深度",
   "rim.axleDepthHint": "车轴从背面插入轮毂多深。与轮毂长度相同时就会贯穿。",
   "rim.axlePlay": "车轴间隙",

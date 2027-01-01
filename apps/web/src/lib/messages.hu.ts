@@ -11415,6 +11415,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "rim.axleSizeRound": "A tengely átmérője.",
   "rim.axleSizeFlats": "A tengely mérete a lapos oldalai között.",
   "rim.axleTooLarge": "A tengely túl nagy ehhez az agyhoz. Növeld az agy átmérőjét.",
+  "rim.boreTooLarge": "A középfurat túl nagy ehhez az agyhoz. Növeld az agy átmérőjét, vagy csökkentsd a furatot.",
   "rim.axleDepth": "Fészek mélysége",
   "rim.axleDepthHint": "Milyen mélyen megy be a tengely hátulról az agyba. Ha ugyanannyi, mint az agy hossza, a nyílás teljesen átmegy.",
   "rim.axlePlay": "Tengelyhézag",

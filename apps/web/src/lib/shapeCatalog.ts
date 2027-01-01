@@ -329,7 +329,7 @@ import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
 import { DEFAULT_PANEL_SCALE_HEIGHT, panelScaleSettings } from "@/lib/panelScale";
 import { panelScaleResolvedSize } from "@/lib/panelScaleText";
-import { isWheelKind, WHEEL_KEYS, wheelStartFields } from "@/lib/modelWheel";
+import { isWheelKind, WHEEL_KEYS, wheelStartFields, type WheelFields } from "@/lib/modelWheel";
 import { wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
@@ -1921,8 +1921,6 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     panelScaleArc: shape.panelScaleArc,
     panelScaleRotation: shape.panelScaleRotation,
     panelScaleLabels: shape.panelScaleLabels,
-    // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them.
-    ...(Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as Pick<WorkplaneShape, (typeof WHEEL_KEYS)[number]>),
     platformLength: shape.platformLength,
     platformWidth: shape.platformWidth,
     platformThickness: shape.platformThickness,
@@ -2272,7 +2270,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     groupOperation: shape.groupOperation,
     locked: shape.locked ?? false,
     hidden: shape.hidden ?? false,
-  }));
+  },
+  // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them: apart, because a spread inside the list above
+  // makes building it several times slower for every shape.
+  isWheelKind(shape.kind) ? Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as WheelFields : null));
 }
 
 /**

@@ -12005,6 +12005,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Średnica osi.",
   "rim.axleSizeFlats": "Wymiar osi mierzony między płaskimi bokami.",
   "rim.axleTooLarge": "Oś jest za duża dla tej piasty. Zwiększ średnicę piasty.",
+  "rim.boreTooLarge": "Otwór środkowy jest za duży dla tej piasty. Zwiększ średnicę piasty lub zmniejsz otwór.",
   "rim.axleDepth": "Głębokość gniazda",
   "rim.axleDepthHint": "Jak głęboko oś wchodzi w piastę od tyłu. Przy głębokości równej długości piasty gniazdo przechodzi na wylot.",
   "rim.axlePlay": "Luz osi",

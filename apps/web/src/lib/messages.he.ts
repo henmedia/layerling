@@ -11699,6 +11699,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "קוטר הציר.",
   "rim.axleSizeFlats": "מידת הציר בין הצדדים הישרים שלו.",
   "rim.axleTooLarge": "הציר גדול מדי לטבור הזה. הרחיבו את הטבור.",
+  "rim.boreTooLarge": "החור המרכזי גדול מדי לטבור הזה. הרחיבו את הטבור או הקטינו את החור.",
   "rim.axleDepth": "עומק השקע",
   "rim.axleDepthHint": "כמה עמוק הציר נכנס לטבור מאחור. כשהעומק שווה לאורך הטבור, השקע עובר לכל האורך.",
   "rim.axlePlay": "מרווח הציר",

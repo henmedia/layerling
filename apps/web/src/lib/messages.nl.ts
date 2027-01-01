@@ -11444,6 +11444,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "rim.axleSizeRound": "De diameter van de as.",
   "rim.axleSizeFlats": "De maat van de as over de vlakke kanten.",
   "rim.axleTooLarge": "De as is te groot voor deze naaf. Maak de naaf breder.",
+  "rim.boreTooLarge": "Het naafgat is te groot voor deze naaf. Maak de naaf breder of het gat kleiner.",
   "rim.axleDepth": "Diepte van de asopname",
   "rim.axleDepthHint": "Hoe diep de as van achteren in de naaf gaat. Is de waarde zo groot als de naaflengte, dan gaat de opening er helemaal doorheen.",
   "rim.axlePlay": "Speling van de as",

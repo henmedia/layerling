@@ -12272,6 +12272,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "قطر المحور.",
   "rim.axleSizeFlats": "مقاس المحور بين جوانبه المستوية.",
   "rim.axleTooLarge": "المحور أكبر من أن يناسب هذه الصرّة. اجعل الصرّة أعرض.",
+  "rim.boreTooLarge": "الثقب الأوسط أكبر من أن يناسب هذه الصرّة. اجعل الصرّة أعرض أو الثقب أصغر.",
   "rim.axleDepth": "عمق المقعد",
   "rim.axleDepthHint": "مدى دخول المحور في الصرّة من الخلف. إذا ساوى طول الصرّة اخترقها كلها.",
   "rim.axlePlay": "خلوص المحور",

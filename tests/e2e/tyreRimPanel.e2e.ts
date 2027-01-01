@@ -184,7 +184,7 @@ describe("the panel of a tyre and a rim (Discussion #2875)", () => {
     expect(warned(made("tyre", { wheelScale: 87 }), "tyreRelief")).toMatchObject({ showHint: true });
     expect(warned(made("tyre"), "tyreRelief").showHint).toBeFalsy();
     // A centre hole as wide as the hub is left out, and said at its row.
-    expect(warned(made("rim", { rimBore: 16 }), "rimBore")).toMatchObject({ showHint: true, hint: "The axle is too large for this hub. Make the hub wider." });
+    expect(warned(made("rim", { rimBore: 16 }), "rimBore")).toMatchObject({ showHint: true, hint: "The centre hole is too large for this hub. Make the hub wider or the hole smaller." });
     expect(warned(made("rim"), "rimBore").showHint).toBeFalsy();
     // Bolts that would stand between the spokes are left out, and said so.
     expect(warned(made("rim", { rimBoltCircle: 20 }), "rimBoltCircle")).toMatchObject({ showHint: true });

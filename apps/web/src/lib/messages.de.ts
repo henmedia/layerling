@@ -11443,6 +11443,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "rim.axleSizeRound": "Der Durchmesser der Achse.",
   "rim.axleSizeFlats": "Das Maß der Achse über ihre flachen Seiten.",
   "rim.axleTooLarge": "Die Achse ist zu groß für diese Nabe. Mache die Nabe breiter.",
+  "rim.boreTooLarge": "Das Mittelloch ist zu groß für diese Nabe. Mache die Nabe breiter oder das Loch kleiner.",
   "rim.axleDepth": "Tiefe der Aufnahme",
   "rim.axleDepthHint": "So tief geht die Achse von hinten in die Nabe. Ist der Wert so groß wie die Nabenlänge, geht die Öffnung ganz durch.",
   "rim.axlePlay": "Spiel der Achse",

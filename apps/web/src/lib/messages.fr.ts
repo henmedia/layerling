@@ -11437,6 +11437,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "rim.axleSizeRound": "Le diamètre de l'axe.",
   "rim.axleSizeFlats": "La taille de l'axe, mesurée entre ses côtés plats.",
   "rim.axleTooLarge": "L'axe est trop gros pour ce moyeu. Élargissez le moyeu.",
+  "rim.boreTooLarge": "Le trou central est trop grand pour ce moyeu. Élargissez le moyeu ou réduisez le trou.",
   "rim.axleDepth": "Profondeur du logement",
   "rim.axleDepthHint": "Jusqu'où l'axe entre dans le moyeu par l'arrière. Aussi profond que le moyeu, le logement le traverse de part en part.",
   "rim.axlePlay": "Jeu de l'axe",
