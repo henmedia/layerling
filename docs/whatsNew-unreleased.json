@@ -43,5 +43,65 @@
     "guide": {
       "section": "hollowing"
     }
+  },
+  {
+    "title": {
+      "en": "Lofts and free curves: hollowing and growing many times faster",
+      "de": "Übergänge und freie Kurven: Aushöhlen und Vergrößern viel schneller",
+      "da": "Overgange og frie kurver: udhuling og udvidelse går meget hurtigere"
+    },
+    "body": {
+      "en": "Bodies with freely curved walls are hollowed, grown and shrunk two to sixty times faster, and some that were refused before now work. Holes in them and STEP files take seconds instead of up to minutes.",
+      "de": "Körper mit frei geschwungenen Wänden werden zwei- bis sechzigmal schneller ausgehöhlt, vergrößert und verkleinert, und manche, die vorher abgelehnt wurden, gehen jetzt. Löcher darin und STEP-Dateien brauchen Sekunden statt bis zu Minuten.",
+      "da": "Legemer med frit buede vægge udhules, udvides og formindskes to til tres gange hurtigere, og nogle, der før blev afvist, kan nu laves. Huller i dem og STEP-filer tager sekunder i stedet for op til flere minutter."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
+  },
+  {
+    "title": {
+      "en": "Section view: every part in its own colour",
+      "de": "Schnittansicht: jedes Teil in seiner Farbe",
+      "da": "Snitvisning: hver del i sin egen farve"
+    },
+    "body": {
+      "en": "Cut open a group of several colours and the cut surface now shows each part in its own colour. It was all in one colour before.",
+      "de": "Schneidest du eine mehrfarbige Gruppe auf, zeigt die Schnittfläche jetzt jedes Teil in seiner Farbe. Vorher war sie einfarbig.",
+      "da": "Når du skærer en gruppe i flere farver op, viser snitfladen nu hver del i sin egen farve. Før var den i én farve."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
+      "en": "Print check: finds more, and fewer false alarms",
+      "de": "Druck prüfen: findet mehr und warnt seltener falsch",
+      "da": "Tjek print: finder mere og advarer sjældnere forkert"
+    },
+    "body": {
+      "en": "A part that lies completely below the workplane is now reported, and so are narrow overhangs just past 45°. Round walls of exactly two nozzle lines no longer count as too thin.",
+      "de": "Ein Teil, das ganz unter der Arbeitsebene liegt, wird jetzt gemeldet, ebenso schmale Überhänge knapp über 45°. Runde Wände von genau zwei Düsenbreiten gelten nicht mehr als zu dünn.",
+      "da": "En del, der ligger helt under arbejdsplanet, bliver nu meldt, og det samme gør smalle overhæng lige over 45°. Runde vægge på præcis to dysebredder regnes ikke længere for at være for tynde."
+    },
+    "guide": {
+      "chapter": "printing"
+    }
+  },
+  {
+    "title": {
+      "en": "3MF: colours come in and go out as you see them",
+      "de": "3MF: Farben kommen so an, wie du sie siehst",
+      "da": "3MF: farverne følger med, som du ser dem"
+    },
+    "body": {
+      "en": "3MF files with mixed materials now come in with their colours. When you export a painted body with a hole in it, the wall of the hole has the body's own colour, as in the view.",
+      "de": "3MF-Dateien mit gemischten Materialien kommen jetzt mit ihren Farben an. Gibst du einen bemalten Körper mit Loch aus, hat die Wand des Lochs die Farbe des Körpers, wie in der Ansicht.",
+      "da": "3MF-filer med blandede materialer kommer nu ind med deres farver. Når du eksporterer et malet legeme med et hul, har hullets væg legemets egen farve, som i visningen."
+    },
+    "guide": {
+      "chapter": "files"
+    }
   }
 ]
