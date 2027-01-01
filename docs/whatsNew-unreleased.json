@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Channel T piece: a junction for cable and LED channels",
+      "de": "Kanal-T-Stück: ein Abzweig für Kabel- und LED-Kanäle",
+      "da": "T-stykke til kanal: en afgrening til kabel- og LED-kanaler"
+    },
+    "body": {
+      "en": "Do your cables or LED strips need to branch off? The new Channel T piece joins three U channels: each end is a dovetail that clicks into the next channel. The inside corners are round, and the snap-on lid follows them. You find it under Vessels, tubes & transitions.\n\nAny straight U channel can become a T piece as well: choose Side branch in its settings. The branch ends plain, in a socket or in a tail, and Branch length sets how far it reaches.",
+      "de": "Sollen deine Kabel oder LED-Streifen abzweigen? Das neue Kanal-T-Stück verbindet drei U-Kanäle: Jedes Ende ist ein Schwalbenschwanz, der in den nächsten Kanal klickt. Die Innenecken sind rund, und der aufsteckbare Deckel folgt ihnen. Du findest es unter „Gefäße, Rohre & Übergänge“.\n\nAuch aus jedem geraden U-Kanal wird ein T-Stück: Wähle in seinen Einstellungen „Abzweig“. Der Abzweig endet glatt, mit Aufnahme oder mit Schwalbenschwanz, und „Länge des Abzweigs“ bestimmt, wie weit er reicht.",
+      "da": "Skal dine kabler eller LED-bånd grene af? Det nye T-stykke til kanal forbinder tre U-kanaler: hver ende er en svalehale, der klikker ind i den næste kanal. De indvendige hjørner er runde, og klik-låget følger dem. Du finder det under Beholdere, rør og overgange.\n\nEnhver lige U-kanal kan også blive et T-stykke: vælg Afgrening i dens indstillinger. Afgreningen ender glat, med leje eller med hale, og Afgreningens længde bestemmer, hvor langt den når."
+    },
+    "image": {
+      "file": "channel-t-piece.jpg",
+      "width": 1200,
+      "height": 664
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "title": {
       "en": "Threads up to 500 mm wide",
       "de": "Gewinde bis 500 mm Durchmesser",
       "da": "Gevind op til 500 mm i diameter"
