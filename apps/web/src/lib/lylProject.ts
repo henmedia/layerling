@@ -2919,7 +2919,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.threadDepth !== undefined) {
       const threadDepth = finiteNumber(definition.threadDepth, `${label}.threadDepth`);
-      if (threadDepth <= 0 || threadDepth > 480) throw new Error(`${label}.threadDepth is outside the supported range`);
+      if (threadDepth <= 0 || threadDepth > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadDepth is outside the supported range`);
     }
     if (definition.threadFlankAngle !== undefined) {
       const threadFlankAngle = finiteNumber(definition.threadFlankAngle, `${label}.threadFlankAngle`);
@@ -2934,19 +2934,19 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if (definition.threadQualityAuto !== undefined && definition.threadQualityAuto !== null && typeof definition.threadQualityAuto !== "boolean") throw new Error(`${label}.threadQualityAuto must be true or false`);
     if (definition.threadHeadHeight !== undefined) {
       const threadHeadHeight = finiteNumber(definition.threadHeadHeight, `${label}.threadHeadHeight`);
-      if (threadHeadHeight < 0 || threadHeadHeight > 480) throw new Error(`${label}.threadHeadHeight is outside the supported range`);
+      if (threadHeadHeight < 0 || threadHeadHeight > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadHeadHeight is outside the supported range`);
     }
     if (definition.threadChamferBottom !== undefined) {
       const threadChamferBottom = finiteNumber(definition.threadChamferBottom, `${label}.threadChamferBottom`);
-      if (threadChamferBottom < 0 || threadChamferBottom > 480) throw new Error(`${label}.threadChamferBottom is outside the supported range`);
+      if (threadChamferBottom < 0 || threadChamferBottom > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadChamferBottom is outside the supported range`);
     }
     if (definition.threadChamfer !== undefined) {
       const threadChamfer = finiteNumber(definition.threadChamfer, `${label}.threadChamfer`);
-      if (threadChamfer < 0 || threadChamfer > 480) throw new Error(`${label}.threadChamfer is outside the supported range`);
+      if (threadChamfer < 0 || threadChamfer > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadChamfer is outside the supported range`);
     }
     if (definition.threadHeadChamfer !== undefined) {
       const threadHeadChamfer = finiteNumber(definition.threadHeadChamfer, `${label}.threadHeadChamfer`);
-      if (threadHeadChamfer < 0 || threadHeadChamfer > 480) throw new Error(`${label}.threadHeadChamfer is outside the supported range`);
+      if (threadHeadChamfer < 0 || threadHeadChamfer > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadHeadChamfer is outside the supported range`);
     }
     if (definition.threadDrive !== undefined && !["hex", "torx", "phillips", "slot", "robertson", "none"].includes(definition.threadDrive as string)) {
       throw new Error(`${label}.threadDrive is invalid`);
@@ -2955,7 +2955,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       if (definition[field] === undefined) continue;
       const value = finiteNumber(definition[field], `${label}.${field}`);
       // Grips and collars go up to eight times the largest thread.
-      if (value < 0 || value > 1280) throw new Error(`${label}.${field} is outside the supported range`);
+      if (value < 0 || value > 8 * MAX_THREAD_DIAMETER) throw new Error(`${label}.${field} is outside the supported range`);
     }
     if (definition.threadKnobLobes !== undefined) {
       const lobes = finiteNumber(definition.threadKnobLobes, `${label}.threadKnobLobes`);

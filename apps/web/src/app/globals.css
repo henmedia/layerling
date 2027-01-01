@@ -23689,6 +23689,11 @@ html[data-theme="dark"] .tool-insert-large-bar > button {
   left: 16px;
 }
 
+/* 3D mouse speed notice: below update and offline notices so it can never cover them. */
+.new-version-notice.space-mouse-too-fast-notice {
+  z-index: 2990;
+}
+
 /* Interactive Help (#424): while it is on the pointer is a question mark and whatever has a name
    under it is outlined; a click asks the guide about it. The window is a tool panel of its own,
    at the left edge so it stands beside the tool panels at the right, and above every dialog. */

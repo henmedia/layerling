@@ -98,6 +98,10 @@ function isMatrix(value: unknown): value is number[] {
   return Array.isArray(value) && value.length === 16 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry));
 }
 
+function finiteQuaternion(q: THREE.Quaternion) {
+  return Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.z) && Number.isFinite(q.w);
+}
+
 /**
  * How close to straight down or straight up the view may come. A tilt that would end closer steps over that sliver
  * to the far side, so the turn carries on over the top: right at the pole the camera has no heading of its own,
@@ -144,6 +148,9 @@ export function turntableTurn(
   from: THREE.Quaternion = before,
   { guide, stopAtTop = false }: { guide?: ReturnType<typeof createTwistGuide>; stopAtTop?: boolean } = {},
 ) {
+  if (!finiteQuaternion(before) || !finiteQuaternion(sent) || !finiteQuaternion(from) || !Number.isFinite(scale.tilt) || !Number.isFinite(scale.twist)) {
+    return { orientation: new THREE.Quaternion(Number.NaN, Number.NaN, Number.NaN, Number.NaN), upsideDown: false };
+  }
   const turn = sent.w < 0 ? new THREE.Quaternion(-sent.x, -sent.y, -sent.z, -sent.w) : sent.clone();
   const half = Math.acos(Math.min(1, turn.w));
   const sine = Math.sin(half);
@@ -167,9 +174,13 @@ export function turntableTurn(
   const afterRight = refRight.clone().applyQuaternion(sent);
   const levelTol = 0.01 * Math.hypot(upTurn, rollTurn);
   const worldTwist = Math.abs(refRight.y) <= levelTol && Math.abs(afterRight.y) <= levelTol;
-  const capTwist = worldTwist ? axis.dot(WORLD_UP) * (refUp.y < 0 ? -1 : 1) : upTurn;
+  const capTwist = worldTwist ? axis.dot(WORLD_UP) : upTurn;
   const capTilt = axis.dot(refRight);
-  const twist = guide ? guide.twist(elevation, capTilt, capTwist, performance.now()) : (elevation < 0 ? -1 : 1) * capTwist;
+  const twist = guide
+    ? guide.twist(before, elevation, capTilt, capTwist, performance.now(), worldTwist)
+    : worldTwist
+      ? capTwist
+      : (elevation < 0 ? -1 : 1) * capTwist;
   const around = scale.twist * twist;
   const tilt = scale.tilt * capTilt;
   let next = elevation + tilt;
@@ -182,7 +193,7 @@ export function turntableTurn(
   const nextBack = WORLD_UP.clone().multiplyScalar(Math.cos(next)).addScaledVector(sideways, Math.sin(next));
   const nextUp = nextBack.clone().cross(nextRight);
   const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nextRight, nextUp, nextBack));
-  guide?.moved(next, capTilt, twist);
+  guide?.moved(orientation, next, capTilt, twist);
   return { orientation, upsideDown: next < 0 };
 }
 
@@ -204,28 +215,43 @@ const MEANT_TWIST = 1.4;
  */
 export function createTwistGuide() {
   let side: 1 | -1 = 1;
-  let last: number | null = null;
+  let last: THREE.Quaternion | null = null;
   let tilted = 0;
   let twisted = 0;
   let at = -Infinity;
   const own = (elevation: number): 1 | -1 => (elevation < 0 ? -1 : 1);
-  const apart = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   return {
-    /** The twist to turn by, round the vertical, for a step of the cap from a view at this elevation. */
-    twist(elevation: number, capTilt: number, capTwist: number, now: number) {
+    /** Starts anew on the next step (e.g. after a view button jump). */
+    reset() {
+      last = null;
+      tilted = 0;
+      twisted = 0;
+      at = -Infinity;
+    },
+    /** The twist to turn by, round the vertical, for a step of the cap from a view at this orientation and elevation. */
+    twist(before: THREE.Quaternion, elevation: number, capTilt: number, capTwist: number, now: number, worldTwist = false) {
+      if (!finiteQuaternion(before) || !Number.isFinite(elevation) || !Number.isFinite(capTilt) || !Number.isFinite(capTwist) || !Number.isFinite(now)) {
+        return 0;
+      }
       // Moved by something else since the last step, it starts anew.
-      if (last === null || apart(elevation, last) > 0.02) side = own(elevation);
+      if (last === null || before.angleTo(last) > 0.02) {
+        side = own(elevation);
+        tilted = 0;
+        twisted = 0;
+        at = -Infinity;
+      }
       const keep = Math.exp(-Math.max(0, now - at) / MEANT_MS);
       at = now;
       tilted = tilted * keep + Math.abs(capTilt);
       twisted = twisted * keep + Math.abs(capTwist);
       const steep = THREE.MathUtils.smoothstep(Math.abs(Math.cos(elevation)), 0.35, 0.7);
       const meant = tilted > 1e-9 ? THREE.MathUtils.smoothstep(twisted / tilted, SLIP_TWIST, MEANT_TWIST) : 1;
-      return side * capTwist * (1 - steep * (1 - meant));
+      return (worldTwist ? 1 : side) * capTwist * (1 - steep * (1 - meant));
     },
     /** The view after the step, which turned by `twist` and tilted by `capTilt`. */
-    moved(elevation: number, capTilt: number, twist: number) {
-      last = elevation;
+    moved(after: THREE.Quaternion, elevation: number, capTilt: number, twist: number) {
+      if (!finiteQuaternion(after) || !Number.isFinite(elevation) || !Number.isFinite(capTilt) || !Number.isFinite(twist)) return;
+      last = after.clone();
       if (Math.abs(twist) <= 0.1 * Math.abs(capTilt) && Math.abs(Math.sin(elevation)) > Math.SQRT1_2) side = own(elevation);
     },
   };
@@ -402,6 +428,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const sentPosition = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     new THREE.Matrix4().fromArray(matrix).decompose(sentPosition, rotation, new THREE.Vector3());
+    if (!(sentPosition.length() < NAVLIB_REACH) || !finiteQuaternion(rotation)) return;
     const before = camera.quaternion.clone();
     // Within a motion (or on a trailing frame right after `motion: false`) and without a read in between, measure
     // 3DxWare's step from the camera it sent last, not from the page's (which diverges whenever speed != 1, a
@@ -432,6 +459,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const pressed = !inMotion && !trailing;
     const snapped = face !== null && face !== squareFace(refRotation) && (!continuing || angleOf(sent) > 10);
     if (face && host.squareView && (pressed || snapped)) {
+      twistGuide.reset();
       host.squareView(face);
       return;
     }

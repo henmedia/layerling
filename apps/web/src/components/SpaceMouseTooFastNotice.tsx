@@ -11,7 +11,7 @@ export function SpaceMouseTooFastNotice() {
   const shown = useSyncExternalStore(onSpaceMouseTooFastChange, spaceMouseTooFastShown, () => false);
   if (!shown) return null;
   return (
-    <div className="new-version-notice" role="status" aria-labelledby="space-mouse-too-fast-title" aria-describedby="space-mouse-too-fast-body">
+    <div className="new-version-notice space-mouse-too-fast-notice" role="status" aria-labelledby="space-mouse-too-fast-title" aria-describedby="space-mouse-too-fast-body">
       <strong id="space-mouse-too-fast-title">{t("spaceMouseTooFast.title")}</strong>
       <p id="space-mouse-too-fast-body">{t("spaceMouseTooFast.body")}</p>
       <div className="new-version-notice-actions">

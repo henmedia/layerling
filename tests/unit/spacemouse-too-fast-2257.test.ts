@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import * as THREE from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createNavlibCameraModel, type NavlibCameraHost } from "@/lib/navlibCamera";
@@ -168,5 +170,20 @@ describe("the notice", () => {
     const later = await import("@/lib/spaceMouseTooFast");
     later.noteSpaceMouseTooFast();
     expect(later.spaceMouseTooFastShown()).toBe(false);
+  });
+
+  it("sits below update and offline notices and is cleared when the viewport unmounts", () => {
+    const root = path.resolve(__dirname, "../..");
+    const noticeSrc = readFileSync(path.join(root, "apps/web/src/components/SpaceMouseTooFastNotice.tsx"), "utf8");
+    const css = readFileSync(path.join(root, "apps/web/src/app/globals.css"), "utf8");
+    const viewportSrc = readFileSync(path.join(root, "apps/web/src/components/WorkplaneViewport.tsx"), "utf8");
+
+    expect(noticeSrc).toContain("new-version-notice space-mouse-too-fast-notice");
+    const baseZ = Number(css.match(/\.new-version-notice\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
+    const fastZ = Number(css.match(/\.new-version-notice\.space-mouse-too-fast-notice\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
+    expect(baseZ).toBeGreaterThan(0);
+    expect(fastZ).toBeGreaterThan(0);
+    expect(fastZ).toBeLessThan(baseZ);
+    expect(viewportSrc).toContain("if (showedSpaceMouseTooFast) closeSpaceMouseTooFast();");
   });
 });

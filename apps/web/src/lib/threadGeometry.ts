@@ -2915,7 +2915,8 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
   const pointsPerTurn = profile.points.length;
   const rows = ((spanTurns - denseSpan) * pointsPerTurn + denseSpan * pointsPerTurn * subdivisions) + 2;
   const requested = normalizeThreadQuality(settings.quality);
-  const affordable = Math.floor(MAX_THREAD_VERTICES / Math.max(1, rows) / 6) * 6;
+  const vertexBudget = MAX_THREAD_VERTICES * Math.max(1, settings.diameter / THREAD_DIAMETER_SLIDER_MAX);
+  const affordable = Math.floor(vertexBudget / Math.max(1, rows) / 6) * 6;
   const segments = clamp(Math.min(requested, affordable), MIN_THREAD_QUALITY, MAX_THREAD_QUALITY);
   // Die letzte Spalte liegt wieder bei null statt bei zwei Pi: sonst weicht
   // ihr Sinus um ein Rechenkorn ab und die Naht klafft, wenn auch nur um
