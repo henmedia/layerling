@@ -153,6 +153,31 @@ function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, jo
 }
 
 /**
+ * Whether the meshes show that a join kept both bodies, where one has a moved face and the kernel takes up to half a minute
+ * for each volume (after #3296): it is valid, reaches as far as both and holds what they hold less what they share, and a
+ * body too small to tell by that lies in it as a whole. What the meshes do not show is left to the kernel.
+ */
+function meshesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle, isValid: Validity) {
+  const [one, two, both] = [body, part, joined].map((shape) => heldByMesh(cad, shape));
+  if (!one || !two || !both || !isValid(cad, joined)) return false;
+  const box = cad.getBoundingBox(joined, { precise: false });
+  if (![body, part].every((own) => reachesAsFar(box, cad.getBoundingBox(own, { precise: false })))) return false;
+  try {
+    const shared = sharedBy(cad, body, part);
+    const unsure = one.slack + two.slack + both.slack;
+    if (Math.abs(one.volume + two.volume - shared - both.volume) > unsure) return false;
+    const [smaller, held] = one.volume < two.volume ? [body, one.volume] : [part, two.volume];
+    return held - shared > 4 * unsure || sharedBy(cad, joined, smaller) >= held * (1 - SMALL_PART_SLACK);
+  } catch (error) {
+    if (isMemoryFault(error)) throw error;
+    return false;
+  }
+}
+
+/** How much of a small part may seem to be missing in a join by its meshes, as a share: a coarse one cuts round walls short. */
+const SMALL_PART_SLACK = 0.02;
+
+/**
  * The join made anew when a piece of it is missing or counts twice, null when it is right or no other is better. Of a
  * thousand joins of boxes whose faces lie flush but for the rounding of their coordinates one came back like that, valid and
  * larger than either body (four boxes lost 30 of 682 mm³). Two bodies hold what each holds less what they share, and that is
@@ -221,6 +246,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
   if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined, isValid)) return joined;
+  if ((hasMovedFace(cad, body) || hasMovedFace(cad, part)) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);

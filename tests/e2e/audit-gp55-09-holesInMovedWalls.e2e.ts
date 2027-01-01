@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import type { CadModifierMeshPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
-import { checkedHoleCut, cutTookNothing } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut, cutTookNothing } from "@/lib/cadFuzzyCut";
 import { offsetSolid } from "@/lib/cadShell";
 
 /*
@@ -93,6 +93,25 @@ describe("holes in a body with a moved free wall", () => {
     const beside = cad.makeBoxFromCorners({ x: 18, y: 5, z: 19 }, { x: 30, y: 15, z: 30 });
     expect(cad.getVolume(cad.common(cad.copy(grown), cad.copy(beside)))).toBeLessThan(1e-6);
     expect(cutTookNothing(cad, grown, checkedHoleCut(cad, grown, beside, valid), beside, {})).toBe(true);
+  });
+
+  it("leave the kernel's volume over that wall alone when a part is joined to it as well", async () => {
+    const cad = await worker();
+    const grown = offsetSolid(cad, blockWithFreeWall(cad), 2, false, "sharp");
+    const before = meshed(cad, grown);
+    const real = cad.getVolume.bind(cad);
+    const spy = vi.spyOn(cad, "getVolume").mockImplementation((shape: ShapeHandle) => {
+      if (cad.getSubShapes(shape, "face").some((face) => cad.surfaceType(face) === "offset")) throw new Error("asked for a volume over the moved wall");
+      return real(shape);
+    });
+    try {
+      // 10 x 10 mm, 20 mm of it above the top at 32 mm.
+      const post = cad.makeBoxFromCorners({ x: -5, y: 15, z: -5 }, { x: 5, y: 52, z: 5 });
+      const joined = checkedFuse(cad, grown, post, (kernel, shape) => kernel.isValid(shape));
+      expect(meshed(cad, joined) - before).toBeCloseTo(2000, 0);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it("are cut in a group without asking the kernel for a volume over that wall", async () => {
