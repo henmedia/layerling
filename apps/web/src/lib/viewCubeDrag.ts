@@ -81,6 +81,20 @@ export function viewCubeYawNear(yaw: number, previous: number | undefined): numb
   return yaw + 360 * Math.round((previous - yaw) / 360);
 }
 
+/**
+ * The angles the cube is drawn at, each nearest the one drawn before. A view turned over the top by the 3D mouse is upside
+ * down: there the pitch counts on past 90 degrees and the yaw stays the one from before the top, so the cube tilts on as the
+ * view does. Drawn as a half roll with the pitch coming back and the yaw turned by 180, it stood the same way, but its short
+ * CSS transition showed all three on the way there: the cube flipped and spun (#3225).
+ */
+export function viewCubeTurn(offset: THREE.Vector3, upsideDown: boolean, previous?: { pitch: number; yaw: number }): { pitch: number; yaw: number } {
+  const { pitch, yaw } = viewCubeAngles(offset);
+  return {
+    pitch: viewCubeYawNear(upsideDown ? 180 - pitch : pitch, previous?.pitch),
+    yaw: viewCubeYawNear(upsideDown ? yaw + 180 : yaw, previous?.yaw),
+  };
+}
+
 export type ViewCubeFace = "top" | "bottom" | "front" | "back" | "right" | "left";
 
 /** Keys 1 to 6 jump to the straight views, in the order the shortcut list names them. */
