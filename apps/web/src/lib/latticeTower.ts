@@ -223,7 +223,7 @@ function wallBracketLayout(settings: LatticeTowerSettings, s: LatticeTowerSettin
   const legs = [at(-half, 0), at(half, 0)];
   const upright = (leg: Plan, y0: number, y1: number, radius: number): LatticeTowerRod => ({ from: { ...leg, y: y0 }, to: { ...leg, y: y1 }, radius });
   return {
-    settings, legs, axis: { x: 0, z: 0 }, legRadius, braceRadius: 0, bays: 0, bayHeight: 0, pins: null, pipe: null,
+    settings, legs, axis: { x: 0, z: 0 }, faceTop: s.towerFace, legRadius, braceRadius: 0, bays: 0, bayHeight: 0, pins: null, pipe: null,
     rods: legs.map((leg) => upright(leg, 0, height, ring)),
     holes: [...legs.map((leg) => upright(leg, -1, height + 1, hole)), ...bolts],
     plate: null, strips, ribs: [], width: 2 * end, depth: reach + ring, height, warnings,
