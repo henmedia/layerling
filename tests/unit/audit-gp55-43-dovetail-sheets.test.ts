@@ -56,6 +56,8 @@ describe("audit gp55-43: a tilted body split with a dovetail", () => {
       const lost = volumeOf(body) - volumeOf(parts![0]) - volumeOf(parts![1]);
       expect(lost, name).toBeGreaterThan(0);
       expect(lost, name).toBeLessThan(volumeOf(body) * 0.02);
+      // Here a tongue of 748 mm³ hung at the half by such an edge alone: it is part of it now, not gone.
+      if (width === 74.8) expect(volumeOf(parts![1]), name).toBeCloseTo(47269.516 + 748.404, 1);
     }
   });
 });
