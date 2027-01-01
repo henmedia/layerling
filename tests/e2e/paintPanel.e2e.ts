@@ -65,7 +65,7 @@ describe("the paint tool's window", () => {
     const modes = [...panel.querySelectorAll<HTMLButtonElement>("[role=radiogroup] [role=radio]")].filter((entry) => entry.textContent);
     expect(modes.map((entry) => entry.textContent)).toEqual(["Fill", "Circle", "Brush", "Height band", "Lasso", "Magnetic lasso", "Smooth borders"]);
     expect(modes.map((entry) => entry.getAttribute("aria-checked"))).toEqual(["true", "false", "false", "false", "false", "false", "false"]);
-    expect(panel.querySelector("[role=status]")?.textContent).toBe("Click a face to fill it up to its sharp edges.");
+    expect(panel.querySelector("[role=status]")?.textContent).toBe("Click a face to fill it up to its sharp edges. Held and dragged, it fills every face it comes over.");
     expect(panel.textContent).toContain("Stop at edges sharper than");
     expect(panel.textContent).not.toContain("Diameter");
     click(modes[1]);
