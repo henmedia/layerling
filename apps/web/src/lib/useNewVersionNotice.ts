@@ -36,10 +36,28 @@ export function useNewVersionNotice() {
   const started = useRef<VersionInfo | null>(null);
   const announced = useRef<NewVersionReason | null>(null);
 
-  const check = useCallback(async () => {
+  // Two questions can be on their way at once (back to the tab, and online again): an answer older than one taken already counts for nothing.
+  const asked = useRef(0);
+  const taken = useRef(0);
+  const ask = useCallback(async () => {
+    const turn = ++asked.current;
     const info = await fetchVersionInfo();
+    if (!info || turn < taken.current) return null;
+    taken.current = turn;
+    return info;
+  }, []);
+
+  const check = useCallback(async () => {
+    const info = await ask();
     if (!info) return;
     if (announced.current) {
+      // The server went back to the build this page runs: nothing to get any more.
+      if (announced.current === "update" && started.current && !isNewBuild(started.current, info) && !isNewerThanRunning(RUNNING_VERSION, info)) {
+        announced.current = null;
+        setOffer(null);
+        setHiddenUntil(0);
+        return;
+      }
       // Offered already, and perhaps long ago in a page left open: the card names what the server has now (#3328).
       setOffer((previous) => previous && previous.latest.build !== info.build ? { ...previous, latest: info } : previous);
       return;
@@ -56,7 +74,7 @@ export function useNewVersionNotice() {
       announced.current = "update";
       setOffer({ latest: info, reason: "update" });
     }
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     const onMismatch = () => {
@@ -68,7 +86,7 @@ export function useNewVersionNotice() {
         reason: "mismatch",
       }));
       // What the server has now makes the offer concrete; without an answer it is made all the same.
-      void fetchVersionInfo().then((info) =>
+      void ask().then((info) =>
         setOffer((previous) => ({
           latest: info ?? previous?.latest ?? { version: "", build: "", highlights: [] },
           reason: "mismatch",
@@ -77,7 +95,7 @@ export function useNewVersionNotice() {
     };
     window.addEventListener(BUILD_MISMATCH_EVENT, onMismatch);
     return () => window.removeEventListener(BUILD_MISMATCH_EVENT, onMismatch);
-  }, []);
+  }, [ask]);
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_STATIC_EXPORT !== "true") return;

@@ -53,6 +53,29 @@ describe("the update card when the version number did not change (#3328)", () =>
     expect(host.querySelectorAll("li")).toHaveLength(1);
   });
 
+  it("ignores an answer that arrives after a newer one", async () => {
+    let late: ((response: Response) => void) | null = null;
+    vi.mocked(globalThis.fetch).mockImplementationOnce(() => new Promise((resolve) => { late = resolve; }));
+    await ask();
+    Object.assign(server, { version: "2.0.0", build: "b3" });
+    await ask();
+    expect(body()).toContain("2.0");
+    await act(async () => late!(new Response(JSON.stringify({ version: "1.219.0", build: "b2", highlights: [] }))));
+    expect(body()).toContain("2.0");
+  });
+
+  it("takes the card away when the server goes back to the build this page runs, and offers the next one", async () => {
+    server.build = "b2";
+    await ask();
+    expect(body()).not.toBeNull();
+    server.build = "b1";
+    await ask();
+    expect(body()).toBeNull();
+    server.build = "b4";
+    await ask();
+    expect(body()).not.toBeNull();
+  });
+
   it("does not bring a card put off with Later back because the server changed again", async () => {
     server.build = "b2";
     await ask();
