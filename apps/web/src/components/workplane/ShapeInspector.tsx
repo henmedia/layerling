@@ -1419,6 +1419,8 @@ type TextPropertyConfig = {
   warning?: string;
   /** As a range row's: which of several things on the body the text belongs to. */
   target?: string;
+  /** Alt+Enter in a one-line field: what stands before and after the cursor (a selection is replaced), for a place that takes several lines (Discussion #3321). */
+  onNewLine?: (before: string, after: string) => void;
   onChange: (value: string) => void;
 };
 
@@ -13057,9 +13059,19 @@ export function ShapeInspector({
   // every change builds the group again, with the new socket's screw holes or as the opening alone.
   const portInGroup = onPortPresetWithScrewHoles ? portOfScrewHoleGroup(shape) : null;
   const eggParts = shape.kind === "egg" ? normalizeEggParts(shape.eggParts) : undefined;
-  const properties = withFitTestNotes(portInGroup
+  const ownProperties = withFitTestNotes(portInGroup
     ? getShapeProperties(portInGroup, (patch) => onPortPresetWithScrewHoles?.(patch), workspace, { loftSection, setLoftSection })
     : getShapeProperties(shownShape, onUpdate, workspace, { loftSection, setLoftSection, portPresetWithScrewHoles: onPortPresetWithScrewHoles, uChannelHasLid, uChannelLid: onUChannelLid, profileBarFill, profileBarSnap, gridfinityClips: onGridfinityClips, keepProportions: proportionLock, gridfinityKeepDrawer, setGridfinityKeepDrawer, onBrailleTextOrGrade, brailleGradeError }), portInGroup ? portInGroup.kind : shape.kind, printerPlay, eggParts);
+  // Alt+Enter in the Text field carries the words over into the Text block card, broken at the cursor (Discussion #3321).
+  const [textNewLine, setTextNewLine] = useState<TextBlockNewLine | null>(null);
+  const properties = onTextBlock
+    ? ownProperties.map((property) => property.type === "text" && property.id === "text" ? {
+        ...property,
+        hint: property.hint ?? t("prop.textNewLineHint"),
+        onNewLine: (before: string, after: string) => setTextNewLine({ shapeId: shape.id, value: `${before}\n${after}`, cursor: before.length + 1 }),
+      } : property)
+    : ownProperties;
+  const textWords = properties.find((property): property is TextPropertyConfig => property.type === "text" && property.id === "text");
   const tiltedMeasures = orientedMeasures(shape).kind === "tilted";
   // A shape with settings of its own that got a fillet or chamfer shows only its measures now; the note names it
   // and says how its settings come back (#1689). A plain box had nothing more, so it gets no note.
@@ -14085,14 +14097,6 @@ export function ShapeInspector({
         <p className="inspector-bundle-note">{t(nameTagStack || iconTag?.isTag ? "nameTag.bundleNote" : "inspector.bundleNote")}</p>
       ) : null}
 
-      {onTextTags && shape.kind === "text" ? (
-        <NameListCard key={`names-${shape.id}`} shapeId={shape.id} disabled={frozen} onTextTags={onTextTags} onInteractionActiveChange={onInteractionActiveChange} />
-      ) : null}
-
-      {onTextBlock ? (
-        <TextBlockCard key={`lines-${shape.id}`} shapeId={shape.id} text={shape.text ?? ""} font={shape.font} workspace={workspace} disabled={frozen} onTextBlock={onTextBlock} onInteractionActiveChange={onInteractionActiveChange} />
-      ) : null}
-
       {cylinderToEllipsePatch(shape) ? (
         <button
           className="inspector-action-button"
@@ -14481,6 +14485,14 @@ export function ShapeInspector({
           </div>
         ) : null}
       </div>}
+      {/* Below the properties, which hold the text itself: above them the block's field was taken for it (Discussion #3321). */}
+      {onTextTags && shape.kind === "text" ? (
+        <NameListCard key={`names-${shape.id}`} shapeId={shape.id} disabled={frozen} onTextTags={onTextTags} onInteractionActiveChange={onInteractionActiveChange} />
+      ) : null}
+
+      {onTextBlock ? (
+        <TextBlockCard key={`lines-${shape.id}`} shapeId={shape.id} text={shape.text ?? ""} font={shape.font} workspace={workspace} disabled={frozen} newLine={textNewLine?.shapeId === shape.id ? textNewLine : null} onNewLineTaken={() => setTextNewLine(null)} onTextChange={(text) => textWords?.onChange(text)} onTextBlock={onTextBlock} onInteractionActiveChange={onInteractionActiveChange} />
+      ) : null}
       {shape.kind === "gridfinity" ? (
         <GridfinityCompartmentsCard shape={shape} workspace={workspace} locked={frozen} defaults={propertyDefaults?.compartments} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} />
       ) : null}
@@ -15178,12 +15190,21 @@ export function NameListFields({ disabled, onTextTags, onInteractionActiveChange
  * lined up on the left, the middle or the right, each line the same size or smaller than the last. The field starts
  * with the text's own words as the first line.
  */
-export function TextBlockCard({ shapeId, text, font, workspace, disabled, onTextBlock, onInteractionActiveChange }: {
+/** A text carried over from the Text field into the block's lines, the cursor at the start of the new one. */
+export type TextBlockNewLine = { shapeId: string; value: string; cursor: number };
+
+export function TextBlockCard({ shapeId, text, font, workspace, disabled, newLine, onNewLineTaken, onTextChange, onTextBlock, onInteractionActiveChange }: {
   shapeId: string;
   text: string;
   font?: string;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
+  /** Alt+Enter in the Text field: opens the card with these lines; a new object each time. */
+  newLine?: TextBlockNewLine | null;
+  /** The lines are in the card: forget them, or the card would open again when the text is selected the next time. */
+  onNewLineTaken?: () => void;
+  /** One line alone changes the text itself, as the Text field does. */
+  onTextChange: (text: string) => void;
   onTextBlock: (lines: string[], options: TextBlockOptions) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }) {
@@ -15193,6 +15214,31 @@ export function TextBlockCard({ shapeId, text, font, workspace, disabled, onText
     if (!open) holdInteraction(false);
   }, [open, holdInteraction]);
   const [value, setValue] = useState(`${text}\n`);
+  // Words changed in the Text field show here too, unless other lines are being written.
+  const shownTextRef = useRef(text);
+  useEffect(() => {
+    const before = textBlockLines(shownTextRef.current).join("\n");
+    shownTextRef.current = text;
+    setValue((current) => textBlockLines(current).join("\n") === before ? `${text}\n` : current);
+  }, [text]);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const pendingRef = useRef<{ value: string; cursor: number } | null>(null);
+  useEffect(() => {
+    if (!newLine) return;
+    pendingRef.current = { value: newLine.value, cursor: newLine.cursor };
+    setValue(newLine.value);
+    setOpen(true);
+    onNewLineTaken?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new line counts, not a new callback
+  }, [newLine]);
+  useEffect(() => {
+    const pending = pendingRef.current;
+    // In a card that is open already the field still holds the old lines at first; written afterwards, they would take the cursor to the end.
+    if (!pending || !open || field.current?.value !== pending.value) return;
+    pendingRef.current = null;
+    field.current.focus();
+    field.current.setSelectionRange(pending.cursor, pending.cursor);
+  }, [newLine, open, value]);
   const [align, setAlign] = useState<TextBlockAlign>("center");
   const [gap, setGap] = useState(DEFAULT_TEXT_BLOCK_GAP);
   const [step, setStep] = useState(100);
@@ -15221,6 +15267,7 @@ export function TextBlockCard({ shapeId, text, font, workspace, disabled, onText
           <label className="text-layers-names">
             <span>{t("textBlock.lines")}</span>
             <textarea
+              ref={field}
               value={value}
               rows={4}
               placeholder={t("textBlock.linesPlaceholder")}
@@ -15233,9 +15280,14 @@ export function TextBlockCard({ shapeId, text, font, workspace, disabled, onText
           </label>
           {missingHint ? <p className="property-hint property-warning" role="status">{missingHint}</p> : null}
           <ShapePropertyRows properties={properties} workspace={workspace} disabled={disabled} onInteractionActiveChange={onInteractionActiveChange} />
-          <button className="inspector-action-button" type="button" disabled={disabled || lines.length < 2} onClick={() => onTextBlock(lines, { align, gap, step })}>
+          <button
+            className="inspector-action-button"
+            type="button"
+            disabled={disabled || lines.length === 0 || (lines.length === 1 && lines[0] === text)}
+            onClick={() => lines.length === 1 ? onTextChange(lines[0]) : onTextBlock(lines, { align, gap, step })}
+          >
             <AlignCenter size={17} strokeWidth={2.5} />
-            <span>{lines.length < 2 ? t("textBlock.makeNone") : t("textBlock.make", { count: lines.length })}</span>
+            <span>{lines.length < 2 ? t("textBlock.changeText") : t("textBlock.make", { count: lines.length })}</span>
           </button>
         </div>
       ) : null}
@@ -20881,7 +20933,7 @@ export function RangeProperty({
  * field is uncontrolled: the shape's text is written into it only while it is not being edited,
  * and a word being composed (Japanese, Chinese, Korean) is committed once, when it is done.
  */
-export function TextProperty({ id, label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, target, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
+export function TextProperty({ id, label, value, hint, showHint, warning, multiline, rows = 3, disabled, maxLength = 24, target, onNewLine, onChange, onInteractionActiveChange }: Omit<TextPropertyConfig, "id"> & { id?: string } & { disabled?: boolean; maxLength?: number; onInteractionActiveChange?: (active: boolean) => void }) {
   const [infoOpen, setInfoOpen] = useState(false);
   const targetId = useRowTarget(target);
   const editingTargetRef = useRef<string | null>(null);
@@ -20930,7 +20982,11 @@ export function TextProperty({ id, label, value, hint, showHint, warning, multil
       if (event.nativeEvent.isComposing || event.keyCode === 229) return;
       if (event.key === "Enter" && !multiline) {
         event.preventDefault();
+        const typed = event.currentTarget.value;
+        const from = event.currentTarget.selectionStart ?? typed.length;
+        const to = event.currentTarget.selectionEnd ?? from;
         event.currentTarget.blur();
+        if (event.altKey && !event.repeat) onNewLine?.(typed.slice(0, from), typed.slice(to));
       } else if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();

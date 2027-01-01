@@ -5,7 +5,7 @@ import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
 import { UNEVEN_FILLET_FAILED_MESSAGE, UNEVEN_FILLET_FLAT_FACE_MESSAGE } from "@/lib/cadUnevenFilletMessages";
 import { OUTWARD_EDGE_FAILED_MESSAGE, OUTWARD_EDGE_FLAT_FACE_MESSAGE } from "@/lib/cadOutwardEdge";
 import { DIVIDERS_FAILED_MESSAGE, DIVIDERS_NEEDS_TOP_MESSAGE, DIVIDERS_WITH_GRID_MESSAGE, GRID_FAILED_MESSAGE, GRID_NEEDS_TOP_MESSAGE, GRID_NO_CELL_MESSAGE, GRID_TOO_LOW_MESSAGE, POCKETS_FAILED_MESSAGE, SCOOPS_FAILED_MESSAGE } from "@/lib/shellGridLimits";
-import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, HALVES_HOLLOW_MESSAGE } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, HALVES_HOLLOW_MESSAGE, HOLLOW_TIME_UP_MESSAGE } from "@/lib/shellLimits";
 import { FLOOR_FAILED_MESSAGE, FLOOR_NEEDS_BOTTOM_MESSAGE, FLOOR_TOO_THICK_MESSAGE } from "@/lib/shellFloor";
 import { HOLLOW_GRID_PLAIN_ONLY, hollowGridSettings } from "@/lib/hollowGridLimits";
 import { RAILS_FAILED_MESSAGE, RAILS_NEED_SIDE_MESSAGE, RAILS_NO_ROOM_MESSAGE } from "@/lib/shellRailLimits";
@@ -621,6 +621,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
   if (rawError.includes(STACK_NOT_STRAIGHT_MESSAGE)) return t("shell.errorStackNotStraight");
   if (rawError.includes(STACK_FAILED_MESSAGE)) return t("shell.errorStackFailed");
   if (rawError.includes(HOLLOW_GRID_PLAIN_ONLY)) return t("shell.errorHollowGrid", { settings: hollowGridSettings(rawError) });
+  if (rawError.includes(HOLLOW_TIME_UP_MESSAGE)) return t("shell.errorTooSlow");
   if (
     rawError.includes("The walls cannot be this thick for this body") ||
     rawError.includes("Choose a thinner wall")

@@ -263,7 +263,7 @@ import { shellPocketOutlines } from "@/lib/shellWalls";
 import { RAILS_NEED_SIDE_MESSAGE, SHELL_RAIL_KINDS, clampShellRailSize, shellRailSeat } from "@/lib/shellRailLimits";
 import { DEFAULT_SHELL_SHELF_HEIGHT, DEFAULT_SHELL_SHELF_SPACING, clampShellShelfCount, clampShellShelfHeight, clampShellShelfSpacing, clampShellShelfWidth, shellShelfEntry } from "@/lib/shellShelfLimits";
 import { loftShellCavity } from "@/lib/loftShellCavity";
-import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_CLEARANCE, MAX_SHELL_OUTWARD_WALL, normalizeShellClearance, SHELL_SIDES, shellClearanceSides, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, HOLLOW_TIME_UP_MESSAGE, TOO_THICK_MESSAGE, MAX_SHELL_CLEARANCE, MAX_SHELL_OUTWARD_WALL, normalizeShellClearance, SHELL_SIDES, shellClearanceSides, shellInwardThickness, shellMaxThickness, shellOpeningsFor, shellOpenSides } from "@/lib/shellLimits";
 import { combineAbortSignals, createHollowWatch, HollowCalledOff, hollowCalledOff } from "@/lib/hollowCallOff";
 import { hollowedAlreadyRefusal } from "@/lib/hollowRoom";
 import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib/shellPreview";
@@ -13964,7 +13964,7 @@ export function LayerlingEditor({
       if (fromOutlines && cadWorkerCouldNot(error)) return fromOutlines;
       // "Too thick" too: on such a mesh the kernel often manages a hair-thin wall and nothing more.
       // For a body the kernel has exactly it is a real answer: a thinner wall comes out exact.
-      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
+      const cannot = error instanceof Error && [CANNOT_HOLLOW_MESSAGE, ...(exactBody ? [] : [TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE]), "Timed out waiting for the CAD worker"].some((message) => error.message.includes(message));
       if (!cannot || !byLevels || !shape.importedMesh) throw error;
       const hollow = await hollowByLevels().catch((reason: unknown) => {
         if (hollowCalledOff(reason)) kernelRefusalsRef.current.add(shape, thickness, openings, ask, { message: error.message });
@@ -14036,14 +14036,14 @@ export function LayerlingEditor({
       return await shellShapeExact(...args);
     } catch (error) {
       if (error instanceof HollowCalledOff) throw error;
-      const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE].some((message) => error.message.includes(message));
+      const refusal = !extras.outward && error instanceof Error && [CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE].some((message) => error.message.includes(message));
       if (extras.wanted?.aborted || extras.hardCancel?.aborted) {
         if (!extras.outward && calledOffRefusalLasts(shape, error)) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw new HollowCalledOff();
       }
       if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
       if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) {
-        // Too thick for a body the kernel has exactly: its answer, and the same one next time.
+        // Too thick for a body the kernel has exactly, or out of time over it: the same answer next time, without the wait.
         if (refusal && !shape.importedMesh) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw error;
       }

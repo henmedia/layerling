@@ -12,6 +12,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Your own copy starts again on a computer with 8 GB of memory (#3320, Hammer1954):** Started with the desktop shortcut or `npm run dev`, the server could run out of memory before the first page appeared ("JavaScript heap out of memory"). It no longer writes source maps, which took more than half of what it needed: its peak fell from over 3.6 GB to 1.4 GB. Developers who want them in the browser's debugger set `LAYERLING_DEV_SOURCE_MAPS=1`. The FAQ has a question about this message, in every language.
 
+- **Text: one line is enough in Text block, and Alt+Enter starts a new line (Discussion #3321, bunglesmate):** The properties with the **Text** field now stand above **Name list** and **Text block**; the block of lines stood on top before and was taken for the place to edit the text, where its button asked for at least two lines. With one line in it, the button now reads **Change text** and changes the text itself. Alt+Enter in the **Text** field opens **Text block** with a new line where the cursor stands, as in a spreadsheet cell. Each line stays a text of its own, with its own size and font if you like.
+
 - **Align: the dots stay in sight when you are zoomed in (Discussion #3318, uninteressant2026):** Close to the parts, a line of dots could lie outside the view or under the properties panel. Such a line now moves to another side of the selection that can be seen, and where no side fits, its dots move along the line to the edge of the view, in the same order and far enough apart to be picked. This holds for all three directions, in the perspective and the flat view and with a workplane set on a face. A line that is in sight stays where it was.
 
 - **User guide: the logo leads to the start page, and the footer is the start page's:** The logo and name at the top of every guide page lead to the start page; the word next to it still leads to the guide's overview, and on narrow screens stands under the name instead of being hidden. The footer carries the same links as the start page's, and **What's new?** opens the list there. The line about the forum above the footer is gone.
@@ -51,6 +53,8 @@ code still carries it - so a lower number further down is older, not newer.
 - **AI bridge (found in an audit):** A command that ends in an error no longer leaves a part of it done. The answer names every measure brought to a limit and every setting that changes nothing; damaged meshes, missing coordinates and unknown words are refused, and empty fields count as left out where that is safe. An object set down on a turned one is turned along with it, as with the **C** key.
 
 - **Own server (found in an audit):** A design too large for the PHP settings is answered with the setting to raise. Stricter check of folder names.
+
+- **Hollow: running out of time is no longer called a wall too thick** (found in an audit). On a slow or busy computer, Hollow could say that the walls cannot be this thick when the time was up before every way had been tried. It now says that it took too long.
 
 ## 2.0.0
 
