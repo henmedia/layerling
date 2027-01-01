@@ -838,7 +838,9 @@ function buildEnergyChainBody(brep: Brep, shape: WorkplaneShape, cache?: Map<str
 /** A screw boss, snap-fit or rib as its exact body, built and placed as the CAD worker does; a boss set as a hole is its pocket. */
 function buildEnclosureBody(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   const part = cadModifierEnclosureForShape(shape, { forStep: true });
-  return buildPlacedBody(brep, part, (kernel) => enclosurePartSolid(kernel, part!, { forStep: true }));
+  const built = buildPlacedBody(brep, part, (kernel) => enclosurePartSolid(kernel, part!, { forStep: true }));
+  // A tyre at the size its settings give is never a speck, and the kernel takes seconds to measure its tread.
+  return part?.kind === "tyre" && !part.stretch && "solid" in built ? { ...built, knownNonSpeckSolid: true } : built;
 }
 
 /** A Gridfinity bin or baseplate as its exact body, built and placed as the CAD worker does. */
