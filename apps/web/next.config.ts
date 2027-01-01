@@ -10,6 +10,10 @@ const buildCpus = Math.max(0, Math.floor(Number(process.env.LAYERLING_BUILD_CPUS
 // and the CI. `next build` then leaves out its own check of the types, the largest step of the static export
 // (26 of 55 s, 06.11.2026). Left unset - a build by hand, the deploy scripts - it checks them as before.
 const typesCheckedElsewhere = process.env.LAYERLING_TYPES_CHECKED === "1";
+// `next dev` writes a source map into every module: more than half of the server's memory. Next gives the server half of
+// the computer's memory, and with the maps a laptop with 8 GB ran out of it before the first page (#3320). So they are
+// left out, unless whoever looks for an error in the browser's debugger wants them: LAYERLING_DEV_SOURCE_MAPS=1.
+const devSourceMaps = process.env.LAYERLING_DEV_SOURCE_MAPS === "1";
 const extraAllowedDevOrigins = (process.env.LAYERLING_ALLOWED_DEV_ORIGINS ?? "")
   .split(",")
   .map((origin) => origin.trim())
@@ -66,6 +70,10 @@ const nextConfig: NextConfig = {
   // there; Next.js 15 ignores it for webpack builds (#217).
   turbopack: {},
   webpack: (config, { dev, isServer, webpack }) => {
+    // Setting `devtool` does not work here, Next puts its own back. The maps come from a plugin, and that can go.
+    if (dev && !devSourceMaps) {
+      config.plugins = config.plugins.filter((plugin: { constructor?: { name?: string } } | null) => plugin?.constructor?.name !== "EvalSourceMapDevToolPlugin");
+    }
     // What the browser of a production build gets of the languages: the start page's sentences first, the others with
     // the editor (scripts/start-page-sentences.mjs). The server, which writes the page, reads them whole.
     const splitsSentences = !dev && !isServer;
