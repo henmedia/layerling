@@ -92,6 +92,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "업데이트 가능: {version}",
   "newVersion.title": "layerling 새 버전이 준비되었습니다",
   "newVersion.body": "이 페이지는 {current} 버전으로 시작되었으며, 현재 서버에는 {latest} 버전이 있습니다. 전환하려면 새로고침하세요. 디자인은 이 브라우저에 보관되며, 열려 있는 디자인은 먼저 저장된 후 그대로 다시 열립니다.",
+  "newVersion.bodySameVersion": "이 페이지가 열려 있는 동안 서버의 {version} 버전이 개선되었습니다. 개선된 내용을 받으려면 새로고침하세요. 디자인은 이 브라우저에 보관되며, 열려 있는 디자인은 먼저 저장된 후 그대로 다시 열립니다.",
   "newVersion.titleMismatch": "이 페이지의 일부가 다른 버전에서 로드되었습니다",
   "newVersion.bodyMismatch": "나중에 불러온 파일이 나머지와 일치하지 않습니다. 보통 업데이트 직후나 이전 버전의 저장된 사본이 남아 있을 때 발생합니다. 해결하려면 새로고침하세요. 디자인은 이 브라우저에 보관되며, 열려 있는 디자인은 먼저 저장된 후 그대로 다시 열립니다.",
   "newVersion.reload": "저장 후 새로고침",

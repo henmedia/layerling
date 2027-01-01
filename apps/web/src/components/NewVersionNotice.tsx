@@ -18,10 +18,16 @@ export function NewVersionNotice() {
   const { latest, reason, later, reload, reloadAnyway, state } = useNewVersionNotice();
   if (!latest) return null;
   const news = highlightsAfter(RUNNING_VERSION, latest).slice(0, 4);
+  // An improvement put on the server without a new number: naming the same number twice read like a mistake (#3328).
+  const body = reason === "mismatch"
+    ? t("newVersion.bodyMismatch")
+    : latest.version === RUNNING_VERSION
+      ? t("newVersion.bodySameVersion", { version: shownVersion(latest.version) })
+      : t("newVersion.body", { current: shownVersion(RUNNING_VERSION), latest: shownVersion(latest.version) });
   return (
     <div className="new-version-notice" role="alertdialog" aria-labelledby="new-version-title" aria-describedby="new-version-body">
       <strong id="new-version-title">{reason === "mismatch" ? t("newVersion.titleMismatch") : t("newVersion.title")}</strong>
-      <p id="new-version-body">{reason === "mismatch" ? t("newVersion.bodyMismatch") : t("newVersion.body", { current: shownVersion(RUNNING_VERSION), latest: shownVersion(latest.version) })}</p>
+      <p id="new-version-body">{body}</p>
       {news.length > 0 ? (
         <ul>
           {news.map((entry) => (

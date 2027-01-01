@@ -102,6 +102,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Actualización disponible: {version}",
   "newVersion.title": "Hay una versión nueva de layerling",
   "newVersion.body": "Esta página se abrió con la versión {current} y el servidor ya tiene la {latest}. Recarga para cambiar de versión: tus diseños siguen en este navegador, y el que tienes abierto se guarda antes y vuelve tal como estaba.",
+  "newVersion.bodySameVersion": "La versión {version} se ha mejorado en el servidor mientras esta página estaba abierta. Recarga para recibir las mejoras: tus diseños siguen en este navegador, y el que tienes abierto se guarda antes y vuelve tal como estaba.",
   "newVersion.titleMismatch": "Parte de esta página es de otra versión",
   "newVersion.bodyMismatch": "Un archivo que esta página cargó más tarde no encaja con el resto; suele pasar tras una actualización o con una copia guardada de una versión anterior. Recarga para arreglarlo: tus diseños siguen en este navegador, y el que tienes abierto se guarda antes y vuelve tal como estaba.",
   "newVersion.reload": "Guardar y recargar",

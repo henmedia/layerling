@@ -92,6 +92,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Päivitys saatavilla: {version}",
   "newVersion.title": "Uusi versio layerling-ohjelmasta on valmis",
   "newVersion.body": "Tämä sivu käynnistyi versiolla {current}; palvelimella on nyt versio {latest}. Lataa sivu uudelleen vaihtaaksesi – suunnitelmasi säilyvät tässä selaimessa, ja avoinna oleva suunnitelma tallennetaan ensin ja palautuu juuri sellaisenaan.",
+  "newVersion.bodySameVersion": "Versiota {version} parannettiin palvelimella, kun tämä sivu oli auki. Lataa sivu uudelleen saadaksesi parannukset – suunnitelmasi säilyvät tässä selaimessa, ja avoinna oleva suunnitelma tallennetaan ensin ja palautuu juuri sellaisenaan.",
   "newVersion.titleMismatch": "Osa tästä sivusta on eri versiosta",
   "newVersion.bodyMismatch": "Tämän sivun myöhemmin lataama tiedosto ei vastaa muuta sivua, mikä johtuu yleensä päivityksestä tai tallennetusta vanhemman version kopiosta. Korjaa tilanne lataamalla sivu uudelleen – suunnitelmasi säilyvät tässä selaimessa, ja avoinna oleva suunnitelma tallennetaan ensin ja palautuu juuri sellaisenaan.",
   "newVersion.reload": "Tallenna ja lataa uudelleen",

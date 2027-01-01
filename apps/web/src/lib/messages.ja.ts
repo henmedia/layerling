@@ -100,6 +100,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "アップデートがあります: {version}",
   "newVersion.title": "layerlingの新しいバージョンが使えます",
   "newVersion.body": "このページはバージョン{current}で起動しましたが、サーバーには{latest}があります。再読みこみすると切り替わります。デザインはこのブラウザーに保存されており、開いているデザインは先に保存されるので、同じ状態でもどります。",
+  "newVersion.bodySameVersion": "このページを開いている間に、サーバーのバージョン{version}が改良されました。再読みこみすると改良版に切り替わります。デザインはこのブラウザーに保存されており、開いているデザインは先に保存されるので、同じ状態でもどります。",
   "newVersion.titleMismatch": "このページの一部が別のバージョンのものです",
   "newVersion.bodyMismatch": "このページが後から読みこんだファイルが他と合っていません。たいていは、アップデートの後や、古いバージョンのコピーが残っている場合に起こります。再読みこみすると直ります。デザインはこのブラウザーに保存されており、開いているデザインは先に保存されるので、同じ状態でもどります。",
   "newVersion.reload": "保存して再読みこみ",

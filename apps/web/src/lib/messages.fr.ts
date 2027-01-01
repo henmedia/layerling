@@ -95,6 +95,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.updateAvailable": "Mise à jour disponible : {version}",
   "newVersion.title": "Une nouvelle version de layerling est prête",
   "newVersion.body": "Cette page a démarré avec la version {current} ; le serveur a désormais {latest}. Rechargez pour changer : vos designs sont conservés dans ce navigateur, et celui que vous avez ouvert est enregistré d'abord et revient tel quel.",
+  "newVersion.bodySameVersion": "La version {version} a été améliorée sur le serveur pendant que cette page était ouverte. Rechargez pour obtenir les améliorations : vos designs sont conservés dans ce navigateur, et celui que vous avez ouvert est enregistré d'abord et revient tel quel.",
   "newVersion.titleMismatch": "Une partie de cette page provient d'une autre version",
   "newVersion.bodyMismatch": "Un fichier chargé ultérieurement sur cette page ne correspond pas au reste, généralement après une mise à jour ou avec une copie stockée d'une ancienne version. Rechargez pour résoudre le problème : vos designs sont conservés dans ce navigateur, et celui que vous avez ouvert est enregistré d'abord et revient tel quel.",
   "newVersion.reload": "Enregistrer et recharger",
