@@ -217,6 +217,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 移除的內容只是不在功能區中：命令搜尋（[[Ctrl]]+[[K]]）仍能找到它，它的快速鍵仍能執行它。群組旁邊的箭頭會把它在清單中上移或下移，也就是在功能區中移動；{{ui:workspace.ribbonResetOrder}}會恢復原來的順序。按鈕旁邊的箭頭以同樣方式在其群組內移動它。「說明」始終保留。「形狀」群組可以像其他群組一樣移動和移除；移除後，它的面板仍可從命令搜尋開啟。這個瀏覽器會記住你的選擇，它也會寫入 {{ui:workspace.exportSettings}} 的檔案。它適用於 3D 編輯器；草圖有自己的工具列。在那裡，只要 {{ui:editor.group.clipboard}} 和 {{ui:editor.group.history}} 在 3D 功能區中位於 {{ui:editor.group.shapes}} 之前，它們就排在最前面；移到 {{ui:editor.group.shapes}} 之後，它們就留在 {{ui:sketch.group.select}} 之後。
 
+移除過按鈕的群組會在下緣顯示一個小箭頭。把滑鼠停在上面或點按它，這些按鈕就在下方開啟，可以直接使用。在摺疊的群組中，箭頭位於開啟的框的邊緣。清單上方的{{ui:workspace.ribbonMore}}可以關閉箭頭。整個移除的群組沒有箭頭，簡易模式也沒有。
+
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。 清單頂端的{{ui:workspace.ribbonFoldAll}}一次摺疊所有群組，功能區保持簡短，每個群組在滑鼠移上時開啟；{{ui:workspace.ribbonUnfoldAll}}可復原。
 
 在功能區上也能直接操作：在群組名稱上按右鍵（平板上長按）。選單可以設定群組如何摺疊、向左或向右移動、從功能區移除，或開啟{{ui:ribbonMenu.settings}}。移除的群組可在設定中找回。簡單模式沒有這個選單。

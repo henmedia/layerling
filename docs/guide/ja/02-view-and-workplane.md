@@ -217,6 +217,8 @@ summary: シーンの中を動きまわったり、まっすぐ正面から見�
 
 外したものはリボンからなくなるだけで、コマンド検索（[[Ctrl]]+[[K]]）ではそのまま見つかりますし、キーボードショートカットでも動きます。グループの横の矢印でリストの上下に動かせ、それがそのままリボンでの位置になります。{{ui:workspace.ribbonResetOrder}}で最初の順番にもどります。ボタンの横の矢印も同じようにグループの中での順番を動かします。「ヘルプ」はいつでも残ります。「シェイプ」グループはほかのグループと同じように動かしたり外したりでき、外してもパネルはコマンド検索から開けます。この選び方はこのブラウザーに保存され、{{ui:workspace.exportSettings}}のファイルにも入ります。これが効くのは 3D エディターで、スケッチには専用のバーがあります。スケッチでは、3D リボンで{{ui:editor.group.clipboard}}と{{ui:editor.group.history}}が{{ui:editor.group.shapes}}より前にあるあいだは先頭に並び、{{ui:editor.group.shapes}}の後ろへ動かすと{{ui:sketch.group.select}}の後ろに並びます。
 
+ボタンを外したグループは、下端に小さな矢印を表示します。マウスを乗せるかタップすると、外したボタンがその下に開き、すぐに使えます。たたまれたグループでは、開いた枠の端に矢印が付きます。リストの上の{{ui:workspace.ribbonMore}}で矢印をオフにできます。グループごと外した場合とかんたんモードでは、矢印は出ません。
+
 グループのリストで{{ui:workspace.ribbonGroupShown}}の下にある{{ui:workspace.ribbonFold}}は、ウィンドウにすべてが入りきらないときにそのグループをどうするかを決めます。はじめは{{ui:workspace.ribbonFoldAuto}}で、あまり使われないグループから先にたたまれます。{{ui:workspace.ribbonFoldAlways}}は、広いウィンドウでも 1 つのボタンにたたんでおくので、場所をとらずにすぐ使えます。{{ui:workspace.ribbonFoldKeep}}は、ほかのすべてのグループがたたまれたあと最後にたたまれます。{{ui:workspace.ribbonResetOrder}}でこの設定も元にもどります。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}}、{{ui:editor.section.surface}}は 4 つの独立したグループで、それぞれ別々に動かしたり、たたんだり、外したりできます。 リストの上の{{ui:workspace.ribbonFoldAll}}はすべてのグループを一度にたたみます。リボンは短くなり、各グループはマウスを乗せると開きます。{{ui:workspace.ribbonUnfoldAll}}で元に戻ります。
 
 同じことはリボン上でもできます。グループ名を右クリック（タブレットでは長押し）すると、折りたたみ方の選択、左右への移動、リボンから外す操作、{{ui:ribbonMenu.settings}}を開く操作ができるメニューが出ます。外したグループは設定で戻せます。シンプルモードにはこのメニューはありません。
