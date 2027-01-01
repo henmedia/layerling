@@ -5833,7 +5833,7 @@ function SketchImageInspector({
       </div>
       <div className="sketch-image-preview-card">
         <img src={image.dataUrl} alt="" />
-        <span>{image.pixelWidth} × {image.pixelHeight} px</span>
+        <span dir="ltr">{image.pixelWidth} × {image.pixelHeight} px</span>
       </div>
       <div className="property-card sketch-image-calibrate-card">
         <div className="property-list">
