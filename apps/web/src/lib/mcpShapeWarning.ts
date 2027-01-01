@@ -96,7 +96,9 @@ export function mcpShapeWarning(
     if (layout.warnings.includes("thin")) {
       notes.push(translate("en", "latticeTower.thin", { width: formatLengthEn(LATTICE_TOWER_THIN, workspace, 2) }));
     }
-    if (layout.warnings.includes("noBolts")) notes.push(translate("en", "latticeTower.noBolts"));
+    if (layout.warnings.includes("noBolts")) {
+      notes.push(translate("en", layout.settings.towerPart === "wallBracket" ? "latticeTower.noBracketBolts" : "latticeTower.noBolts"));
+    }
     if (layout.warnings.includes("noPins")) notes.push(translate("en", "latticeTower.noPins"));
     if (layout.warnings.includes("noPinsLean")) notes.push(translate("en", "latticeTower.noPinsLean"));
     if (layout.warnings.includes("steep")) notes.push(translate("en", "latticeTower.steep", { width: formatLengthEn(Math.round(layout.faceTop * 100) / 100, workspace, 2) }));
