@@ -2,11 +2,13 @@
   {
     "title": {
       "en": "Threads: the matching part at a click",
-      "de": "Gewinde: das passende Gegenstück mit einem Klick"
+      "de": "Gewinde: das passende Gegenstück mit einem Klick",
+      "da": "Gevind: den passende del med ét klik"
     },
     "body": {
       "en": "Made a threaded rod and need the nut for it? Click Make the matching part in its settings. The nut appears next to it with the same diameter, pitch and direction, and the clearance is already included. It works the other way round too: a nut or a tapped hole gets its threaded rod.\n\nMeasuring a printed thread? The line under Diameter now says what your caliper should show, in the grooves and across the tips.",
-      "de": "Du hast eine Gewindestange und brauchst die Mutter dazu? Klicke in den Einstellungen auf „Passendes Gegenstück“. Die Mutter erscheint daneben, mit gleichem Durchmesser, gleicher Steigung und gleicher Drehrichtung, und das Spiel ist schon dabei. Das geht auch andersherum: Eine Mutter oder ein Gewindeloch bekommt die passende Gewindestange.\n\nDu misst ein gedrucktes Gewinde nach? Die Zeile unter „Durchmesser“ sagt jetzt, was dein Messschieber zeigen soll, in den Rillen und an den Spitzen."
+      "de": "Du hast eine Gewindestange und brauchst die Mutter dazu? Klicke in den Einstellungen auf „Passendes Gegenstück“. Die Mutter erscheint daneben, mit gleichem Durchmesser, gleicher Steigung und gleicher Drehrichtung, und das Spiel ist schon dabei. Das geht auch andersherum: Eine Mutter oder ein Gewindeloch bekommt die passende Gewindestange.\n\nDu misst ein gedrucktes Gewinde nach? Die Zeile unter „Durchmesser“ sagt jetzt, was dein Messschieber zeigen soll, in den Rillen und an den Spitzen.",
+      "da": "Har du lavet en gevindstang og mangler møtrikken til den? Klik på »Lav den passende del« i dens indstillinger. Møtrikken kommer ved siden af med samme diameter, stigning og retning, og spillerummet er allerede regnet med. Det virker også den anden vej: En møtrik eller et gevindhul får sin gevindstang.\n\nMåler du et printet gevind efter? Linjen under »Diameter« siger nu, hvad din skydelære skal vise, i rillerne og fra spids til spids."
     },
     "image": {
       "file": "thread-counterpart.jpg",
