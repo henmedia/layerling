@@ -23468,6 +23468,19 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   cursor: grabbing;
 }
 
+/* On a phone a dot is 11 px wide: a finger takes it from a wider ring around it. */
+.light-letters-reach {
+  display: none;
+  fill: transparent;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .light-letters-reach {
+    display: inline;
+  }
+}
+
 .light-letters-places {
   display: flex;
   flex-wrap: wrap;
