@@ -165,7 +165,7 @@ function normalizeLabels(input: unknown): ToolInsertLabel[] {
 }
 
 /** A grip recess's own depth within its limits, or 0 (as deep as the pockets) for none, nothing above 0 or no number. */
-function normalizeGripDepth(input: unknown) {
+export function normalizeToolInsertGripDepth(input: unknown) {
   const depth = hundredth(within(input, 0, MAX_TOOL_INSERT_GRIP_DEPTH, 0));
   return depth > 0 ? Math.max(MIN_TOOL_INSERT_GRIP_DEPTH, depth) : 0;
 }
@@ -188,7 +188,7 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
     depth: hundredth(within(input?.depth, MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE, base.depth)),
     cornerRadius: hundredth(within(input?.cornerRadius, 0, MAX_TOOL_INSERT_CORNER_RADIUS, base.cornerRadius)),
     gripDiameter: hundredth(within(input?.gripDiameter, MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP, base.gripDiameter)),
-    gripDepth: normalizeGripDepth(input?.gripDepth),
+    gripDepth: normalizeToolInsertGripDepth(input?.gripDepth),
     gripShape: input?.gripShape === "round" ? "round" : "straight",
     grips: grips
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
@@ -764,9 +764,10 @@ export function toolInsertPocketDepth(settings: ToolInsertSettings, plan: ToolIn
  */
 export function toolInsertGripDepth(settings: ToolInsertSettings, plan: ToolInsertPlan) {
   const pocket = toolInsertPocketDepth(settings, plan);
-  if (!settings.gripDepth) return pocket;
+  const own = normalizeToolInsertGripDepth(settings.gripDepth);
+  if (!own) return pocket;
   const most = plan.height - (plan.cells ? GRIDFINITY_FOOT_HEIGHT : 0) - MIN_TOOL_INSERT_FLOOR;
-  return hundredth(Math.min(settings.gripDepth, Math.max(pocket, most)));
+  return hundredth(Math.min(own, Math.max(pocket, most)));
 }
 
 /** The grip recesses that reach into the insert, each as the middle of its round on the insert, in mm from the insert's middle. */

@@ -6150,7 +6150,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "45°-ban letöri a fészkek felső éleit, így a szerszám könnyebben a helyére csúszik. 0: egyenes él.",
   "toolInsert.gripDepth": "Ujjmélyedések mélysége",
   "toolInsert.gripDepthHint": "0 esetén az ujjmélyedések olyan mélyek, mint a fészkek.",
-  "toolInsert.gripDepthHeld": "Az ujjmélyedések mélysége {depth} lesz, hogy 0,6 mm fenék maradjon alattuk. Vastagabb fenékkel több hely van.",
+  "toolInsert.gripDepthHeld": "Az ujjmélyedések mélysége {depth} mm lesz, hogy 0,6 mm fenék maradjon alattuk. Vastagabb fenékkel több hely van.",
   "toolInsert.gripShape": "Ujjmélyedések formája",
   "toolInsert.gripShape.straight": "Egyenes",
   "toolInsert.gripShape.round": "Kerek",

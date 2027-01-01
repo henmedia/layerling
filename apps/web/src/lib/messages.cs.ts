@@ -6458,7 +6458,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "toolInsert.chamferHint": "Srazí horní hrany lůžek pod úhlem 45°, aby nástroj snáz zapadl dovnitř. 0: ostrá hrana.",
   "toolInsert.gripDepth": "Hloubka prohlubní pro prsty",
   "toolInsert.gripDepthHint": "Při 0 jsou prohlubně pro prsty stejně hluboké jako lůžka.",
-  "toolInsert.gripDepthHeld": "Prohlubně budou hluboké {depth}, aby pod nimi zůstalo 0,6 mm dna. Silnější dno dá víc místa.",
+  "toolInsert.gripDepthHeld": "Prohlubně budou hluboké {depth} mm, aby pod nimi zůstalo 0,6 mm dna. Silnější dno dá víc místa.",
   "toolInsert.gripShape": "Tvar prohlubní pro prsty",
   "toolInsert.gripShape.straight": "Rovné",
   "toolInsert.gripShape.round": "Kulaté",

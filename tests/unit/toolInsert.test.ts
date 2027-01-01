@@ -307,6 +307,9 @@ describe("toolInsertPlan", () => {
     expect(depth({ gripDepth: 120, floor: 20 })).toBe(29.4);
     // With the thinnest floor there is no room below the pockets, but the recesses still reach their floor.
     expect(depth({ gripDepth: 120, floor: 0.6 })).toBe(10);
+    // Settings not brought within their limits yet read as the insert is built: 0.25 as 0.5, next to nothing as the pockets.
+    const raw = { ...TOOL_INSERT_DEFAULTS, pocketDepth: 10 };
+    expect([0.25, 0.004].map((gripDepth) => toolInsertGripDepth({ ...raw, gripDepth }, toolInsertPlan(raw, box)))).toEqual([0.5, 10]);
     // A bin of 21 mm, its feet 4.75 mm high.
     expect(depth({ gripDepth: 120, base: "gridfinity" })).toBe(15.65);
     expect(depth({ gripDepth: 12, base: "gridfinity" })).toBe(12);

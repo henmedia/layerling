@@ -6144,7 +6144,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "포켓 윗모서리를 45°로 모따기해 공구가 더 쉽게 들어가게 합니다. 0: 직각 모서리.",
   "toolInsert.gripDepth": "손가락 홈 깊이",
   "toolInsert.gripDepthHint": "0이면 손가락 홈이 포켓과 같은 깊이가 됩니다.",
-  "toolInsert.gripDepthHeld": "아래에 바닥이 0.6 mm 남도록 손가락 홈의 깊이는 {depth}이(가) 됩니다. 바닥이 두꺼우면 더 깊게 할 수 있습니다.",
+  "toolInsert.gripDepthHeld": "아래에 바닥이 0.6 mm 남도록 손가락 홈의 깊이는 {depth} mm가 됩니다. 바닥이 두꺼우면 더 깊게 할 수 있습니다.",
   "toolInsert.gripShape": "손가락 홈 모양",
   "toolInsert.gripShape.straight": "직선",
   "toolInsert.gripShape.round": "둥글게",

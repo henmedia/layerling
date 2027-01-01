@@ -6356,7 +6356,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Teșește la 45° marginile de sus ale locașurilor, ca unealta să intre mai ușor. 0: margine dreaptă.",
   "toolInsert.gripDepth": "Adâncimea scobiturilor pentru deget",
   "toolInsert.gripDepthHint": "La 0, scobiturile pentru deget sunt la fel de adânci ca locașurile.",
-  "toolInsert.gripDepthHeld": "Scobiturile vor avea adâncimea de {depth}, ca să rămână 0,6 mm de fund sub ele. Un fund mai gros lasă loc pentru mai mult.",
+  "toolInsert.gripDepthHeld": "Scobiturile vor avea adâncimea de {depth} mm, ca să rămână 0,6 mm de fund sub ele. Un fund mai gros lasă loc pentru mai mult.",
   "toolInsert.gripShape": "Forma scobiturilor pentru deget",
   "toolInsert.gripShape.straight": "Drepte",
   "toolInsert.gripShape.round": "Rotunde",

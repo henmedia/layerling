@@ -6161,7 +6161,7 @@ export const MESSAGES_EN = {
   "toolInsert.chamferHint": "Bevels the pockets' top edges at 45°, so a tool drops in more easily. 0: a square edge.",
   "toolInsert.gripDepth": "Grip recess depth",
   "toolInsert.gripDepthHint": "0 makes the grip recesses as deep as the pockets.",
-  "toolInsert.gripDepthHeld": "The grip recesses become {depth} deep, so a floor of 0.6 mm stays under them. A thicker floor makes room for more.",
+  "toolInsert.gripDepthHeld": "The grip recesses become {depth} mm deep, so a floor of 0.6 mm stays under them. A thicker floor makes room for more.",
   "toolInsert.gripShape": "Grip recess shape",
   "toolInsert.gripShape.straight": "Straight",
   "toolInsert.gripShape.round": "Round",

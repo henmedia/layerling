@@ -6709,7 +6709,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Снимает фаску 45° с верхних краёв гнёзд, чтобы инструмент легче входил на место. 0: прямой край.",
   "toolInsert.gripDepth": "Глубина выемок для пальца",
   "toolInsert.gripDepthHint": "При 0 выемки такой же глубины, как гнёзда.",
-  "toolInsert.gripDepthHeld": "Глубина выемок будет {depth}, чтобы под ними осталось 0,6 мм дна. Более толстое дно даёт больше места.",
+  "toolInsert.gripDepthHeld": "Глубина выемок будет {depth} мм, чтобы под ними осталось 0,6 мм дна. Более толстое дно даёт больше места.",
   "toolInsert.gripShape": "Форма выемок для пальца",
   "toolInsert.gripShape.straight": "Прямые",
   "toolInsert.gripShape.round": "Круглые",

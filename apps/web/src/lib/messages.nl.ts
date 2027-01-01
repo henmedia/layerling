@@ -6161,7 +6161,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "toolInsert.chamferHint": "Schuint de bovenranden van de uitsparingen onder 45° af, zodat het gereedschap er makkelijker in valt. 0: rechte rand.",
   "toolInsert.gripDepth": "Diepte van de greepuitsparingen",
   "toolInsert.gripDepthHint": "0 maakt de greepuitsparingen even diep als de uitsparingen voor het gereedschap.",
-  "toolInsert.gripDepthHeld": "De greepuitsparingen worden {depth} diep, zodat er 0,6 mm bodem onder blijft. Een dikkere bodem geeft ruimte voor meer.",
+  "toolInsert.gripDepthHeld": "De greepuitsparingen worden {depth} mm diep, zodat er 0,6 mm bodem onder blijft. Een dikkere bodem geeft ruimte voor meer.",
   "toolInsert.gripShape": "Vorm van de greepuitsparingen",
   "toolInsert.gripShape.straight": "Recht",
   "toolInsert.gripShape.round": "Rond",

@@ -6534,7 +6534,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Affaser lommernes øverste kanter i 45°, så værktøjet lettere falder på plads. 0: lige kant.",
   "toolInsert.gripDepth": "Fingergrebenes dybde",
   "toolInsert.gripDepthHint": "0 gør fingergrebene lige så dybe som lommerne.",
-  "toolInsert.gripDepthHeld": "Fingergrebene bliver {depth} dybe, så der er 0,6 mm bund tilbage under dem. En tykkere bund giver plads til mere.",
+  "toolInsert.gripDepthHeld": "Fingergrebene bliver {depth} mm dybe, så der er 0,6 mm bund tilbage under dem. En tykkere bund giver plads til mere.",
   "toolInsert.gripShape": "Fingergrebenes form",
   "toolInsert.gripShape.straight": "Lige",
   "toolInsert.gripShape.round": "Runde",

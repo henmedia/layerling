@@ -6245,7 +6245,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Smussa a 45° i bordi superiori delle sedi, così l'utensile entra più facilmente. 0: spigolo vivo.",
   "toolInsert.gripDepth": "Profondità degli incavi per le dita",
   "toolInsert.gripDepthHint": "Con 0 gli incavi per le dita sono profondi quanto le sedi.",
-  "toolInsert.gripDepthHeld": "Gli incavi saranno profondi {depth}, così sotto restano 0,6 mm di fondo. Un fondo più spesso lascia più spazio.",
+  "toolInsert.gripDepthHeld": "Gli incavi saranno profondi {depth} mm, così sotto restano 0,6 mm di fondo. Un fondo più spesso lascia più spazio.",
   "toolInsert.gripShape": "Forma degli incavi per le dita",
   "toolInsert.gripShape.straight": "Dritti",
   "toolInsert.gripShape.round": "Tondi",

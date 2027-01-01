@@ -6820,7 +6820,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "يشطف الحواف العلوية للجيوب بزاوية 45° لتسقط الأداة فيها بسهولة أكبر. 0: حافة قائمة.",
   "toolInsert.gripDepth": "عمق المسكة",
   "toolInsert.gripDepthHint": "عند 0 تكون تجاويف الإمساك بعمق الجيوب.",
-  "toolInsert.gripDepthHeld": "سيكون عمق تجاويف الإمساك {depth} لتبقى تحتها أرضية بسماكة 0.6 مم. الأرضية الأسمك تتيح عمقًا أكبر.",
+  "toolInsert.gripDepthHeld": "سيكون عمق تجاويف الإمساك {depth} مم لتبقى تحتها أرضية بسماكة 0.6 مم. الأرضية الأسمك تتيح عمقًا أكبر.",
   "toolInsert.gripShape": "شكل المسكة",
   "toolInsert.gripShape.straight": "مستقيم",
   "toolInsert.gripShape.round": "مستدير",

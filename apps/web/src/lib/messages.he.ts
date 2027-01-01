@@ -6345,7 +6345,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "משפע את השוליים העליונים של הכיסים ב־45° כדי שהכלי ייכנס בקלות רבה יותר. 0: שוליים ישרים.",
   "toolInsert.gripDepth": "עומק שקע האחיזה",
   "toolInsert.gripDepthHint": "ב-0 שקעי האחיזה עמוקים כמו הכיסים.",
-  "toolInsert.gripDepthHeld": "עומק שקעי האחיזה יהיה {depth}, כדי שתישאר מתחתם רצפה של 0.6 מ״מ. רצפה עבה יותר מפנה מקום לעומק נוסף.",
+  "toolInsert.gripDepthHeld": "עומק שקעי האחיזה יהיה {depth} מ״מ, כדי שתישאר מתחתם רצפה של 0.6 מ״מ. רצפה עבה יותר מפנה מקום לעומק נוסף.",
   "toolInsert.gripShape": "צורת שקע האחיזה",
   "toolInsert.gripShape.straight": "ישר",
   "toolInsert.gripShape.round": "עגול",

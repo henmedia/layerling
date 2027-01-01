@@ -6112,7 +6112,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "將凹槽上緣倒成 45° 斜角，工具更容易放進去。0：直角邊。",
   "toolInsert.gripDepth": "指槽深度",
   "toolInsert.gripDepthHint": "設為 0 時，指槽與凹槽同深。",
-  "toolInsert.gripDepthHeld": "指槽深度將為 {depth}，以便下方保留 0.6 mm 的底面。底面更厚，指槽就能更深。",
+  "toolInsert.gripDepthHeld": "指槽深度將為 {depth} mm，以便下方保留 0.6 mm 的底面。底面更厚，指槽就能更深。",
   "toolInsert.gripShape": "指槽形狀",
   "toolInsert.gripShape.straight": "直壁",
   "toolInsert.gripShape.round": "圓弧",

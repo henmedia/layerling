@@ -6159,7 +6159,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Biseaute à 45° les bords supérieurs des logements, pour que l'outil s'y glisse plus facilement. 0 : arête vive.",
   "toolInsert.gripDepth": "Profondeur des encoches pour les doigts",
   "toolInsert.gripDepthHint": "0 rend les encoches aussi profondes que les logements.",
-  "toolInsert.gripDepthHeld": "Les encoches auront {depth} de profondeur, pour garder 0,6 mm de fond en dessous. Un fond plus épais laisse plus de place.",
+  "toolInsert.gripDepthHeld": "Les encoches auront {depth} mm de profondeur, pour garder 0,6 mm de fond en dessous. Un fond plus épais laisse plus de place.",
   "toolInsert.gripShape": "Forme des encoches pour les doigts",
   "toolInsert.gripShape.straight": "Droites",
   "toolInsert.gripShape.round": "Rondes",

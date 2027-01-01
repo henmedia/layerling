@@ -30367,13 +30367,14 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         const shape = canonicalizeShape({ ...built, ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}) });
         commitShapes([...currentShapes(), shape], shape.id, t("status.toolInsertAdded"));
+        const gripsCut = toolInsertGripPlaces(settings, plan).length;
         return {
           object: mcpShapeSummary(shape),
           pockets: outline.rings.length,
           size: { width: plan.width, depth: plan.depth, height: plan.height },
           ...(plan.cells ? { cells: plan.cells } : {}),
-          grips: toolInsertGripPlaces(settings, plan).length,
-          ...(settings.grips.length ? { gripDepth: toolInsertGripDepth(settings, plan) } : {}),
+          grips: gripsCut,
+          ...(gripsCut ? { gripDepth: toolInsertGripDepth(settings, plan) } : {}),
           pocketPlaces: mcpToolInsertPockets(outline, settings, order),
           sensitivity: settings.sensitivity,
           ...(sheet ? { sheet } : {}),

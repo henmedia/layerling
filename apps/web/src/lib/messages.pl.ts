@@ -6496,7 +6496,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Fazuje górne krawędzie gniazd pod kątem 45°, by narzędzie łatwiej wpadało na miejsce. 0: prosta krawędź.",
   "toolInsert.gripDepth": "Głębokość wgłębień na palec",
   "toolInsert.gripDepthHint": "Przy 0 wgłębienia na palec są tak głębokie jak gniazda.",
-  "toolInsert.gripDepthHeld": "Wgłębienia będą miały głębokość {depth}, żeby zostało pod nimi 0,6 mm dna. Grubsze dno daje więcej miejsca.",
+  "toolInsert.gripDepthHeld": "Wgłębienia będą miały głębokość {depth} mm, żeby zostało pod nimi 0,6 mm dna. Grubsze dno daje więcej miejsca.",
   "toolInsert.gripShape": "Kształt wgłębień na palec",
   "toolInsert.gripShape.straight": "Proste",
   "toolInsert.gripShape.round": "Okrągłe",

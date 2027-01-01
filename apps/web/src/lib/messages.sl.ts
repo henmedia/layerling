@@ -10289,7 +10289,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Posname zgornje robove ležišč pod 45°, da orodje laže pade na mesto. 0: raven rob.",
   "toolInsert.gripDepth": "Globina vdolbin za prste",
   "toolInsert.gripDepthHint": "Pri 0 so vdolbine za prste tako globoke kot ležišča.",
-  "toolInsert.gripDepthHeld": "Vdolbine bodo globoke {depth}, da pod njimi ostane 0,6 mm dna. Debelejše dno naredi več prostora.",
+  "toolInsert.gripDepthHeld": "Vdolbine bodo globoke {depth} mm, da pod njimi ostane 0,6 mm dna. Debelejše dno naredi več prostora.",
   "toolInsert.gripShape": "Oblika vdolbin za prste",
   "toolInsert.gripShape.straight": "Ravne",
   "toolInsert.gripShape.round": "Okrogle",

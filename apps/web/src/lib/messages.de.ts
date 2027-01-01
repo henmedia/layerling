@@ -6160,7 +6160,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "toolInsert.chamferHint": "Schrägt die oberen Kanten der Mulden um 45° ab, damit das Werkzeug leichter hineinfällt. 0: gerade Kante.",
   "toolInsert.gripDepth": "Tiefe der Griffmulden",
   "toolInsert.gripDepthHint": "0 macht die Griffmulden so tief wie die Mulden der Werkzeuge.",
-  "toolInsert.gripDepthHeld": "Die Griffmulden werden {depth} tief, damit 0,6 mm Boden darunter bleiben. Ein dickerer Boden macht Platz für mehr.",
+  "toolInsert.gripDepthHeld": "Die Griffmulden werden {depth} mm tief, damit 0,6 mm Boden darunter bleiben. Ein dickerer Boden macht Platz für mehr.",
   "toolInsert.gripShape": "Form der Griffmulden",
   "toolInsert.gripShape.straight": "Gerade",
   "toolInsert.gripShape.round": "Rund",

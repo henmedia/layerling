@@ -166,6 +166,14 @@ describe("the window", () => {
     expect(create.mock.calls[0][1].gripDepth).toBe(6);
     set(field, "20");
     expect(find(host, "tool-insert-grip-depth-held")!.textContent).toMatch(/11\.4/);
+    // Between 0 and the least depth there is nothing: typed in the field, it becomes the least.
+    const typed = host.querySelector<HTMLInputElement>('input[type="text"][aria-label="Grip recess depth"]') ?? field.closest(".edge-modifier-field")!.querySelector<HTMLInputElement>('input:not([type="range"])')!;
+    act(() => typed.focus());
+    set(typed, "0.2");
+    act(() => typed.blur());
+    await click(host, "tool-insert-ok");
+    expect(create.mock.calls[1][1].gripDepth).toBe(0.5);
+    expect(field.value).toBe("0.5");
     // Picking the standard settings takes the depth back to the pockets'.
     set(find<HTMLSelectElement>(host, "tool-insert-preset")!, "standard");
     expect(field.value).toBe("0");

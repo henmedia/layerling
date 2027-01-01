@@ -6252,7 +6252,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Fasar fickornas överkanter i 45° så att verktyget lättare faller på plats. 0: rak kant.",
   "toolInsert.gripDepth": "Greppurtagens djup",
   "toolInsert.gripDepthHint": "0 gör greppurtagen lika djupa som fickorna.",
-  "toolInsert.gripDepthHeld": "Greppurtagen blir {depth} djupa, så att 0,6 mm botten finns kvar under dem. En tjockare botten ger plats för mer.",
+  "toolInsert.gripDepthHeld": "Greppurtagen blir {depth} mm djupa, så att 0,6 mm botten finns kvar under dem. En tjockare botten ger plats för mer.",
   "toolInsert.gripShape": "Greppurtagens form",
   "toolInsert.gripShape.straight": "Raka",
   "toolInsert.gripShape.round": "Runda",

@@ -6144,7 +6144,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "ลบมุมขอบบนของหลุมที่ 45° เพื่อให้วางเครื่องมือลงได้ง่ายขึ้น 0: ขอบตรง",
   "toolInsert.gripDepth": "ความลึกร่องนิ้ว",
   "toolInsert.gripDepthHint": "ค่า 0 ทำให้ร่องนิ้วลึกเท่ากับหลุม",
-  "toolInsert.gripDepthHeld": "ร่องนิ้วจะลึก {depth} เพื่อให้เหลือพื้นด้านล่าง 0.6 mm พื้นที่หนาขึ้นจะทำให้ร่องลึกได้มากขึ้น",
+  "toolInsert.gripDepthHeld": "ร่องนิ้วจะลึก {depth} mm เพื่อให้เหลือพื้นด้านล่าง 0.6 mm พื้นที่หนาขึ้นจะทำให้ร่องลึกได้มากขึ้น",
   "toolInsert.gripShape": "รูปทรงร่องนิ้ว",
   "toolInsert.gripShape.straight": "ตรง",
   "toolInsert.gripShape.round": "กลม",

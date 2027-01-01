@@ -6144,7 +6144,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Viistää taskujen yläreunat 45°:n kulmaan, jotta työkalu putoaa paikalleen helpommin. 0: suora reuna.",
   "toolInsert.gripDepth": "Sormikolon syvyys",
   "toolInsert.gripDepthHint": "Arvolla 0 sormikolot ovat yhtä syviä kuin taskut.",
-  "toolInsert.gripDepthHeld": "Sormikolojen syvyydeksi tulee {depth}, jotta niiden alle jää 0,6 mm pohjaa. Paksumpi pohja antaa lisää tilaa.",
+  "toolInsert.gripDepthHeld": "Sormikolojen syvyydeksi tulee {depth} mm, jotta niiden alle jää 0,6 mm pohjaa. Paksumpi pohja antaa lisää tilaa.",
   "toolInsert.gripShape": "Sormikolojen muoto",
   "toolInsert.gripShape.straight": "Suora",
   "toolInsert.gripShape.round": "Pyöreä",

@@ -6144,7 +6144,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Menyerongkan tepi atas poket pada 45° supaya alat lebih mudah masuk. 0: tepi tegak.",
   "toolInsert.gripDepth": "Kedalaman lekuk pegangan",
   "toolInsert.gripDepthHint": "0 menjadikan lekuk pegangan sedalam poket.",
-  "toolInsert.gripDepthHeld": "Lekuk pegangan akan menjadi {depth} dalamnya, supaya lantai 0.6 mm kekal di bawahnya. Lantai yang lebih tebal memberi lebih ruang.",
+  "toolInsert.gripDepthHeld": "Lekuk pegangan akan menjadi {depth} mm dalamnya, supaya lantai 0.6 mm kekal di bawahnya. Lantai yang lebih tebal memberi lebih ruang.",
   "toolInsert.gripShape": "Bentuk lekuk pegangan",
   "toolInsert.gripShape.straight": "Lurus",
   "toolInsert.gripShape.round": "Bulat",

@@ -6260,7 +6260,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "toolInsert.chamferHint": "Achaflana a 45° los bordes superiores de los alojamientos para que la herramienta entre con más facilidad. 0: borde recto.",
   "toolInsert.gripDepth": "Profundidad de los huecos para los dedos",
   "toolInsert.gripDepthHint": "Con 0, los huecos para los dedos son tan profundos como los alojamientos.",
-  "toolInsert.gripDepthHeld": "Los huecos tendrán {depth} de profundidad, para que queden 0,6 mm de fondo debajo. Un fondo más grueso deja sitio para más.",
+  "toolInsert.gripDepthHeld": "Los huecos tendrán {depth} mm de profundidad, para que queden 0,6 mm de fondo debajo. Un fondo más grueso deja sitio para más.",
   "toolInsert.gripShape": "Forma de los huecos para los dedos",
   "toolInsert.gripShape.straight": "Rectos",
   "toolInsert.gripShape.round": "Redondos",

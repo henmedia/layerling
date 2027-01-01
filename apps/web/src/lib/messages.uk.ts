@@ -6697,7 +6697,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "toolInsert.chamferHint": "Скошує верхні ребра заглиблень під кутом 45°, щоб інструмент легше лягав на місце. 0: прямий край.",
   "toolInsert.gripDepth": "Глибина заглиблення для пальців",
   "toolInsert.gripDepthHint": "За 0 заглиблення для пальців такі самі глибокі, як заглиблення для інструментів.",
-  "toolInsert.gripDepthHeld": "Глибина заглиблень для пальців буде {depth}, щоб під ними лишилося 0,6 мм дна. Товще дно дає більше місця.",
+  "toolInsert.gripDepthHeld": "Глибина заглиблень для пальців буде {depth} мм, щоб під ними лишилося 0,6 мм дна. Товще дно дає більше місця.",
   "toolInsert.gripShape": "Форма заглиблення для пальців",
   "toolInsert.gripShape.straight": "Пряма",
   "toolInsert.gripShape.round": "Кругла",
