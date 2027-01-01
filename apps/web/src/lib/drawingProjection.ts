@@ -393,13 +393,15 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       const a = points[edgeStart[edge]]!, b = points[edgeEnd[edge]]!, source = edgeSource[edge]!;
       const length = Math.hypot(b.x - a.x, b.y - a.y);
       if (length < 1e-6) return;
+      // All looks spent, on a lattice of thousands of crossing bars: not even searched any more.
+      if (looksLeft <= 0) { add(a, b, source); return; }
       const crossed = crossings!(at);
       // Right under another edge, as a wall's lower edge seen along the wall, it is covered by that one's line.
       const covered = (t: number) => crossed.under.some(([from, to]) => t > from && t < to);
       const wholly = crossed.under.some(([from, to]) => from * length <= tolerance && (1 - to) * length <= tolerance);
       if (wholly) { emit(a, b, source, true); return; }
       const found = [...crossed.found, ...piercings(a, b)].sort((p, q) => p - q);
-      if (found.length > looksLeft) { add(a, b, source); return; }
+      if (found.length > looksLeft) { looksLeft = 0; add(a, b, source); return; }
       // Crossings closer together than a look could tell apart count as one.
       const cuts: number[] = [];
       for (const t of found) if ((t - (cuts.length ? cuts[cuts.length - 1]! : 0)) * length > tolerance * 4 && (1 - t) * length > tolerance * 4) cuts.push(t);
