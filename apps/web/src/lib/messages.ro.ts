@@ -4372,7 +4372,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Ascunde platforma",
   "plates.show": "Arată platforma",
   "plates.hideHint": "Ascunde toate corpurile de pe {label}. Shift+clic: ascunde toate celelalte platforme. Corpurile ascunse nu sunt exportate.",
-  "plates.showHint": "Arată toate corpurile de pe {label}. Shift+clic: arată din nou celelalte platforme. Corpurile ascunse nu sunt exportate.",
+  "plates.showHint": "Arată toate corpurile de pe {label}. Shift+clic: arată doar această platformă. Corpurile ascunse nu sunt exportate.",
   "plates.hideEmpty": "Această platformă nu are corpuri de ascuns.",
   "plates.hideOthers": "Ascunde celelalte platforme",
   "plates.noOtherBodies": "Nu există corpuri pe celelalte platforme.",

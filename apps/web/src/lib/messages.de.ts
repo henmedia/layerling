@@ -4191,7 +4191,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "plates.hide": "Platte ausblenden",
   "plates.show": "Platte einblenden",
   "plates.hideHint": "Alle Körper auf {label} ausblenden. Umschalt+Klick: alle anderen Platten ausblenden. Ausgeblendetes wird nicht exportiert.",
-  "plates.showHint": "Alle Körper auf {label} einblenden. Umschalt+Klick: die anderen Platten wieder einblenden. Ausgeblendetes wird nicht exportiert.",
+  "plates.showHint": "Alle Körper auf {label} einblenden. Umschalt+Klick: nur diese Platte zeigen. Ausgeblendetes wird nicht exportiert.",
   "plates.hideEmpty": "Auf dieser Platte stehen keine Körper zum Ausblenden.",
   "plates.hideOthers": "Andere Platten ausblenden",
   "plates.noOtherBodies": "Auf den anderen Platten stehen keine Körper.",

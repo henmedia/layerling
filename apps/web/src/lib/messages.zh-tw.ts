@@ -4143,7 +4143,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "plates.hide": "隱藏列印板",
   "plates.show": "顯示列印板",
   "plates.hideHint": "隱藏{label}上的所有實體。Shift+點擊：隱藏所有其他列印板。隱藏的實體不會匯出。",
-  "plates.showHint": "顯示{label}上的所有實體。Shift+點擊：重新顯示其他列印板。隱藏的實體不會匯出。",
+  "plates.showHint": "顯示{label}上的所有實體。Shift+點擊：只顯示這塊列印板。隱藏的實體不會匯出。",
   "plates.hideEmpty": "此列印板上沒有可隱藏的實體。",
   "plates.hideOthers": "隱藏其他列印板",
   "plates.noOtherBodies": "其他列印板上沒有實體。",

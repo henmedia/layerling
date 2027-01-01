@@ -4710,7 +4710,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Скрыть стол",
   "plates.show": "Показать стол",
   "plates.hideHint": "Скрыть все тела на {label}. Shift+щелчок: скрыть все остальные столы. Скрытые тела не экспортируются.",
-  "plates.showHint": "Показать все тела на {label}. Shift+щелчок: снова показать остальные столы. Скрытые тела не экспортируются.",
+  "plates.showHint": "Показать все тела на {label}. Shift+щелчок: показать только этот стол. Скрытые тела не экспортируются.",
   "plates.hideEmpty": "На этом столе нет тел, которые можно скрыть.",
   "plates.hideOthers": "Скрыть остальные столы",
   "plates.noOtherBodies": "На остальных столах нет тел.",

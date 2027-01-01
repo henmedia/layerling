@@ -4291,7 +4291,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Ocultar la placa",
   "plates.show": "Mostrar la placa",
   "plates.hideHint": "Ocultar todos los cuerpos en {label}. Mayús+clic: ocultar todas las demás placas. Lo oculto no se exporta.",
-  "plates.showHint": "Mostrar todos los cuerpos en {label}. Mayús+clic: volver a mostrar las demás placas. Lo oculto no se exporta.",
+  "plates.showHint": "Mostrar todos los cuerpos en {label}. Mayús+clic: mostrar solo esta placa. Lo oculto no se exporta.",
   "plates.hideEmpty": "Esta placa no tiene cuerpos para ocultar.",
   "plates.hideOthers": "Ocultar las demás placas",
   "plates.noOtherBodies": "No hay cuerpos en las demás placas.",

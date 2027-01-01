@@ -188,7 +188,7 @@ export const PlateBar = memo(function PlateBar({
         </button>
         <button
           type="button"
-          className={`plate-bar-icon ${activePlate?.hidden ? "active-hidden" : ""}`}
+          className="plate-bar-icon"
           data-tool-card="view-plate-hide"
           aria-label={activePlate?.hidden ? t("plates.show") : t("plates.hide")}
           aria-pressed={Boolean(activePlate?.hidden)}

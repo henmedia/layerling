@@ -270,7 +270,7 @@ import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, hiddenPlates, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, hiddenPlates, isPlateHidden, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -33738,8 +33738,8 @@ export function LayerlingEditor({
           const from = params.plate === undefined ? 0 : plateArg(params.plate, "plate");
           const to = params.plate === undefined ? buildPlateCount(workspaceSettingsRef.current) - 1 : from;
           if (params.plate !== undefined) {
-            const onPlate = shapesOnPlate(workspaceSettingsRef.current, shapesRef.current, from);
-            if (onPlate.some((shape) => shape.hidden)) {
+            // Only a plate hidden as a whole: looking at one leaves the bodies hidden on their own alone.
+            if (isPlateHidden(workspaceSettingsRef.current, shapesRef.current, from)) {
               commitRefusalRef.current = null;
               const result = buildPlates.setPlateHidden(from, false);
               if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
@@ -38573,7 +38573,7 @@ export function LayerlingEditor({
         onShowHidden={toolbarHandlers.onShowHidden}
         onHideOthers={toolbarHandlers.onHideOthers}
         onTogglePlateHidden={toolbarHandlers.onTogglePlateHidden}
-        canTogglePlateHidden={!plateBarDisabled && (buildPlates.plates[buildPlates.active]?.bodies ?? 0) > 0}
+        canTogglePlateHidden={!plateBarDisabled && buildPlates.count > 1 && (buildPlates.plates[buildPlates.active]?.bodies ?? 0) > 0}
         activePlateHidden={Boolean(buildPlates.plates[buildPlates.active]?.hidden)}
         onHideOtherPlates={toolbarHandlers.onHideOtherPlates}
         canHideOtherPlates={!plateBarDisabled && buildPlates.count > 1 && buildPlates.plates.some((plate, index) => index !== buildPlates.active && plate.bodies > 0)}

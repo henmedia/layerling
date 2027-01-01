@@ -4186,7 +4186,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Masquer le plateau",
   "plates.show": "Afficher le plateau",
   "plates.hideHint": "Masquer tous les corps sur {label}. Maj+clic : masquer tous les autres plateaux. Les corps masqués ne sont pas exportés.",
-  "plates.showHint": "Afficher tous les corps sur {label}. Maj+clic : réafficher les autres plateaux. Les corps masqués ne sont pas exportés.",
+  "plates.showHint": "Afficher tous les corps sur {label}. Maj+clic : afficher uniquement ce plateau. Les corps masqués ne sont pas exportés.",
   "plates.hideEmpty": "Ce plateau ne contient aucun corps à masquer.",
   "plates.hideOthers": "Masquer les autres plateaux",
   "plates.noOtherBodies": "Aucun corps ne se trouve sur les autres plateaux.",

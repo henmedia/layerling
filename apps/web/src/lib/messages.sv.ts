@@ -4283,7 +4283,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Dölj platta",
   "plates.show": "Visa platta",
   "plates.hideHint": "Dölj alla kroppar på {label}. Skift+klick: dölj alla övriga plattor. Dolda kroppar exporteras inte.",
-  "plates.showHint": "Visa alla kroppar på {label}. Skift+klick: visa övriga plattor igen. Dolda kroppar exporteras inte.",
+  "plates.showHint": "Visa alla kroppar på {label}. Skift+klick: visa bara den här plattan. Dolda kroppar exporteras inte.",
   "plates.hideEmpty": "Den här plattan har inga kroppar att dölja.",
   "plates.hideOthers": "Dölj övriga plattor",
   "plates.noOtherBodies": "Det finns inga kroppar på de övriga plattorna.",

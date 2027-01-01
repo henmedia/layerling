@@ -4898,7 +4898,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Skjul pladen",
   "plates.show": "Vis pladen",
   "plates.hideHint": "Skjul alle legemer på {label}. Shift+klik: skjul alle andre plader. Skjulte legemer eksporteres ikke.",
-  "plates.showHint": "Vis alle legemer på {label}. Shift+klik: vis de andre plader igen. Skjulte legemer eksporteres ikke.",
+  "plates.showHint": "Vis alle legemer på {label}. Shift+klik: vis kun denne plade. Skjulte legemer eksporteres ikke.",
   "plates.hideEmpty": "Denne plade har ingen legemer at skjule.",
   "plates.hideOthers": "Skjul andre plader",
   "plates.noOtherBodies": "Der står ingen legemer på de andre plader.",

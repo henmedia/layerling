@@ -4499,7 +4499,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "plates.hide": "Skrýt podložku",
   "plates.show": "Zobrazit podložku",
   "plates.hideHint": "Skrýt všechna tělesa na {label}. Shift+klik: skrýt ostatní podložky. Skrytá tělesa se neexportují.",
-  "plates.showHint": "Zobrazit všechna tělesa na {label}. Shift+klik: zobrazit ostatní podložky. Skrytá tělesa se neexportují.",
+  "plates.showHint": "Zobrazit všechna tělesa na {label}. Shift+klik: zobrazit jen tuto podložku. Skrytá tělesa se neexportují.",
   "plates.hideEmpty": "Na této podložce nejsou žádná tělesa ke skrytí.",
   "plates.hideOthers": "Skrýt ostatní podložky",
   "plates.noOtherBodies": "Na ostatních podložkách nejsou žádná tělesa.",

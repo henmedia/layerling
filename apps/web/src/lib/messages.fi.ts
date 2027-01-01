@@ -4175,7 +4175,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Piilota tulostusalusta",
   "plates.show": "Näytä tulostusalusta",
   "plates.hideHint": "Piilota kaikki kappaleet alustalta {label}. Shift+napsautus: piilota muut tulostusalustat. Piilotettuja ei viedä.",
-  "plates.showHint": "Näytä kaikki kappaleet alustalta {label}. Shift+napsautus: näytä muut tulostusalustat. Piilotettuja ei viedä.",
+  "plates.showHint": "Näytä kaikki kappaleet alustalta {label}. Shift+napsautus: näytä vain tämä tulostusalusta. Piilotettuja ei viedä.",
   "plates.hideEmpty": "Tällä tulostusalustalla ei ole piilotettavia kappaleita.",
   "plates.hideOthers": "Piilota muut tulostusalustat",
   "plates.noOtherBodies": "Muilla tulostusalustoilla ei ole kappaleita.",

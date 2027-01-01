@@ -4366,7 +4366,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "הסתרת המשטח",
   "plates.show": "הצגת המשטח",
   "plates.hideHint": "הסתרת כל הגופים על {label}. Shift+לחיצה: הסתרת כל המשטחים האחרים. גופים מוסתרים אינם מיוצאים.",
-  "plates.showHint": "הצגת כל הגופים על {label}. Shift+לחיצה: הצגת המשטחים האחרים. גופים מוסתרים אינם מיוצאים.",
+  "plates.showHint": "הצגת כל הגופים על {label}. Shift+לחיצה: הצגת המשטח הזה בלבד. גופים מוסתרים אינם מיוצאים.",
   "plates.hideEmpty": "אין גופים להסתרה על משטח זה.",
   "plates.hideOthers": "הסתרת המשטחים האחרים",
   "plates.noOtherBodies": "אין גופים על המשטחים האחרים.",

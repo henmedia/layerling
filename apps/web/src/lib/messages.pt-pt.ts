@@ -4175,7 +4175,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Ocultar base",
   "plates.show": "Mostrar base",
   "plates.hideHint": "Ocultar todos os sólidos em {label}. Shift+clique: ocultar as restantes bases. Os sólidos ocultos não são exportados.",
-  "plates.showHint": "Mostrar todos os sólidos em {label}. Shift+clique: mostrar novamente as restantes bases. Os sólidos ocultos não são exportados.",
+  "plates.showHint": "Mostrar todos os sólidos em {label}. Shift+clique: mostrar apenas esta base. Os sólidos ocultos não são exportados.",
   "plates.hideEmpty": "Esta base não tem sólidos para ocultar.",
   "plates.hideOthers": "Ocultar as restantes bases",
   "plates.noOtherBodies": "Não há sólidos nas restantes bases.",

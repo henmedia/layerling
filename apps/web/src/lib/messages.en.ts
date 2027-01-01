@@ -4192,7 +4192,7 @@ export const MESSAGES_EN = {
   "plates.hide": "Hide plate",
   "plates.show": "Show plate",
   "plates.hideHint": "Hide all bodies on {label}. Shift+click: hide all other plates. Hidden bodies are not exported.",
-  "plates.showHint": "Show all bodies on {label}. Shift+click: show the other plates. Hidden bodies are not exported.",
+  "plates.showHint": "Show all bodies on {label}. Shift+click: show only this plate. Hidden bodies are not exported.",
   "plates.hideEmpty": "This plate has no bodies to hide.",
   "plates.hideOthers": "Hide other plates",
   "plates.noOtherBodies": "No bodies stand on the other plates.",

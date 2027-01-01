@@ -3225,7 +3225,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Skrij ploščo",
   "plates.show": "Prikaži ploščo",
   "plates.hideHint": "Skrij vsa telesa na {label}. Shift+klik: skrij vse ostale plošče. Skrita telesa se ne izvozijo.",
-  "plates.showHint": "Prikaži vsa telesa na {label}. Shift+klik: znova prikaži ostale plošče. Skrita telesa se ne izvozijo.",
+  "plates.showHint": "Prikaži vsa telesa na {label}. Shift+klik: prikaži samo to ploščo. Skrita telesa se ne izvozijo.",
   "plates.hideEmpty": "Na tej plošči ni teles za skrivanje.",
   "plates.hideOthers": "Skrij ostale plošče",
   "plates.noOtherBodies": "Na ostalih ploščah ni teles.",

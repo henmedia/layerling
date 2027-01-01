@@ -4175,7 +4175,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "plates.hide": "플레이트 숨기기",
   "plates.show": "플레이트 표시",
   "plates.hideHint": "{label} 위의 모든 바디를 숨깁니다. Shift+클릭: 다른 모든 플레이트 숨기기. 숨긴 바디는 내보내지 않습니다.",
-  "plates.showHint": "{label} 위의 모든 바디를 표시합니다. Shift+클릭: 다른 플레이트 다시 표시. 숨긴 바디는 내보내지 않습니다.",
+  "plates.showHint": "{label} 위의 모든 바디를 표시합니다. Shift+클릭: 이 플레이트만 표시. 숨긴 바디는 내보내지 않습니다.",
   "plates.hideEmpty": "이 플레이트에는 숨길 바디가 없습니다.",
   "plates.hideOthers": "다른 플레이트 숨기기",
   "plates.noOtherBodies": "다른 플레이트에 바디가 없습니다.",

@@ -4183,7 +4183,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "plates.hide": "プレートを非表示",
   "plates.show": "プレートを表示",
   "plates.hideHint": "{label}上のボディをすべて非表示にします。Shift+クリック：ほかのプレートをすべて非表示。非表示のボディはエクスポートされません。",
-  "plates.showHint": "{label}上のボディをすべて表示します。Shift+クリック：ほかのプレートを再表示。非表示のボディはエクスポートされません。",
+  "plates.showHint": "{label}上のボディをすべて表示します。Shift+クリック：このプレートだけを表示。非表示のボディはエクスポートされません。",
   "plates.hideEmpty": "このプレートには非表示にするボディがありません。",
   "plates.hideOthers": "ほかのプレートを非表示",
   "plates.noOtherBodies": "ほかのプレートにボディがありません。",

@@ -4175,7 +4175,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Tablayı gizle",
   "plates.show": "Tablayı göster",
   "plates.hideHint": "{label} üzerindeki tüm gövdeleri gizler. Shift+tıklama: diğer tüm tablaları gizler. Gizli gövdeler dışa aktarılmaz.",
-  "plates.showHint": "{label} üzerindeki tüm gövdeleri gösterir. Shift+tıklama: diğer tablaları yeniden gösterir. Gizli gövdeler dışa aktarılmaz.",
+  "plates.showHint": "{label} üzerindeki tüm gövdeleri gösterir. Shift+tıklama: yalnızca bu tablayı gösterir. Gizli gövdeler dışa aktarılmaz.",
   "plates.hideEmpty": "Bu tablada gizlenecek gövde yok.",
   "plates.hideOthers": "Diğer tablaları gizle",
   "plates.noOtherBodies": "Diğer tablalarda gövde yok.",

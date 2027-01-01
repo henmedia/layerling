@@ -4181,7 +4181,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Tárgyasztal elrejtése",
   "plates.show": "Tárgyasztal megjelenítése",
   "plates.hideHint": "Minden test elrejtése itt: {label}. Shift+kattintás: a többi tárgyasztal elrejtése. A rejtett testek nem kerülnek exportálásra.",
-  "plates.showHint": "Minden test megjelenítése itt: {label}. Shift+kattintás: a többi tárgyasztal megjelenítése. A rejtett testek nem kerülnek exportálásra.",
+  "plates.showHint": "Minden test megjelenítése itt: {label}. Shift+kattintás: csak ennek a tárgyasztalnak a megjelenítése. A rejtett testek nem kerülnek exportálásra.",
   "plates.hideEmpty": "Ezen a tárgyasztalon nincs elrejthető test.",
   "plates.hideOthers": "A többi tárgyasztal elrejtése",
   "plates.noOtherBodies": "A többi tárgyasztalon nincsenek testek.",

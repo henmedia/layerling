@@ -4276,7 +4276,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Nascondi il piatto",
   "plates.show": "Mostra il piatto",
   "plates.hideHint": "Nascondi tutti i corpi su {label}. Maiusc+clic: nascondi tutti gli altri piatti. Gli elementi nascosti non vengono esportati.",
-  "plates.showHint": "Mostra tutti i corpi su {label}. Maiusc+clic: mostra di nuovo gli altri piatti. Gli elementi nascosti non vengono esportati.",
+  "plates.showHint": "Mostra tutti i corpi su {label}. Maiusc+clic: mostra solo questo piatto. Gli elementi nascosti non vengono esportati.",
   "plates.hideEmpty": "Su questo piatto non ci sono corpi da nascondere.",
   "plates.hideOthers": "Nascondi gli altri piatti",
   "plates.noOtherBodies": "Non ci sono corpi sugli altri piatti.",

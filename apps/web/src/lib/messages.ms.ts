@@ -4175,7 +4175,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Sembunyikan platform",
   "plates.show": "Tunjukkan platform",
   "plates.hideHint": "Sembunyikan semua objek pada {label}. Shift+klik: sembunyikan semua platform lain. Objek tersembunyi tidak dieksport.",
-  "plates.showHint": "Tunjukkan semua objek pada {label}. Shift+klik: tunjukkan platform lain semula. Objek tersembunyi tidak dieksport.",
+  "plates.showHint": "Tunjukkan semua objek pada {label}. Shift+klik: tunjukkan platform ini sahaja. Objek tersembunyi tidak dieksport.",
   "plates.hideEmpty": "Platform ini tiada objek untuk disembunyikan.",
   "plates.hideOthers": "Sembunyikan platform lain",
   "plates.noOtherBodies": "Tiada objek pada platform lain.",

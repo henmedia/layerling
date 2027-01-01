@@ -4507,7 +4507,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Ukryj stół",
   "plates.show": "Pokaż stół",
   "plates.hideHint": "Ukryj wszystkie bryły na {label}. Shift+kliknięcie: ukryj pozostałe stoły. Ukryte bryły nie są eksportowane.",
-  "plates.showHint": "Pokaż wszystkie bryły na {label}. Shift+kliknięcie: pokaż pozostałe stoły. Ukryte bryły nie są eksportowane.",
+  "plates.showHint": "Pokaż wszystkie bryły na {label}. Shift+kliknięcie: pokaż tylko ten stół. Ukryte bryły nie są eksportowane.",
   "plates.hideEmpty": "Na tym stole nie ma brył do ukrycia.",
   "plates.hideOthers": "Ukryj pozostałe stoły",
   "plates.noOtherBodies": "Na pozostałych stołach nie ma żadnych brył.",

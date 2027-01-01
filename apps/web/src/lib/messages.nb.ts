@@ -4175,7 +4175,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "plates.hide": "Skjul utskriftsplaten",
   "plates.show": "Vis utskriftsplaten",
   "plates.hideHint": "Skjul alle legemer på {label}. Shift+klikk: skjul alle andre utskriftsplater. Skjulte legemer eksporteres ikke.",
-  "plates.showHint": "Vis alle legemer på {label}. Shift+klikk: vis de andre utskriftsplatene igjen. Skjulte legemer eksporteres ikke.",
+  "plates.showHint": "Vis alle legemer på {label}. Shift+klikk: vis bare denne utskriftsplaten. Skjulte legemer eksporteres ikke.",
   "plates.hideEmpty": "Denne utskriftsplaten har ingen legemer å skjule.",
   "plates.hideOthers": "Skjul andre utskriftsplater",
   "plates.noOtherBodies": "Det står ingen legemer på de andre utskriftsplatene.",

@@ -4698,7 +4698,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "Сховати пластину",
   "plates.show": "Показати пластину",
   "plates.hideHint": "Сховати всі тіла на {label}. Shift+клацання: сховати всі інші пластини. Сховані тіла не експортуються.",
-  "plates.showHint": "Показати всі тіла на {label}. Shift+клацання: знову показати інші пластини. Сховані тіла не експортуються.",
+  "plates.showHint": "Показати всі тіла на {label}. Shift+клацання: показати лише цю пластину. Сховані тіла не експортуються.",
   "plates.hideEmpty": "На цій пластині немає тіл для приховування.",
   "plates.hideOthers": "Сховати інші пластини",
   "plates.noOtherBodies": "На інших пластинах немає тіл.",

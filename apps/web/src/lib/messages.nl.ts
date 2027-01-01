@@ -4192,7 +4192,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "plates.hide": "Plaat verbergen",
   "plates.show": "Plaat tonen",
   "plates.hideHint": "Alle lichamen op {label} verbergen. Shift+klik: alle andere platen verbergen. Verborgen lichamen worden niet geëxporteerd.",
-  "plates.showHint": "Alle lichamen op {label} tonen. Shift+klik: de andere platen weer tonen. Verborgen lichamen worden niet geëxporteerd.",
+  "plates.showHint": "Alle lichamen op {label} tonen. Shift+klik: alleen deze plaat tonen. Verborgen lichamen worden niet geëxporteerd.",
   "plates.hideEmpty": "Op deze plaat staan geen lichamen om te verbergen.",
   "plates.hideOthers": "Andere platen verbergen",
   "plates.noOtherBodies": "Op de andere platen staan geen lichamen.",

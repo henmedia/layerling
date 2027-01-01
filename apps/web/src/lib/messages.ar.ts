@@ -4821,7 +4821,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "plates.hide": "إخفاء اللوح",
   "plates.show": "إظهار اللوح",
   "plates.hideHint": "إخفاء كل الأجسام على {label}. Shift+نقرة: إخفاء الألواح الأخرى. الأجسام المخفية لا تُصدَّر.",
-  "plates.showHint": "إظهار كل الأجسام على {label}. Shift+نقرة: إظهار الألواح الأخرى. الأجسام المخفية لا تُصدَّر.",
+  "plates.showHint": "إظهار كل الأجسام على {label}. Shift+نقرة: إظهار هذا اللوح وحده. الأجسام المخفية لا تُصدَّر.",
   "plates.hideEmpty": "لا توجد أجسام على هذا اللوح لإخفائها.",
   "plates.hideOthers": "إخفاء الألواح الأخرى",
   "plates.noOtherBodies": "لا توجد أجسام على الألواح الأخرى.",
