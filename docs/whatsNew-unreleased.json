@@ -10,6 +10,11 @@
       "de": "Rutschen deine austauschbaren Etiketten aus ihren Schlitzen? Schalte „Etikettenrastung“ ein, und jeder Schlitz bekommt einen niedrigen Steg. Auf einer Leiste rastet das Etikett dahinter ein, und in der Tasche einer Wand oder auf einem Keil drückt der Steg das Etikett gegen die Lippen. Zu locker oder zu fest bei deinem Drucker? „Steg der Leisten“ und „Steg der Taschen“ legen die Höhe fest.\n\nDer Steg gehört zum Behälter, also druck den Behälter neu. Die Etiketten ändern sich nicht, und schon gedruckte passen weiterhin.",
       "da": "Glider dine udskiftelige etiketter ud af deres slidser? Slå „Etiketlås“ til, så får hver slids en lav ribbe. En listes etiket falder ned bag den, og i en vægs lomme eller på en kile presser ribben etiketten mod læberne. For løst eller for stramt på din printer? „Listernes ribbe“ og „Lommernes ribbe“ bestemmer højden.\n\nRibben er en del af bakken, så print bakken igen. Etiketterne er uændrede, og dem, du allerede har printet, passer stadig."
     },
+    "image": {
+      "file": "gridfinity-label-catch.jpg",
+      "width": 980,
+      "height": 457
+    },
     "guide": {
       "section": "gridfinity"
     }
