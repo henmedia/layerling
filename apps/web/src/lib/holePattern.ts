@@ -879,6 +879,31 @@ export function outlineBox(hull: readonly Point2[]) {
   return best;
 }
 
+/** Below this turn, in radians, a face lies straight in its frame: a hair of rounding is no turn. */
+const STRAIGHT_TURN = 1e-4;
+
+/**
+ * How far a rectangular face is turned in its frame, in radians from `u` towards `v` (-45 to 45 degrees): the side of the
+ * smallest rectangle round it, where the face has an edge along at least half of each of its four sides (rounded corners
+ * and notches count). 0 for any other face, whose slanted side is no way for it to lie.
+ */
+export function rectangleTurn(loops: readonly Point2[][]): number {
+  const hull = convexHull(loops.flat());
+  const box = hull.length >= 4 && !roundOutline(hull) ? outlineBox(hull) : null;
+  if (!box || Math.abs(box.angle) < STRAIGHT_TURN) return 0;
+  const cos = Math.cos(box.angle);
+  const sin = Math.sin(box.angle);
+  const corners = hull.map((point) => ({ a: point.u * cos + point.v * sin, b: -point.u * sin + point.v * cos }));
+  const near = 1e-3 * Math.max(box.maxA - box.minA, box.maxB - box.minB);
+  const along = (axis: "a" | "b", at: number) => corners.reduce((sum, p, index) => {
+    const q = corners[(index + 1) % corners.length];
+    return Math.abs(p[axis] - at) < near && Math.abs(q[axis] - at) < near ? sum + Math.hypot(q.a - p.a, q.b - p.b) : sum;
+  }, 0);
+  const halfA = (box.maxA - box.minA) / 2;
+  const halfB = (box.maxB - box.minB) / 2;
+  return along("b", box.minB) >= halfA && along("b", box.maxB) >= halfA && along("a", box.minA) >= halfB && along("a", box.maxA) >= halfB ? box.angle : 0;
+}
+
 /**
  * 19" rack holes: four slots in the corners of the smallest rectangle round the face, its long side across the rack.
  * Across they sit 465.1 mm apart about its middle; up it either as a standard panel of 1U to 6U has them, or for any
