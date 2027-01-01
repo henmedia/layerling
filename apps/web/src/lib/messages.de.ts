@@ -98,6 +98,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "dashboard.sponsor": "An layerling spenden",
   "newVersion.title": "Eine neue Version von layerling ist da",
   "newVersion.body": "Diese Seite wurde mit Version {current} gestartet, auf dem Server liegt jetzt {latest}. Lade sie neu, um zu wechseln - deine Entwürfe bleiben in diesem Browser erhalten, der offene wird vorher gespeichert und kommt genau so zurück.",
+  "newVersion.bodySameVersion": "Version {version} wurde auf dem Server verbessert, während diese Seite offen war. Lade sie neu, um die Verbesserungen zu bekommen - deine Entwürfe bleiben in diesem Browser erhalten, der offene wird vorher gespeichert und kommt genau so zurück.",
   "newVersion.titleMismatch": "Ein Teil dieser Seite stammt aus einer anderen Version",
   "newVersion.bodyMismatch": "Eine Datei, die diese Seite später nachgeladen hat, passt nicht zum Rest, meist nach einem Update oder bei einer gespeicherten Kopie einer älteren Version. Lade neu, um das zu beheben - deine Entwürfe bleiben in diesem Browser erhalten, der offene wird vorher gespeichert und kommt genau so zurück.",
   "newVersion.reload": "Speichern und neu laden",

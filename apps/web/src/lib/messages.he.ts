@@ -109,6 +109,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.updateAvailable": "עדכון זמין: {version}",
   "newVersion.title": "גרסה חדשה של layerling מוכנה",
   "newVersion.body": "הדף הזה נפתח בגרסה {current}; בשרת יש עכשיו {latest}. יש לטעון מחדש כדי לעבור - העיצובים נשמרים בדפדפן הזה, והעיצוב הפתוח נשמר קודם וחוזר בדיוק כפי שהוא.",
+  "newVersion.bodySameVersion": "גרסה {version} שופרה בשרת בזמן שהדף הזה היה פתוח. יש לטעון מחדש כדי לקבל את השיפורים - העיצובים נשמרים בדפדפן הזה, והעיצוב הפתוח נשמר קודם וחוזר בדיוק כפי שהוא.",
   "newVersion.titleMismatch": "חלק מהדף הזה מגרסה אחרת",
   "newVersion.bodyMismatch": "קובץ שהדף טען מאוחר יותר לא תואם לשאר, בדרך כלל אחרי עדכון או עם עותק שמור של גרסה ישנה. יש לטעון מחדש כדי לתקן - העיצובים נשמרים בדפדפן הזה, והעיצוב הפתוח נשמר קודם וחוזר בדיוק כפי שהוא.",
   "newVersion.reload": "שמירה וטעינה מחדש",

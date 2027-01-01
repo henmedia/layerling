@@ -92,6 +92,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Güncelleme var: {version}",
   "newVersion.title": "layerling'in yeni bir sürümü hazır",
   "newVersion.body": "Bu sayfa {current} sürümüyle açıldı; sunucuda artık {latest} var. Geçmek için yeniden yükleyin - tasarımlarınız bu tarayıcıda kalır, açık olan önce kaydedilir ve aynen geri gelir.",
+  "newVersion.bodySameVersion": "Bu sayfa açıkken {version} sürümü sunucuda iyileştirildi. İyileştirmeleri almak için yeniden yükleyin - tasarımlarınız bu tarayıcıda kalır, açık olan önce kaydedilir ve aynen geri gelir.",
   "newVersion.titleMismatch": "Bu sayfanın bir kısmı başka bir sürümden",
   "newVersion.bodyMismatch": "Bu sayfanın sonradan yüklediği bir dosya geri kalanıyla uyuşmuyor; genelde bir güncellemeden sonra veya eski bir sürümün kayıtlı kopyasıyla olur. Düzeltmek için yeniden yükleyin - tasarımlarınız bu tarayıcıda kalır, açık olan önce kaydedilir ve aynen geri gelir.",
   "newVersion.reload": "Kaydet ve yeniden yükle",

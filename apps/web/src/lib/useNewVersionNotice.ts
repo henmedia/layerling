@@ -37,9 +37,13 @@ export function useNewVersionNotice() {
   const announced = useRef<NewVersionReason | null>(null);
 
   const check = useCallback(async () => {
-    if (announced.current) return;
     const info = await fetchVersionInfo();
-    if (!info || announced.current) return;
+    if (!info) return;
+    if (announced.current) {
+      // Offered already, and perhaps long ago in a page left open: the card names what the server has now (#3328).
+      setOffer((previous) => previous && previous.latest.build !== info.build ? { ...previous, latest: info } : previous);
+      return;
+    }
     if (!started.current) {
       started.current = info;
       if (isNewerThanRunning(RUNNING_VERSION, info)) {

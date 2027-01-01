@@ -1,0 +1,64 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { t } from "@/lib/i18n";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const server = { version: "1.219.0", build: "b1", highlights: [] as unknown[] };
+let root: Root;
+let host: HTMLElement;
+
+beforeEach(async () => {
+  vi.stubEnv("NEXT_PUBLIC_STATIC_EXPORT", "true");
+  vi.stubEnv("NEXT_PUBLIC_APP_VERSION", "1.219.0");
+  vi.resetModules();
+  Object.assign(server, { version: "1.219.0", build: "b1", highlights: [] });
+  vi.spyOn(globalThis, "fetch").mockImplementation(async () => new Response(JSON.stringify(server)));
+  const { NewVersionNotice } = await import("@/components/NewVersionNotice");
+  host = document.body.appendChild(document.createElement("div"));
+  root = createRoot(host);
+  await act(async () => root.render(createElement(NewVersionNotice)));
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+const ask = () => act(async () => {
+  window.dispatchEvent(new Event("online"));
+});
+const body = () => host.querySelector("#new-version-body")?.textContent ?? null;
+
+describe("the update card when the version number did not change (#3328)", () => {
+  it("says the version was improved instead of naming the same number twice", async () => {
+    expect(body()).toBeNull();
+    server.build = "b2";
+    await ask();
+    expect(body()).toBe(t("newVersion.bodySameVersion", { version: "1.219.0" }));
+    expect(body()!.split("1.219.0")).toHaveLength(2);
+  });
+
+  it("keeps asking, so a page left open names the newest version and its news", async () => {
+    server.build = "b2";
+    await ask();
+    Object.assign(server, { version: "2.0.0", build: "b3", highlights: [{ version: "2.0.0", title: { en: "Tyre and Rim", de: "Reifen und Felge" } }] });
+    await ask();
+    expect(body()).toContain("1.219.0");
+    expect(body()).toContain("2.0");
+    expect(host.querySelectorAll("li")).toHaveLength(1);
+  });
+
+  it("does not bring a card put off with Later back because the server changed again", async () => {
+    server.build = "b2";
+    await ask();
+    act(() => host.querySelector<HTMLButtonElement>("button.secondary")!.click());
+    server.build = "b3";
+    await ask();
+    expect(body()).toBeNull();
+  });
+});

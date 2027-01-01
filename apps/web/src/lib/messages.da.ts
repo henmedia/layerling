@@ -2054,6 +2054,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Opdatering tilgængelig: {version}",
   "newVersion.title": "En ny version af layerling er klar",
   "newVersion.body": "Denne side startede med version {current}; serveren har nu {latest}. Genindlæs for at skifte - dine designs gemmes i denne browser, og det du har åbent gemmes først og kommer tilbage præcis som det var.",
+  "newVersion.bodySameVersion": "Version {version} er blevet forbedret på serveren, mens denne side var åben. Genindlæs for at få forbedringerne - dine designs gemmes i denne browser, og det du har åbent gemmes først og kommer tilbage præcis som det var.",
   "newVersion.titleMismatch": "En del af denne side er fra en anden version",
   "newVersion.bodyMismatch": "En fil denne side indlæste senere passer ikke til resten, normalt efter en opdatering eller med en gemt kopi af en ældre version. Genindlæs for at rette det - dine designs gemmes i denne browser, og det du har åbent gemmes først og kommer tilbage præcis som det var.",
   "newVersion.reload": "Gem og genindlæs",

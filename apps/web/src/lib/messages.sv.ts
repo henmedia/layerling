@@ -95,6 +95,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "dashboard.updateAvailable": "Uppdatering tillgänglig: {version}",
   "newVersion.title": "En ny version av layerling är redo",
   "newVersion.body": "Den här sidan startade med version {current}; servern har nu {latest}. Ladda om för att byta – dina designer finns kvar i den här webbläsaren, och den du har öppen sparas först och kommer tillbaka precis som den var.",
+  "newVersion.bodySameVersion": "Version {version} har förbättrats på servern medan den här sidan var öppen. Ladda om för att få förbättringarna – dina designer finns kvar i den här webbläsaren, och den du har öppen sparas först och kommer tillbaka precis som den var.",
   "newVersion.titleMismatch": "En del av den här sidan kommer från en annan version",
   "newVersion.bodyMismatch": "En fil som den här sidan laddade senare stämmer inte överens med resten, oftast efter en uppdatering eller med en lagrad kopia av en äldre version. Ladda om för att rätta till det – dina designer finns kvar i den här webbläsaren, och den du har öppen sparas först och kommer tillbaka precis som den var.",
   "newVersion.reload": "Spara och ladda om",

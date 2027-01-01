@@ -10406,6 +10406,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "export.historyNone": "Brez",
   "newVersion.title": "Nova različica layerlinga je pripravljena",
   "newVersion.body": "Ta stran se je zagnala z različico {current}; strežnik ima zdaj {latest}. Naloži znova za preklop – tvoji načrti ostanejo v tem brskalniku, tisti, ki ga imaš odprtega, se najprej shrani in se vrne točno takšen, kot je.",
+  "newVersion.bodySameVersion": "Različica {version} je bila na strežniku izboljšana, medtem ko je bila ta stran odprta. Naloži znova, da dobiš izboljšave – tvoji načrti ostanejo v tem brskalniku, tisti, ki ga imaš odprtega, se najprej shrani in se vrne točno takšen, kot je.",
   "newVersion.reload": "Shrani in naloži znova",
   "newVersion.notSaved": "Odprti načrt ni shranjen. Ponovno nalaganje bi zdaj izgubilo najnovejše spremembe: najprej shrani kopijo z Izvozi → LYL.",
   "newVersion.reloadAnyway": "Vseeno naloži znova",
