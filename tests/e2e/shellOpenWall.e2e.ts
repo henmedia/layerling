@@ -140,4 +140,31 @@ describe("an open Voronoi wall on a hollowed body", () => {
       expect(solidOf(pointed.positions).genus()).toBeGreaterThanOrEqual(solidOf(plain.positions).genus() * 0.95);
     }
   });
+
+  // A cell's block was bounded by its nearest seeds alone and ran on across a gap into the part facing it.
+  it.each([[30, 10, false], [60, 10, false], [20, 6, false], [30, 10, true]] as const)("leaves the part across a gap of %i mm whole (cells of %i mm, without supports: %s)", async (gap, cell, supportFree) => {
+    const at = (x: number, size: number) => runtime.Manifold.cube([size, size, size], true).translate([x, 20, 0]);
+    const middle = 20 + gap / 2;
+    const outer = runtime.Manifold.union([at(-middle, 40), at(middle, 40)]);
+    const hollowed = outer.subtract(runtime.Manifold.union([at(-middle, 36), at(middle, 36)]));
+    const made = await openWallPositions(meshShape(outer, "outer"), meshShape(hollowed, "hollowed"), { cell, web: 2, seed: 1, ...(supportFree ? { supportFree } : {}) }, 2, [], runtime);
+    if (!("positions" in made)) throw new Error(`no open wall: ${JSON.stringify(made)}`);
+    const pieces = solidOf(made.positions).decompose();
+    expect(pieces.length).toBe(2);
+    for (const piece of pieces) {
+      expect(piece.boundingBox().max[1]).toBeCloseTo(40, 3);
+      expect(piece.genus()).toBeGreaterThan(made.cells * 0.4);
+    }
+  });
+
+  it("keeps the two arms of a U in one piece", async () => {
+    const block = (x: number, y: number, z: number, high: number) => runtime.Manifold.cube([x, y, z], true).translate([0, high, 0]);
+    const outer = block(90, 60, 30, 30).subtract(block(50, 60, 40, 50));
+    const hollowed = outer.subtract(block(86, 56, 26, 30).subtract(block(54, 60, 40, 48)));
+    const made = await openWallPositions(meshShape(outer, "outer"), meshShape(hollowed, "hollowed"), { cell: 10, web: 2, seed: 1 }, 2, [], runtime);
+    if (!("positions" in made)) throw new Error(`no open wall: ${JSON.stringify(made)}`);
+    const result = solidOf(made.positions);
+    expect(result.decompose().length).toBe(1);
+    expect(result.genus()).toBeGreaterThan(made.cells * 0.7);
+  });
 });
