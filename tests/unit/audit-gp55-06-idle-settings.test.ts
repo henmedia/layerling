@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_DRILL_JIG, type JigPlan } from "@/lib/drillJig";
+import { mcpDrillJigReport } from "@/lib/drillJigMcp";
 import { idleSettingNote } from "@/lib/mcpIdleSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -54,5 +56,17 @@ describe("audit gp55-06: the bridge names settings of 2.0.0 that change nothing"
     expect(idleSettingNote("make_lid", { stackNoFoot: true }, { object: { id: "l" } }, [])).toContain("stackNoFoot had no effect");
     expect(idleSettingNote("make_lid", { stackNoFoot: true, stackTop: true }, { object: { id: "l" } }, [])).toBeNull();
     expect(idleSettingNote("make_lid", { stackNoFoot: true, stackTop: true, type: "flat" }, { object: { id: "l" } }, [])).toContain("stackNoFoot had no effect");
+  });
+});
+
+describe("audit gp55-06: the drilling jig says when mirror does nothing", () => {
+  const plan = (form: string) => ({ form, size: { x: 1, y: 1, z: 1 }, stop: "none", sides: [], stopDepth: 0, offered: { stops: ["none"], sides: [] }, turnOver: false, noLabel: false, noScrews: false }) as unknown as JigPlan;
+  const report = (form: string, mirror: boolean) => mcpDrillJigReport(plan(form), { ...DEFAULT_DRILL_JIG, mirror }, [], []) as Record<string, unknown>;
+  it("on a round wall only", () => {
+    expect(report("saddle", true).mirrorNote).toContain("mirror had no effect");
+    expect(report("sleeve", true).mirrorNote).toContain("mirror had no effect");
+    expect(report("saddle", false).mirrorNote).toBeUndefined();
+    expect(report("plate", true)).toMatchObject({ mirrored: true });
+    expect(report("plate", true).mirrorNote).toBeUndefined();
   });
 });
