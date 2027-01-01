@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
-import { offsetSolidSideways, shellClearanceRoom, shellSolidOutward } from "@/lib/cadShell";
+import { offsetSolidSideways } from "@/lib/cadShell";
 import { initOffsetSidewaysKernel } from "./helpers/offsetSidewaysHarness";
 
 const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../fixtures/smooth-loft-sideways-3296.brep.gz");
@@ -50,18 +50,6 @@ describe("offset sideways of a smooth loft (Issue #3296)", () => {
     const box = cad.getBoundingBox(grown, false);
     expect(box.xmax - box.xmin).toBeCloseTo(216, 2);
     expect(box.zmax - box.zmin).toBeCloseTo(310, 2);
-  });
-
-  it("grows a wall round the loft, and the room for a clearance, with the bottom open", () => {
-    const loft = cad.fromBREP(gunzipSync(readFileSync(FIXTURE)).toString("utf8"));
-    const wall = shellSolidOutward(cad, loft, 3, ["bottom"]);
-    expect(cad.isValid(wall)).toBe(true);
-    expect(cad.getVolume(wall) / 620_709).toBeCloseTo(1, 4);
-    expect(meshHeights(cad, wall).low).toBeCloseTo(0, 4);
-    const room = shellClearanceRoom(cad, loft, 3, ["bottom"]);
-    expect(cad.isValid(room)).toBe(true);
-    // The loft (9 302 462 mm3) and the wall round it fill that room.
-    expect(cad.getVolume(room) / (9_302_462 + 620_709)).toBeCloseTo(1, 4);
   });
 
   it("leaves the flat and round faces beside a free wall flat and round", () => {

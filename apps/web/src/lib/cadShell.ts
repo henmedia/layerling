@@ -2094,17 +2094,20 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
     };
     for (const join of joins) {
       try {
-        let grown = grownBody?.() ?? checkedOffset(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
+        const custom = grownBody?.() ?? null;
+        let grown: { solid: ShapeHandle; volume: number | null } | null = custom !== null
+          ? { solid: custom, volume: null }
+          : checkedOffsetMeasured(cad, solid, clearance, false, [join], [1e-6, 1e-3]);
         // Parts grouped into one body keep seams across their flat faces, which sharp corners cannot run over.
         // A body without any is not grown a second time (same guard as shellSolidOutward).
         if (!grown) {
           const joined = seamed();
-          if (joined !== null) grown = checkedOffset(cad, joined, clearance, false, [join], [1e-6, 1e-3]);
+          if (joined !== null) grown = checkedOffsetMeasured(cad, joined, clearance, false, [join], [1e-6, 1e-3]);
         }
         if (!grown) continue;
-        let room = own(grown);
+        let room = own(grown.solid);
         // The cuts below would not come back through a moved free wall (#3296).
-        const written = withOffsetFacesWrittenOut(cad, room);
+        const written = withOffsetFacesWrittenOut(cad, room, grown.volume);
         if (written !== null) room = own(written);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
         const solids = cad.isSolid(room) ? [cad.copy(room)] : cad.getSubShapes(room, "solid");
@@ -2909,7 +2912,13 @@ function offsetSolidSidewaysWithPlan(
       const restVolume = cad.getVolume(rest);
       if (!(restVolume > 0)) return { kind: "vanished" };
       // On some lofts the kernel only parts the room and takes nothing away; what is left then holds more than the layer did.
-      if (anyWrittenOut && restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
+      // So does a piece that still reaches one of the room's own walls, well clear of the body.
+      if (anyWrittenOut) {
+        const left = cad.getBoundingBox(rest, { precise: false });
+        const reachesWall = left.xmin <= bounds.xmin - margin + 1e-3 || left.xmax >= bounds.xmax + margin - 1e-3
+          || left.zmin <= bounds.zmin - margin + 1e-3 || left.zmax >= bounds.zmax + margin - 1e-3;
+        if (reachesWall || restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
+      }
       if (!isClosedSolid(cad, rest)) return { kind: "failed" };
       if (!openEndsShrunk(rest, clampBottom, bottom, clampTop, top)) return { kind: "bad_open_end" };
       handedOn = true;
