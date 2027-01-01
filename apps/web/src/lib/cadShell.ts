@@ -9,7 +9,7 @@ import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictu
 import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { meshesHoldTheSame, volumeClearOf } from "@/lib/cadQuickVolume";
+import { MESHES_CLEARLY_APART, meshesApart, volumeClearOf } from "@/lib/cadQuickVolume";
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
@@ -2741,6 +2741,28 @@ function closesToTinyEnd(cad: OcctKernel, solid: ShapeHandle) {
 
 /** How far the volume may move when a body's offset faces are written out as free surfaces. */
 const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
+/**
+ * How far a written-out face may lie off the one it stands for, in mm: 0.00001 where the kernel writes it out well, and up
+ * to half a millimetre on a wall grown with sharp corners, which it lets run on past its old end with a kink.
+ */
+const WRITTEN_OUT_GAP = 0.01;
+/** From here on, in mm, such a wall is visibly off, whatever share of the volume that is. */
+const WRITTEN_OUT_GAP_SEEN = 0.05;
+
+/** How far a face and the same one written out lie apart at most, in mm, on a grid of points: both keep their parameters. */
+function writtenOutGap(cad: OcctKernel, face: ShapeHandle, written: ShapeHandle): number {
+  const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+  const steps = 20;
+  let gap = 0;
+  for (let i = 0; i <= steps; i += 1) {
+    for (let j = 0; j <= steps; j += 1) {
+      const [u, v] = [uMin + ((uMax - uMin) * i) / steps, vMin + ((vMax - vMin) * j) / steps];
+      const [one, two] = [cad.pointOnSurface(face, u, v), cad.pointOnSurface(written, u, v)];
+      gap = Math.max(gap, Math.hypot(one.x - two.x, one.y - two.y, one.z - two.z));
+    }
+  }
+  return gap;
+}
 
 /**
  * The same body with every face the kernel left as "that other one, moved" written out as a free surface of its own, or
@@ -2759,16 +2781,24 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
   try {
     const moved = faces.map((face) => cad.surfaceType(face) === "offset");
     if (!moved.includes(true) || (grownFrom !== null && closesToTinyEnd(cad, grownFrom))) return null;
-    const written = faces.map((face, index) => {
-      if (!moved[index]) return face;
-      const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+    const written: ShapeHandle[] = [];
+    let gap = 0;
+    for (const [index, face] of faces.entries()) {
+      const free = moved[index] ? cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]) : face;
+      written.push(free);
+      if (!moved[index]) continue;
       owned.push(free);
-      return free;
-    });
+      gap = Math.max(gap, writtenOutGap(cad, face, free));
+      // Each such face takes the kernel up to a quarter of a minute: the others are not waited for.
+      if (gap > WRITTEN_OUT_GAP_SEEN) return null;
+    }
     sewn = cad.sewAndSolidify(written, 1e-4);
     if (!isClosedSolid(cad, sewn)) return null;
-    // The meshes first: the kernel's own figure takes seconds over either, and for a sharp-cornered one it never came.
-    if (meshesHoldTheSame(cad, solid, sewn, meshedVolume) !== true) {
+    // The faces themselves first: the kernel's own volume takes seconds over either body, and for a sharp-cornered one it
+    // never came. The meshes only have to show that no face got lost: a share of the whole body says little of one wall.
+    const apart = meshesApart(cad, solid, sewn, meshedVolume);
+    if (apart === null || apart > MESHES_CLEARLY_APART || gap > WRITTEN_OUT_GAP) {
+      if (apart !== null && apart > MESHES_CLEARLY_APART) return null;
       const volume = knownVolume ?? cad.getVolume(solid);
       if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
     }

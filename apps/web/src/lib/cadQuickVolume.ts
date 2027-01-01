@@ -116,18 +116,17 @@ export function volumeClearOf(kernel: OcctKernel, body: ShapeHandle, base: numbe
 }
 
 /**
- * How far the meshes of one body over two kinds of surface may differ, as a share: up to 0.00033 on the lofts and sweeps
- * measured, and 0.0036 on a wall moved with sharp corners, which the kernel meshes no closer however fine it is asked to.
+ * From here on the meshes of two bodies show that these do not hold the same, as a share of their volume. Of one body over
+ * two kinds of surface they differed by up to 0.00033 on the lofts and sweeps measured.
  */
-const MESHES_SAME_SHARE = 5e-3;
+export const MESHES_CLEARLY_APART = 1e-3;
 
 /**
- * Whether two bodies hold the same as far as their meshes can tell; null where a mesh is not closed. `known` is what
- * volumeClearOf said of the first, if it did.
+ * How far what two bodies hold lies apart by their meshes, as a share of the first; null where a mesh is not closed. `known`
+ * is what volumeClearOf said of the first, if it did.
  */
-export function meshesHoldTheSame(kernel: OcctKernel, one: ShapeHandle, other: ShapeHandle, known: number | null = null): boolean | null {
+export function meshesApart(kernel: OcctKernel, one: ShapeHandle, other: ShapeHandle, known: number | null = null): number | null {
   const first = known ?? coarseMeshVolume(kernel, one)?.volume ?? null;
   const second = first === null ? null : coarseMeshVolume(kernel, other)?.volume ?? null;
-  if (first === null || second === null) return null;
-  return Math.abs(first - second) <= Math.abs(first) * MESHES_SAME_SHARE;
+  return first === null || second === null ? null : Math.abs(first - second) / Math.abs(first);
 }
