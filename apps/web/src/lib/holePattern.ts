@@ -1844,9 +1844,10 @@ function shareOut(lengths: readonly number[], total: number) {
 
 /**
  * The line `inset` in from a face's outer edge that a ring of holes goes round on, counter-clockwise in the face's frame,
- * and where its corners lie along it (none without `withCorners`). Null where the edge leaves no room for one.
+ * and where its corners lie along it (none without `withCorners`). It goes round the outlines in `clear` as well. Null where
+ * the edge leaves no room for one.
  */
-function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: number, withCorners: boolean): { path: MeasuredPath; cornerAlong: number[] } | null {
+function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: number, withCorners: boolean, clear: readonly Point2[][] = []): { path: MeasuredPath; cornerAlong: number[] } | null {
   const made: { delete(): void }[] = [];
   let polygons: Point2[][];
   try {
@@ -1857,7 +1858,14 @@ function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: nu
     const arcSegments = inset > 5e-4 ? Math.max(48, Math.ceil(Math.PI / (2 * Math.asin(Math.sqrt(5e-4 / (2 * inset)))))) : 48;
     const shrunk = inset > 0 ? region.offset(-inset, "Round", 2, arcSegments) : region;
     if (shrunk !== region) made.push(shrunk);
-    const simple = shrunk.simplify(1e-6);
+    let free = shrunk;
+    for (const outline of clear) {
+      const taken = new runtime.CrossSection([outline.map((point): [number, number] => [point.u, point.v])], "NonZero");
+      made.push(taken);
+      free = free.subtract(taken);
+      made.push(free);
+    }
+    const simple = free.simplify(1e-6);
     made.push(simple);
     polygons = simple.toPolygons().map((polygon) => polygon.map((point) => ({ u: point[0], v: point[1] })));
   } finally {
@@ -1892,6 +1900,27 @@ function edgeLine(runtime: ManifoldToplevel, outer: readonly Point2[], inset: nu
 }
 
 /**
+ * Where the middle of a square or a rectangle may not lie because of a side slanted to it, which it stands a corner
+ * towards: closer to that side than half its unturned size, or every hole there was left out. An outline for each such
+ * side, so the straight ones keep their own distance. Only real sides count, not the facets of a rounded corner.
+ */
+function slantedSides(outer: readonly Point2[], settings: HolePatternSettings, reach: number, room: number): Point2[][] {
+  if (settings.form !== "square" && settings.form !== "rectangle") return [];
+  const size = holeFootprintSize(settings);
+  const footprint = holeFootprintPolygon(settings);
+  const turns = Array.from({ length: 128 }, (_, index) => (index * Math.PI) / 64);
+  return outer.flatMap((a, index) => {
+    const b = outer[(index + 1) % outer.length];
+    const long = Math.hypot(b.u - a.u, b.v - a.v);
+    if (long < Math.max(size.width, size.height)) return [];
+    const across = { u: (b.v - a.v) / long, v: (a.u - b.u) / long };
+    if (footprint.every((point) => Math.abs(point.u * across.u + point.v * across.v) <= reach + EPSILON)) return [];
+    const around = [across, { u: -across.u, v: -across.v }, ...turns.map((turn) => ({ u: Math.cos(turn), v: Math.sin(turn) }))];
+    return [convexHull([a, b].flatMap((end) => footprint.flatMap((point) => around.map((way) => ({ u: end.u - point.u + way.u * room, v: end.v - point.v + way.v * room })))))];
+  });
+}
+
+/**
  * The hole centres of a ring along the face's outer edge (#1232), before they are checked against the face: the
  * edge is set in by the margin and half a hole, so each hole keeps the margin to it, and the holes go round that
  * line evenly with no gap where the ring closes. With corner holes every bend sharper than a circle's facets gets a
@@ -1921,19 +1950,9 @@ function perimeterRing(
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
   }
-  // A square or a rectangle stands a corner towards a side that is slanted to it: the ring has to keep clear of that
-  // too, or every hole on the side was left out. Only real sides count, not the facets of a rounded corner.
-  if (settings.form === "square" || settings.form === "rectangle") {
-    const footprint = holeFootprintPolygon(settings);
-    outer.forEach((a, index) => {
-      const b = outer[(index + 1) % outer.length];
-      const long = Math.hypot(b.u - a.u, b.v - a.v);
-      if (long < Math.max(size.width, size.height)) return;
-      for (const point of footprint) reach = Math.max(reach, Math.abs(point.u * (b.v - a.v) - point.v * (b.u - a.u)) / long);
-    });
-  }
-  const inset = Math.max(0, settings.margin) + reach + shift;
-  const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false);
+  const room = Math.max(0, settings.margin) + shift;
+  const inset = room + reach;
+  const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false, slantedSides(outer, settings, reach, room));
   if (!edge) return none;
   const { path, cornerAlong } = edge;
 
