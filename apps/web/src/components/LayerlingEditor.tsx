@@ -27393,10 +27393,12 @@ export function LayerlingEditor({
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
             const photosGiven = requested?.photoWall;
+            const photoProjectId = projectInfoRef.current.projectId;
             if (requested?.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
             const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
             if (photosGiven && vase.photoWall) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(shape), shapeDepth(shape), shape.height)), vase.photoWall, photosGiven);
             if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
+            if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while creating the object");
             shape = { ...shape, ...vaseShapePatch(shape, vase) };
           }
           // A picture frame (Discussion #2448) at its own size for its settings, unless a size is asked for.
@@ -27411,7 +27413,9 @@ export function LayerlingEditor({
           }
           // A lithophane (Discussion #2976) starts as large as its photo asks, unless a size is asked for; its depth follows.
           if (shape.kind === "lithophane") {
+            const photoProjectId = projectInfoRef.current.projectId;
             const requested = params.lithophane === undefined ? {} : await lithophaneFromRequest(params.lithophane, undefined, lithophanePhotoFromFile);
+            if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while creating the object");
             const lithophane = normalizeLithophaneSettings({ count: lithophaneStartCount(requested.form), ...requested });
             const start = lithophaneStartSize(lithophane);
             const sized = { width: requestedWidth ?? start.width, height: requestedHeight ?? start.height, lithophane };
@@ -28004,7 +28008,11 @@ export function LayerlingEditor({
         }
         if (target.kind === "lithophane" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length) {
           // Discussion #2976: laid over its own settings; of width and height the one not asked for follows, as in the panel.
+          const photoProjectId = projectInfoRef.current.projectId;
           const change = params.lithophane === undefined ? undefined : await lithophaneFromRequest(params.lithophane, target.lithophane, lithophanePhotoFromFile);
+          if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while updating the object");
+          const liveShape = findShape(target.id);
+          if (!liveShape || (liveShape.locked && params.locked !== false)) throw new Error("The object changed while updating");
           const fitted = lithophaneUpdatePatch(target, change, { width: patch.width, height: patch.height });
           const { width, depth, height, size, ...rest } = fitted;
           Object.assign(patch, { ...rest, ...patch }, width === undefined ? {} : { width, depth, height, size });
@@ -28075,10 +28083,14 @@ export function LayerlingEditor({
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
           const withSettings = { ...target, ...patch };
           const hadPhotos = normalizeVaseSettings(target.vase).photoWall, photosGiven = requested.photoWall;
+          const photoProjectId = projectInfoRef.current.projectId;
           if (requested.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
           const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
           if (photosGiven && vase.photoWall && !hadPhotos) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(withSettings), shapeDepth(withSettings), withSettings.height)), vase.photoWall, photosGiven);
           if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
+          if (projectInfoRef.current.projectId !== photoProjectId) throw new Error("The project changed while updating the object");
+          const liveShape = findShape(target.id);
+          if (!liveShape || (liveShape.locked && params.locked !== false)) throw new Error("The object changed while updating");
           Object.assign(patch, vaseShapePatch({ width: shapeWidth(withSettings), depth: shapeDepth(withSettings), height: withSettings.height }, vase));
         }
         if (target.kind === "gridfinity") Object.assign(patch, mcpGridfinityPatch(params));
