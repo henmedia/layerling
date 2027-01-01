@@ -52,6 +52,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Own server (found in an audit):** A design too large for the PHP settings is answered with the setting to raise. Stricter check of folder names.
 
+- **Hollow: running out of time is no longer called a wall too thick** (found in an audit). On a slow or busy computer, Hollow could say that the walls cannot be this thick when the time was up before every way had been tried. It now says that it took too long.
+
 ## 2.0.0
 
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.
