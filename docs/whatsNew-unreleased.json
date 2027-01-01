@@ -879,6 +879,11 @@
     }
   },
   {
+    "topic": {
+      "en": "Faster and corrected",
+      "de": "Schneller und berichtigt",
+      "da": "Hurtigere og rettet"
+    },
     "title": {
       "en": "Smooth lofts: offset and hollow without a standstill",
       "de": "Glatte Übergänge: Versetzen und Aushöhlen ohne Stillstand",
