@@ -37,6 +37,7 @@ export function PaintPanel({
   shownColors = [],
   strokes,
   wholeFaces,
+  bodyHeight,
   workspace,
   onChange,
   onPickColor,
@@ -44,6 +45,7 @@ export function PaintPanel({
   onClear,
   onFillGaps,
   onSmoothAll,
+  onPaintBand,
   onClose,
 }: {
   targetName: string;
@@ -60,6 +62,8 @@ export function PaintPanel({
   strokes: number;
   /** The body's mesh is not closed: its circles and lassos colour whole triangles instead of being cut in. */
   wholeFaces: boolean;
+  /** How far the bodies reach from their lowest point to their highest, in mm: where a band can lie. */
+  bodyHeight: number;
   workspace: WorkplaneWorkspaceSettings;
   onChange: (patch: Partial<PaintToolSettings>) => void;
   /** Picks a colour off a body in the view, or stops waiting for that click. */
@@ -71,6 +75,8 @@ export function PaintPanel({
   onFillGaps: () => void;
   /** Smooth borders, all of them at once: a stroke that smooths every border of the bodies. */
   onSmoothAll: () => void;
+  /** Height band: lays it at the height set, without a click on the body. */
+  onPaintBand: () => void;
   onClose: () => void;
 }) {
   useLanguage();
@@ -94,6 +100,9 @@ export function PaintPanel({
   }, [settings.color, smoothing]);
   // The brush that smooths has no colour, so no eraser either.
   const hint = picking ? t("paint.hint.pick") : settings.mode === "smooth" ? t("paint.hint.smooth") : settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
+  // A band that starts under the body is set as a click near its foot sets it; the slider goes there in its own steps of 0.5 mm.
+  const bandLowest = -Math.ceil(settings.band * 2) / 2;
+  const bandMeets = settings.bandFrom + settings.band > 0 && settings.bandFrom < bodyHeight;
   const mirrored = settings.mirrorX || settings.mirrorY || settings.mirrorZ;
   // The colour to replace counts as long as the bodies show it and it is not the one it would become.
   const replaceable = shownColors.filter((color) => color !== settings.color);
@@ -300,7 +309,7 @@ export function PaintPanel({
         </label>
         <p className="cylinder-wrap-hint">{t("paint.ballHint")}</p>
       </>) : null}
-      {settings.mode === "height" ? (
+      {settings.mode === "height" ? (<>
         <EdgeModifierSlider
           label={t("paint.band")}
           hint={t("paint.bandHint")}
@@ -313,7 +322,25 @@ export function PaintPanel({
           length
           onChange={(value) => onChange({ band: value })}
         />
-      ) : null}
+        <EdgeModifierSlider
+          label={t("paint.bandFrom")}
+          hint={t("paint.bandFromHint")}
+          value={settings.bandFrom}
+          min={bandLowest}
+          max={Math.max(bodyHeight, 0.5)}
+          step={0.5}
+          coarse={{ step: 0.5, max: Math.max(bodyHeight, 0.5) }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ bandFrom: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.bandFromHint")}</p>
+        <div className="paint-gaps">
+          <button type="button" className="paint-eraser paint-gaps-button" disabled={!bandMeets} onClick={onPaintBand}>
+            {t(settings.erase ? "paint.bandErase" : "paint.bandPaint")}
+          </button>
+        </div>
+      </>) : null}
       {settings.mode === "brush" ? (<>
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.pressure} onChange={(event) => onChange({ pressure: event.target.checked })} />

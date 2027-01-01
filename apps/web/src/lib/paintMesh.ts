@@ -140,6 +140,33 @@ export function paintStrokeAt(shape: WorkplaneShape, point: THREE.Vector3Like, n
   return normalizePaintStroke(raw);
 }
 
+/**
+ * The lowest and the highest point of the bodies as they stand in the world, in mm: what a band's height is counted from
+ * (Discussion #3216). Measured on the meshes, as the box round a tilted body reaches further down than the body does.
+ * Null where none of them has a surface.
+ */
+export function paintBodiesSpan(shapes: readonly WorkplaneShape[]): { bottom: number; top: number } | null {
+  let bottom = Infinity;
+  let top = -Infinity;
+  for (const shape of shapes) {
+    const surface = paintBodySurface(shape);
+    if (!surface) continue;
+    // The world height of a point of the body is the matrix's second row.
+    const [, a, , , , b, , , , c, , , , d] = paintBodyMatrix(shape).elements;
+    for (const [x, y, z] of surface.mesh.vertices) {
+      const level = a * x + b * y + c * z + d;
+      if (level < bottom) bottom = level;
+      if (level > top) top = level;
+    }
+  }
+  return bottom <= top ? { bottom, top } : null;
+}
+
+/** A band whose lower edge lies at the world height `from`, with no place clicked: `settings.band` tall, level round the body. */
+export function paintBandStroke(shape: WorkplaneShape, from: number, settings: PaintToolSettings): PaintStroke | null {
+  return paintStrokeAt(shape, { x: shape.x, y: from + settings.band / 2, z: shape.z }, { x: 0, y: 1, z: 0 }, { ...settings, mode: "height" });
+}
+
 /** A point of a brush line as the view gives it: where it lies on the body and the face's normal, in the world, the pen's pressure, and which body it is. */
 export type PaintBrushSample = { point: THREE.Vector3Like; normal: THREE.Vector3Like; pressure?: number | null; shapeId?: string };
 

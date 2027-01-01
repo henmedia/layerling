@@ -29,7 +29,7 @@ afterEach(() => {
   root = null;
 });
 
-function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[]; units?: string } = {}) {
+function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number; wholeFaces?: boolean; picking?: boolean; shownColors?: string[]; units?: string; bodyHeight?: number } = {}) {
   const calls: string[] = [];
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -41,6 +41,7 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       colors: ["#1c7ed6", "#2f9e44", "#ffffff"],
       strokes: props.strokes ?? 0,
       wholeFaces: props.wholeFaces ?? false,
+      bodyHeight: props.bodyHeight ?? 50,
       workspace: props.units ? { ...DEFAULT_WORKPLANE_WORKSPACE, units: props.units } : DEFAULT_WORKPLANE_WORKSPACE,
       onChange: (patch) => calls.push(JSON.stringify(patch)),
       picking: props.picking,
@@ -50,6 +51,7 @@ function mount(props: { settings?: Partial<PaintToolSettings>; strokes?: number;
       onClear: () => calls.push("clear"),
       onFillGaps: () => calls.push("fill-gaps"),
       onSmoothAll: () => calls.push("smooth-all"),
+      onPaintBand: () => calls.push("band"),
       onClose: () => calls.push("close"),
     }));
   });
@@ -119,9 +121,9 @@ describe("the paint tool's window", () => {
     document.body.appendChild(container);
     root = createRoot(container);
     const show = (mode: PaintToolSettings["mode"]) => act(() => root!.render(createElement(PaintPanel, {
-      targetName: "Box", settings: normalizePaintTool({ ...DEFAULT_PAINT_TOOL, color: "#2f9e44", mode }), colors: ["#1c7ed6"], strokes: 1, wholeFaces: false,
+      targetName: "Box", settings: normalizePaintTool({ ...DEFAULT_PAINT_TOOL, color: "#2f9e44", mode }), colors: ["#1c7ed6"], strokes: 1, wholeFaces: false, bodyHeight: 50,
       workspace: DEFAULT_WORKPLANE_WORKSPACE, onChange: (patch) => calls.push(JSON.stringify(patch)), onPickColor: () => {}, onReplaceColor: () => {},
-      onClear: () => {}, onFillGaps: () => {}, onSmoothAll: () => {}, onClose: () => {},
+      onClear: () => {}, onFillGaps: () => {}, onSmoothAll: () => {}, onPaintBand: () => {}, onClose: () => {},
     })));
     const pick = (color: string) => {
       const input = container!.querySelector<HTMLInputElement>("input[type=color]")!;
@@ -195,6 +197,35 @@ describe("the paint tool's window", () => {
     expect(band.panel.querySelector("[role=status]")?.textContent).toBe("Click the body at the height the band should run round.");
     // Nothing painted yet, nothing to fill.
     expect(button(band.panel, "Fill gaps")?.disabled).toBe(true);
+  });
+
+  it("takes the height band's place as a number and lays it with a button (Discussion #3216)", () => {
+    const at = (settings: Partial<PaintToolSettings>, bodyHeight = 50, units?: string) => {
+      act(() => root?.unmount());
+      container?.remove();
+      return mount({ settings: { mode: "height", band: 5, ...settings }, bodyHeight, units });
+    };
+    const { panel, calls } = at({ bandFrom: 12.5 });
+    const slider = panel.querySelector<HTMLInputElement>("input[type=range][aria-label='From the bottom']")!;
+    expect([slider.value, slider.min, slider.max]).toEqual(["12.5", "-5", "50"]);
+    const field = slider.closest("label")!.querySelector<HTMLInputElement>("input:not([type=range])")!;
+    act(() => {
+      field.focus();
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "20.3");
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    act(() => field.blur());
+    click(button(panel, "Paint the band at this height"));
+    expect(calls).toEqual([JSON.stringify({ bandFrom: 20.3 }), "band"]);
+    // With the eraser on the button says so.
+    expect(button(at({ erase: true }).panel, "Erase the band at this height")?.disabled).toBe(false);
+    // A band that only touches the body from above or below paints nothing; one that reaches in by a little does.
+    const off = (bandFrom: number) => button(at({ bandFrom }).panel, "Paint the band at this height")!.disabled;
+    expect([-5, -4.9, 49.9, 50].map(off)).toEqual([true, false, false, true]);
+    // The place is a length like any: shown in the design's unit.
+    const inches = at({ bandFrom: 25.4 }, 50.8, "Imperial").panel.querySelector("input[type=range][aria-label='From the bottom']")!.closest("label")!;
+    expect(inches.querySelector<HTMLInputElement>("input:not([type=range])")!.value).toBe("1.00");
+    expect(button(at({ mode: "brush" }).panel, "Paint the band at this height")).toBeUndefined();
   });
 
   it("tells how the magnetic lasso is laid, closed and taken back, with no size to set", () => {

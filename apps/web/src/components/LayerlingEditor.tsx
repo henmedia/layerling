@@ -206,9 +206,9 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBandStroke, paintBodiesSpan, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
 import { mirroredPaintStrokes, normalizePaintMirror } from "@/lib/paintMirror";
-import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
+import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_BAND_FROM, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { DEFAULT_FACE_TOOL, facesThickness, faceToolSettingsOn, normalizeFaceTool, sameFace, toggledFacePick, type FaceToolPick, type FaceToolSettings } from "@/lib/faceTool";
@@ -20115,8 +20115,22 @@ export function LayerlingEditor({
     }
     // A band runs level round every body it meets at that height; a fill or a circle is the clicked body's own.
     const ids = tool.settings.mode === "height" ? tool.sourceIds : [pick.shapeId];
+    if (tool.settings.mode === "height") {
+      // The height clicked goes into the panel's field: it says where the band lies, and the next one is set from there (Discussion #3216).
+      const span = paintBodiesSpan(paintSourcesOf(tool).filter((source) => !source.hidden));
+      if (span) changePaintSettings({ bandFrom: Math.round((pick.point.y - tool.settings.band / 2 - span.bottom) * 100) / 100 });
+    }
     void addPaintStroke(ids, tool.settings.mode !== "fill", (source) => withPaintMirror(source, paintStrokeAt(source, pick.point, pick.normal, tool.settings), tool.settings));
-  }, [addPaintStroke, paintTool]);
+  }, [addPaintStroke, changePaintSettings, paintSourcesOf, paintTool]);
+
+  /** The height band at the height set in the panel, counted from the lowest point of the painted bodies (Discussion #3216). */
+  const paintBandAtHeight = useCallback(() => {
+    const tool = paintTool;
+    const span = tool && paintBodiesSpan(paintSourcesOf(tool).filter((source) => !source.hidden));
+    if (!tool || !span) return;
+    const from = span.bottom + tool.settings.bandFrom;
+    void addPaintStroke(tool.sourceIds, true, (source) => withPaintMirror(source, paintBandStroke(source, from, tool.settings), tool.settings));
+  }, [addPaintStroke, paintSourcesOf, paintTool]);
 
   const paintBrush = useCallback((samples: PaintBrushSample[]) => {
     const tool = paintTool;
@@ -20243,6 +20257,10 @@ export function LayerlingEditor({
     const ids = new Set(paintTool.sourceIds);
     return shapes.filter((shape) => ids.has(shape.id));
   }, [paintTool, shapes]);
+
+  /** From where to where the painted bodies reach, for the height band: its height is counted from their lowest point. */
+  const paintBandOut = paintTool?.settings.mode === "height";
+  const paintedSpan = useMemo(() => (paintBandOut ? paintBodiesSpan(paintedBodies.filter((shape) => !shape.hidden)) : null), [paintBandOut, paintedBodies]);
 
   /** The colours the painted bodies show, each once, for the panel to replace. */
   const paintedColors = useMemo(() => [...new Set(paintedBodies.filter((shape) => !shape.hidden).flatMap(shownPaintColors))], [paintedBodies]);
@@ -29479,6 +29497,9 @@ export function LayerlingEditor({
           const angle = paintRange(raw.angle, PAINT_MIN_ANGLE, PAINT_MAX_ANGLE, `strokes[${index}].angle`);
           const diameter = paintRange(raw.diameter, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER, `strokes[${index}].diameter`);
           const band = paintRange(raw.band, PAINT_MIN_BAND, PAINT_MAX_BAND, `strokes[${index}].band`);
+          const from = paintRange(raw.from, -PAINT_MAX_BAND, PAINT_MAX_BAND_FROM, `strokes[${index}].from`);
+          if (from !== undefined && mode !== "height") throw new Error(`strokes[${index}].from is for mode height only`);
+          if (from !== undefined && raw.point !== undefined && raw.point !== null) throw new Error(`strokes[${index}] takes point or from, not both`);
           const erase = raw.erase === true || raw.color === null;
           const color = erase ? DEFAULT_PAINT_TOOL.color : normalizeHexColor(typeof raw.color === "string" ? raw.color : undefined);
           if (!color) throw new Error(`strokes[${index}].color must be a colour as #rrggbb (or erase: true)`);
@@ -29506,6 +29527,9 @@ export function LayerlingEditor({
               return { point, normal };
             });
             stroke = paintBrushStroke(target, samples, settings);
+          } else if (from !== undefined) {
+            const span = paintBodiesSpan([target]);
+            stroke = span && paintBandStroke(target, span.bottom + from, settings);
           } else {
             const point = vec3(raw.point);
             if (!point) throw new Error(`strokes[${index}].point must be [x, y, z] on the body's surface (y is the height)`);
@@ -38658,6 +38682,8 @@ export function LayerlingEditor({
             pressure: paintTool.settings.mode === "smooth" ? false : paintTool.settings.pressure,
             smooth: paintTool.settings.smooth,
             band: paintTool.settings.band,
+            bandFrom: paintTool.settings.bandFrom,
+            bandFloor: paintedSpan?.bottom,
             smoothStrength: paintTool.settings.smoothStrength,
             smoothAngle: paintTool.settings.smoothAngle,
             mirrorX: paintTool.settings.mirrorX,
@@ -39097,6 +39123,7 @@ export function LayerlingEditor({
           shownColors={paintedColors}
           strokes={paintedBodies.reduce((sum, shape) => sum + (shape.paint?.length ?? 0), 0)}
           wholeFaces={paintedBodies.some(paintColoursWholeFaces)}
+          bodyHeight={paintedSpan ? paintedSpan.top - paintedSpan.bottom : 0}
           workspace={workspaceSettings}
           onChange={changePaintSettings}
           onPickColor={togglePaintPicker}
@@ -39104,6 +39131,7 @@ export function LayerlingEditor({
           onClear={clearPaint}
           onFillGaps={fillPaintGaps}
           onSmoothAll={smoothPaintBorders}
+          onPaintBand={paintBandAtHeight}
           onClose={() => {
             setPaintTool(null);
             setNotice(t("status.paintClosed"));
