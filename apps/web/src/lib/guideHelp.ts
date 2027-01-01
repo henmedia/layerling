@@ -133,7 +133,7 @@ const GENERIC_PANEL_KEYS = [
   "split.apply", "split.cancelAria", "deleteFace.apply", "deleteFace.cancel", "shell.apply", "shell.cancel", "holePattern.apply", "holePattern.cancel",
   "holePattern.repick", "threadInsert.apply", "threadInsert.cancel", "threadInsert.repick", "magnetPocket.apply", "magnetPocket.cancel", "drillJig.apply", "drillJig.cancel", "array.apply", "array.cancel", "faceTool.apply", "faceTool.cancel", "faceTool.repick", "simplify.apply", "mate.apply",
   "mate.cancel", "scalePercent.apply",
-  "ruin.apply", "ruin.cancel", "cutOut.cancel", "mold.apply", "mold.cancel", "paint.close", "toolInsert.ok", "toolInsert.update",
+  "ruin.apply", "ruin.cancel", "cutOut.cancel", "mold.apply", "mold.cancel", "paint.close", "toolInsert.ok", "toolInsert.update", "lightLetters.ok", "lightLetters.update",
   "lid.apply", "lid.cancel", "offset.cancel", "punch.cancel", "adapter.apply", "adapter.cancel", "cable.apply", "cable.cancel",
   "cookieCutter.apply", "cookieCutter.cancel", "flexi.apply", "flexi.cancel", "jigsaw.apply", "jigsaw.cancel", "stencilBridges.apply", "stencilBridges.cancel",
   "supportRib.apply", "supportRib.cancel", "clearance.close", "layerCheck.close", "printCheck.close", "font.close",

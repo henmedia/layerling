@@ -18,6 +18,7 @@
   "noteArchPart": "הסגנון והדגם נבחרים בכרטיס «{t:shape.archPart}», שמוסיף גם את הפתח בקיר.",
   "windowIconTag": "נוצר מקובץ SVG,‏ PNG או JPG בחלון משלו, ואז מותאם בכרטיס «{t:iconTag.title}».",
   "windowQrCode": "נוצר מטקסט בחלון משלו.",
+  "windowLightLetters": "נוצרות מטקסט, מגוף שטוח או מקובץ SVG בחלון משלהן; „שינוי הטקסט וההגדרות” פותח את החלון שוב.",
   "windowToolInsert": "נוצר מצילום או משרטוט של הכלים בחלון משלו, על בסיס Gridfinity או קופסה פשוטה; «{t:toolInsert.edit}» פותח את החלון שוב.",
   "boardWithCamera": "{t:sbcBoard.board}: כזה שיש בו מצלמה",
   "upThroughLid": "כבלי סרט, מחבר GPIO או עדשת מצלמה למעלה דרך המכסה: {on}",

@@ -18,6 +18,7 @@
   "noteArchPart": "Stil och del väljs i kortet ”{t:shape.archPart}”, som också lägger till urtaget för en vägg.",
   "windowIconTag": "Skapas från en SVG-, PNG- eller JPG-fil i ett eget fönster och justeras sedan i kortet ”{t:iconTag.title}”.",
   "windowQrCode": "Skapas från en text i ett eget fönster.",
+  "windowLightLetters": "Skapas från en text, en platt kropp eller en SVG-fil i ett eget fönster; ”Ändra text och inställningar” öppnar fönstret igen.",
   "windowToolInsert": "Skapas från ett foto eller en ritning av verktygen i ett eget fönster, på en Gridfinity- eller vanlig lådbotten; ”{t:toolInsert.edit}” öppnar fönstret igen.",
   "boardWithCamera": "{t:sbcBoard.board}: ett med kamera",
   "upThroughLid": "Bandkablar, stiftlist eller kameralins upp genom locket: {on}",

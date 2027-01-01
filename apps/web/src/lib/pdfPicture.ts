@@ -205,6 +205,7 @@ function fromAscii85(data: Uint8Array) {
 /** Takes back the prediction packed rows are stored with: the TIFF one (2) or the PNG ones (from 10). */
 function withoutPrediction(data: Uint8Array, predictor: number, colors: number, bits: number, columns: number) {
   if (predictor < 2) return data;
+  if (!(colors > 0 && bits > 0 && columns > 0)) throw new PdfPictureError("broken");
   const pixel = Math.max(1, (colors * bits) >> 3);
   const row = Math.ceil((colors * bits * columns) / 8);
   // A row longer than anything unpacked here is a damaged file's, and would ask for more memory than there is.
@@ -216,7 +217,7 @@ function withoutPrediction(data: Uint8Array, predictor: number, colors: number, 
     return out;
   }
   const rows = Math.ceil(data.length / (row + 1));
-  if (rows * row > MAX_UNPACKED) throw new PdfPictureError("broken");
+  if (rows * row > MAX_UNPACKED || (data.length > 0 && rows * row > data.length * 2)) throw new PdfPictureError("broken");
   const out = new Uint8Array(rows * row);
   for (let line = 0; line < rows; line += 1) {
     const from = line * (row + 1);
@@ -334,7 +335,7 @@ class PdfFile {
   }
   number(value: PdfValue | undefined, fallback = 0): number {
     const found = this.get(value);
-    return typeof found === "number" ? found : fallback;
+    return typeof found === "number" && Number.isFinite(found) ? found : fallback;
   }
   name(value: PdfValue | undefined): string {
     const found = this.get(value);
@@ -416,7 +417,11 @@ function colourParts(file: PdfFile, space: PdfValue | undefined): number {
   const name = list.length ? file.name(list[0]) : file.name(found);
   if (name === "DeviceRGB" || name === "RGB" || name === "CalRGB" || name === "Lab") return 3;
   if (name === "DeviceCMYK" || name === "CMYK") return 4;
-  if (name === "ICCBased") return file.number(file.stream(list[1])?.dict.get("N"), 3);
+  if (name === "ICCBased") {
+    const n = file.number(file.stream(list[1])?.dict.get("N"), 3);
+    if (n !== 1 && n !== 3 && n !== 4) throw new PdfPictureError("format");
+    return n;
+  }
   if (name === "DeviceGray" || name === "G" || name === "CalGray" || name === "") return 1;
   // Inks of their own (Separation, DeviceN) would need their recipe worked out.
   throw new PdfPictureError("format");
@@ -441,8 +446,8 @@ function pixelsOf(file: PdfFile, stream: PdfStream, data: Uint8Array, ink: [numb
   const turned = decode.length >= 2 && decode[0] > decode[1];
   const row = Math.ceil((width * parts * bits) / 8);
   // The end of a picture may be missing and is left out; one that is mostly missing is a damaged file's.
+  if (data.length * 2 < row * height) throw new PdfPictureError("broken");
   const rows = Math.min(height, Math.ceil(data.length / row));
-  if (rows * 2 < height) throw new PdfPictureError("broken");
   const most = 2 ** Math.min(bits, 8) - 1;
   const out = new Uint8ClampedArray(width * height * 4);
   const sample = new Array<number>(parts).fill(0);
@@ -644,9 +649,18 @@ export function readPdfPage(bytes: Uint8Array): PdfPage {
       canvas.restore();
     };
     const contents = file.get(page.get("Contents"));
-    const parts = (Array.isArray(contents) ? contents : [page.get("Contents")]).flatMap((entry) => { const stream = file.stream(entry); return stream ? [file.data(stream).data] : []; });
+    const parts: Uint8Array[] = [];
+    let total = 0;
+    for (const entry of Array.isArray(contents) ? contents : [page.get("Contents")]) {
+      const stream = file.stream(entry);
+      if (!stream) continue;
+      const part = file.data(stream).data;
+      total += part.length + 1;
+      if (total > MAX_UNPACKED) throw new PdfPictureError("broken");
+      parts.push(part);
+    }
     // The parts are one text, cut anywhere between two words.
-    const content = new Uint8Array(parts.reduce((size, part) => size + part.length + 1, 0)).fill(10);
+    const content = new Uint8Array(total).fill(10);
     let at = 0;
     parts.forEach((part) => { content.set(part, at); at += part.length + 1; });
     const whole = times(base, [scale, 0, 0, scale, 0, 0]);

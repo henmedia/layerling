@@ -2370,6 +2370,9 @@ export type WorkplaneShape = {
   taperBottomScale?: number;
   /** Keep proportions in the Taper card (#1229): Length and Width of one end change together. */
   taperKeepProportions?: boolean;
+  /** The typed angle (degrees from upright, above 0 wider at the top) of the left and right side, and of the front and back (Discussion #3292). The ends above are what is drawn; see taperAngle.ts. */
+  taperAngleWidth?: number;
+  taperAngleDepth?: number;
   /** Rotates the top face relative to the base, in degrees, for a twisted extrusion. */
   extrudeTwist?: number;
   /** Shifts the top face along the shape's local X axis, in mm. */
@@ -3595,6 +3598,8 @@ export type WorkplaneShape = {
    * its window again and make it anew where it stands. On the group of the tray and its holes.
    */
   toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
+  /** Set on a bundle that is a glowing sign: its settings, and the outline it was made from when it is no text (editorLightLetters.ts). */
+  lightLetters?: import("@/lib/lightLetters").LightLettersRecord;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use

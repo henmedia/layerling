@@ -2,6 +2,7 @@ import { scaledSlopePatch } from "@/lib/edgeTreatmentHistory";
 import { eggScaledPatch, isParametricEgg } from "@/lib/eggPlan";
 import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { cagedLadderScaledPatch, innerMeasuresScaledPatch, pipeClampScaledPatch, scaledHorizontalShapePatch } from "@/lib/scaleByPercent";
+import { withTaperAngles } from "@/lib/taperAngle";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -70,5 +71,5 @@ export function resizedCopy(shape: WorkplaneShape, factors: SizeFactors): Workpl
     : plain && proportional && shape.kind === "pipeClamp"
       ? pipeClampScaledPatch(shape, pipeClampFactor, height)
       : null;
-  return { ...shape, ...sized, ...(rebuilt ?? {}) };
+  return { ...shape, ...withTaperAngles(shape, { ...sized, ...(rebuilt ?? {}) }) };
 }

@@ -18,6 +18,7 @@
  "noteArchPart": "样式和型号在“{t:shape.archPart}”卡片中选择，该卡片还可添加墙上的开口。",
  "windowIconTag": "在单独的窗口中用 SVG、PNG 或 JPG 文件制作，然后在“{t:iconTag.title}”卡片中调整。",
  "windowQrCode": "在单独的窗口中由文字生成。",
+ "windowLightLetters": "在单独的窗口中由文字、扁平实体或 SVG 文件生成；“修改文字和设置”会再次打开该窗口。",
  "windowToolInsert": "在单独的窗口中根据工具的照片或图纸制作，底座可以是 Gridfinity 或普通盒子；“{t:toolInsert.edit}”可再次打开该窗口。",
  "boardWithCamera": "“{t:sbcBoard.board}”选择带摄像头的型号",
  "upThroughLid": "排线、排针或摄像头镜头向上穿过盖子：{on}",

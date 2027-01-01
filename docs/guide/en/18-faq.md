@@ -600,6 +600,12 @@ Draw each cross-section as a sketch of its own, or import it as an SVG, with one
 
 More: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### How do I turn a picture into a jigsaw puzzle?
+
+Lay the picture over a flat plate as a reference image and click {{ui:referenceImage.paint}} on its card. Then select the plate and click {{ui:editor.tool.jigsaw}}. The colours stay on the pieces; for several colours, export as 3MF.
+
+More: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
+
 ### Can I print the shape library?
 
 Yes. The section [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance) lists every shape of the library in its sections with its picture and name. The button above it prints the sheet on its own or saves it as a PDF, with a line under each shape for notes of your own.
@@ -650,7 +656,7 @@ More: [Splitting](chapter:solids-and-holes#splitting)
 
 ### My parts do not fit into each other. How much clearance do they need?
 
-Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it.
+Usually 0.2 to 0.4 mm, depending on the printer. The fit test measures it: print the small plate with seven holes, find the tightest hole the pin still turns in, and enter that value as your printer's play. New lids, dovetails and threads then start from it. If the parts already sit in each other in your design, pick the pair in the list of {{ui:editor.tool.clearance}} and click {{ui:fitPiece.make}}: only the place that has to fit comes out as two small pieces, to print first.
 
 More: [Your printer's play: the fit test](chapter:printing#your-printer-s-play-the-fit-test)
 

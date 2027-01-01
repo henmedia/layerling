@@ -359,6 +359,10 @@
   "about": "Kod QR jako bryła do druku.",
   "example": "Dostęp do Wi-Fi dla gości."
  },
+ "lightLetters": {
+  "about": "Części świecącego napisu: dla każdej litery obudowa z miejscem na taśmę LED i jasna osłona na przód.",
+  "example": "Napis OPEN do witryny kawiarni."
+ },
  "star": {
   "about": "Gwiazda o 3 do 32 ramionach.",
   "example": "Czubek na choinkę."

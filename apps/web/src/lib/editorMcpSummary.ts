@@ -1,5 +1,6 @@
 
 import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
+import { normalizeLightLettersRecord } from "@/lib/lightLetters";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
@@ -23,6 +24,7 @@ import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
 import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
+import { heldTaperAngle } from "@/lib/taperAngle";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
@@ -124,7 +126,8 @@ const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "con
 function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number | boolean> | undefined {
   const settings: Record<string, string | number | boolean> = {};
   MCP_SHAPE_SETTING_KEYS.forEach((key) => {
-    const value = shape[key];
+    // A typed angle counts only while the body still has it (taperAngle.ts).
+    const value = key === "taperAngleWidth" ? heldTaperAngle(shape, "width") : key === "taperAngleDepth" ? heldTaperAngle(shape, "depth") : shape[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       settings[key] = value;
     } else if (key === "gridfinityOutline" && Array.isArray(value)) {
@@ -340,6 +343,12 @@ function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
   };
 }
 
+/** A sign's settings as layerling reads them, not as a file happens to hold them. */
+function lightLettersSummary(shape: WorkplaneShape) {
+  const record = shape.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;
+  return record ? { lightLetters: { settings: record.settings, ...(record.outline ? { outline: true as const } : {}) } } : {};
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -445,6 +454,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
+    // A glowing sign: its settings; an outline it was made from is long too, so only whether there is one.
+    ...lightLettersSummary(shape),
     // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
     ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

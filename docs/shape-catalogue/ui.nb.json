@@ -18,6 +18,7 @@
   "noteArchPart": "Stil og del velges i kortet «{t:shape.archPart}», som også legger til utskjæringen for en vegg.",
   "windowIconTag": "Lages av en SVG-, PNG- eller JPG-fil i et eget vindu og justeres deretter i kortet «{t:iconTag.title}».",
   "windowQrCode": "Lages av en tekst i et eget vindu.",
+  "windowLightLetters": "Lages av en tekst, et flatt legeme eller en SVG-fil i et eget vindu; «Endre tekst og innstillinger» åpner vinduet igjen.",
   "windowToolInsert": "Lages av et foto eller en tegning av verktøyene i et eget vindu, på en Gridfinity- eller vanlig boksbunn; «{t:toolInsert.edit}» åpner vinduet igjen.",
   "boardWithCamera": "{t:sbcBoard.board}: et med kamera",
   "upThroughLid": "Båndkabler, stiftlist eller kameralinse opp gjennom lokket: {on}",

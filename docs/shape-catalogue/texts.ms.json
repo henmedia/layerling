@@ -359,6 +359,10 @@
   "about": "Kod QR sebagai jasad yang boleh dicetak.",
   "example": "Akses Wi-Fi untuk tetamu."
  },
+ "lightLetters": {
+  "about": "Bahagian untuk papan tanda berlampu: setiap huruf mendapat perumah dengan ruang untuk jalur LED, dan penutup berwarna cerah di bahagian depan.",
+  "example": "Papan tanda OPEN untuk tingkap kafe."
+ },
  "star": {
   "about": "Bintang dengan 3 hingga 32 bucu.",
   "example": "Hiasan puncak pokok."

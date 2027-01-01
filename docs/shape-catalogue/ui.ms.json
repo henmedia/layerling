@@ -18,6 +18,7 @@
  "noteArchPart": "Gaya dan model dipilih dalam kad {t:shape.archPart}, yang turut menambah potongan untuk dinding.",
  "windowIconTag": "Dibuat daripada fail SVG, PNG atau JPG dalam tetingkap sendiri, kemudian dilaraskan dalam kad {t:iconTag.title}.",
  "windowQrCode": "Dibuat daripada teks dalam tetingkap sendiri.",
+ "windowLightLetters": "Dibuat daripada teks, jasad rata atau fail SVG dalam tetingkap sendiri; “Ubah teks dan tetapan” membuka tetingkap itu semula.",
  "windowToolInsert": "Dibuat daripada foto atau lukisan perkakas dalam tetingkap sendiri, pada tapak Gridfinity atau kotak biasa; “{t:toolInsert.edit}” membuka tetingkap itu semula.",
  "boardWithCamera": "{t:sbcBoard.board}: yang mempunyai kamera",
  "upThroughLid": "Kabel reben, pengepala pin atau kanta kamera naik melalui penutup: {on}",

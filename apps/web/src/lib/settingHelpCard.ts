@@ -173,6 +173,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   torusAngle: "prop.torusAngleHint",
   torusWall: "prop.torusWallHint",
   taperKeepProportions: "prop.taperKeepProportionsHint",
+  taperAngleWidth: "prop.taperAngleHint",
+  taperAngleDepth: "prop.taperAngleHint",
   slopeAngle: "prop.slopeAngleHint",
   slopeSide: "prop.slopeSideHint",
   narrowSide: "prop.narrowSideHint",

@@ -1,5 +1,6 @@
 import type { ManifoldToplevel, Mat4 } from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
+import { quickVolume } from "@/lib/cadQuickVolume";
 import { disposeManifold, groupOpensAsDrawn, paddedCutterShape, restoreGroupedChildren, shapeToManifoldSolid, targetsToManifoldSolid } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
 import { groupShowsPartColors } from "@/lib/groupColors";
@@ -81,6 +82,8 @@ const TRAY_FLOOR = 1.6;
 const TRAY_WALL = 5;
 /** The lines in the tray's floor. */
 const TRAY_LINE_WIDTH = 0.8;
+/** The same where a small tab's rounds are too narrow for that. */
+const TRAY_LINE_NARROW = 0.6;
 const TRAY_LINE_DEPTH = 0.4;
 /** A tray with the cuts of more pieces than this in its floor has thousands of faces: it stays a mesh, as the kernel would need half a minute for it. */
 const TRAY_EXACT_PIECES = 60;
@@ -128,6 +131,43 @@ export function normalizeJigsawOptions(value?: Partial<Record<keyof JigsawOption
     tray: flag("tray"),
     trayLines: flag("trayLines"),
   };
+}
+
+/** Validates jigsaw_puzzle parameters passed through the AI bridge (MCP), refusing wrong types or out-of-range values. */
+export function validateJigsawMcpParams(params: Record<string, unknown>): void {
+  const intRange = (key: string, min: number, max: number) => {
+    const value = params[key];
+    if (value === undefined) return undefined;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max) {
+      throw new Error(`${key} must be a whole number from ${min} to ${max}`);
+    }
+    return value;
+  };
+  const numRange = (key: string, min: number, max: number) => {
+    const value = params[key];
+    if (value === undefined) return;
+    if (typeof value !== "number" || !Number.isFinite(value) || value < min || value > max) {
+      throw new Error(`${key} must be a number from ${min} to ${max}`);
+    }
+  };
+  const columns = intRange("columns", MIN_JIGSAW_COUNT, MAX_JIGSAW_COUNT);
+  const rows = intRange("rows", MIN_JIGSAW_COUNT, MAX_JIGSAW_COUNT);
+  if (columns !== undefined && rows !== undefined && columns * rows > MAX_JIGSAW_PIECES) {
+    throw new Error(`columns x rows must be at most ${MAX_JIGSAW_PIECES}`);
+  }
+  numRange("play", MIN_JIGSAW_PLAY, MAX_JIGSAW_PLAY);
+  numRange("tabSize", MIN_JIGSAW_TAB_SIZE, MAX_JIGSAW_TAB_SIZE);
+  numRange("irregular", 0, 1);
+  intRange("seed", 1, MAX_JIGSAW_SEED);
+  numRange("spread", 0, MAX_JIGSAW_SPREAD);
+  if (params.tabShape !== undefined && params.tabShape !== "round" && params.tabShape !== "wide" && params.tabShape !== "angular") {
+    throw new Error("tabShape must be round, wide or angular");
+  }
+  for (const key of ["numbers", "tray", "trayLines"] as const) {
+    if (params[key] !== undefined && typeof params[key] !== "boolean") {
+      throw new Error(`${key} must be true or false`);
+    }
+  }
 }
 
 /** How many pieces a body `width` across and `height` up gets when none are asked for: about 28 mm each, at least two along its long side. */
@@ -226,7 +266,7 @@ function shownTargets(targets: readonly WorkplaneShape[]) {
 type Made = { delete?: () => void };
 
 /** The body laid into the plane of the plate, and its outline there. */
-function layInPlate(runtime: ManifoldToplevel, body: ManifoldSolid, solids: readonly WorkplaneShape[], created: Made[], given?: JigsawFrame) {
+function layInPlate(body: ManifoldSolid, solids: readonly WorkplaneShape[], created: Made[], given?: JigsawFrame) {
   const mesh = body.getMesh();
   let frame = given;
   try {
@@ -256,7 +296,7 @@ export async function jigsawOutline(targets: readonly WorkplaneShape[]): Promise
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { outline: null, error: t("jigsaw.error.notClosed") };
-    const { frame, outline, box } = layInPlate(runtime, body, solids, created);
+    const { frame, outline, box } = layInPlate(body, solids, created);
     const simple = outline.simplify(0.002);
     created.push(simple);
     const polygons = simple.toPolygons() as JigsawPoint[][];
@@ -545,7 +585,7 @@ function cutExactPieces(
             });
             piece = own(kernel.cutAll(piece, cutters));
           }
-          const volume = Math.abs(kernel.getVolume(piece));
+          const volume = quickVolume(kernel, piece);
           // As large as its mesh but for what chords take off the round walls, and sound.
           if (!(Math.abs(volume - plan.volumes[i]) <= 0.01 * plan.volumes[i] + 0.05) || !kernel.isValid(piece)) return;
           const [x, y, z] = plan.moves[i];
@@ -596,7 +636,7 @@ export async function jigsawShapes(targets: readonly WorkplaneShape[], options: 
     const runtime = await getManifoldRuntime();
     const body = targetsToManifoldSolid(runtime, shown, created as ManifoldSolid[]);
     if (!body) return { pieces: null, error: t("jigsaw.error.notClosed") };
-    const { frame, local, outline: seen, box } = layInPlate(runtime, body, solids, created, outline?.frame);
+    const { frame, local, outline: seen, box } = layInPlate(body, solids, created, outline?.frame);
     const section = outline ? keep(runtime.CrossSection.ofPolygons(outline.polygons)) : keep(runtime.CrossSection.ofPolygons(keep(seen.simplify(0.002)).toPolygons() as JigsawPoint[][]));
     const layout = layoutJigsaw(runtime, section, options);
     if ("error" in layout) return { pieces: null, error: jigsawLayoutMessage(layout.error, options, workspace) };
@@ -765,9 +805,16 @@ async function trayShape(
   const plain = keep(solid.subtract(keep(keep(recess.extrude(wall + 1)).translate([0, 0, TRAY_FLOOR]))));
   if (plain.status() !== "NoError" || plain.numTri() < 1) return null;
   // The lines run where the cuts do, wide enough to print, and stop short of the rim.
-  const between = lines ? layout.regions.map((region) => region.middle.map((loop) => offsetLoop(loop, TRAY_LINE_WIDTH / 2))) : [];
-  const drawn = between.every((loops) => loops.every((loop) => loop !== null)) ? (between as JigsawSegment[][][]) : [];
-  const field = drawn.length ? keep(keep(section.offset(-TRAY_LINE_WIDTH / 2, "Miter")).simplify(0.01)) : null;
+  let drawn: JigsawSegment[][][] = [];
+  let half = 0;
+  for (const width of lines ? [TRAY_LINE_WIDTH, TRAY_LINE_NARROW] : []) {
+    half = width / 2;
+    const between = layout.regions.map((region) => region.middle.map((loop) => offsetLoop(loop, half)));
+    if (!between.every((loops) => loops.every((loop) => loop !== null))) continue;
+    drawn = between as JigsawSegment[][][];
+    break;
+  }
+  const field = drawn.length ? keep(keep(section.offset(-half, "Miter")).simplify(0.01)) : null;
   let tray = plain;
   let grooved = false;
   if (field && !field.isEmpty()) {

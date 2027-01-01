@@ -359,6 +359,10 @@
   "about": "Un codice QR come corpo stampabile.",
   "example": "L'accesso Wi-Fi per gli ospiti."
  },
+ "lightLetters": {
+  "about": "I pezzi di un'insegna luminosa: per ogni lettera un involucro con lo spazio per una striscia LED e un coperchio chiaro per il davanti.",
+  "example": "Un'insegna OPEN per la vetrina di un bar."
+ },
  "star": {
   "about": "Una stella con da 3 a 32 punte.",
   "example": "Un puntale per l'albero di Natale."

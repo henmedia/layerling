@@ -42,6 +42,7 @@ import {
   attachmentsFormatVersion,
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
+import { isStoredLightLetters } from "@/lib/lightLetters";
 import { normalizeToolInsertRecord } from "@/lib/toolInsert";
 import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MIN_LINEAR_RAIL_LENGTH } from "@/lib/linearRails";
@@ -305,6 +306,8 @@ function customFontCharacters(states: WorkplaneShape[][]) {
     if (isCustomFontId(shape.gridfinityLabelFont) && kindOrSource("gridfinity")) {
       use(shape.gridfinityLabelFont, [...Object.values(GRIDFINITY_LABEL_TEXT_KEYS).map((key) => shape[key] ?? ""), ...(shape.gridfinityCompartmentLabels ?? []).map((label) => label.text ?? ""), ...(ownTexts.get(shape.id) ?? [])]);
     }
+    // Light letters are drawn again from their words whenever their settings change.
+    if (shape.lightLetters?.settings?.source === "text" && isCustomFontId(shape.lightLetters.settings.font)) use(shape.lightLetters.settings.font, String(shape.lightLetters.settings.text ?? "").split("\n"));
     shape.groupedShapes?.forEach(visit);
     // The body as it was before a fillet or chamfer: taking the edges back, or changing them, builds its text again.
     shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
@@ -1102,7 +1105,8 @@ function statesFromNodePool(document: Record<string, unknown>, states: readonly 
       if (fields > LYL_LIMITS.nodeFields) throw new Error("Project has too many stored objects for the project format");
       const node: LylShapeNodeV1 = {
         ...pooled,
-        definition: { ...pooled.definition },
+        // What is no object is left as it is, for the check of the node to refuse: a long text would be copied letter by letter for every listing.
+        definition: pooled.definition && typeof pooled.definition === "object" ? { ...pooled.definition } : pooled.definition,
         ...(Array.isArray(pooled.groupedShapeNodeIds) ? { groupedShapeNodeIds: [...pooled.groupedShapeNodeIds] } : {}),
         ...(Array.isArray(pooled.edgeTreatmentHistory) ? { edgeTreatmentHistory: pooled.edgeTreatmentHistory.map((entry) => (entry && typeof entry === "object" ? { ...entry } : entry)) } : {}),
       };
@@ -2793,6 +2797,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   // A tool insert's settings and pockets (Discussion #2427): at least one closed pocket of finite points. Old projects have none.
   if (definition.toolInsert !== undefined && !normalizeToolInsertRecord(definition.toolInsert)) {
     throw new Error(`${label}.toolInsert must hold the insert's settings and its pockets`);
+  }
+  // A glowing sign's settings, and its outline when it is made from one. Old projects have none.
+  if (definition.lightLetters !== undefined && !isStoredLightLetters(definition.lightLetters)) {
+    throw new Error(`${label}.lightLetters must hold the sign's settings, and the outline it is made from`);
   }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
   // unknown corner is refused rather than read as sharp.

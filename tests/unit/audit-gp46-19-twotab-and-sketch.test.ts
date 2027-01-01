@@ -34,6 +34,8 @@ function createIncomingStage() {
   const lastProjectShapesSyncRef = { current: "" };
   const lastProjectShapesEchoRef = { current: null as string | null };
   const lastProjectMetaEchoRef = { current: null as string | null };
+  const sentToPageRef = { current: [] as { shapes: string; meta: string }[] };
+  const lastSentRevisionRef = { current: 0 };
   const localStateHeldRef = { current: false };
   const owedToPageRef = { current: false };
   const projectSyncTimerRef = { current: null as number | null };
@@ -97,6 +99,8 @@ function createIncomingStage() {
       lastProjectShapesSyncRef,
       lastProjectShapesEchoRef,
       lastProjectMetaEchoRef,
+      sentToPageRef,
+      lastSentRevisionRef,
       localStateHeldRef,
       owedToPageRef,
       projectSyncTimerRef,

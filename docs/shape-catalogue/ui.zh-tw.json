@@ -18,6 +18,7 @@
  "noteArchPart": "樣式和型號在「{t:shape.archPart}」卡片中選擇，該卡片還可加入牆上的開口。",
  "windowIconTag": "在獨立的視窗中以 SVG、PNG 或 JPG 檔案製作，然後在「{t:iconTag.title}」卡片中調整。",
  "windowQrCode": "在獨立的視窗中由文字產生。",
+ "windowLightLetters": "在獨立的視窗中由文字、扁平實體或 SVG 檔產生；「修改文字與設定」會再次開啟該視窗。",
  "windowToolInsert": "在獨立的視窗中依工具的照片或圖面製作，底座可以是 Gridfinity 或普通盒子；「{t:toolInsert.edit}」可再次開啟該視窗。",
  "boardWithCamera": "「{t:sbcBoard.board}」選擇附相機的型號",
  "upThroughLid": "排線、排針或相機鏡頭向上穿過蓋子：{on}",

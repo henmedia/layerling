@@ -18,6 +18,7 @@
  "noteArchPart": "Styl a díl vyberete na kartě „{t:shape.archPart}“, která přidá i otvor do zdi.",
  "windowIconTag": "Vzniká ze souboru SVG, PNG nebo JPG ve vlastním okně a potom se upraví na kartě „{t:iconTag.title}“.",
  "windowQrCode": "Vzniká z textu ve vlastním okně.",
+ "windowLightLetters": "Vzniká z textu, plochého tělesa nebo souboru SVG ve vlastním okně; „Změnit text a nastavení“ okno znovu otevře.",
  "windowToolInsert": "Vzniká ve vlastním okně z fotografie nebo výkresu nářadí, na základně Gridfinity nebo obyčejné krabičce; „{t:toolInsert.edit}“ okno znovu otevře.",
  "boardWithCamera": "{t:sbcBoard.board}: model s kamerou",
  "upThroughLid": "Ploché kabely, pinová lišta nebo objektiv kamery nahoru skrz víko: {on}",
