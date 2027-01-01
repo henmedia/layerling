@@ -109,5 +109,17 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
 export function brickCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
   const settings = brickSettings({ ...shape, ...brickFromSize(shape, wanted) });
   const box = brickNaturalSize(settings);
-  return { ...settings, boreRotation: settings.boreRotation, brickPitch: settings.brickPitch, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+  return {
+    ...settings,
+    boreRotation: settings.boreRotation,
+    brickPlayUnder: settings.brickPlayUnder,
+    brickPlayPins: settings.brickPlayPins,
+    brickPlayBore: settings.brickPlayBore,
+    brickWall: settings.brickWall,
+    brickPitch: settings.brickPitch,
+    width: box.width,
+    depth: box.depth,
+    height: box.height,
+    size: Math.max(box.width, box.depth),
+  };
 }
