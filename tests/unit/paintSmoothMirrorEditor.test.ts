@@ -423,4 +423,51 @@ describe("Smooth borders and the mirror in the Paint panel", () => {
     await settle();
     expect(editor.strokes()[0]).toHaveLength(5);
   });
+
+  it("fills every area a drag came over as one step, on several bodies and with the mirror", async () => {
+    const editor = await painting([plate("a"), plate("b", { x: 80 })]);
+    const { Vector3 } = await import("three");
+    const at = (shapeId: string, point: [number, number, number], normal: [number, number, number]) => ({ shapeId, point: new Vector3(...point), normal: new Vector3(...normal) });
+    const left = at("a", [-30, 5, 0], [-1, 0, 0]);
+    const top = at("a", [0, 10, 0], [0, 1, 0]);
+    const other = at("b", [80, 10, 0], [0, 1, 0]);
+    await act(async () => view().onPaintBrush!([left, top, other] as never));
+    await settle();
+    expect(editor.strokes()).toEqual([["fill", "fill"], ["fill"]]);
+    expect(notice()).toContain("Painted");
+    await press({ key: "z", ctrlKey: true });
+    expect(editor.strokes()).toEqual([[], []]);
+    // The mirror gives the right end its fill; the top, which it runs through, and the end the drag came to itself get one each.
+    await click(button("Left–right"));
+    await act(async () => view().onPaintBrush!([left, top, at("a", [30, 5, 0], [1, 0, 0])] as never));
+    await settle();
+    expect(editor.strokes()).toEqual([["fill", "fill", "fill"], []]);
+    // Over what has the colour already there is nothing to do, and no stroke is kept.
+    await act(async () => view().onPaintBrush!([top, left] as never));
+    await settle();
+    expect(editor.strokes()).toEqual([["fill", "fill", "fill"], []]);
+    expect(notice()).toContain("There was nothing of the body to paint there.");
+    // The eraser goes the same way.
+    await click(button("Eraser"));
+    await act(async () => view().onPaintBrush!([top, left] as never));
+    await settle();
+    expect(editor.strokes()[0]).toHaveLength(6);
+    expect(editor.paint().slice(3).every((stroke) => stroke.color === undefined)).toBe(true);
+  });
+
+  it("lays as many areas of a dragged fill as the body has room for, and says so", async () => {
+    const { PAINT_MAX_STROKES } = await import("@/lib/paint");
+    const full = Array.from({ length: PAINT_MAX_STROKES - 1 }, () => ({ mode: "fill", color: "#2f9e44", size: [60, 10, 40], point: [0, 10, 0], normal: [0, 1, 0], angle: 30 }));
+    const editor = await painting([plate("a", { paint: full } as never)]);
+    const { Vector3 } = await import("three");
+    const samples = [[[-30, 5, 0], [-1, 0, 0]], [[30, 5, 0], [1, 0, 0]]].map(([point, normal]) => ({ shapeId: "a", point: new Vector3(...point), normal: new Vector3(...normal) }));
+    await act(async () => view().onPaintBrush!(samples as never));
+    await settle();
+    expect(editor.strokes()[0]).toHaveLength(PAINT_MAX_STROKES);
+    expect(Math.round(editor.paint().at(-1)!.point![0])).toBe(-30);
+    expect(notice()).toContain(`This body carries ${PAINT_MAX_STROKES} strokes`);
+    await act(async () => view().onPaintBrush!([...samples].reverse() as never));
+    await settle();
+    expect(editor.strokes()[0]).toHaveLength(PAINT_MAX_STROKES);
+  });
 });

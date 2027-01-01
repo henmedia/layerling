@@ -2956,6 +2956,7 @@ export function applySectionClipping(state: ThreeState | null, plane: THREE.Plan
   state.cadFaceLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.layFlatHoverLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   state.paintFillLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
+  state.paintFillDragLayer?.children.forEach((child) => setPlanes((child as THREE.Mesh).material as THREE.Material));
   // The lines "Smooth borders" would lay run on the body's surface: cut with it. The mirrors and their pointers stand free.
   state.paintGuideLayer?.children.forEach((child) => {
     if (child.name === "PaintSmoothLines") setPlanes((child as THREE.Mesh).material as THREE.Material);

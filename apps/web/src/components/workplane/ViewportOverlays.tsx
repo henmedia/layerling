@@ -116,6 +116,8 @@ export type ThreeState = {
   layFlatHoverLayer?: THREE.Group;
   /** The area a click with the paint tool's fill would paint, drawn while the pointer is over it (paintFillPreview.ts). */
   paintFillLayer?: THREE.Group;
+  /** The areas a drag with the paint tool's fill has come over, lit until the button is let go (paintFillDrag.ts). */
+  paintFillDragLayer?: THREE.Group;
   /** The paint tool's mirrors and the lines its "Smooth borders" would lay (paintGuides.ts). */
   paintGuideLayer?: THREE.Group;
   /** The second pointers of the paint tool's mirror, on the other side of the body (paintGuides.ts). */
