@@ -381,7 +381,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Of a body with a moved wall only the meshes are asked where they tell for certain: its volume takes up to a minute.
     let solidMesh: ReturnType<typeof heldByMesh> | undefined;
     const isLessThanSolid = (body: ShapeHandle): boolean => {
-      solidMesh ??= cachedSolidVolume === undefined && hasMovedFace(cad, solid) ? heldByMesh(cad, solid) : null;
+      solidMesh ??= cachedSolidVolume === null && hasMovedFace(cad, solid) ? heldByMesh(cad, solid) : null;
       const clear = solidMesh && volumeClearOf(cad, body, solidMesh.volume, solidMesh.slack);
       if (solidMesh && clear !== null) return clear < solidMesh.volume;
       const volume = volumeAgainst(cad, body, getSolidVolume());
