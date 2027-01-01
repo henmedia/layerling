@@ -82,6 +82,19 @@ describe("text block: one line, and Alt+Enter in the Text field (Discussion #332
     expect(document.activeElement).toBe(area());
   });
 
+  it("takes the new line once, so the card stays closed when the text is selected again", () => {
+    let held: TextBlockNewLine | null = { shapeId: "t", value: "A\nB", cursor: 2 };
+    const render = () => act(() => root.render(createElement(TextBlockCard, { shapeId: "t", text: "AB", workspace: DEFAULT_WORKPLANE_WORKSPACE, disabled: false, newLine: held, onNewLineTaken: () => { held = null; }, onTextChange, onTextBlock })));
+    render();
+    expect(held).toBeNull();
+    render();
+    expect(area().value).toBe("A\nB");
+    expect(document.activeElement).toBe(area());
+    act(() => root.render(null));
+    render();
+    expect(area()).toBeNull();
+  });
+
   it("hands on Alt+Enter only, with what is typed and the cursor", () => {
     const onNewLine = vi.fn();
     act(() => root.render(createElement(TextProperty, { type: "text", label: "Text", value: "HELLO", onNewLine, onChange: vi.fn() })));
@@ -94,7 +107,13 @@ describe("text block: one line, and Alt+Enter in the Text field (Discussion #332
     press(false);
     expect(onNewLine).not.toHaveBeenCalled();
     press(true);
-    expect(onNewLine).toHaveBeenCalledWith("HELLO", 3);
+    expect(onNewLine).toHaveBeenCalledWith("HEL", "LO");
+    act(() => {
+      input.focus();
+      input.setSelectionRange(1, 4);
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", altKey: true, bubbles: true, cancelable: true }));
+    });
+    expect(onNewLine).toHaveBeenLastCalledWith("H", "O");
   });
 
   it("stands below the properties, which hold the text", () => {
