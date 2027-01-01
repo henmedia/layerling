@@ -118,7 +118,8 @@ export function bodiesComeBack(kernel: OcctKernel, bodies: readonly ShapeHandle[
       });
     } catch (error) {
       if (isKernelMemoryFault(error)) throw error;
-      return false;
+      // That it cannot be read or measured proves no other body: it is no reason to leave it out.
+      return evenUnsound;
     }
   });
 }

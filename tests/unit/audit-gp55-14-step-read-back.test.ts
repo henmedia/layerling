@@ -49,6 +49,12 @@ describe("Audit gp55-14: what may keep a body out of a STEP file", () => {
     expect(bodiesComeBack(kernel, [{ volume: 500 } as unknown as ShapeHandle], "")).toBe(false);
   });
 
+  it("leaves no body out because the file cannot be read", () => {
+    const kernel = { ...kernelThatGives({ volume: 1000 }), importStep: () => { throw new Error("not read"); } } as unknown as OcctKernel;
+    expect(bodiesComeBack(kernel, [{ volume: 1000 } as unknown as ShapeHandle], "")).toBe(false);
+    expect(bodiesComeBack(kernel, [{ volume: 1000 } as unknown as ShapeHandle], "", true)).toBe(true);
+  });
+
   it("makes no flat faces of an imported part with a loose surface beside its body: that would be gone", () => {
     const body = { volume: 1000, solids: [{ volume: 1000 }] };
     const meshed: unknown[] = [];

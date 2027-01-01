@@ -3032,7 +3032,11 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
       }
     };
     step = write(parts);
-    const sure = withBodiesThatComeBack(activeBrep, parts, step, write);
+    let sure: ReturnType<typeof withBodiesThatComeBack<(typeof parts)[number]>> = { parts, leftOut: [], changed: false };
+    // The file is written already: what goes wrong while it is looked at is no reason to lose it.
+    tidyUp(() => {
+      sure = withBodiesThatComeBack(activeBrep, parts, step, write);
+    });
     if (sure.changed) {
       skipped.push(...sure.leftOut);
       if (sure.parts.length === 0) throw new StepExportEmptyError(skipped);
