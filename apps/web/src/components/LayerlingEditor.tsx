@@ -30184,15 +30184,16 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while layering text; run the command again");
         }
-        const names = Array.isArray(params.names) ? params.names.map((name, index) => mcpTextField(name, `names[${index}]`)).map((name) => limitedText(name.trim())).filter((name) => name.trim()) : [];
+        const allNames = Array.isArray(params.names) ? params.names.map((name, index) => mcpTextField(name, `names[${index}]`)).map((name) => limitedText(name.trim())).filter((name) => name.trim()) : [];
+        const names = allNames.slice(0, 100);
         if (names.length) {
           mcpCheckFiniteNumbers(params, ["gap"]);
           const gap = Math.max(0, mcpNumber(params.gap, 5));
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
-          const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names.slice(0, 100), gap, { id: target.id, ids: [] }, target);
+          const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), tPlural(tags.length, "status.mcpTextTagsMade", "status.mcpTextTagsMade"));
-          return withMcpNotes(withMcpLimitNote({ objects: tags.map(committedSummary) }, params, { gap }), names.length > 100 ? "Only the first 100 names were used." : null);
+          return withMcpNotes(withMcpLimitNote({ objects: tags.map(committedSummary) }, params, { gap }), allNames.length > 100 ? "Only the first 100 names were used." : null);
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
