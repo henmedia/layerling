@@ -20,6 +20,10 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **FAQ: cutting in one place only (Discussion #3298, freddotu):** The question about splitting only part of a model now also tells how to cut in one spot, say a finger off a figure: a box as a hole and **Group**, or a solid box and **Cut out** with **Keep both pieces** to keep the piece, in every language.
 
+- **Hollow: an open wall no longer cuts up the part across a gap:** With **Voronoi cells** switched on, the cells of one part ran on into a part facing it, so two boxes 30 mm apart in one group, or the two arms of a U, fell to pieces. A cell now ends near its own stretch of wall. Patterns that were sound before stay as they were.
+
+- **Voronoi is found by its name:** The command search finds **Hollow** and the Skadis board when you type "Voronoi", and the shape search finds the vase and the egg too. A new FAQ question tells how to get a Voronoi pattern onto any body, right through the wall, on the surface only or as a flat plate, in every language.
+
 ## 2.0.0
 
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.

@@ -28,5 +28,20 @@
     "guide": {
       "chapter": "select"
     }
+  },
+  {
+    "title": {
+      "en": "Voronoi cells: easier to find, and no more cut-up parts",
+      "de": "Voronoi-Zellen: leichter zu finden, und keine zerschnittenen Teile mehr",
+      "da": "Voronoi-celler: lettere at finde, og ingen sønderskårne dele mere"
+    },
+    "body": {
+      "en": "Type “Voronoi” into the search and it now leads to Hollow, whose “Voronoi cells” cut a pattern right through the wall of almost any body. In a group of parts standing apart, or in a U-shaped body, these cells no longer cut into the part across the gap. The FAQ shows all the ways to a Voronoi pattern.",
+      "de": "Wer „Voronoi“ in die Suche tippt, landet jetzt auch beim Aushöhlen: Dessen „Voronoi-Zellen“ schneiden ein Muster ganz durch die Wand fast jedes Körpers. Stehen in einer Gruppe Teile mit Abstand, oder ist der Körper U-förmig, schneiden diese Zellen nicht mehr in das Teil gegenüber. Die Häufigen Fragen zeigen alle Wege zu einem Voronoi-Muster.",
+      "da": "Skriver du “Voronoi” i søgningen, finder du nu også Udhul: Dens Voronoi-celler skærer et mønster helt gennem væggen på næsten enhver form. Står delene i en gruppe med afstand, eller er formen U-formet, skærer cellerne ikke længere ind i delen overfor. De ofte stillede spørgsmål viser alle veje til et Voronoi-mønster."
+    },
+    "guide": {
+      "section": "hollowing"
+    }
   }
 ]
