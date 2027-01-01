@@ -11123,7 +11123,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Bentuk luar tiub: bulat, segi empat, segi enam, segi lapan, segi empat tepat rata atau saluran U terbuka.",
   "prop.bentTubeInnerProfileHint": "Bentuk bukaan di bahagian dalam; tanpanya tiub menjadi padu.",
   "prop.tubeBoreHoleHint": "Apabila dikumpulkan dengan jasad lain, bahagian dalam tiub turut memotong menembusi jasad tersebut.",
-  "prop.bentTubeSegmentHint": "Memilih segmen di sepanjang tiub bengkok untuk dilaraskan.",
+  "prop.bentTubeSegmentHint": "Memilih segmen di sepanjang tiub bengkok untuk dilaraskan. Klik pada segmen tiub yang dipilih juga memilihnya.",
   "prop.threadRoleHint": "Menukar antara bolt atau rod luaran, nat dalaman atau lubang berulir.",
   "prop.threadProfileHint": "Bentuk ulir: ulir V untuk ulir metrik dan inci, Whitworth untuk ulir paip G; trapezoid dan bulat lebih mudah dicetak dengan kemas.",
   "prop.threadHandHint": "Ulir kanan mengetat ikut arah jam; ulir kiri mengetat lawan arah jam.",

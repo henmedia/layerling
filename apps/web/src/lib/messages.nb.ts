@@ -11123,7 +11123,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Ytre form på røret: rund, kvadratisk, sekskantet, åttekantet, flatt rektangel eller åpen U-kanal.",
   "prop.bentTubeInnerProfileHint": "Formen på åpningen inni; uten åpning er røret massivt.",
   "prop.tubeBoreHoleHint": "Når røret grupperes med et annet objekt, skjærer innsiden av røret også gjennom det objektet.",
-  "prop.bentTubeSegmentHint": "Velger hvilket segment langs det bøyde røret som justeres.",
+  "prop.bentTubeSegmentHint": "Velger hvilket segment langs det bøyde røret som justeres. Et klikk på et segment av det valgte røret velger det også.",
   "prop.threadRoleHint": "Veksler mellom en utvendig bolt eller stang, en innvendig mutter eller et gjenget hull.",
   "prop.threadProfileHint": "Gjengeform: V-gjenge for metriske og tommegjenger, Whitworth for G-rørgjenger; trapesgjenge og rundgjenge skrives ut mer pålitelig.",
   "prop.threadHandHint": "Høyregjenger strammes med klokken; venstregjenger strammes mot klokken.",

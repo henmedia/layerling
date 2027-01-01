@@ -11152,7 +11152,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Rörets yttre form: rund, kvadratisk, sexkantig, åttakantig, platt rektangel eller öppen U-kanal.",
   "prop.bentTubeInnerProfileHint": "Form på öppningen inuti; utan öppning är röret massivt.",
   "prop.tubeBoreHoleHint": "Vid gruppering med en annan kropp skär rörets insida även igenom den kroppen.",
-  "prop.bentTubeSegmentHint": "Väljer vilket segment längs det böjda röret som ska justeras.",
+  "prop.bentTubeSegmentHint": "Väljer vilket segment längs det böjda röret som ska justeras. Ett klick på ett segment av det markerade röret väljer det också.",
   "prop.threadRoleHint": "Växlar mellan en utvändig skruv eller stång, en invändig mutter eller ett gängat hål.",
   "prop.threadProfileHint": "Gängans form: V-gänga för metriska gängor och tumgängor, Whitworth för G-rörgängor; trapetsgänga och rundgänga skrivs ut mer tillförlitligt.",
   "prop.threadHandHint": "Högergängor dras åt medurs; vänstergängor dras åt moturs.",

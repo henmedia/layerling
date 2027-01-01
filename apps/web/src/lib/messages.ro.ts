@@ -11432,7 +11432,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bentTubeProfileHint": "Forma exterioară a tubului: rotund, pătrat, hexagon, octogon, dreptunghi plat sau canal U deschis.",
   "prop.bentTubeInnerProfileHint": "Forma deschiderii din interior; fără ea, tubul este plin.",
   "prop.tubeBoreHoleHint": "Când este grupat cu alt corp, interiorul tubului taie și prin acel corp.",
-  "prop.bentTubeSegmentHint": "Selectează care segment de-a lungul tubului îndoit este ajustat.",
+  "prop.bentTubeSegmentHint": "Selectează care segment de-a lungul tubului îndoit este ajustat. Și un clic pe un segment al tubului selectat îl alege.",
   "prop.threadRoleHint": "Comută între șurub sau tijă exterioară, piuliță interioară sau gaură filetată.",
   "prop.threadProfileHint": "Forma filetului: filet în V pentru filete metrice și în țoli, Whitworth pentru filete de țeavă G; trapezoidal și rotund se imprimă mai sigur.",
   "prop.threadHandHint": "Filetul pe dreapta se strânge în sens orar; filetul pe stânga se strânge în sens antiorar.",

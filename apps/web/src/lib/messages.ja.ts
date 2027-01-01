@@ -11131,7 +11131,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "チューブの外形です。円形、正方形、六角形、八角形、長方形、開いたU字チャンネルから選べます。",
   "prop.bentTubeInnerProfileHint": "内側の穴の形です。なしにすると中実のチューブになります。",
   "prop.tubeBoreHoleHint": "別のボディとグループ化すると、チューブの内側もそのボディをくり抜きます。",
-  "prop.bentTubeSegmentHint": "曲げチューブに沿って調整する区間を選択します。",
+  "prop.bentTubeSegmentHint": "曲げチューブに沿って調整する区間を選択します。選択したチューブの区間をクリックしても選べます。",
   "prop.threadRoleHint": "おねじ（ボルト・棒）、めねじ（ナット）、ねじ穴を切り替えます。",
   "prop.threadProfileHint": "ねじ山の形です。メートルねじ・インチねじには三角ねじ、G管用ねじにはウィットねじを使います。台形ねじと丸ねじはより安定して印刷できます。",
   "prop.threadHandHint": "右ねじは時計回りで締まり、左ねじは反時計回りで締まります。",

@@ -11445,7 +11445,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.bentTubeProfileHint": "Vnější tvar trubky: kruhový, čtvercový, šestiúhelníkový, osmiúhelníkový, plochý obdélník nebo otevřený U profil.",
   "prop.bentTubeInnerProfileHint": "Tvar otvoru uvnitř; bez něj je trubka plným tělesem.",
   "prop.tubeBoreHoleHint": "Při seskupení s jiným tělesem prořízne vnitřek trubky i toto těleso.",
-  "prop.bentTubeSegmentHint": "Vybírá, který úsek podél ohnuté trubky se upravuje.",
+  "prop.bentTubeSegmentHint": "Vybírá, který úsek podél ohnuté trubky se upravuje. Vybere ho i kliknutí na úsek vybrané trubky.",
   "prop.threadRoleHint": "Přepíná mezi vnějším šroubem nebo tyčí, vnitřní maticí a závitovým otvorem.",
   "prop.threadProfileHint": "Tvar závitu: trojúhelníkový (V) pro metrické a palcové závity, Whitworthův pro trubkové závity G; lichoběžníkový a oblý se tisknou spolehlivěji.",
   "prop.threadHandHint": "Pravý závit se utahuje po směru hodinových ručiček; levý závit proti směru.",

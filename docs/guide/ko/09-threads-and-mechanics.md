@@ -144,7 +144,7 @@ G 규격은 물, 가스, 유압 및 공압 피팅에 쓰이는 ISO 228-1 평행 
 
 ## 굽은 파이프
 
-{{ui:shape.bentTube}} 도형은 직선 구간과 그 뒤를 잇는 굽힘 구간 한 쌍씩, 최대 12개 구간으로 구성됩니다. 각 구간마다 {{ui:prop.bentTubeSegmentLength}}, {{ui:prop.bentTubeBendAngle}}, {{ui:prop.bentTubeBendRadius}}, {{ui:prop.bentTubeRoll}} 값을 설정합니다. 현재 편집 중인 구간은 파이프 위에서 주황색으로 강조되어 순서를 쉽게 확인할 수 있습니다. 롤 각도가 0°이면 작업 평면 안에서 구부러지고, 90°이면 위쪽으로 굽습니다. 단면 프로파일은 원형, 정사각형, 육각형 또는 팔각형을 고를 수 있으며, 내부 구멍도 같은 모양으로 파거나 속을 꽉 채운 솔리드로 만들 수 있습니다. 파이프가 자기 자신과 겹쳐 파고들면 layerling이 경고를 표시합니다.
+{{ui:shape.bentTube}} 도형은 직선 구간과 그 뒤를 잇는 굽힘 구간 한 쌍씩, 최대 12개 구간으로 구성됩니다. 각 구간마다 {{ui:prop.bentTubeSegmentLength}}, {{ui:prop.bentTubeBendAngle}}, {{ui:prop.bentTubeBendRadius}}, {{ui:prop.bentTubeRoll}} 값을 설정합니다. 현재 편집 중인 구간은 파이프 위에서 주황색으로 강조되어 순서를 쉽게 확인할 수 있습니다. 선택한 튜브의 구간을 클릭하면 그 구간을 편집할 수 있습니다. 롤 각도가 0°이면 작업 평면 안에서 구부러지고, 90°이면 위쪽으로 굽습니다. 단면 프로파일은 원형, 정사각형, 육각형 또는 팔각형을 고를 수 있으며, 내부 구멍도 같은 모양으로 파거나 속을 꽉 채운 솔리드로 만들 수 있습니다. 파이프가 자기 자신과 겹쳐 파고들면 layerling이 경고를 표시합니다.
 
 원형 프로파일에서는 {{ui:prop.outerDiameter}} 값을, 정사각형·육각형·팔각형에서는 {{ui:prop.bentTubeAcrossFlats}} 값을 설정합니다. 내부가 같은 프로파일의 중공관이면 {{ui:prop.innerDiameter}} 또는 {{ui:prop.bentTubeInnerAcrossFlats}} 항목도 함께 표시되며, 이 값을 입력하면 {{ui:prop.bentTubeWall}} 두께가 자동으로 계산됩니다. 크기 항목 위에 있는 {{ui:prop.quality}} 값은 원형 프로파일의 각 수와 굽힘 구간의 분할 세밀도를 정합니다. {{ui:prop.bentTubeBendAngle}} 값이 0°인 굽은 파이프는 곧은 파이프가 되므로, 정사각형·육각형·팔각형 직선 파이프가 필요할 때도 이 도형을 사용하면 됩니다.
 

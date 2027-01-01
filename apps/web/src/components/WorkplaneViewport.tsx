@@ -55,7 +55,7 @@ import { PinnedSizeOverlay } from "@/components/workplane/PinnedSizeOverlay";
 import { groupedShapesWithPartPin, pinnedSizesOf, selectionPinKey, selectionPinnedAxes, toggleSelectionPinChanges, togglePinnedSizePatch, type PinnedSizeAxis } from "@/lib/pinnedSizes";
 import { SnapGridControl, SnapGridPointerMenu } from "@/components/workplane/SnapGridMenu";
 import { shouldShowStudUnit } from "@/components/workplane/UnitsSwitch";
-import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
+import { CompactMeasureField, SelectionInspector, ShapeInspector, TagSideViewContext, type BentTubeSegmentPick, type GridfinityLabelTextControls, type IconTagControls, type QrCodeControls, type ReferenceImageControls, type SbcBoardControls, type FanControls, type LinearCarriageControls, type LinearRailControls, type StepperMotorControls, type FoldingHandleControls, type FrenchCleatControls, type EnergyChainControls, type LightLettersControls, type ToolInsertControls, type ShapeInspectorUpdateOptions, type TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { textLetterSize, textLetterSizePatch, type NameTagStack } from "@/lib/nameTag";
 import { sizesKeepingBaseline } from "@/lib/textBaselineAlign";
 import { lazyPanel } from "@/lib/lazyPanel";
@@ -193,7 +193,7 @@ import { useViewportKeyboardHooks } from "@/components/workplane/viewportKeyboar
 import { pasteWorkplaneAt, useViewportDoubleClick, viewCentreAt } from "@/components/workplane/useViewportDoubleClick";
 import { aimPickRay, firstShapeHit, intersectShapeLayer, liftedDragWorkplane, moveSnapWalls, paintLassoInView, pickImagePoint, pickLayFlatFace, pickMateFace, pickPaintFace, pickFaceCentre, pickRotationPivot, pickShapeAt, pickShownColor, pointerRayFor, pressedSpotOf, shapesUnderPointer, rayPointOnRotationPlane, RENDER_LAYER_SHAPES, splitAxisParameter, splitPlanePointUnder, usePickOnlyPointer, WALL_RAYS_ACROSS, WALL_RAYS_UP, wallRaySkip, wallSnapForSelection, worldTrianglePositions, type LayFlatPick, type PickOnlySelection } from "@/components/workplane/viewportPicking";
 import { RENDER_LAYER_HELPERS, setObjectRenderLayer, activeClippingPlanes, hasActiveClipping, pointCutAway, type PointCardOffset, type ThreeState, type MoveDimensionSession, type NoteOverlayState, type TapePoint, type TapeAttachment, type TapeEdgeAttachment, type TapeModel, type TapeOverlayState, type TapeCandidate, type DragItem, quaternionForShape, projectPolylineToScreenRuns, projectSegmentToScreen, projectToScreen, projectToScreenInFront, viewScreenSize, syncMoveDimensionWorldLines, tapeShapeDimensions, tapePointWorld, tapeEdgeWorldPoints, tapeSegmentWorldPoints, tapeLengthMoverOf, tapeLengthRefusalText, syncTapeOverlay, tapeSegmentLengths, syncNoteOverlay, NoteOverlay, syncUnselectedPivotsOverlay, UnselectedPivotsOverlay, type UnselectedPivotsOverlayState, TapeOverlay, type RulerDimensionOverlayItem, type RulerDimensionOverlayState, syncRulerDimensionOverlay, RulerDimensionOverlay, type CornerRulerInstance, type CornerRulerOverlayState, syncCornerRulerToolOverlay, CornerRulerToolOverlay, syncOriginDimensionWorldLines, shapeCenter, shapeLocalExtents, projectShapeExtent, measuredRulerMatch, measuredShapesExtent, type OriginDimensionFrame, formatMeasure, findShapeObject, releaseSharedShapeMaterials, trimSharedShapeMaterialCache, disposeChildren, disposeObject } from "@/components/workplane/ViewportOverlays";
-import { MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
+import { bentTubeSegmentUnder, MIN_SHAPE_SIZE, partColorsDrawn, RENDER_LAYER_PREVIEWS, overhangUniforms, setEdgeLineStyle, setStrongHoles, setHoleColor, setFlushFaces, syncFlushHatchOverlay, setTextureLookShape, setRulerInchScale, MODIFIER_EDGE_DEPTH_PULL, clamp, selectionFrameForShapes, turnCentreForFrame, refreshFrozenObjectMatrix, updateShapeObjectTransform, applySectionClipping, rebuildShapes, setShapeColorPreview, syncSectionCapColorPreview, withColorPreviewSuspended, rebuildModifierEdges, setModifierEdgeHover, rebuildSelectionHelpers, cadFacePickLayerMesh, syncCadFaceLayer, syncBentTubeSegment, TRANSPARENT_SOLID_OPACITY, createShapeObject, onGroupDisplayReady, tagsShownTurnedNow, suspendTagTurn, turnTagsShown, shownShapes, rulerMarkSizePatch, firstShapeById, tapeShapeTopologyKey } from "./workplane/viewportShapeObjects";
 import { getPresentationBackground, subscribeToPresentationBackground } from "@/lib/presentationBackground";
 import { subscribeToCornerRulerColor } from "@/lib/cornerRulerColor";
 import { getExplodedView, setExplodedView, subscribeToExplodedView } from "@/lib/explodedView";
@@ -3578,6 +3578,9 @@ export function WorkplaneViewport({
       return current && current.shapeId === shapeId && current.index === index ? current : { shapeId, index };
     });
   }, []);
+  /** A bent tube's segment clicked on the tube itself: the panel picks it. Counted, so the same one can be clicked again. */
+  const [bentTubePick, setBentTubePick] = useState<BentTubeSegmentPick | null>(null);
+  const bentTubePressRef = useRef<{ pointerId: number; shapeId: string; index: number; x: number; y: number; selected: boolean } | null>(null);
   const [pointCardOffset, setPointCardOffset] = useState<PointCardOffset>({ x: 0, y: 0 });
   const [pointCardOffsets, setPointCardOffsets] = useState<Record<string, PointCardOffset>>({});
   const changePointCardOffset = useCallback((noteId: string, offset: PointCardOffset, final: boolean) => {
@@ -11367,6 +11370,16 @@ export function WorkplaneViewport({
         onMirrorAnchorChange(id);
         return;
       }
+      // A click that stays a click picks the segment under it (finishDrag); a drag moves the tube as ever.
+      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey
+        ? pressedSpotOf(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id)
+        : null;
+      bentTubePressRef.current = shape && tubeSpot
+        ? {
+            pointerId: event.pointerId, shapeId: id, index: bentTubeSegmentUnder(shape, tubeSpot), x: event.clientX, y: event.clientY,
+            selected: selectedIdsSnapshot.length === 1 && selectedIdsSnapshot[0] === id,
+          }
+        : null;
       const dragPlaneY = shape ? shape.elevation ?? 0 : 0;
       const activeWorkplane = placementWorkplaneRef.current;
       const grabWorkplane = dragWorkplaneAtGrab(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id, activeWorkplane, held?.at);
@@ -12281,6 +12294,13 @@ export function WorkplaneViewport({
       // A capture lost while the button is still down does not end the drag (#2825).
       if (captureLostMidDrag(event)) return;
       const cancelled = event.type === "pointercancel" || event.type === "lostpointercapture";
+      const tubePress = bentTubePressRef.current;
+      if (tubePress?.pointerId === event.pointerId) {
+        bentTubePressRef.current = null;
+        if (event.type === "pointerup" && !dragRef.current?.started && !dragHasStarted(tubePress.x, tubePress.y, event.clientX, event.clientY)) {
+          setBentTubePick((current) => ({ shapeId: tubePress.shapeId, index: tubePress.index, selected: tubePress.selected, count: (current?.count ?? 0) + 1 }));
+        }
+      }
       const filling = paintBrushRef.current;
       if (filling?.fill && filling.pointerId === event.pointerId && !cancelled) {
         // The way to where the button was let go belongs to the drag. A release that never reached us is no such place.
@@ -15003,6 +15023,7 @@ export function WorkplaneViewport({
           growFromCenter={growFromCenter}
           onGrowFromCenterChange={changeGrowFromCenter}
           onBentTubeSegmentChange={changeBentTubeSegment}
+          bentTubePick={bentTubePick}
           onShapeDefaultsChange={(kind, entry) => {
             changeWorkspace((current) => ({ ...current, shapeCustomizations: withShapeDefaults(current.shapeCustomizations, kind, entry) }));
             // A new design starts with them too, not only this one (#483).

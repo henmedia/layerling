@@ -11157,7 +11157,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.bentTubeProfileHint": "Äußere Form des Rohrs: rund, quadratisch, sechs- oder achteckig, ein flaches Rechteck oder ein offener U-Kanal.",
   "prop.bentTubeInnerProfileHint": "Form der Öffnung innen; ohne Öffnung ist das Rohr massiv.",
   "prop.tubeBoreHoleHint": "Beim Gruppieren schneidet das Innere des Rohrs auch durch den anderen Körper.",
-  "prop.bentTubeSegmentHint": "Wählt aus, welches Teilstück entlang des gebogenen Rohrs angepasst wird.",
+  "prop.bentTubeSegmentHint": "Wählt aus, welches Teilstück entlang des gebogenen Rohrs angepasst wird. Ein Klick auf ein Teilstück des ausgewählten Rohrs wählt es ebenfalls.",
   "prop.threadRoleHint": "Wechselt zwischen Außengewinde (Schraube/Stange), Mutter oder Gewindebohrung.",
   "prop.threadProfileHint": "Form des Gewindes: V für metrische und Zollgewinde, Whitworth für G-Rohrgewinde; Trapez und Rund drucken sich zuverlässiger.",
   "prop.threadHandHint": "Rechtsgewinde drehen im Uhrzeigersinn fest, Linksgewinde gegen den Uhrzeigersinn.",

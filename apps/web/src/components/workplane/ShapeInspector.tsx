@@ -12769,6 +12769,7 @@ export function ShapeInspector({
   growFromCenter = false,
   onGrowFromCenterChange,
   onBentTubeSegmentChange,
+  bentTubePick,
   onShapeDefaultsChange,
   onBrickFitForAll,
   onMakeBrickFitTest,
@@ -12928,6 +12929,8 @@ export function ShapeInspector({
   onGrowFromCenterChange?: (on: boolean) => void;
   /** The segment the bent tube's settings are about, or null when none is shown; the workplane lights it up on the tube. */
   onBentTubeSegmentChange?: (shapeId: string, segment: number | null) => void;
+  /** The segment last clicked on a bent tube in the view. */
+  bentTubePick?: BentTubeSegmentPick | null;
   /** Saves the shape's values as the defaults of its kind, or removes them (null): the same "Shape defaults" the settings hold. */
   onShapeDefaultsChange?: (kind: WorkplaneShape["kind"], entry: ShapeCustomization | null) => void;
   /** Gives every building brick of the design this fit and keeps it for new ones (Discussion #2995). */
@@ -13617,6 +13620,17 @@ export function ShapeInspector({
   const movable = useMovablePanel<HTMLElement>(INSPECTOR_POSITION_KEY, INSPECTOR_PANEL);
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
+  // A bent tube's chosen segment, from the list in the panel or a click on the tube itself.
+  const [bentTubeSegments, setBentTubeSegments] = useState<Readonly<Record<string, number>>>({});
+  const chooseBentTubeSegment = (shapeId: string, index: number) => setBentTubeSegments((chosen) => ({ ...chosen, [shapeId]: index }));
+  useEffect(() => {
+    // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
+    if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
+    takenBentTubePicks.add(bentTubePick);
+    // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
+    commitFocusedField();
+    chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);
+  }, [bentTubePick]);
   const edges = positionFrom === "edge" && positionOpen ? positionBox : null;
   const atPivot = positionFrom === "pivot";
   // From the pivot: X, Y and Z are where the body's pivot (or its centre) stands, and a number typed in moves the body
@@ -14533,6 +14547,20 @@ export function ShapeInspector({
                 </button>
               </>
             ) : null}
+            {shape.kind === "bentTube" && !shape.bentTubeLid ? (
+              <BentTubeSegments
+                key={`bent-tube-segments-${shape.id}`}
+                shape={shape}
+                workspace={workspace}
+                locked={frozen}
+                selected={bentTubeSegments[shape.id] ?? 0}
+                pick={bentTubePick?.shapeId === shape.id ? bentTubePick : null}
+                onSelect={(index) => chooseBentTubeSegment(shape.id, index)}
+                onUpdate={onUpdate}
+                onInteractionActiveChange={onInteractionActiveChange}
+                onSegmentChange={onBentTubeSegmentChange}
+              />
+            ) : null}
             {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
                 A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer.
                 A tyre and a rim (Discussion #2875) start from their preset and have no saved default: their arrows go back to the preset. */}
@@ -14632,17 +14660,6 @@ export function ShapeInspector({
         ) : null}
       </div>
       </>}
-      {shape.kind === "bentTube" && !shape.bentTubeLid ? (
-        <BentTubeSegmentsCard
-          key={`bent-tube-segments-${shape.id}`}
-          shape={shape}
-          workspace={workspace}
-          locked={frozen}
-          onUpdate={onUpdate}
-          onInteractionActiveChange={onInteractionActiveChange}
-          onSegmentChange={onBentTubeSegmentChange}
-        />
-      ) : null}
       {showTaperCards ? (
         <div className={`property-card ${taperOpen ? "" : "collapsed"}`} data-help-section-all="shapeSettings">
           <button
@@ -19206,10 +19223,23 @@ export function SurfaceTextureCard({
   );
 }
 
-function BentTubeSegmentsCard({
+/** A bent tube's segment clicked on the tube itself; `selected` when the tube was selected before, `count` goes up with every click. */
+export type BentTubeSegmentPick = { shapeId: string; index: number; selected: boolean; count: number };
+
+/** The clicks the panel has taken, also one that was closed since. */
+const takenBentTubePicks = new WeakSet<BentTubeSegmentPick>();
+
+/** How long a segment clicked on the tube stays lit, so one sees which it was. */
+const BENT_TUBE_PICK_LIT_MS = 1200;
+
+/** The bent tube's path, segment by segment, in its Properties card. */
+function BentTubeSegments({
   shape,
   workspace,
   locked,
+  selected,
+  pick,
+  onSelect,
   onUpdate,
   onInteractionActiveChange,
   onSegmentChange,
@@ -19217,12 +19247,14 @@ function BentTubeSegmentsCard({
   shape: WorkplaneShape;
   workspace: WorkplaneWorkspaceSettings;
   locked: boolean;
+  /** The chosen segment; kept by the inspector, so closing the card does not lose it. */
+  selected: number;
+  pick: BentTubeSegmentPick | null;
+  onSelect: (index: number) => void;
   onUpdate: ShapeInspectorUpdate;
   onInteractionActiveChange?: (active: boolean) => void;
   onSegmentChange?: (shapeId: string, segment: number | null) => void;
 }) {
-  const [open, setOpen] = useState(true);
-  const [selected, setSelected] = useState(0);
   const fields = normalizedBentTubeFields(shape);
   const segments = fields.bentTubeSegments;
   const index = Math.min(selected, segments.length - 1);
@@ -19235,12 +19267,10 @@ function BentTubeSegmentsCard({
     return bentTubeSelfIntersects({ bentTubeProfile, bentTubeSize, bentTubeProfileWidth, bentTubeQuality, bentTubeSegments, bentTubeWall, bellEnd, bellDepth, bellClearance, channelDovetail, channelDovetailGap });
   }, [selfIntersectionKey]);
 
-  useEffect(() => setSelected(0), [shape.id]);
-
-  // While the card is worked in - the pointer over it, or one of its fields in use - the chosen segment is lit up on
+  // While these settings are worked in - the pointer over it, or one of its fields in use - the chosen segment is lit up on
   // the tube itself. Lit all the time the tube was selected, the sleeve looked like a stray part round it (#2434).
   const shapeId = shape.id;
-  // The card is made afresh for every tube (its key), so it starts from where the pointer and the focus are now:
+  // The rows are made afresh for every tube (its key), so it starts from where the pointer and the focus are now:
   // a tube copied or undone under a still pointer, or a field kept in use while another tube is picked.
   const cardRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
@@ -19255,7 +19285,23 @@ function BentTubeSegmentsCard({
     });
     return () => cancelAnimationFrame(frame);
   }, []);
-  const lit = open && (hovered || focused);
+  // A segment clicked on the tube is the one the rows are about; a click on a tube that was selected shows which it was.
+  const [flashed, setFlashed] = useState(false);
+  const takenPickRef = useRef(pick?.count ?? 0);
+  const severalSegments = segments.length > 1;
+  useEffect(() => {
+    if (!pick || takenPickRef.current === pick.count) return;
+    takenPickRef.current = pick.count;
+    if (!pick.selected || !severalSegments) return;
+    cardRef.current?.scrollIntoView({ block: "nearest" });
+    setFlashed(true);
+  }, [pick, severalSegments]);
+  useEffect(() => {
+    if (!flashed) return;
+    const timer = window.setTimeout(() => setFlashed(false), BENT_TUBE_PICK_LIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [flashed, pick?.count]);
+  const lit = hovered || focused || flashed;
   useEffect(() => {
     onSegmentChange?.(shapeId, lit ? index : null);
     return () => onSegmentChange?.(shapeId, null);
@@ -19289,7 +19335,7 @@ function BentTubeSegmentsCard({
       options: segments.map((_entry, position) => ({ value: String(position), label: t("bentTube.segmentNumber", { number: position + 1 }) })),
       onChange: (value) => {
         commitFocusedField();
-        setSelected(Number(value));
+        onSelect(Number(value));
       },
     },
     {
@@ -19341,7 +19387,7 @@ function BentTubeSegmentsCard({
   return (
     <div
       ref={cardRef}
-      className={`property-card ${open ? "" : "collapsed"}`}
+      className="property-list bent-tube-segments"
       onPointerEnter={() => setHovered(true)}
       onPointerMove={() => {
         if (!hovered) setHovered(true);
@@ -19352,49 +19398,38 @@ function BentTubeSegmentsCard({
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <button
-        className="property-card-header"
-        type="button"
-        aria-expanded={open}
-        aria-controls={`bent-tube-segments-${shape.id}`}
-        onClick={() => setOpen((current) => !current)}
-      >
+      <div className="property-subheading">
         <span>{t("inspector.bentTubeSegments")}</span>
-        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
-      </button>
-      {open ? (
-        <div className="property-list" id={`bent-tube-segments-${shape.id}`}>
-          <ShapePropertyRows properties={properties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
-          <div className="bent-tube-segment-actions">
-            <button
-              className="inspector-action-button"
-              type="button"
-              disabled={locked || segments.length >= MAX_BENT_TUBE_SEGMENTS}
-              onPointerDown={commitFocusedField}
-              onClick={() => {
-                const added = { length: 20, bendAngle: 0, bendRadius: segment.bendRadius, roll: 0 };
-                writeSegments([...segments.slice(0, index + 1), added, ...segments.slice(index + 1)]);
-                setSelected(index + 1);
-              }}
-            >
-              {t("bentTube.addSegment")}
-            </button>
-            <button
-              className="inspector-action-button"
-              type="button"
-              disabled={locked || segments.length <= 1}
-              onPointerDown={commitFocusedField}
-              onClick={() => {
-                writeSegments(segments.filter((_entry, position) => position !== index));
-                setSelected(Math.max(0, index - 1));
-              }}
-            >
-              {t("bentTube.removeSegment")}
-            </button>
-          </div>
-          {selfIntersects ? <p className="bent-tube-warning" role="status">{t("bentTube.selfIntersects")}</p> : null}
-        </div>
-      ) : null}
+      </div>
+      <ShapePropertyRows properties={properties} workspace={workspace} disabled={locked} onInteractionActiveChange={onInteractionActiveChange} />
+      <div className="bent-tube-segment-actions">
+        <button
+          className="inspector-action-button"
+          type="button"
+          disabled={locked || segments.length >= MAX_BENT_TUBE_SEGMENTS}
+          onPointerDown={commitFocusedField}
+          onClick={() => {
+            const added = { length: 20, bendAngle: 0, bendRadius: segment.bendRadius, roll: 0 };
+            writeSegments([...segments.slice(0, index + 1), added, ...segments.slice(index + 1)]);
+            onSelect(index + 1);
+          }}
+        >
+          {t("bentTube.addSegment")}
+        </button>
+        <button
+          className="inspector-action-button"
+          type="button"
+          disabled={locked || segments.length <= 1}
+          onPointerDown={commitFocusedField}
+          onClick={() => {
+            writeSegments(segments.filter((_entry, position) => position !== index));
+            onSelect(Math.max(0, index - 1));
+          }}
+        >
+          {t("bentTube.removeSegment")}
+        </button>
+      </div>
+      {selfIntersects ? <p className="bent-tube-warning" role="status">{t("bentTube.selfIntersects")}</p> : null}
     </div>
   );
 }

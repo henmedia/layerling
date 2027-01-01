@@ -1473,6 +1473,39 @@ export function createBentTubeSegmentGeometry(options: BentTubeGeometryOptions, 
 }
 
 /**
+ * The segment a spot on the tube belongs to, given in the same local frame as the tube's own geometry: the one whose
+ * piece of the centre line runs nearest to it. What stands out past an end or to the side (a dovetail, a side branch)
+ * counts to the piece it stands on.
+ */
+export function bentTubeSegmentAt(options: BentTubeGeometryOptions, spot: readonly [number, number, number]) {
+  const settings = bentTubeSettings(options);
+  const { centre, factor } = bentTubeLocalPlacement(options);
+  const point: Vec3 = [spot[0] / factor[0] + centre[0], spot[1] / factor[1] + centre[1], spot[2] / factor[2] + centre[2]];
+  const stations = bentTubeStations(settings);
+  let nearest = Number.POSITIVE_INFINITY;
+  let along = 0;
+  for (let index = 0; index + 1 < stations.length; index += 1) {
+    const run = sub(stations[index + 1].point, stations[index].point);
+    const toSpot = sub(point, stations[index].point);
+    const squared = dot(run, run);
+    const share = squared > 0 ? Math.min(1, Math.max(0, dot(toSpot, run) / squared)) : 0;
+    const gap = sub(toSpot, scale(run, share));
+    const distance = dot(gap, gap);
+    if (distance >= nearest - 1e-9) continue;
+    nearest = distance;
+    along = stations[index].distance + (stations[index + 1].distance - stations[index].distance) * share;
+  }
+  let end = 0;
+  const last = settings.segments.length - 1;
+  for (let index = 0; index < last; index += 1) {
+    const { length, bendAngle, bendRadius } = settings.segments[index];
+    end += length + (Math.abs(bendAngle) * Math.PI / 180) * bendRadius;
+    if (along < end - STATION_EPSILON) return index;
+  }
+  return last;
+}
+
+/**
  * True when two cross-sections that are not neighbours on the path overlap,
  * i.e. the chain of segments runs back into itself. Local folding at a bend is
  * already excluded by the minimum bend radius; this catches the global case.
