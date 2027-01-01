@@ -43,7 +43,7 @@ export async function lithophanePhotoFromFile(file: File): Promise<LithophanePho
   }
 }
 
-const isPicture = (file: File) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name);
+const isPicture = (file: File) => file.type.startsWith("image/") || /\.(jpe?g|png|webp|avif|gif|bmp|svg)$/i.test(file.name);
 
 /** The plate a photo is worked into: a lithophane, or the piece of a lampshade's wall it lies on, as if that were flat. */
 export type PhotoPlate = { width?: number; height?: number; size?: number; lithophane?: LithophaneSettings | null };

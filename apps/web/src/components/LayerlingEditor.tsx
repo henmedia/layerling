@@ -27393,7 +27393,7 @@ export function LayerlingEditor({
             const requested = parseVaseSettingsInput(params.vase);
             if (params.vase !== undefined && !requested) throw new Error("vase must be an object of vase settings, or its JSON text");
             const photosGiven = requested?.photoWall;
-            if (requested?.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
+            if (requested?.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, null, lithophanePhotoFromFile);
             const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, shape.vase));
             if (photosGiven && vase.photoWall) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(shape), shapeDepth(shape), shape.height)), vase.photoWall, photosGiven);
             if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();
@@ -28075,7 +28075,7 @@ export function LayerlingEditor({
           if (!requested) throw new Error("vase must be an object of vase settings, or its JSON text");
           const withSettings = { ...target, ...patch };
           const hadPhotos = normalizeVaseSettings(target.vase).photoWall, photosGiven = requested.photoWall;
-          if (requested.photoWall) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
+          if (requested.photoWall !== undefined) requested.photoWall = await shadePhotosFromRequest(requested.photoWall, hadPhotos, lithophanePhotoFromFile);
           const vase = normalizeVaseSettings(vaseSettingsFromRequest(requested, target.vase));
           if (photosGiven && vase.photoWall && !hadPhotos) vase.photoWall = firstShadePhotosFitted(floorLayout(vaseSettingsInFrame(vase, shapeWidth(withSettings), shapeDepth(withSettings), withSettings.height)), vase.photoWall, photosGiven);
           if (vaseNeedsPatternMaps(vase)) await ensureVasePatternMaps();

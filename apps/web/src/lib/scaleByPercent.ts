@@ -334,7 +334,7 @@ export function scaleShapesByPercent(
         }));
     const rebuilt = plain && shape.kind === "cagedLadder" ? cagedLadderScaledPatch(shape, factor)
       : plain && shape.kind === "pipeClamp" ? pipeClampScaledPatch(shape, factor, height)
-        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread") ? canonicalScaledPatch(shape, patch)
+        : plain && (shape.kind === "skadis" || shape.kind === "gridfinity" || shape.kind === "thread" || shape.kind === "lithophane" || shape.kind === "lithophaneStand") ? canonicalScaledPatch(shape, patch)
           : null;
     if (rebuilt || isSkadisHolder || isOpenGrid || shape.kind === "pulley" || shape.kind === "bearing" || shape.kind === "turningKnob" || shape.kind === "shelfConnector" || shape.kind === "pipeFitting" || (plain && (shape.kind === "egg" || shape.kind === "brick" || shape.kind === "braille" || shape.kind === "latch" || ((shape.kind === "tube" || shape.kind === "ring") && tubeHasActiveBell(shape))))) {
       // Its sizes are not quite the box's times the factor where a setting reached its limit (or, on a clamp, the
