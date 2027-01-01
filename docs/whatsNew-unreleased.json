@@ -283,5 +283,20 @@
     "guide": {
       "chapter": "shapes"
     }
+  },
+  {
+    "title": {
+      "en": "Ctrl and the wheel no longer zoom the page, and export names are suggested",
+      "de": "Strg und Mausrad zoomen die Seite nicht mehr, Exportnamen werden vorgeschlagen",
+      "da": "Ctrl og musehjulet zoomer ikke længere siden, og eksportnavne foreslås"
+    },
+    "body": {
+      "en": "Ctrl and the mouse wheel over the ribbon or a panel used to make everything larger or smaller by accident. In the editor that no longer happens. Ctrl with plus, minus and 0 still zooms the page if you want it.\n\nWhen you export, the File name field now suggests names you used before. Pick one and change it as you like.",
+      "de": "Strg und Mausrad über dem Menüband oder einem Panel haben versehentlich alles größer oder kleiner gemacht. Im Editor passiert das nicht mehr. Strg mit Plus, Minus und 0 zoomt die Seite weiterhin, wenn du es möchtest.\n\nBeim Exportieren schlägt das Feld für den Dateinamen jetzt früher benutzte Namen vor. Wähle einen und ändere ihn nach Belieben.",
+      "da": "Ctrl og musehjulet over båndet eller et panel gjorde ved et uheld alt større eller mindre. I editoren sker det ikke længere. Ctrl med plus, minus og 0 zoomer stadig siden, hvis du ønsker det.\n\nNår du eksporterer, foreslår feltet til filnavnet nu navne, du har brugt før. Vælg et, og ret det, som du vil."
+    },
+    "guide": {
+      "section": "exporting"
+    }
   }
 ]

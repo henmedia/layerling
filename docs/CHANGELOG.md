@@ -88,6 +88,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 - **Inches in tool windows (found in an audit):** Plays and narrow gaps are shown more finely: 0.2 mm reads 0.0079 in, not 0.01 in or 0. In fields with a short range the arrow keys and the mouse wheel go as far as the - and + buttons, where one press added a sixteenth of an inch. **Tool insert** takes the size of the sheet and of the drawing in your unit, and its messages give lengths in it.
 
+- **Ctrl and the wheel no longer zoom the page anywhere in the editor, and export names are suggested (Discussion #2837, BantamMaker):** With the pointer over the ribbon, a panel or a window, Ctrl or Cmd and the mouse wheel (or a pinch on a trackpad) still zoomed the whole page by accident. The editor now refuses that everywhere; Ctrl with +, - and 0 still zooms the page, and a number field you have clicked into still steps by a tenth. The **File name** field of the export window now suggests the names you exported with before.
+
 ## 2.0.0
 
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.
