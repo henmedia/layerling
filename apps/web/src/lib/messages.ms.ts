@@ -6662,6 +6662,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Memotong papan kepada kepingan yang setiap satunya muat pada katil pencetak anda, disambung dengan ekor burung dalam satah papan. Setiap potongan melalui antara slot. Asingkan bahagian meletakkan kepingan secara berasingan untuk dicetak.",
   "prop.skadisSplitBed": "Katil cetak",
   "skadis.splitBedHint": "Kepingan: {pieces} · terbesar {width} × {height} dengan lidahnya · sambungan: {joints}",
+  "prop.skadisPieceScrews": "Lubang skru dalam setiap kepingan",
+  "skadis.pieceScrewsHint": "Setiap kepingan mendapat lubang skru sendiri di penjurunya, setiap satu dengan penjaraknya, jadi ia boleh diskru pada dinding secara berasingan. Jarak skru kemudian dikira dalam setiap kepingan. Lubang skru: {screws}",
   "prop.skadisScrewSpacing": "Jarak skru",
   "skadis.screwSpacingHint": "Lebih banyak lubang skru pada papan besar, kira-kira sejauh ini secara melintang dan menegak, setiap satu di tempat lajurnya tiada alur, jadi tiada yang menutup alur. 0: empat penjuru sahaja. Lubang skru: {screws}",
   "prop.skadisScrewSize": "Saiz skru",

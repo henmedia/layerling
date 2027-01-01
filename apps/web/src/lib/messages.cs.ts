@@ -6952,6 +6952,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "skadis.splitHint": "Rozdělí desku na díly, z nichž každý se vejde na podložku tiskárny, spojené rybinami v rovině desky. Každý řez vede mezi štěrbinami. Oddělit části rozloží díly k tisku.",
   "prop.skadisSplitBed": "Tisková podložka",
   "skadis.splitBedHint": "Díly: {pieces} · největší {width} × {height} s jazýčky · spoje: {joints}",
+  "prop.skadisPieceScrews": "Otvory pro šrouby v každém dílu",
+  "skadis.pieceScrewsHint": "Každý díl dostane v rozích vlastní otvory pro šrouby, každý s distančním sloupkem, takže ho lze přišroubovat ke zdi samostatně. Rozteč šroubů pak platí uvnitř každého dílu. Otvory: {screws}",
   "prop.skadisScrewSpacing": "Rozteč šroubů",
   "skadis.screwSpacingHint": "Více otvorů pro šrouby na velké desce, přibližně v této vzdálenosti na šířku i na výšku, každý tam, kde jeho sloupec nemá štěrbinu, takže žádný štěrbinu nezakrývá. 0: jen čtyři rohy. Otvory: {screws}",
   "prop.skadisScrewSize": "Velikost šroubu",

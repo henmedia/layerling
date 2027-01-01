@@ -511,6 +511,7 @@ export const settingKinds = {
   skadisSplitBed: ["skadis"],
   skadisScrewSpacing: ["skadis"],
   skadisScrewSize: ["skadis"],
+  skadisPieceScrews: ["skadis"],
   skadisDividersX: ["skadis"],
   skadisDividersZ: ["skadis"],
   skadisDividerThickness: ["skadis"],

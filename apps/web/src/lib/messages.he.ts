@@ -6867,6 +6867,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitHint": "מחלק את הלוח לחלקים שכל אחד מהם נכנס על משטח המדפסת, מחוברים בזנבי יונה במישור הלוח. כל חיתוך עובר בין החריצים. «הפרדת חלקים» מניחה את החלקים בנפרד להדפסה.",
   "prop.skadisSplitBed": "משטח הדפסה",
   "skadis.splitBedHint": "חלקים: {pieces} · הגדול \u2066{width} × {height}\u2069 עם הלשוניות · חיבורים: {joints}",
+  "prop.skadisPieceScrews": "חורי ברגים בכל חלק",
+  "skadis.pieceScrewsHint": "כל חלק מקבל חורי ברגים משלו בפינותיו, כל אחד עם עמודון משלו, כך שאפשר להבריג אותו לקיר לבדו. מרווח הברגים נספר אז בתוך כל חלק. חורי ברגים: {screws}",
   "prop.skadisScrewSpacing": "מרווח ברגים",
   "skadis.screwSpacingHint": "עוד חורי ברגים בלוח גדול, במרחק של בערך כך זה מזה לרוחב ולגובה, כל אחד במקום שבו בעמודה שלו אין חריץ, כך שאף אחד לא מסתיר חריץ. 0: רק ארבע הפינות. חורי ברגים: {screws}",
   "prop.skadisScrewSize": "גודל בורג",

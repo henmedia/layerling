@@ -6679,6 +6679,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "skadis.splitHint": "Deelt het bord op in stukken die elk op het bed van je printer passen, verbonden met zwaluwstaarten in het vlak van het bord. Elke snede loopt tussen de sleuven. Delen scheiden legt de stukken los neer om te printen.",
   "prop.skadisSplitBed": "Printbed",
   "skadis.splitBedHint": "Stukken: {pieces} · grootste {width} × {height} met de tongen · verbindingen: {joints}",
+  "prop.skadisPieceScrews": "Schroefgaten in elk stuk",
+  "skadis.pieceScrewsHint": "Elk stuk krijgt eigen schroefgaten in zijn hoeken, elk met zijn afstandhouder, zodat je het los aan de muur kunt schroeven. De schroefafstand telt dan binnen elk stuk. Schroefgaten: {screws}",
   "prop.skadisScrewSpacing": "Schroefafstand",
   "skadis.screwSpacingHint": "Meer schroefgaten op een groot bord, ongeveer zo ver uit elkaar in de breedte en de hoogte, elk waar zijn kolom geen sleuf heeft, zodat geen enkel een sleuf bedekt. 0: alleen de vier hoeken. Schroefgaten: {screws}",
   "prop.skadisScrewSize": "Schroefmaat",

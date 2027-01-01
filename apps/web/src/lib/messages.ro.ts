@@ -6882,6 +6882,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "skadis.splitHint": "Taie panoul în bucăți care încap fiecare pe patul imprimantei, îmbinate cu coadă de rândunică în planul panoului. Fiecare tăietură trece printre fante. Separă piesele le așază separat pentru printare.",
   "prop.skadisSplitBed": "Patul de printare",
   "skadis.splitBedHint": "Bucăți: {pieces} · cea mai mare {width} × {height} cu limbile · îmbinări: {joints}",
+  "prop.skadisPieceScrews": "Găuri pentru șuruburi în fiecare bucată",
+  "skadis.pieceScrewsHint": "Fiecare bucată primește propriile găuri pentru șuruburi în colțuri, fiecare cu distanțierul ei, deci poate fi înșurubată singură pe perete. Distanța șuruburilor se aplică atunci în interiorul fiecărei bucăți. Găuri: {screws}",
   "prop.skadisScrewSpacing": "Distanța șuruburilor",
   "skadis.screwSpacingHint": "Mai multe găuri pentru șuruburi pe un panou mare, la aproximativ această distanță pe lățime și pe înălțime, fiecare acolo unde coloana sa nu are fantă, așa că niciuna nu acoperă o fantă. 0: doar cele patru colțuri. Găuri: {screws}",
   "prop.skadisScrewSize": "Mărimea șurubului",

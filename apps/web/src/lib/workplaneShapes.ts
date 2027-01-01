@@ -1775,6 +1775,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisSplitBed === b.skadisSplitBed &&
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisScrewSize === b.skadisScrewSize &&
+    a.skadisPieceScrews === b.skadisPieceScrews &&
     a.skadisDividersX === b.skadisDividersX &&
     a.skadisDividersZ === b.skadisDividersZ &&
     a.skadisDividerThickness === b.skadisDividerThickness &&

@@ -6660,6 +6660,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Panoyu her biri yazıcınızın tablasına sığan parçalara böler; parçalar panonun düzleminde kırlangıç kuyruklarıyla birleşir. Her kesim yuvaların arasından geçer. Parçaları ayır, parçaları baskı için ayrı ayrı yerleştirir.",
   "prop.skadisSplitBed": "Baskı tablası",
   "skadis.splitBedHint": "Parçalar: {pieces} · en büyüğü dilleriyle {width} × {height} · birleşimler: {joints}",
+  "prop.skadisPieceScrews": "Her parçada vida delikleri",
+  "skadis.pieceScrewsHint": "Her parça köşelerinde kendi vida deliklerini alır, her biri ara parçasıyla; böylece tek başına duvara vidalanabilir. Vida aralığı o zaman her parçanın içinde sayılır. Vida delikleri: {screws}",
   "prop.skadisScrewSpacing": "Vida aralığı",
   "skadis.screwSpacingHint": "Büyük bir panoda daha fazla vida deliği, enine ve dikine yaklaşık bu kadar aralıklı, her biri sütununda yuva olmayan yerde, böylece hiçbiri bir yuvayı kapatmaz. 0: yalnızca dört köşe. Vida delikleri: {screws}",
   "prop.skadisScrewSize": "Vida boyutu",

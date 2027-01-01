@@ -6770,6 +6770,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "skadis.splitHint": "Delar tavlan i bitar som var och en får plats på skrivarens byggplatta, sammanfogade med laxstjärtar i tavlans plan. Varje snitt går mellan slitsarna. Separera delar lägger ut bitarna var för sig för utskrift.",
   "prop.skadisSplitBed": "Byggplatta",
   "skadis.splitBedHint": "Bitar: {pieces} · största {width} × {height} med tungor · fogar: {joints}",
+  "prop.skadisPieceScrews": "Skruvhål i varje bit",
+  "skadis.pieceScrewsHint": "Varje bit får egna skruvhål i hörnen, vart och ett med sin distans, så att den kan skruvas på väggen för sig. Skruvavståndet räknas då inom varje bit. Skruvhål: {screws}",
   "prop.skadisScrewSpacing": "Skruvavstånd",
   "skadis.screwSpacingHint": "Fler skruvhål på en stor tavla, ungefär så långt isär på bredden och på höjden, vart och ett där dess kolumn saknar slits, så att inget täcker en slits. 0: bara de fyra hörnen. Skruvhål: {screws}",
   "prop.skadisScrewSize": "Skruvstorlek",

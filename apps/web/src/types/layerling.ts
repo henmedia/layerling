@@ -1261,6 +1261,11 @@ export type ShapeCustomization = {
    */
   skadisScrewSize?: number;
   /**
+   * Skådis board split for a print bed (skadisSplitBed): every piece gets screw holes of its own in its corners, and a
+   * screw spacing counts within each piece (Discussion #2674). Unset or false, the whole board shares its screw holes.
+   */
+  skadisPieceScrews?: boolean;
+  /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
    */
@@ -3336,6 +3341,7 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  skadisPieceScrews?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.

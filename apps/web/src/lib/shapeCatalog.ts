@@ -2135,6 +2135,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisPieceScrews: shape.skadisPieceScrews,
     skadisDividersX: shape.skadisDividersX,
     skadisDividersZ: shape.skadisDividersZ,
     skadisDividerThickness: shape.skadisDividerThickness,
@@ -3349,6 +3350,8 @@ export function makeShapeFromAsset(
     skadisScrewSpacing: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) > 0 ? normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) : undefined,
     // The screw the holes are made for (Discussion #2674): kept only where it is not the usual 4 mm one.
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
+    // Screw holes in every piece of a split board (Discussion #2674): only with screw holes and a split.
+    skadisPieceScrews: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisSplitBed(customization.skadisSplitBed) > 0 && customization.skadisPieceScrews === true ? true : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
   },
