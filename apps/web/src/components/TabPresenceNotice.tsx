@@ -8,6 +8,7 @@ import { clearOfflineCopyPeers, collectCurrentPageScripts, forgetOfflineCopyPeer
 import { sessionRaisePolicy } from "@/lib/projectShapesRaisePolicy";
 import { isTabPresenceMessage, TAB_PRESENCE_CHANNEL, tabPresenceState, type TabPeer, type TabPresenceMessage } from "@/lib/tabPresence";
 import { useLanguage } from "@/lib/useLanguage";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { SAVE_NOW_EVENT } from "@/lib/useNewVersionNotice";
 
 /**
@@ -127,7 +128,7 @@ export function TabPresenceNotice({ version, projectId, onCloseOffered }: {
       <TriangleAlert size={18} aria-hidden="true" className="tab-presence-icon" />
       <span>
         {newerVersion
-          ? t("tabs.newerVersion", { version: newerVersion, current: version })
+          ? t("tabs.newerVersion", { version: shownVersion(newerVersion), current: shownVersion(version) })
           : sameProjectElsewhere
             ? t("tabs.sameProject")
             : closeRefused

@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "All shapes and settings as a PDF",
+      "de": "Alle Formen und Einstellungen als PDF",
+      "da": "Alle former og indstillinger som PDF"
+    },
+    "body": {
+      "en": "A catalogue of every shape with every setting, its range and what it does, in the language of the program. The link is at the top of the shape library.",
+      "de": "Ein Katalog aller Formen mit jeder Einstellung, ihrem Bereich und ihrer Wirkung, in der Sprache des Programms. Der Link steht oben in der Formenbibliothek.",
+      "da": "Et katalog over alle former med hver indstilling, dens område og virkning, på programmets sprog. Linket står øverst i formbiblioteket."
+    },
+    "guide": {
+      "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
       "en": "Threads: the matching part at a click",
       "de": "Gewinde: das passende Gegenstück mit einem Klick",
       "da": "Gevind: den passende del med ét klik"
@@ -343,21 +358,6 @@
     },
     "guide": {
       "chapter": "ai"
-    }
-  },
-  {
-    "title": {
-      "en": "All shapes and settings as a PDF",
-      "de": "Alle Formen und Einstellungen als PDF",
-      "da": "Alle former og indstillinger som PDF"
-    },
-    "body": {
-      "en": "A catalogue of every shape with every setting, its range and what it does, in the language of the program. The link is at the top of the shape library.",
-      "de": "Ein Katalog aller Formen mit jeder Einstellung, ihrem Bereich und ihrer Wirkung, in der Sprache des Programms. Der Link steht oben in der Formenbibliothek.",
-      "da": "Et katalog over alle former med hver indstilling, dens område og virkning, på programmets sprog. Linket står øverst i formbiblioteket."
-    },
-    "guide": {
-      "chapter": "shapes"
     }
   },
   {

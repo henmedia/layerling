@@ -1,4 +1,5 @@
 import { hollowGridSettings } from "@/lib/hollowGridLimits";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { getLanguage, isInterfaceSentence, numberLocale, shownNumber, t } from "@/lib/i18n";
 import { formatCurrentLengthWithUnit } from "@/lib/measurementUnits";
 import type { MessageKey } from "@/lib/messages.en";
@@ -25,7 +26,7 @@ type ErrorRule = {
 
 export const ERROR_RULES: ErrorRule[] = [
   // A design from a newer layerling with something this one does not know yet (lylProject.ts).
-  { pattern: /^This design was saved with layerling ([\d.]+), newer than this layerling ([\d.]+)/, key: "error.newerDesign", values: (m) => ({ saved: m[1], current: m[2] }) },
+  { pattern: /^This design was saved with layerling ([\d.]+), newer than this layerling ([\d.]+)/, key: "error.newerDesign", values: (m) => ({ saved: shownVersion(m[1]), current: shownVersion(m[2]) }) },
   // A .lyl file that cannot be opened (lylProject.ts): saved by a newer layerling, something else altogether, or cut short.
   { pattern: /^This project is nested too deeply$/, key: "error.lylTooDeep" },
   { pattern: /requires a newer layerling/, key: "error.lylNewer" },

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { isMainScript } from "./is-main-script.mjs";
 import { TOOL_CARDS } from "../apps/web/src/lib/toolCards.ts";
+import { shownVersion } from "../apps/web/src/lib/shownVersion.mjs";
 import {
   SHAPE_LIBRARY_SECTIONS,
   SHAPE_LIBRARY_SECTION_LABELS,
@@ -110,7 +111,7 @@ export function renderFooter({ language, messages, environment, version }) {
   if (privacyUrl) left.push(link(privacyUrl, environment.NEXT_PUBLIC_PRIVACY_LABEL?.trim() || fallback.privacy));
   const right = [
     link(SOURCE_CODE, messages["dashboard.projectOnGitHub"], external),
-    link(`${SOURCE_CODE}/releases`, (messages["dashboard.releaseNotes"] ?? "").replace("{version}", version), external),
+    link(`${SOURCE_CODE}/releases`, (messages["dashboard.releaseNotes"] ?? "").replace("{version}", shownVersion(version)), external),
   ];
   const group = (items) => `<div>${items.join('<span class="dot" aria-hidden="true">&middot;</span>')}</div>`;
   const trademark = messages["footer.trademark"] ? `<p class="trademark">${escapeHtml(messages["footer.trademark"])}</p>` : "";

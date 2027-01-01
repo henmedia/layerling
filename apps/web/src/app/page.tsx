@@ -25,6 +25,7 @@ import { LanguageSwitch } from "@/components/LanguageSwitch";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { runsOnThisComputer } from "@/lib/appUpdate";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { guideHref } from "@/lib/guideLinks";
 import { sharedListingFailureOutcome, sharedProjectSaveTarget, sharedProjectThumbnailUrl } from "@/lib/sharedProjectTarget";
 import { storeFolderMoveProblem, storeFolderMoveTargets, storeFolderNameProblem, suggestStoreFolderName } from "@/lib/storeFolderName";
@@ -4130,7 +4131,7 @@ export default function Home() {
       setProjectShapesById((current) => ({ ...current, [project.id]: entry }));
       const recoveryMessage = recoveredLylProjectNotice(recovery);
       const versionMessage = restored.savedWithNewerVersion
-        ? appendNoticeSentence(recoveryMessage, t("notice.newerDesignOpened", { saved: restored.savedWithNewerVersion, current: LYL_CREATED_WITH_VERSION }))
+        ? appendNoticeSentence(recoveryMessage, t("notice.newerDesignOpened", { saved: shownVersion(restored.savedWithNewerVersion), current: shownVersion(LYL_CREATED_WITH_VERSION) }))
         : recoveryMessage;
       const trimmedNotice = historyTrimmedText(saved.historyTrimmed);
       const message = appendNoticeSentence(versionMessage, trimmedNotice);
@@ -4291,7 +4292,7 @@ export default function Home() {
         : t("notice.openedLocalProject", { name: file.name });
       // Saved by a newer layerling: say so, what it added may look different here.
       const versionMessage = restored.savedWithNewerVersion
-        ? `${openedMessage}. ${t("notice.newerDesignOpened", { saved: restored.savedWithNewerVersion, current: LYL_CREATED_WITH_VERSION })}`
+        ? `${openedMessage}. ${t("notice.newerDesignOpened", { saved: shownVersion(restored.savedWithNewerVersion), current: shownVersion(LYL_CREATED_WITH_VERSION) })}`
         : openedMessage;
       const trimmed = saved.historyTrimmed ?? ownVersionTrimmed;
       const trimmedNotice = historyTrimmedText(trimmed);
@@ -8871,12 +8872,12 @@ function Dashboard({
             <aside
               className="dashboard-update-notice"
               role="status"
-              aria-label={t("dashboard.updateAvailable", { version: update.latestVersion })}
+              aria-label={t("dashboard.updateAvailable", { version: shownVersion(update.latestVersion) })}
             >
               <div className="dashboard-update-notice-content">
                 <Sparkles size={18} className="dashboard-update-icon" aria-hidden="true" />
                 <span>
-                  {t("dashboard.updateBannerText", { current: LYL_CREATED_WITH_VERSION, latest: update.latestVersion })}
+                  {t("dashboard.updateBannerText", { current: shownVersion(LYL_CREATED_WITH_VERSION), latest: shownVersion(update.latestVersion) })}
                   {/* A copy on this computer updates itself when started again: no zip from the release notes there. */}
                   {updateRunsLocally ? <> {t("dashboard.updateBannerLocal")}</> : null}
                 </span>

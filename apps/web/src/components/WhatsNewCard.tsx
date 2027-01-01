@@ -6,6 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { releaseNotesUrl } from "@/lib/appUpdate";
 import { localizedText, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { useWhatsNewEntries, type WhatsNewView } from "@/lib/useWhatsNew";
 import { whatsNewBefore, whatsNewBlocks, whatsNewGuideLinks, whatsNewImageSrc, whatsNewTopics, type WhatsNewEntry, type WhatsNewImage } from "@/lib/whatsNew";
 
@@ -55,7 +56,7 @@ export function WhatsNewList({ entries }: { entries: readonly WhatsNewEntry[] })
     <>
       {entries.map((entry) => (
         <section className="whats-new-version" key={entry.version}>
-          <h2>{t("whatsNew.version", { version: entry.version })}</h2>
+          <h2>{t("whatsNew.version", { version: shownVersion(entry.version) })}</h2>
           {whatsNewTopics(entry.items).map((group) => (
             <Fragment key={group.items[0].title.en}>
               {group.topic ? <h3 className="whats-new-topic">{localizedText(group.topic, language)}</h3> : null}
