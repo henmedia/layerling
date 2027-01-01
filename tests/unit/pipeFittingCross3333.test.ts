@@ -82,6 +82,75 @@ function checkClosedManifold(geometry: THREE.BufferGeometry): { ok: boolean; ope
   return { ok: openEdges === 0 && nonManifoldEdges === 0, openEdges, nonManifoldEdges };
 }
 
+type Vec3 = [number, number, number];
+const sub3 = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross3 = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const dot3 = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+function segTriStrict(p: Vec3, q: Vec3, a: Vec3, b: Vec3, c: Vec3): boolean {
+  const e1 = sub3(b, a);
+  const e2 = sub3(c, a);
+  const d = sub3(q, p);
+  const h = cross3(d, e2);
+  const det = dot3(e1, h);
+  const scale = Math.hypot(e1[0], e1[1], e1[2]) * Math.hypot(e2[0], e2[1], e2[2]) * Math.hypot(d[0], d[1], d[2]);
+  if (Math.abs(det) <= 1e-9 * scale) return false;
+  const s = sub3(p, a);
+  const u = dot3(s, h) / det;
+  const k = cross3(s, e1);
+  const v = dot3(d, k) / det;
+  const t = dot3(e2, k) / det;
+  const eps = 1e-5;
+  return u > eps && v > eps && u + v < 1 - eps && t > eps && t < 1 - eps;
+}
+
+function countSelfIntersections(positions: number[], indices: number[]): number {
+  const tris: Vec3[][] = [];
+  const ids: number[][] = [];
+  const bb: number[][] = [];
+  const v = (i: number): Vec3 => [positions[3 * i], positions[3 * i + 1], positions[3 * i + 2]];
+  for (let i = 0; i < indices.length; i += 3) {
+    const id = [indices[i], indices[i + 1], indices[i + 2]];
+    const tri = [v(id[0]), v(id[1]), v(id[2])];
+    ids.push(id);
+    tris.push(tri);
+    bb.push([
+      Math.min(tri[0][0], tri[1][0], tri[2][0]), Math.max(tri[0][0], tri[1][0], tri[2][0]),
+      Math.min(tri[0][1], tri[1][1], tri[2][1]), Math.max(tri[0][1], tri[1][1], tri[2][1]),
+      Math.min(tri[0][2], tri[1][2], tri[2][2]), Math.max(tri[0][2], tri[1][2], tri[2][2]),
+    ]);
+  }
+  const order = tris.map((_, i) => i).sort((a, b) => bb[a][0] - bb[b][0]);
+  let hits = 0;
+  for (let x = 0; x < order.length; x += 1) {
+    const i = order[x];
+    const bi = bb[i];
+    for (let y = x + 1; y < order.length; y += 1) {
+      const j = order[y];
+      const bj = bb[j];
+      if (bj[0] > bi[1]) break;
+      if (bj[2] > bi[3] || bi[2] > bj[3] || bj[4] > bi[5] || bi[4] > bj[5]) continue;
+      if (ids[i][0] === ids[j][0] || ids[i][0] === ids[j][1] || ids[i][0] === ids[j][2]
+        || ids[i][1] === ids[j][0] || ids[i][1] === ids[j][1] || ids[i][1] === ids[j][2]
+        || ids[i][2] === ids[j][0] || ids[i][2] === ids[j][1] || ids[i][2] === ids[j][2]) continue;
+      const ti = tris[i];
+      const tj = tris[j];
+      for (let s = 0; s < 3; s += 1) {
+        if (segTriStrict(ti[s], ti[(s + 1) % 3], tj[0], tj[1], tj[2])
+          || segTriStrict(tj[s], tj[(s + 1) % 3], ti[0], ti[1], ti[2])) {
+          hits += 1;
+          return hits;
+        }
+      }
+    }
+  }
+  return hits;
+}
+
 function rawVertexBounds(positions: number[]) {
   let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (let i = 0; i < positions.length; i += 3) {
@@ -274,6 +343,78 @@ describe("pipeFitting cross, doubleWye, doubleElbow (#3333) — mesh grid, exact
         const z = Math.round(raw.positions[i + 2] * 1e3);
         expect(verts.has(`${mx},${y},${z}`)).toBe(true);
       }
+    }
+  });
+
+  it("has zero triangle self-intersections across extreme double-elbow, cross, and double-wye cases", () => {
+    const tiny5Thick: PipeFittingFields = {
+      pipeFittingType: "doubleElbow",
+      pipeFittingWall: 12,
+      pipeFittingBendRadius: 9999,
+      pipeFittingEndADiameter: 5,
+      pipeFittingEndBDiameter: 5,
+      pipeFittingEndCDiameter: 5,
+      pipeFittingEndALength: 5,
+      pipeFittingEndBLength: 5,
+      pipeFittingEndCLength: 5,
+    };
+    const thin400MaxR: PipeFittingFields = {
+      pipeFittingType: "doubleElbow",
+      pipeFittingWall: 0.8,
+      pipeFittingBendRadius: 9999,
+      pipeFittingEndADiameter: 400,
+      pipeFittingEndALength: 5,
+      pipeFittingEndBConnection: "spigot",
+      pipeFittingEndBDiameter: 5,
+      pipeFittingEndCDiameter: 5,
+      pipeFittingEndCLength: 5,
+    };
+    const cases: Array<[string, PipeFittingFields, number | undefined]> = [
+      ["doubleElbow default 90 (48)", { pipeFittingType: "doubleElbow", pipeFittingAngle: 90 }, 48],
+      ["doubleElbow 60 minR (48)", { pipeFittingType: "doubleElbow", pipeFittingAngle: 60, pipeFittingBendRadius: 1 }, 48],
+      ["doubleElbow tiny5 wall 12 90 maxR (default sides)", { ...tiny5Thick, pipeFittingAngle: 90 }, undefined],
+      ["doubleElbow tiny5 wall 12 60 maxR (default sides)", { ...tiny5Thick, pipeFittingAngle: 60 }, undefined],
+      ["doubleElbow thin400 wall 0.8 90 maxR (16)", { ...thin400MaxR, pipeFittingAngle: 90 }, 16],
+      ["doubleElbow thin400 wall 0.8 90 maxR (24)", { ...thin400MaxR, pipeFittingAngle: 90 }, 24],
+      ["doubleElbow thin400 wall 0.8 90 maxR (48)", { ...thin400MaxR, pipeFittingAngle: 90 }, 48],
+      ["doubleElbow thin400 wall 0.8 60 maxR (24)", { ...thin400MaxR, pipeFittingAngle: 60 }, 24],
+      ["cross extreme 400 vs 5 (32)", {
+        pipeFittingType: "cross",
+        pipeFittingWall: 0.8,
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndADiameter: 5,
+        pipeFittingEndALength: 5,
+        pipeFittingEndBConnection: "spigot",
+        pipeFittingEndBDiameter: 5,
+        pipeFittingEndBLength: 5,
+        pipeFittingEndCConnection: "socket",
+        pipeFittingEndCDiameter: 400,
+        pipeFittingEndCLength: 25,
+        pipeFittingEndDConnection: "spigot",
+        pipeFittingEndDDiameter: 5,
+        pipeFittingEndDLength: 5,
+      }, 32],
+      ["doubleWye 30 extreme 400 vs 5 (32)", {
+        pipeFittingType: "doubleWye",
+        pipeFittingAngle: 30,
+        pipeFittingWall: 0.8,
+        pipeFittingEndAConnection: "spigot",
+        pipeFittingEndADiameter: 5,
+        pipeFittingEndALength: 5,
+        pipeFittingEndBConnection: "spigot",
+        pipeFittingEndBDiameter: 5,
+        pipeFittingEndBLength: 5,
+        pipeFittingEndCConnection: "spigot",
+        pipeFittingEndCDiameter: 5,
+        pipeFittingEndCLength: 5,
+        pipeFittingEndDConnection: "socket",
+        pipeFittingEndDDiameter: 400,
+        pipeFittingEndDLength: 25,
+      }, 32],
+    ];
+    for (const [label, fields, sides] of cases) {
+      const raw = pipeFittingRawMesh(fields, sides);
+      expect(countSelfIntersections(raw.positions, raw.indices), label).toBe(0);
     }
   });
 });

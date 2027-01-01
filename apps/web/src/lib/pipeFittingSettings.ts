@@ -131,10 +131,6 @@ export function pipeFittingSupportsCurvedBranch(type: PipeFittingType): boolean 
   return type === "tee" || type === "wye";
 }
 
-export function pipeFittingHasBranch(type: PipeFittingType): boolean {
-  return pipeFittingSupportsCurvedBranch(type);
-}
-
 /** True when end C is active (tee, wye, cross, doubleWye, doubleElbow). */
 export function pipeFittingHasEndC(type: PipeFittingType): boolean {
   return type !== "elbow" && type !== "coupler";
