@@ -981,9 +981,9 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
   nav.chapters { position: static; }
   nav.chapters ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   h1 { font-size: 28px; }
-  .brand { position: relative; }
+  .brand { flex-direction: column; align-items: flex-start; gap: 0; }
   .brand-home b { position: relative; top: -7px; }
-  .brand .brand-note { position: absolute; top: 20px; inset-inline-start: 44px; font-size: 12px; }
+  .brand .brand-note { top: 0; margin-top: -13px; padding-inline-start: 44px; font-size: 12px; line-height: 1.25; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .bar-inner { flex-wrap: wrap; }
