@@ -2,15 +2,16 @@
 import manifoldModule from "manifold-3d";
 import * as THREE from "three";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { clearPaintFillDrag, followPaintFillDrag, lightPaintFillArea, movePaintFillDrag, startPaintFillDrag } from "@/components/workplane/paintFillDrag";
 import { syncPaintFillPreview, type PaintFillPreview } from "@/components/workplane/paintFillPreview";
-import { pickShownColor } from "@/components/workplane/viewportPicking";
+import { pickPaintFace, pickShownColor } from "@/components/workplane/viewportPicking";
 import { applySectionClipping, createShapeObject } from "@/components/workplane/viewportShapeObjects";
 import type { ThreeState } from "@/components/workplane/ViewportOverlays";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { DEFAULT_PAINT_TOOL, normalizePaintStroke, normalizePaintTool, PAINT_MAX_ANGLE, PAINT_MIN_ANGLE, steppedFillAngle, type PaintStroke } from "@/lib/paint";
 import { withPaintColorReplaced } from "@/lib/paintColorReplace";
-import { clearPaintedMeshCache, forgetPaintFillAreas, paintBodyMatrix, paintedBodyMesh, paintFillArea, paintStrokeAt, preparePaintFillAreas, shownPaintColors, type PaintFillArea } from "@/lib/paintMesh";
+import { clearPaintedMeshCache, fillStrokesThatPaint, forgetPaintFillAreas, paintBodyMatrix, paintedBodyMesh, paintFillArea, paintStrokeAt, preparePaintFillAreas, shownPaintColors, type PaintBrushSample, type PaintFillArea } from "@/lib/paintMesh";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -275,6 +276,91 @@ describe("the area lit up in the view", () => {
     for (const { material } of [drawn(state)!.faces, drawn(state)!.border]) expect(material.clippingPlanes).toEqual([plane]);
     syncPaintFillPreview(state, spot, paint([box], { angle: 90 }));
     expect(drawn(state)!.faces.material.clippingPlanes).toEqual([plane]);
+  });
+});
+
+describe("a fill dragged over several areas", () => {
+  const paint = (shapes: WorkplaneShape[], more: Partial<PaintFillPreview> = {}): PaintFillPreview => ({ shapeIds: shapes.map((shape) => shape.id), color: RED, angle: 30, shapes, ...more });
+  const lit = (state: ThreeState) => (state.paintFillDragLayer?.children.length ?? 0) / 2;
+  /** Pressed at the first spot and dragged on to the others, `budget` milliseconds at a time. */
+  function drag(state: ThreeState, given: PaintFillPreview, [from, ...way]: Array<[number, number]>, budget = Number.POSITIVE_INFINITY) {
+    const pick = pickPaintFace(state, given.shapeIds, from[0], from[1])!;
+    const made = startPaintFillDrag({ x: from[0], y: from[1] });
+    lightPaintFillArea(state, made, given, pick);
+    const samples: PaintBrushSample[] = [{ point: pick.point, normal: pick.normal, shapeId: pick.shapeId }];
+    for (const [x, y] of way) movePaintFillDrag(made, { x, y });
+    let rounds = 1;
+    while (!followPaintFillDrag(state, made, given, samples, budget)) rounds += 1;
+    return { made, samples, rounds };
+  }
+  // Seen from the front and above, the top of the box lies over its front face.
+  const box = () => body("box");
+  const fromTop = (shapes: WorkplaneShape[]) => view(shapes, [0, 20, 10], [0, 120, 110]);
+
+  it("lights up each area it comes over once, and keeps it lit", () => {
+    const shape = box();
+    const state = fromTop([shape]);
+    const { samples } = drag(state, paint([shape]), [[200, 180], [200, 225], [200, 180]]);
+    expect(samples.map((sample) => [sample.normal.x, sample.normal.y, sample.normal.z].map((value) => Math.round(value) + 0))).toEqual([[0, 1, 0], [0, 0, 1]]);
+    expect(lit(state)).toBe(2);
+    expect(state.needsRender).toBe(true);
+    clearPaintFillDrag(state);
+    expect(lit(state)).toBe(0);
+    clearPaintFillDrag(null);
+  });
+
+  it("does not fill the face beside it for a hand that shakes", () => {
+    const made = startPaintFillDrag({ x: 100, y: 100 });
+    expect(movePaintFillDrag(made, { x: 104, y: 100 })).toBe(false);
+    expect(made.way).toEqual([]);
+    expect(movePaintFillDrag(made, { x: 105, y: 100 })).toBe(true);
+    // Once it is a drag, every place counts, the one it began at too.
+    expect(movePaintFillDrag(made, { x: 101, y: 100 })).toBe(true);
+    expect(made.way).toHaveLength(2);
+  });
+
+  it("jumps over no body between two places the pointer reported, and goes across the gaps", () => {
+    const wall = [-24, -12, 0, 12, 24].map((x, index) => body("box", { id: `brick-${index}`, x, width: 6, depth: 6, height: 6 }));
+    const state = view(wall, [0, 6, 0], [0, 120, 1]);
+    const at = (x: number): [number, number] => {
+      const spot = new THREE.Vector3(x, 6, 0).project(state.camera);
+      return [(spot.x + 1) * 200, (1 - spot.y) * 200];
+    };
+    const { samples } = drag(state, paint(wall), [at(-24), at(24)]);
+    // The outer bricks show a side of theirs as well, which is an area of its own.
+    expect([...new Set(samples.map((sample) => sample.shapeId))]).toEqual(wall.map((shape) => shape.id));
+    // A little of the way each frame, as on a large mesh: the same in the end.
+    const slow = view(wall, [0, 6, 0], [0, 120, 1]);
+    const parts = drag(slow, paint(wall), [at(-24), at(24)], 0);
+    expect(parts.rounds).toBeGreaterThan(5);
+    expect(parts.samples).toEqual(samples);
+  });
+
+  it("is cut with the body by the section view", () => {
+    const shape = box();
+    const state = fromTop([shape]);
+    drag(state, paint([shape]), [[200, 180], [200, 225]]);
+    const plane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 0);
+    applySectionClipping(state, plane);
+    for (const child of state.paintFillDragLayer!.children) expect(((child as THREE.Mesh).material as THREE.Material).clippingPlanes).toEqual([plane]);
+  });
+
+  it("lays only the fills that change a colour", () => {
+    const shape = box();
+    const fill = (point: [number, number, number], normal: [number, number, number], color: string | undefined = RED) =>
+      normalizePaintStroke({ mode: "fill", ...(color ? { color } : {}), size: [20, 20, 20], point, normal, angle: 30 })!;
+    const top = fill([0, 20, 0], [0, 1, 0]);
+    const topAgain = fill([5, 20, 5], [0, 1, 0]);
+    const side = fill([10, 10, 0], [1, 0, 0]);
+    const beside = fill([40, 10, 0], [1, 0, 0]);
+    expect(fillStrokesThatPaint(shape, [top, null, topAgain, side, beside])).toEqual([top, side]);
+    expect(fillStrokesThatPaint({ ...shape, paint: [top] }, [topAgain, side])).toEqual([side]);
+    expect(fillStrokesThatPaint({ ...shape, paint: [top] }, [fill([0, 20, 0], [0, 1, 0], GREEN), topAgain])).toHaveLength(2);
+    // The eraser takes off what is there.
+    const rub = { ...topAgain, color: undefined };
+    expect(fillStrokesThatPaint(shape, [rub])).toEqual([]);
+    expect(fillStrokesThatPaint({ ...shape, paint: [top] }, [rub])).toEqual([rub]);
+    expect(fillStrokesThatPaint(shape, [])).toEqual([]);
   });
 });
 

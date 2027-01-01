@@ -206,7 +206,7 @@ import type { MagnetPartnerState } from "./workplane/MagnetPocketPanel";
 import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_SHAPES, MAGNET_POCKET_START_GAPS, MAX_MAGNET_POCKET_CHAMFER, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, changeMagnetPocketSpec, magnetPocketMeasures, magnetSizeLabel, magnetSizeName, normalizeMagnetPocketSpec, type MagnetPocketSpec } from "@/lib/magnetPocket";
 import { readMagnetPocketTicks, rememberMagnetPocketTicks } from "@/lib/magnetPocketMemory";
 import { checkMagnetPartner, findMagnetPartner, groupMagnetPartner, magnetInsertSpec, makeMagnetPocketHoles, readMagnetFace } from "@/lib/magnetPocketGeometry";
-import { PAINT_VIEW_SIDES, clearPaintedMeshCache, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
+import { PAINT_VIEW_SIDES, clearPaintedMeshCache, fillStrokesThatPaint, paintBrushStroke, paintColoursWholeFaces, paintedBodyMesh, paintLassoStroke, paintLassoStrokeInSight, paintOccluders, paintSideLasso, paintSmoothStroke, paintStrokeAt, paintSurfaceNormalAt, rebasePaintStrokes, shownPaintColors, withPaintFinished, withRebasedPaint, type PaintBrushSample, type PaintLassoView, type PaintOccluder, type PaintedMesh } from "@/lib/paintMesh";
 import { mirroredPaintStrokes, normalizePaintMirror } from "@/lib/paintMirror";
 import { canPaintShape, paintableBodies, DEFAULT_PAINT_TOOL, designPaintColors, normalizePaintStroke, normalizePaintTool, paintColors, paintMirrorAxes, paintStartColor, paintStrokeCuts, steppedFillAngle, PAINT_MAX_ANGLE, PAINT_MAX_BAND, PAINT_MAX_DIAMETER, PAINT_MAX_GAP_AREA, PAINT_MAX_STROKES, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintStroke, type PaintToolSettings } from "@/lib/paint";
 import { normalizePicturePaint, picturePaintSteps, picturePaintTargets, picturePassesThrough, pictureAreas, preparePicturePaint, PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, PICTURE_PAINT_RASTER_SIDE, type PicturePaintSettings } from "@/lib/picturePaint";
@@ -20025,9 +20025,10 @@ export function LayerlingEditor({
   /**
    * A stroke onto the painted bodies `ids`, as one step of the history: `strokesOf` makes it for each of them, the
    * stroke itself first and then what the mirror makes of it. A body on which it finds nothing is left as it is.
+   * Strokes given as a list of their own are laid in one go, as many as the body has room for: the areas of a dragged fill.
    * `smoothing`: the strokes smooth borders instead of painting, and the status line says so.
    */
-  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | null>, smoothing = false) => {
+  const addPaintStroke = useCallback((ids: readonly string[], cuts: boolean, strokesOf: (source: WorkplaneShape, all: readonly WorkplaneShape[]) => ReadonlyArray<PaintStroke | readonly PaintStroke[] | null>, smoothing = false) => {
     const tool = paintTool;
     if (!tool) return;
     // As the bodies are when the stroke is drawn, not when its turn comes: one moved while it waits was not painted there.
@@ -20060,6 +20061,7 @@ export function LayerlingEditor({
       let color: string | undefined;
       let full = false;
       let limited = false;
+      let cutShort = false;
       let breath = performance.now();
       for (const source of sources) {
         if (performance.now() - breath > 80) {
@@ -20070,10 +20072,13 @@ export function LayerlingEditor({
           if (!stillPainting() || sources.some((entry) => !now.has(entry))) return;
         }
         let next = source;
-        for (const [index, stroke] of strokesOf(source, all).entries()) {
-          if (!stroke) continue;
-          color ??= stroke.color;
-          const more = { ...next, paint: [...(next.paint ?? []), stroke] };
+        for (const [index, entry] of strokesOf(source, all).entries()) {
+          const given = !entry ? [] : "mode" in entry ? [entry] : entry;
+          if (!given.length) continue;
+          const room = Math.max(1, PAINT_MAX_STROKES - (next.paint?.length ?? 0));
+          const strokes = given.slice(0, room);
+          color ??= strokes[0].color;
+          const more = { ...next, paint: [...(next.paint ?? []), ...strokes] };
           // Laid now, the painted mesh is ready for the view; a stroke that found nothing would only sit in the file.
           const laid = paintedBodyMesh(more);
           const was = paintedBodyMesh(next);
@@ -20083,6 +20088,7 @@ export function LayerlingEditor({
             full = true;
             break;
           }
+          cutShort ||= strokes.length < given.length;
           limited ||= (laid?.smoothLimited ?? 0) > (was?.smoothLimited ?? 0);
           next = more;
         }
@@ -20100,6 +20106,7 @@ export function LayerlingEditor({
       }
       commitShapes(shapesRef.current.map((shape) => painted.get(shape.id) ?? shape), selectedIdsRef.current, t(smoothing ? "status.paintSmoothed" : color ? "status.paintAdded" : "status.paintErased"));
       if (limited) setNotice(t("status.paintSmoothLimited"), true);
+      if (cutShort) setNotice(t("status.paintTooMany", { count: PAINT_MAX_STROKES }), true);
     };
     const run = paintRunRef.current.then(lay);
     paintRunRef.current = run.catch(() => undefined);
@@ -20121,6 +20128,14 @@ export function LayerlingEditor({
   const paintBrush = useCallback((samples: PaintBrushSample[]) => {
     const tool = paintTool;
     if (!tool || !samples.length) return;
+    if (tool.settings.mode === "fill") {
+      // Dragged over several areas: each body takes the fills that fell on it, and what the mirror makes of them.
+      void addPaintStroke(tool.sourceIds.filter((id) => samples.some((sample) => sample.shapeId === id)), false, (source) => [
+        fillStrokesThatPaint(source, samples.filter((sample) => sample.shapeId === source.id).flatMap((sample) =>
+          withPaintMirror(source, paintStrokeAt(source, sample.point, sample.normal, tool.settings), tool.settings))),
+      ]);
+      return;
+    }
     // A line drawn over several bodies is a line on each: one for every stretch it stayed on the body.
     const runs: Array<{ id: string; samples: PaintBrushSample[] }> = [];
     for (const sample of samples) {

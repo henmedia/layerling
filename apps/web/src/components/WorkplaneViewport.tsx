@@ -84,6 +84,7 @@ import { onManifoldReady } from "@/lib/manifoldHandle";
 import { PAINT_DEFAULT_ANGLE, paintMirrorAxes, pressureDiameter, type PaintToolMode } from "@/lib/paint";
 import { smoothOutline } from "@/lib/outlineSmooth";
 import { forgetPaintFillAreas, preparePaintFillAreas, type PaintBrushSample, type PaintLassoView } from "@/lib/paintMesh";
+import { clearPaintFillDrag, followPaintFillDrag, lightPaintFillArea, movePaintFillDrag, startPaintFillDrag, type PaintFillDrag } from "@/components/workplane/paintFillDrag";
 import { syncPaintFillPreview } from "@/components/workplane/paintFillPreview";
 import { syncPaintGuides, syncPaintMirrorPointers } from "@/components/workplane/paintGuides";
 import { addMagnetAnchor, closeMagnet, dropMagnetAnchor, magnetLine, paintMagnetPicture, type PaintMagnetDraft } from "@/components/workplane/paintMagnet";
@@ -586,7 +587,7 @@ type WorkplaneViewportProps = {
   onPaintColorPick?: (color: string | null) => void;
   /** Ctrl and the mouse wheel over the view with the fill: its angle a notch larger (1) or smaller (-1). */
   onPaintAngleStep?: (direction: 1 | -1) => void;
-  /** A brush line drawn for the paint tool: the points it took over the body, in the world. */
+  /** A brush line drawn for the paint tool: the points it took over the body, in the world. Of a fill dragged over several areas, one point in each. */
   onPaintBrush?: (samples: PaintBrushSample[]) => void;
   /** Ctrl and the mouse wheel, or [ and ], over the view with the brush or the circle: its diameter times `factor`. */
   onPaintResize?: (factor: number) => void;
@@ -2677,14 +2678,14 @@ function sectionCameraPosition(state: { camera: THREE.Camera; controls: { target
 export function finishPaintDragPointer(args: {
   event: { pointerId: number; pointerType: string; currentTarget: { hasPointerCapture(id: number): boolean; releasePointerCapture(id: number): void } };
   cancelled: boolean;
-  paintBrushRef: { current: { pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick } | null };
+  paintBrushRef: { current: { pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null };
   paintLassoRef: { current: { pointerId: number; points: Array<[number, number]>; region?: LayFlatPick } | null };
   touchPointersRef: { current: Map<number, { x: number; y: number }> };
   cameraTouchRef: { current: boolean };
   setPaintBrushMarks: (marks: null) => void;
   setPaintLassoPoints: (points: null) => void;
   enableControls: () => void;
-  commitBrush: (brush: { samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick }) => void;
+  commitBrush: (brush: { samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag }) => void;
   commitLasso: (lasso: { points: Array<[number, number]>; region?: LayFlatPick }) => void;
   onInteractionActiveChange?: (active: boolean) => void;
 }): boolean {
@@ -3819,7 +3820,8 @@ export function WorkplaneViewport({
     const state = threeRef.current;
     const paint = paintPickRef.current;
     if (!state) return;
-    syncPaintFillPreview(state, at, paint?.mode === "fill"
+    // While a fill is dragged, the areas it came over are lit on their own (paintFillDrag.ts).
+    syncPaintFillPreview(state, paintBrushRef.current?.fill ? null : at, paint?.mode === "fill"
       ? { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }
       : null);
     const cursor = paintCursorRef.current;
@@ -4004,7 +4006,8 @@ export function WorkplaneViewport({
       event.preventDefault();
       event.stopImmediatePropagation();
       if (fill) {
-        stepAngle(event);
+        // What is lit while the fill is dragged was found with the angle it began with.
+        if (!paintBrushRef.current) stepAngle(event);
         return;
       }
       const factor = Math.min(1.25, Math.max(0.8, Math.exp(-event.deltaY * 0.0015)));
@@ -4033,8 +4036,9 @@ export function WorkplaneViewport({
   }, []);
   // A brush line being drawn (Discussion #1778): the points it took over the body, and where they show in the view, each
   // with its width in pixels, for the line drawn over the view until it is laid.
-  // With the circle, a press that is not dragged lays one round patch where it landed (`press`).
-  const paintBrushRef = useRef<{ pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick } | null>(null);
+  // With the circle, a press that is not dragged lays one round patch where it landed (`press`). So it does with the fill,
+  // whose samples are one for every area the pointer came over (`fill`, paintFillDrag.ts).
+  const paintBrushRef = useRef<{ pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null>(null);
   const [paintBrushMarks, setPaintBrushMarks] = useState<Array<{ x: number; y: number; width: number }> | null>(null);
   // The magnetic lasso being laid: its clicks and the line along the edges between them (paintMagnet.ts), and the line
   // ahead to the pointer. The view stays where it is meanwhile, as the clicks are places in it.
@@ -4099,6 +4103,10 @@ export function WorkplaneViewport({
   const dropPaintStroke = useCallback((which: "brush" | "lasso") => {
     if (which === "brush" ? !paintBrushRef.current : !paintLassoRef.current) return false;
     if (which === "brush") {
+      if (paintBrushRef.current?.fill) {
+        clearPaintFillDrag(threeRef.current);
+        paintCursorAtRef.current = null;
+      }
       paintBrushRef.current = null;
       setPaintBrushMarks(null);
     } else {
@@ -4112,9 +4120,30 @@ export function WorkplaneViewport({
   }, []);
   // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
   useEffect(() => {
-    if (paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintPick?.mode !== "smooth") dropPaintStroke("brush");
+    if (paintBrushRef.current?.fill ? paintPick?.mode !== "fill" : paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintPick?.mode !== "smooth") dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
   }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
+  // What a drag with the fill has lit shows the colour, the angle and the bodies it began with: with others it is thrown away.
+  useEffect(() => {
+    if (paintBrushRef.current?.fill) dropPaintStroke("brush");
+  }, [dropPaintStroke, paintPick?.angle, paintPick?.color, paintPick?.shapeIds]);
+  /** Lights up the areas a drag with the fill came over since the last time, in the frames that follow or (`all`) now. */
+  const paintFillFrameRef = useRef<number | null>(null);
+  const followPaintFillWay = useCallback((all = false) => {
+    const [state, brush, paint] = [threeRef.current, paintBrushRef.current, paintPickRef.current];
+    if (!state || !brush?.fill || paint?.mode !== "fill") return;
+    const given = { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current };
+    const done = followPaintFillDrag(state, brush.fill, given, brush.samples, all ? Number.POSITIVE_INFINITY : 10);
+    if (done || paintFillFrameRef.current !== null) return;
+    paintFillFrameRef.current = requestAnimationFrame(() => {
+      paintFillFrameRef.current = null;
+      followPaintFillWay();
+    });
+  }, []);
+  useEffect(() => () => {
+    if (paintFillFrameRef.current !== null) cancelAnimationFrame(paintFillFrameRef.current);
+    paintFillFrameRef.current = null;
+  }, []);
   // Another body to paint, or this one changed under the lasso (undo, clear paint): its clicks belong to the old picture.
   useEffect(() => {
     // `shapes` itself: shapesRef is brought up to date by an effect further down, after this one.
@@ -6258,6 +6287,7 @@ export function WorkplaneViewport({
       if (state.paintFillLayer) {
         disposeChildren(state.paintFillLayer);
       }
+      if (state.paintFillDragLayer) disposeChildren(state.paintFillDragLayer);
       if (state.paintGuideLayer) disposeChildren(state.paintGuideLayer);
       if (state.paintMirrorPointerLayer) disposeChildren(state.paintMirrorPointerLayer);
       if (state.bentTubeSegmentLayer) {
@@ -10976,6 +11006,25 @@ export function WorkplaneViewport({
         }
         const pick = pickPaintFace(state, paint.shapeIds, event.clientX, event.clientY);
         if (!pick && turnInTool(() => onPaintPickRef.current?.(null))) return;
+        if (pick && paint.mode === "fill") {
+          // Held and dragged, the fill goes on over every area the pointer comes to (Discussion #3232); let go where it was
+          // pressed, it is the click it always was.
+          capturePointer(event.currentTarget, event.pointerId);
+          dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
+          const fill = startPaintFillDrag({ x: event.clientX, y: event.clientY });
+          lightPaintFillArea(state, fill, { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }, pick);
+          paintBrushRef.current = {
+            pointerId: event.pointerId,
+            samples: [{ point: pick.point, normal: pick.normal, shapeId: pick.shapeId }],
+            marks: [],
+            press: pick,
+            fill,
+          };
+          placePaintCursor({ x: event.clientX, y: event.clientY, pressure: null });
+          state.controls.enabled = false;
+          onInteractionActiveChange?.(true);
+          return;
+        }
         onPaintPickRef.current?.(pick);
         return;
       }
@@ -11642,7 +11691,8 @@ export function WorkplaneViewport({
         // Once a frame at most: a large body's pick each time the mouse reports would make the pointer lag.
         // With a button held the pointer turns or moves the view, and a finger only touches to paint: no area is lit up
         // then. The colour picker draws nothing, but the fill goes on from where it was clicked.
-        const nothingLit = (paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick") && (event.buttons !== 0 || event.pointerType === "touch");
+        // A fill being dragged keeps its pointer, for the mirror's on the other side.
+        const nothingLit = !paintBrushRef.current?.fill && (paintPickRef.current.mode === "fill" || paintPickRef.current.mode === "pick") && (event.buttons !== 0 || event.pointerType === "touch");
         // While a pen hovers (buttons === 0), pressure is 0: show the configured diameter instead of the 20% floor.
         paintCursorAtRef.current = nothingLit ? null : { x: event.clientX, y: event.clientY, pressure: event.pointerType === "pen" && event.buttons !== 0 ? event.pressure : null };
         if (paintCursorFrameRef.current === null) {
@@ -11660,6 +11710,17 @@ export function WorkplaneViewport({
         const rect = state.renderer.domElement.getBoundingClientRect();
         // A pen reports many more points than the screen draws; each counts, so a quick stroke stays round.
         const events = typeof event.nativeEvent.getCoalescedEvents === "function" ? event.nativeEvent.getCoalescedEvents() : [];
+        if (brush.fill) {
+          let moved = false;
+          for (const entry of events.length ? events : [event.nativeEvent]) moved = movePaintFillDrag(brush.fill, { x: entry.clientX, y: entry.clientY }) || moved;
+          if (moved && paintFillFrameRef.current === null) {
+            paintFillFrameRef.current = requestAnimationFrame(() => {
+              paintFillFrameRef.current = null;
+              followPaintFillWay();
+            });
+          }
+          return;
+        }
         let added = false;
         for (const entry of events.length ? events : [event.nativeEvent]) {
           const x = entry.clientX - rect.left;
@@ -12184,6 +12245,12 @@ export function WorkplaneViewport({
       // A capture lost while the button is still down does not end the drag (#2825).
       if (captureLostMidDrag(event)) return;
       const cancelled = event.type === "pointercancel" || event.type === "lostpointercapture";
+      const filling = paintBrushRef.current;
+      if (filling?.fill && filling.pointerId === event.pointerId && !cancelled) {
+        // The way to where the button was let go belongs to the drag. A release that never reached us is no such place.
+        if (event.type === "pointerup") movePaintFillDrag(filling.fill, { x: event.clientX, y: event.clientY });
+        followPaintFillWay(true);
+      }
       if (finishPaintDragPointer({
         event,
         cancelled,
@@ -12191,13 +12258,23 @@ export function WorkplaneViewport({
         paintLassoRef,
         touchPointersRef,
         cameraTouchRef,
-        setPaintBrushMarks,
+        setPaintBrushMarks: () => {
+          setPaintBrushMarks(null);
+          clearPaintFillDrag(threeRef.current);
+        },
         setPaintLassoPoints,
         enableControls: () => {
           const state = threeRef.current;
           if (state) state.controls.enabled = true;
         },
         commitBrush: (brush) => {
+          if (brush.fill) {
+            // A mouse or a pen is still there; a finger that was lifted points at nothing.
+            placePaintCursor(event.pointerType === "touch" ? null : paintCursorAtRef.current);
+            if (brush.samples.length > 1) onPaintBrushRef.current?.(brush.samples);
+            else if (brush.press) onPaintPickRef.current?.(brush.press);
+            return;
+          }
           const first = brush.marks[0];
           const dragged = brush.marks.some((mark) => Math.hypot(mark.x - first.x, mark.y - first.y) > 4);
           if (brush.press && !dragged) onPaintPickRef.current?.(brush.press);

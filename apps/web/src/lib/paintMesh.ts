@@ -2199,6 +2199,36 @@ export function paintFillArea(shape: WorkplaneShape, point: THREE.Vector3Like, n
   return area;
 }
 
+/**
+ * Of the fills in `strokes`, laid one after the other, those that change a colour: a fill dragged over many areas, with
+ * the mirror on, comes to some of them twice, and a body carries only so many strokes. A fill that finds no face goes too.
+ */
+export function fillStrokesThatPaint(shape: WorkplaneShape, strokes: ReadonlyArray<PaintStroke | null>): PaintStroke[] {
+  const given = strokes.filter((stroke): stroke is PaintStroke => stroke !== null);
+  let surface: FillSurface | null = null;
+  try {
+    surface = given.length ? fillSurface(shape) : null;
+  } catch {
+    // Told when they are laid.
+    return given;
+  }
+  if (!surface) return given;
+  const { mesh, normals, neighbours, reach } = surface;
+  const colors = mesh.colors.slice();
+  return given.filter((stroke) => {
+    const region = fillRegion(mesh, normals, () => neighbours, stroke, size3(shape), reach);
+    if (!region) return false;
+    const color = stroke.color?.toLowerCase() ?? null;
+    let paints = false;
+    for (let face = 0; face < region.length; face += 1) {
+      if (!region[face] || colors[face] === color) continue;
+      colors[face] = color;
+      paints = true;
+    }
+    return paints;
+  });
+}
+
 /** A stroke that smooths the borders of a body as the tool has it set: all of them, or with `path` (points in the world) where the brush went. */
 export function paintSmoothStroke(shape: WorkplaneShape, settings: PaintToolSettings, path?: readonly THREE.Vector3Like[]): PaintStroke | null {
   const inverse = path?.length ? paintBodyMatrix(shape).invert() : null;
