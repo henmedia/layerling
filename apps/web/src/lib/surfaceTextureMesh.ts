@@ -724,7 +724,8 @@ export function baseMesh(base: SurfaceBase): SurfaceMesh {
  * budget would be passed. Both triangles of an edge share the middle point. Edges at a point in
  * `smooth` (it surely stays smooth) are not split. With `flags`, only edges at flagged points are
  * split (refining where a pattern fades in, or at its flanks); new points are not flagged, so the
- * refining closes in on the place rather than spreading. With `edgeFilter`, only the edges it picks.
+ * refining closes in on the place rather than spreading. With `edgeFilter`, only the edges it picks. With `only` (one per
+ * triangle), only edges of the triangles it marks and of what they are split into: the others take in the points on the edges they share.
  */
 export function subdivide(
   mesh: { vertices: Float64Array; indices: Uint32Array },
@@ -734,6 +735,7 @@ export function subdivide(
   flags: Uint8Array | null = null,
   /** Only edges this says yes to are split (cracks: the band round the lines); it gets the points as they grow. */
   edgeFilter: ((vertices: ArrayLike<number>, a: number, b: number) => boolean) | null = null,
+  only: Uint8Array | null = null,
 ) {
   const verts = Array.from(mesh.vertices);
   const flagList = flags ? Array.from(flags) : null;
@@ -755,9 +757,18 @@ export function subdivide(
   for (let pass = 0; pass < 40; pass += 1) {
     const marks = new Uint8Array(tris.length / 3);
     let next = 0;
+    // The edges too long of the triangles marked, for their neighbours that are not.
+    const shared = only ? new EdgeTable(tris.length) : null;
+    for (let t = 0, f = 0; shared && t < tris.length; t += 3, f += 1) {
+      if (!only![parents[f]]) continue;
+      for (let k = 0; k < 3; k += 1) {
+        const a = tris[t + k], b = tris[t + ((k + 1) % 3)];
+        if (long(a, b)) shared.set(a, b, 1);
+      }
+    }
     for (let t = 0, f = 0; t < tris.length; t += 3, f += 1) {
       const a = tris[t], b = tris[t + 1], c = tris[t + 2];
-      const m = (long(a, b) ? 1 : 0) | (long(b, c) ? 2 : 0) | (long(c, a) ? 4 : 0);
+      const m = shared ? (shared.has(a, b) ? 1 : 0) | (shared.has(b, c) ? 2 : 0) | (shared.has(c, a) ? 4 : 0) : (long(a, b) ? 1 : 0) | (long(b, c) ? 2 : 0) | (long(c, a) ? 4 : 0);
       marks[f] = m;
       next += 1 + ((m & 1) + ((m >> 1) & 1) + ((m >> 2) & 1));
     }
@@ -845,9 +856,11 @@ export function subdivide(
  * that meet over their longest edge and make a flat convex quad are cut as that quad: otherwise
  * its diagonal would cut every strip once more - but not over an edge `keepEdge` says must stay (a line cut before:
  * the quad's new triangles would reach across it). Parents point into `mesh.parents`. With `withField`, the field comes
- * back for every point too (a field that does not wrap round): a point on a level has that level.
+ * back for every point too (a field that does not wrap round): a point on a level has that level. `at` is the field where
+ * it bends between two points (p, q and the share from p to q): each cut is laid where it really has the level, not where
+ * a straight line between the two values would have it.
  */
-export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: FieldDiff, P: number, offsets: number[], sliced: Uint8Array, ydiff: FieldDiff | null = null, withField = false, keepEdge: ((p: number, q: number) => boolean) | null = null): SurfaceMesh & { field?: Float64Array } {
+export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: FieldDiff, P: number, offsets: number[], sliced: Uint8Array, ydiff: FieldDiff | null = null, withField = false, keepEdge: ((p: number, q: number) => boolean) | null = null, at: ((p: number, q: number, share: number) => number) | null = null): SurfaceMesh & { field?: Float64Array } {
   // The points, with room for those added.
   let verts = new Float64Array(mesh.vertices.length + 3072), used = mesh.vertices.length;
   verts.set(mesh.vertices);
@@ -916,8 +929,25 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
       quads.push({ ring, f, g });
     });
   }
+  /** The share of the way from p to q at which the field really has `level`, closed in on from `t`. */
+  const levelOnEdge = (p: number, q: number, level: number, t: number, x0: number, x1: number) => {
+    let lo = 0, hi = 1, below = x0 - level, above = x1 - level;
+    for (let k = 0; k < 8; k += 1) {
+      const off = at!(p, q, t) - level;
+      if (!Number.isFinite(off)) return NaN;
+      if (Math.abs(off) < 1e-4) break;
+      if (off > 0 === above > 0) [hi, above] = [t, off];
+      else [lo, below] = [t, off];
+      // Between the two nearest, kept off both: a sharp bend would otherwise close in from one side only.
+      const next = lo + ((hi - lo) * below) / (below - above);
+      t = Math.min(hi - 0.1 * (hi - lo), Math.max(lo + 0.1 * (hi - lo), next));
+    }
+    return t;
+  };
   // Points on an edge (canonical p < q): the levels between its ends, as the share t from p to q. Both triangles of the edge get the same points.
-  const edgePts = new EdgeTable(T * 2);
+  let cuts = 0;
+  for (let f = 0; f < T; f += 1) cuts += sliced[f] ? 1 : 0;
+  const edgePts = new EdgeTable(Math.max(16, 3 * cuts));
   const lists: { t: number; id: number }[][] = [];
   const eps = Math.min(SURFACE_MIN_EDGE, P / 4);
   const pointsOn = (p: number, q: number) => {
@@ -941,6 +971,16 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
         }
       }
       list.sort((u, w) => u.t - w.t);
+      if (at && list.length) {
+        const places = list.map((e) => levelOnEdge(p, q, x0 + e.t * d, e.t, x0, x1));
+        const room = eps / Math.sqrt(len2(p, q));
+        // In their order and clear of each other and the ends, or as they were.
+        if (places.every((place, k) => place > (k ? places[k - 1] : 0) + room && place < 1 - room)) {
+          list.forEach((e, k) => {
+            for (let c = 0; c < 3; c += 1) verts[e.id * 3 + c] = verts[p * 3 + c] + places[k] * (verts[q * 3 + c] - verts[p * 3 + c]);
+          });
+        }
+      }
     }
     edgePts.set(p, q, lists.length);
     lists.push(list);
@@ -952,12 +992,17 @@ export function sliceByField(mesh: SurfaceMesh, field: Float64Array, diff: Field
     const list = (canon ? pointsOn(p, q) : pointsOn(q, p)).map((e) => ({ id: e.id, x: canon ? xp + e.t * (xq - xp) : xq + e.t * (xp - xq) }));
     return canon ? list : list.reverse();
   };
-  const active = new EdgeTable(T * 2);
+  const active = new EdgeTable(Math.max(16, 3 * cuts));
+  // The points of cut triangles: most edges asked for have none.
+  const near = new Uint8Array(mesh.vertices.length / 3);
   for (let f = 0; f < T; f += 1) {
     if (!sliced[f]) continue;
-    for (let k = 0; k < 3; k += 1) active.set(I[f * 3 + k], I[f * 3 + ((k + 1) % 3)], 1);
+    for (let k = 0; k < 3; k += 1) {
+      active.set(I[f * 3 + k], I[f * 3 + ((k + 1) % 3)], 1);
+      near[I[f * 3 + k]] = 1;
+    }
   }
-  const isActive = (p: number, q: number) => active.has(p, q);
+  const isActive = (p: number, q: number) => near[p] === 1 && near[q] === 1 && active.has(p, q);
   const out: number[] = [];
   const outParents: number[] = [];
   const emit = (p: number, q: number, r: number, nx: number, ny: number, nz: number, parent: number) => {
@@ -1257,6 +1302,37 @@ export function normalsAndCreases(v: Float64Array, I: Uint32Array, edgeAngle: nu
   const crease = new Uint8Array(n);
   for (let i = 0; i < n; i += 1) crease[i] = minDot[i] < limit ? 1 : 0;
   return { normals: cn, crease, down, up };
+}
+
+/**
+ * Of the points `crease` marks those that lie on an edge over which the body really bends by more than `edgeAngle`. Against
+ * the mean normal of a point (see normalsAndCreases) a bend of 20 degrees counted as sharp where nearly all of the area
+ * round it lay on one side, and so did the tip of a blunt cone: the pattern had a hole at each.
+ */
+export function sharpCreases(crease: Uint8Array, I: Uint32Array, parents: Uint32Array, base: { vertices: Float64Array; indices: Uint32Array }, edgeAngle: number) {
+  const own = surfaceFaceNormals(base), B = base.indices;
+  const limit = Math.cos((edgeAngle * Math.PI) / 180) - 1e-9;
+  /** Whether two of the body's faces share an edge and bend sharply over it. */
+  const bends = (f: number, g: number) => {
+    if (own[f * 3] * own[g * 3] + own[f * 3 + 1] * own[g * 3 + 1] + own[f * 3 + 2] * own[g * 3 + 2] >= limit) return false;
+    let shared = 0;
+    for (let k = 0; k < 9; k += 1) if (B[f * 3 + (k % 3)] === B[g * 3 + Math.floor(k / 3)]) shared += 1;
+    return shared > 1;
+  };
+  const faces = new Map<number, number[]>();
+  const sharp = new Uint8Array(crease.length);
+  for (let k = 0; k < I.length; k += 1) {
+    const i = I[k];
+    if (!crease[i] || sharp[i]) continue;
+    const f = parents[Math.floor(k / 3)];
+    const known = faces.get(i);
+    if (!known) faces.set(i, [f]);
+    else if (!known.includes(f)) {
+      if (known.some((g) => bends(f, g))) sharp[i] = 1;
+      known.push(f);
+    }
+  }
+  return sharp;
 }
 
 export type Adjacency = { start: Uint32Array; nb: Uint32Array };
@@ -1562,13 +1638,146 @@ export function fadeWeights(v: Float64Array, indices: Uint32Array, adj: Adjacenc
   return { weights: w, distance: dist, nearest };
 }
 
+/** The rank of a point that stays where it is (see collapseShortEdges). */
+export const RANK_FIXED = 1e9;
+
+/** A triangle lower than this over its longest edge, mm, has no direction to go by: rounding sets it (see flipSmoother). */
+const FACES_NOWHERE = 1e-3;
+
+/**
+ * Turn edges over - the one between two triangles to the other way across the four points they have - wherever that makes the
+ * surface bend less in all (each edge's length times its angle): cutting leaves triangles lying across a slope instead of
+ * along it, and they show as splinters in a smooth swell. `flat` are the same points before they were moved: an edge is turned
+ * only where the two triangles lie as good as in one plane there (`bend`: the least cosine between them) and the two new
+ * ones do not fold over, and never into a thinner triangle than there was. A sharp line of points stays one.
+ */
+export function flipSmoother(flat: ArrayLike<number>, vertices: ArrayLike<number>, indices: Uint32Array, bend = 0.97) {
+  const I = Uint32Array.from(indices);
+  const T = I.length / 3;
+  // Per corner k of a triangle the corner across its edge (k, k + 1), -1 where that is not one triangle's.
+  const twin = new Int32Array(I.length).fill(-1);
+  const open = new EdgeTable(I.length);
+  for (let h = 0; h < I.length; h += 1) {
+    const a = I[h], b = I[h - (h % 3) + ((h + 1) % 3)];
+    const other = open.get(a, b);
+    if (other === -1) open.set(a, b, h);
+    else if (other >= 0) {
+      if (twin[other] >= 0 || I[other] !== b) {
+        if (twin[other] >= 0) twin[twin[other]] = -1;
+        twin[other] = -1;
+        open.set(a, b, -2);
+      } else {
+        twin[h] = other;
+        twin[other] = h;
+      }
+    }
+  }
+  const next = (h: number) => (h % 3 === 2 ? h - 2 : h + 1);
+  // Unit normals and, fourth, twice the area: per triangle, and six places for those asked about.
+  const N = new Float64Array(4 * T);
+  const M = new Float64Array(24);
+  const normal = (at: ArrayLike<number>, a: number, b: number, c: number, to: Float64Array, slot: number) => {
+    const ax = at[a * 3], ay = at[a * 3 + 1], az = at[a * 3 + 2];
+    const ux = at[b * 3] - ax, uy = at[b * 3 + 1] - ay, uz = at[b * 3 + 2] - az, wx = at[c * 3] - ax, wy = at[c * 3 + 1] - ay, wz = at[c * 3 + 2] - az;
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+    const l = Math.sqrt(x * x + y * y + z * z);
+    to[slot * 4] = l ? x / l : 0;
+    to[slot * 4 + 1] = l ? y / l : 0;
+    to[slot * 4 + 2] = l ? z / l : 0;
+    to[slot * 4 + 3] = l;
+  };
+  for (let f = 0; f < T; f += 1) normal(vertices, I[f * 3], I[f * 3 + 1], I[f * 3 + 2], N, f);
+  const far = (a: number, b: number) => {
+    const x = vertices[a * 3] - vertices[b * 3], y = vertices[a * 3 + 1] - vertices[b * 3 + 1], z = vertices[a * 3 + 2] - vertices[b * 3 + 2];
+    return Math.sqrt(x * x + y * y + z * z);
+  };
+  const dot = (A: Float64Array, a: number, B: Float64Array, b: number) => A[a * 4] * B[b * 4] + A[a * 4 + 1] * B[b * 4 + 1] + A[a * 4 + 2] * B[b * 4 + 2];
+  const bends = (long: number, A: Float64Array, a: number, B: Float64Array, b: number) => long * Math.acos(Math.max(-1, Math.min(1, dot(A, a, B, b))));
+  /** Whether p and q already share an edge: round p from the corner `h` at it. */
+  const joined = (h: number, p: number, q: number) => {
+    let at = h;
+    for (let k = 0; k < 64; k += 1) {
+      const n = next(at);
+      if (I[n] === q || I[next(n)] === q) return true;
+      at = twin[next(n)];
+      if (at < 0 || I[at] !== p) return true;
+      if (at === h) return false;
+    }
+    return true;
+  };
+  const queue: number[] = [];
+  const waiting = new Uint8Array(I.length);
+  const ask = (h: number) => {
+    if (twin[h] < 0 || waiting[h] || waiting[twin[h]]) return;
+    waiting[h] = 1;
+    queue.push(h);
+  };
+  for (let h = 0; h < I.length; h += 1) if (twin[h] > h && dot(N, (h - (h % 3)) / 3, N, (twin[h] - (twin[h] % 3)) / 3) < 0.9995) ask(h);
+  let flipped = 0;
+  for (let at = 0; at < queue.length && at < 24 * T; at += 1) {
+    const h = queue[at], g = twin[h];
+    waiting[h] = 0;
+    if (g < 0) continue;
+    const f1 = (h - (h % 3)) / 3, f2 = (g - (g % 3)) / 3;
+    // a-b between the tips c and d: triangles a b c and b a d.
+    const bc = next(h), ca = next(bc), ad = next(g), db = next(ad);
+    const a = I[h], b = I[bc], c = I[ca], d = I[db];
+    if (c === d) continue;
+    // 0, 1: the two before they were moved; 2, 3: turned over, there; 4, 5: turned over, moved.
+    normal(flat, a, b, c, M, 0);
+    normal(flat, b, a, d, M, 1);
+    const ab = far(a, b), cd = far(c, d), lbc = far(b, c), lca = far(c, a), lad = far(a, d), ldb = far(d, b);
+    // A triangle with its three points all but in a line faces nowhere: it goes by the one beside it.
+    const line1 = M[3] < FACES_NOWHERE * ab, line2 = M[7] < FACES_NOWHERE * ab;
+    if ((line1 && line2) || (!line1 && !line2 && dot(M, 0, M, 1) < bend)) continue;
+    normal(flat, a, d, c, M, 2);
+    normal(flat, d, b, c, M, 3);
+    if (!line1 && (dot(M, 2, M, 0) < bend || dot(M, 3, M, 0) < bend)) continue;
+    if (!line2 && (dot(M, 2, M, 1) < bend || dot(M, 3, M, 1) < bend)) continue;
+    normal(vertices, a, d, c, M, 4);
+    normal(vertices, d, b, c, M, 5);
+    const thin = Math.min(N[f1 * 4 + 3] / Math.max(ab, lbc, lca), N[f2 * 4 + 3] / Math.max(ab, lad, ldb));
+    const thinner = Math.min(M[19] / Math.max(lad, cd, lca), M[23] / Math.max(ldb, lbc, cd));
+    if (thinner < Math.min(thin, SURFACE_MIN_EDGE)) continue;
+    const beside = (e: number) => (twin[e] < 0 ? -1 : (twin[e] - (twin[e] % 3)) / 3);
+    const nbc = beside(bc), nca = beside(ca), nad = beside(ad), ndb = beside(db);
+    if (nbc < 0 || nca < 0 || nad < 0 || ndb < 0) continue;
+    const before = bends(ab, N, f1, N, f2) + bends(lbc, N, f1, N, nbc) + bends(lca, N, f1, N, nca) + bends(lad, N, f2, N, nad) + bends(ldb, N, f2, N, ndb);
+    const after = bends(cd, M, 4, M, 5) + bends(lbc, M, 5, N, nbc) + bends(lca, M, 4, N, nca) + bends(lad, M, 4, N, nad) + bends(ldb, M, 5, N, ndb);
+    if (!(after < before - 1e-6 - 1e-3 * before) || joined(ca, c, d)) continue;
+    // The corners: f1 becomes a d c, f2 becomes d b c.
+    const tbc = twin[bc], tca = twin[ca], tad = twin[ad], tdb = twin[db];
+    const o1 = f1 * 3, o2 = f2 * 3;
+    I[o1] = a; I[o1 + 1] = d; I[o1 + 2] = c;
+    I[o2] = d; I[o2 + 1] = b; I[o2 + 2] = c;
+    const join = (e: number, o: number) => {
+      twin[e] = o;
+      twin[o] = e;
+    };
+    join(o1, tad);
+    join(o1 + 1, o2 + 2);
+    join(o1 + 2, tca);
+    join(o2, tdb);
+    join(o2 + 1, tbc);
+    for (let k = 0; k < 4; k += 1) {
+      N[f1 * 4 + k] = M[16 + k];
+      N[f2 * 4 + k] = M[20 + k];
+    }
+    flipped += 1;
+    // What waited under a corner's old number is asked anew with the rest.
+    for (const e of [o1, o1 + 1, o1 + 2, o2, o2 + 1]) ask(e);
+  }
+  return flipped ? I : indices;
+}
+
 /**
  * Pull edges shorter than `minLen` together: the second point goes into the first, the two
  * triangles at the edge fall away, and twins of opposite winding (two triangles on the same three
  * points) cancel out. A closed mesh stays closed. The point list stays as it is; unused points do
- * no harm. `faces`: for each new triangle its old one (null when there was nothing to do).
+ * no harm. `faces`: for each new triangle its old one (null when there was nothing to do). With `rank` (one per point) the
+ * point of the higher rank stays, and two of `RANK_FIXED` are left apart.
  */
-export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32Array, minLen = SURFACE_MIN_EDGE) {
+export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32Array, minLen = SURFACE_MIN_EDGE, rank: ArrayLike<number> | null = null) {
   const n = vertices.length / 3;
   const parent = new Int32Array(n);
   for (let i = 0; i < n; i += 1) parent[i] = i;
@@ -1586,7 +1795,10 @@ export function collapseShortEdges(vertices: ArrayLike<number>, indices: Uint32A
       const a = indices[t + k], b = indices[t + ((k + 1) % 3)];
       if (a >= b) continue;
       const dx = vertices[a * 3] - vertices[b * 3], dy = vertices[a * 3 + 1] - vertices[b * 3 + 1], dz = vertices[a * 3 + 2] - vertices[b * 3 + 2];
-      if (dx * dx + dy * dy + dz * dz < min2) short.push(a, b);
+      if (dx * dx + dy * dy + dz * dz >= min2) continue;
+      if (rank && rank[a] === RANK_FIXED && rank[b] === RANK_FIXED) continue;
+      if (rank && rank[b] > rank[a]) short.push(b, a);
+      else short.push(a, b);
     }
   }
   if (short.length === 0) return { indices, merged: 0, faces: null };

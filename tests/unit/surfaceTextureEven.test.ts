@@ -127,7 +127,8 @@ describe("a pattern laid evenly", () => {
 
   it("is not for a pattern with a direction: that one is laid as the body asks", () => {
     for (const pattern of SURFACE_TEXTURE_PATTERNS) {
-      if (SURFACE_TEXTURE_EVEN_PATTERNS.includes(pattern)) continue;
+      // Tufting has styles of both kinds (see surfaceTextureTuftedBall.test.ts).
+      if (SURFACE_TEXTURE_EVEN_PATTERNS.includes(pattern) || pattern === "tufted") continue;
       expect(normalizeSurfaceTexture({ pattern, projection: "even" }).projection, pattern).toBe("auto");
     }
     expect(normalizeSurfaceTexture({ pattern: "cells" }).projection).toBe("auto");

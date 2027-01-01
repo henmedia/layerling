@@ -69,7 +69,7 @@ describe("the surface pattern picker", () => {
     expect(groups()).toEqual([
       { title: "Grip", named: true, names: ["Grooves", "Knurling", "Bumps"] },
       { title: "Geometric", named: true, names: ["Honeycomb", "Squares", "Triangles", "Cells", "Topographic"] },
-      { title: "Fabric and rope", named: true, names: ["Knitting", "Rope", "Basket weave", "Carbon (twill)"] },
+      { title: "Fabric and rope", named: true, names: ["Tufted", "Knitting", "Rope", "Basket weave", "Carbon (twill)"] },
       { title: "Nature and materials", named: true, names: ["Bark", "Wood grain", "Grain", "Hammered", "Wrinkle paint", "Cracks (kintsugi)"] },
       { title: "Buildings", named: true, names: ["Bricks", "Stone wall", "Siding", "Half-timbering", "Roof"] },
       { title: "Your own", named: true, names: ["Image", "Text (stuck on)"] },

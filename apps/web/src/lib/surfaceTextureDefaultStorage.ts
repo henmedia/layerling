@@ -14,7 +14,7 @@ export const SURFACE_TEXTURE_DEFAULT_EVENT = "layerling:surface-texture-default-
 export const SURFACE_TEXTURE_DEFAULT_PATTERNS = [
   "grooves", "knurl", "honeycomb", "bumps", "cells", "hammered", "wrinkle", "topographic",
   "bricks", "siding", "timber", "stones", "roof", "squares", "triangles", "knit", "rope",
-  "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text",
+  "weave", "bark", "wood", "carbon", "grain", "image", "cracks", "text", "tufted",
 ] as const;
 
 /** Mirrors `SURFACE_TEXTURE_LIMITS` in `surfaceTexture.ts` (verified by unit test). */
@@ -72,16 +72,29 @@ export const SURFACE_TEXTURE_DEFAULT_LIMITS: Record<string, readonly [number, nu
   tileHeight: [0, 200],
   imageTurn: [-180, 180],
   imageBlur: [0, 8],
+  tuftHeight: [0, 200],
+  tuftCurve: [0, 1],
+  tuftPuff: [0, 1],
+  tuftSeamWidth: [0.2, 10],
+  tuftSeamDepth: [0, 1],
+  tuftFolds: [0, 1],
+  tuftSurfaceSize: [0.4, 20],
+  tuftSurfaceDepth: [0.05, 2],
+  tuftButtonSize: [0.8, 60],
+  tuftButtonHeight: [0.05, 1],
+  tuftButtonSurfaceSize: [0.4, 20],
+  tuftButtonSurfaceDepth: [0.05, 2],
 };
 
 const INTEGER_KEYS = new Set(["crackCount", "crackSeed", "seed", "woodKnots", "timberRails"]);
 const BOOLEAN_KEYS = new Set([
-  "keepEdges", "outside", "inside", "crackGold", "patternPart", "brickLoose", "textVertical", "tileFromBottom", "imageInvert", "roofPerCourse",
+  "keepEdges", "outside", "inside", "crackGold", "patternPart", "brickLoose", "textVertical", "tileFromBottom", "imageInvert", "roofPerCourse", "tuftButtonPart",
 ]);
 const CHOICE_KEYS = new Set([
   "profile", "bumpGrid", "capStyle", "capEdge", "direction", "projection", "axis", "detail",
   "topoStyle", "crackStyle", "crackStart", "carbonWeave", "brickBond", "sidingBoards",
   "timberBracing", "roofType", "barkType", "woodType", "woodCut", "image", "imageTiling",
+  "tuftStyle", "tuftSeam", "tuftSurface", "tuftButton", "tuftButtonSurface",
 ]);
 const FREE_TEXT_MAX: Record<string, number> = { textContent: 200, textFont: 120 };
 
@@ -159,7 +172,8 @@ export function sanitizeStoredSurfaceTextureDefault(input: unknown): Partial<Sur
       ? source.patternColor.toLowerCase()
       : "";
   }
-  const ownImage = out.pattern === "image" && out.image === "own" ? sanitizeOwnImage(source.imageOwn) : null;
+  const showsImage = out.pattern === "image" || (out.pattern === "tufted" && out.tuftButton !== "none" && out.tuftButtonSurface === "image");
+  const ownImage = showsImage && out.image === "own" ? sanitizeOwnImage(source.imageOwn) : null;
   out.imageOwn = ownImage;
   if (out.image === "own" && !ownImage) out.image = "topography";
   out.faces = [];

@@ -202,7 +202,7 @@ function hasDetachedEdge(cad: OcctKernel, face: ShapeHandle, gapLimit: number): 
  * invariant: scans consecutive unit normals along u-meridians and v-parallels (clean faces stay > +0.94, evolute folds
  * flip to ~-0.95).
  */
-function hasNormalReversal(cad: OcctKernel, face: ShapeHandle): boolean {
+export function hasNormalReversal(cad: OcctKernel, face: ShapeHandle): boolean {
   const uv = cad.uvBounds(face);
   const uSpan = uv.uMax - uv.uMin;
   const vSpan = uv.vMax - uv.vMin;

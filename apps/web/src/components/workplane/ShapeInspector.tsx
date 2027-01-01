@@ -359,7 +359,8 @@ import { channelTeeAsset, displayShapeName, lampshadeAsset, makeShapeFromAsset, 
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
-import { normalizeSurfaceTexture, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_EVEN_PATTERNS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { normalizeSurfaceTexture, surfaceTextureLiesEvenly, surfaceTextureToChange, SURFACE_TEXTURE_AXES, SURFACE_TEXTURE_CAP_EDGES, SURFACE_TEXTURE_CAP_STYLES, SURFACE_TEXTURE_CARBON_WEAVES, SURFACE_TEXTURE_BARK_TYPES, SURFACE_TEXTURE_BRICK_BONDS, SURFACE_TEXTURE_BUMP_GRIDS, SURFACE_TEXTURE_CRACK_STARTS, SURFACE_TEXTURE_TOPO_DEPTH, SURFACE_TEXTURE_TOPO_STYLES, SURFACE_TEXTURE_CRACK_STYLES, SURFACE_TEXTURE_DEFAULTS, SURFACE_TEXTURE_DETAILS, SURFACE_TEXTURE_DIRECTIONS, SURFACE_TEXTURE_IMAGES, SURFACE_TEXTURE_LIMITS, SURFACE_TEXTURE_MASK_MODES, SURFACE_TEXTURE_PROFILES, SURFACE_TEXTURE_PROJECTIONS, SURFACE_TEXTURE_STARTERS, SURFACE_TEXTURE_TILINGS, SURFACE_TEXTURE_SIDING_BOARDS, SURFACE_TEXTURE_ROOF_TYPES, SURFACE_TEXTURE_TIMBER_BRACINGS, SURFACE_TEXTURE_WOOD_CUTS, SURFACE_TEXTURE_WOOD_TYPES, surfaceTextureImageTile, surfaceTextureShowsImage, type SurfaceTextureFace, type SurfaceTextureMaskMode, type SurfaceTexturePattern, type SurfaceTextureRegion, type SurfaceTextureSettings } from "@/lib/surfaceTexture";
+import { TUFT_BUTTON_SURFACES, TUFT_BUTTONS, TUFT_SEAMS, TUFT_STYLES, TUFT_SURFACES } from "@/lib/surfaceTextureTufted";
 import { ROOF_CONE_KINDS } from "@/lib/surfaceTextureRoof";
 import { SURFACE_TEXTURE_OWN_IMAGE_SIZE, surfaceTextureOwnImage } from "@/lib/surfaceTextureImages";
 import { ownImageOutline, SURFACE_IMAGE_OUTLINE_RASTER } from "@/lib/surfaceImageOutline";
@@ -17820,6 +17821,7 @@ const SURFACE_SPACING_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> 
   wrinkle: "inspector.surfaceSpacingWrinkle",
   topographic: "inspector.surfaceSpacingTopographic",
   image: "inspector.surfaceSpacingImage",
+  tufted: "inspector.surfaceSpacingTufted",
 };
 const SURFACE_COVERAGE_LABEL: Partial<Record<SurfaceTexturePattern, MessageKey>> = {
   cells: "inspector.surfaceCoverageCells",
@@ -18288,6 +18290,9 @@ export function SurfaceTextureCard({
   const wrinkle = settings.pattern === "wrinkle";
   const inSpace = grain || wrinkle;
   const image = settings.pattern === "image";
+  // Tufting: cushions, seams and buttons, each with settings of its own; on a button's face a picture can lie.
+  const tufted = settings.pattern === "tufted";
+  const tuftButtons = tufted && settings.tuftButton !== "none";
   const imageInput = useRef<HTMLInputElement>(null);
   const imageRequestId = useRef(0);
   const [imageError, setImageError] = useState("");
@@ -18311,6 +18316,41 @@ export function SurfaceTextureCard({
       setImageError(pictureFailure(error));
     }
   };
+  /** Which picture: a ready one or one's own, for the pattern image and for tufting's buttons. */
+  const imageChoice = (
+    <>
+      <SelectProperty
+        type="select"
+        label={t("inspector.surfaceImage")}
+        value={settings.image}
+        // One's own image is there to choose again once it is loaded.
+        options={options(
+          SURFACE_TEXTURE_IMAGES.filter((value) => value !== "own" || settings.imageOwn),
+          (value) => t(SURFACE_TEXTURE_LABELS.image[value]),
+        )}
+        disabled={disabled || busy}
+        onChange={(value) => {
+          const next = value as SurfaceTextureSettings["image"];
+          set({ image: next, ...(image ? { spacing: surfaceTextureImageTile(next), tileHeight: 0 } : {}) });
+        }}
+      />
+      <input
+        ref={imageInput}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => {
+          void loadImage(event.target.files?.[0]);
+          event.target.value = "";
+        }}
+      />
+      <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => imageInput.current?.click()}>
+        <ImageUp size={17} strokeWidth={2.5} />
+        <span>{t("inspector.surfaceImageLoad")}</span>
+      </button>
+      {imageError ? <p className="cylinder-wrap-hint">{imageError}</p> : null}
+    </>
+  );
   // A text goes where it is put: what stays smooth for a pattern all over does not hold it back, so those fields go.
   const text = settings.pattern === "text";
   // So does an image pressed on once (#1176): it is placed as a text is.
@@ -18531,40 +18571,7 @@ export function SurfaceTextureCard({
                 </>
               ) : (
                 <>
-                  {image ? (
-                    <>
-                      <SelectProperty
-                        type="select"
-                        label={t("inspector.surfaceImage")}
-                        value={settings.image}
-                        // One's own image is there to choose again once it is loaded.
-                        options={options(
-                          SURFACE_TEXTURE_IMAGES.filter((value) => value !== "own" || settings.imageOwn),
-                          (value) => t(SURFACE_TEXTURE_LABELS.image[value]),
-                        )}
-                        disabled={disabled || busy}
-                        onChange={(value) => {
-                          const next = value as SurfaceTextureSettings["image"];
-                          set({ image: next, spacing: surfaceTextureImageTile(next), tileHeight: 0 });
-                        }}
-                      />
-                      <input
-                        ref={imageInput}
-                        type="file"
-                        accept="image/*"
-                        hidden
-                        onChange={(event) => {
-                          void loadImage(event.target.files?.[0]);
-                          event.target.value = "";
-                        }}
-                      />
-                      <button className="inspector-action-button" type="button" disabled={disabled || busy} onClick={() => imageInput.current?.click()}>
-                        <ImageUp size={17} strokeWidth={2.5} />
-                        <span>{t("inspector.surfaceImageLoad")}</span>
-                      </button>
-                      {imageError ? <p className="cylinder-wrap-hint">{imageError}</p> : null}
-                    </>
-                  ) : null}
+                  {image ? imageChoice : null}
                   {carbon ? (
                     <SelectProperty
                       type="select"
@@ -18574,6 +18581,16 @@ export function SurfaceTextureCard({
                       hint={t(SURFACE_TEXTURE_LABELS.carbonWeaveHint[settings.carbonWeave])}
                       disabled={disabled || busy}
                       onChange={(value) => set({ carbonWeave: value as SurfaceTextureSettings["carbonWeave"] })}
+                    />
+                  ) : null}
+                  {tufted ? (
+                    <SelectProperty
+                      type="select"
+                      label={t("inspector.surfaceTuftStyle")}
+                      value={settings.tuftStyle}
+                      options={options(TUFT_STYLES, (value) => t(SURFACE_TEXTURE_LABELS.tuftStyle[value]))}
+                      disabled={disabled || busy}
+                      onChange={(value) => set({ tuftStyle: value as SurfaceTextureSettings["tuftStyle"] })}
                     />
                   ) : null}
                   {bricks ? (
@@ -18686,6 +18703,72 @@ export function SurfaceTextureCard({
                       (spacing) => set({ spacing }),
                     )
                   )}
+                  {tufted ? (
+                    <>
+                      {/* Laid evenly on a ball the cushions are as high as wide, and their seams straight. */}
+                      {settings.projection === "even" ? null : range("surfaceTuftHeight", t("inspector.surfaceTuftHeight"), settings.tuftHeight, [SURFACE_TEXTURE_LIMITS.tuftHeight[0], 50], 0.5, (tuftHeight) => set({ tuftHeight }))}
+                      {percent("surfaceTuftPuff", t("inspector.surfaceTuftPuff"), settings.tuftPuff, (tuftPuff) => set({ tuftPuff }))}
+                      {settings.tuftStyle === "diamond" && settings.projection !== "even" ? percent("surfaceTuftCurve", t("inspector.surfaceTuftCurve"), settings.tuftCurve, (tuftCurve) => set({ tuftCurve })) : null}
+                      {percent("surfaceTuftFolds", t("inspector.surfaceTuftFolds"), settings.tuftFolds, (tuftFolds) => set({ tuftFolds }))}
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceTuftSeam")}
+                        value={settings.tuftSeam}
+                        options={options(TUFT_SEAMS, (value) => t(SURFACE_TEXTURE_LABELS.tuftSeam[value]))}
+                        disabled={disabled || busy}
+                        onChange={(value) => set({ tuftSeam: value as SurfaceTextureSettings["tuftSeam"] })}
+                      />
+                      {settings.tuftSeam === "crease" ? null : range("surfaceTuftSeamWidth", t("inspector.surfaceTuftSeamWidth"), settings.tuftSeamWidth, [SURFACE_TEXTURE_LIMITS.tuftSeamWidth[0], 5], 0.1, (tuftSeamWidth) => set({ tuftSeamWidth }))}
+                      {percent("surfaceTuftSeamDepth", t("inspector.surfaceTuftSeamDepth"), settings.tuftSeamDepth, (tuftSeamDepth) => set({ tuftSeamDepth }))}
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceTuftSurface")}
+                        value={settings.tuftSurface}
+                        options={options(TUFT_SURFACES, (value) => t(SURFACE_TEXTURE_LABELS.tuftSurface[value]))}
+                        disabled={disabled || busy}
+                        onChange={(value) => set({ tuftSurface: value as SurfaceTextureSettings["tuftSurface"] })}
+                      />
+                      {settings.tuftSurface === "smooth" ? null : (
+                        <>
+                          {range("surfaceTuftSurfaceSize", t("inspector.surfaceTuftSurfaceSize"), settings.tuftSurfaceSize, [SURFACE_TEXTURE_LIMITS.tuftSurfaceSize[0], 10], 0.1, (tuftSurfaceSize) => set({ tuftSurfaceSize }))}
+                          {range("surfaceTuftSurfaceDepth", t("inspector.surfaceTuftSurfaceDepth"), settings.tuftSurfaceDepth, SURFACE_TEXTURE_LIMITS.tuftSurfaceDepth, 0.05, (tuftSurfaceDepth) => set({ tuftSurfaceDepth }))}
+                        </>
+                      )}
+                      <SelectProperty
+                        type="select"
+                        label={t("inspector.surfaceTuftButton")}
+                        value={settings.tuftButton}
+                        options={options(TUFT_BUTTONS, (value) => t(SURFACE_TEXTURE_LABELS.tuftButton[value]))}
+                        disabled={disabled || busy}
+                        onChange={(value) => set({ tuftButton: value as SurfaceTextureSettings["tuftButton"] })}
+                      />
+                      {tuftButtons ? (
+                        <>
+                          {range("surfaceTuftButtonSize", t("inspector.surfaceTuftButtonSize"), settings.tuftButtonSize, [SURFACE_TEXTURE_LIMITS.tuftButtonSize[0], 30], 0.1, (tuftButtonSize) => set({ tuftButtonSize }))}
+                          {range("surfaceTuftButtonHeight", t("inspector.surfaceTuftButtonHeight"), Math.round(settings.tuftButtonHeight * 100), [SURFACE_TEXTURE_LIMITS.tuftButtonHeight[0] * 100, 100], 1, (share) => set({ tuftButtonHeight: share / 100 }))}
+                          <SelectProperty
+                            type="select"
+                            label={t("inspector.surfaceTuftButtonSurface")}
+                            value={settings.tuftButtonSurface}
+                            options={options(TUFT_BUTTON_SURFACES, (value) => t(SURFACE_TEXTURE_LABELS.tuftSurface[value]))}
+                            disabled={disabled || busy}
+                            onChange={(value) => set({ tuftButtonSurface: value as SurfaceTextureSettings["tuftButtonSurface"] })}
+                          />
+                          {surfaceTextureShowsImage(settings) ? (
+                            <>
+                              {imageChoice}
+                              {range("surfaceImageTurn", t("inspector.surfaceImageTurn"), settings.imageTurn, SURFACE_TEXTURE_LIMITS.imageTurn, 1, (imageTurn) => set({ imageTurn }))}
+                              <ToggleProperty label={t("inspector.surfaceImageInvert")} value={settings.imageInvert} disabled={disabled || busy} onChange={(imageInvert) => set({ imageInvert })} />
+                            </>
+                          ) : null}
+                          {/* An image fills the button, and four holes lie by its size: neither has a spacing. */}
+                          {settings.tuftButtonSurface === "smooth" || settings.tuftButtonSurface === "image" || settings.tuftButtonSurface === "holes" ? null : range("surfaceTuftButtonSurfaceSize", t("inspector.surfaceTuftSurfaceSize"), settings.tuftButtonSurfaceSize, [SURFACE_TEXTURE_LIMITS.tuftButtonSurfaceSize[0], 10], 0.1, (tuftButtonSurfaceSize) => set({ tuftButtonSurfaceSize }))}
+                          {settings.tuftButtonSurface === "smooth" ? null : range("surfaceTuftButtonSurfaceDepth", t("inspector.surfaceTuftSurfaceDepth"), settings.tuftButtonSurfaceDepth, SURFACE_TEXTURE_LIMITS.tuftButtonSurfaceDepth, 0.05, (tuftButtonSurfaceDepth) => set({ tuftButtonSurfaceDepth }))}
+                        </>
+                      ) : null}
+                      <p className="cylinder-wrap-hint">{t("inspector.surfaceTuftedHint")}</p>
+                    </>
+                  ) : null}
                   {bark || wood ? (
                     <>
                       <ToggleProperty
@@ -18850,8 +18933,8 @@ export function SurfaceTextureCard({
                   type="select"
                   label={t("inspector.surfaceProjection")}
                   value={settings.projection}
-                  // Laid evenly is only for patterns without a direction (see SURFACE_TEXTURE_EVEN_PATTERNS).
-                  options={options(SURFACE_TEXTURE_PROJECTIONS.filter((value) => value !== "even" || SURFACE_TEXTURE_EVEN_PATTERNS.includes(settings.pattern)), (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
+                  // Laid evenly is only for patterns without a direction (see surfaceTextureLiesEvenly).
+                  options={options(SURFACE_TEXTURE_PROJECTIONS.filter((value) => value !== "even" || surfaceTextureLiesEvenly(settings)), (value) => t(SURFACE_TEXTURE_LABELS.projection[value]))}
                   hint={t(SURFACE_TEXTURE_LABELS.projectionHint[settings.projection])}
                   disabled={disabled || busy}
                   onChange={(value) => set({ projection: value as SurfaceTextureSettings["projection"] })}
@@ -18888,8 +18971,12 @@ export function SurfaceTextureCard({
                   {bricks && layers.length === 1 ? (
                     <ToggleProperty label={t("inspector.surfaceBrickLoose")} value={looseBricks} disabled={disabled || busy} onChange={(brickLoose) => setFirst({ brickLoose })} />
                   ) : null}
+                  {/* Only the buttons as the part: with further layers the whole pattern is one (see surfaceTextureLayersToMake). */}
+                  {tuftButtons && layers.length === 1 ? (
+                    <ToggleProperty label={t("inspector.surfaceTuftButtonPart")} value={settings.tuftButtonPart} disabled={disabled || busy} onChange={(tuftButtonPart) => setFirst({ tuftButtonPart })} />
+                  ) : null}
                   <p className="cylinder-wrap-hint">
-                    {t(looseBricks ? "inspector.surfaceBrickLooseHint" : patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
+                    {t(looseBricks ? "inspector.surfaceBrickLooseHint" : tuftButtons && layers.length === 1 && settings.tuftButtonPart ? "inspector.surfaceTuftButtonPartHint" : patternWay === "outward" ? "inspector.surfacePatternRaisedHint" : patternWay === "inward" ? "inspector.surfacePatternCutHint" : "inspector.surfacePatternWayHint")}
                   </p>
                   {looseBricks ? (
                     <>
@@ -19071,6 +19158,9 @@ export function SurfaceTextureCard({
                         </>
                       ) : null}
                     </>
+                  ) : tufted ? (
+                    // The leather's grain and the folds are laid by chance.
+                    settings.tuftSurface === "leather" || settings.tuftFolds > 0 || (tuftButtons && settings.tuftButtonSurface === "leather") ? range("surfaceSeed", t("inspector.surfaceSeed"), settings.seed, [SURFACE_TEXTURE_LIMITS.seed[0], SURFACE_TEXTURE_LIMITS.seed[1]], 1, (seed) => set({ seed })) : null
                   ) : tiles || siding || timber || stones || roof ? null : (
                     range(
                       "surfaceCoverage",
@@ -19083,7 +19173,7 @@ export function SurfaceTextureCard({
                   )}
                   {placedHere ? null : (
                     <>
-                      {looseBricks || settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones || roof ? null : (
+                      {looseBricks || settings.pattern === "bumps" || grain || image || bark || wood || siding || timber || stones || roof || tufted ? null : (
                         <SelectProperty
                           type="select"
                           label={t("inspector.surfaceProfile")}
@@ -19110,7 +19200,7 @@ export function SurfaceTextureCard({
                           />
                         </>
                       ) : null}
-                      {inSpace || cracks || bricks || tiles || timber || stones || wood || bark ? null : (
+                      {inSpace || cracks || bricks || tiles || timber || stones || wood || bark || tufted ? null : (
                         <>
                           {range("surfaceFaceTurn", t("inspector.surfaceFaceTurn"), settings.faceTurn, SURFACE_TEXTURE_LIMITS.faceTurn, 1, (faceTurn) => set({ faceTurn }))}
                           <p className="cylinder-wrap-hint">{t("inspector.surfaceFaceTurnHint")}</p>

@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Surface texture: tufted like a sofa",
+      "de": "Oberfläche: Polsterung wie beim Sofa",
+      "da": "Overfladestruktur: polstring som på en sofa"
+    },
+    "body": {
+      "en": "The new pattern Tufted covers a body with cushions, as on a buttoned sofa, a quilted bag or a puffer jacket. Choose diamonds, squares, hexagons or rolls, and set how plump the cushions are and how the seams look: a crease, a groove, a cord or stitches.\n\nAdd buttons, from a half ball to a cut stone, and cover the cushions with leather or linen. On a ball or an egg the cushions stay about the same size up to the top.\n\nWith “Pattern as its own part” the buttons alone can get a second colour.",
+      "de": "Das neue Muster „Polsterung“ überzieht einen Körper mit Kissen, wie bei einem Sofa mit Knöpfen, einer gesteppten Tasche oder einer Daunenjacke. Wähle Rauten, Quadrate, Sechsecke oder Wülste und stelle ein, wie prall die Kissen sind und wie die Nähte aussehen: als Falte, Rille, Kordel oder gesteppt.\n\nSetze Knöpfe darauf, von der Halbkugel bis zum geschliffenen Stein, und beziehe die Kissen mit Leder oder Leinen. Auf einer Kugel oder einem Ei bleiben die Kissen bis nach oben etwa gleich groß.\n\nMit „Muster als eigenes Teil“ können allein die Knöpfe eine zweite Farbe bekommen.",
+      "da": "Det nye mønster Polstring dækker et legeme med puder, som på en sofa med knapper, en quiltet taske eller en dunjakke. Vælg romber, kvadrater, sekskanter eller ruller, og indstil, hvor fyldige puderne er, og hvordan sømmene ser ud: en fold, en rille, en snor eller sting.\n\nSæt knapper på, fra en halvkugle til en slebet sten, og betræk puderne med læder eller hør. På en kugle eller et æg forbliver puderne omtrent lige store helt op til toppen.\n\nMed mønsteret som sin egen del kan knapperne alene få en anden farve."
+    },
+    "image": {
+      "file": "tufted-upholstery.jpg",
+      "width": 1200,
+      "height": 424
+    },
+    "guide": {
+      "section": "surfaceTexture"
+    }
+  },
+  {
+    "title": {
       "en": "Channel T piece: a junction for cable and LED channels",
       "de": "Kanal-T-Stück: ein Abzweig für Kabel- und LED-Kanäle",
       "da": "T-stykke til kanal: en afgrening til kabel- og LED-kanaler"
