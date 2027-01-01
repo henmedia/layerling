@@ -2722,7 +2722,7 @@ export type SurfaceTextureLayout = {
    * Tufted round the axis: how far up the wall each of as many heights lies, from `from` on `step` apart along the axis, where it
    * does not stand upright (a dome, a lampshade) - along the axis the cushions came out drawn out long there.
    */
-  tuftUp?: { from: number; step: number; up: Float64Array } | null;
+  tuftUp?: { from: number; step: number; up: Float64Array; wide: Float64Array } | null;
   /** Tufted round the axis, per flat top or bottom (see capKey): how far inside its outline a place lies, mm (set by the session). */
   tuftCaps?: Map<string, (u: number, v: number) => number>;
   /** Tufted all round: the flat sides its ranges do not end at the edges of - a pyramid's, a step's (see tuftSideEdges; set by the session). */
@@ -4234,6 +4234,19 @@ function tuftWayUp(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Arra
   const v = base.vertices, I = base.indices, normals = surfaceFaceNormals(base);
   const from = base.min[ax], step = (base.size[ax] || 1) / TUFT_UP_STRIPS;
   const sum = new Float64Array(TUFT_UP_STRIPS), weight = new Float64Array(TUFT_UP_STRIPS);
+  // How far out the wall stands at most at the height between two strips.
+  const wide = new Float64Array(TUFT_UP_STRIPS + 1);
+  const [c1, c2] = layout.center;
+  const widen = (a: number, b: number) => {
+    const ha = v[a * 3 + ax], hb = v[b * 3 + ax];
+    if (ha > hb) return;
+    const first = clamp(Math.ceil((ha - from) / step - 1e-6), 0, TUFT_UP_STRIPS), last = clamp(Math.floor((hb - from) / step + 1e-6), 0, TUFT_UP_STRIPS);
+    for (let k = first; k <= last; k += 1) {
+      const t = hb > ha ? clamp((from + k * step - ha) / (hb - ha), 0, 1) : 0;
+      const p = v[a * 3 + i1] + t * (v[b * 3 + i1] - v[a * 3 + i1]) - c1, q = v[a * 3 + i2] + t * (v[b * 3 + i2] - v[a * 3 + i2]) - c2;
+      wide[k] = Math.max(wide[k], Math.sqrt(p * p + q * q));
+    }
+  };
   for (let t = 0; t < I.length; t += 3) {
     const [a, b, c] = [I[t], I[t + 1], I[t + 2]];
     if (!kept[a] || !kept[b] || !kept[c]) continue;
@@ -4244,6 +4257,10 @@ function tuftWayUp(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Arra
     const lo = Math.min(v[a * 3 + ax], v[b * 3 + ax], v[c * 3 + ax]), hi = Math.max(v[a * 3 + ax], v[b * 3 + ax], v[c * 3 + ax]);
     const first = clamp(Math.floor((lo - from) / step), 0, TUFT_UP_STRIPS - 1), last = clamp(Math.ceil((hi - from) / step) - 1, first, TUFT_UP_STRIPS - 1);
     const share = Math.hypot(...faceCross(v, a, b, c)) / (last - first + 1);
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) {
+      widen(p, q);
+      widen(q, p);
+    }
     for (let k = first; k <= last; k += 1) {
       sum[k] += share / Math.max(TUFT_UP_LEAST, across);
       weight[k] += share;
@@ -4257,7 +4274,23 @@ function tuftWayUp(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Arra
     if (way > 1.01) leans = true;
     up[k + 1] = up[k] + way * step;
   }
-  return leans ? { from, step, up } : null;
+  return leans ? { from, step, up, wide } : null;
+}
+
+/** How wide a body that narrows is for its mean width, by how far up its wall (see TuftFrame.narrow); null for one that stands upright. */
+function tuftNarrow(layout: SurfaceTextureLayout) {
+  const way = layout.tuftUp;
+  if (!way || layout.outline) return null;
+  return (v: number) => {
+    let lo = 0, hi = way.up.length - 1;
+    while (hi - lo > 1) {
+      const middle = (lo + hi) >> 1;
+      if (way.up[middle] <= v) lo = middle;
+      else hi = middle;
+    }
+    const t = clamp((v - way.up[lo]) / (way.up[hi] - way.up[lo] || 1), 0, 1);
+    return (way.wide[lo] + t * (way.wide[hi] - way.wide[lo])) / (layout.radius || 1);
+  };
 }
 
 /**
@@ -4300,6 +4333,7 @@ function fitTufts(base: SurfaceBase, s: SurfaceTextureSettings, kept: Uint8Array
     for (const frame of frames) Object.assign(frame, { image: grey, imageRatio: ratio });
   }
   if (wall > 0) for (const frame of frames) frame.wall = wall;
+  frames[TUFT_ROUND].narrow = tuftNarrow(layout);
   layout.tufts = frames;
   if (round) {
     layout.around = frames[TUFT_ROUND].around;

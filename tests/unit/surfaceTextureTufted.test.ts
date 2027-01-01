@@ -189,6 +189,19 @@ describe("the tufted pattern's cushions", () => {
     }
   });
 
+  it("lets a cover run out towards a seam, and lays none on a cord", () => {
+    const settings: Settings = { tuftStyle: "square", tuftButton: "none", tuftSeam: "cord", tuftSeamWidth: 2 };
+    const plain = front(settings), covered = front({ ...settings, tuftSurface: "leather" });
+    const changes = Array.from({ length: 1200 }, (_, i) => -15 + i * 0.025).map((x) => [x, Math.abs(plain(x, 19.1) - covered(x, 19.1))]);
+    // The cords lie a cushion apart: where the height is a cord's own, and up to a tenth of a millimetre beside it.
+    const cushion = makeSurfaceTextureLayout(prepareSurfaceBase(insideToScreenPositions(BODIES.box)), normalizeSurfaceTexture({ pattern: "tufted", ...settings })).tufts![1];
+    const away = (x: number) => Math.abs((((x - cushion.u0) / cushion.W + 0.5) % 1 + 1) % 1 - 0.5) * cushion.W;
+    const beside = changes.filter(([x]) => away(x) < 1.1), between = changes.filter(([x]) => away(x) > 2);
+    expect(beside.length).toBeGreaterThan(50);
+    expect(Math.max(...beside.map(([, change]) => change))).toBeLessThan(0.02);
+    expect(Math.max(...between.map(([, change]) => change))).toBeGreaterThan(0.05);
+  });
+
   it("closes round a body without a seam", () => {
     for (const tuftStyle of TUFT_STYLES) {
       const s = normalizeSurfaceTexture({ pattern: "tufted", tuftStyle, tuftSurface: "leather", tuftFolds: 0.5, projection: "cylinder" });
@@ -255,6 +268,15 @@ describe("tufting made on bodies", () => {
       expect(Math.max(x, z) - side).toBeLessThan(0.02);
     }
     expect(near).toBeGreaterThan(10);
+  });
+
+  it("has no buttons where the tufting runs out towards a cone's tip: they were left as empty rings", () => {
+    const cone = lathe([[0, 0], [24, 0], [0, 50]]);
+    const { part } = layoutOf(cone, { patternPart: true, tuftButtonPart: true });
+    const radii = [...new Set(part!.indices)].map((i) => Math.hypot(part!.vertices[i * 3], part!.vertices[i * 3 + 2]));
+    expect(Math.max(...radii)).toBeGreaterThan(20);
+    // Half the mean width, and half a button on the slope above it.
+    expect(Math.min(...radii)).toBeGreaterThan(5);
   });
 
   it("makes only the buttons a part: it fills the seats in the cushions exactly, and both are closed", () => {

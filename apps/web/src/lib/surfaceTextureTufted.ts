@@ -346,6 +346,8 @@ export type TuftFrame = {
   wall: number;
   /** What changes from point to point, set before the height is asked for: see TuftPoint. */
   point: TuftPoint;
+  /** Round a body that narrows: TuftPoint.squeeze as it is all round at the height `v`; null where it stays as wide. */
+  narrow: ((v: number) => number) | null;
   /** An image for the buttons: its grey value at a share of its width and height, and how high it is for its width. */
   image: ((tu: number, tv: number) => number) | null;
   imageRatio: number;
@@ -382,8 +384,12 @@ function within(u: number, v: number, f: TuftFrame) {
   return Math.min(inside(u, f.rangeU), inside(v, f.rangeV), f.point.edge ? f.point.edge(u, v) : Infinity);
 }
 
-/** Whether the button nearest to (u, v), just found, lies whole within what the tufting covers. */
+/**
+ * Whether the button nearest to (u, v), just found, lies whole within what the tufting covers. Where that runs out towards a
+ * tip there is none: it would be left as an empty ring.
+ */
 function buttonWhole(u: number, v: number, R: number, f: TuftFrame) {
+  if (f.narrow && f.narrow(v - PLACE.dv) < SQUEEZE_FULL) return false;
   return within(u - PLACE.du / f.point.squeeze, v - PLACE.dv, f) >= R - 1e-6;
 }
 
@@ -441,8 +447,8 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
   const r = s.tuftSeam === "crease" ? 0 : Math.min(s.tuftSeamWidth / 2, 0.45 * smallest);
   let cushion = 1, floor = 0;
   for (let k = 0; k < p.seams; k += 1) {
-    const sewn = p.share[k] < 1 ? 0 : r;
-    const rise = swell((p.away[k] - sewn - SLACK) / (p.half[k] - sewn - SLACK), s.tuftPuff);
+    const beside = p.share[k] < 1 ? 0 : r;
+    const rise = swell((p.away[k] - beside - SLACK) / (p.half[k] - beside - SLACK), s.tuftPuff);
     cushion *= 1 - p.share[k] * (1 - rise);
     floor = Math.max(floor, swell((2 * p.along[k]) / p.length[k], 0.4));
   }
@@ -461,6 +467,7 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
   }
 
   // What is sewn along the seams.
+  let sewn = false;
   if (r > 0 && s.tuftSeam !== "flat") {
     const thick = Math.min(0.6, (s.tuftSeam === "cord" ? r : 0.7 * r) / s.depth);
     for (let k = 0; k < p.seams; k += 1) {
@@ -472,7 +479,10 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
         const at = (p.along[k] * count) / p.length[k] - 0.5;
         round -= (off(at) / (STITCH_SHARE / 2)) ** 2;
       }
-      if (round > 0) height = Math.max(height, floor + thick * Math.sqrt(round));
+      if (round > 0) {
+        height = Math.max(height, floor + thick * Math.sqrt(round));
+        sewn = true;
+      }
     }
   }
 
@@ -492,7 +502,8 @@ function cushionHeight(u: number, v: number, s: TuftSettings, f: TuftFrame, rest
     const nx = fit(W);
     const sunk = Math.min(0.6, s.tuftSurfaceDepth / s.depth);
     const value = cover(s.tuftSurface, (x / W) * nx, (y / W) * nx, f.around * nx, s.seed);
-    height -= sunk * (1 - value) * clamp01(height / (2 * sunk));
+    // It runs out towards a seam, so that stays one clean line, and what is sewn on it has no cover.
+    if (!sewn) height -= sunk * (1 - value) * clamp01((height - floor) / (2 * sunk));
   }
   return clamp01(height);
 }
@@ -626,5 +637,5 @@ export function tuftFrame(s: TuftSettings & { spacing: number; tuftHeight: numbe
     H = s.tuftStyle === "channels" ? rangeV[1] - rangeV[0] : fitted(rangeV[0], rangeV[1], H, s.tuftStyle === "diamond");
     v0 = rangeV[0] + (s.tuftStyle === "hexagon" ? H / 2 : 0);
   } else v0 = middle[1] - mv * H;
-  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, image: null, imageRatio: 1 };
+  return { W, H, u0, v0, around, rangeU, rangeV, wall: TUFT_FRAME_WALL, point: { mirror: false, squeeze: 1, edge: null }, narrow: null, image: null, imageRatio: 1 };
 }
