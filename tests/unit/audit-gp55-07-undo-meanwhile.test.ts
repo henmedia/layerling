@@ -116,3 +116,25 @@ describe("an assistant's drilling jig for a part changed meanwhile", () => {
     await expect(jig((made) => { made.shapesRef.current = [made.shapesRef.current[0], { id: "b", width: 9 }]; }).done).resolves.toMatchObject({ made: true });
   });
 });
+
+describe("what an assistant's command that came too late says in the editor", () => {
+  const said = (language: string, message: string) => {
+    const notices: string[] = [];
+    const error = new Error(message);
+    let thrown: unknown = null;
+    try {
+      run(between("      throw new Error(`Unknown MCP command: ${command.action}`);\n    } catch (error) {\n", "\n    }\n  }, [").replace(/^[\s\S]*?catch \(error\) \{\n/, ""), {
+        error, command: { action: "drilling_jig" }, getLanguage: () => language, localizedThrownError: (given: Error) => `worded: ${given.message}`,
+        lastMcpErrorRef: { current: null }, reportErrorsRef: { current: [] }, setNotice: (text: string) => { notices.push(text); }, t: (key: string) => key,
+      });
+    } catch (caught) { thrown = caught; }
+    return { notice: notices[0], toTheAssistant: (thrown as Error).message };
+  };
+  const late = "The object changed while the jig was made; run the command again";
+
+  it("is in the person's language, and the assistant reads the sentence as it is", () => {
+    expect(said("de", late)).toEqual({ notice: "threadInsert.status.changedWhile", toTheAssistant: late });
+    expect(said("en", late)).toEqual({ notice: `worded: ${late}`, toTheAssistant: late });
+    expect(said("de", "No drilling jig made")).toEqual({ notice: "worded: No drilling jig made", toTheAssistant: "No drilling jig made" });
+  });
+});
