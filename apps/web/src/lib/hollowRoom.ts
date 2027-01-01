@@ -5,6 +5,7 @@ import { eggHasHalves, isParametricEgg } from "@/lib/eggPlan";
 import { linearCarriageOf } from "@/lib/editorLinearRail";
 import { meshAabb, meshForShape } from "@/lib/editorMeshCore";
 import { LINEAR_RAILS, LINEAR_SLOT_GAP, linearCarriageSolids, linearSolidsExtent } from "@/lib/linearRails";
+import { isWheelKind } from "@/lib/modelWheel";
 import { CANNOT_HOLLOW_MESSAGE, HALVES_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
 import type { ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
@@ -149,8 +150,17 @@ function linearCarriageHollowRefusal(shape: WorkplaneShape, wall: number, openin
   return null;
 }
 
+/** A plain tyre or rim, or a group whose solid parts are all plain tyres or rims (e.g. a tyre and its rim grouped). */
+function isWheelOnlyBody(shape: WorkplaneShape): boolean {
+  if (shape.importedMesh || shape.cadBrep) return false;
+  if (!shape.groupedShapes?.length) return isWheelKind(shape.kind);
+  const solids = shape.groupedShapes.filter((part) => !part.hole);
+  return solids.length > 0 && solids.every(isWheelOnlyBody);
+}
+
 /** The refusal for a body whose own walls leave no room for a hollowing inward; null where it is to be tried. */
 export function hollowedAlreadyRefusal(shape: WorkplaneShape, wall: number, openings: ShellOpenings | undefined): string | null {
+  if (isWheelOnlyBody(shape)) return CANNOT_HOLLOW_MESSAGE;
   const carriage = linearCarriageHollowRefusal(shape, wall, openings);
   if (carriage) return carriage;
   // A hinge's knuckles and a pointed ceiling's wedge are thick enough for a bubble nobody means: the shells are asked without them.
