@@ -553,7 +553,7 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
-import { mcpCoordinate, mcpMeshNumbers, mcpReadSwitches, mcpTextField, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
+import { mcpCoordinate, mcpLimitNote, mcpMeshNumbers, mcpReadSwitches, mcpTextField, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
 import { mcpHollowUsed } from "@/lib/mcpHollowUsed";
 import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
@@ -29208,7 +29208,9 @@ export function LayerlingEditor({
           ? tPlural(plan.holes.length, "status.holePatternCreatedPiecesOne", "status.holePatternCreatedPieces")
           : tPlural(plan.holes.length, "status.holePatternCreatedOne", "status.holePatternCreated"), result),
         );
-        return {
+        // The settings under the names the command takes them by.
+        const used = { ...settings, rows: settings.rowCount, border: settings.edgeBorder, topLayer: settings.topLayerThickness, start: settings.perimeterStart, sizeSpread: settings.randomSizeSpread, turnSpread: settings.randomTurnSpread };
+        return withMcpLimitNote({
           object: committedSummary(editableGroup),
           ...cutResultAnswer(result),
           holes: plan.holes.length,
@@ -29231,7 +29233,7 @@ export function LayerlingEditor({
             },
           } : {}),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-        };
+        }, params, used);
       }
 
       if (command.action === "thread_insert") {
@@ -29718,6 +29720,7 @@ export function LayerlingEditor({
         if (sources.some((shape) => bodyLocked(shape))) throw new Error("Unlock the objects before adding stencil bridges");
         if (sources.some((shape) => shape.hidden)) throw new Error("Show the objects before adding stencil bridges");
         if (sources.some((shape) => isNonSolidShape(shape)) || sources.every((shape) => shape.hole)) throw new Error("stencil_bridges needs a solid body, not only holes");
+        mcpCheckFiniteNumbers(params, ["width", "count", "height"]);
         const given = (key: string) => mcpOptionalNumber(params[key]);
         if (params.position !== undefined && !STENCIL_BRIDGE_POSITIONS.includes(params.position as StencilBridgePosition)) {
           throw new Error(`position must be one of ${STENCIL_BRIDGE_POSITIONS.join(", ")}`);
@@ -29750,7 +29753,7 @@ export function LayerlingEditor({
         commitShapes([...currentShapes().filter((shape) => !removed.has(shape.id)), built.group], built.group.id, message);
         const levels = stencilBridgeLevels(built.plan.minY, built.plan.maxY, settings);
         const round = (value: number) => Number(value.toFixed(4));
-        return {
+        return withMcpLimitNote({
           object: committedSummary(built.group),
           parts: built.plan.parts,
           bridges: built.bridges.length,
@@ -29759,7 +29762,7 @@ export function LayerlingEditor({
           bridgeHeight: round(levels.height),
           bridgeElevation: round(levels.elevation),
           settings,
-        };
+        }, params, { width: settings.width, count: settings.count, height: settings.height ?? undefined });
       }
 
       if (command.action === "support_rib") {
@@ -29772,8 +29775,13 @@ export function LayerlingEditor({
         const vec3 = (value: unknown) => (Array.isArray(value) && value.length === 3 && value.every((entry) => typeof entry === "number" && Number.isFinite(entry))
           ? new THREE.Vector3(value[0] as number, value[1] as number, value[2] as number)
           : null);
+        mcpCheckFiniteNumbers(params, ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness"]);
+        const bundled = mcpReadSwitches(params, ["bundle"]).bundle !== false;
+        // A damaged place was passed over, and the rib stood under the middle of the face.
+        if ((params.point ?? null) !== null && !vec3(params.point)) throw new Error("support_rib point must be [x, y, z] in mm");
         let point = vec3(params.point);
         let normal = vec3(params.normal);
+        if ((params.normal ?? null) !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("support_rib normal must be a non-zero [x, y, z] vector");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "bottom");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29800,7 +29808,7 @@ export function LayerlingEditor({
           bridgeWidth: given("bridgeWidth") ?? null,
           ...(given("bridgeGap") !== undefined ? { bridgeGap: given("bridgeGap") } : {}),
           footThickness: given("footThickness") ?? null,
-          bundle: params.bundle !== false,
+          bundle: bundled,
         });
         const reasons: Record<string, string> = {
           notDown: "That face does not look down; support_rib needs the lower face of a tilted part",
@@ -29833,7 +29841,7 @@ export function LayerlingEditor({
         if (bundle) commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), bundle], bundle.id, message);
         else commitShapes([...currentShapes(), rib], rib.id, message);
         const round = (value: number) => Number(value.toFixed(4));
-        return {
+        return withMcpLimitNote({
           object: committedSummary(bundle ?? rib),
           rib: committedSummary(rib),
           bundled: Boolean(bundle),
@@ -29844,7 +29852,7 @@ export function LayerlingEditor({
           measures: Object.fromEntries(Object.entries(built.plan.measures).map(([key, value]) => [key, round(value)])),
           settings,
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-        };
+        }, params, { ...settings });
       }
 
       if (command.action === "push_face") {
@@ -30972,7 +30980,8 @@ export function LayerlingEditor({
           }
           return iconWidthInFinished(finished, built);
         };
-        const count = params.count === undefined ? 1 : normalizeIconTagCount(Number(params.count));
+        mcpCheckFiniteNumbers(params, ["count"], { allowNumericString: true });
+        const count = params.count === undefined ? 1 : normalizeIconTagCount(mcpCoordinate(params.count));
         const keyringArgument = layerTextKeyringArgument(params.keyring);
         if (keyringArgument && "error" in keyringArgument) throw new Error(keyringArgument.error);
         // Laid in flush (#215): left out it stays as the tag has it.
@@ -31021,7 +31030,7 @@ export function LayerlingEditor({
         commitShapes([...others, ...tags], tags.map((entry) => entry.id), count > 1 ? tPlural(tags.length, "status.iconTagsMade", "status.iconTagsMade") : status);
         const made = iconLayerStack(tag);
         const sizes = made ? { width: made.width, finishedWidth: iconTagFinishedWidth(made), layers: made.layers, keyring: made.keyring, flush: made.flush, back: made.back } : {};
-        return count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes };
+        return withMcpLimitNote(count > 1 ? { objects: tags.map(committedSummary), ...sizes } : { object: committedSummary(tag), ...sizes }, params, { count });
       }
 
       if (command.action === "intersect_objects") {
@@ -31187,7 +31196,7 @@ export function LayerlingEditor({
         const analysis = result.analysis;
         const round = (value: number) => Number(value.toFixed(2));
         const figures = result.figures;
-        return {
+        return withMcpLimitNote({
           kind: result.kind, parts: made.map((shape) => mcpShapeSummary(shape)), notes: result.notes,
           // What the pour comes to: the volume, and what to mix for it with the allowance, by the mixing ratio.
           ...(figures ? {
@@ -31219,7 +31228,7 @@ export function LayerlingEditor({
           } : {}),
           // A slip mold: its pieces, what each locks or drags on, the optimal setup and the flags, as the panel shows them.
           ...(figures?.slip ? { slip: slipReportForMcp(figures.slip) } : {}),
-        };
+        }, params, { ...normalizeMoldOptions(given as Partial<Record<keyof MoldOptions, unknown>>) });
       }
       if (command.action === "make_lid") {
         mcpValidateMakeLidParams(params, LID_TYPES);
@@ -31373,13 +31382,14 @@ export function LayerlingEditor({
         const moved = { ...("onBox" in result && result.onBox ? { onBox: true } : {}), ...("moved" in result && result.moved ? { moved: result.moved } : {}) };
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = { ...("changed" in result && result.changed ? { changed: true } : {}), ...("insertNotMade" in result && result.insertNotMade ? { insertNotMade: result.insertNotMade } : {}) };
-        if (!("bodyId" in result)) return { object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted };
+        const used = { ...normalizeLidOptions(params) };
+        if (!("bodyId" in result)) return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted }, params, used);
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
         const plugs = "hinge" in result && result.hinge?.plugsId ? currentShapes().find((shape) => shape.id === result.hinge!.plugsId) : null;
         const tether = "tether" in result && result.tether ? currentShapes().find((shape) => shape.id === result.tether!.partId) : null;
         const clips = "latches" in result && result.latches ? currentShapes().find((shape) => shape.id === result.latches!.clipsId) : null;
-        return {
+        return withMcpLimitNote({
           object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, body: body ? mcpShapeSummary(body) : { id: result.bodyId }, ...changed, ...moved, magnets: result.magnets, posts: result.posts,
           ...("lids" in result && result.lids ? { lids: result.lids } : {}),
           ...("cornerScrews" in result && result.cornerScrews ? { cornerScrews: result.cornerScrews } : {}),
@@ -31412,7 +31422,7 @@ export function LayerlingEditor({
             return { part: ring ? mcpShapeSummary(ring) : { id: ringId }, ...measures };
           })() } : {}),
           ...fitted,
-        };
+        }, params, used);
       }
 
       if (command.action === "bar_between_points") {
@@ -32087,8 +32097,15 @@ export function LayerlingEditor({
           snapHold: params.snapHold,
         }, splitConnectorDefaults(getPrinterPlay()));
         // What the connectors came to, for the answer: the settings used and the tally.
+        const connectorNote = mcpLimitNote(params, {
+          connectorCount: connectors.count, connectorDiameter: connectors.diameter, connectorDepth: connectors.depth, connectorClearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
+          dovetailWidth: connectors.dovetailWidth, dovetailDepth: connectors.dovetailDepth, dovetailAngle: connectors.dovetailAngle, dovetailDirection: connectors.dovetailTurn, dovetailStop: connectors.dovetailStop,
+          magnetDiameter: connectors.magnetDiameter, magnetHeight: connectors.magnetHeight, lipWidth: connectors.lipWidth, teethDepth: connectors.teethDepth, teethDirection: connectors.teethTurn, teethEdge: connectors.teethEdge,
+          snapDepth: connectors.snapDepth, snapThickness: connectors.snapThickness, snapHold: connectors.snapHold,
+        });
         const connectorAnswer = (tally?: SplitConnectorTally) =>
           (connectors.kind === "none" ? {} : {
+            ...(connectorNote ? { note: connectorNote } : {}),
             connectors: {
               kind: connectors.kind,
               count: connectors.count,
