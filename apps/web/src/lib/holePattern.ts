@@ -1918,6 +1918,17 @@ function perimeterRing(
       reach = Math.max(reach, Math.abs(point.u), Math.abs(point.v));
     }
   }
+  // A square or a rectangle stands a corner towards a side that is slanted to it: the ring has to keep clear of that
+  // too, or every hole on the side was left out. Only real sides count, not the facets of a rounded corner.
+  if (settings.form === "square" || settings.form === "rectangle") {
+    const footprint = holeFootprintPolygon(settings);
+    outer.forEach((a, index) => {
+      const b = outer[(index + 1) % outer.length];
+      const long = Math.hypot(b.u - a.u, b.v - a.v);
+      if (long < Math.max(size.width, size.height)) return;
+      for (const point of footprint) reach = Math.max(reach, Math.abs(point.u * (b.v - a.v) - point.v * (b.u - a.u)) / long);
+    });
+  }
   const inset = Math.max(0, settings.margin) + reach + shift;
   const edge = edgeLine(runtime, outer, inset, settings.perimeterCorners !== false);
   if (!edge) return none;

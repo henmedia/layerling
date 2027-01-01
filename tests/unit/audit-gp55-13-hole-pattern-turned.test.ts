@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import { getManifoldRuntime, meshForShape, setManifoldAssetBase } from "@/lib/editorMeshCore";
-import { normalizeHolePattern, type HolePatternSettings } from "@/lib/holePattern";
+import { holePatternCenters, normalizeHolePattern, rectangleOutline, type HolePatternSettings } from "@/lib/holePattern";
 import { holePatternShapes, readPerforableFace } from "@/lib/holePatternShapes";
 import { quaternionForShape } from "@/lib/geometryRotation";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
@@ -93,5 +93,25 @@ describe("hole pattern: what stays as it was", () => {
   it("lays the rows along the plane on a face that is no rectangle", () => {
     const rows = new Set(holesOn(body("wedge", { width: 40, depth: 30, size: 40, height: 20 }), { arrangement: "grid", size: 3, spacing: 6 }).map((line) => line.split(" ")[2]));
     expect(rows.size).toBeLessThan(8);
+  });
+});
+
+describe("square holes along the edge of a plate with slanted sides", () => {
+  const ring = (sides: [number, number][], patch: Partial<HolePatternSettings>) => holePatternCenters(
+    { loops: [sides.map(([u, v]) => ({ u, v }))] },
+    normalizeHolePattern({ form: "square", size: 4, spacing: 7, margin: 2, arrangement: "perimeter", perimeterBy: "count", perimeterCount: 12, ...patch }),
+  ).centers;
+  const around = (count: number) => Array.from({ length: count }, (_, index): [number, number] => [30 * Math.cos((2 * Math.PI * (index + 0.25)) / count), 30 * Math.sin((2 * Math.PI * (index + 0.25)) / count)]);
+
+  it.each([3, 5, 6, 8])("are all there on a plate with %i sides", (count) => {
+    expect(ring(around(count), {})).toHaveLength(12);
+    expect(ring(around(count), { form: "rectangle", height: 3, holeAngle: 20 })).toHaveLength(12);
+  });
+
+  it("stay where they were on straight sides", () => {
+    const { loops: [straight] } = rectangleOutline(-30, -18, 30, 18);
+    const centers = ring(straight.map(({ u, v }) => [u, v]), {});
+    expect(Math.max(...centers.map(({ u }) => u))).toBeCloseTo(26, 3);
+    expect(Math.max(...centers.map(({ v }) => v))).toBeCloseTo(14, 3);
   });
 });
