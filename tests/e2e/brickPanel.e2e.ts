@@ -138,6 +138,16 @@ describe("the building brick in the settings panel", () => {
     expect(fits({ brickLength: 4, brickWidth: 1 }, "brick-undersideHole")).toEqual([false, true, false]);
   });
 
+  it("keeps a slider under every switch for an own fit underneath, also on a movable figure", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const figure = mount("brick-movingFigure", { brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(figure.textContent).toContain("Own fit underneath");
+    expect(rowNamed(figure, "Fit of the tubes (mm)")).toBeUndefined();
+    expect(rowNamed(figure, "Fit of the pins (mm)")).toBeUndefined();
+    type(field(figure, "Fit underneath (mm)"), "0.2");
+    expect(patches.at(-1)).toMatchObject({ brickPlayUnder: 0.2 });
+  });
+
   it("names only what a hole for the underside has: tubes, or neither under a single stud", () => {
     const wide = mount("brick-undersideHole", { brickLength: 4, brickWidth: 2 }).panel;
     expect(rowNamed(wide, "Fit of the tubes (mm)")).toBeDefined();

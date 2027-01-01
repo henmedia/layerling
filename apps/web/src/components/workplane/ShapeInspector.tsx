@@ -5204,8 +5204,9 @@ function getShapePropertiesWithAppLimits(
                     value: ownUnder,
                     onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined, brickPlayBore: undefined }),
                   } as ShapePropertyConfig,
-                  // Only what stands under this brick: a slider for the other would change nothing (Discussion #1865).
-                  ...(ownUnder && has.tubes ? [playUnder("brick.playTubes", t("brick.playUnderHint"), true)] : []),
+                  // Only what stands under this brick: a slider for the other would change nothing (Discussion #1865). A
+                  // movable figure has neither, its fit underneath is that of the holes in its feet.
+                  ...(ownUnder && (has.tubes || !has.pins) ? [playUnder(has.tubes ? "brick.playTubes" : "brick.playUnder", t("brick.playUnderHint"), true)] : []),
                   ...(ownUnder && has.pins ? [playPins()] : []),
                   ...(ownUnder && hasBore ? [playBore()] : []),
                 ]
