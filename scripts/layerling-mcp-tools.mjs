@@ -3158,7 +3158,7 @@ export const tools = [
         channelFloor: { type: "string", enum: ["full", "bars"], description: "Form channel: a closed floor (default), or only bars from wall to wall." },
         cable: { type: "string", enum: ["none", "first", "every"], description: "Which letters have a hole for the cable in their back (default first, of each line; in a channel a hole at every end of a piece of tube)." },
         cableDiameter: { type: "number", minimum: 2, maximum: 20, description: "Diameter of the cable's hole in mm (default 5); the openings between letters are as wide." },
-        through: { type: "string", enum: ["none", "cable", "strip"], description: "What the openings from letter to letter are made for (default cable; none for channels)." },
+        through: { type: "string", enum: ["none", "cable", "strip"], description: "What the openings from letter to letter are made for (default cable; none for channels, where strip counts as cable)." },
         mount: { type: "string", enum: ["none", "screws", "keyholes"], description: "Holes in the back to hang the sign (default none)." },
         screw: { type: "number", minimum: 2, maximum: 8, description: "Diameter of the screw for these holes in mm (default 4)." },
         base: { type: "string", enum: ["letters", "bar", "contour", "plate"], description: "What joins the letters (default letters: nothing)." },

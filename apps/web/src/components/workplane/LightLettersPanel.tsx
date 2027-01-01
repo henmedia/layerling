@@ -638,9 +638,10 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
 
         {heading(t("lightLetters.section.mounting"))}
         {choice(t("lightLetters.cable"), t(channel ? "lightLetters.tubeCableHint" : "lightLetters.cableHint"), "cable", LIGHT_LETTER_CABLES, settings.cable, (option) => t(channel && option === "every" ? "lightLetters.cable.everyEnd" : `lightLetters.cable.${option}`), (cable) => change({ cable }))}
-        {choice(t("lightLetters.through"), t("lightLetters.throughHint"), "through", LIGHT_LETTER_THROUGHS, settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
+        {/* A tube does not go through the walls of a channel: only its cable does. */}
+        {choice(t("lightLetters.through"), t(channel ? "lightLetters.tubeThroughHint" : "lightLetters.throughHint"), "through", channel ? LIGHT_LETTER_THROUGHS.filter((option) => option !== "strip") : LIGHT_LETTER_THROUGHS, channel && settings.through === "strip" ? "cable" : settings.through, (option) => t(`lightLetters.through.${option}`), (through) => change({ through }))}
         {/* Openings for the strip are as wide as the strip, whatever the cable. */}
-        {slider("cableDiameter", settings.through === "strip" ? { hint: "" } : {})}
+        {slider("cableDiameter", settings.through === "strip" && !channel ? { hint: "" } : {})}
         {choice(t("lightLetters.mount"), t("lightLetters.mountHint"), "mount", LIGHT_LETTER_MOUNTS, settings.mount, (option) => t(`lightLetters.mount.${option}`), (mount) => change({ mount }))}
         {settings.mount === "none" ? null : slider("screw")}
         {choice(t("lightLetters.base"), t("lightLetters.baseHint"), "base", LIGHT_LETTER_BASES, settings.base, (option) => t(`lightLetters.base.${option}`), (base) => change({ base }))}

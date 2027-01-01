@@ -102,6 +102,17 @@ describe("an LED tube holder as a body", () => {
     expect(pressed).toBeLessThan(20);
   });
 
+  it("with only bars for a floor has nothing below it, and no rib hangs over a gap", async () => {
+    const settings = set({ source: "outline", way: "outline", height: 100, channelFloor: "bars", cable: "every", clearance: 1, grip: 0.5 });
+    const sign = await lightLettersShape(settings, straight);
+    expectSound(sign);
+    const [body] = restoreGroupedChildren(sign).map(solidOf);
+    expect(body.boundingBox().min[1]).toBeCloseTo(0, 3);
+    // Whatever stands just above the floor stands on it.
+    const [below, above] = [1, 3.5].map((level) => body.rotate([90, 0, 0]).slice(level));
+    expect(above.subtract(below).area()).toBeLessThan(0.05);
+  });
+
   it("follows a cat drawn with open lines, as large as it was drawn, its mouth in its face", async () => {
     const { outline, height } = lightOutlineFromSvg(CAT, "channel");
     expect(outline.lines).toHaveLength(2);

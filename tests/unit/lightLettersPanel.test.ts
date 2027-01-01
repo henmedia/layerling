@@ -360,6 +360,14 @@ describe("the window for an LED tube holder", () => {
     expect(outline).toEqual(LINE);
   });
 
+  it("offers a cable from letter to letter, and no strip, which it has not", async () => {
+    const housing = mount({ record: { settings: normalizeLightLettersSettings({ text: "HI", through: "strip" }) } });
+    expect(find(housing.host, "through-strip")!.getAttribute("aria-checked")).toBe("true");
+    const { host } = mount({ record: { settings: normalizeLightLettersSettings({ text: "HI", form: "channel", through: "strip" }) } });
+    expect(find(host, "through-strip")).toBeNull();
+    expect(find(host, "through-cable")!.getAttribute("aria-checked")).toBe("true");
+  });
+
   it("names the letters the tube is too tight for, and is satisfied by a cut in the corners", async () => {
     const { host } = mount({ form: "channel" });
     await click(host, "source-text");
