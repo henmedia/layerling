@@ -99,7 +99,7 @@ import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -25374,12 +25374,15 @@ export function LayerlingEditor({
     lightLettersAbortRef.current = null;
   }, []);
 
+  // The body an outline was taken of, as it was then.
+  const lightOutlineBodyRef = useRef(new WeakMap<LightOutline, string>());
   /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
   const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
     const shape = shapesRef.current.find((one) => one.id === id);
     const loops = shape && !isNonSolidShape(shape) ? await topViewLoops([withHoleMode(shape, false)]) : null;
     const outline = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
-    if (!outline) throw new Error(t("lightLetters.outlineUnreadable"));
+    if (!shape || !outline) throw new Error(t("lightLetters.outlineUnreadable"));
+    lightOutlineBodyRef.current.set(outline, projectShapesFingerprint([shape]));
     return outline;
   }, []);
 
@@ -25413,7 +25416,15 @@ export function LayerlingEditor({
     const sourceHistoryJump = historyJumpRef.current;
     const source = bodyId ? shapesRef.current.find((shape) => shape.id === bodyId) : undefined;
     const sourceFingerprint = source ? projectShapesFingerprint([source]) : null;
-    const built = await buildLightLetters((options) => lightLettersShape(settings, outline, { ...options, onProgress, plan }));
+    const built = await buildLightLetters(async (options) => {
+      // Resized or turned after its outline was taken, the body would give way to a sign of its old form. Moved or coloured
+      // it still has the same outline, and the sign is made.
+      const taken = outline ? lightOutlineBodyRef.current.get(outline) : undefined;
+      if (source && outline && taken !== undefined && taken !== sourceFingerprint && !sameLightOutline(outline, await lightLettersOutline(source.id).catch(() => null))) {
+        throw new Error(t("threadInsert.status.changedWhile"));
+      }
+      return lightLettersShape(settings, outline, { ...options, onProgress, plan });
+    });
     if (!built) return;
     // An undo meanwhile keeps its steps to redo, and a body locked meanwhile stays; the window says why there is no sign.
     if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
@@ -25425,7 +25436,7 @@ export function LayerlingEditor({
     if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
-  }, [buildLightLetters, commitShapes, ontoActivePlate]);
+  }, [buildLightLetters, commitShapes, lightLettersOutline, ontoActivePlate]);
 
   /** The same button when the window was opened again for a sign: made anew where it stands. Changed or removed meanwhile, nothing is replaced and the window says so. */
   const updateLightLetters = useCallback(async (settings: LightLettersSettings, outline: LightOutline | null, _bodyId: string | null, onProgress?: (done: number, total: number) => void, plan?: LightLettersPlan | null) => {

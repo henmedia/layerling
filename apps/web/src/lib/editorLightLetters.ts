@@ -86,6 +86,32 @@ export function lightOutlineFromLoops(loops: ReadonlyArray<ReadonlyArray<readonl
   return normalizeLightOutline({ rings: rings.map((ring) => turned(ring, rings.filter((other) => other !== ring && insideRings([other], ring[0][0], ring[0][1])).length % 2 === 1)) });
 }
 
+/**
+ * Whether two outlines are the same but for where their points were set: a body read again elsewhere starts its rings at
+ * another point and differs by a rounding. Measured by size, rings, area, length of the line and the middle of the area,
+ * which tells a body turned half round or mirrored.
+ */
+export function sameLightOutline(a: LightOutline, b: LightOutline | null): boolean {
+  if (!b || a.rings.length !== b.rings.length) return false;
+  const measured = (outline: LightOutline) => {
+    const { width, height } = lightOutlineSize(outline);
+    let area = 0, length = 0, x = 0, z = 0;
+    for (const ring of outline.rings) {
+      ring.forEach(([ax, az], at) => {
+        const [bx, bz] = ring[(at + 1) % ring.length];
+        const cross = (ax * bz - bx * az) / 2;
+        area += cross;
+        length += Math.hypot(bx - ax, bz - az);
+        x += (cross * (ax + bx)) / 3;
+        z += (cross * (az + bz)) / 3;
+      });
+    }
+    return [width, height, Math.abs(area), length, x / area, z / area];
+  };
+  const other = measured(b);
+  return measured(a).every((value, at) => Math.abs(value - other[at]) <= 0.01 + Math.abs(value) * 1e-4);
+}
+
 /** The sentence for a sign that cannot be made as it is set, or null. */
 export function lightLettersProblemText(plan: LightLettersPlan, settings: LightLettersSettings) {
   if (plan.problem === "empty") return t(settings.source === "text" ? "lightLetters.problem.empty" : "lightLetters.problem.noOutline");
