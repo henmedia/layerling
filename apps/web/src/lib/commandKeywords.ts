@@ -2,7 +2,7 @@ import { archPartEntryPartNames } from "@/lib/archPartShape";
 import { BRICK_LIBRARY_ENTRIES } from "@/lib/brick";
 
 /** Everything that makes Voronoi cells is found by that name, as the guide spells it in each language. */
-const VORONOI_KEYWORDS = ["voronoi", "voronoï", "woronoj", "вороного", "ボロノイ", "보로노이", "沃罗诺伊", "沃羅諾伊", "โวโรนอย", "فورونوي", "וורונוי"] as const;
+const VORONOI_KEYWORDS = ["voronoi", "voronoï", "voronojev", "voronojeve", "woronoja", "вороного", "вороной", "ボロノイ", "보로노이", "沃罗诺伊", "沃羅諾伊", "โวโรนอย", "فورونوي", "וורונוי"] as const;
 
 /**
  * Extra words the command search finds a command by, in both languages whatever
