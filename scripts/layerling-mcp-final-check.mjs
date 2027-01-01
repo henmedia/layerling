@@ -118,7 +118,12 @@ export function finalCheckAnswer({ objects, chosen, expected, answers: { print, 
     for (const mesh of print.openMeshes) problem("print", "openMesh", `${mesh.name} is not a closed body: ${mesh.openEdges} open and ${mesh.nonManifoldEdges} non-manifold edges`, [mesh.id]);
     for (const piece of print.floating) problem("print", "floating", `${piece.name} floats ${mm(piece.aboveMm)} mm above the plate`, piece.ids);
     for (const piece of print.smallContact) problem("print", "smallContact", `${piece.name} stands on ${mm(piece.footprintMm2)} mm² at a height of ${mm(piece.heightMm)} mm: it may come loose`, piece.ids);
-    for (const place of print.thinWalls.places ?? []) problem("print", "thinWall", `${place.name} has a wall of ${mm(place.thinnestMm)} mm, under ${mm(print.minimumWallMm)} mm`, [place.id]);
+    const thinnestByObject = new Map();
+    for (const place of print.thinWalls.places ?? []) {
+      const prev = thinnestByObject.get(place.id);
+      if (!prev || place.thinnestMm < prev.thinnestMm) thinnestByObject.set(place.id, place);
+    }
+    for (const place of thinnestByObject.values()) problem("print", "thinWall", `${place.name} has a wall of ${mm(place.thinnestMm)} mm, under ${mm(print.minimumWallMm)} mm`, [place.id]);
     if (print.overhangs.areaMm2 > 0) ask("print", "overhang", `${mm(print.overhangs.areaMm2)} mm² of overhang beyond ${print.overhangs.angle}°, the steepest on ${print.overhangs.steepestOn}: it needs supports or another way up`);
     checked.push(`Print check with a nozzle of ${mm(print.nozzleMm)} mm: closed bodies, floating parts, contact with the plate, overhangs${print.thinWalls.measured ? `, walls under ${mm(print.minimumWallMm)} mm` : ""}`);
     if (!print.thinWalls.measured) notChecked.push(`Thin walls: ${print.thinWalls.triangles} triangles are too many`);

@@ -8,6 +8,7 @@ import { guideHref, logosHref } from "@/lib/guideLinks";
 import { LANGUAGE_INFO, t, type Language } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { useSimpleMode } from "@/lib/useSimpleMode";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { SOURCE_CODE_URL, releaseNotesUrl, runsOnThisComputer, type AppUpdateInfo } from "@/lib/appUpdate";
 import { useAppUpdate } from "@/lib/useAppUpdate";
 import { SHOW_WHATS_NEW_EVENT } from "@/lib/useWhatsNew";
@@ -290,7 +291,7 @@ export const AppFooter = memo(function AppFooter({
           ) : null,
           // Only the version: the words are the tooltip, which keeps the line short in every language (Discussion #2450).
           <a href={releaseNotesUrl()} target="_blank" rel="noreferrer" key="releases" title={t("dashboard.releaseNotesTitle")} data-help={t("dashboard.footerHelp")}>
-            {t("dashboard.releaseNotes", { version })}
+            {t("dashboard.releaseNotes", { version: shownVersion(version) })}
           </a>,
           update ? (
             <a
@@ -299,10 +300,10 @@ export const AppFooter = memo(function AppFooter({
               target="_blank"
               rel="noreferrer"
               key="update-available"
-              title={runsLocally ? t("dashboard.updateLocalHint") : t("dashboard.updateAvailable", { version: update.latestVersion })}
+              title={runsLocally ? t("dashboard.updateLocalHint") : t("dashboard.updateAvailable", { version: shownVersion(update.latestVersion) })}
             >
               <Sparkles size={13} aria-hidden="true" />
-              <span>{t("dashboard.updateAvailable", { version: update.latestVersion })}</span>
+              <span>{t("dashboard.updateAvailable", { version: shownVersion(update.latestVersion) })}</span>
             </a>
           ) : null,
         ])}

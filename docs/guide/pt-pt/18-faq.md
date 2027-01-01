@@ -396,15 +396,21 @@ Para que a outra metade deslize para dentro: como forma de corte, uma {{ui:shape
 
 Mais informações: [Cauda de andorinha](chapter:threads-and-mechanics#cauda-de-andorinha)
 
+### Como rodo as caudas de andorinha ao dividir uma peça?
+
+Nas definições da cauda de andorinha, não com o plano: com {{ui:split.connectors.dovetail}} escolhido, desative {{ui:split.dovetailAutoTurn}} e ajuste {{ui:split.dovetailTurn}}. 0 coloca as linguetas ao comprido, 90 na transversal, e um ângulo intermédio roda-as nessa medida. {{ui:split.connectorCount}} define quantas linguetas ficam lado a lado. Rodar o projeto inteiro não ajuda, porque a direção automática segue a face de corte.
+
+Mais: [Dividir](chapter:solids-and-holes#dividir)
+
 ### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
-Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
+Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro. Um furo roscado cortado diretamente num anel redondo e fino, sem furo próprio, também cresce com o anel.
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga. A linha por baixo de {{ui:prop.diameter}} mostra as duas larguras, e {{ui:thread.counterpart}} adiciona uma peça que serve, com a folga incluída.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -416,7 +422,7 @@ Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settin
 
 ### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
 
-Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prima [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
 
 Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
 
@@ -506,6 +512,14 @@ Na janela {{ui:editor.tool.hollow}}, ativa {{ui:shell.floorOwn}} e define {{ui:s
 
 Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Como faço um organizador com compartimentos para uma gaveta?
+
+Adiciona uma caixa um pouco menor do que o interior da gaveta, clica em {{ui:editor.tool.hollow}} e deixa aberta apenas a face {{ui:shell.side.top}}. Abre {{ui:shell.extras}} e ativa {{ui:shell.dividers}}: com {{ui:shell.dividersGrid}} defines quantas ficam na largura e no comprimento; com {{ui:shell.dividersManual}} colocas cada parede, pelo que os compartimentos podem ter tamanhos diferentes. Depois clica em {{ui:shell.apply}}. Para mudar as divisórias mais tarde, abre {{ui:editor.tool.hollow}} nessa caixa outra vez.
+
+Se começares pela caixa exterior, marca {{ui:shell.insert}}: as divisórias passam a ser um tabuleiro separado que cabe dentro. Uma gaveta com um lado aberto só aceita um tabuleiro solto sem divisórias; para uma gaveta dividida, imprime o encaixe como peça própria e coloca-o dentro.
+
+Mais informações: [Esvaziar corpos](chapter:edges-and-hollowing#esvaziar-corpos)
+
 ### Porque ficam as cópias de um padrão circular tão afastadas?
 
 Um padrão circular roda as cópias em torno de um centro, e a distância da peça a esse centro é o raio. Se não definires um ponto de rotação, o centro é o meio da base. Uma peça afastada do meio fica por isso com um círculo grande. Para um anel justo, põe {{ui:array.centerX}} e {{ui:array.centerY}} do padrão num ponto ao lado da peça, a uma distância dela igual ao raio que o anel deve ter, ou clica numa face perto desse ponto com {{ui:editor.tool.rotationPivot}} antes de abrires o padrão.
@@ -525,6 +539,8 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 {{ui:split.title}} só corta o que está selecionado, e o plano atravessa-o sempre por completo. Se o telhado for um objeto à parte, seleciona só as paredes e divide-as; o telhado fica inteiro. Se ambos estiverem num grupo, clica primeiro em {{ui:editor.tool.ungroup}}.
 
 Se a casa for um único corpo, separa primeiro o telhado: define {{ui:split.orientation}} como **Z**, move o plano para logo abaixo do telhado e divide. Depois seleciona só a parte de baixo e divide-a onde quiseres. Para um segundo corte que cruze o primeiro, seleciona as duas metades.
+
+Para cortar num só sítio, por exemplo um dedo de uma figura, usa a forma {{ui:shape.box}} como ferramenta de corte. Adiciona-a, define-a como {{ui:inspector.hole}} e posiciona-a e roda-a de modo a cobrir tudo para além do corte e nada mais: a sua face é o plano de corte. Seleciona o modelo e a forma {{ui:shape.box}} e clica em {{ui:editor.tool.group}}. Para manter o pedaço cortado como uma peça própria, deixa a forma {{ui:shape.box}} como {{ui:inspector.solid}}, seleciona ambos, clica em {{ui:editor.tool.cutOut}} com o modelo como {{ui:cutOut.host}}, ativa {{ui:cutOut.keepBoth}} e define {{ui:cutOut.clearance}} como 0.
 
 Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
@@ -594,6 +610,12 @@ Desenha cada secção transversal (caverna) como um esboço próprio ou importa-
 
 Mais informações: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
 
+### Como transformo uma imagem num puzzle?
+
+Põe a imagem como imagem de referência sobre uma placa plana e clica em {{ui:referenceImage.paint}} no cartão dela. Depois seleciona a placa e clica em {{ui:editor.tool.jigsaw}}. As cores ficam nas peças; para várias cores, exporta como 3MF.
+
+Mais informações: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Posso imprimir a biblioteca de formas?
 
 Sim. A secção [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance) apresenta todas as formas da biblioteca nas suas secções, com imagem e nome. O botão por cima imprime a folha sozinha ou guarda-a como PDF, com uma linha por baixo de cada forma para as suas próprias notas.
@@ -644,7 +666,7 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 ### As minhas peças não encaixam umas nas outras. De quanta folga precisam?
 
-Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.
+Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele. Se as peças já estão uma dentro da outra no teu projeto, escolhe o par na lista de {{ui:editor.tool.clearance}} e clica em {{ui:fitPiece.make}}: só sai o sítio que tem de encaixar, como duas peças pequenas para imprimires primeiro.
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -687,7 +709,7 @@ Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 
-A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiser o aviso, clique em {{ui:status.bedOverhangOff}} nele.
+A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiseres o aviso, clica em {{ui:status.bedOverhangOff}} nele.
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
 

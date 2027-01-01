@@ -145,6 +145,7 @@ import Home from "@/app/page";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { LEGACY_PROJECT_SHAPES_MIGRATED_KEY } from "@/lib/storageMigration";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 
 const PICTURE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 const realPause = globalThis.setTimeout;
@@ -1829,7 +1830,7 @@ describe("Audit gp33-126: another design takes the open one's place", () => {
     Object.defineProperty(input, "files", { value: [new File([zipSync({ "Later.lyl": zipSync(files) }, { level: 0 }) as Uint8Array<ArrayBuffer>], "layerling-backup.zip")], configurable: true });
     await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
     const { LYL_CREATED_WITH_VERSION: current } = await import("@/lib/lylConstants");
-    await until(() => said().includes(t("error.newerDesign", { saved: "99.0.0", current })), "the reason");
+    await until(() => said().includes(t("error.newerDesign", { saved: "99.0", current: shownVersion(current) })), "the reason");
     expect(designs()).toHaveLength(1);
   });
 

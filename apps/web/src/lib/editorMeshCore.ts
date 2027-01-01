@@ -23,6 +23,9 @@ import { createSectorGeometry } from "@/lib/sectorGeometry";
 import { createCoveGeometry } from "@/lib/coveGeometry";
 import { archPartFormerTriangles, archPartIndexedBody, createArchPartGeometry, type ArchPartBody, type FormerArchPartJoin } from "@/lib/archPartShape";
 import { createPictureFrameGeometry } from "@/lib/pictureFrameShape";
+import { createLithophaneGeometry, createLithophaneStandGeometry } from "@/lib/lithophane/geometry";
+import { lithophaneMesh } from "@/lib/lithophane/mesh";
+import { lithophaneStandMesh } from "@/lib/lithophane/standMesh";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createProfileBarGeometry, profileBarLoops } from "@/lib/profileBar";
 import { corrugatedLoop, createCorrugatedSheetGeometry } from "@/lib/corrugatedSheet";
@@ -36,6 +39,7 @@ import { createMarbleTrackGeometry } from "@/lib/marbleTrackGeometry";
 import { createGratingPlatformGeometry } from "@/lib/gratingPlatformGeometry";
 import { createLatticeTowerGeometry } from "@/lib/latticeTowerGeometry";
 import { createPanelScaleGeometry, panelScaleTriangles } from "@/lib/panelScaleGeometry";
+import { createRimGeometry, createTyreGeometry, tyreTextState, wheelTriangles } from "@/lib/modelWheelGeometry";
 import { createBrickGeometry } from "@/lib/brickGeometry";
 import { createBrailleGeometry } from "@/lib/brailleGeometry";
 import { isLiblouisLoaded } from "@/lib/brailleLiblouis";
@@ -946,6 +950,9 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         gridfinityLabelCorner: shape.gridfinityLabelCorner,
         gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
         gridfinityLabelSwap: shape.gridfinityLabelSwap,
+        gridfinityLabelCatch: shape.gridfinityLabelCatch,
+        gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+        gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
         gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
         gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
         gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -1057,6 +1064,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         skadisSplitBed: shape.skadisSplitBed,
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
+        skadisPieceScrews: shape.skadisPieceScrews,
         skadisDividersX: shape.skadisDividersX,
         skadisDividersZ: shape.skadisDividersZ,
         skadisDividerThickness: shape.skadisDividerThickness,
@@ -1262,6 +1270,12 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
     case "panelScale":
       geometry = createPanelScaleGeometry({ ...shape, width, depth, height });
       break;
+    case "tyre":
+      geometry = createTyreGeometry({ ...shape, width, depth, height });
+      break;
+    case "rim":
+      geometry = createRimGeometry({ ...shape, width, depth, height });
+      break;
     case "brick":
       geometry = createBrickGeometry({ ...shape, width, depth, height });
       break;
@@ -1270,6 +1284,13 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
       break;
     case "pictureFrame":
       geometry = createPictureFrameGeometry(shape);
+      break;
+    // Without its light: the body, whatever the view shows.
+    case "lithophane":
+      geometry = createLithophaneGeometry({ ...shape, lithophane: { ...shape.lithophane, glow: false } });
+      break;
+    case "lithophaneStand":
+      geometry = createLithophaneStandGeometry(shape);
       break;
     case "polygon":
       geometry = (shape.cornerFillet ?? 0) > 0
@@ -1336,6 +1357,15 @@ function rawPositionsToMeshData(name: string, rawPositions: Float32Array | numbe
   return { name, vertices, faces };
 }
 
+/** A closed mesh as it is, its corners shared: a fine one is a sixth of what it would be with corners for every triangle. */
+function indexedMeshData(name: string, positions: Float32Array, indices: Uint32Array): MeshData {
+  const vertices: Vec3[] = new Array(positions.length / 3);
+  for (let i = 0; i < vertices.length; i += 1) vertices[i] = [positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]];
+  const faces: [number, number, number][] = new Array(indices.length / 3);
+  for (let i = 0; i < faces.length; i += 1) faces[i] = [indices[i * 3], indices[i * 3 + 1], indices[i * 3 + 2]];
+  return { name, vertices, faces };
+}
+
 function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
   if (!shapeFlare(shape)) {
     if (shape.kind === "vase") {
@@ -1362,6 +1392,14 @@ function geometryMeshForShape(shape: WorkplaneShape): MeshData | null {
       const width = shapeWidth(shape);
       const depth = shapeDepth(shape);
       return rawPositionsToMeshData(sanitizeName(shape.name), panelScaleTriangles({ ...shape, width, depth, height: shape.height }));
+    }
+    if (shape.kind === "tyre" || shape.kind === "rim") {
+      // A tyre's and a rim's triangles as the kernel joined them (Discussion #2875), not through the view's rounded normals.
+      return rawPositionsToMeshData(sanitizeName(shape.name), wheelTriangles(shape.kind, { ...shape, width: shapeWidth(shape), depth: shapeDepth(shape), height: shape.height }));
+    }
+    if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
+      const { positions, indices } = shape.kind === "lithophane" ? lithophaneMesh(shape) : lithophaneStandMesh(shape);
+      return indexedMeshData(sanitizeName(shape.name), positions, indices);
     }
     if (shape.kind === "pipeFitting") {
       const { positions, indices } = pipeFittingRawMesh(pipeFittingFieldsOf(shape));
@@ -1902,6 +1940,9 @@ function lettered(shape: WorkplaneShape) {
 function unplacedFontState(shape: WorkplaneShape) {
   if (shape.kind === "text") return `${fontChangeCount()}:${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "panelScale") return `${textFontsLoaded() ? fontChangeCount() : -1}:${loadedManifoldRuntime() ? 1 : 0}`;
+  // A tyre (Discussion #2875): its writing waits for the fonts, its tread for the kernel. A rim: its windows and holes for the kernel.
+  if (shape.kind === "tyre") return `${tyreTextState(shape)}:${loadedManifoldRuntime() ? 1 : 0}`;
+  if (shape.kind === "rim") return `${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "pictureFrame") return `${loadedManifoldRuntime() ? 1 : 0}`;
   if (shape.kind === "braille") return `${loadedManifoldRuntime() ? 1 : 0}:${shape.brailleGrade === "grade2" && typeof shape.brailleCells !== "string" ? (isLiblouisLoaded() ? 1 : 0) : 1}`;
   return lettered(shape) ? String(customFontRevision(shape.gridfinityLabelFont)) : "";
@@ -1911,6 +1952,7 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
   // A text, or a bin with letters, is only kept once the fonts are there (rememberUnplacedMesh), with the state of its letters.
   if (shape.kind === "text" && !textFontsLoaded()) return null;
   if (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none" && !textFontsLoaded()) return null;
+  if (shape.kind === "tyre" && tyreTextState(shape) < 0) return null;
   // What was kept while the kernel was away or for the view may be a stand-in, no answer to who asks for the body itself:
   // built anew it says so (madeWhole).
   const forView = measuringForView();
@@ -1938,6 +1980,9 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   if (shape.kind === "latticeTower" && !loadedManifoldRuntime()) return;
   // Panel scale (Discussion #2731): needs fonts for numbers and Manifold when the connecting arc is on.
   if (shape.kind === "panelScale" && ((shape.panelScaleArc && !loadedManifoldRuntime()) || (shape.panelScaleNumbers !== "none" && !textFontsLoaded()))) return;
+  // And a tyre and a rim (Discussion #2875): before the kernel the tyre is smooth and the rim has no windows; a tyre's writing needs the fonts.
+  if ((shape.kind === "tyre" || shape.kind === "rim") && !loadedManifoldRuntime()) return;
+  if (shape.kind === "tyre" && tyreTextState(shape) < 0) return;
   // And a hinged or open-wall egg (Discussion #3161): its knuckles/cells need the kernel before caching.
   if (shape.kind === "egg" && (shape.eggParts === "hinge" || eggHasOpenWall(shape)) && !loadedManifoldRuntime()) return;
   // And a double pipe clamp (Discussion #2613): before the kernel only the first ring is drawn.

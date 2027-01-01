@@ -134,7 +134,7 @@ describe("the lid's panel with labels for the compartments", () => {
   });
 
   it("has no labels for a lid that is screwed, turned or slid on, and says where a stacking lid takes them", () => {
-    for (const kind of ["screw", "screwIn", "bayonet", "slide"] as const) {
+    for (const kind of ["screw", "screwIn", "bayonet", "bayonetIn", "slide"] as const) {
       const { panel } = mount({ type: kind, labelSide: "outside" }, TWO);
       expect(find(panel, "lid-labels"), kind).toBeNull();
       act(() => root?.unmount());

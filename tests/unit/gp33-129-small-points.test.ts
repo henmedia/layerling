@@ -43,9 +43,9 @@ describe("custom shapes that cannot be read", () => {
     await setLanguage("en", false);
     const newer = new Error("This design was saved with layerling 99.0.0, newer than this layerling 1.214.0, and holds something this version does not know yet (format 9)");
     const text = unreadableShapeFilesText([{ name: "a.lyl", error: newer }, { name: "empty.lyl" }, { name: "b.lyl", error: newer }]);
-    expect(text).toMatch(/^a\.lyl, b\.lyl \(.*99\.0\.0.*[^.]\); empty\.lyl$/);
+    expect(text).toMatch(/^a\.lyl, b\.lyl \(.*99\.0.*[^.]\); empty\.lyl$/);
     await setLanguage("de", false);
-    expect(unreadableShapeFilesText([{ name: "a.lyl", error: newer }])).toMatch(/^a\.lyl \(Dieser Entwurf .*99\.0\.0/);
+    expect(unreadableShapeFilesText([{ name: "a.lyl", error: newer }])).toMatch(/^a\.lyl \(Dieser Entwurf .*99\.0/);
     expect(restoredShapesNotice({ added: 1, skipped: 0, unreadable: ["Bad"], unreadableErrors: [newer] })).toMatch(/Bad \(Dieser Entwurf .*\)\.$/);
   });
 });

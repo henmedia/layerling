@@ -40,8 +40,12 @@ export const BRICK_DEFAULTS = {
  * the thin pins under a brick one stud wide can want another fit than the tubes, and follow the underside without one.
  * `brickWall` is how thick the walls round the hollow are. It is given in mm at the normal scale and grows with the
  * brick like every other measure, so one value suits bricks of all scales: 1.5 is 3 mm on a large brick.
+ *
+ * `brickPlayBore` is the fit of the round hole a stud sits in when a brick is set half a stud over: the one inside each
+ * tube, and the one under a round part of a single stud (Discussion #1865). It is a hole, so the value is added to it. It
+ * follows no other fit: without it the hole is as wide as a stud, as in every brick saved before.
  */
-export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number; brickPlayPins?: number; brickWall?: number; brickPitch?: number };
+export type BrickSettings = typeof BRICK_DEFAULTS & { brickV2?: true; boreRotation?: number; brickPlayUnder?: number; brickPlayPins?: number; brickPlayBore?: number; brickWall?: number; brickPitch?: number };
 export type BrickNumberKey = "brickLength" | "brickWidth" | "brickPlates" | "brickPlay" | "brickArm";
 
 /** The setting names, in the order the panel shows them. */

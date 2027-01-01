@@ -194,6 +194,8 @@ async function callTool(name, args) {
       return bridgeCommand("thread_insert", args, 60000);
     case "layerling_magnet_pocket":
       return bridgeCommand("magnet_pocket", args, 120000);
+    case "layerling_drilling_jig":
+      return bridgeCommand("drilling_jig", args, 120000);
     case "layerling_sweep_sketch":
       return bridgeCommand("sweep_sketch", args, 60000);
     case "layerling_push_face":
@@ -316,6 +318,8 @@ async function callTool(name, args) {
       return bridgeCommand("reference_image", args, 60000);
     case "layerling_create_qr_code":
       return bridgeCommand("create_qr_code", args, 60000);
+    case "layerling_create_light_letters":
+      return bridgeCommand("create_light_letters", args, 180000);
     case "layerling_create_tool_insert":
       return bridgeCommand("create_tool_insert", args, 120000);
     case "layerling_create_sbc_board":

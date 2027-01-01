@@ -155,6 +155,10 @@
   "about": "Nástroj, který do vybraného tělesa vyřízne kapsu pro magnet. Neumisťuje se jako tvar.",
   "example": "Magnetický kryt bez šroubů."
  },
+ "drillJig": {
+  "about": "Nástroj, který z míst nebo otvorů na vybraném tělese udělá desku s vodicími otvory. Neumisťuje se jako tvar.",
+  "example": "Vyvrtání otvorů pro tištěný držák do prkna."
+ },
  "thread": {
   "about": "Závitová tyč, šroub, matice nebo otvor se závitem.",
   "example": "Knoflík M8 a k němu závitový otvor."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Kluzné ložisko v rozměrech běžných kuličkových ložisek: dva kroužky bez kuliček, tištěné v jednom kuse, které se v sobě otáčejí.",
   "example": "Tištěné ložisko 608 pro otáčení cívky na 8mm tyči."
+ },
+ "tyre": {
+  "about": "Pneumatika pro model osobního auta, nákladního auta nebo traktoru, s velikostí podle skutečného rozměru pneumatiky a měřítka a s výběrem dezénů.",
+  "example": "Terénní pneumatika 335/80 R20 v měřítku 1:16 pro model nákladního auta."
+ },
+ "rim": {
+  "about": "Ráfek, který pasuje k pneumatice: paprsky nebo kotouč, s nábojem, šrouby a otvorem pro osu.",
+  "example": "Pětipaprskový ráfek se šestihranem 12 mm pro RC auto."
  },
  "stepperMotor": {
   "about": "Motor NEMA 17 ve skutečné velikosti.",
@@ -355,6 +367,10 @@
   "about": "QR kód jako tisknutelné těleso.",
   "example": "Přístup k Wi-Fi pro hosty."
  },
+ "lightLetters": {
+  "about": "Díly světelného nápisu: pro každé písmeno pouzdro s místem na LED pásek a světlý kryt na přední stranu.",
+  "example": "Nápis OPEN do výlohy kavárny."
+ },
  "star": {
   "about": "Hvězda se 3 až 32 cípy.",
   "example": "Špička na vánoční stromek."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Rámeček na obraz s profilovanou lištou, místem na sklo a zadní desku a klíčovými otvory k zavěšení.",
   "example": "Rámeček na fotku 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Fotografie jako tenká destička, která ukáže obrázek, když jí prosvítá světlo: plochá, prohnutá, jako kulatá lampa nebo jako lucerna se čtyřmi stranami.",
+  "example": "Rodinná fotografie jako noční světlo."
+ },
+ "lithophaneStand": {
+  "about": "Lišta s drážkou pro plochou litofanii nebo kulatý či hranatý podstavec lampy, s místem pro čajovou LED svíčku nebo objímku E27 či E14.",
+  "example": "Stojánek na destičku s fotografií na okenní parapet."
  },
  "ruler": {
   "about": "Měřicí nástroj, který se nikdy neexportuje.",

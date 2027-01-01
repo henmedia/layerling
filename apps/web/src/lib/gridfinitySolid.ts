@@ -45,6 +45,7 @@ import {
   gridfinityLabelOutsidePieces,
   gridfinityLabelPieces,
   gridfinityLabelProfileEnds,
+  gridfinityLabelSlotCatch,
   gridfinityLabelSlotCuts,
   gridfinityLipStoppers,
   gridfinityOpenCorners,
@@ -468,7 +469,9 @@ function labelSolids(cad: OcctKernel, own: OwnShape, pieces: GridfinityLabelPiec
     // A swappable label's slot (Discussion #2509), cut from its shelf alone in the shape's frame (y up) as the shelf is
     // built: its two pieces as one cutter, so the slot's faces are single faces without a seam under the lips' edges.
     const cuts = gridfinityLabelSlotCuts(pieces, shelf).map(pushed);
-    return own(cad.common(cuts.length > 0 ? own(cad.cut(notched, own(cad.unifySameDomain(own(cad.fuseAll(cuts)))))) : notched, inside));
+    const slotted = cuts.length > 0 ? own(cad.cut(notched, own(cad.unifySameDomain(own(cad.fuseAll(cuts)))))) : notched;
+    const caught = gridfinityLabelSlotCatch(pieces, shelf);
+    return own(cad.common(caught ? own(cad.fuse(slotted, pushed(caught))) : slotted, inside));
   });
   const corners = pieces.corners.map((c) => own(cad.common(own(cad.common(cornerShape(c), c.under.length === 1 ? profile(c.under[0]) : own(cad.fuseAll(c.under.map(profile))))), inside)));
   return [...shelves, ...corners];
@@ -554,8 +557,8 @@ function sideSection(cad: OcctKernel, own: OwnShape, side: GridfinityWall, polyg
 /**
  * A bin or a tray with the pockets and wedges for its labels on the outside (Discussion #2509), as the display mesh has it
  * (gridfinityInnerLabelledTriangles): the pads joined to the walls behind them and the wedges outside them, then each
- * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls joined. A join or cut the kernel
- * misses throws, as the STEP export would lose the pockets or wedges without a word.
+ * pocket and the lip over it cut, and each wedge's channel, then the wedges' pulls and the label catch's ridges joined. A
+ * join or cut the kernel misses throws, as the STEP export would lose the pockets or wedges without a word.
  */
 function withOutsideLabels(cad: OcctKernel, own: OwnShape, { pockets, labelWedges }: { pockets: GridfinityLabelPocket[]; labelWedges: GridfinityLabelWedge[] }, body: ShapeHandle, bodyVolume: number | null) {
   const standing = (outline: Array<{ x: number; z: number }>, from: number, to: number) => own(cad.extrude(polygonFace(cad, own, outline.map(({ x, z }) => ({ x, y: from, z }))), 0, to - from, 0));
@@ -580,9 +583,23 @@ function withOutsideLabels(cad: OcctKernel, own: OwnShape, { pockets, labelWedge
   // The wedges' pulls after their channels, which they roof at the stop at steep angles.
   const pulls = labelWedges.flatMap(({ wall, pull, along }) => (pull ? [sideSection(cad, own, wall, pull, along)] : []));
   const pulled = pulls.length > 0 ? oneSolid(cad, own, own(cad.fuseAll([result, ...pulls])), "bin with its pulls") : result;
-  // A short wall's lowest pull is under PIECE_MISSED, so only no gain at all is a pull the kernel lost.
-  if (pulls.length > 0 && cad.getVolume(pulled) - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
-  const unified = own(cad.unifySameDomain(pulled));
+  if (pulls.length > 0) {
+    const after = cad.getVolume(pulled);
+    // A short wall's lowest pull is under PIECE_MISSED, so only no gain at all is a pull the kernel lost.
+    if (after - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's pulls could not be joined");
+    volume = after;
+  }
+  // The label catch's ridges (Discussion #2509) after the pulls, so that a pull the kernel lost is not hidden by them,
+  // and one at a time, as the pockets.
+  const ridges = [...pockets, ...labelWedges].flatMap(({ wall, ridge }) => (ridge ? [sideSection(cad, own, wall, ridge.section, ridge.along)] : []));
+  const caught = ridges.reduce((solid, ridge) => {
+    const joined = oneSolid(cad, own, own(cad.fuse(solid, ridge)), "bin with its label catches");
+    const after = cad.getVolume(joined);
+    if (after - volume < SCOOP_MISSED) throw new Error("The Gridfinity bin's label catches could not be joined");
+    volume = after;
+    return joined;
+  }, pulled);
+  const unified = own(cad.unifySameDomain(caught));
   if (!cad.isValid(unified)) throw new Error("The Gridfinity body is not a valid solid");
   return unified;
 }

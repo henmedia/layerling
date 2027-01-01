@@ -197,6 +197,29 @@ Karta {{ui:qrCode.title}} na górze jego ustawień zawiera tekst. Zmień go i kl
 
 Zeskanuj kod telefonem przed drukiem i jeszcze raz po nim. Najlepiej czyta się ciemne na jasnym; jasnego kodu na ciemnej płytce nie odczyta każdy telefon.
 
+## Litery świetlne
+
+{{ui:shape.lightLetters}} to gotowe do druku części świecącego napisu, na przykład nazwy sklepu, słowa OPEN do kawiarni albo imienia dziecka nad łóżko. Z każdej litery powstaje obudowa, pusta w środku, z miejscem na taśmę LED, i jasna osłona, która zamyka ją od przodu.
+
+Wybierz {{ui:shape.lightLetters}} w bibliotece kształtów, wpisz słowa w polu {{ui:lightLetters.text}} i dobierz czcionkę. Możesz użyć też własnych czcionek, a Enter zaczyna nowy wiersz. Obrazek pokazuje zapalony napis: kropki to diody LED, przez przejścia między literami idzie kabel, a kreski za wąskie na twoją taśmę robią się czerwone. Informacja pod obrazkiem wymienia te litery i mówi, od jakiej wysokości liter taśma mieści się wszędzie.
+
+![Okno liter świetlnych: wpisane słowo, a na obrazku świecący napis z przebiegiem taśmy LED.](shot:light-letters)
+
+Zamiast tekstu możesz wziąć {{ui:lightLetters.source.outline}}: najpierw zaznacz płaską bryłę, na przykład serce, szkic albo zaimportowane logo, i kliknij {{ui:lightLetters.useSelection}}, albo wybierz plik SVG.
+
+- **{{ui:lightLetters.depth}}:** gdy diody są za blisko osłony, widać je jako pojedyncze punkty. Orientacyjnie osłona powinna być od diod co najmniej tak daleko, jak daleko są one od siebie: około 17 mm przy 60 diodach na metr, 8 mm przy 120. Taśmy COB nie mają widocznych punktów i mogą być bliżej. Informacja pod obrazkiem podaje, ile to jest dla twojego napisu.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, wtedy świeci też jej krawędź, albo {{ui:lightLetters.cover.in}}, równo ze ścianką i z ciemną obwódką. Wydrukuj ją z białego lub półprzezroczystego filamentu, grubą na 1 do 2 mm. {{ui:lightLetters.cover.fused}} jest dla drukarek wielokolorowych: osłona i ścianka wychodzą jako jedna część, a tylną ściankę z taśmą wciska się od tyłu.
+- **{{ui:lightLetters.clearance}}** i **{{ui:lightLetters.grip}}:** wartością początkową jest luz twojej drukarki, gdy tylko zmierzysz go [testem pasowania](chapter:printing). Małe żeberka na osłonie trzymają ją bez kleju. Najpierw wydrukuj jedną literę: jeśli osłona wchodzi za ciasno, daj jej więcej luzu, a jeśli jest za luźna, zwiększ docisk.
+- **{{ui:lightLetters.section.strip}}:** wybierz jej szerokość; większość ma 8 lub 10 mm. Ułożona płasko świeci prosto na osłonę, ale zwykła taśma nie zgina się na boki, więc na łukach potnij ją w oznaczonych miejscach. {{ui:lightLetters.stripPlace.wall}} podąża za każdym łukiem i mieści się w cieńszych literach. Rowek albo niskie prowadnice mogą pokazać, gdzie ma leżeć. W szerokim kształcie, takim jak serce, biegnie w kilku rzędach.
+- **{{ui:lightLetters.section.mounting}}:** otwór na kabel w pierwszej literze albo w każdej, przejścia od litery do litery oraz otwory na wkręty lub dziurki od klucza w tylnej ściance. {{ui:lightLetters.base}} spina je listwą z tyłu, płytką powtarzającą ich kontur albo prostokątem; bez niego każda litera jest osobną bryłą, co pasuje do napisów większych niż stół drukarki.
+- **Własne miejsca:** niebieskie punkty na obrazku to otwór na kabel i otwory mocujące. Przeciągnij punkt tam, gdzie chcesz, albo zaznacz go i użyj klawiszy strzałek. Otwór na kabel przeciągnięty na ściankę przechodzi przez tę ściankę, więc kabel może wyjść także z boku lub od dołu. {{ui:lightLetters.addCable}} i {{ui:lightLetters.addMount}} dodają po jednym, dwukrotne kliknięcie usuwa otwór, a {{ui:lightLetters.placesReset}} znów zostawia wybór miejsc programowi.
+- **{{ui:lightLetters.section.stand}}:** do napisu, który stoi na półce lub ladzie. {{ui:lightLetters.stand.each}} pozwala dowolnie ustawiać litery, {{ui:lightLetters.stand.linked}} zaczepiają się o siebie bokami na jaskółcze ogony, a {{ui:lightLetters.stand.whole}} niesie całe słowo. Litery wsuwa się od tyłu na jaskółczy ogon z takim samym luzem jak przy osłonach. Podstawa jest pusta w środku: kabel biegnie w dół przez dolną część litery i wychodzi przez wycięcie w dolnej krawędzi. Z opcją {{ui:lightLetters.standScrews}} dostaje otwory do przymocowania jej do deski. Mały obrazek pokazuje ją z góry i tam też przeciąga się punkty.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} kładzie każdą część płasko, gotową do slicera. {{ui:lightLetters.layout.assembled}} pokazuje skończony napis.
+
+{{ui:lightLetters.ok}} buduje części jako dokładne bryły CAD w jednym zestawie. W pliku 3MF lub STEP są to osobne bryły, obudowy ciemne, a osłony jasne. Napis zachowuje swoje ustawienia: {{ui:lightLetters.edit}} w jego właściwościach ponownie otwiera okno, a napis powstaje od nowa tam, gdzie stoi.
+
+Kilka wskazówek do składania: ciemna lub czarna obudowa zatrzymuje światło w środku, a najjaśniej świeci biała taśma pod białą osłoną. Włóż taśmę, zanim wciśniesz osłony, i najpierw ją wypróbuj. Używaj tylko taśm na niskie napięcie (5, 12 lub 24 V) z pasującym zasilaczem i nigdy nie doprowadzaj napięcia sieciowego do drukowanej obudowy. PLA mięknie przy około 55 °C; przy mocnych taśmach, w nagrzanej witrynie i na zewnątrz lepiej sprawdzi się PETG albo ASA.
+
 ## Tekst na łuku okręgu
 
 Napis ma biec nie prosto, tylko wzdłuż krawędzi monety, pokrywki albo pierścienia? Do tego służy ustawienie {{ui:prop.textCurved}}.

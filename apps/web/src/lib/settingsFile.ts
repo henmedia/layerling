@@ -24,6 +24,7 @@ import {
 import { normalizePrinterPlay, normalizePrinterPlays, PRINTER_PLAY_STORAGE_KEY, PRINTER_PLAYS_STORAGE_KEY } from "@/lib/printerPlay";
 import { normalizeRibbonHidden, RIBBON_HIDDEN_STORAGE_KEY } from "@/lib/ribbonHidden";
 import { normalizeViewBarHidden, VIEW_BAR_HIDDEN_STORAGE_KEY } from "@/lib/viewBarHidden";
+import { normalizeRibbonMore, RIBBON_MORE_STORAGE_KEY } from "@/lib/ribbonMore";
 import { normalizeRibbonOrder, RIBBON_ORDER_STORAGE_KEY } from "@/lib/ribbonOrder";
 import { normalizeViewBars, VIEW_BARS_STORAGE_KEY } from "@/lib/viewBars";
 import { normalizeRibbonFold, RIBBON_FOLD_STORAGE_KEY, type RibbonFoldMap } from "@/lib/ribbonFold";
@@ -70,6 +71,8 @@ export type BrowserSettings = {
   customShortcuts?: CustomShortcuts;
   /** Groups and buttons taken out of the ribbon (Discussion #1519); like the keys, read only from a file that has them. */
   ribbonHidden?: string[];
+  /** Whether an arrow under a group shows the buttons taken out of it (Discussion #3319); read only from a file that has it. */
+  ribbonMore?: boolean;
   /** Buttons taken out of the view bar (Discussion #2645); read only from a file that has them. */
   viewBarHidden?: string[];
   /** The order of the ribbon's groups (Discussion #1519, #1502); read only from a file that has it. */
@@ -81,7 +84,7 @@ export type BrowserSettings = {
   /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
   favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
-  viewBars?: { viewBar: boolean; measureBar: boolean };
+  viewBars?: { viewBar: boolean; measureBar: boolean; memoryBar: boolean };
   /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
   confirmTabClose?: boolean;
   /** The presentation's own background (Discussion #3092), "" for the editor's; always written, read only from a file that has it. */
@@ -212,6 +215,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     printerPlay: normalizePrinterPlay(readText(storage, PRINTER_PLAY_STORAGE_KEY)),
     customShortcuts,
     ribbonHidden,
+    ribbonMore: normalizeRibbonMore(readText(storage, RIBBON_MORE_STORAGE_KEY)),
     viewBarHidden,
     ribbonOrder,
     ribbonToolOrder: { ...ribbonToolOrder } as Record<string, string[]>,
@@ -303,6 +307,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...(hasValidPrinterPlay ? { printerPlay } : {}),
       ...(isPlainRecord(browser.customShortcuts) ? { customShortcuts: normalizeCustomShortcuts(browser.customShortcuts) } : {}),
       ...(Array.isArray(browser.ribbonHidden) ? { ribbonHidden: normalizeRibbonHidden(browser.ribbonHidden) } : {}),
+      ...(typeof browser.ribbonMore === "boolean" ? { ribbonMore: browser.ribbonMore } : {}),
       ...(Array.isArray(browser.viewBarHidden) ? { viewBarHidden: normalizeViewBarHidden(browser.viewBarHidden) } : {}),
       ...(Array.isArray(browser.ribbonOrder) ? { ribbonOrder: normalizeRibbonOrder(browser.ribbonOrder) } : {}),
       ...(isPlainRecord(browser.ribbonToolOrder) ? { ribbonToolOrder: { ...normalizeRibbonToolOrder(browser.ribbonToolOrder) } as Record<string, string[]> } : {}),

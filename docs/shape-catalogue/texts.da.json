@@ -155,6 +155,10 @@
   "about": "Et værktøj, der skærer en lomme til en magnet i den valgte form. Det placeres ikke som en form.",
   "example": "Et magnetisk dæksel uden skruer."
  },
+ "drillJig": {
+  "about": "Et værktøj, der laver en plade med styrehuller ud fra stederne eller hullerne på den valgte form. Det placeres ikke som en form.",
+  "example": "At bore hullerne til et printet beslag i et bræt."
+ },
  "thread": {
   "about": "En gevindstang, skrue, møtrik eller et gevindhul.",
   "example": "En M8-knop og det tilhørende gevindhul."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Et glideleje i almindelige kuglelejers mål: to ringe uden kugler, printet samlet, der drejer i hinanden.",
   "example": "Et printet 608, så en spole kan dreje på en 8 mm stang."
+ },
+ "tyre": {
+  "about": "Et dæk til en modelbil, lastbil eller traktor, med mål ud fra en rigtig dækstørrelse og en målestok og med flere mønstre at vælge imellem.",
+  "example": "Et offroaddæk 335/80 R20 i målestok 1:16 til en modellastbil."
+ },
+ "rim": {
+  "about": "En fælg, der passer til dækket: eger eller skive, med nav, bolte og hul til akslen.",
+  "example": "En femeget fælg med en sekskant på 12 mm til en RC-bil."
  },
  "stepperMotor": {
   "about": "En NEMA 17-motor i rigtig størrelse.",
@@ -355,6 +367,10 @@
   "about": "En QR-kode som en form, der kan printes.",
   "example": "Wi-Fi-adgangen til gæster."
  },
+ "lightLetters": {
+  "about": "Delene til et lysskilt: til hvert bogstav et kabinet med plads til et LED-bånd og et lyst låg til forsiden.",
+  "example": "Et OPEN-skilt til vinduet i en café."
+ },
  "star": {
   "about": "En stjerne med 3 til 32 takker.",
   "example": "En topstjerne til juletræet."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "En billedramme med profilliste, plads til glas og bagplade og nøglehuller til ophæng.",
   "example": "En ramme til et foto på 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Et foto som en tynd plade, der viser billedet, når lyset skinner igennem: flad, buet, som en rund lampe eller som en lanterne med fire sider.",
+  "example": "Et familiefoto som natlampe."
+ },
+ "lithophaneStand": {
+  "about": "En liste med en slids til en flad litofani eller en rund eller firkantet sokkel til en lampe, med plads til et LED-fyrfadslys eller en E27- eller E14-fatning.",
+  "example": "En holder til en fotoplade i vindueskarmen."
  },
  "ruler": {
   "about": "Et måleværktøj, der aldrig eksporteres.",

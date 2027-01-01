@@ -10,11 +10,12 @@ import { threadFootprintPatch } from "@/lib/threadGeometry";
 import { bearingFootprint } from "@/lib/bearingGeometry";
 import { eggFootprint, eggHasHalves, eggSize, isParametricEgg, normalizeEggSides } from "@/lib/eggPlan";
 import { pulleyFootprint } from "@/lib/pulleyGeometry";
+import { isWheelKind } from "@/lib/modelWheel";
 import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { tubeHasActiveBell } from "@/lib/tubeBell";
-import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelCatchHeight, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -24,6 +25,8 @@ import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/toru
 import { shapeHasAlongDeform } from "@/lib/slopeAlong";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { pictureFrameSettingsEqual } from "@/lib/pictureFrame/frameSettings";
+import { lithophaneBox, lithophaneIsLamp, lithophaneSettingsEqual, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandBox, lithophaneStandSettingsEqual, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { resourceSignatureCache } from "@/lib/resourceSignature";
 import { effectiveEdgeChamferAngle } from "@/lib/cadOutwardEdge";
 import { shellOutwardGrowth } from "@/lib/shellLimits";
@@ -427,7 +430,7 @@ export function shapeTaperDimensions(shape: WorkplaneShape) {
  * in festen Massen. Die Liste steht hier, damit das Merkmalsfeld, die
  * Vorschau und die MCP-Bruecke nicht je ihre eigene fuehren.
  */
-const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "brick", "braille", "profileBar", "corrugatedSheet"]);
+const SHAPES_WITHOUT_TAPER = new Set<WorkplaneShape["kind"]>(["shapedCylinder", "turningKnob", "shelfConnector", "pipeFitting", "egg", "gear", "hirth", "pulley", "bearing", "thread", "spring", "pyramid", "trapezohedron", "gemstone", "ruler", "hinge", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "keyhole", "arrow", "port", "bentTube", "loft", "vase", "gridfinity", "screwBoss", "snapFit", "latch", "rib", "pipeClamp", "patties", "skadis", "vesaPlate", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "lithophane", "lithophaneStand", "tyre", "rim", "brick", "braille", "profileBar", "corrugatedSheet"]);
 
 export function shapeSupportsTaper(kind: WorkplaneShape["kind"]) {
   return !SHAPES_WITHOUT_TAPER.has(kind);
@@ -962,7 +965,12 @@ export function normalizeGroupResize(value: unknown): GroupResizeMode | undefine
 }
 
 /** Bodies that are round across: their width and depth are one diameter, so they never become an oval. */
-export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes">) {
+export function keepsRoundFootprint(shape: Pick<WorkplaneShape, "kind" | "gearType" | "gearProfile" | "eggParts" | "importedMesh" | "cadBrep" | "groupedShapes" | "lithophane" | "lithophaneStand">) {
+  // A lithophane as a lamp and the base it stands on are as deep as they are wide, square ones too.
+  if (shape.kind === "lithophane" || shape.kind === "lithophaneStand") {
+    if (shape.importedMesh || shape.cadBrep || shape.groupedShapes?.length) return false;
+    return shape.kind === "lithophane" ? lithophaneIsLamp(normalizeLithophaneSettings(shape.lithophane).form) : normalizeLithophaneStandSettings(shape.lithophaneStand).form !== "bar";
+  }
   // An egg in halves is as wide as both side by side; its box follows from its own size (eggFootprint). One an operation
   // turned into a body of its own keeps the box it is given.
   if (shape.kind === "egg") return !eggHasHalves(shape) && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
@@ -1080,6 +1088,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     if (typeof next.gridfinityLabelWedgeAngle === "number") next.gridfinityLabelWedgeAngle = normalizeGridfinityLabelWedgeAngle(next.gridfinityLabelWedgeAngle);
     // A pull's height as the settings row stores it, none for 0 or anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_WEDGE_PULL_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelWedgePull(next[key]) || undefined;
+    // The label catch's ridges as the geometry reads them (Discussion #2509), undefined, for the default, for anything but a number.
+    for (const key of ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"] as const) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelCatchHeight(next[key]);
     // A wall label's own length and width as the geometry reads them (Discussion #2509), none for anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideLength(next[key]);
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideWidth(next[key]);
@@ -1177,6 +1187,12 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     next.depth = pf.depth;
     next.height = pf.height;
     next.size = resizedShapeSize(pf.width, pf.depth);
+  }
+  // A lithophane (Discussion #2976): its width and height are the picture's, how far it reaches from front to back follows
+  // from its form and thickness, so pulling it larger never makes the plate thicker. A stand always has room for its slot.
+  if ((shape.kind === "lithophane" || shape.kind === "lithophaneStand") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+    const box = shape.kind === "lithophane" ? lithophaneBox(next) : lithophaneStandBox(next);
+    Object.assign(next, box, { size: resizedShapeSize(box.width, box.depth) });
   }
   // A cylinder's cross-section must always stay circular - width is
   // authoritative, depth follows. This is the single enforcement point: every
@@ -1467,6 +1483,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.taperTopScale === b.taperTopScale &&
     a.taperBottomScale === b.taperBottomScale &&
     a.taperKeepProportions === b.taperKeepProportions &&
+    a.taperAngleWidth === b.taperAngleWidth &&
+    a.taperAngleDepth === b.taperAngleDepth &&
     a.extrudeTwist === b.extrudeTwist &&
     a.extrudeTopOffsetX === b.extrudeTopOffsetX &&
     a.extrudeTopOffsetZ === b.extrudeTopOffsetZ &&
@@ -1658,6 +1676,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelCorner === b.gridfinityLabelCorner &&
     a.gridfinityLabelCornerSize === b.gridfinityLabelCornerSize &&
     a.gridfinityLabelSwap === b.gridfinityLabelSwap &&
+    a.gridfinityLabelCatch === b.gridfinityLabelCatch &&
+    a.gridfinityLabelCatchShelf === b.gridfinityLabelCatchShelf &&
+    a.gridfinityLabelCatchWall === b.gridfinityLabelCatchWall &&
     a.gridfinityLabelOutsideBack === b.gridfinityLabelOutsideBack &&
     a.gridfinityLabelOutsideFront === b.gridfinityLabelOutsideFront &&
     a.gridfinityLabelOutsideLeft === b.gridfinityLabelOutsideLeft &&
@@ -1754,6 +1775,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisSplitBed === b.skadisSplitBed &&
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisScrewSize === b.skadisScrewSize &&
+    a.skadisPieceScrews === b.skadisPieceScrews &&
     a.skadisDividersX === b.skadisDividersX &&
     a.skadisDividersZ === b.skadisDividersZ &&
     a.skadisDividerThickness === b.skadisDividerThickness &&
@@ -1812,6 +1834,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.archPartCutout === b.archPartCutout &&
     a.archPartSmoothTexture === b.archPartSmoothTexture &&
     pictureFrameSettingsEqual(a.pictureFrame, b.pictureFrame) &&
+    lithophaneSettingsEqual(a.lithophane, b.lithophane) &&
+    lithophaneStandSettingsEqual(a.lithophaneStand, b.lithophaneStand) &&
     a.windowFrameColumns === b.windowFrameColumns &&
     a.windowFrameRows === b.windowFrameRows &&
     a.windowFrameBorder === b.windowFrameBorder &&
@@ -1907,6 +1931,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPlan === b.towerPlan &&
     a.towerBracing === b.towerBracing &&
     a.towerFace === b.towerFace &&
+    a.towerFaceTop === b.towerFaceTop &&
     a.towerLeg === b.towerLeg &&
     a.towerBrace === b.towerBrace &&
     a.towerHeight === b.towerHeight &&
@@ -1922,6 +1947,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPin === b.towerPin &&
     a.towerPinLength === b.towerPinLength &&
     a.towerPlay === b.towerPlay &&
+    a.towerReach === b.towerReach &&
+    a.towerBracketHeight === b.towerBracketHeight &&
     a.towerScale === b.towerScale &&
     a.towerMinRod === b.towerMinRod &&
     a.panelScaleType === b.panelScaleType &&
@@ -1939,6 +1966,66 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.panelScaleArc === b.panelScaleArc &&
     a.panelScaleRotation === b.panelScaleRotation &&
     a.panelScaleLabels === b.panelScaleLabels &&
+    (!isWheelKind(a.kind) || (
+      a.wheelPreset === b.wheelPreset &&
+      a.wheelDesignation === b.wheelDesignation &&
+      a.wheelScale === b.wheelScale &&
+      a.wheelDiameter === b.wheelDiameter &&
+      a.wheelWidth === b.wheelWidth &&
+      a.wheelRim === b.wheelRim &&
+      a.wheelRimWidth === b.wheelRimWidth &&
+      a.wheelFlange === b.wheelFlange &&
+      a.wheelPlay === b.wheelPlay &&
+      a.tyreTreadWidth === b.tyreTreadWidth &&
+      a.tyreCrown === b.tyreCrown &&
+      a.tyreShoulder === b.tyreShoulder &&
+      a.tyreSidewall === b.tyreSidewall &&
+      a.tyreHollow === b.tyreHollow &&
+      a.tyreWall === b.tyreWall &&
+      a.tyreTread === b.tyreTread &&
+      a.tyreTreadCount === b.tyreTreadCount &&
+      a.tyreTreadDepth === b.tyreTreadDepth &&
+      a.tyreGroove === b.tyreGroove &&
+      a.tyreTreadRows === b.tyreTreadRows &&
+      a.tyreTreadAngle === b.tyreTreadAngle &&
+      a.tyreTreadWrap === b.tyreTreadWrap &&
+      a.tyreTreadFlip === b.tyreTreadFlip &&
+      a.tyreTreadChamfer === b.tyreTreadChamfer &&
+      a.tyreRings === b.tyreRings &&
+      a.tyreRibs === b.tyreRibs &&
+      a.tyreText === b.tyreText &&
+      a.tyreTextSize === b.tyreTextSize &&
+      a.tyreRelief === b.tyreRelief &&
+      a.tyreInnerSide === b.tyreInnerSide &&
+      a.rimStyle === b.rimStyle &&
+      a.rimFlange === b.rimFlange &&
+      a.rimWall === b.rimWall &&
+      a.rimFace === b.rimFace &&
+      a.rimDish === b.rimDish &&
+      a.rimCone === b.rimCone &&
+      a.rimSpokes === b.rimSpokes &&
+      a.rimSpokeWidth === b.rimSpokeWidth &&
+      a.rimSpokeTaper === b.rimSpokeTaper &&
+      a.rimSpokeTwist === b.rimSpokeTwist &&
+      a.rimSpokeSplit === b.rimSpokeSplit &&
+      a.rimHoles === b.rimHoles &&
+      a.rimHoleSize === b.rimHoleSize &&
+      a.rimHoleShape === b.rimHoleShape &&
+      a.rimHub === b.rimHub &&
+      a.rimHubLength === b.rimHubLength &&
+      a.rimBore === b.rimBore &&
+      a.rimAxle === b.rimAxle &&
+      a.rimAxleSize === b.rimAxleSize &&
+      a.rimAxleDepth === b.rimAxleDepth &&
+      a.rimAxlePlay === b.rimAxlePlay &&
+      a.rimBolts === b.rimBolts &&
+      a.rimBoltCircle === b.rimBoltCircle &&
+      a.rimBoltSize === b.rimBoltSize &&
+      a.rimBoltStyle === b.rimBoltStyle &&
+      a.rimCap === b.rimCap &&
+      a.rimRing === b.rimRing &&
+      a.rimRingBolts === b.rimRingBolts
+    )) &&
     a.platformLength === b.platformLength &&
     a.platformWidth === b.platformWidth &&
     a.platformThickness === b.platformThickness &&
@@ -1976,6 +2063,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.brickPlay === b.brickPlay &&
     a.brickPlayUnder === b.brickPlayUnder &&
     a.brickPlayPins === b.brickPlayPins &&
+    a.brickPlayBore === b.brickPlayBore &&
     a.brickWall === b.brickWall &&
     a.brickArm === b.brickArm &&
     a.brickV2 === b.brickV2 &&
@@ -2108,6 +2196,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.energyChain ?? null) === JSON.stringify(b.energyChain ?? null) &&
     JSON.stringify(a.energyChainPart ?? null) === JSON.stringify(b.energyChainPart ?? null) &&
     JSON.stringify(a.toolInsert ?? null) === JSON.stringify(b.toolInsert ?? null) &&
+    JSON.stringify(a.lightLetters ?? null) === JSON.stringify(b.lightLetters ?? null) &&
     a.importedMesh === b.importedMesh &&
     a.imagePlate === b.imagePlate &&
     a.sketchProfile === b.sketchProfile &&

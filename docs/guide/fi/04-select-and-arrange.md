@@ -76,6 +76,8 @@ Kulmaan, vaikkapa 45°, käännetyn muodon tasaaminen tapahtuu sen ympärillä o
 
 Pikanäppäin on [[L]]. [[Esc]] peruuttaa.
 
+Kun olet lähentänyt niin paljon, että pisterivi jäisi näkymän ulkopuolelle tai ominaisuuksien taakse, se siirtyy valinnan toiselle sivulle; jos se ei mahdu millekään sivulle, sen pisteet siirtyvät näkymän reunaan. Kunkin pisteen toiminta pysyy samana.
+
 Pidä [[Ctrl]] pohjassa ja napsauta sivupistettä (vasen, oikea, etu, taka, ylä tai ala), niin kunkin siirrettävän muodon keskikohta asettuu viitteen sille sivulle samojen sivujen tasaamisen sijaan — esimerkiksi sylinteri laatikon oikealle reunalle niin, että puolet siitä ulottuu yli. Kun [[Ctrl]] on pohjassa, sivupisteet muuttuvat renkaiksi, joiden sisällä on piste, ja osoittaminen näyttää esikatselun; keskipiste toimii tavalliseen tapaan. Tabletilla kytke pisteiden vierestä {{ui:align.middleSwitch}} päälle samaa tilaa varten, kunnes kytket sen pois.
 
 ### Kokojen sovittaminen
@@ -216,10 +218,24 @@ Lämpökiinnitettävä kierreholkki painetaan muoviosaan juotoskolvilla ja antaa
 
 1. Valitse ikkunasta {{ui:threadInsert.size}}: M2–M8, lyhyt M3, M4 ja M5 tai 1/4-20. Valinnalla {{ui:threadInsert.custom}} syötät reiän halkaisijan ja holkin pituuden; reiän ympärille jäävä tarvittava seinämä määräytyy halkaisijasta. Ikkuna näyttää reiän halkaisijan ja syvyyden sekä tuon seinämän.
 2. Napsauta kohtaa osassa. Tasainen pinta käy, samoin sylinterin tai putken ulkoseinämä; mikään muu kaareva muoto ei kelpaa, vaan saat siitä vihjeen. Rengas näyttää reiän: vihreä silloin, kun osassa on holkin tarvitsema seinämä reiän vieressä ja syvyys sen takana, punainen silloin, kun jompikumpi ei riitä. Punainen kertoo, kumpi puuttuu ja kuinka paljon sekä kuinka leveän osan täytyy reiän ympärillä olla.
-3. Siirrä rengasta vetämällä osan päällä tai kirjoita etäisyys tasaisen pinnan vasemmasta ja alareunasta kohdassa {{ui:threadInsert.position}}. Painike {{ui:threadInsert.center}} vie sen pinnan keskelle, missä violetti merkki näyttää paikan. Jokainen siirto mitataan uudelleen. {{ui:threadInsert.corner}} valitsee kulman, josta etäisyydet lasketaan, ja {{ui:threadInsert.allCorners}} tekee yhden jokaiseen neljään kulmaan näillä etäisyyksillä. Ikkunassa {{ui:magnetPocket.title}} on myös molemmat; siellä pintaan rajoittuva osa ei saa taskua, kun kaikki neljä tehdään.
+3. Siirrä rengasta vetämällä osan päällä tai kirjoita etäisyys tasaisen pinnan vasemmasta ja alareunasta kohdassa {{ui:threadInsert.position}}. Painike {{ui:threadInsert.center}} vie sen pinnan keskelle, missä violetti merkki näyttää paikan. Jokainen siirto mitataan uudelleen. {{ui:threadInsert.corner}} valitsee kulman, josta etäisyydet lasketaan. Jos tarvitset useamman kuin yhden reiän, katso seuraavaa kohtaa.
 4. Painike {{ui:threadInsert.repick}} valitsee toisen kohdan, ja [[Esc]] sulkee työkalun. Vasta painike {{ui:threadInsert.apply}} tekee reiän, ja vain silloin, kun rengas on vihreä. Sen jälkeen työkalu pysyy auki osassa, joten seuraava napsautus aloittaa seuraavan reiän; {{ui:threadInsert.done}} sulkee sen. Jos mitään ei ole valittu, työkalu odottaa, että napsautat osaa.
 
 Reikä on tavallinen reikämuoto ryhmiteltynä kappaleen kanssa, kuten reikäkuvionkin reiät, ja CAD-ydin leikkaa sen aitona sylinterinä, joten poraus on tarkka. Työkalu {{ui:editor.tool.ungroup}} vapauttaa reiän jälleen. Se on yhtä syvä kuin holkki on pitkä ja ulottuu hieman ulos pinnasta, jotta se avautuu siististi. Tekoäly voi tehdä saman MCP-sillan kautta työkalulla `layerling_thread_insert` (katso luku [Tekoäly ja MCP](chapter:ai-with-mcp)).
+
+## Useita reikiä kerralla
+
+Ikkunat {{ui:threadInsert.title}} ja {{ui:magnetPocket.title}} tekevät aluksi yhden reiän. Kohdassa {{ui:spots.arrangement}} voit asetella niitä useita napsauttamastasi paikasta lähtien, tasaiselle pinnalle tai sylinterin tai putken ulkoseinämään:
+
+- **{{ui:spots.arrangement.row}}:** Aseta reikien määrä. {{ui:spots.row.by.edges}} jakaa ne pinnan reunojen väliin, {{ui:spots.row.by.spacing}} määrää, kuinka kaukana toisistaan ne ovat. Rivi kulkee pinnan pidemmässä suunnassa, kunnes muutat arvoa {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** Keskipisteenä on valittu paikka, {{ui:spots.circle.center.face}} tai pyöreän reunan keskipiste ({{ui:spots.circle.center.round}}). Renkaassa riittää yksi napsautus mihin tahansa: ympyrä ottaa renkaan keskipisteen ja kulkee sen seinämän keskellä. Kun {{ui:spots.circle.span}} on alle 360°, tuloksena on kaari.
+- **{{ui:spots.arrangement.edge}}:** Koko matkan ympäri yhtä kaukana reunasta, esimerkiksi pyöreäkulmaisen rasian kanteen, määrän tai välin mukaan, halutessasi reikä joka kulmassa.
+- **{{ui:threadInsert.allCorners}}:** Yksi reikä kulmaa kohti, samoilla etäisyyksillä kuin valitulla paikalla.
+- **{{ui:spots.arrangement.round}}:** Sylinterissä tai putkessa reiät kiertävät seinämän ja osoittavat kaikki sen akselia kohti.
+
+Rengas merkitsee jokaisen paikan ennen kuin mitään tehdään: vihreä sopii, punainen ei, ja ikkuna kertoo syyn niille numeroille, jotka näkyvät punaisten renkaiden vieressä. Yksikin punainen paikka estää kaikki; valitse {{ui:spots.leaveOut}}, niin muut tehdään. {{ui:spots.side}} toistaa reiät: {{ui:spots.side.opposite}} tekee ne suoraan ensimmäisten taakse, {{ui:spots.side.faces}} jokaiseen napsauttamaasi pintaan samoilla etäisyyksillä valitusta kulmasta. Kaikki reiät ovat yksi vaihe, joten ne kaikki häviävät yhdellä kumoamisella. Kun teet useita magneettitaskuja, pintaa vasten oleva toinen osa ei saa taskuja.
+
+![Neljä kierreholkkia renkaan seinämässä: yksi napsautus ehdottaa ympyrän keskipistettä ja halkaisijaa.](shot:several-holes)
 
 ## Magneettitasku
 
@@ -233,6 +249,20 @@ Figuurimaalarit upottavat pieniä pyöreitä magneetteja moniosaisen hahmon liit
 ![Magneettitaskun ikkuna: rengas näyttää magneetin paikan, ja päällä oleva läpinäkyvä sylinteri saa saman taskun.](shot:magnet-pocket)
 
 Jokainen tasku on tavallinen reikä ryhmiteltynä osansa kanssa, kuten kierreholkin reikäkin, ja työkalu {{ui:editor.tool.ungroup}} vapauttaa sen jälleen. Ennen kuin painat magneetit sisään, laita kukin pari yhteen niin, että ne vetävät toisiaan puoleensa, ja merkitse ulospäin jäävä puoli, muuten yksi magneetti menee väärinpäin. Jos haluat lisätä magneetit suoraan kahteen osaan jakamaasi kappaleeseen, Jaa-työkalussa ne löytyvät liittimenä (katso luku kiinteistä kappaleista ja rei’istä). Tekoäly voi tehdä saman MCP-sillan kautta työkalulla `layerling_magnet_pocket` (katso luku [Tekoäly ja MCP](chapter:ai-with-mcp)).
+
+## Porausmalline
+
+Kun tulostettu osa ruuvataan puuhun tai metalliin, sinne tarvitaan samat reiät. {{ui:drillJig.title}} on tulostettu levy, jossa on ohjausreiät: asetat sen työkappaleen päälle, ja se ohjaa poran oikeaan kohtaan ja pitää sen pystysuorassa. Osa, josta teet mallineen, ei muutu. Jos haluat vain porata reikiä lautaan, piirrä laudan kokoinen laatikko ja tee malline siitä.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Valitse yksi kappale, avaa muotokirjasto ja napsauta kohtaa {{ui:drillJig.title}} ryhmässä {{ui:library.section.holes}}. Napsauta sitten pintaa, jolle malline asetetaan. Jos pinnassa on pyöreitä reikiä, malline käyttää niitä, olivatpa ne kierreholkkien reikiä, reikäkuvio, itse tekemiäsi reikiä tai tuodun osan reikiä; valinnalla {{ui:drillJig.source.spots}} asettelet muita, samoilla tavoilla kuin edellä. Kierreholkin ikkunassa on painike {{ui:drillJig.fromSpots}}, joka avaa mallineen siellä asetelluilla paikoilla.
+2. {{ui:drillJig.use}} kertoo, mihin reikä tulee, ja {{ui:drillJig.size}} asettaa sille oikean poranterän: M2–M8, #4-40–5/16-18 ja tavalliset puuruuvit. {{ui:drillJig.use.own}} käy mille tahansa terälle. Kun {{ui:drillJig.bushing}} on valittuna, ohjausreiät tehdään teräsholkeille, jotka painat paikoilleen; ikkuna kertoo, mikä holkki sopii terällesi.
+3. {{ui:drillJig.stop}} tarjoaa pinnalle sopivat vaihtoehdot: seinämät, jotka tulevat yhden tai kahden reunan yli, tapin pyöreään aukkoon tai kauluksen, joka kiertää kiekon. Valinta {{ui:drillJig.marks}} lisää ohuet viivat ja lovet, joiden avulla asetat mallineen työkappaleeseen piirretyn ristin kohdalle.
+4. {{ui:drillJig.thickness}} on matka, jolla malline ohjaa terää; vähintään kaksi kertaa terän halkaisija pitää sen suorassa. Valinta {{ui:drillJig.label}} merkitsee koon yläpintaan, ja valinnalla {{ui:drillJig.screws}} kiinnität mallineen sinne, minne puristin ei ylety. Loput ovat kohdassa {{ui:supportRib.more}}.
+5. Painike {{ui:drillJig.apply}} asettaa mallineen osan viereen siihen asentoon, jossa se tulostuu ilman tukia. Jos tämä osa ruuvataan työkappaleeseen ja poraat siltä puolelta, valitse {{ui:drillJig.mirror}}: sieltä katsottuna reiät ovat peilikuvana.
+
+Putken seinämällä malline on satula, ja kun reiät kiertävät putken, se on hylsy, joka pujotetaan putken pään yli. Kokeile terää ensimmäisessä tulosteessa: jos se on liian tiukassa, suurenna hieman arvoa {{ui:drillJig.play}}. Malline on tavallinen laatikoista ja sylintereistä koostuva ryhmä, tarkka myös STEP-tiedostossa, ja työkalu {{ui:editor.tool.ungroup}} purkaa sen osiin. Tekoäly tekee mallineen työkalulla `layerling_drilling_jig` (katso luku [Tekoäly ja MCP](chapter:ai-with-mcp)).
 
 ## Pinnan työntäminen ulos tai sisään
 
@@ -309,4 +339,4 @@ Keveämmän suuren suunnitelman saamiseksi menettämättä koko historiaa voit p
 
 Kun koko historia saavuttaa noin 200 Mt, siitä ilmoitetaan kerran suunnitelmaa kohden samalla painikkeella {{ui:notice.projectHistoryTrimmedOpen}}. Suuri historia tekee tallentamisesta hidasta ja voi viedä selaimen muistirajalleen. Askelten määrä kertoo siitä vähän: muutama uuden kolmioverkon luova askel, kuten pintakuviointi, painaa enemmän kuin sadat siirrot. Toinen, kiireellisempi ilmoitus tulee noin 400 Mt:n kohdalla.
 
-Pieni palkki alatunnisteen keskellä näyttää yhdellä silmäyksellä, kuinka täynnä historia tai selaimen tallennustila layerlingille on: se täyttyy vihreästä keltaisen ja oranssin kautta punaiseen. Osoittamalla näet luvut; napsautus avaa tämän vaiheluettelon kokoineen. Keskittymistilassa se näkyy näkymän alareunassa.
+Pieni palkki alatunnisteen keskellä näyttää yhdellä silmäyksellä, kuinka täynnä historia tai selaimen tallennustila layerlingille on: se täyttyy vihreästä keltaisen ja oranssin kautta punaiseen. Osoittamalla näet luvut; napsautus avaa tämän vaiheluettelon kokoineen. Keskittymistilassa se näkyy näkymän alareunassa. Jos et tarvitse sitä, poista asetuksissa käytöstä {{ui:workspace.memoryBar}}. Se palaa silloin itsestään, kun se muuttuu oranssiksi.

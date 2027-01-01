@@ -16,6 +16,8 @@ import type { AdapterOptions } from "@/lib/adapterOptions";
 import { jigsawOutline, jigsawShapes, type JigsawOptions, type JigsawOutline, type JigsawOutlineResult, type JigsawShapesResult } from "@/lib/jigsawPuzzle";
 import { articulateShapes, type FlexiLengthWorkspace, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
 import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
+import { normalizeLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { extractLightTextLines, lightLettersPlan, type LightLettersPlan } from "@/lib/lightLettersPlan";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
@@ -24,6 +26,7 @@ import { partColorFaces, type PartColorFaces, type PartColorInput } from "@/lib/
 import { simplifiedMeshShape } from "@/lib/simplifiedMeshShape";
 import { resultMeshes, type GeometryTask, type GeometryWorkerRequest, type GeometryWorkerResponse } from "@/lib/geometryWorkerTypes";
 import { gridfinityHasLabelText } from "@/lib/gridfinityGeometry";
+import { wheelSettings } from "@/lib/modelWheel";
 import { rememberPreparedDisplay } from "@/lib/importedMeshDisplay";
 import { getLanguage, t } from "@/lib/i18n";
 import { loadRepairing, reportIfProgramLoadError, reportProgramFileMissing } from "@/lib/programFileRepair";
@@ -487,8 +490,8 @@ export function warmGeometryWorker() {
 }
 
 function containsText(shapes: readonly WorkplaneShape[]): boolean {
-  // A Gridfinity bin's letters (#1308) and a panel scale's numbers are drawn with the fonts too, which the worker has not.
-  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none") || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
+  // A Gridfinity bin's letters (#1308), a panel scale's numbers and the writing on a tyre's sidewall are drawn with the fonts too, which the worker has not.
+  return shapes.some((shape) => shape.kind === "text" || (shape.kind === "panelScale" && shape.panelScaleNumbers !== "none") || (shape.kind === "tyre" && wheelSettings(shape).tyreText.trim() !== "") || (shape.kind === "gridfinity" && gridfinityHasLabelText(shape)) || (shape.groupedShapes ? containsText(shape.groupedShapes) : false));
 }
 
 function containsKernelWork(shapes: readonly WorkplaneShape[]): boolean {
@@ -1143,6 +1146,37 @@ export function faceReadPositionsOffThread(shape: WorkplaneShape, signal?: Abort
   return runGeometryTask("face", { shape }, quiet ? () => Promise.reject(new Error("no geometry worker")) : onPage, () => {
     throw new Error(t("status.computeTimedOut"));
   }, signal, quiet);
+}
+
+/**
+ * Works out a light letters 2D plan off the page in the geometry worker. For text signs, only the glyph outlines are
+ * extracted on the page from the already loaded fonts (built-in, Arabic/CJK/Hebrew and custom fonts alike), keeping the
+ * heavy Manifold 2D work off the main thread. Falls back to the main thread when no worker is available or it fails.
+ */
+export async function lightLettersPlanOffThread(
+  input: LightLettersSettings,
+  outline?: LightOutline | null,
+  signal?: AbortSignal,
+  quiet = false,
+): Promise<LightLettersPlan> {
+  if (signal?.aborted) return new Promise<LightLettersPlan>(() => {});
+  const settings = normalizeLightLettersSettings(input);
+  const resolvedOutline = outline ?? null;
+  const textLines = settings.source === "text" ? extractLightTextLines(settings) : null;
+  const onPage = async () => lightLettersPlan(await getManifoldRuntime(), settings, resolvedOutline, textLines);
+  return runGeometryTask<LightLettersPlan>(
+    "lightLettersPlan",
+    { settings, outline: resolvedOutline, textLines },
+    onPage,
+    () => {
+      throw new Error(t("status.computeTimedOut"));
+    },
+    signal,
+    quiet,
+    undefined,
+    false,
+    true,
+  );
 }
 
 /**

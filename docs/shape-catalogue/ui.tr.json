@@ -18,6 +18,7 @@
  "noteArchPart": "Stil ve model {t:shape.archPart} kartında seçilir; bu kart duvar için kesimi de ekler.",
  "windowIconTag": "Kendi penceresinde bir SVG, PNG ya da JPG dosyasından yapılır, sonra {t:iconTag.title} kartında ayarlanır.",
  "windowQrCode": "Kendi penceresinde bir metinden yapılır.",
+ "windowLightLetters": "Kendi penceresinde bir metinden, düz bir gövdeden veya bir SVG dosyasından yapılır; “Metni ve ayarları değiştir” pencereyi yeniden açar.",
  "windowToolInsert": "Kendi penceresinde aletlerin fotoğrafından ya da çiziminden, Gridfinity ya da düz kutu tabanı üzerinde yapılır; “{t:toolInsert.edit}” pencereyi yeniden açar.",
  "boardWithCamera": "{t:sbcBoard.board}: kameralı olan",
  "upThroughLid": "Şerit kablolar, pin başlığı ya da kamera merceği kapaktan yukarı: {on}",

@@ -67,6 +67,7 @@ function hasParametricState(shape: WorkplaneShape): boolean {
     || shape.frenchCleat
     || shape.sbcBoard
     || shape.toolInsert
+    || shape.lightLetters
     || shape.energyChain
     || shape.energyChainPart,
   );
@@ -137,6 +138,11 @@ function repairLeafMeshShape(shape: WorkplaneShape): { shape: WorkplaneShape; cl
     frenchCleat: undefined,
     sbcBoard: undefined,
     toolInsert: undefined,
+    lightLetters: undefined,
+    lithophane: undefined,
+    lithophaneStand: undefined,
+    vase: undefined,
+    pictureFrame: undefined,
     energyChain: undefined,
     energyChainPart: undefined,
     edgeTreatments: undefined,

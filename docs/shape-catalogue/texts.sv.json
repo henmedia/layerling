@@ -155,6 +155,10 @@
   "about": "Ett verktyg som skär en ficka för en magnet i den markerade kroppen. Det placeras inte som en form.",
   "example": "Ett magnetlock utan skruvar."
  },
+ "drillJig": {
+  "about": "Ett verktyg som gör en platta med styrhål utifrån platserna eller hålen på den markerade kroppen. Det placeras inte som en form.",
+  "example": "Att borra hålen för ett utskrivet fäste i en bräda."
+ },
  "thread": {
   "about": "En gängstång, skruv, mutter eller ett gängat hål.",
   "example": "Ett M8-vred och det tillhörande gängade hålet."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Ett glidlager i vanliga kullagerstorlekar: två ringar utan kulor, utskrivna på plats, som vrids i varandra.",
   "example": "Ett utskrivet 608 för att snurra en spole på en 8 mm stång."
+ },
+ "tyre": {
+  "about": "Ett däck till en modellbil, lastbil eller traktor, med mått utifrån en verklig däckdimension och en skala, och med flera mönster att välja mellan.",
+  "example": "Ett terrängdäck 335/80 R20 i skala 1:16 till en modellastbil."
+ },
+ "rim": {
+  "about": "En fälg som passar till däcket: ekrar eller skiva, med nav, bultar och hål för axeln.",
+  "example": "En femekrad fälg med en sexkant på 12 mm till en RC-bil."
  },
  "stepperMotor": {
   "about": "En NEMA 17-motor i verklig storlek.",
@@ -355,6 +367,10 @@
   "about": "En QR-kod som utskrivbar kropp.",
   "example": "Wi-Fi-uppgifterna till gästerna."
  },
+ "lightLetters": {
+  "about": "Delarna till en ljusskylt: för varje bokstav ett hölje med plats för en LED-remsa och ett ljust lock till framsidan.",
+  "example": "En OPEN-skylt till ett kaféfönster."
+ },
  "star": {
   "about": "En stjärna med 3 till 32 uddar.",
   "example": "En toppstjärna till julgranen."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "En tavelram med profillist, plats för glas och baksida och nyckelhål att hänga den i.",
   "example": "En ram till ett 10 × 15 cm-foto."
+ },
+ "lithophane": {
+  "about": "Ett foto som en tunn platta som visar bilden när ljuset lyser igenom: platt, böjd, som en rund lampa eller som en lykta med fyra sidor.",
+  "example": "Ett familjefoto som nattlampa."
+ },
+ "lithophaneStand": {
+  "about": "En list med ett spår för en platt litofani, eller en rund eller fyrkantig sockel för en lampa, med plats för ett LED-värmeljus eller en E27- eller E14-lamphållare.",
+  "example": "Ett ställ för en fotoplatta i fönstret."
  },
  "ruler": {
   "about": "Ett mätverktyg som aldrig exporteras.",

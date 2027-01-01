@@ -18,6 +18,7 @@
   "noteArchPart": "스타일과 모델은 “{t:shape.archPart}” 카드에서 고르며, 이 카드에서 벽의 개구부도 추가할 수 있습니다.",
   "windowIconTag": "전용 창에서 SVG, PNG, JPG 파일로 만든 다음 “{t:iconTag.title}” 카드에서 조정합니다.",
   "windowQrCode": "전용 창에서 텍스트로 만듭니다.",
+  "windowLightLetters": "전용 창에서 텍스트, 납작한 바디 또는 SVG 파일로 만듭니다. ‘텍스트와 설정 변경’을 누르면 창이 다시 열립니다.",
   "windowToolInsert": "전용 창에서 공구 사진이나 그림으로 만들며, 바닥은 Gridfinity 또는 일반 상자입니다. “{t:toolInsert.edit}” 버튼을 누르면 창이 다시 열립니다.",
   "boardWithCamera": "{t:sbcBoard.board}: 카메라가 있는 보드",
   "upThroughLid": "리본 케이블, GPIO 헤더 또는 카메라 렌즈의 위쪽 뚜껑 관통: {on}",

@@ -155,6 +155,10 @@
   "about": "Työkalu, joka leikkaa valittuun kappaleeseen taskun magneetille. Sitä ei aseteta muotona.",
   "example": "Ruuviton magneettikansi."
  },
+ "drillJig": {
+  "about": "Työkalu, joka tekee valitun kappaleen paikoista tai rei'istä levyn, jossa on ohjausreiät. Sitä ei aseteta muotona.",
+  "example": "Tulostetun kannattimen reikien poraaminen lautaan."
+ },
  "thread": {
   "about": "Kierretanko, ruuvi, mutteri tai kierrereikä.",
   "example": "M8-nuppi ja siihen sopiva kierrereikä."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Liukulaakeri tavallisten kuulalaakerien mitoissa: kaksi kuulatonta rengasta, jotka tulostetaan valmiiksi koottuina ja pyörivät toisissaan.",
   "example": "Tulostettu 608, jolla kela pyörii 8 mm:n tangolla."
+ },
+ "tyre": {
+  "about": "Rengas auton, kuorma-auton tai traktorin pienoismalliin, mitoitettu oikean rengaskoon ja mittakaavan mukaan, valittavana useita pintakuvioita.",
+  "example": "Maastorengas 335/80 R20 mittakaavassa 1:16 kuorma-auton pienoismalliin."
+ },
+ "rim": {
+  "about": "Vanne, joka sopii renkaaseen: puolat tai levy sekä napa, pultit ja reikä akselille.",
+  "example": "Viisipuolainen vanne 12 mm:n kuusikulmiolla RC-autoon."
  },
  "stepperMotor": {
   "about": "NEMA 17 -moottori todellisessa koossa.",
@@ -355,6 +367,10 @@
   "about": "QR-koodi tulostettavana kappaleena.",
   "example": "Wi-Fi-tunnukset vieraille."
  },
+ "lightLetters": {
+  "about": "Valokyltin osat: jokaiselle kirjaimelle kotelo, jossa on tilaa LED-nauhalle, ja vaalea kansi etupuolelle.",
+  "example": "OPEN-kyltti kahvilan ikkunaan."
+ },
  "star": {
   "about": "Tähti, jossa on 3–32 sakaraa.",
   "example": "Joulukuusen latvatähti."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Kuvakehys, jossa on lista, tila lasille ja taustalevylle sekä avaimenreiät ripustamiseen.",
   "example": "Kehys 10 × 15 cm:n valokuvalle."
+ },
+ "lithophane": {
+  "about": "Valokuva ohuena levynä, jossa kuva näkyy, kun valo paistaa sen läpi: tasaisena, kaarevana, pyöreänä lamppuna tai nelisivuisena lyhtynä.",
+  "example": "Perhekuva yövalona."
+ },
+ "lithophaneStand": {
+  "about": "Uritettu lista tasaiselle litofanialle tai pyöreä tai nelikulmainen jalusta lampulle, jossa on tilaa LED-tuikulle tai E27- tai E14-kannalle.",
+  "example": "Teline kuvalevylle ikkunalaudalla."
  },
  "ruler": {
   "about": "Mittaustyökalu, jota ei koskaan viedä tiedostoon.",

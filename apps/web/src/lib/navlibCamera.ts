@@ -291,7 +291,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         // Also while a view button holds the view, which takes back the turn itself: a view 3DxWare may not turn
         // it may zoom differently, and the zoom in a held view stopped short of the model.
         return true;
-      case "view.constructionPlane":
+      // No "view.constructionPlane": 3DxWare takes a flat view square to it for a 2D drawing and stops turning it, so
+      // the flat view from the top or bottom could not be turned with the cap at all (#3225).
       case "model.floorPlane":
         return [...PLANE_UP];
       case "model.extents":

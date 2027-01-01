@@ -26,7 +26,7 @@ import { displayY, insideZ } from "@/lib/displayAxes";
 import { deformsAboutOrigin, extrudeTwistPivot, isNonSolidShape, mirrorSign, preservesEdgeTreatmentSize, resizedImportedMeshPositions, shapeDepth, shapeExtrudeDeformAt, shapeHasExtrudeDeform, shapeHasTaper, shapeOverallFootprintDimensions, shapeTaperScaleAt, shapeWidth } from "@/lib/workplaneShapes";
 import { type RotationAxis } from "@/components/workplane/TransformOverlay";
 import { type AlignAxes, type FrameCuboid } from "@/lib/alignFrame";
-import type { MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
+import type { AlignAxis, MeasurementAccuracy, MouseScheme, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { NOTE_TEXT_LIMIT } from "@/lib/workplaneNotes";
 import { measurementMiddle, sameReferencePoint, type ReferencePosition } from "@/lib/referencePoints";
 import type { MoveDimensionLift } from "@/lib/moveDimensionLines";
@@ -116,6 +116,12 @@ export type ThreeState = {
   layFlatHoverLayer?: THREE.Group;
   /** The area a click with the paint tool's fill would paint, drawn while the pointer is over it (paintFillPreview.ts). */
   paintFillLayer?: THREE.Group;
+  /** The areas a drag with the paint tool's fill has come over, lit until the button is let go (paintFillDrag.ts). */
+  paintFillDragLayer?: THREE.Group;
+  /** The paint tool's mirrors and the lines its "Smooth borders" would lay (paintGuides.ts). */
+  paintGuideLayer?: THREE.Group;
+  /** The second pointers of the paint tool's mirror, on the other side of the body (paintGuides.ts). */
+  paintMirrorPointerLayer?: THREE.Group;
   /** The bent-tube segment the settings are about, drawn over the tube. */
   bentTubeSegmentLayer?: THREE.Group;
   /** Delete face: the faces picked and the one under the pointer. */
@@ -173,6 +179,10 @@ export type ThreeState = {
   alignFrameInfo?: { axes: AlignAxes; bounds: FrameCuboid } | null;
   /** The box of the parts the align handles stand on, from before a preview moved them. */
   alignBoundsCache?: { key: string; shapes: WorkplaneShape[]; bounds: THREE.Box3 | null };
+  /** The side each axis' line of align handles stands on, so a preview or a turn of the view does not make it jump (#3318). */
+  alignSides?: { key: string; sides: Partial<Record<AlignAxis, number>> };
+  /** The strip on the right of the view the properties panel covers, in CSS pixels (viewCentre.ts), whether the view is centred on the rest or not. */
+  coveredRight?: number;
   rotationHandleSides: RotationHandleSides | null;
   sectionPlane: THREE.Plane | null;
   sectionPlaneHelper: THREE.Group | null;

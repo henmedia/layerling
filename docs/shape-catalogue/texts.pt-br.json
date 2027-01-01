@@ -155,6 +155,10 @@
   "about": "Uma ferramenta que abre no corpo selecionado um alojamento para um ímã. Ela não é colocada como forma.",
   "example": "Uma tampa magnética sem parafusos."
  },
+ "drillJig": {
+  "about": "Uma ferramenta que faz uma placa com furos de guia a partir dos pontos ou furos do corpo selecionado. Ela não é colocada como forma.",
+  "example": "Fazer em uma tábua os furos para um suporte impresso."
+ },
  "thread": {
   "about": "Uma barra roscada, um parafuso, uma porca ou um furo roscado.",
   "example": "Um manípulo M8 e o furo roscado correspondente."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Uma bucha deslizante nos tamanhos dos rolamentos de esferas comuns: dois anéis sem esferas, impressos já montados, que giram um dentro do outro.",
   "example": "Um 608 impresso para girar um carretel em uma haste de 8 mm."
+ },
+ "tyre": {
+  "about": "Um pneu para um modelo de carro, caminhão ou trator, dimensionado a partir de uma medida real de pneu e de uma escala, com vários desenhos de banda de rodagem para escolher.",
+  "example": "Um pneu off-road 335/80 R20 na escala 1:16 para um modelo de caminhão."
+ },
+ "rim": {
+  "about": "Uma roda que encaixa no pneu: raios ou disco, com cubo, parafusos e furo para o eixo.",
+  "example": "Uma roda de cinco raios com sextavado de 12 mm para um carro RC."
  },
  "stepperMotor": {
   "about": "Um motor NEMA 17 em tamanho real.",
@@ -355,6 +367,10 @@
   "about": "Um QR code como corpo imprimível.",
   "example": "O acesso ao Wi-Fi para as visitas."
  },
+ "lightLetters": {
+  "about": "As peças de um letreiro luminoso: para cada letra, uma caixa com espaço para uma fita de LED e uma tampa clara para a frente.",
+  "example": "Um letreiro OPEN para a vitrine de um café."
+ },
  "star": {
   "about": "Uma estrela de 3 a 32 pontas.",
   "example": "Um enfeite para o topo da árvore de Natal."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Um porta-retrato com moldura, espaço para vidro e fundo, e furos tipo fechadura para pendurar.",
   "example": "Um porta-retrato para uma foto de 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Uma foto como placa fina que mostra a imagem quando a luz a atravessa: plana, curva, como luminária redonda ou como lanterna de quatro lados.",
+  "example": "Uma foto da família como luz noturna."
+ },
+ "lithophaneStand": {
+  "about": "Uma barra com uma fenda para uma litofania plana, ou uma base redonda ou quadrada para uma luminária, com espaço para uma vela réchaud de LED ou um soquete E27 ou E14.",
+  "example": "Um suporte para uma placa com foto no parapeito da janela."
  },
  "ruler": {
   "about": "Uma ferramenta de medição que nunca é exportada.",

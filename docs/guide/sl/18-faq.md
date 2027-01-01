@@ -396,15 +396,21 @@ Da vanj zdrsne druga polovica: kot luknja se {{ui:shape.dovetail}} na vsaki stra
 
 Več: [Lastovičji rep](chapter:threads-and-mechanics#lastovicji-rep)
 
+### Kako pri delitvi obrnem lastovičje repe?
+
+V nastavitvah lastovičjega repa, ne z ravnino: ko je izbrano {{ui:split.connectors.dovetail}}, izklopi {{ui:split.dovetailAutoTurn}} in nastavi {{ui:split.dovetailTurn}}. 0 položi jezičke po dolžini, 90 počez, vmesni kot pa jih zavrti za toliko. {{ui:split.connectorCount}} določa, koliko jezičkov stoji drug ob drugem. Vrtenje celotnega načrta ne pomaga, ker se samodejna smer ravna po rezni ploskvi.
+
+Več: [Rezanje](chapter:solids-and-holes#rezanje)
+
 ### Zakaj moj navoj ostane enako velik, ko povečam skupino?
 
-Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer.
+Navoj v plošči ali brez okrogle stene okoli sebe ohrani svojo velikost, da se vijak še vedno prilega. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča skupaj z njim, ko skupino enako povečaš v obeh smereh prečno na os. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Če želiš premer nastaviti sam, odpri skupino ali jo razdruži, izberi navoj in vpiši premer. Z obročem raste tudi navojna luknja, ki je brez lastne izvrtine izrezana neposredno v tanek okrogel obroč.
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:solids-and-holes#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
 ### Zakaj je moja navojna luknja manjša od vpisane mere?
 
-Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera.
+Širina, ki je v pogledu prikazana pri navojni luknji, vključuje posnetje pri ustju, to pa je širše od samega navoja. Če tam vpišeš 97,5 mm, je navoj s korakom 2 mm širok približno 95,3 mm, malo pa se spremeni tudi korak. Mero raje vpiši v polje {{ui:prop.diameter}} v plošči z lastnostmi, za luknjo in za ustrezni vijak, v polju {{ui:prop.pitch}} pa obema nastavi enako vrednost. Vrednost {{ui:prop.clearance}} se nato prišteje luknji in jo razširi, nikoli je ne zoži. Merjena med vrhovi navoja je vsaka navojna luknja ožja od svojega premera. Če je luknja na enem koncu ožja kot na drugem, je navoj stožčast, pogosto še od velikosti cevi NPT, ki so ji pozneje spremenili mere. V lastnostih klikni {{ui:inspector.threadMakeStraight}}, pri luknji in pri vijaku. {{ui:prop.clearance}} velja samo za vrsto {{ui:thread.bore}}: {{ui:thread.rod}} kot luknja nima zračnosti. Vrstica pod poljem {{ui:prop.diameter}} pokaže obe širini, {{ui:thread.counterpart}} pa doda ujemajoči se del z zračnostjo vred.
 
 Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
 
@@ -506,6 +512,14 @@ V oknu {{ui:editor.tool.hollow}} vklopi {{ui:shell.floorOwn}} in nastavi {{ui:sh
 
 Več: [Vlečenje ploskve navzven ali navznoter](chapter:select-and-arrange#vlecenje-ploskve-navzven-ali-navznoter)
 
+### Kako naredim vložek s predalčki za predal?
+
+Dodaj škatlo, ki je nekoliko manjša od notranjosti predala, klikni {{ui:editor.tool.hollow}} in pusti odprto samo stran {{ui:shell.side.top}}. Razpri {{ui:shell.extras}} in vklopi {{ui:shell.dividers}}: z {{ui:shell.dividersGrid}} nastaviš, koliko jih gre počez in po dolgem, z {{ui:shell.dividersManual}} vsako steno postaviš sam, zato so predelki lahko različno veliki. Nato klikni {{ui:shell.apply}}. Če želiš predelne stene pozneje spremeniti, znova odpri {{ui:editor.tool.hollow}} na tej škatli.
+
+Če začneš z zunanjo škatlo, obkljukaj {{ui:shell.insert}}: predelne stene postanejo ločen pladenj, ki se prilega noter. Predal z odprto stranico dobi le prost pladenj brez predelnih sten, zato za razdeljen predal vložek natisni kot samostojen del in ga vstavi.
+
+Več: [Izdolbljenje teles](chapter:edges-and-hollowing#izdolbljenje-teles)
+
 ### Zakaj so kopije krožnega polja tako daleč narazen?
 
 Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš vrtišča, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na točko ob delu, ki je od njega oddaljena toliko, kolikor naj meri polmer obroča, ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev blizu te točke.
@@ -525,6 +539,8 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 {{ui:split.title}} reže samo tisto, kar je izbrano, ravnina pa gre vedno skozi celoto. Če je streha samostojen predmet, izberi samo stene in jih razdeli; streha ostane cela. Če sta oba v skupini, najprej klikni {{ui:editor.tool.ungroup}}.
 
 Če je hiša eno samo telo, najprej odreži streho: nastavi {{ui:split.orientation}} na **Z**, premakni ravnino tik pod streho in razdeli. Nato izberi samo spodnji del in ga razdeli, kjer želiš. Za drugi rez prečno na prvega izberi obe polovici.
+
+Če želiš rezati le na enem mestu, na primer odrezati prst figuri, uporabi obliko {{ui:shape.box}} kot rezalno orodje. Dodaj jo, nastavi na {{ui:inspector.hole}}, nato jo postavi in zavrti tako, da pokrije vse za rezom in nič drugega: njena ploskev je rezalna ravnina. Izberi model in obliko {{ui:shape.box}} ter klikni {{ui:editor.tool.group}}. Če naj odrezani kos ostane samostojen del, pusti obliko {{ui:shape.box}} kot {{ui:inspector.solid}}, izberi oba, klikni {{ui:editor.tool.cutOut}} z modelom kot {{ui:cutOut.host}}, vklopi {{ui:cutOut.keepBoth}} in nastavi {{ui:cutOut.clearance}} na 0.
 
 Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
@@ -594,6 +610,12 @@ Nariši vsak prerez (rebro) kot samostojno skico ali ga uvozi kot SVG, vsakega z
 
 Več: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#presek)
 
+### Kako iz slike naredim sestavljanko?
+
+Položi sliko kot referenčno sliko čez ravno ploščo in na njeni kartici klikni {{ui:referenceImage.paint}}. Nato izberi ploščo in klikni {{ui:editor.tool.jigsaw}}. Barve ostanejo na koščkih; za več barv izvozi kot 3MF.
+
+Več: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#sestavljanka)
+
 ### Ali lahko natisnem knjižnico oblik?
 
 Da. Razdelek [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled) prikazuje vse oblike iz knjižnice v njihovih razdelkih s sliko in imenom. Gumb nad njim natisne pregled samostojno ali ga shrani kot PDF, s črto pod vsako obliko za lastne opombe.
@@ -644,7 +666,7 @@ Več: [Rezanje](chapter:solids-and-holes#rezanje)
 
 ### Moji deli se ne prilegajo drug v drugega. Koliko zračnosti potrebujejo?
 
-Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje.
+Običajno od 0,2 do 0,4 mm, odvisno od tiskalnika. Izmeri jo preizkus ujemanja: natisni majhno ploščo s sedmimi luknjami, poišči najtesnejšo luknjo, v kateri se zatič še vrti, in to vrednost vpiši kot zračnost svojega tiskalnika. Novi pokrovi, lastovičji repi in navoji potem izhajajo iz nje. Če sta dela v načrtu že drug v drugem, klikni par na seznamu {{ui:editor.tool.clearance}} in nato {{ui:fitPiece.make}}: izreže se le mesto, ki se mora prilegati, kot dva majhna kosa, ki ju natisneš najprej.
 
 Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:printing#zracnost-tvojega-tiskalnika-preizkus-ujemanja)
 

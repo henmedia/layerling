@@ -396,15 +396,21 @@ Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solid
 
 Więcej: [Jaskółczy ogon](chapter:threads-and-mechanics#jaskolczy-ogon)
 
+### Jak obrócić jaskółcze ogony przy dzieleniu części?
+
+W ustawieniach jaskółczego ogona, nie płaszczyzną: przy wybranym {{ui:split.connectors.dovetail}} wyłącz {{ui:split.dovetailAutoTurn}} i ustaw {{ui:split.dovetailTurn}}. 0 układa pióra wzdłuż, 90 w poprzek, a kąt pośredni obraca je o tyle. {{ui:split.connectorCount}} określa, ile piór stoi obok siebie. Obracanie całego projektu nie pomaga, bo kierunek automatyczny dopasowuje się do powierzchni cięcia.
+
+Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
+
 ### Dlaczego mój gwint zachowuje ten sam rozmiar, gdy powiększam grupę?
 
-Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę.
+Gwint w płycie lub bez okrągłej ścianki wokół niego zachowuje swój rozmiar, aby śruba nadal pasowała. Gwint na ściance okrągłego ciała, na przykład słoika lub pokrywki, rośnie na średnicy razem z nim, gdy powiększasz grupę równo w obu kierunkach w poprzek osi. Jego skok pozostaje bez zmian. Zmień rozmiar obu połówek (słoika i pokrywki) tak samo, aby nadal do siebie pasowały. Jeśli chcesz ustawić średnicę ręcznie, otwórz grupę lub ją rozgrupuj, wybierz gwint i wpisz średnicę. Otwór gwintowany wycięty wprost w cienkim okrągłym pierścieniu, bez własnego otworu, także rośnie razem z pierścieniem.
 
 Więcej: [Zmiana rozmiaru grupy: otwory i małe części zostają](chapter:solids-and-holes#zmiana-rozmiaru-grupy-otwory-i-male-czesci-zostaja)
 
 ### Dlaczego mój otwór gwintowany jest mniejszy niż wpisany rozmiar?
 
-Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica.
+Szerokość pokazywana w widoku przy otworze gwintowanym obejmuje fazkę u wlotu, a ta jest szersza niż sam gwint. Jeśli wpiszesz tam 97,5 mm, gwint o skoku 2 mm będzie miał około 95,3 mm, a skok też się trochę zmieni. Wpisz rozmiar raczej w polu {{ui:prop.diameter}} w panelu właściwości, dla otworu i dla pasującej do niego śruby, a w polu {{ui:prop.pitch}} ustaw dla obu tę samą wartość. Wartość {{ui:prop.clearance}} zostanie wtedy dodana do otworu i go poszerzy, nigdy nie zwęzi. Mierzony między wierzchołkami gwintu każdy otwór gwintowany jest węższy niż jego średnica. Jeśli otwór jest z jednej strony węższy niż z drugiej, gwint jest stożkowy, często po rozmiarze rury NPT, którego wymiary później zmieniono. Kliknij {{ui:inspector.threadMakeStraight}} we właściwościach, dla otworu i dla śruby. {{ui:prop.clearance}} liczy się tylko dla typu {{ui:thread.bore}}: {{ui:thread.rod}} użyty jako otwór nie ma luzu. Wiersz pod polem {{ui:prop.diameter}} pokazuje obie szerokości, a {{ui:thread.counterpart}} dodaje pasującą część razem z luzem.
 
 Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
 
@@ -506,6 +512,14 @@ W oknie {{ui:editor.tool.hollow}} włącz {{ui:shell.floorOwn}} i ustaw {{ui:she
 
 Więcej: [Wypychanie ściany na zewnątrz lub do środka](chapter:select-and-arrange#wypychanie-sciany-na-zewnatrz-lub-do-srodka)
 
+### Jak zrobić wkład z przegródkami do szuflady?
+
+Dodaj pudełko nieco mniejsze niż wnętrze szuflady, kliknij {{ui:editor.tool.hollow}} i zostaw otwartą tylko ściankę {{ui:shell.side.top}}. Rozwiń {{ui:shell.extras}} i włącz {{ui:shell.dividers}}: w trybie {{ui:shell.dividersGrid}} ustawiasz, ile przegród idzie w poprzek i wzdłuż, w trybie {{ui:shell.dividersManual}} sam ustawiasz każdą ściankę, więc przegródki mogą mieć różne rozmiary. Potem kliknij {{ui:shell.apply}}. Aby później zmienić przegrody, ponownie otwórz {{ui:editor.tool.hollow}} na tym pudełku.
+
+Jeśli zaczynasz od pudełka zewnętrznego, zaznacz {{ui:shell.insert}}: przegrody stają się osobną tacką, która mieści się w środku. Szuflada z otwartym bokiem dostaje tylko luźną tackę bez przegród, dlatego do dzielonej szuflady wydrukuj wkład jako osobną część i włóż go do środka.
+
+Więcej: [Drążenie brył](chapter:edges-and-hollowing#drazenie-bryl)
+
 ### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
 
 Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na punkt obok elementu, oddalony od niego o tyle, ile ma wynosić promień pierścienia, albo przed otwarciem szyku kliknij ścianę w pobliżu tego punktu narzędziem {{ui:editor.tool.rotationPivot}}.
@@ -525,6 +539,8 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 {{ui:split.title}} tnie tylko to, co jest zaznaczone, a płaszczyzna zawsze przechodzi przez całość. Jeśli dach jest osobnym obiektem, zaznacz same ściany i je podziel; dach pozostanie w całości. Jeśli oba są w grupie, najpierw kliknij {{ui:editor.tool.ungroup}}.
 
 Jeśli dom jest jedną bryłą, najpierw odetnij dach: ustaw {{ui:split.orientation}} na **Z**, przesuń płaszczyznę tuż pod dach i podziel. Potem zaznacz tylko dolną część i podziel ją tam, gdzie chcesz. Aby wykonać drugie cięcie w poprzek pierwszego, zaznacz obie połowy.
+
+Aby ciąć tylko w jednym miejscu, na przykład odciąć figurce palec, użyj kształtu {{ui:shape.box}} jako narzędzia tnącego. Dodaj go, ustaw jako {{ui:inspector.hole}}, a potem umieść i obróć tak, by zakrywał wszystko poza cięciem i nic więcej: jego ściana jest płaszczyzną cięcia. Zaznacz model i {{ui:shape.box}} i kliknij {{ui:editor.tool.group}}. Aby zachować odcięty kawałek jako osobną część, zostaw {{ui:shape.box}} jako {{ui:inspector.solid}}, zaznacz oba, kliknij {{ui:editor.tool.cutOut}} z modelem jako {{ui:cutOut.host}}, włącz {{ui:cutOut.keepBoth}} i ustaw {{ui:cutOut.clearance}} na 0.
 
 Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
@@ -594,6 +610,12 @@ Narysuj każdy przekrój poprzeczny (wręgę) jako osobny szkic albo zaimportuj 
 
 Więcej: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#czesc-wspolna)
 
+### Jak zrobić puzzle z obrazka?
+
+Połóż obrazek jako obraz referencyjny na płaskiej płytce i kliknij {{ui:referenceImage.paint}} na jego karcie. Potem zaznacz płytkę i kliknij {{ui:editor.tool.jigsaw}}. Kolory zostają na elementach; dla kilku kolorów eksportuj jako 3MF.
+
+Więcej: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Czy mogę wydrukować bibliotekę kształtów?
 
 Tak. Sekcja [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu) pokazuje wszystkie kształty z biblioteki w ich działach, wraz z obrazkiem i nazwą. Przycisk nad nią drukuje samo zestawienie albo zapisuje je jako PDF, z linią pod każdym kształtem na własne notatki.
@@ -644,7 +666,7 @@ Więcej: [Dzielenie](chapter:solids-and-holes#dzielenie)
 
 ### Moje części nie pasują do siebie. Ile luzu potrzebują?
 
-Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej.
+Zwykle od 0,2 do 0,4 mm, zależnie od drukarki. Mierzy to test pasowania: wydrukuj małą płytkę z siedmioma otworami, znajdź najciaśniejszy otwór, w którym trzpień jeszcze się obraca, i wpisz tę wartość jako luz swojej drukarki. Nowe pokrywki, jaskółcze ogony i gwinty zaczynają wtedy od niej. Jeśli części w projekcie już wchodzą w siebie, kliknij parę na liście {{ui:editor.tool.clearance}}, a potem {{ui:fitPiece.make}}: powstanie tylko miejsce, które ma pasować, jako dwa małe kawałki do wydrukowania najpierw.
 
 Więcej: [Luz twojej drukarki: test pasowania](chapter:printing#luz-twojej-drukarki-test-pasowania)
 

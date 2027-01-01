@@ -76,6 +76,8 @@ Een vorm die schuin staat, zeg 45° gedraaid, wordt uitgelijnd op het kader erom
 
 De toets is [[L]]. [[Esc]] annuleert.
 
+Ben je zo ver ingezoomd dat een rij punten buiten het beeld of achter de eigenschappen zou liggen, dan gaat die naar een andere kant van de selectie; past de rij aan geen enkele kant, dan schuiven de punten naar de rand van het beeld. Wat elk punt doet, blijft hetzelfde.
+
 Houd [[Ctrl]] ingedrukt en klik op een zijpunt (links, rechts, voor, achter, boven of onder) om het midden van elke verplaatste vorm op die zijde van de referentie te zetten in plaats van dezelfde zijden gelijk te leggen — bijvoorbeeld een cilinder midden op de rechterrand van een blok zodat hij half uitsteekt. Zolang [[Ctrl]] is ingedrukt worden de zijpunten ringen met een punt erin en toont aanwijzen het voorbeeld; het middelpunt blijft zoals gewoonlijk. Op een tablet zet {{ui:align.middleSwitch}} naast de punten dezelfde modus aan tot je hem weer uitzet.
 
 ### Maten gelijk maken
@@ -216,10 +218,24 @@ Een warm in te drukken draadinzet wordt met een soldeerbout in een kunststof ond
 
 1. Kies de {{ui:threadInsert.size}} in het venster: M2 tot M8, de korte M3, M4 en M5, of 1/4-20. Met {{ui:threadInsert.custom}} typ je de gatdiameter en de lengte van de inzet; de wand die rond het gat moet blijven volgt uit de diameter. Het venster toont de diameter en diepte van het gat en die wand.
 2. Klik op de plek op het onderdeel. Een plat vlak werkt, en de buitenwand van een cilinder of buis ook; elke andere kromme wordt met een hint geweigerd. Een ring toont het gat: groen waar het onderdeel de wand naast het gat en de diepte erachter heeft die de inzet nodig heeft, rood waar een van beide tekortschiet. Rood zegt welke en hoeveel, en hoe breed het onderdeel rond het gat moet zijn.
-3. Verplaats de ring door over het onderdeel te slepen, of typ onder {{ui:threadInsert.position}} de afstand tot de linker- en de onderrand van een plat vlak. {{ui:threadInsert.center}} zet hem op het midden van het vlak, dat de paarse markering toont. Elke verplaatsing wordt opnieuw gemeten. {{ui:threadInsert.corner}} kiest de hoek waarvandaan de afstanden worden geteld, en {{ui:threadInsert.allCorners}} maakt er in elk van de vier hoeken een op die afstanden. Het venster {{ui:magnetPocket.title}} heeft beide ook; daar krijgt het onderdeel dat tegen het vlak ligt geen uitsparing als alle vier worden gemaakt.
+3. Verplaats de ring door over het onderdeel te slepen, of typ onder {{ui:threadInsert.position}} de afstand tot de linker- en de onderrand van een plat vlak. {{ui:threadInsert.center}} zet hem op het midden van het vlak, dat de paarse markering toont. Elke verplaatsing wordt opnieuw gemeten. {{ui:threadInsert.corner}} kiest de hoek waarvandaan de afstanden worden geteld. Wil je meer dan één gat, zie dan de volgende paragraaf.
 4. {{ui:threadInsert.repick}} kiest een andere plek en [[Esc]] sluit het gereedschap. Alleen {{ui:threadInsert.apply}} maakt het gat, en alleen waar de ring groen is. Daarna blijft het gereedschap open op het onderdeel, dus de volgende klik begint het volgende gat; {{ui:threadInsert.done}} sluit het. Is er niets geselecteerd, dan wacht het gereedschap tot je op het onderdeel klikt.
 
 Het gat is een gewone gatvorm, gegroepeerd met het lichaam, zoals de gaten van het gatenpatroon, en de CAD-kernel snijdt het als een echte cilinder, dus de boring is exact. {{ui:editor.tool.ungroup}} maakt het gat weer los. Het is zo diep als de inzet lang is en steekt een beetje uit het vlak, zodat het schoon opent. Een AI kan hetzelfde doen via de MCP-brug met `layerling_thread_insert` (zie het hoofdstuk [Bouwen met een AI (MCP)](chapter:ai-with-mcp)).
+
+## Meerdere gaten tegelijk
+
+De vensters {{ui:threadInsert.title}} en {{ui:magnetPocket.title}} maken om te beginnen één gat. Met {{ui:spots.arrangement}} zetten ze er meerdere neer, uitgaand van de plek waar je hebt geklikt, op een plat vlak of op de buitenwand van een cilinder of buis:
+
+- **{{ui:spots.arrangement.row}}:** stel in hoeveel. {{ui:spots.row.by.edges}} spreidt ze tussen de randen van het vlak, {{ui:spots.row.by.spacing}} bepaalt hoe ver ze uit elkaar liggen. De rij loopt in de lengte over het vlak tot je een andere {{ui:spots.row.angle}} kiest.
+- **{{ui:spots.arrangement.circle}}:** rond de plek, rond het {{ui:spots.circle.center.face}} of rond het midden van de rand ({{ui:spots.circle.center.round}}). Bij een ring is één klik ergens op de ring genoeg: de cirkel neemt het midden van de ring en loopt midden door de wand. {{ui:spots.circle.span}} onder 360° geeft een boog.
+- **{{ui:spots.arrangement.edge}}:** helemaal rond op dezelfde afstand van de rand, bijvoorbeeld voor een deksel op een doos met ronde hoeken, op aantal of op afstand, desgewenst met een gat op elke hoek.
+- **{{ui:threadInsert.allCorners}}:** op de afstanden van de gekozen plek.
+- **{{ui:spots.arrangement.round}}:** bij een cilinder of buis gaan de gaten om de wand heen en wijzen ze allemaal naar de as.
+
+Een ring geeft elke plek aan voordat er iets wordt gemaakt: groen past, rood niet, en het venster noemt de reden bij de nummers naast de rode ringen. Eén rode plek houdt alles tegen; vink {{ui:spots.leaveOut}} aan om de andere wel te maken. {{ui:spots.side}} herhaalt de gaten: {{ui:spots.side.opposite}} zet ze recht achter de eerste, {{ui:spots.side.faces}} zet ze op elk vlak dat je aanklikt, met dezelfde afstanden tot de gekozen hoek. Alle gaten samen zijn één stap, dus één keer ongedaan maken haalt ze allemaal weg. Bij meerdere magneetkamers krijgt het deel dat tegen het vlak ligt er geen.
+
+![Vier draadinzetten in de wand van een ring: één klik stelt het midden en de diameter van de cirkel voor.](shot:several-holes)
 
 ## Magneetkamer
 
@@ -233,6 +249,20 @@ Figuurschilders zetten kleine ronde magneten in de verbindingen van een figuur u
 ![Het venster van de magneetkamer: de ring geeft de plek van de magneet aan en de doorzichtige cilinder erbovenop krijgt dezelfde kamer.](shot:magnet-pocket)
 
 Elke kamer is een gewoon gat, gegroepeerd met zijn deel; {{ui:editor.tool.ungroup}} maakt het weer vrij. Houd voor het indrukken elk paar tegen elkaar zodat ze elkaar aantrekken, en markeer de buitenkant. Ook het gereedschap Splitsen heeft magneten als verbinding. Een AI doet hetzelfde met `layerling_magnet_pocket` (zie het hoofdstuk [AI met MCP](chapter:ai-with-mcp)).
+
+## Boormal
+
+Om een geprint onderdeel op hout of metaal te schroeven, moeten daar dezelfde gaten in. De {{ui:drillJig.title}} is een geprinte plaat met geleidegaten: je legt hem op het werkstuk, en hij brengt de boor naar de juiste plek en houdt hem recht. Het onderdeel waar je de mal van maakt, verandert niet. Wil je alleen gaten in een plank boren, teken dan een blok met de maten van de plank en maak de mal daarvan.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Selecteer één lichaam, open de vormenbibliotheek en klik onder {{ui:library.section.holes}} op {{ui:drillJig.title}}. Klik daarna op het vlak waar de mal op komt te liggen. Heeft dat vlak ronde gaten, dan neemt de mal die, of het nu draadinzetten zijn, een gatenpatroon, met de hand geplaatste gaten of die van een geïmporteerd onderdeel; met {{ui:drillJig.source.spots}} plaats je andere, in dezelfde opstellingen als hierboven. In het venster van de draadinzet opent {{ui:drillJig.fromSpots}} de mal met de plekken die je daar hebt ingesteld.
+2. {{ui:drillJig.use}} zegt waar het gat voor is, en {{ui:drillJig.size}} stelt de boor daarvoor in, voor M2 tot M8, #4-40 tot 5/16-18 en gangbare houtschroeven. {{ui:drillJig.use.own}} neemt elke boor. Met {{ui:drillJig.bushing}} worden de geleidegaten gemaakt voor stalen boorbussen die je erin drukt; het venster noemt de bus die bij je boor past.
+3. {{ui:drillJig.stop}} biedt aan wat bij het vlak past: aanslagen die over één of twee randen vallen, een pen voor een ronde opening of een kraag die om een schijf gaat. {{ui:drillJig.marks}} voegt dunne lijnen en inkepingen toe, om de mal op een kruis te leggen dat je op het werkstuk hebt afgetekend.
+4. {{ui:drillJig.thickness}} is de lengte waarover de boor wordt geleid; minstens twee keer de boordiameter houdt hem recht. {{ui:drillJig.label}} zet de maat op de bovenkant, en met {{ui:drillJig.screws}} maak je de mal vast waar je met een klem niet bij kunt. De rest staat onder {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} legt de mal naast het onderdeel, zoals hij zonder ondersteuning print. Wordt dit onderdeel op het werkstuk geschroefd en boor je van die kant, vink dan {{ui:drillJig.mirror}} aan: van daaruit gezien liggen de gaten in spiegelbeeld.
+
+Op de wand van een buis is de mal een zadel, en waar de gaten om de buis heen gaan een huls die je over het einde schuift. Probeer de boor in de eerste print: zit hij te strak, geef dan bij {{ui:drillJig.play}} iets meer. De mal is een gewone groep van blokken en cilinders, ook in een STEP-bestand exact, en {{ui:editor.tool.ungroup}} haalt hem uit elkaar. Een AI maakt er een met `layerling_drilling_jig` (zie het hoofdstuk [AI met MCP](chapter:ai-with-mcp)).
 
 ## Een vlak naar buiten of naar binnen trekken
 
@@ -309,4 +339,4 @@ Om een groot ontwerp lichter te maken zonder de hele geschiedenis kwijt te raken
 
 Zodra de hele geschiedenis ongeveer 200 MB bereikt, zegt een melding dat, één keer per ontwerp, met dezelfde knop {{ui:notice.projectHistoryTrimmedOpen}}. Een grote geschiedenis maakt opslaan traag en kan de browser aan zijn geheugengrens brengen. Het aantal stappen zegt er weinig over: een paar stappen die een nieuwe mesh maken, zoals een oppervlaktestructuur, wegen zwaarder dan honderden verplaatsingen. Een tweede, dringendere melding komt bij ongeveer 400 MB.
 
-Een klein balkje in het midden van de voettekst laat in één oogopslag zien hoe vol de geschiedenis of de opslag van de browser voor layerling is: het vult zich van groen via geel en oranje tot rood. Als je erop wijst zie je de cijfers; een klik opent deze lijst met stappen en hun grootte. In de focusmodus staat het onderaan in het beeld.
+Een klein balkje in het midden van de voettekst laat in één oogopslag zien hoe vol de geschiedenis of de opslag van de browser voor layerling is: het vult zich van groen via geel en oranje tot rood. Als je erop wijst zie je de cijfers; een klik opent deze lijst met stappen en hun grootte. In de focusmodus staat het onderaan in het beeld. Heb je het niet nodig, zet dan in de instellingen {{ui:workspace.memoryBar}} uit. Het komt vanzelf terug zodra het oranje wordt.

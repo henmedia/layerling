@@ -155,6 +155,10 @@
   "about": "Een gereedschap dat in het geselecteerde lichaam een kamer voor een magneet snijdt. Het wordt niet als vorm geplaatst.",
   "example": "Een magnetische afdekking zonder schroeven."
  },
+ "drillJig": {
+  "about": "Een gereedschap dat van de plekken of gaten op het geselecteerde lichaam een plaat met geleidegaten maakt. Het wordt niet als vorm geplaatst.",
+  "example": "De gaten voor een geprinte beugel in een plank boren."
+ },
  "thread": {
   "about": "Een draadstang, schroef, moer of getapt gat.",
   "example": "Een M8-knop en het bijpassende getapte gat."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Een glijlager in de maten van gangbare kogellagers: twee ringen zonder kogels, in zijn geheel geprint, die in elkaar draaien.",
   "example": "Een geprinte 608 om een spoel op een stang van 8 mm te laten draaien."
+ },
+ "tyre": {
+  "about": "Een band voor een modelauto, vrachtwagen of tractor, met maten op basis van een echte bandenmaat en een schaal, en met keuze uit meerdere profielen.",
+  "example": "Een terreinband 335/80 R20 op schaal 1:16 voor een modelvrachtwagen."
+ },
+ "rim": {
+  "about": "Een velg die bij de band past: spaken of een schijf, met naaf, bouten en een gat voor de as.",
+  "example": "Een vijfspaaks velg met een zeskant van 12 mm voor een RC-auto."
  },
  "stepperMotor": {
   "about": "Een NEMA 17-motor op ware grootte.",
@@ -355,6 +367,10 @@
   "about": "Een QR-code als printbaar lichaam.",
   "example": "De wifi-toegang voor gasten."
  },
+ "lightLetters": {
+  "about": "De onderdelen van een verlichte tekst: voor elke letter een behuizing met ruimte voor een ledstrip, en een lichtdoorlatend deksel voor de voorkant.",
+  "example": "De tekst OPEN voor het raam van een café."
+ },
  "star": {
   "about": "Een ster met 3 tot 32 punten.",
   "example": "Een piek voor de kerstboom."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Een fotolijst met een sierprofiel, ruimte voor glas en achterwand en sleutelgaten om hem op te hangen.",
   "example": "Een lijst voor een foto van 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Een foto als dunne plaat die de afbeelding toont als er licht doorheen schijnt: vlak, gebogen, als ronde lamp of als lantaarn met vier zijden.",
+  "example": "Een familiefoto als nachtlampje."
+ },
+ "lithophaneStand": {
+  "about": "Een lat met een sleuf voor een vlakke lithofaan, of een ronde of vierkante sokkel voor een lamp, met plaats voor een led-waxinelichtje of een E27- of E14-fitting.",
+  "example": "Een standaard voor een fotoplaat op de vensterbank."
  },
  "ruler": {
   "about": "Een meetgereedschap dat nooit geëxporteerd wordt.",

@@ -87,7 +87,7 @@ describe("audit gp20-06: settings file round-trip and malformed-field resilience
     ]);
     writeRibbonToolOrder({ combine: ["bundle", "group"] });
     writeRibbonFold({ surface: "always", arrange: "keep" });
-    writeViewBars({ viewBar: false, measureBar: true });
+    writeViewBars({ viewBar: false, measureBar: true, memoryBar: false });
     writeFavoriteTools({ ids: ["fillet", "shape-box"], floating: true, columns: 2, collapsed: true });
     setConfirmTabClose(true);
     writeWorkspaceProfiles(
@@ -134,7 +134,7 @@ describe("audit gp20-06: settings file round-trip and malformed-field resilience
     expect(readRibbonOrder()[0]).toBe("arrange");
     expect(readRibbonToolOrder()).toEqual({ combine: ["bundle", "group"] });
     expect(readRibbonFold()).toEqual({ surface: "always", arrange: "keep" });
-    expect(readViewBars()).toEqual({ viewBar: false, measureBar: true });
+    expect(readViewBars()).toEqual({ viewBar: false, measureBar: true, memoryBar: false });
     expect(readFavoriteTools()).toEqual({ ids: ["fillet", "shape-box"], floating: true, columns: 2, collapsed: true });
     expect(getConfirmTabClose()).toBe(true);
     expect(readWorkspaceProfiles(window.localStorage).map((p) => p.name)).toEqual(["Prusa"]);
@@ -190,7 +190,7 @@ describe("audit gp20-06: settings file round-trip and malformed-field resilience
     ]);
     writeRibbonToolOrder({ combine: ["bundle", "group"] });
     writeRibbonFold({ surface: "always" });
-    writeViewBars({ viewBar: false, measureBar: true });
+    writeViewBars({ viewBar: false, measureBar: true, memoryBar: false });
     writeFavoriteTools({ ids: ["fillet"], floating: true, columns: 2, collapsed: false });
     setConfirmTabClose(true);
     writeWorkspaceProfiles(
@@ -239,7 +239,7 @@ describe("audit gp20-06: settings file round-trip and malformed-field resilience
     expect(readRibbonOrder()[0]).toBe("arrange");
     expect(readRibbonToolOrder()).toEqual({ combine: ["bundle", "group"] });
     expect(readRibbonFold()).toEqual({ surface: "always" });
-    expect(readViewBars()).toEqual({ viewBar: false, measureBar: true });
+    expect(readViewBars()).toEqual({ viewBar: false, measureBar: true, memoryBar: false });
     expect(readFavoriteTools().ids).toEqual(["fillet"]);
     expect(getConfirmTabClose()).toBe(true);
     expect(readWorkspaceProfiles(window.localStorage).map((p) => p.name)).toEqual(["KeepMe"]);

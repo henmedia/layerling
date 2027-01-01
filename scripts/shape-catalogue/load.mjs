@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
+import { shownVersion } from "../../apps/web/src/lib/shownVersion.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,7 +30,7 @@ function shapeInspectorPlugin() {
  */
 export async function withCatalogue(use) {
   const readJson = (file) => JSON.parse(readFileSync(path.join(root, "docs/shape-catalogue", file), "utf8"));
-  const { version } = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+  const version = shownVersion(JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version);
   const server = await createServer({
     configFile: false,
     root,

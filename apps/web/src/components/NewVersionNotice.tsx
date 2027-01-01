@@ -4,6 +4,7 @@ import { RefreshCw } from "lucide-react";
 import { highlightsAfter } from "@/lib/newVersionWatch";
 import { localizedText, t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { useNewVersionNotice } from "@/lib/useNewVersionNotice";
 
 const RUNNING_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
@@ -20,7 +21,7 @@ export function NewVersionNotice() {
   return (
     <div className="new-version-notice" role="alertdialog" aria-labelledby="new-version-title" aria-describedby="new-version-body">
       <strong id="new-version-title">{reason === "mismatch" ? t("newVersion.titleMismatch") : t("newVersion.title")}</strong>
-      <p id="new-version-body">{reason === "mismatch" ? t("newVersion.bodyMismatch") : t("newVersion.body", { current: RUNNING_VERSION, latest: latest.version })}</p>
+      <p id="new-version-body">{reason === "mismatch" ? t("newVersion.bodyMismatch") : t("newVersion.body", { current: shownVersion(RUNNING_VERSION), latest: shownVersion(latest.version) })}</p>
       {news.length > 0 ? (
         <ul>
           {news.map((entry) => (

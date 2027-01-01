@@ -265,6 +265,8 @@ export function ShellPanel({
   const roofed = drawerOffered && !openSides.includes("top");
   // Without dividers the insert is a plain tray to lift out (Discussion #2193); Dividers then gives it compartments. It is
   // offered with the dividers, and by itself for a box open at one side as well as the top, where it is a drawer.
+  // Only a box with the top as its one open side has dividers: a drawer's tray is not told to switch them on.
+  const trayText = roofed ? t("shell.trayRoofHint") : stackOffered ? `${t("shell.trayHint")} ${t("shell.trayDividersHint")}` : t("shell.trayHint");
   const trayFields = gridCells === 0 && !(dividers && (dividers.manual === true || dividers.x + dividers.z > 0)) ? (<>
       <label className="edge-modifier-field offset-copy shell-insert">
         <input
@@ -277,7 +279,7 @@ export function ShellPanel({
             ? { ...(dividers ?? { x: 0, z: 0 }), insert: true }
             : dividers?.scoops?.length || dividers?.pockets?.length ? { ...dividers, insert: undefined } : null)}
         />
-        <span {...settingHintProps(t("shell.tray"), t(roofed ? "shell.trayRoofHint" : "shell.trayHint"))}>{t("shell.tray")}</span>
+        <span {...settingHintProps(t("shell.tray"), trayText)}>{t("shell.tray")}</span>
       </label>
       {dividers?.insert ? (<>
         <EdgeModifierSlider
@@ -310,7 +312,7 @@ export function ShellPanel({
             }}
           />
         ) : null}
-        <span className="shell-openings-summary">{t(roofed ? "shell.trayRoofHint" : "shell.trayHint")}</span>
+        <span className="shell-openings-summary">{trayText}</span>
         {shelf > 0 ? <span className="shell-openings-summary">{t("shell.trayOnShelfHint")}</span> : null}
         {/* In a box open at one side as well the tray is a drawer, with a knob to pull it out by (Discussion #2221). */}
         {shellDrawerOffered(openSides) ? (() => {

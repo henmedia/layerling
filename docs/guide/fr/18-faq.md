@@ -396,15 +396,21 @@ Pour que l'autre moitié puisse y glisser : en tant que trou, une {{ui:shape.dov
 
 Pour en savoir plus : [Queue d'aronde](chapter:threads-and-mechanics#queue-d-aronde)
 
+### Comment tourner les queues d’aronde quand je coupe une pièce ?
+
+Dans les réglages de la queue d’aronde, pas avec le plan : avec {{ui:split.connectors.dovetail}} choisi, désactivez {{ui:split.dovetailAutoTurn}} et réglez {{ui:split.dovetailTurn}}. 0 place les languettes dans la longueur, 90 en travers, et un angle intermédiaire les tourne d’autant. {{ui:split.connectorCount}} indique combien de languettes sont côte à côte. Tourner tout le modèle ne sert à rien, car la direction automatique suit la face de coupe.
+
+En savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
+
 ### Pourquoi mon filetage garde-t-il la même taille quand j'agrandis un groupe ?
 
-Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre.
+Un filetage dans une plaque ou sans paroi ronde autour de lui garde sa taille pour que la vis continue d'aller. Un filetage sur la paroi d'un corps rond, comme un pot ou un couvercle, change de diamètre avec lui lorsque vous agrandissez le groupe pareillement dans les deux directions perpendiculaires à son axe. Son pas reste le même. Redimensionnez les deux moitiés (pot et couvercle) de la même façon pour qu'elles s'emboîtent encore. Pour fixer le diamètre vous-même, ouvrez le groupe ou dissociez-le, sélectionnez le filetage et saisissez le diamètre. Un trou taraudé découpé directement dans un anneau rond et mince, sans alésage propre, grandit lui aussi avec l'anneau.
 
 Pour en savoir plus : [Redimensionner un groupe : garder trous et petites pièces](chapter:solids-and-holes#redimensionner-un-groupe-garder-trous-et-petites-pieces)
 
 ### Pourquoi mon trou taraudé mesure-t-il moins que la taille saisie ?
 
-La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre.
+La largeur affichée dans la vue sur un trou taraudé comprend le chanfrein de l'entrée, qui est plus large que le filetage lui-même. Si vous y saisissez 97,5 mm, un filetage au pas de 2 mm mesure environ 95,3 mm, et le pas change un peu lui aussi. Saisissez plutôt la taille dans {{ui:prop.diameter}}, dans le panneau des propriétés, pour le trou et pour la vis correspondante, et donnez aux deux la même valeur dans {{ui:prop.pitch}}. La valeur de {{ui:prop.clearance}} s'ajoute alors au trou et l'élargit, elle ne le rétrécit jamais. Mesuré entre les pointes du filetage, tout trou taraudé est plus étroit que son diamètre. Si le trou est plus étroit à un bout qu'à l'autre, le filetage est conique, souvent parce qu'il vient d'une taille de tube NPT dont les mesures ont été modifiées ensuite. Cliquez sur {{ui:inspector.threadMakeStraight}} dans les propriétés, pour le trou et pour la vis. La valeur de {{ui:prop.clearance}} ne compte que pour {{ui:thread.bore}} : une {{ui:thread.rod}} utilisée comme trou n'a aucun jeu. La ligne sous {{ui:prop.diameter}} montre les deux largeurs, et {{ui:thread.counterpart}} ajoute une pièce qui va avec, jeu compris.
 
 Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
 
@@ -506,6 +512,14 @@ Dans la fenêtre {{ui:editor.tool.hollow}}, activez {{ui:shell.floorOwn}} et ré
 
 Pour en savoir plus : [Tirer une face vers l'extérieur ou l'intérieur](chapter:select-and-arrange#tirer-une-face-vers-l-exterieur-ou-l-interieur)
 
+### Comment faire un insert à compartiments pour un tiroir ?
+
+Ajoutez une boîte un peu plus petite que l'intérieur du tiroir, cliquez sur {{ui:editor.tool.hollow}} et ne laissez ouverte que la face {{ui:shell.side.top}}. Dépliez {{ui:shell.extras}} et activez {{ui:shell.dividers}} : avec {{ui:shell.dividersGrid}}, vous réglez combien il y en a en largeur et en longueur ; avec {{ui:shell.dividersManual}}, vous placez chaque paroi vous-même, les compartiments peuvent donc différer en taille. Cliquez ensuite sur {{ui:shell.apply}}. Pour modifier les séparateurs plus tard, rouvrez {{ui:editor.tool.hollow}} sur cette boîte.
+
+Si vous partez plutôt de la boîte extérieure, cochez {{ui:shell.insert}} : les séparateurs deviennent un plateau séparé qui tient à l'intérieur. Un tiroir ouvert sur un côté n'accepte qu'un plateau amovible sans séparateurs ; pour un tiroir divisé, imprimez donc l'insert comme pièce à part et posez-le dedans.
+
+Pour en savoir plus : [Évider des corps](chapter:edges-and-hollowing#evider-des-corps)
+
 ### Pourquoi les copies d'un motif circulaire sont-elles si éloignées ?
 
 Un motif circulaire fait tourner les copies autour d'un centre, et la distance entre la pièce et ce centre est le rayon. Si vous ne définissez pas de pivot de rotation, le centre est le milieu du plateau. Une pièce éloignée du milieu obtient donc un grand cercle. Pour un anneau serré, mettez {{ui:array.centerX}} et {{ui:array.centerY}} du motif sur un point à côté de la pièce, à une distance d'elle égale au rayon voulu pour l'anneau, ou cliquez sur une face près de ce point avec {{ui:editor.tool.rotationPivot}} avant d'ouvrir le motif.
@@ -525,6 +539,8 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 {{ui:split.title}} ne coupe que ce qui est sélectionné, et le plan le traverse toujours entièrement. Si le toit est un objet à part, sélectionnez uniquement les murs et divisez-les ; le toit reste entier. Si les deux sont dans un groupe, cliquez d'abord sur {{ui:editor.tool.ungroup}}.
 
 Si la maison est un seul corps, séparez d'abord le toit : réglez {{ui:split.orientation}} sur **Z**, placez le plan juste sous le toit et divisez. Sélectionnez ensuite uniquement la partie inférieure et divisez-la où vous voulez. Pour une deuxième coupe qui croise la première, sélectionnez les deux moitiés.
+
+Pour ne couper qu’à un seul endroit, par exemple un doigt d’une figurine, utilisez la forme {{ui:shape.box}} comme outil de coupe. Ajoutez-la, réglez-la sur {{ui:inspector.hole}}, puis placez-la et tournez-la de sorte qu’elle couvre tout ce qui est au-delà de la coupe et rien d’autre : sa face est le plan de coupe. Sélectionnez le modèle et la forme {{ui:shape.box}}, puis cliquez sur {{ui:editor.tool.group}}. Pour garder le morceau coupé comme pièce à part, laissez la forme {{ui:shape.box}} sur {{ui:inspector.solid}}, sélectionnez les deux, cliquez sur {{ui:editor.tool.cutOut}} avec le modèle comme {{ui:cutOut.host}}, activez {{ui:cutOut.keepBoth}} et réglez {{ui:cutOut.clearance}} sur 0.
 
 Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
@@ -594,6 +610,12 @@ Dessinez chaque section (couple) comme une esquisse à part ou importez-la en SV
 
 Pour en savoir plus : [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### Comment transformer une image en puzzle ?
+
+Posez l'image comme image de référence sur une plaque plate et cliquez sur {{ui:referenceImage.paint}} sur sa carte. Sélectionnez ensuite la plaque et cliquez sur {{ui:editor.tool.jigsaw}}. Les couleurs restent sur les pièces ; pour plusieurs couleurs, exportez en 3MF.
+
+Pour en savoir plus : [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Puis-je imprimer la bibliothèque de formes ?
 
 Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il) regroupe toutes les formes de la bibliothèque dans leurs sections avec leur image et leur nom. Le bouton au-dessus imprime la fiche seule ou l'enregistre en PDF, avec une ligne sous chaque forme pour vos propres notes.
@@ -644,7 +666,7 @@ Pour en savoir plus : [Fractionnement](chapter:solids-and-holes#fractionnement)
 
 ### Mes pièces ne s'emboîtent pas. De quel jeu ont-elles besoin ?
 
-En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur.
+En général de 0,2 à 0,4 mm, selon l'imprimante. Le test d'ajustement le mesure : imprimez la petite plaque à sept trous, trouvez le trou le plus serré dans lequel la tige tourne encore, et saisissez cette valeur comme jeu de votre imprimante. Les nouveaux couvercles, queues d'aronde et filetages partent ensuite de cette valeur. Si les pièces sont déjà emboîtées dans votre design, choisissez la paire dans la liste de {{ui:editor.tool.clearance}} et cliquez sur {{ui:fitPiece.make}} : seul l'endroit qui doit s'ajuster est découpé, en deux petites pièces à imprimer d'abord.
 
 Pour en savoir plus : [Le jeu de votre imprimante : le test d'ajustement](chapter:printing#le-jeu-de-votre-imprimante-le-test-d-ajustement)
 

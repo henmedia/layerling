@@ -9,6 +9,7 @@ import type { SnapFitFields } from "@/lib/snapFit";
 import type { RibFields } from "@/lib/rib";
 import type { PipeClampFields } from "@/lib/pipeClamp";
 import type { FrameSolidFields } from "@/lib/pictureFrame/frameSolid";
+import type { LithophaneStandSolidFields } from "@/lib/lithophane/standSolid";
 import type { PattiesSolidFields } from "@/lib/pattiesSolid";
 import type { SkadisCadPart } from "@/lib/skadisGeometry";
 import type { ArchSolidPlan } from "@/lib/archPartSolid";
@@ -18,6 +19,8 @@ import type { BrailleSettings } from "@/lib/braille";
 import type { EggFields } from "@/lib/eggPlan";
 import type { LatticeTowerFields } from "@/lib/latticeTower";
 import type { PanelScaleSolidFields } from "@/lib/panelScaleSolid";
+import type { WheelFields } from "@/lib/modelWheel";
+import type { TyreGlyph } from "@/lib/modelWheelPlan";
 import type { MarbleTrackFields } from "@/lib/marbleTrack";
 import type { ShapedCylinderSolidFields } from "@/lib/shapedCylinderSettings";
 import type { TurningKnobFields } from "@/lib/turningKnob";
@@ -547,6 +550,9 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelCorner?: GridfinityLabelCorner;
   gridfinityLabelCornerSize?: number;
   gridfinityLabelSwap?: boolean;
+  gridfinityLabelCatch?: boolean;
+  gridfinityLabelCatchShelf?: number;
+  gridfinityLabelCatchWall?: number;
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
@@ -627,6 +633,7 @@ export type CadModifierEnclosurePart = (
   | { kind: "snapFit"; fields: SnapFitFields }
   | { kind: "latch"; fields: LatchFields }
   | { kind: "pictureFrame"; fields: FrameSolidFields }
+  | { kind: "lithophaneStand"; fields: LithophaneStandSolidFields }
   | { kind: "patties"; fields: PattiesSolidFields }
   | { kind: "skadis"; fields: SkadisCadPart }
   | { kind: "archPart"; fields: ArchSolidPlan }
@@ -635,6 +642,8 @@ export type CadModifierEnclosurePart = (
   | { kind: "marbleTrack"; fields: MarbleTrackFields; stretch?: [number, number, number] }
   | { kind: "latticeTower"; fields: LatticeTowerFields; stretch?: [number, number, number] }
   | { kind: "panelScale"; fields: PanelScaleSolidFields }
+  | { kind: "tyre"; fields: WheelFields; glyphs: TyreGlyph[]; stretch?: [number, number, number] }
+  | { kind: "rim"; fields: WheelFields; stretch?: [number, number, number] }
   | { kind: "cagedLadder"; fields: CagedLadderSolidFields }
   | { kind: "brick"; fields: BrickSettings }
   | { kind: "braille"; fields: BrailleSettings }

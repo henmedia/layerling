@@ -155,6 +155,10 @@
   "about": "Un outil qui creuse dans le corps sélectionné un logement pour un aimant. Il ne se place pas comme une forme.",
   "example": "Un capot magnétique sans vis."
  },
+ "drillJig": {
+  "about": "Un outil qui fait une plaque avec des trous de guidage à partir des emplacements ou des trous du corps sélectionné. Il ne se place pas comme une forme.",
+  "example": "Percer dans une planche les trous d'un support imprimé."
+ },
  "thread": {
   "about": "Une tige filetée, une vis, un écrou ou un trou taraudé.",
   "example": "Un bouton M8 et le trou taraudé assorti."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Un palier lisse aux dimensions des roulements à billes courants : deux bagues sans billes, imprimées en place, qui tournent l'une dans l'autre.",
   "example": "Un 608 imprimé pour faire tourner une bobine sur une tige de 8 mm."
+ },
+ "tyre": {
+  "about": "Un pneu pour une maquette de voiture, de camion ou de tracteur, dimensionné d'après une vraie taille de pneu et une échelle, avec plusieurs dessins de sculptures au choix.",
+  "example": "Un pneu tout-terrain 335/80 R20 au 1:16 pour une maquette de camion."
+ },
+ "rim": {
+  "about": "Une jante qui va avec le pneu : branches ou disque, avec moyeu, boulons et trou pour l'axe.",
+  "example": "Une jante à cinq branches avec un hexagone de 12 mm pour une voiture RC."
  },
  "stepperMotor": {
   "about": "Un moteur NEMA 17 aux dimensions réelles.",
@@ -355,6 +367,10 @@
   "about": "Un code QR sous forme de corps imprimable.",
   "example": "L'accès Wi-Fi pour les invités."
  },
+ "lightLetters": {
+  "about": "Les pièces d'une enseigne lumineuse : pour chaque lettre, un boîtier avec de la place pour un ruban LED et un couvercle clair pour le devant.",
+  "example": "Une enseigne OPEN pour la vitrine d'un café."
+ },
  "star": {
   "about": "Une étoile de 3 à 32 branches.",
   "example": "Une cime de sapin."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Un cadre photo avec moulure, place pour la vitre et le fond, et trous de serrure pour l'accrocher.",
   "example": "Un cadre pour une photo de 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Une photo sous forme de plaque mince qui montre l'image quand la lumière la traverse : plate, courbe, en lampe ronde ou en lanterne à quatre côtés.",
+  "example": "Une photo de famille en veilleuse."
+ },
+ "lithophaneStand": {
+  "about": "Une barre avec une fente pour une lithophanie plate, ou un socle rond ou carré pour une lampe, avec de la place pour une bougie chauffe-plat LED ou une douille E27 ou E14.",
+  "example": "Un support pour une plaque photo sur le rebord de la fenêtre."
  },
  "ruler": {
   "about": "Un outil de mesure qui n'est jamais exporté.",

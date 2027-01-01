@@ -26,6 +26,10 @@ describe("what the lid panel asks for", () => {
     const latched = lidPanelAsk(normalizeLidOptions({ type: "plug", latches: 2, latchBack: true, hinge: true, latchInPlace: true, stackTop: true }, LID_DEFAULTS));
     expect(latched.latchBack).toBe(false);
     expect(latched.latchInPlace).toBe(false);
+    // Leaving out the foot goes with a stacking top that has one (Issue #3297).
+    for (const [type, stackTop, asked] of [["plug", true, true], ["screw", true, true], ["flat", true, false], ["cap", false, false], ["slide", true, false]] as const) {
+      expect(lidPanelAsk(normalizeLidOptions({ type, stackTop, stackNoFoot: true }, LID_DEFAULTS)).stackNoFoot, `${type} ${stackTop}`).toBe(asked);
+    }
   });
 
   it("keeps everything the panel shows as it is", () => {

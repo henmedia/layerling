@@ -197,6 +197,29 @@ Die Karte {{ui:qrCode.title}} oben in seinen Einstellungen enthält den Text. Ä
 
 Scanne den Code vor dem Druck mit deinem Handy, und nach dem Druck noch einmal. Dunkel auf hell liest sich am besten; einen hellen Code auf dunkler Platte liest nicht jedes Handy.
 
+## Leuchtbuchstaben
+
+{{ui:shape.lightLetters}} macht die Teile einer Leuchtschrift: den Namen eines Ladens, OPEN für das Café, den Namen eines Kindes über dem Bett. Jeder Buchstabe wird ein Gehäuse, innen hohl mit Platz für einen LED-Streifen, und eine helle Abdeckung, die vorne daraufkommt.
+
+Wähle {{ui:shape.lightLetters}} in der Formenbibliothek, tippe deine Wörter unter {{ui:lightLetters.text}} ein und such eine Schriftart aus. Auch deine eigenen Schriftarten gehen, und mit der Eingabetaste beginnt eine neue Zeile. Das Bild zeigt die Schrift beleuchtet: Die Punkte sind die LEDs, durch die Öffnungen zwischen den Buchstaben läuft das Kabel, und Striche, die für deinen Streifen zu schmal sind, werden rot. Ein Hinweis darunter nennt diese Buchstaben und sagt, ab welcher Buchstabenhöhe der Streifen überall passt.
+
+![Das Fenster für Leuchtbuchstaben: das Wort eingetippt, und die Schrift beleuchtet im Bild mit dem Weg ihres LED-Streifens.](shot:light-letters)
+
+Statt eines Textes kannst du einen {{ui:lightLetters.source.outline}} nehmen: Wähle zuerst einen flachen Körper aus, zum Beispiel ein Herz, eine Skizze oder ein importiertes Logo, und klicke auf {{ui:lightLetters.useSelection}}, oder wähle eine SVG-Datei.
+
+- **{{ui:lightLetters.depth}}:** Man sieht die LEDs als einzelne Punkte, wenn sie zu nah an der Abdeckung sind. Als Faustregel sollte die Abdeckung mindestens so weit von den LEDs weg sein wie die LEDs voneinander: etwa 17 mm bei 60 LEDs je Meter, 8 mm bei 120. COB-Streifen haben keine sichtbaren Punkte und dürfen näher sein. Der Hinweis unter dem Bild rechnet es für deine Schrift aus.
+- **{{ui:lightLetters.section.cover}}:** {{ui:lightLetters.cover.on}}, dann leuchtet auch ihre Kante, oder bündig {{ui:lightLetters.cover.in}} mit einem dunklen Rand. Drucke sie in weißem oder durchscheinendem Filament, 1 bis 2 mm dick. {{ui:lightLetters.cover.fused}} ist für Drucker mit mehreren Farben: Abdeckung und Wand werden ein Teil, und die Rückwand mit dem Streifen wird von hinten eingedrückt.
+- **{{ui:lightLetters.clearance}}** und **{{ui:lightLetters.grip}}:** Der Platz beginnt mit dem Spiel deines Druckers, sobald du es mit der [Passprobe](chapter:printing) gemessen hast. Kleine Rippen an der Abdeckung halten sie ohne Kleber. Drucke zuerst einen Buchstaben: Sitzt die Abdeckung zu fest, gib ihr mehr Platz, ist sie locker, mehr Klemmung.
+- **{{ui:lightLetters.section.strip}}:** Wähle seine Breite; die meisten sind 8 oder 10 mm breit. Flach liegend leuchtet er gerade auf die Abdeckung, aber ein gewöhnlicher Streifen biegt sich nicht zur Seite, also schneide ihn in den Bögen an seinen Marken. {{ui:lightLetters.stripPlace.wall}} folgt er jeder Kurve und passt in dünnere Buchstaben. Eine Rille oder niedrige Leisten können zeigen, wo er hinkommt. In einer breiten Form wie einem Herz läuft er in mehreren Reihen.
+- **{{ui:lightLetters.section.mounting}}:** Ein Loch für das Kabel im ersten oder in jedem Buchstaben, Öffnungen von Buchstabe zu Buchstabe und Schraub- oder Schlüssellöcher in der Rückwand. {{ui:lightLetters.base}} verbindet die Buchstaben mit einer Leiste dahinter, mit einer Platte, die ihrer Kontur folgt, oder mit einem Rechteck; ohne ist jeder Buchstabe ein eigener Körper, das passt für Schriften, die größer als das Druckbett sind.
+- **Eigene Plätze:** Die blauen Punkte im Bild sind das Kabelloch und die Befestigungslöcher. Zieh einen dorthin, wo du ihn willst, oder wähle ihn aus und nimm die Pfeiltasten. Ein Kabelloch auf einer Wand kommt durch diese Wand heraus, so geht das Kabel auch zur Seite oder nach unten. {{ui:lightLetters.addCable}} und {{ui:lightLetters.addMount}} fügen eines hinzu, ein Doppelklick entfernt eines, und {{ui:lightLetters.placesReset}} überlässt die Plätze wieder dem Programm.
+- **{{ui:lightLetters.section.stand}}:** für eine Schrift, die auf einem Regal oder einer Theke steht. {{ui:lightLetters.stand.each}} lässt dich die Buchstaben frei aufstellen, {{ui:lightLetters.stand.linked}} greifen seitlich mit Schwalbenschwänzen ineinander, und {{ui:lightLetters.stand.whole}} trägt das ganze Wort. Die Buchstaben werden von hinten mit einem Schwalbenschwanz eingeschoben, mit demselben Spiel wie die Abdeckungen. Der Sockel ist hohl: Das Kabel läuft durch den Fuß des Buchstabens nach unten und durch eine Kerbe am unteren Rand hinaus. Mit {{ui:lightLetters.standScrews}} bekommt er Löcher, um ihn auf einem Brett zu befestigen. Das kleine Bild zeigt ihn von oben, auch dort ziehst du die Punkte.
+- **{{ui:lightLetters.layout}}:** {{ui:lightLetters.layout.print}} legt jedes Teil flach hin, fertig für den Slicer. {{ui:lightLetters.layout.assembled}} zeigt die fertige Schrift.
+
+{{ui:lightLetters.ok}} baut die Teile als exakte CAD-Körper in einem Bündel. In einer 3MF- oder STEP-Datei sind es einzelne Körper, die Gehäuse dunkel und die Abdeckungen hell. Die Schrift behält ihre Einstellungen: {{ui:lightLetters.edit}} in ihren Eigenschaften öffnet das Fenster wieder und macht sie an ihrem Platz neu.
+
+Ein paar Tipps zum Bauen: Ein dunkles oder schwarzes Gehäuse hält das Licht drinnen, ein weißer Streifen unter einer weißen Abdeckung ist am hellsten. Lege den Streifen ein, bevor du die Abdeckungen aufdrückst, und probiere ihn vorher aus. Nimm nur Streifen mit Kleinspannung (5, 12 oder 24 V) und ein passendes Netzteil, nie Netzspannung in einem gedruckten Gehäuse. PLA wird bei etwa 55 °C weich; für helle Streifen, ein warmes Schaufenster oder draußen ist PETG oder ASA die bessere Wahl.
+
 ## Text auf dem Kreisbogen
 
 Soll die Beschriftung nicht gerade laufen, sondern dem Rand einer Münze, eines Deckels oder eines Rings folgen? Dafür gibt es die Einstellung {{ui:prop.textCurved}}.

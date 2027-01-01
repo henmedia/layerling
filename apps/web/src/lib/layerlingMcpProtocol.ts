@@ -123,6 +123,8 @@ export type LayerlingMcpShapeSummary = {
   lidFor?: string;
   insertFor?: string;
   vaseAssembled?: number;
+  /** A tyre or a rim: what is built differently from its settings or left out, and how it prints (wheelNotes). */
+  wheelNotes?: string[];
   layeredText?: boolean;
   layeredIcon?: boolean;
   qrCode?: WorkplaneShape["qrCode"];
@@ -136,6 +138,8 @@ export type LayerlingMcpShapeSummary = {
   frenchCleat?: WorkplaneShape["frenchCleat"];
   /** A tool insert (Discussion #2427): the settings it was made with, and how many pockets it has. */
   toolInsert?: { settings: NonNullable<WorkplaneShape["toolInsert"]>["settings"]; pockets: number };
+  /** A sign of light letters: the settings it was made with, and whether it was made from an outline. */
+  lightLetters?: { settings: NonNullable<WorkplaneShape["lightLetters"]>["settings"]; outline?: true };
   /** A surface texture: its settings, the masks as a count, and whether it can still be changed. */
   surfaceTexture?: Record<string, unknown> & { masks: number; changeable: boolean };
   surfaceTextureLayers?: { pattern: unknown; faces: number; region?: number }[];
@@ -206,6 +210,7 @@ export type LayerlingMcpCommandName =
   | "perforate_face"
   | "thread_insert"
   | "magnet_pocket"
+  | "drilling_jig"
   | "sweep_sketch"
   | "push_face"
   | "paint_object"
@@ -284,6 +289,7 @@ export type LayerlingMcpCommandName =
   | "layer_icon"
   | "create_qr_code"
   | "create_tool_insert"
+  | "create_light_letters"
   | "create_sbc_board"
   | "create_fan"
   | "create_stepper_motor"
@@ -405,10 +411,10 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 }
 
 /** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
-const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickWall"]);
+const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickPlayBore", "brickWall"]);
 
 /** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
-const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "texture_surface"]);
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "create_light_letters", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "drilling_jig", "texture_surface", "jigsaw_puzzle", "fit_piece"]);
 
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);

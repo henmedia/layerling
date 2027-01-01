@@ -155,6 +155,10 @@
   "about": "Orodje, ki v izbrano telo izreže žep za magnet. Ne postavlja se kot oblika.",
   "example": "Magnetni pokrov brez vijakov."
  },
+ "drillJig": {
+  "about": "Orodje, ki iz mest ali lukenj na izbranem telesu naredi ploščo z vodilnimi luknjami. Ne postavlja se kot oblika.",
+  "example": "Vrtanje lukenj za natisnjen nosilec v desko."
+ },
  "thread": {
   "about": "Navojna palica, vijak, matica ali luknja z navojem.",
   "example": "Gumb M8 in ustrezna luknja z navojem."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Drsni ležaj v merah običajnih krogličnih ležajev: dva obroča brez kroglic, natisnjena v enem kosu, ki se vrtita drug v drugem.",
   "example": "Natisnjen ležaj 608 za vrtenje koluta na 8 mm palici."
+ },
+ "tyre": {
+  "about": "Pnevmatika za model avtomobila, tovornjaka ali traktorja, z merami po pravi dimenziji pnevmatike in merilu ter z več vzorci profila na izbiro.",
+  "example": "Terenska pnevmatika 335/80 R20 v merilu 1:16 za model tovornjaka."
+ },
+ "rim": {
+  "about": "Platišče, ki se ujema s pnevmatiko: kraki ali disk, s pestom, vijaki in luknjo za os.",
+  "example": "Petkrako platišče s šesterokotnikom 12 mm za RC-avtomobil."
  },
  "stepperMotor": {
   "about": "Motor NEMA 17 v resnični velikosti.",
@@ -355,6 +367,10 @@
   "about": "Koda QR kot natisljivo telo.",
   "example": "Dostop do Wi-Fi za goste."
  },
+ "lightLetters": {
+  "about": "Deli svetlobnega napisa: za vsako črko ohišje s prostorom za LED-trak in svetel pokrov za sprednjo stran.",
+  "example": "Napis OPEN za izložbo kavarne."
+ },
  "star": {
   "about": "Zvezda s 3 do 32 kraki.",
   "example": "Vrh za novoletno jelko."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Okvir za sliko s profilirano letvijo, prostorom za steklo in hrbtno ploščo ter ključavničnimi odprtinami za obešanje.",
   "example": "Okvir za fotografijo 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Fotografija kot tanka plošča, ki pokaže sliko, ko skoznjo sije svetloba: ravna, ukrivljena, kot okrogla svetilka ali kot laterna s štirimi stranicami.",
+  "example": "Družinska fotografija kot nočna lučka."
+ },
+ "lithophaneStand": {
+  "about": "Letev z režo za ravno litofanijo oziroma okrogel ali kvadraten podstavek svetilke, s prostorom za čajno LED-lučko ali grlo E27 ali E14.",
+  "example": "Stojalo za ploščo s fotografijo na okenski polici."
  },
  "ruler": {
   "about": "Merilno orodje, ki se nikoli ne izvozi.",

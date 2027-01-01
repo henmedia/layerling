@@ -155,6 +155,10 @@
   "about": "O unealtă care taie în corpul selectat un locaș pentru un magnet. Nu se așază ca formă.",
   "example": "Un capac magnetic fără șuruburi."
  },
+ "drillJig": {
+  "about": "O unealtă care face o placă cu găuri de ghidare din locurile sau găurile de pe corpul selectat. Nu se așază ca formă.",
+  "example": "Găurirea unei scânduri pentru un suport printat."
+ },
  "thread": {
   "about": "O tijă filetată, un șurub, o piuliță sau o gaură filetată.",
   "example": "Un buton M8 și gaura filetată potrivită."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Un lagăr de alunecare în dimensiunile rulmenților cu bile obișnuiți: două inele fără bile, imprimate gata asamblate, care se rotesc unul în altul.",
   "example": "Un 608 imprimat pentru a roti o bobină pe o tijă de 8 mm."
+ },
+ "tyre": {
+  "about": "O anvelopă pentru o machetă de mașină, camion sau tractor, cu mărimea calculată dintr-o dimensiune reală de anvelopă și o scară, cu mai multe modele de profil la alegere.",
+  "example": "O anvelopă de teren 335/80 R20 la scara 1:16 pentru o machetă de camion."
+ },
+ "rim": {
+  "about": "O jantă care se potrivește cu anvelopa: spițe sau disc, cu butuc, șuruburi și gaură pentru ax.",
+  "example": "O jantă cu cinci spițe și hexagon de 12 mm pentru o mașină RC."
  },
  "stepperMotor": {
   "about": "Un motor NEMA 17 la scară reală.",
@@ -355,6 +367,10 @@
   "about": "Un cod QR ca corp imprimabil.",
   "example": "Accesul la Wi-Fi pentru musafiri."
  },
+ "lightLetters": {
+  "about": "Piesele unei inscripții luminoase: pentru fiecare literă o carcasă cu loc pentru banda LED și un capac deschis la culoare pentru față.",
+  "example": "O inscripție OPEN pentru vitrina unei cafenele."
+ },
  "star": {
   "about": "O stea cu 3 până la 32 de colțuri.",
   "example": "Un vârf pentru bradul de Crăciun."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "O ramă foto cu profil, loc pentru geam și spate și găuri tip cheie pentru agățare.",
   "example": "O ramă pentru o fotografie de 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "O fotografie sub formă de placă subțire care arată imaginea când lumina trece prin ea: plată, curbată, ca lampă rotundă sau ca felinar cu patru laturi.",
+  "example": "O fotografie de familie ca lumină de noapte."
+ },
+ "lithophaneStand": {
+  "about": "O bară cu o fantă pentru o litofanie plată sau un postament rotund ori pătrat pentru o lampă, cu loc pentru o lumânare pastilă LED sau o dulie E27 ori E14.",
+  "example": "Un suport pentru o placă cu fotografie pe pervaz."
  },
  "ruler": {
   "about": "O unealtă de măsurare care nu se exportă niciodată.",

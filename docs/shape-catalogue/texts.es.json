@@ -155,6 +155,10 @@
   "about": "Una herramienta que abre en el cuerpo seleccionado un alojamiento para un imán. No se coloca como una forma.",
   "example": "Una cubierta magnética sin tornillos."
  },
+ "drillJig": {
+  "about": "Una herramienta que hace una placa con orificios de guía a partir de los puntos u orificios del cuerpo seleccionado. No se coloca como una forma.",
+  "example": "Taladrar en una tabla los orificios para un soporte impreso."
+ },
  "thread": {
   "about": "Una varilla roscada, un tornillo, una tuerca o un agujero roscado.",
   "example": "Un pomo M8 y el agujero roscado correspondiente."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Un cojinete liso con las medidas de los rodamientos de bolas habituales: dos anillos sin bolas, impresos ya montados, que giran uno dentro del otro.",
   "example": "Un 608 impreso para que una bobina gire sobre una varilla de 8 mm."
+ },
+ "tyre": {
+  "about": "Un neumático para una maqueta de coche, camión o tractor, cuyo tamaño sale de una medida real de neumático y de una escala, con varios dibujos a elegir.",
+  "example": "Un neumático todoterreno 335/80 R20 a escala 1:16 para una maqueta de camión."
+ },
+ "rim": {
+  "about": "Una llanta que encaja con el neumático: radios o disco, con cubo, tornillos y agujero para el eje.",
+  "example": "Una llanta de cinco radios con un hexágono de 12 mm para un coche RC."
  },
  "stepperMotor": {
   "about": "Un motor NEMA 17 a tamaño real.",
@@ -355,6 +367,10 @@
   "about": "Un código QR como cuerpo imprimible.",
   "example": "El acceso Wi-Fi para los invitados."
  },
+ "lightLetters": {
+  "about": "Las piezas de un letrero luminoso: para cada letra, una carcasa con sitio para una tira LED y una tapa clara para el frente.",
+  "example": "Un letrero OPEN para el escaparate de una cafetería."
+ },
  "star": {
   "about": "Una estrella de 3 a 32 puntas.",
   "example": "La estrella para la punta del árbol de Navidad."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Un marco de fotos con moldura, espacio para cristal y trasera, y ojos de cerradura para colgarlo.",
   "example": "Un marco para una foto de 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Una foto en forma de placa fina que muestra la imagen cuando la luz la atraviesa: plana, curva, como lámpara redonda o como farol de cuatro lados.",
+  "example": "Una foto familiar como luz de noche."
+ },
+ "lithophaneStand": {
+  "about": "Una barra con una ranura para una litofanía plana, o una base redonda o cuadrada para una lámpara, con sitio para una vela de té LED o un portalámparas E27 o E14.",
+  "example": "Un soporte para una placa con foto en el alféizar."
  },
  "ruler": {
   "about": "Una herramienta de medición que nunca se exporta.",

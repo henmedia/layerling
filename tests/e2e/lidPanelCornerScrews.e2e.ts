@@ -95,7 +95,7 @@ describe("the lid's panel with screws in the corners (Discussion #1938)", () => 
     act(() => checkbox(panel, "Hinge")!.click());
     expect(changes.at(-1)).toEqual({ hinge: true, cornerScrews: false });
     act(() => root?.unmount());
-    for (const type of ["screw", "bayonet", "slide"] as const) {
+    for (const type of ["screw", "bayonet", "bayonetIn", "slide"] as const) {
       const turned = mount({ cornerScrews: true, type });
       const screws = checkbox(turned.panel, "Screws in the corners")!;
       expect(screws.checked).toBe(false);

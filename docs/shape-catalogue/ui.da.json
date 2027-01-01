@@ -18,6 +18,7 @@
   "noteArchPart": "Stil og model vælges i kortet „{t:shape.archPart}“, som også tilføjer udskæringen til en væg.",
   "windowIconTag": "Laves i sit eget vindue ud fra en SVG-, PNG- eller JPG-fil og justeres derefter i kortet „{t:iconTag.title}“.",
   "windowQrCode": "Laves i sit eget vindue ud fra en tekst.",
+  "windowLightLetters": "Laves i sit eget vindue ud fra en tekst, en flad form eller en SVG-fil; “Ændr tekst og indstillinger” åbner vinduet igen.",
   "windowToolInsert": "Laves i sit eget vindue ud fra et foto eller en tegning af værktøjet, på en Gridfinity- eller almindelig kassebund; „{t:toolInsert.edit}“ åbner vinduet igen.",
   "boardWithCamera": "{t:sbcBoard.board}: et med kamera",
   "upThroughLid": "Fladkabler, stikrække eller kameralinse op gennem låget: {on}",

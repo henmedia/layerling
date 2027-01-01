@@ -76,6 +76,8 @@ Kształt obrócony pod kątem, na przykład o 45°, wyrównuje się według otac
 
 Klawisz to [[L]]. [[Esc]] anuluje.
 
+Gdy widok jest tak przybliżony, że rząd kropek znalazłby się poza widokiem lub za właściwościami, przechodzi on na inną stronę zaznaczenia; jeśli nie mieści się po żadnej stronie, jego kropki przesuwają się do krawędzi widoku. Działanie każdej kropki pozostaje takie samo.
+
 Przytrzymaj [[Ctrl]] i kliknij boczną kropkę (lewo, prawo, przód, tył, góra lub dół), aby ustawić środek każdej przesuwanej figury na tej krawędzi obiektu odniesienia zamiast wyrównywać te same boki — na przykład walec wyśrodkowany na prawej krawędzi prostopadłościanu tak, że wystaje w połowie. Gdy [[Ctrl]] jest wciśnięty, boczne kropki zmieniają się w pierścienie z kropką w środku, a najechanie pokazuje podgląd; środkowa kropka działa jak zwykle. Na tablecie włącz przełącznik {{ui:align.middleSwitch}} obok kropek, aby korzystać z tego samego trybu aż do jego wyłączenia.
 
 ### Dopasowywanie rozmiarów
@@ -216,10 +218,24 @@ Wtapiana wkładka gwintowa jest wciskana w plastikową część lutownicą i daj
 
 1. Wybierz w oknie {{ui:threadInsert.size}}: M2 do M8, krótkie M3, M4 i M5 albo 1/4-20. Przy {{ui:threadInsert.custom}} wpisujesz średnicę otworu i długość wkładki; ścianka, która ma zostać wokół otworu, wynika ze średnicy. Okno pokazuje średnicę i głębokość otworu oraz tę ściankę.
 2. Kliknij miejsce na bryle. Działa płaska ściana, a także zewnętrzna ścianka walca lub rury; każda inna krzywizna jest odrzucana z podpowiedzią. Pierścień pokazuje otwór: zielony tam, gdzie bryła ma ściankę obok otworu i głębokość za nim, których wkładka potrzebuje, czerwony tam, gdzie któregoś z nich brakuje. Czerwony mówi, którego i o ile, oraz jak szeroka musi być bryła wokół otworu.
-3. Pierścień przesuwasz, przeciągając po bryle, albo wpisujesz odległość od lewej i dolnej krawędzi płaskiej ściany w polu {{ui:threadInsert.position}}. {{ui:threadInsert.center}} ustawia go na środku ściany, który pokazuje fioletowy znacznik. Po każdym przesunięciu następuje nowy pomiar. {{ui:threadInsert.corner}} wybiera róg, od którego liczy się odległości, a {{ui:threadInsert.allCorners}} robi po jednym w każdym z czterech rogów w tych odległościach. Okno {{ui:magnetPocket.title}} też ma jedno i drugie; wtedy część przylegająca do ściany nie dostaje kieszeni, gdy powstają wszystkie cztery.
+3. Pierścień przesuwasz, przeciągając po bryle, albo wpisujesz odległość od lewej i dolnej krawędzi płaskiej ściany w polu {{ui:threadInsert.position}}. {{ui:threadInsert.center}} ustawia go na środku ściany, który pokazuje fioletowy znacznik. Po każdym przesunięciu następuje nowy pomiar. {{ui:threadInsert.corner}} wybiera róg, od którego liczy się odległości. O tym, jak zrobić kilka otworów naraz, przeczytasz w następnej sekcji.
 4. {{ui:threadInsert.repick}} wybiera inne miejsce, a [[Esc]] zamyka narzędzie. Dopiero {{ui:threadInsert.apply}} robi otwór, i tylko tam, gdzie pierścień jest zielony. Potem narzędzie zostaje otwarte na części, więc następne kliknięcie zaczyna następny otwór; {{ui:threadInsert.done}} je zamyka. Otwarte bez zaznaczenia, narzędzie czeka, aż klikniesz część.
 
 Otwór jest zwykłym kształtem otworu zgrupowanym z bryłą, tak jak otwory ze wzoru otworów, a jądro CAD wycina go jako prawdziwy walec, więc nawiercenie jest dokładne. {{ui:editor.tool.ungroup}} znów go uwalnia. Jest tak głęboki, jak długa jest wkładka, i wystaje trochę ponad ścianę, żeby czysto się otwierał. AI może zrobić to samo przez most MCP poleceniem `layerling_thread_insert` (zobacz rozdział [AI przez MCP](chapter:ai-with-mcp)).
+
+## Kilka otworów naraz
+
+Okna {{ui:threadInsert.title}} i {{ui:magnetPocket.title}} robią na początek jeden otwór. W polu {{ui:spots.arrangement}} rozłożysz ich kilka, zaczynając od klikniętego miejsca, na płaskiej ścianie albo na zewnętrznej ściance walca lub rury:
+
+- **{{ui:spots.arrangement.row}}:** podaj, ile ich ma być. {{ui:spots.row.by.edges}} rozkłada je równo między krawędziami ściany, {{ui:spots.row.by.spacing}} określa, jak daleko są od siebie. Rząd biegnie dłuższą drogą przez ścianę, dopóki w polu {{ui:spots.row.angle}} nie wybierzesz innego.
+- **{{ui:spots.arrangement.circle}}:** wokół miejsca albo, z opcją {{ui:spots.circle.center.face}} lub {{ui:spots.circle.center.round}}, wokół środka ściany lub jej okrągłej krawędzi. Na pierścieniu wystarczy jedno kliknięcie w dowolnym miejscu: okrąg bierze środek pierścienia i biegnie środkiem jego ścianki. {{ui:spots.circle.span}} poniżej 360° daje łuk.
+- **{{ui:spots.arrangement.edge}}:** dookoła, w tej samej odległości od krawędzi, na przykład na pokrywkę pudełka o zaokrąglonych narożnikach, według liczby albo według odstępu, a jeśli chcesz, z otworem na każdym narożniku.
+- **{{ui:threadInsert.allCorners}}:** w takich odległościach, jakie ma wybrane miejsce.
+- **{{ui:spots.arrangement.round}}:** na walcu lub rurze otwory idą dookoła ścianki i wszystkie są skierowane na jej oś.
+
+Zanim cokolwiek powstanie, każde miejsce oznacza pierścień: zielony pasuje, czerwony nie, a okno podaje powód dla numerów stojących obok czerwonych pierścieni. Jedno czerwone miejsce wstrzymuje wszystkie; zaznacz {{ui:spots.leaveOut}}, żeby zrobić pozostałe. {{ui:spots.side}} powtarza otwory: {{ui:spots.side.opposite}} stawia je dokładnie za pierwszymi, a {{ui:spots.side.faces}} na każdej ścianie, którą klikniesz, w tych samych odległościach od wybranego rogu. Wszystkie otwory to jeden krok, więc jedno cofnięcie usuwa je wszystkie. Przy kilku gniazdach na magnesy część, która przylega do ściany, nie dostaje żadnego.
+
+![Cztery wkładki gwintowane w ściance pierścienia: jedno kliknięcie podpowiada środek i średnicę okręgu.](shot:several-holes)
 
 ## Gniazdo na magnes
 
@@ -233,6 +249,20 @@ Malarze figurek wklejają małe okrągłe magnesy w połączenia figurki z kilku
 ![Okno gniazda na magnes: pierścień wskazuje miejsce magnesu, a przezroczysty walec na górze dostaje takie samo gniazdo.](shot:magnet-pocket)
 
 Każde gniazdo to zwykły otwór zgrupowany ze swoją częścią, tak jak otwór na wkładkę gwintową, a {{ui:editor.tool.ungroup}} znów go uwalnia. Przed wciśnięciem magnesów złóż każdą parę tak, żeby się przyciągała, i zaznacz stronę zwróconą na zewnątrz, inaczej jeden magnes trafi odwrotnie. Aby od razu dać magnesy dwóm połówkom dzielonej części, narzędzie dzielenia ma je jako łącznik (zobacz rozdział o bryłach i otworach). AI robi to samo przez mostek MCP poleceniem `layerling_magnet_pocket` (zobacz rozdział [AI z MCP](chapter:ai-with-mcp)).
+
+## Szablon wiertarski
+
+Żeby przykręcić wydrukowaną część do drewna lub metalu, trzeba tam wywiercić takie same otwory. {{ui:drillJig.title}} to drukowana płytka z otworami prowadzącymi: kładziesz ją na materiale, a ona prowadzi wiertło we właściwe miejsce i trzyma je pionowo. Część, z której robisz szablon, się nie zmienia. Jeśli chcesz tylko nawiercić deskę, narysuj prostopadłościan wielkości tej deski i zrób szablon z niego.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Zaznacz jedną bryłę, otwórz bibliotekę kształtów i kliknij {{ui:drillJig.title}} w sekcji {{ui:library.section.holes}}. Potem kliknij ścianę, na której ma leżeć szablon. Jeśli ta ściana ma okrągłe otwory, szablon bierze właśnie je, obojętnie, czy to otwory pod wkładki gwintowane, wzór otworów, otwory zrobione ręcznie, czy otwory zaimportowanej części; {{ui:drillJig.source.spots}} rozkłada inne, w tych samych układach co wyżej. W oknie wkładki gwintowanej jest {{ui:drillJig.fromSpots}}: otwiera szablon z miejscami, które tam rozłożysz.
+2. {{ui:drillJig.use}} mówi, do czego służy otwór, a {{ui:drillJig.size}} ustawia do niego wiertło, dla M2 do M8, #4-40 do 5/16-18 i popularnych wkrętów do drewna. {{ui:drillJig.use.own}} przyjmuje dowolne wiertło. Z opcją {{ui:drillJig.bushing}} otwory prowadzące są przygotowane na stalowe tulejki, które się w nie wciska; okno podaje tę, która pasuje do twojego wiertła.
+3. {{ui:drillJig.stop}} proponuje to, co pasuje do ściany: ograniczniki za jedną lub dwiema krawędziami, czop do okrągłego otworu albo kołnierz dookoła krążka. {{ui:drillJig.marks}} dodaje cienkie linie i nacięcia, żeby ułożyć szablon na krzyżyku narysowanym na materiale.
+4. {{ui:drillJig.thickness}} to długość, na której prowadzone jest wiertło; przy co najmniej dwóch jego średnicach idzie ono prosto. {{ui:drillJig.label}} zapisuje rozmiar na wierzchu, a {{ui:drillJig.screws}} pozwalają przymocować szablon tam, gdzie nie sięga ścisk. Resztę znajdziesz pod {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} kładzie szablon obok części, tak jak drukuje się go bez podpór. Jeśli ta część ma być przykręcona do obrabianego elementu i wiercisz z tej strony, zaznacz {{ui:drillJig.mirror}}: widziane stamtąd otwory leżą odwrotnie.
+
+Na ściance rury szablon jest siodełkiem, a gdy otwory idą dookoła rury, tuleją, którą nasuwa się na jej koniec. Wypróbuj wiertło w pierwszym wydruku: jeśli wchodzi za ciasno, zwiększ trochę {{ui:drillJig.play}}. Szablon to zwykła grupa prostopadłościanów i walców, dokładna także w pliku STEP, a {{ui:editor.tool.ungroup}} rozkłada ją na części. AI robi szablon poleceniem `layerling_drilling_jig` (zobacz rozdział [AI przez MCP](chapter:ai-with-mcp)).
 
 ## Wypychanie ściany na zewnątrz lub do środka
 
@@ -309,4 +339,4 @@ Aby odciążyć duży projekt bez utraty całej historii, usuwaj pojedyncze krok
 
 Gdy cała historia osiągnie około 200 MB, mówi o tym komunikat, raz na projekt, z tym samym przyciskiem {{ui:notice.projectHistoryTrimmedOpen}}. Duża historia spowalnia zapisywanie i może doprowadzić przeglądarkę do granicy pamięci. Liczba kroków niewiele tu mówi: kilka kroków, które tworzą nową siatkę, np. tekstura powierzchni, waży więcej niż setki przesunięć. Drugi, pilniejszy komunikat pojawia się przy około 400 MB.
 
-Mały pasek na środku stopki pokazuje na pierwszy rzut oka, jak zapełniona jest historia lub pamięć przeglądarki dla layerling: wypełnia się od zieleni przez żółć i pomarańcz do czerwieni. Po wskazaniu podaje liczby; kliknięcie otwiera tę listę kroków z ich rozmiarem. W trybie skupienia stoi u dołu widoku.
+Mały pasek na środku stopki pokazuje na pierwszy rzut oka, jak zapełniona jest historia lub pamięć przeglądarki dla layerling: wypełnia się od zieleni przez żółć i pomarańcz do czerwieni. Po wskazaniu podaje liczby; kliknięcie otwiera tę listę kroków z ich rozmiarem. W trybie skupienia stoi u dołu widoku. Jeśli go nie potrzebujesz, wyłącz w ustawieniach {{ui:workspace.memoryBar}}. Wróci sam, gdy tylko zrobi się pomarańczowy.

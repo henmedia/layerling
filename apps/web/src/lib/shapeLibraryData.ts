@@ -36,18 +36,18 @@ export type ShapeLibrarySectionId =
 export const SHAPE_LIBRARY_SECTIONS: readonly { id: Exclude<ShapeLibrarySectionId, "other">; shapes: readonly string[] }[] = [
   { id: "basic", shapes: ["box", "roundedBox", "cylinder", "shapedCylinder", "slot", "ellipse", "polygon", "wedge", "cove", "profileBar", "sphere", "cone", "curvedCone", "pyramid", "trapezohedron", "gemstone", "roof", "round-roof", "half-sphere", "paraboloid", "head", "egg", "torus", "sector", "arrow"] },
   { id: "vessels", shapes: ["loft", "tube", "bentTube", "pipeFitting", "vase", "planter", "lampshade"] },
-  { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket"] },
+  { id: "holes", shapes: ["counterbore", "countersink", "teardrop", "port", "keyhole", "threadInsert", "magnetPocket", "drillJig"] },
   { id: "connections", shapes: ["thread", "washer", "finishingWasher", "turningKnob", "hinge", "foldingHandle", "dovetail", "pipeClamp"] },
   { id: "enclosure", shapes: ["screwBoss", "snapFit", "latch", "rib", "panelScale"] },
-  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "knurl", "bearing"] },
+  { id: "mechanics", shapes: ["spring", "gear", "wormGearSet", "hirth", "pulley", "ropePulley", "knurl", "bearing", "tyre", "rim"] },
   // Bought parts true to size, to build a printer, a CNC router or a plotter around (PR #3160).
   { id: "machineParts", shapes: ["stepperMotor", "linearRail"] },
   { id: "systems", shapes: ["gridfinity", "toolInsert", "sbcBoard", "fan", "vesaPlate75", "energyChain", "marbleTrack"] },
   // The hook, the box, the cup and the board for pegboards with 5 × 15 mm slots, the slot back with its peg for walls
   // on a 25 mm grid, openGrid's board, snap and connector, and the T-Clip with its seat: one kind (`skadis`), one section.
   { id: "wallSystem", shapes: ["skadis", "skadisBin", "skadisCup", "skadisBoard", "skadisRail", "skadisRailPeg", "skadisOpenGrid", "skadisOpenGridSnap", "skadisOpenGridConnector", "skadisTClip", "skadisTClipSeat", "skadisJoiner", "skadisEdgeJoiner", "skadisSnapPeg", "frenchCleat", "shelfConnector"] },
-  { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode"] },
-  { id: "decorative", shapes: ["star", "heart", "crescent", "patties", "pictureFrame"] },
+  { id: "lettering", shapes: ["text", "braille", "nameTag", "iconTag", "qrCode", "lightLetters"] },
+  { id: "decorative", shapes: ["star", "heart", "crescent", "patties", "pictureFrame", "lithophane", "lithophaneStand"] },
   { id: "helpers", shapes: ["ruler"] },
   { id: "architecture", shapes: ["archPart-cottage", "archPart-brick", "archPart-victorian", "archPart-industrial", "archPart-western", "archPart-gothic", "archPart-signs", "archPart", "archPart-roof", "houseRoof", "corrugatedSheet", "windowFrame", "cagedLadder", "entryStairs", "gratingPlatform", "latticeTower"] },
   // Building bricks (brick.ts): one kind, an entry per type in a common size; flat ones first, then bricks, slopes, round ones and the rest.
@@ -114,6 +114,8 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   corrugatedSheet: "shape.corrugatedSheet",
   gemstone: "shape.gemstone",
   pictureFrame: "shape.pictureFrame",
+  lithophane: "shape.lithophane",
+  lithophaneStand: "shape.lithophaneStand",
   windowFrame: "shape.windowFrame",
   vesaPlate: "shape.vesaPlate",
   vesaPlate75: "shape.vesaPlate",
@@ -126,6 +128,8 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   gratingPlatform: "shape.gratingPlatform",
   latticeTower: "shape.latticeTower",
   panelScale: "shape.panelScale",
+  tyre: "shape.tyre",
+  rim: "shape.rim",
   // Building bricks (brick.ts): the kind's own entry is the 2 x 4 brick, every other entry is named after its type.
   brick: "shape.brick",
   braille: "shape.braille",
@@ -178,6 +182,7 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   nameTag: "shape.nameTag",
   iconTag: "shape.iconTag",
   qrCode: "shape.qrCode",
+  lightLetters: "shape.lightLetters",
   toolInsert: "shape.toolInsert",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
@@ -244,7 +249,7 @@ export const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
 
 /**
  * Library tiles whose label in the shape library differs from the object's own name:
- * thread and patties list extra search hints across lines, and threadInsert / magnetPocket
+ * thread and patties list extra search hints across lines, and threadInsert / magnetPocket / drillJig
  * are tools shown in the library under their tool titles.
  */
 export const SHAPE_MENU_LABEL_KEYS: Record<string, MessageKey> = {
@@ -252,6 +257,7 @@ export const SHAPE_MENU_LABEL_KEYS: Record<string, MessageKey> = {
   patties: "shape.pattiesMenu",
   threadInsert: "threadInsert.title",
   magnetPocket: "magnetPocket.title",
+  drillJig: "drillJig.title",
 };
 
 /** Library entries whose icon file path differs from `assets/editor/shape-icons-gray/<id>.png`. */

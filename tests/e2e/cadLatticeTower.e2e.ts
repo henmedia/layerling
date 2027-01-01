@@ -58,7 +58,8 @@ describe("the lattice tower's exact body", () => {
     check(shapeOf(fields), (solid) => {
       const round = cad.getSubShapes(solid, "face").filter((face) => cad.surfaceType(face) === "cylinder").length;
       const { rods, holes } = latticeTowerLayout(fields);
-      expect(round).toBeGreaterThanOrEqual(rods.length + holes.length);
+      // A leaning leg cut level is no true cylinder: its level cuts are circles.
+      expect(round).toBeGreaterThanOrEqual(rods.filter((rod) => !rod.level).length + holes.length);
     });
   }, 60_000);
 

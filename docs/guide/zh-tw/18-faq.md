@@ -396,15 +396,21 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[燕尾](chapter:threads-and-mechanics#dovetail)
 
+### 分割零件時如何改變鳩尾榫的方向？
+
+在鳩尾榫設定裡改，而不是轉動平面：選擇{{ui:split.connectors.dovetail}}後，關閉{{ui:split.dovetailAutoTurn}}，再設定{{ui:split.dovetailTurn}}。0 讓榫舌沿長度方向，90 沿橫向，中間的角度則轉動相應的量。{{ui:split.connectorCount}}決定並排放幾條榫舌。旋轉整個設計沒有用，因為自動方向跟隨切割面。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 為什麼把群組調大時，我的螺紋尺寸保持不變？
 
-位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。
+位於平板中或周圍沒有圓壁的螺紋會保持原尺寸，讓螺絲依然合適。貼在圓形物體（例如罐子或蓋子）壁面上的螺紋，當你把群組在垂直於軸線的兩個方向等比例調大時，直徑會隨它一起變大。螺距保持不變。把兩半（罐子和蓋子）按同樣方式調整大小，它們就能繼續旋合。如果想自己設定直徑，請開啟群組或取消群組，選取螺紋後輸入直徑。直接切在薄圓環上、沒有單獨內孔的螺紋孔，也會隨圓環一起變大。
 
 更多：[調整群組大小：保留孔與小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### 為什麼我的螺紋孔量起來比輸入的尺寸小？
 
-檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。
+檢視中螺紋孔上顯示的寬度包含孔口的倒角，而倒角比螺紋本身更寬。如果在那裡輸入 97.5 mm，螺距為 2 mm 的螺紋實際約為 95.3 mm，螺距也會略有變化。請改為在屬性面板的{{ui:prop.diameter}}中輸入尺寸，孔和與之配合的螺栓都要輸入，並讓兩者的{{ui:prop.pitch}}相同。這樣{{ui:prop.clearance}}會加到孔上，使孔變寬，絕不會變窄。如果在螺紋牙尖之間測量，任何螺紋孔都比它的直徑窄。如果孔的一端比另一端窄，表示螺紋是錐形的，通常是選過 NPT 管尺寸、之後又改了尺寸而留下的。請在屬性中點擊{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只對{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}沒有間隙。{{ui:prop.diameter}}下方的一行顯示這兩個寬度，{{ui:thread.counterpart}}會加入一個已含間隙的配合零件。
 
 更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -506,6 +512,14 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### 怎樣替抽屜做一個分格內盒？
+
+加入一個比抽屜內部略小的盒子，點選 {{ui:editor.tool.hollow}}，只讓 {{ui:shell.side.top}} 敞開。展開 {{ui:shell.extras}} 並開啟 {{ui:shell.dividers}}：用 {{ui:shell.dividersGrid}} 設定橫向與縱向各有幾片，用 {{ui:shell.dividersManual}} 自己放置每一道壁，格子大小就可以不同。然後點選 {{ui:shell.apply}}。之後想改隔板，在這個盒子上再次開啟 {{ui:editor.tool.hollow}} 即可。
+
+如果從外盒開始，請勾選 {{ui:shell.insert}}：隔板會變成可放入內部的獨立托盤。一側敞開的抽屜只能做不帶隔板的活動托盤，因此要做分格抽屜，請把內盒單獨列印成一個零件再放進去。
+
+更多：[實體抽殼](chapter:edges-and-hollowing#hollowing-bodies)
+
 ### 為什麼圓形陣列的副本離得這麼遠？
 
 圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件旁邊的一點，它到零件的距離等於圓環應有的半徑；或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊該點附近的一個面。
@@ -525,6 +539,8 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 {{ui:split.title}} 只切割選取的物件，而且切面總是貫穿整個選取範圍。如果屋頂是單獨的物件，只選取牆體進行分割即可，屋頂會保持完整。如果兩者在同一個群組裡，請先點擊 {{ui:editor.tool.ungroup}}。
 
 如果整棟房子是一個實體，請先把屋頂切下來：將 {{ui:split.orientation}} 設為 **Z**，把切面移到屋頂正下方並分割。然後只選取下面的部分，在需要的位置分割。若要再切一刀與第一刀交叉，請同時選取兩半。
+
+如果只想切一處，例如切掉人偶的一根手指，可以用{{ui:shape.box}}當刀具。新增它，設為{{ui:inspector.hole}}，再移動和旋轉，讓它蓋住切口以外的全部部分而不碰到別處：它的面就是切割面。選取模型和{{ui:shape.box}}，按一下{{ui:editor.tool.group}}。若要把切下的部分保留為單獨的零件，讓{{ui:shape.box}}保持{{ui:inspector.solid}}，同時選取兩者，按一下{{ui:editor.tool.cutOut}}，將模型設為{{ui:cutOut.host}}，開啟{{ui:cutOut.keepBoth}}，並把{{ui:cutOut.clearance}}設為 0。
 
 更多：[分割](chapter:solids-and-holes#splitting)
 
@@ -594,6 +610,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
 
+### 怎樣把一張圖片做成拼圖？
+
+把圖片作為參考圖片放在一塊平板上方，點擊其卡片上的 {{ui:referenceImage.paint}}。然後選取平板，點擊 {{ui:editor.tool.jigsaw}}。顏色會留在拼圖片上；需要多種顏色時，請匯出為 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
+
 ### 可以列印形狀圖庫嗎？
 
 可以。[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance) 依分類列出了形狀圖庫中的全部形狀，附有圖片與名稱。上方的按鈕可單獨列印此頁或儲存為 PDF，每個形狀下方皆留有空白橫線方便記錄筆記。
@@ -644,7 +666,7 @@ layerling 的 3MF 不帶自己的板：Bambu Studio 和 OrcaSlicer 只會連同�
 
 ### 我的零件裝不進彼此。需要多少間隙？
 
-通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。
+通常是 0.2 到 0.4 mm，視印表機而定。配合測試可以量出它：列印有七個孔的小板，找出銷釘在裡面還轉得動的最緊的孔，把這個值填為你的印表機間隙。之後新建的蓋子、鳩尾榫和螺紋都會以它為起點。如果零件在設計中已經套在一起，請在 {{ui:editor.tool.clearance}} 的清單中選取這一對，再點擊 {{ui:fitPiece.make}}：只會切出需要配合的部位，成為兩個可以先列印的小零件。
 
 更多：[印表機間隙：配合測試](chapter:printing#your-printer-s-play-the-fit-test)
 

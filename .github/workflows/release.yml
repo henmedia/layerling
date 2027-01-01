@@ -35,9 +35,9 @@ jobs:
         run: |
           version=$(node -p "require('./package.json').version")
           lock_version=$(node -p "require('./package-lock.json').version")
-          lyl_version=$(sed -n 's/^export const LYL_CREATED_WITH_VERSION = "\(.*\)";$/\1/p' apps/web/src/lib/lylProject.ts)
+          lyl_version=$(sed -n 's/^export const LYL_CREATED_WITH_VERSION = "\(.*\)";$/\1/p' apps/web/src/lib/lylConstants.ts)
           if [ "$lock_version" != "$version" ] || [ "$lyl_version" != "$version" ]; then
-            echo "::error::Versions disagree: package.json $version, package-lock.json $lock_version, lylProject.ts $lyl_version"
+            echo "::error::Versions disagree: package.json $version, package-lock.json $lock_version, lylConstants.ts $lyl_version"
             exit 1
           fi
 

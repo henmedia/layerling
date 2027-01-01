@@ -34,18 +34,25 @@ export function syncPaintFillPreview(state: ThreeState | null, at: { x: number; 
   }
   const matrix = paintBodyMatrix(shape);
   if (!layer || layer.userData.area !== area || !layer.matrix.equals(matrix)) lightUp(state, area, matrix);
-  const [faces, border] = state.paintFillLayer!.children as [THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>, LineSegments2];
+  const [faces, border] = state.paintFillLayer!.children as [AreaFaces, LineSegments2];
   const own = normalizeHexColor(shape.color);
-  const to = paint.color ?? own ?? "#ffffff";
-  const look = `${to}|${own}`;
+  const look = `${paint.color ?? own ?? "#ffffff"}|${own}`;
   if (state.paintFillLayer!.userData.look === look) return;
   state.paintFillLayer!.userData.look = look;
+  tintFillArea(faces, border, area, paint.color, own);
+  state.needsRender = true;
+}
+
+type AreaFaces = THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
+
+/** Gives a lit area the colour it would be painted in: `color`, or for the eraser (null) the body's `own`. */
+export function tintFillArea(faces: AreaFaces, border: LineSegments2, area: PaintFillArea, color: string | null, own: string | null | undefined) {
+  const to = color ?? own ?? "#ffffff";
   faces.material.color.set(to);
   faces.visible = area.color === undefined || (area.color ?? own) !== to;
   // Dark round a light colour and light round a dark one: seen on the colour it encloses, whatever lies beside it.
   const { r, g, b } = faces.material.color;
   border.material.color.set(0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? "#111111" : "#ffffff");
-  state.needsRender = true;
 }
 
 /** Puts a new area into the view, in place of the one before. */
@@ -60,10 +67,20 @@ function lightUp(state: ThreeState, area: PaintFillArea, matrix: THREE.Matrix4) 
     state.scene.add(layer);
   }
   disposeChildren(layer);
+  layer.add(...fillAreaObjects(area, new THREE.BufferAttribute(area.positions, 3), state.sectionPlane));
+  layer.matrix.copy(matrix);
+  layer.matrixWorldNeedsUpdate = true;
+  layer.userData.area = area;
+  layer.userData.look = undefined;
+  layer.visible = true;
+}
+
+/** What shows an area: its faces and the line round them. `corners` holds `area.positions`; areas of one body can share it. */
+export function fillAreaObjects(area: PaintFillArea, corners: THREE.BufferAttribute, sectionPlane: THREE.Plane | null): [AreaFaces, LineSegments2] {
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(area.positions, 3));
+  geometry.setAttribute("position", corners);
   geometry.setIndex(new THREE.BufferAttribute(area.faces, 1));
-  const clippingPlanes = state.sectionPlane ? [state.sectionPlane] : null;
+  const clippingPlanes = sectionPlane ? [sectionPlane] : null;
   const faces = new THREE.Mesh(
     geometry,
     new THREE.MeshBasicMaterial({
@@ -99,11 +116,6 @@ function lightUp(state: ThreeState, area: PaintFillArea, matrix: THREE.Matrix4) 
     object.material.toneMapped = false;
     // The box round all the body's corners says nothing of the area: it is drawn wherever it is.
     object.frustumCulled = false;
-    layer.add(object);
   }
-  layer.matrix.copy(matrix);
-  layer.matrixWorldNeedsUpdate = true;
-  layer.userData.area = area;
-  layer.userData.look = undefined;
-  layer.visible = true;
+  return [faces, border];
 }

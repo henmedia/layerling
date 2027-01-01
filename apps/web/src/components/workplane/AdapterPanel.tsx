@@ -4,14 +4,17 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, MousePointerClick, X } from "lucide-react";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, type AdapterOptions, type AdapterSide, type AdapterSideChoice } from "@/lib/adapterOptions";
+import { ADAPTER_INSIDES, ADAPTER_JOINS, ADAPTER_LIMITS, ADAPTER_SIDES, adapterPushesOn, type AdapterJoin, type AdapterOptions, type AdapterSide, type AdapterSideChoice } from "@/lib/adapterOptions";
 import { t } from "@/lib/i18n";
+import { fromPrinterPlay } from "@/lib/printerPlay";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { useLanguage } from "@/lib/useLanguage";
+import { usePrinterPlay } from "@/lib/usePrinterPlay";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 /**
- * Adapter: which side of each of the two bodies it goes to, what it is like inside and how its walls run. The preview in the
+ * Adapter: which side of each of the two bodies it goes to, what it is like inside, how its walls run and whether
+ * it pushes on to them. The preview in the
  * viewport shows it as it would come out; `found` are the sides taken where they are left to it. While `picking`, a click on
  * either body in the viewport sets its side, as its list does.
  */
@@ -41,6 +44,7 @@ export function AdapterPanel({
   onCancel: () => void;
 }) {
   useLanguage();
+  const printerPlay = usePrinterPlay();
   const title = t("editor.tool.adapter");
   // Two boxes both called "Box" need telling apart in the two lists.
   const labels = names[0] === names[1] ? [`${names[0]} 1`, `${names[1]} 2`] : names;
@@ -118,20 +122,22 @@ export function AdapterPanel({
       </label>
       <span className="shell-openings-summary">{t("adapter.keepSizeHint")}</span>
 
-      <EdgeModifierSlider
-        label={t("adapter.reach")}
-        hint={t("adapter.reachHint")}
-        value={settings.reach}
-        min={ADAPTER_LIMITS.reach.min}
-        max={ADAPTER_LIMITS.reach.max}
-        step={0.1}
-        coarse={{ step: 0.5, max: 20 }}
-        workspace={workspace}
-        length
-        disabled={busy}
-        onChange={(value) => onChange({ reach: value })}
-      />
-      <span className="shell-openings-summary">{t("adapter.reachHint")}</span>
+      {settings.joinA === "none" || settings.joinB === "none" ? (<>
+        <EdgeModifierSlider
+          label={t("adapter.reach")}
+          hint={t("adapter.reachHint")}
+          value={settings.reach}
+          min={ADAPTER_LIMITS.reach.min}
+          max={ADAPTER_LIMITS.reach.max}
+          step={0.1}
+          coarse={{ step: 0.5, max: 20 }}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ reach: value })}
+        />
+        <span className="shell-openings-summary">{t("adapter.reachHint")}</span>
+      </>) : null}
 
       <div className="edge-modifier-field shell-openings adapter-pick">
         <div className="shell-opening-options">
@@ -153,6 +159,63 @@ export function AdapterPanel({
           </select>
         </label>
       ))}
+
+      {(["joinA", "joinB"] as const).map((key, index) => (
+        <label key={key} className="edge-modifier-field">
+          <span {...settingHintProps(t("adapter.join", { name: labels[index] }), t("adapter.joinHint"))}>{t("adapter.join", { name: labels[index] })}</span>
+          <select value={settings[key]} disabled={busy} onChange={(event) => onChange({ [key]: event.currentTarget.value as AdapterJoin })}>
+            {ADAPTER_JOINS.map((join) => <option key={join} value={join}>{t(`adapter.join.${join}`)}</option>)}
+          </select>
+        </label>
+      ))}
+      <span className="shell-openings-summary">{t("adapter.joinHint")}</span>
+
+      {adapterPushesOn(settings) ? (<>
+        <EdgeModifierSlider
+          label={t("adapter.joinDepth")}
+          hint={t("adapter.joinDepthHint")}
+          value={settings.joinDepth}
+          min={ADAPTER_LIMITS.joinDepth.min}
+          max={ADAPTER_LIMITS.joinDepth.max}
+          step={0.5}
+          coarse={{ step: 1, max: 30 }}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ joinDepth: value })}
+        />
+        <EdgeModifierSlider
+          label={t("adapter.joinGap")}
+          hint={t("adapter.joinGapHint")}
+          picture="clearance"
+          value={settings.joinGap}
+          min={ADAPTER_LIMITS.joinGap.min}
+          max={ADAPTER_LIMITS.joinGap.max}
+          step={0.05}
+          coarse={{ step: 0.05, max: 1 }}
+          workspace={workspace}
+          length
+          disabled={busy}
+          onChange={(value) => onChange({ joinGap: value })}
+        />
+        {fromPrinterPlay("adapter.joinGap", settings.joinGap, printerPlay) ? <span className="shell-openings-summary">{t("printerPlay.fromFitTest")}</span> : null}
+        {settings.inside !== "solid" || settings.joinA === "sleeve" || settings.joinB === "sleeve" ? (
+          <EdgeModifierSlider
+            label={t("adapter.joinWall")}
+            hint={t("adapter.joinWallHint")}
+            picture="wall-thickness"
+            value={settings.joinWall}
+            min={ADAPTER_LIMITS.joinWall.min}
+            max={ADAPTER_LIMITS.joinWall.max}
+            step={0.1}
+            coarse={{ step: 0.5, max: 10 }}
+            workspace={workspace}
+            length
+            disabled={busy}
+            onChange={(value) => onChange({ joinWall: value })}
+          />
+        ) : null}
+      </>) : null}
 
       {error ? <div className="edge-modifier-error" role="alert">{error}</div> : null}
       <div className="edge-modifier-footer">

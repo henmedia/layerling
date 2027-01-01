@@ -76,6 +76,8 @@ En form som er dreid på skrå, for eksempel 45°, har boksen rundt seg å juste
 
 Hurtigtasten er [[L]]. [[Esc]] avbryter.
 
+Når du har zoomet så nært inn at en rad med prikker ville ligge utenfor visningen eller bak egenskapene, flytter den seg til en annen side av utvalget; får den ikke plass på noen side, flytter prikkene seg til kanten av visningen. Det hver prikk gjør, er det samme.
+
 Hold [[Ctrl]] inne og klikk på en sideprikk (venstre, høyre, foran, bak, topp eller bunn) for å sette midten av hver flyttet form på den siden av referansen i stedet for å stille opp samme sider — for eksempel en sylinder sentrert på høyre kant av en boks slik at halvparten stikker ut. Mens [[Ctrl]] holdes inne, blir sideprikkene til ringer med en prikk i midten og peking viser forhåndsvisningen; midtprikken virker som vanlig. På et nettbrett slår {{ui:align.middleSwitch}} ved siden av prikkene på samme modus til du slår den av igjen.
 
 ### Tilpasse størrelser
@@ -216,10 +218,24 @@ En varmeinnpresset gjengeinnsats presses inn i en plastdel med en loddebolt og g
 
 1. Velg {{ui:threadInsert.size}} i vinduet: M2 til M8, de korte M3, M4 og M5, eller 1/4-20. Med {{ui:threadInsert.custom}} skriver du inn hulldiameteren og lengden på innsatsen; veggen som må bli igjen rundt hullet, følger av diameteren. Vinduet viser hullets diameter og dybde samt denne veggtykkelsen.
 2. Klikk på stedet på delen. En flat flate fungerer, og det gjør også ytterveggen på en sylinder eller et rør; enhver annen krumning avvises med et hint. En ring viser hullet: grønn der delen har veggen ved siden av hullet og dybden bak det som innsatsen trenger, og rød der én av delene ikke strekker til. Rød forteller hva som mangler og med hvor mye, og hvor bred delen må være rundt hullet.
-3. Flytt ringen ved å dra over delen, eller skriv inn avstanden fra venstre og nedre kant av en flat flate under {{ui:threadInsert.position}}. Knappen {{ui:threadInsert.center}} setter den midt på flaten, der det lilla merket vises. Hver flytting måles på nytt. {{ui:threadInsert.corner}} velger hjørnet avstandene regnes fra, og {{ui:threadInsert.allCorners}} lager ett i hvert av de fire hjørnene med de avstandene. Vinduet {{ui:magnetPocket.title}} har også begge deler; der får delen som møter flaten ingen lomme når alle fire lages.
+3. Flytt ringen ved å dra over delen, eller skriv inn avstanden fra venstre og nedre kant av en flat flate under {{ui:threadInsert.position}}. Knappen {{ui:threadInsert.center}} setter den midt på flaten, der det lilla merket vises. Hver flytting måles på nytt. {{ui:threadInsert.corner}} velger hjørnet avstandene regnes fra. Trenger du flere enn ett hull, se neste avsnitt.
 4. {{ui:threadInsert.repick}} velger et annet sted, og [[Esc]] lukker verktøyet. Det er først {{ui:threadInsert.apply}} som lager hullet, og bare der ringen er grønn. Etterpå blir verktøyet stående åpent på delen, så neste klikk starter neste hull; {{ui:threadInsert.done}} lukker det. Er ingenting valgt, venter verktøyet på at du klikker på delen.
 
 Hullet er en vanlig hullform gruppert med legemet, akkurat som hullene fra hullmønsteret, og CAD-kjernen skjærer det ut som en ekte sylinder, slik at boringen blir nøyaktig. {{ui:editor.tool.ungroup}} frigjør hullet igjen. Det er like dypt som innsatsen er lang, og stikker litt ut fra flaten slik at det åpner seg rent. En KI kan gjøre det samme gjennom MCP-broen med `layerling_thread_insert` (se kapittelet [KI med MCP](chapter:ai-with-mcp)).
+
+## Flere hull på én gang
+
+Vinduene {{ui:threadInsert.title}} og {{ui:magnetPocket.title}} lager i utgangspunktet ett hull. Under {{ui:spots.arrangement}} legger de ut flere, med utgangspunkt i stedet du klikket på, på en plan flate eller på ytterveggen til en sylinder eller et rør:
+
+- **{{ui:spots.arrangement.row}}:** Angi hvor mange. {{ui:spots.row.by.edges}} deler dem ut mellom kantene på flaten, {{ui:spots.row.by.spacing}} bestemmer hvor langt fra hverandre de står. Raden tar den lengste veien over flaten til du stiller inn en annen {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** Rundt stedet, rundt {{ui:spots.circle.center.face}} eller rundt midten av kanten ({{ui:spots.circle.center.round}}). På en ring er det nok med ett klikk hvor som helst: sirkelen tar utgangspunkt i midten av ringen og går midt i veggen. {{ui:spots.circle.span}} under 360° gir en bue.
+- **{{ui:spots.arrangement.edge}}:** Hele veien rundt med samme avstand til kanten, for eksempel til lokket på en boks med runde hjørner, etter antall eller avstand, med et hull i hvert hjørne om du vil.
+- **{{ui:threadInsert.allCorners}}:** Ett hull per hjørne, med de samme avstandene som det valgte stedet har.
+- **{{ui:spots.arrangement.round}}:** På en sylinder eller et rør går hullene rundt veggen, og alle peker mot aksen.
+
+En ring markerer hvert sted før noe blir laget: grønt passer, rødt gjør det ikke, og vinduet sier hvorfor for numrene ved siden av de røde ringene. Ett rødt sted stopper alle; huk av for {{ui:spots.leaveOut}}, så lages de andre. {{ui:spots.side}} gjentar hullene: {{ui:spots.side.opposite}} setter dem rett bak de første, {{ui:spots.side.faces}} setter dem på hver flate du klikker på, med samme avstander fra det valgte hjørnet. Alle hullene er ett trinn, så du fjerner dem alle ved å angre én gang. Lager du flere magnetlommer, får delen som møter flaten, ingen.
+
+![Fire gjengeinnsatser i veggen på en ring: ett klikk foreslår midten og diameteren til sirkelen.](shot:several-holes)
 
 ## Magnetlomme
 
@@ -233,6 +249,20 @@ Figurmalere setter små runde magneter inn i skjøtene på en flerdelt figur i s
 ![Vinduet for magnetlommen: ringen viser stedet for magneten, og den gjennomsiktige sylinderen oppå får den samme lommen.](shot:magnet-pocket)
 
 Hver lomme er et vanlig hull gruppert med delen sin, slik hullet til gjengeinnsatsen er, og {{ui:editor.tool.ungroup}} frigjør det igjen. Før du trykker magnetene inn, legger du hvert par sammen slik at de trekker hverandre til, og merker siden som vender utover – ellers havner én magnet feil vei. For å gi to halvdeler av en del du splitter magneter med én gang, har deleverktøyet dem som kobling (se kapittelet om massive former og hull). En KI kan gjøre det samme gjennom MCP-broen med `layerling_magnet_pocket` (se kapittelet [KI med MCP](chapter:ai-with-mcp)).
+
+## Boremal
+
+Skal en utskrevet del skrus fast i tre eller metall, må de samme hullene lages der. {{ui:drillJig.title}} er en utskrevet plate med styrehull: du legger den på arbeidsstykket, og den leder boret til riktig sted og holder det loddrett. Delen du lager den fra, endres ikke. Vil du bare bore i en planke, tegner du en boks på størrelse med planken og lager malen fra den.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Velg ett legeme, åpne formbiblioteket og klikk på {{ui:drillJig.title}} under {{ui:library.section.holes}}. Klikk så på flaten malen skal ligge på. Har flaten runde hull, bruker malen dem, enten det er gjengeinnsatser, et hullmønster, hull du har satt for hånd, eller hull i en importert del; {{ui:drillJig.source.spots}} legger ut andre, med de samme plasseringene som ovenfor. I vinduet for gjengeinnsatsen finner du {{ui:drillJig.fromSpots}}, som åpner malen med stedene derfra.
+2. {{ui:drillJig.use}} sier hva hullet skal brukes til, og {{ui:drillJig.size}} stiller inn riktig bor, for M2 til M8, #4-40 til 5/16-18 og vanlige treskruer. {{ui:drillJig.use.own}} tar et hvilket som helst bor. Med {{ui:drillJig.bushing}} lages styrehullene for stålbøssinger som du presser inn; vinduet sier hvilken som passer til boret ditt.
+3. Under {{ui:drillJig.stop}} finner du det som passer til flaten: vegger som går ned over én eller to kanter, en tapp til en rund åpning eller en krage som går rundt en skive. {{ui:drillJig.marks}} legger til tynne linjer og hakk, så du kan legge malen på et kryss du har tegnet på arbeidsstykket.
+4. {{ui:drillJig.thickness}} er lengden boret styres over; minst to ganger diameteren på boret holder det rett. {{ui:drillJig.label}} skriver størrelsen på oversiden, og med {{ui:drillJig.screws}} fester du malen der ingen tvinge kommer til. Resten ligger under {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} legger malen ved siden av delen, slik den skrives ut uten støtte. Skal delen skrus på arbeidsstykket og du borer fra den siden, kryss av for {{ui:drillJig.mirror}}: sett derfra ligger hullene speilvendt.
+
+På veggen til et rør er malen en sadel, og der hullene går rundt røret, en hylse som skyves inn over enden. Prøv boret i den første utskriften: sitter det for stramt, øker du {{ui:drillJig.play}} litt. Malen er en vanlig gruppe av bokser og sylindere, nøyaktig også i en STEP-fil, og {{ui:editor.tool.ungroup}} tar den fra hverandre. En KI lager en med `layerling_drilling_jig` (se kapittelet [KI med MCP](chapter:ai-with-mcp)).
 
 ## Skyve en flate ut eller inn
 
@@ -309,4 +339,4 @@ For å gjøre et stort design lettere uten å miste hele historikken kan du slet
 
 Så snart hele historikken når omtrent 200 MB, sier en melding fra om dette én gang per design, med den samme knappen {{ui:notice.projectHistoryTrimmedOpen}}. En stor historikk gjør lagring treg og kan føre nettleseren til minnegrensen. Antallet trinn sier lite om størrelsen: noen få trinn som lager et nytt nett, for eksempel en overflatestruktur, veier tyngre enn hundrevis av flyttinger. En ny, mer inntrengende melding kommer ved omtrent 400 MB.
 
-En liten stolpe midt i bunnteksten viser med ett blikk hvor full historikken eller nettleserens lagring for layerling er: den fylles fra grønt via gult og oransje til rødt. Pek på den for å se tallene; et klikk åpner denne listen over trinnene med størrelsen deres. I fokusmodus står den nederst i visningen.
+En liten stolpe midt i bunnteksten viser med ett blikk hvor full historikken eller nettleserens lagring for layerling er: den fylles fra grønt via gult og oransje til rødt. Pek på den for å se tallene; et klikk åpner denne listen over trinnene med størrelsen deres. I fokusmodus står den nederst i visningen. Trenger du den ikke, slår du av {{ui:workspace.memoryBar}} i innstillingene. Da kommer den tilbake av seg selv når den blir oransje.

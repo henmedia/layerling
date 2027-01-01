@@ -232,6 +232,22 @@ describe("the layout of a jigsaw puzzle", () => {
     expect(performance.now() - started).toBeLessThan(4000);
   }, 20_000);
 
+  it("leaves a piece at least as thick between two cuts with a wide play as with a narrow one", () => {
+    for (const options of [{ columns: 15, rows: 15, play: 1, tabSize: 0.35, tabShape: "wide", irregular: 1, seed: 976 }, { columns: 8, rows: 8, play: 0.5, tabSize: 0.39, tabShape: "angular", irregular: 1 }] as const) {
+      const layout = made([circle(options.columns === 15 ? 121 : 50)], options);
+      expect(layout.pieces.length).toBeGreaterThan(40);
+      const broken = layout.pieces.filter(({ polygons }) => withOutline(polygons, (piece) => {
+        // What is under 0.7 mm across goes, and a piece held together there comes apart.
+        const thinner = piece.offset(-0.35, "Round", 2, 16);
+        const parts = thinner.decompose();
+        const count = parts.filter((part) => part.area() > 0.3).length;
+        [thinner, ...parts].forEach((value) => value.delete());
+        return count > 1;
+      }));
+      expect(broken).toHaveLength(0);
+    }
+  });
+
   it("keeps the arcs of a piece's outline half the play inside the cut", () => {
     const layout = made([rectangle(90, 60)], { columns: 3, rows: 2, play: 0.4 });
     layout.regions.forEach((region) => {

@@ -16,6 +16,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
   {{ui:thread.headHammer}}是橫跨桿身的扁平條，像用於 2020 型材的錘頭螺栓的頭部；{{ui:prop.headLength}}和{{ui:prop.headWidth}}由你自己設定。扁平條起初長為螺紋直徑的 2.4 倍（1.6 到 8 倍），寬為 1.2 倍（但至少比螺紋寬 0.4 公釐），高為 0.6 倍。
 - **{{ui:thread.nut}}：** 對應的螺帽。配套的墊圈是一個{{ui:shape.washer}}（{{ui:library.section.connections}}，從 M6 起）：在{{ui:prop.washerSize}}中選擇螺絲規格，外徑、內徑和厚度即依 ISO 7089 設定。在{{ui:inspector.threadNutShape}}中還可選{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下帶圓盤）、{{ui:thread.nutWing}}或用手轉的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺帽不需支撐即可列印。調整握持部分時螺紋保持不變：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋鈕螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形頭和星形頭螺絲同樣可以設定寬度、角數和缺口。{{ui:thread.nutRound}}螺帽是螺紋外的一個光滑圓環：寬度由{{ui:prop.outerDiameter}}決定。
 - **{{ui:thread.bore}}：** 螺紋孔。它是一個孔。把它拖進零件、將兩者群組，零件就有內螺紋。 要做鎖螺栓的孔，請一律使用{{ui:thread.bore}}：{{ui:thread.rod}}或{{ui:thread.screw}}作為孔時是螺栓的完整尺寸，沒有間隙，會太緊。如果仍把它設為孔，layerling 會提示你，點選{{ui:inspector.threadMakeTappedHole}}即可改為{{ui:thread.bore}}。
+- **{{ui:thread.counterpart}}:** 此按鈕會在旁邊放置能與該螺紋鎖在一起的零件：螺紋桿或螺絲配{{ui:thread.nut}}，螺帽或{{ui:thread.bore}}配{{ui:thread.rod}}。直徑、螺距、牙型和旋向相同，間隙已包含在內。兩個螺帽或兩個螺紋孔永遠無法鎖在一起。{{ui:prop.diameter}}下方的一行說明用卡尺在零件上會量到多少。
 
 ![帶圓柱頭的螺絲。右側：類型與頭部形狀，往下是規格、螺距與牙型。](shot:thread-screw)
 
@@ -40,7 +41,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 - **{{ui:prop.threadHand}}：** {{ui:thread.right}} 或 {{ui:thread.left}}。
 - **{{ui:prop.threadStarts}}：** 多條螺紋並排，如導螺桿：T8x8 有 4 頭，每頭 2 mm，每條每轉升高 8 mm。此時螺距欄位顯示為{{ui:prop.threadDivision}}：相鄰兩條螺紋之間的距離，決定牙型深度，下方的提示給出導程。清單中的規格和錐螺紋只有一頭。頭數乘以螺距最大可達圓周長，因此螺紋在外徑處的升角最大為 45°：直徑 12 mm、4 頭、每頭 7.75 mm 時，每轉升高 31 mm，就像陡峭的蝸桿。這種螺紋的螺帽還需要一些{{ui:prop.axialClearance}}，約 0.5 mm。
 - **{{ui:prop.threadProfile}}：** {{ui:thread.profileV}} 是公制與英吋螺紋的標準牙型，{{ui:thread.profileWhitworth}} 則是 G 管螺紋的牙型：55°，牙頂與牙底為圓角。{{ui:thread.profileTrapezoidal}} 的牙頂與牙底是平的，{{ui:thread.profileRound}} 則是圓弧形的。這種牙型通常列印更可靠，因為不會留下細薄的牙尖。
-- **{{ui:prop.threadTaper}}：** 螺紋直徑按 1:16 收窄，就像錐管螺紋一樣；此時{{ui:prop.diameter}}是大端的直徑。{{ui:thread.rod}}或{{ui:thread.screw}}朝頂部的末端變細，{{ui:thread.nut}}或{{ui:thread.bore}}朝頂部的入口變寬，所以把錐形螺桿倒過來就能鎖進去。任何牙型都可以做成錐形，錐形螺紋也是精確實體，可用於邊緣工具和 STEP 匯出。
+- **{{ui:prop.threadTaper}}：** 螺紋直徑按 1:16 收窄，就像錐管螺紋一樣；此時{{ui:prop.diameter}}是大端的直徑。{{ui:thread.rod}}或{{ui:thread.screw}}朝頂部的末端變細，{{ui:thread.nut}}或{{ui:thread.bore}}朝頂部的入口變寬，所以把錐形螺桿倒過來就能鎖進去。任何牙型都可以做成錐形，錐形螺紋也是精確實體，可用於邊緣工具和 STEP 匯出。使用自訂尺寸時，會有提示說明螺紋是錐形的，點擊{{ui:inspector.threadMakeStraight}}即可關閉。
 - **{{ui:thread.profileCustom}}：** 自行塑造的梯形，牙頂與牙底同寬且平整。{{ui:prop.threadFlankAngle}} 是一顆螺牙兩側牙面之間的夾角：60° 是尖銳的 V 形螺紋，30° 是梯形螺紋；90° 以下時，牙面都不會比 45° 更平，因此螺紋不需支撐即可列印。{{ui:prop.threadDepth}} 與 {{ui:prop.threadCoreDiameter}} 是同一個尺寸的兩種說法：芯徑等於直徑減去兩倍深度，改動其中一個就會改變另一個。新的自訂牙型從 60° 的 V 形螺紋深度開始。深度受角度與螺距限制：不得淺於螺距的十分之一、不得深於直徑的 40%，也不能深到兩側牙面佔去超過十分之九的螺距。改變螺距時，深度按比例跟著變；縮放螺紋時，深度也一樣。間隙與倒角的作用與其他牙型相同。透過 MCP 橋接時，牙型為 `custom`，並帶 `threadFlankAngle` 與 `threadDepth`。
 - **{{ui:prop.clearance}}：** 對螺帽與螺紋孔而言，是確保列印出來的成對零件真的能轉動的餘裕。印表機越粗，這對零件需要的間隙越大。它是整個直徑上的額外空間，而 V 形螺紋牙面之間的縫隙大約只有它的一半，所以列印件需要比你想像更大的值：新螺帽從 0.4 mm 起（如果你已量過印表機間隙，則為其兩倍），0.3 偏緊、0.5 偏鬆。先列印一對測試件。螺桿與螺絲在這裡有自己的間隙，會讓螺栓的直徑相應變細。它預設為 0。多出來的空間給哪一側，取決於你怎麼配對：
   - **列印螺絲配列印螺帽：** 螺絲保持 0，把空間給螺帽（它一開始的數值）。
@@ -115,7 +116,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 {{ui:shape.pulley}} 最初設定為用於節距 2 mm 的 GT2 同步帶，多數 3D 印表機都用這種皮帶；齒槽為由圓弧構成的 GT2 形狀。節距固定，因此由 {{ui:prop.teeth}}（10 到 200）決定大小：外徑 = 齒數 × 2 mm / π 減 0.51 mm，20 齒為 12.22 mm。由下而上依序為：擋邊、寬度為 {{ui:prop.pulleyBeltWidth}} 的齒部（6 mm 皮帶約 7 mm）、第二個擋邊和輪轂；{{ui:prop.pulleyFlange}}（0 表示沒有）、{{ui:prop.pulleyFlangeRise}}、{{ui:prop.pulleyHubHeight}}（0 表示沒有）、{{ui:prop.pulleyHubDiameter}} 和 {{ui:prop.centerHole}} 在屬性中設定。側邊控點改變齒數，頂部控點改變皮帶寬度；如需止付螺絲，用一個孔圓柱穿過輪轂。帶輪是精確實體，可用於邊工具和 STEP 匯出；從約 117 齒起，邊工具會將其當作三角形網格處理，而 STEP 匯出仍保持精確。
 
-在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，三種槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
+在 {{ui:prop.pulleyGroove}} 中，皮帶輪可在 {{ui:prop.pulleyGrooveGt2}}、{{ui:prop.pulleyGrooveV}}（用於三角帶與繩索，依槽底 {{ui:prop.pulleyDiameter}}、{{ui:prop.pulleyGrooveAngle}} 20°–60°、{{ui:prop.pulleyGrooveDepth}} 與 {{ui:prop.pulleyGrooveWidth}} 設定）與 {{ui:prop.pulleyGrooveRound}}（用於 {{ui:prop.pulleyRopeDiameter}} d 的半圓繩槽，半徑 d/2 加少量間隙並帶兩側擋邊；亦可直接在形狀庫以 {{ui:shape.ropePulley}} 插入）之間切換。為減少摩擦，所有槽型皆可選配兩端面的 {{ui:prop.pulleyThrustRing}}，或取代軸孔的 {{ui:prop.pulleyBearing}}（623、625、688、608 或 6001，支援單側底部或雙側帶擋肩安裝）。V 形槽與圓弧繩輪皆為精確旋轉 CAD 實體，支援邊工具與 STEP 匯出。
 
 對於其他同步帶，{{ui:prop.pulleyGroove}}中還有 HTD 3M、HTD 5M、HTD 8M、T5 和 AT5。HTD 的齒槽採用 ISO 13050 的標稱尺寸，T5 和 AT5 採用製造商的尺寸表。節距越大，帶輪越大：20 齒的 HTD 5M 外徑為 30.69 mm。HTD 3M 和 T5 最少 10 齒，HTD 5M 為 12，AT5 為 15，HTD 8M 為 22。請將{{ui:prop.pulleyBeltWidth}}設得比皮帶寬約 1 mm，並先列印一個薄的試件。邊線工具從約 88 齒起把這些帶輪作為三角網格處理，HTD 8M 從約 117 齒起。
 
@@ -153,7 +154,7 @@ G 規格是符合 ISO 228-1 的平行惠氏管螺紋，常見於水、瓦斯、�
 
 ![一段帶彎曲的U形槽，前面是它的蓋子，依列印方向倒放。設定中的「卡扣蓋」開關已開啟。](shot:u-channel-lid)
 
-{{ui:prop.channelDovetail}}：將槽首尾相扣：起點在底部有插座，終點有燕尾，從上方落入下一段槽的插座。外側保持平整，兩者都可平放無支撐列印。插座在起點需要 18.5 mm 的直槽，燕尾在終點需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每側的間隙：越小越緊，越大越鬆。只改變插座，因此任何燕尾都能配合。
+{{ui:prop.channelDovetail}}：將槽首尾相扣：起點在底部有插槽，終點有燕尾，從上方落入下一段槽的插槽。外側保持平整，兩者都可平放無支撐列印。插槽在起點需要 18.5 mm 的直槽，燕尾在終點需要 9 mm。{{ui:prop.channelDovetailGap}}：燕尾每側的間隙：越小越緊，越大越鬆。只改變插槽，因此任何燕尾都能配合。
 
 對於外圓內圓的管子，{{ui:prop.bellEnd}} 可將起點、終點或兩端擴大為插接承口，用來接入另一根相同外徑的管子，具備 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（取自印表機實測間隙）與內部 45° 止檔錐面。承口位於端部直段內，開啟 {{ui:prop.tubeBoreHole}} 時其較寬內孔也會隨群組一同挖空。承口朝下放置時因內部 45° 錐面無須支撐（朝上也能列印）；請先試印一小段確認配合，列印插接接頭不保證氣密。
 
@@ -245,6 +246,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 牆所在列下方的{{ui:prop.gridfinityLabelOutsideLength}}和{{ui:prop.gridfinityLabelOutsideWidth}}可以給這面牆的標籤設定自己的尺寸，插袋和楔塊都一樣（Discussion #2509）；不改動時，標籤保持上文的尺寸。這兩列屬於牆，所以在插袋和楔塊之間切換時會保留。長度從 10 mm 到牆在兩個邊角之間的直段所能容納的長度，2 個單元寬的收納盒上為 72.8 mm，該列下方的提示會說明；插袋會沿標籤的長度切掉堆疊唇緣，所以疊放在它上面的收納盒或托盤在那一側放得沒那麼穩。寬度從 4 mm 起，最大 60 mm，插袋和楔塊都一樣，以牆的高度能容納的為限。插袋的寬度是標籤沿牆向下伸到多低，最多到袋底高出底腳 1.2 mm 處為止：3 個單元的收納盒上為 17.05 mm，4 個單元時為 24.05 mm。楔塊的斜面長度等於標籤寬度再加上標籤止擋和間隙所需的 2.3 mm，所以標籤越寬，楔塊伸出得越遠，收納盒的外形也隨之變大：45° 時用 12 mm 寬的標籤，楔塊伸出 13.62 mm，而不是 10.8 mm。自己設定的寬度只需讓楔塊的底面保持在底腳上方，所以沒有堆疊唇緣、或{{ui:prop.gridfinityLipChamfer}}更大的 3 個單元收納盒，也能在楔塊上放較窄的標籤：45° 且沒有唇緣時最寬 5.23 mm。對所在牆來說太寬的標籤（例如把收納盒改低時）不會產生，該列下方的提示會說明收納盒需要多少個單元高，或標籤需要窄到多少。托盤也可以放牆上標籤，任何高度都行。插袋底部始終高出托盤底面或其空心底腳 1.2 mm，楔塊則從斜面底端垂直向下一直延伸到列印平台，斜面底端至少高 1.2 mm；開啟{{ui:prop.gridfinityTrayRim}}時，楔塊垂直向下，直到它從牆以 40° 向上升起的底面在空心底腳頂部與牆相接，因此托盤仍能卡進下面那件的唇緣。兩者都不需支撐即可列印。托盤的{{ui:prop.length}}和{{ui:prop.width}}仍是其主體的尺寸，外形則包含楔塊：一個寬 120 mm、長 80 mm、高 30 mm 的托盤，前面有 60 × 20 mm 的插袋，右側 45° 楔塊上有 40 × 12 mm 的標籤，外形寬度為 133.62 mm。托盤太低放不下標籤時，提示會說明它需要多高，或標籤需要窄到多少。{{ui:inspector.gridfinityLabels}}按各自的尺寸擺放標籤，已擺放的標籤會在尺寸改變時重新產生；把收納盒或托盤改得太低、放不下牆上標籤時，為它擺放的標籤保持原樣，並會有訊息說明。
 
+{{ui:prop.gridfinityLabelCatch}}讓標籤固定在原位，不會滑動（Discussion #2509）。開啟{{ui:prop.gridfinityLabelSwap}}或牆上有標籤時會出現這個開關，在你開啟之前它是關閉的。在標籤台的槽口裡，一條高 0.25 mm 的凸稜在前緣橫貫槽底：推入標籤時，標籤從凸稜上方滑過，前緣隨後落到凸稜後面。在牆的插袋裡和楔塊上，一條高 0.15 mm 的凸稜在兩條壓邊之間沿背面延伸，把標籤壓向壓邊，靠摩擦力固定。標籤本身不變，所以已經列印好的標籤也適用，凸稜不需支撐即可列印。{{ui:prop.gridfinityLabelCatchShelf}}和{{ui:prop.gridfinityLabelCatchWall}}設定凸稜的高度，範圍 0.1 到 0.6 mm，可依你的印表機和線材調整：標籤滑動就調高，不好推入或取出就調低，0 表示不要凸稜。凸稜是收納盒的一部分，所以改動後要重新列印收納盒。標籤台的凸稜兩側都是斜面，用力向前拉就能把標籤取出來。
+
 收納盒還可以在任意一側開放，這樣並排放置的收納盒能連成一長條：開啟 {{ui:prop.gridfinityOpenBack}}、{{ui:prop.gridfinityOpenFront}}、{{ui:prop.gridfinityOpenLeft}} 或 {{ui:prop.gridfinityOpenRight}}，可任意組合；四個全開時只剩腳上的底板。開放側在底板以上沒有壁，也沒有疊放唇邊。旁邊的壁與它們的唇邊筆直延伸到收納盒的外形並以直角結束，因此兩個相鄰的開放收納盒和任意兩個收納盒一樣相距 0.5 mm，底板也平直延伸到邊緣並在那裡以直角結束。開放側上的標籤台或指槽不會產生，其開關也會消失，該側靠隔板的指槽也一樣；該設定會保留，等你再次關閉該側時使用。旁邊壁上的標籤台與指槽，以及與之相接的隔板，都會延伸到邊緣；隔間在開放側不提供標籤台，已經在那裡選擇的會被略去，{{ui:prop.gridfinityCompartmentLabel}} 下的提示會說明。腳與磁鐵孔保持不變。疊放在開放收納盒上的收納盒只靠封閉側的唇邊支撐。底板抬到頂部（有唇邊時抬到唇邊頂部）的收納盒是實心塊，不顯示開放側的開關。開放側同樣不屬於規範。
 
 開啟的一側也可以只部分開放，做成伸手進去的槽口或前面較低的壁。在開關下方，每個開放側都有自己的幾列，這裡以前側為例：{{ui:prop.gridfinityOpeningDepthFront}} 是開口的深度，從唇邊頂部向下量（沒有唇邊時從收納盒頂部），至少 2 mm；{{ui:prop.gridfinityOpeningWidthFront}} 是它沿該側的寬度，至少 5 mm；{{ui:prop.gridfinityOpeningPositionFront}} 是它的位置：{{ui:gridfinity.alignLeft}}、{{ui:gridfinity.alignMiddle}} 或 {{ui:gridfinity.alignRight}}；位於一端時，{{ui:prop.gridfinityOpeningDistanceFront}} 是它離該端的距離。起初開口就是向下到底板的整個側面，即上面描述的開放側。深度距底板不到 0.5 mm 時會直通到底板，寬度與整個側面相差不到 0.5 mm 時就是整個側面。小於這些的開口會保留該側的壁、圓角與唇邊，並從中切出一個平底直角端的缺口：直通到底板就是槽口，橫貫整個側面就是較低的壁。開口留在兩個角之間的直壁部分，或在完全開放的相鄰側旁延伸到邊緣（那裡的壁沒有圓角）；直段短於 5 mm 的側面會完全開放。缺口兩側的底板、隔板與唇邊都保留，因此疊放在上面的收納盒仍坐在唇邊上，而該側的標籤台、指槽與隔間標籤台和任何開放側一樣保持關閉。對於因壁而成為實心的收納盒，開啟的一側會完全開放。部分開放的一側仍有壁，因此即使四側都開啟，{{ui:prop.gridfinityWallThickness}} 也會保留。一旦某側部分開放，開放側各列下方會出現 {{ui:prop.gridfinityOpeningCorner}}（{{ui:gridfinity.labelRound}} 或 {{ui:gridfinity.labelChamfer}}）與 {{ui:prop.gridfinityOpeningCornerSize}}（在你設定之前為 0 即直角；最大 10 mm，該列提供的最大值以最大的角所能容納的為準），它們對從壁外看到的缺口角——上面兩個與下面兩個——進行倒圓或倒角，所有部分開放的側面都一樣。上面的角先取用尺寸，下面的角得到深度剩下的部分，因此尺寸超過深度一半時下面的角會更小，一旦上面的角用完全部尺寸，下面的角就保持直角。每個角取用的尺寸以缺口及其旁邊的壁所能容納的為限，因此對於放在一端的開口，那一端的上角不會大於開口到該端的距離；如果某個角會恰好結束在壁邊緣旁，它會縮小最多 0.5 mm 以避開邊緣，小於 0.5 mm 時保持直角。橫貫整個側面的開口沒有上角，在完全開放的相鄰側旁延伸到邊緣的開口在那一端也沒有。有唇邊時，上角只在外壁上完整地倒圓或倒角，在倒角唇邊下稍小一些；再往裡，唇邊向下傾斜的地方會更小。
@@ -287,6 +290,10 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 用 SVG 檔案時，每個封閉輪廓就是一件工具，小於 12 mm² 的碎點除外。{{ui:toolInsert.drawingWidth}} 設定整個圖形的寬度，單位為 mm；初始值是 SVG 本身的尺寸。
 
+PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具輪廓的紙時，不需要選擇紙張尺寸。只讀取第一頁，文字會被略過。{{ui:toolInsert.fromSelection}} 則改用設計中的形狀：選取它們，它們從上方看到的輪廓就會依原尺寸成為凹槽。相互接觸的形狀共用一個凹槽。
+
+新的內襯以您上次製作的內襯的設定和上次選擇的紙張開始。若要在幾週後製作成套的內襯，請在 {{ui:toolInsert.presets}} 中為設定取個名稱儲存，之後再從那裡的清單中選取。設定保存在此瀏覽器中；指槽的寬度、形狀和深度也會一起儲存，但指槽的位置和標籤的文字不會，因為它們只屬於某一個內襯。
+
 其餘設定對兩者都一樣：
 
 - **{{ui:toolInsert.clearance}}：** 工具與凹槽壁之間的間隙，0 到 5 mm。設為 0.5 mm 時，工具容易放入與取出，又不會滑來滑去。彼此距離小於這個間隙的兩倍或小於 1.5 mm 的工具會共用一個凹槽。
@@ -296,14 +303,17 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 - **{{ui:toolInsert.chamfer}}：** 將凹槽上緣倒成 45° 斜角（0–5 mm），工具更容易放進去。設為 0 時保持直角邊。倒角以最大 0.2 mm 的階梯生成，每階約為一層列印層，絕不會切穿內襯的側面。
 - **{{ui:toolInsert.gripDiameter}}：** 指槽的寬度，8 到 50 mm。在 {{ui:toolInsert.view.pockets}} 圖片上點擊，可放置一個與凹槽同深的圓形指槽，讓手指能伸到工具下面——最好橫跨在工具的柄上，一半落在柄的旁邊。拖曳指槽可移動它，再點擊一次即可移除；最多可以有 24 個。每個指槽的中心有一個點，虛線圓表示下一次點按會放置指槽的位置。
 - **{{ui:toolInsert.gripShape}}：** {{ui:toolInsert.gripShape.straight}}垂直向下、底部平整；{{ui:toolInsert.gripShape.round}}把指槽像碗一樣挖到凹槽底部，手指更舒服。
+- **{{ui:toolInsert.gripDepth}}：** 指槽的深度，0.5 到 120 mm。設為 0（初始值）時與凹槽同深。細薄的工具放在深凹槽裡時，較淺的指槽就夠用；較深的指槽能讓手指伸到工具下面更遠的地方。指槽下方始終至少保留 0.6 mm 的底面，Gridfinity 收納盒則從底腳上方算起；增大{{ui:toolInsert.floor}}，指槽就能更深。
 - **{{ui:toolInsert.labels}}：** 刻在凹槽旁邊的文字，一眼就能看出哪件工具放在哪裡。每個凹槽都有一個輸入框，編號與圖片中一致；留空則不產生標籤。標籤位於凹槽前方；輸入框旁的按鈕會旋轉標籤並把它放到凹槽右側，適合直放的長工具。在圖片中拖曳標籤即可移動。標籤與凹槽、指槽或其他標籤重疊時會變紅。{{ui:toolInsert.labelSize}}（3 到 30 mm）和 {{ui:toolInsert.labelDepth}}（0.2 到 5 mm）對所有標籤通用，內襯會相應變大以容納標籤。
 
 在 {{ui:toolInsert.base}} 下選擇內襯的用途：
 
 - **{{ui:toolInsert.base.box}}：** 帶圓角（{{ui:toolInsert.cornerRadius}}）的方塊。它的大小是凹槽所需的大小再加上 {{ui:toolInsert.rim}}——或者開啟 {{ui:toolInsert.fixedSize}}，寬度與深度就完全依你輸入的值，適合你量好尺寸的盒子或抽屜，凹槽位於正中央。凹槽需要的空間超出這個尺寸時，會有提示。
-- **{{ui:toolInsert.base.gridfinity}}：** 不帶堆疊唇緣的實心 Gridfinity 收納盒，可以放進任何底板；寬與深依凹槽所需佔用若干個 42 mm 的網格單元（最多 6 × 6），高度依凹槽與底面所需佔用若干個 7 mm 的高度單元。
+- **{{ui:toolInsert.base.gridfinity}}：** 不帶堆疊唇緣的實心 Gridfinity 收納盒，可以放進任何底板；寬與深依凹槽所需佔用若干個 42 mm 的網格單元（最多 6 × 6），高度依凹槽與底面所需佔用若干個 7 mm 的高度單元。{{ui:prop.gridfinityHalfGrid}} 以 21 mm 的格子計數，因此收納盒也可以是 1.5 格寬。
 
 設定下方的一行顯示成品尺寸。{{ui:toolInsert.ok}} 會把內襯放到平台中央，它是由托盤和它的孔組成的群組：開啟群組，可以把某一個凹槽加深、移動指槽或修改托盤。列印大的內襯之前，先拿檢視中的一個尺寸與真實工具核對一下。
+
+想在列印大的內襯之前先試配，請開啟按鈕下方的 {{ui:toolInsert.test}}。它會在平台上放置薄片，初始厚度為 1 mm：凹槽做成帶貫穿開口的薄板，內襯的外邊緣做成可以放進盒子或抽屜的窄邊框，或者兩者都要。點擊個別凹槽的編號，就只列印這些凹槽；指槽和標籤可以省略。對於 Gridfinity 收納盒，邊框是底腳上方的尺寸，底腳本身不在測試範圍內。視窗會保持開啟，全部合適後，用 {{ui:toolInsert.ok}} 建立內襯本身。如果想改天繼續，請把內襯也一併建立，之後用 {{ui:toolInsert.edit}} 重新開啟。
 
 選擇 {{ui:toolInsert.base.gridfinity}} 時，{{ui:toolInsert.magnets}} 會在底腳下開常用的 6 × 2 mm 磁鐵孔，讓盒子吸在有磁鐵的底板上。要修改做好的內襯，選取它，在屬性面板中按 {{ui:toolInsert.edit}}：視窗會帶著建立時的設定和凹槽重新開啟，{{ui:toolInsert.update}} 在原處重新建立內襯。編輯器開著時，最近三個內襯的照片還在，一切都能改；重新開啟的專案裡只保存了凹槽，所以在重新選擇照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不變。
 
@@ -354,6 +364,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 {{ui:prop.skadisBoardPattern}} 讓板輕很多：{{ui:skadis.patternMesh}} 和 {{ui:skadis.patternVoronoi}} 約節省一半線材，{{ui:skadis.patternOctagon}} 約節省三分之一。每個槽孔和螺絲孔周圍保留實心圓環，板的邊緣保留實心邊框，寬度為 {{ui:prop.skadisPatternRib}} 的 1.5 倍（不修改時為 3 mm），所以掛鉤和螺絲和實心板一樣牢固。圖案跟隨槽孔和螺絲孔，改變尺寸或螺絲孔時會自動重新排布。
 
 {{ui:prop.skadisSlotChamfer}} 在槽口正面邊緣做 45° 倒角，最大 1.5 mm，且不超過板厚的一半：正面朝下列印時，首層不會被擠進槽口，掛鉤也更容易插入。比印表機列印平台更大的洞洞板也可以直接在這裡分割：打開 {{ui:prop.skadisSplit}}，在 {{ui:prop.skadisSplitBed}} 中填入你的列印平台尺寸，起始為 256 mm。洞洞板會被切成每塊連同榫舌都能放上列印平台的小塊；每道切口都從兩欄或兩列槽口的正中間穿過，因此不會切到槽口。各塊在板面內用燕尾榫像拼圖一樣連接，留 0.2 mm 間隙，切口上大約每 60 mm 一個，相鄰兩塊之間至少一個。下面一行顯示塊數和最大一塊的尺寸。各塊保持在原位，所以洞洞板看起來是完整的；{{ui:inspector.separateParts}} 會把它們分開擺放以便列印。平放後從正面把它們拼在一起。
+
+開啟 {{ui:prop.skadisPieceScrews}} 後，分割後的每一塊板在自己的四個角上都有螺絲孔，每個孔後面都帶墊柱。這樣每道切口兩側都有孔，每一塊都能單獨用螺絲固定在牆上。{{ui:prop.skadisScrewSpacing}} 則在每塊之內計算。切口位置不變；燕尾榫需要占用某個孔的位置時，該孔會移到最近的空位。不開啟時，整塊板共用螺絲孔，某一塊可能只有一兩個。
 
 {{ui:prop.skadisOpenLeft}}, {{ui:prop.skadisOpenRight}}, {{ui:prop.skadisOpenTop}} 和 {{ui:prop.skadisOpenBottom}} 打開板子的一條邊：這條邊會穿過一列或一排槽孔的中間，板子以半個槽孔結束，另一半在相鄰的板子上。邊對邊放在一起，這些板子就成為一面沒有邊框的牆，槽孔以 20 mm 的間距跨過接縫繼續排列，牆可以做成任何形狀和大小。只有部分邊開放的板子是邊板，在牆結束的地方是封閉的。每條開放的邊都在相同的位置有半個槽孔，所以任意兩條開放的邊都能對上。兩側都開放時，板子在該方向上是 40 mm 的倍數，寬度或高度會自動對齊。只有兩條邊都封閉的角才會倒圓，螺絲孔留在內側完整的列中。用接縫後面的 {{ui:shape.skadisJoiner}} 把板子連起來，或把每塊板子分別鎖到牆上。
 
@@ -536,6 +548,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 
 {{ui:shape.stepperMotor}} 是依實際尺寸製作的 NEMA 17 馬達，可圍繞它設計支架或外殼：包括機身、圓形止口、帶平面的 D 形軸、四個 M3 螺絲孔和接頭。在 {{ui:stepperMotor.motor}} 中選擇機身長度，從 20 到 60 mm；20 mm 的馬達沒有接頭，而是引出四根導線。尺寸來自公開的圖面。其他廠家的馬達可能略有不同，尤其是接頭處，所以列印前請先量一量你的馬達。
 
+![帶軸、定位凸台、螺絲孔和接插件的NEMA 17步進馬達，旁邊是它的設定。](shot:stepper-motor)
+
 把它設為孔並與你的零件組成群組，它就會切出自己的位置。{{ui:stepperMotor.clearance}} 在四周增加空間，列印的零件取 0.2 到 0.5 mm。此時軸為圓形，沒有平面，這樣它能在孔中轉動。{{ui:stepperMotor.pilotReach}} 和 {{ui:stepperMotor.screwReach}} 讓止口和螺絲孔穿過馬達所固定的壁面，{{ui:stepperMotor.connectorReach}} 讓接頭的開口向側面穿過外殼壁：每項都比壁厚稍大一些。無論變更什麼，螺絲孔都保持在原位。
 
 ### 線性滑軌
@@ -555,6 +569,8 @@ A 端平放於列印平台底部，B 端為彎頭出口或直管頂部，C 端�
 ### 風扇
 
 {{ui:shape.fan}} 是依實際尺寸製作的實心參考模型，方便圍繞它貼合設計風道、支架或外殼：離心渦輪風扇具備蝸殼、前側出風口與固定耳，軸流風扇為方形外框，表面標示進風口、軸心、出風口與螺絲孔。在 {{ui:fan.fan}} 下可挑選 16 種尺寸：5 款離心渦輪風扇（5015、寬出風口 5015、5020、4020 與方形 4010）以及 11 款軸流風扇（25 × 10、30 × 10、40 × 10、40 × 20、50 × 15、50 × 20、60 × 15、60 × 25、80 × 25、92 × 25 與 120 × 25 mm）。固定孔位於固定耳或四個角落，維持真實孔徑與孔距（5015 與 5020 為 2 孔，4020 為 3 孔，方形 4010 與所有軸流風扇為 4 孔）。尺寸來自公開圖面與實測樣品，不同廠商可能略有差異，列印前請先測量你的風扇。
+
+![帶蝸殼、出風口和安裝耳的5015鼓風機，旁邊是風扇的設定。](shot:fan)
 
 由於本體是實心的，將它切換為 {{ui:inspector.hole}} 並透過 {{ui:editor.tool.group}} 與零件結合，就能切出整齊的風扇容納槽。{{ui:fan.clearance}} 會在機身與風口四周加上間隙——列印件通常取 0.2 到 0.5 mm——螺絲孔的孔徑與位置則維持不變。設定 {{ui:fan.inletReach}} 可讓進風口向上穿過壁面，{{ui:fan.outletReach}} 可讓離心風扇的前出風口向前延伸或軸流風扇的出風口向下穿透，{{ui:fan.screwReach}} 則讓螺絲孔往上下兩面延伸——各項皆略大於壁厚即可。設為 0 時它們只會繪製在風扇表面。任何變更都會在原位重新建立風扇。
 

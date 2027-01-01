@@ -155,6 +155,10 @@
   "about": "Seçili gövdeye mıknatıs yuvası açan bir araç. Şekil olarak yerleştirilmez.",
   "example": "Vidasız, manyetik bir kapak."
  },
+ "drillJig": {
+  "about": "Seçili gövdedeki noktalardan veya deliklerden kılavuz delikli bir plaka yapan bir araç. Şekil olarak yerleştirilmez.",
+  "example": "Basılı bir braketin deliklerini bir tahtaya delmek."
+ },
  "thread": {
   "about": "Dişli çubuk, vida, somun ya da diş açılmış delik.",
   "example": "Bir M8 düğme ve ona uyan dişli delik."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Yaygın bilyalı rulman ölçülerinde bir kaymalı yatak: bilyesiz, yerinde basılan ve birbiri içinde dönen iki halka.",
   "example": "Makarayı 8 mm bir çubukta döndürmek için basılmış bir 608."
+ },
+ "tyre": {
+  "about": "Model araba, kamyon veya traktör için bir lastik; ölçüleri gerçek bir lastik ebadından ve ölçekten gelir, sırt deseni seçilebilir.",
+  "example": "Model bir kamyon için 1:16 ölçekte 335/80 R20 arazi lastiği."
+ },
+ "rim": {
+  "about": "Lastiğe uyan bir jant: kollar veya disk, ayrıca göbek, bijonlar ve aks için bir delik.",
+  "example": "RC araba için 12 mm altıgenli, beş kollu bir jant."
  },
  "stepperMotor": {
   "about": "Gerçek ölçülerinde bir NEMA 17 motor.",
@@ -355,6 +367,10 @@
   "about": "Basılabilir bir gövde olarak QR kod.",
   "example": "Misafirler için Wi-Fi erişimi."
  },
+ "lightLetters": {
+  "about": "Işıklı bir tabelanın parçaları: her harf için içinde LED şeride yer olan bir kasa ve önüne gelen açık renkli bir kapak.",
+  "example": "Bir kafenin vitrini için OPEN tabelası."
+ },
  "star": {
   "about": "3 ila 32 köşeli bir yıldız.",
   "example": "Ağaç tepesi süsü."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Çıtalı, cam ve arkalık için yeri, asmak için anahtar delikleri olan bir resim çerçevesi.",
   "example": "10 × 15 cm fotoğraf için çerçeve."
+ },
+ "lithophane": {
+  "about": "İçinden ışık geçtiğinde resmi gösteren ince bir plaka hâlinde bir fotoğraf: düz, kavisli, yuvarlak lamba ya da dört yüzlü fener olarak.",
+  "example": "Gece lambası olarak bir aile fotoğrafı."
+ },
+ "lithophaneStand": {
+  "about": "Düz bir litofan için yarıklı bir çıta ya da bir lamba için yuvarlak veya kare bir kaide; LED tealight muma ya da E27 veya E14 duya yer vardır.",
+  "example": "Pencere pervazında duran fotoğraf levhası için bir ayaklık."
  },
  "ruler": {
   "about": "Asla dışa aktarılmayan bir ölçüm aracı.",

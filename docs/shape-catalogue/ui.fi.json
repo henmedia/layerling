@@ -18,6 +18,7 @@
   "noteArchPart": "Tyyli ja osa valitaan kortissa ”{t:shape.archPart}”, joka lisää myös aukon seinää varten.",
   "windowIconTag": "Luodaan SVG-, PNG- tai JPG-tiedostosta omassa ikkunassaan ja säädetään sitten kortissa ”{t:iconTag.title}”.",
   "windowQrCode": "Luodaan tekstistä omassa ikkunassaan.",
+  "windowLightLetters": "Luodaan tekstistä, litteästä kappaleesta tai SVG-tiedostosta omassa ikkunassaan; ”Muuta tekstiä ja asetuksia” avaa ikkunan uudelleen.",
   "windowToolInsert": "Luodaan työkalujen valokuvasta tai piirroksesta omassa ikkunassaan, Gridfinity- tai tavallisella laatikkopohjalla; ”{t:toolInsert.edit}” avaa ikkunan uudelleen.",
   "boardWithCamera": "{t:sbcBoard.board}: kamerallinen",
   "upThroughLid": "Lattakaapelit, nastasto tai kameran linssi ylös kannen läpi: {on}",

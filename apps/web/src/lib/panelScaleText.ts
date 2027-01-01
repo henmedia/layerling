@@ -105,10 +105,11 @@ function measuredText(text: string): MeasuredGlyphs {
 export function measurePanelScaleLabel(text: string, textSize: number): { width: number; height: number } {
   if (!textFontsLoaded() || !text) return estimatePanelScaleLabelBox(text, textSize);
   const m = measuredText(text);
+  if (m.shapes.length === 0) return { width: 0, height: 0 };
   const scale = textSize / m.capital;
   const width = (m.maxX - m.minX) * scale;
   const height = (m.maxY - m.minY) * scale;
-  if (!(width > 0 && height > 0)) return estimatePanelScaleLabelBox(text, textSize);
+  if (!(width > 0 && height > 0)) return { width: 0, height: 0 };
   return { width, height };
 }
 
@@ -157,7 +158,8 @@ export function panelScaleGlyphShapes(layout: PanelScaleLayout): MappedPanelScal
 
 type GlyphPath = THREE.Shape | THREE.Path;
 
-function glyphPathToLoop(path: GlyphPath, map: (p: THREE.Vector2) => { x: number; z: number }): CadModifierProfileLoop | null {
+/** A glyph's outline, or one of its holes, as an exact loop of lines and Bezier curves through `map`; null for a curve it does not know. */
+export function glyphPathToLoop(path: GlyphPath, map: (p: THREE.Vector2) => { x: number; z: number }): CadModifierProfileLoop | null {
   const segments: CadModifierProfileSegment[] = [];
   let start: { x: number; z: number } | null = null;
   let current: { x: number; z: number } | null = null;

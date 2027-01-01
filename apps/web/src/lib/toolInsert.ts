@@ -23,15 +23,16 @@ import type { SketchPoint, SketchProfile, SketchSegment } from "@/types/layerlin
  * The tray is a box with rounded corners, as large as the pockets and a rim need or of a size typed in to
  * fit a drawer, or a Gridfinity bin filled to its top with as many cells as the pockets take. The pockets' rims may
  * be bevelled, so a tool drops in more easily. Grip recesses are round holes set at the pockets' edges, as deep as
- * the pockets, to get a finger under the tool: straight down, or a round hollow. A pocket can have a label, a text
- * engraved in the tray's top beside it (Discussion #3084, toolInsertLabels.ts), so it shows which tool goes where.
+ * the pockets or of a depth of their own, to get a finger under the tool: straight down, or a round hollow. A pocket
+ * can have a label, a text engraved in the tray's top beside it (Discussion #3084, toolInsertLabels.ts), so it shows
+ * which tool goes where.
  */
 
 /** The tray the pockets are cut into: a plain box, or a Gridfinity bin filled to the top. */
 export type ToolInsertBase = "box" | "gridfinity";
 /** A grip recess: where its middle lies, in mm from the picture's left and top edge. */
 export type ToolInsertGrip = { id: string; x: number; y: number };
-/** A grip recess straight down with a flat bottom, or a round hollow that runs down to the pocket's floor. */
+/** A grip recess straight down with a flat bottom, or a round hollow that runs down to the recess's depth. */
 export type ToolInsertGripShape = "straight" | "round";
 export const TOOL_INSERT_GRIP_SHAPES: readonly ToolInsertGripShape[] = ["straight", "round"];
 
@@ -71,8 +72,12 @@ export type ToolInsertSettings = {
   cornerRadius: number;
   /** How wide a grip recess is, in mm. */
   gripDiameter: number;
+  /** How deep a grip recess is, in mm (Discussion #3249); 0: as deep as the pockets, also when their depth changes. */
+  gripDepth: number;
   gripShape: ToolInsertGripShape;
   grips: ToolInsertGrip[];
+  /** A Gridfinity bin counted in half cells of 21 mm, each with a foot of its own, so it can be 1.5 cells wide (Discussion #3249). */
+  halfGrid: boolean;
   /** A Gridfinity bin with the usual holes for 6 x 2 mm magnets under its feet (Discussion #2427); a box has none. */
   magnets: boolean;
   /** The pockets' labels, how tall their capitals stand and how deep they are engraved, in mm (Discussion #3084). */
@@ -97,6 +102,9 @@ export const MAX_TOOL_INSERT_CORNER_RADIUS = 20;
 export const MIN_TOOL_INSERT_GRIP = 8;
 export const MAX_TOOL_INSERT_GRIP = 50;
 export const MAX_TOOL_INSERT_GRIPS = 24;
+/** The limits of a grip recess's own depth, in mm; 0 stands for the pockets' depth. */
+export const MIN_TOOL_INSERT_GRIP_DEPTH = 0.5;
+export const MAX_TOOL_INSERT_GRIP_DEPTH = MAX_TOOL_INSERT_POCKET_DEPTH;
 /** The most labels, the most characters in one, and the limits of their letters' height and depth, in mm. */
 export const MAX_TOOL_INSERT_LABELS = 60;
 export const MAX_TOOL_INSERT_LABEL_LENGTH = 40;
@@ -121,8 +129,10 @@ export const TOOL_INSERT_DEFAULTS: ToolInsertSettings = {
   depth: 100,
   cornerRadius: 2,
   gripDiameter: 22,
+  gripDepth: 0,
   gripShape: "straight",
   grips: [],
+  halfGrid: false,
   magnets: false,
   labels: [],
   labelSize: 5,
@@ -154,6 +164,12 @@ function normalizeLabels(input: unknown): ToolInsertLabel[] {
     }));
 }
 
+/** A grip recess's own depth within its limits, or 0 (as deep as the pockets) for none, nothing above 0 or no number. */
+export function normalizeToolInsertGripDepth(input: unknown) {
+  const depth = hundredth(within(input, 0, MAX_TOOL_INSERT_GRIP_DEPTH, 0));
+  return depth > 0 ? Math.max(MIN_TOOL_INSERT_GRIP_DEPTH, depth) : 0;
+}
+
 /** Settings as they are used: every value within its limits, what is missing or no number as the defaults have it. */
 export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> | null | undefined): ToolInsertSettings {
   const base = TOOL_INSERT_DEFAULTS;
@@ -172,11 +188,13 @@ export function normalizeToolInsertSettings(input: Partial<ToolInsertSettings> |
     depth: hundredth(within(input?.depth, MIN_TOOL_INSERT_SIZE, MAX_TOOL_INSERT_SIZE, base.depth)),
     cornerRadius: hundredth(within(input?.cornerRadius, 0, MAX_TOOL_INSERT_CORNER_RADIUS, base.cornerRadius)),
     gripDiameter: hundredth(within(input?.gripDiameter, MIN_TOOL_INSERT_GRIP, MAX_TOOL_INSERT_GRIP, base.gripDiameter)),
+    gripDepth: normalizeToolInsertGripDepth(input?.gripDepth),
     gripShape: input?.gripShape === "round" ? "round" : "straight",
     grips: grips
       .filter((grip) => grip && Number.isFinite(grip.x) && Number.isFinite(grip.y))
       .slice(0, MAX_TOOL_INSERT_GRIPS)
       .map((grip, index) => ({ id: typeof grip.id === "string" && grip.id ? grip.id : `grip-${index + 1}`, x: hundredth(grip.x), y: hundredth(grip.y) })),
+    halfGrid: input?.halfGrid === true,
     magnets: input?.magnets === true,
     labels: normalizeLabels(input?.labels),
     labelSize: hundredth(within(input?.labelSize, MIN_TOOL_INSERT_LABEL_SIZE, MAX_TOOL_INSERT_LABEL_SIZE, base.labelSize)),
@@ -671,7 +689,7 @@ export type ToolInsertPlan = {
   width: number;
   depth: number;
   height: number;
-  /** A Gridfinity bin's cells across and front to back, and its height in units; null for a box. */
+  /** A Gridfinity bin's cells across and front to back - of 42 mm, or of 21 mm on the half-size grid - and its height in units; null for a box. */
   cells: { x: number; z: number; y: number } | null;
   /** Where the insert's middle lies in the picture, in mm from its left and top edge: the middle of the pockets. */
   centre: TracePoint;
@@ -683,7 +701,8 @@ export type ToolInsertPlan = {
 /**
  * The insert for some pockets - `box` is the box round them, and round their labels where there are any
  * (toolInsertLayout): a box as large as they and the rim need, or of the size typed in; or a bin of
- * as many cells as they need with the rim, with a thinner rim when that saves a row of cells. As high as the
+ * as many cells as they need with the rim, with a thinner rim when that saves a row of cells, cells of half the size on
+ * the half-size grid. As high as the
  * pockets are deep and the floor under them, a bin in whole height units above its feet.
  */
 export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null): ToolInsertPlan {
@@ -693,14 +712,17 @@ export function toolInsertPlan(input: ToolInsertSettings, box: PocketBox | null)
   const centre = box ? { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 } : { x: 0, y: 0 };
   const least = { width: hundredth(spanX + 2 * MIN_TOOL_INSERT_WALL), depth: hundredth(spanY + 2 * MIN_TOOL_INSERT_WALL) };
   if (settings.base === "gridfinity") {
-    const outer = (cells: number) => cells * GRIDFINITY_GRID - 2 * GRIDFINITY_CLEARANCE;
-    const cellsFor = (span: number, rim: number) => Math.max(1, Math.ceil((span + 2 * rim + 2 * GRIDFINITY_CLEARANCE - 1e-6) / GRIDFINITY_GRID));
+    // The largest bin is as large on either grid: 6 cells of 42 mm are 12 of 21.
+    const pitch = settings.halfGrid ? GRIDFINITY_GRID / 2 : GRIDFINITY_GRID;
+    const most = settings.halfGrid ? 2 * MAX_GRIDFINITY_UNITS : MAX_GRIDFINITY_UNITS;
+    const outer = (cells: number) => cells * pitch - 2 * GRIDFINITY_CLEARANCE;
+    const cellsFor = (span: number, rim: number) => Math.max(1, Math.ceil((span + 2 * rim + 2 * GRIDFINITY_CLEARANCE - 1e-6) / pitch));
     const x = cellsFor(spanX, settings.rim);
     const z = cellsFor(spanY, settings.rim);
     const y = Math.min(MAX_GRIDFINITY_HEIGHT_UNITS, Math.max(2, Math.ceil((settings.pocketDepth + settings.floor + GRIDFINITY_FOOT_HEIGHT - 1e-6) / GRIDFINITY_HEIGHT_UNIT)));
-    const tooLarge = cellsFor(spanX, MIN_TOOL_INSERT_WALL) > MAX_GRIDFINITY_UNITS || cellsFor(spanY, MIN_TOOL_INSERT_WALL) > MAX_GRIDFINITY_UNITS
+    const tooLarge = cellsFor(spanX, MIN_TOOL_INSERT_WALL) > most || cellsFor(spanY, MIN_TOOL_INSERT_WALL) > most
       || settings.pocketDepth + settings.floor + GRIDFINITY_FOOT_HEIGHT > y * GRIDFINITY_HEIGHT_UNIT + 1e-6;
-    const cells = { x: Math.min(MAX_GRIDFINITY_UNITS, x), z: Math.min(MAX_GRIDFINITY_UNITS, z), y };
+    const cells = { x: Math.min(most, x), z: Math.min(most, z), y };
     return { width: outer(cells.x), depth: outer(cells.z), height: y * GRIDFINITY_HEIGHT_UNIT, cells, centre, least, problem: !box ? "empty" : tooLarge ? "tooLarge" : null };
   }
   const height = hundredth(settings.pocketDepth + settings.floor);
@@ -729,6 +751,23 @@ export function toolInsertChamfer(settings: ToolInsertSettings, plan: ToolInsert
   const dy = radius - inY;
   const corner = dx > 0 && dy > 0 ? radius - Math.hypot(dx, dy) - MIN_TOOL_INSERT_WALL : Infinity;
   return hundredth(Math.max(0, Math.min(settings.chamfer, pocketDepth, room, corner)));
+}
+
+/** How deep the pockets are cut, in mm: as set, but never through the insert. */
+export function toolInsertPocketDepth(settings: ToolInsertSettings, plan: ToolInsertPlan) {
+  return Math.min(settings.pocketDepth, plan.height - 0.2);
+}
+
+/**
+ * How deep the grip recesses are cut, in mm (Discussion #3249): as deep as the pockets, or as set for them - shallower,
+ * or deeper to reach further under a tool, as far as the thinnest floor stays below them, in a bin above its feet.
+ */
+export function toolInsertGripDepth(settings: ToolInsertSettings, plan: ToolInsertPlan) {
+  const pocket = toolInsertPocketDepth(settings, plan);
+  const own = normalizeToolInsertGripDepth(settings.gripDepth);
+  if (!own) return pocket;
+  const most = plan.height - (plan.cells ? GRIDFINITY_FOOT_HEIGHT : 0) - MIN_TOOL_INSERT_FLOOR;
+  return hundredth(Math.min(own, Math.max(pocket, most)));
 }
 
 /** The grip recesses that reach into the insert, each as the middle of its round on the insert, in mm from the insert's middle. */
@@ -812,14 +851,37 @@ export function drawingPicture(profile: SketchProfile, width: number): ToolPictu
   const extent = drawingExtent(profile);
   if (!extent || extent.width <= 0 || extent.height <= 0) return null;
   const wide = Math.min(MAX_DRAWING_WIDTH, Math.max(MIN_DRAWING_WIDTH, width));
-  const scale = wide / extent.width;
+  return filledPicture(closedLoops(profile), extent, wide / extent.width);
+}
+
+/**
+ * Outlines in mm as a picture of tools, in their own size (Discussion #3249): shapes of the design seen from above, each
+ * filled like a drawing's outline. Null without one that goes round an area.
+ */
+export function outlinesPicture(outlines: ReadonlyArray<ReadonlyArray<readonly [number, number]>>): ToolPicture | null {
+  const loops = outlines.filter((outline) => outline.length >= 3).map((outline) => outline.map(([x, z]) => ({ x, z })));
+  const box = { minX: Infinity, minZ: Infinity, maxX: -Infinity, maxZ: -Infinity };
+  loops.forEach((loop) => loop.forEach(({ x, z }) => {
+    box.minX = Math.min(box.minX, x);
+    box.minZ = Math.min(box.minZ, z);
+    box.maxX = Math.max(box.maxX, x);
+    box.maxZ = Math.max(box.maxZ, z);
+  }));
+  const extent = { ...box, width: box.maxX - box.minX, height: box.maxZ - box.minZ };
+  if (!(extent.width > 0 && extent.height > 0) || !Number.isFinite(extent.width + extent.height)) return null;
+  return filledPicture(loops, extent, 1);
+}
+
+/** Closed outlines filled dark on white, `scale` mm to one of their units. */
+function filledPicture(loops: ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>, extent: { minX: number; minZ: number; width: number; height: number }, scale: number): ToolPicture {
+  const wide = extent.width * scale;
   const high = extent.height * scale;
   const pixelsPerMm = Math.min(MAX_DRAWING_PIXELS_PER_MM, MAX_DRAWING_SIDE / Math.max(wide, high));
   const pixelWidth = Math.max(1, Math.ceil(wide * pixelsPerMm)) + 2 * DRAWING_BORDER;
   const pixelHeight = Math.max(1, Math.ceil(high * pixelsPerMm)) + 2 * DRAWING_BORDER;
   const filled = new Uint8Array(pixelWidth * pixelHeight);
   const crossings: number[] = [];
-  closedLoops(profile).forEach((loop) => {
+  loops.forEach((loop) => {
     const points = loop.map(({ x, z }) => ({ x: (x - extent.minX) * scale * pixelsPerMm + DRAWING_BORDER, y: (z - extent.minZ) * scale * pixelsPerMm + DRAWING_BORDER }));
     for (let row = 0; row < pixelHeight; row += 1) {
       const y = row + 0.5;

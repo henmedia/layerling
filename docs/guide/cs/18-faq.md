@@ -396,15 +396,21 @@ Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na ka
 
 Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
 
+### Jak při dělení otočím rybinové spoje?
+
+V nastavení rybiny, ne pomocí roviny: při volbě {{ui:split.connectors.dovetail}} vypněte {{ui:split.dovetailAutoTurn}} a nastavte {{ui:split.dovetailTurn}}. Hodnota 0 vede pera podélně, 90 napříč a úhel mezi nimi je o tolik otočí. {{ui:split.connectorCount}} určuje, kolik per stojí vedle sebe. Otočení celého návrhu nepomůže, protože automatický směr se řídí plochou řezu.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
-Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.
+Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr. S prstencem roste i závitový otvor vyříznutý přímo do tenkého kulatého prstence bez vlastního vrtání.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
 ### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
 
-Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr.
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli. Řádek pod polem {{ui:prop.diameter}} ukazuje obě šířky a {{ui:thread.counterpart}} přidá pasující díl i s vůlí.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
@@ -506,6 +512,14 @@ V okně {{ui:editor.tool.hollow}} zapněte {{ui:shell.floorOwn}} a nastavte {{ui
 
 Více: [Vysunutí plochy ven nebo dovnitř](chapter:select-and-arrange#vysunuti-plochy-ven-nebo-dovnitr)
 
+### Jak vyrobím vložku s přihrádkami do šuplíku?
+
+Přidejte kvádr o něco menší než vnitřek šuplíku, klikněte na {{ui:editor.tool.hollow}} a nechte otevřenou jen stranu {{ui:shell.side.top}}. Rozbalte {{ui:shell.extras}} a zapněte {{ui:shell.dividers}}: v režimu {{ui:shell.dividersGrid}} nastavíte, kolik jich jde napříč a podél, v režimu {{ui:shell.dividersManual}} umístíte každou stěnu sami, takže přihrádky mohou být různě velké. Pak klikněte na {{ui:shell.apply}}. Chcete-li přepážky později změnit, otevřete u toho kvádru znovu {{ui:editor.tool.hollow}}.
+
+Pokud místo toho začínáte od vnější krabice, zaškrtněte {{ui:shell.insert}}: z přepážek se stane samostatná miska, která se dovnitř vejde. Šuplík s otevřenou stranou dostane jen volnou misku bez přepážek, proto pro dělený šuplík vytiskněte vložku jako samostatný díl a vložte ji dovnitř.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
+
 ### Proč jsou kopie kruhového vzoru tak daleko od sebe?
 
 Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na bod vedle dílu, vzdálený od něj tolik, kolik má být poloměr prstence, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu poblíž tohoto bodu.
@@ -525,6 +539,8 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 {{ui:split.title}} řeže jen to, co je vybrané, a rovina vždy projde celým výběrem. Pokud je střecha samostatný objekt, vyberte jen stěny a rozdělte je; střecha zůstane celá. Pokud jsou obě ve skupině, klikněte nejdřív na {{ui:editor.tool.ungroup}}.
 
 Pokud je dům jediné těleso, nejdřív oddělte střechu: nastavte {{ui:split.orientation}} na **Z**, posuňte rovinu těsně pod střechu a rozdělte. Potom vyberte jen spodní část a rozdělte ji, kde chcete. Pro druhý řez napříč prvním vyberte obě poloviny.
+
+Chcete-li řezat jen na jednom místě, například uříznout figurce prst, použijte jako řezný nástroj tvar {{ui:shape.box}}. Vložte jej, nastavte na {{ui:inspector.hole}} a umístěte a otočte ho tak, aby zakrýval všechno za řezem a nic jiného: jeho stěna je rovina řezu. Vyberte model a {{ui:shape.box}} a klikněte na {{ui:editor.tool.group}}. Má-li uříznutý kus zůstat samostatným dílem, ponechte {{ui:shape.box}} jako {{ui:inspector.solid}}, vyberte oba, klikněte na {{ui:editor.tool.cutOut}} s modelem jako {{ui:cutOut.host}}, zapněte {{ui:cutOut.keepBoth}} a nastavte {{ui:cutOut.clearance}} na 0.
 
 Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
@@ -594,6 +610,12 @@ Nakreslete každý příčný řez jako samostatný náčrt nebo ho importujte j
 
 Více: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#prunik)
 
+### Jak udělám z obrázku puzzle?
+
+Položte obrázek jako referenční obrázek přes plochou desku a na jeho kartě klikněte na {{ui:referenceImage.paint}}. Pak vyberte desku a klikněte na {{ui:editor.tool.jigsaw}}. Barvy na dílcích zůstanou; pro více barev exportujte jako 3MF.
+
+Více: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Mohu si knihovnu tvarů vytisknout?
 
 Ano. Oddíl [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled) uvádí všechny tvary z knihovny v jejich oddílech s obrázkem a názvem. Tlačítko nad ním přehled vytiskne samostatně nebo uloží jako PDF, s linkou pod každým tvarem pro vlastní poznámky.
@@ -644,7 +666,7 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Moje díly do sebe nepasují. Jak velkou vůli potřebují?
 
-Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí.
+Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí. Pokud díly v návrhu už do sebe zapadají, klikněte na dvojici v seznamu {{ui:editor.tool.clearance}} a pak na {{ui:fitPiece.make}}: vznikne jen místo, které musí pasovat, jako dva malé kusy, které vytisknete nejdřív.
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 

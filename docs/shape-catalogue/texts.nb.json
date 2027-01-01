@@ -155,6 +155,10 @@
   "about": "Et verktøy som skjærer en lomme til en magnet i det valgte legemet. Det plasseres ikke som en form.",
   "example": "Et magnetdeksel uten skruer."
  },
+ "drillJig": {
+  "about": "Et verktøy som lager en plate med styrehull ut fra stedene eller hullene på det valgte legemet. Det plasseres ikke som en form.",
+  "example": "Å bore hullene til et utskrevet feste i et bord."
+ },
  "thread": {
   "about": "En gjengestang, skrue, mutter eller et gjenget hull.",
   "example": "En M8-dreieknapp og det tilhørende gjengede hullet."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Et glidelager i vanlige kulelagerstørrelser: to ringer uten kuler, skrevet ut på plass, som dreier i hverandre.",
   "example": "Et utskrevet 608 til å snurre en spole på en 8 mm stang."
+ },
+ "tyre": {
+  "about": "Et dekk til en modellbil, lastebil eller traktor, med mål ut fra en virkelig dekkdimensjon og en målestokk, og med flere mønstre å velge mellom.",
+  "example": "Et terrengdekk 335/80 R20 i målestokk 1:16 til en modellastebil."
+ },
+ "rim": {
+  "about": "En felg som passer til dekket: eiker eller skive, med nav, bolter og hull til akselen.",
+  "example": "En femeikers felg med en sekskant på 12 mm til en RC-bil."
  },
  "stepperMotor": {
   "about": "En NEMA 17-motor i riktig størrelse.",
@@ -355,6 +367,10 @@
   "about": "En QR-kode som et utskrivbart legeme.",
   "example": "Wi-Fi-tilgangen til gjestene."
  },
+ "lightLetters": {
+  "about": "Delene til et lysskilt: for hver bokstav et kabinett med plass til en LED-stripe og et lyst deksel til forsiden.",
+  "example": "Et OPEN-skilt til vinduet i en kafé."
+ },
  "star": {
   "about": "En stjerne med 3 til 32 tagger.",
   "example": "En toppstjerne til juletreet."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "En bilderamme med list, plass til glass og bakplate og nøkkelhull til å henge den opp.",
   "example": "En ramme til et foto på 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Et foto som en tynn plate som viser bildet når lyset skinner gjennom: flat, buet, som en rund lampe eller som en lanterne med fire sider.",
+  "example": "Et familiebilde som nattlampe."
+ },
+ "lithophaneStand": {
+  "about": "En list med et spor til en flat litofani, eller en rund eller firkantet fot til en lampe, med plass til et LED-telys eller en E27- eller E14-sokkel.",
+  "example": "En holder til en fotoplate i vinduskarmen."
  },
  "ruler": {
   "about": "Et måleverktøy som aldri eksporteres.",

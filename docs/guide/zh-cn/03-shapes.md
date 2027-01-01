@@ -23,15 +23,15 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 - **{{ui:library.section.basic}}：** {{ui:shape.box}}、{{ui:shape.roundedBox}}、{{ui:shape.cylinder}}、{{ui:shape.shapedCylinder}}、{{ui:shape.slot}}、{{ui:shape.ellipse}}、{{ui:shape.polygon}}（三到二十四条边）、{{ui:shape.wedge}}、{{ui:shape.cove}}、{{ui:shape.profileBar}}、{{ui:shape.roof}}、{{ui:shape.sphere}}、{{ui:shape.cone}}、{{ui:shape.curvedCone}}（侧面向内弯成像伪球面那样的喇叭形，或向外鼓成圆顶；由 {{ui:prop.curvedConeTop}} 和 {{ui:prop.curvedConeBend}} 设置，并且像所有精确实体一样可以抽壳和倒圆角）、{{ui:shape.pyramid}}（三到二十四条边，因此也有三棱锥）、{{ui:shape.trapezohedron}}（3 至 24 边，拥有两倍数量的平面鸢形面；默认 5 边为十面骰子，设为 3 边且高度约为宽度的 1.0607 倍时即为角尖立起的立方体；{{ui:prop.trapezohedronTopFlat}} 和 {{ui:prop.trapezohedronBottomFlat}} 可将一端或两端切平，做出钻石或宝石形状）、{{ui:shape.gemstone}}, {{ui:shape.roundRoof}}、{{ui:shape.halfSphere}}、{{ui:shape.paraboloid}}（收窄成圆头的穹顶，高度随离轴距离的平方下降）、{{ui:shape.head}}（没有脸、面罩和眼洞的光滑头部或头盔毛坯，可用来做角色扮演头盔或人台；{{ui:prop.headCrown}}、{{ui:prop.headJaw}}、{{ui:prop.headNeck}} 和 {{ui:prop.headTop}} 能把它从蛋形经钟形调成笔直的管，长度随你定，也能像任何精确实体一样被掏空、偏移和用来切割）、{{ui:shape.egg}}（实心的蛋，或用 {{ui:prop.eggParts}} 做成可装糖果的两个空心半边，可旋紧、插接或卡合，并排放置，可直接打印；{{ui:prop.eggWidest}}、{{ui:prop.eggBase}} 和 {{ui:prop.eggHole}} 可进一步调整形状；{{ui:eggParts.crack}} 和 {{ui:eggParts.broken}} 为它加上锯齿状裂纹，可以是环绕一周的槽，也可以是两片蛋壳）、{{ui:shape.torus}}、{{ui:shape.sector}} 和 {{ui:shape.arrow}}。
 - **{{ui:library.section.vessels}}：** 从一个轮廓过渡到另一个轮廓的 {{ui:shape.loft}}，比如从方形到圆形，{{ui:shape.tube}}，由最多十二段直管及之间的弯头组成的 {{ui:shape.bentTube}}，以及 {{ui:shape.vase}}、{{ui:vase.purposePot}} 和 {{ui:prop.vaseLamp}}。
-- **{{ui:library.section.holes}}：** 用于螺钉头的 {{ui:shape.counterbore}} 和 {{ui:shape.countersink}}、用于水平孔的 {{ui:shape.teardrop}}，以及用于 USB、HDMI、DisplayPort 和 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你选中的实体上打出孔；它们不能拖入设计。用{{ui:shape.keyhole}}可以把零件挂在墙上的钉子或螺丝上。
+- **{{ui:library.section.holes}}：** 用于螺钉头的 {{ui:shape.counterbore}} 和 {{ui:shape.countersink}}、用于水平孔的 {{ui:shape.teardrop}}，以及用于 USB、HDMI、DisplayPort 和 RJ45 插座的 {{ui:shape.port}}。{{ui:threadInsert.title}} 和 {{ui:magnetPocket.title}} 直接在你选中的实体上打出孔；它们不能拖入设计。用{{ui:shape.keyhole}}可以把零件挂在墙上的钉子或螺丝上。{{ui:drillJig.title}}不切除任何东西：它在实体旁边生成一块给钻头导向的板，用来在木头或金属上钻出同样的孔。
 - **{{ui:library.section.connections}}：** {{ui:shape.thread}}（螺杆、螺钉、螺母和螺纹孔）、沉头螺钉下的 {{ui:shape.washer}} (ISO 7089), {{ui:shape.finishingWasher}}、{{ui:shape.turningKnob}}（适配市售螺栓、螺母、热熔螺母或轴的星形、蝶形、指针形与直纹握柄）、一体打印的 {{ui:shape.hinge}}、{{ui:shape.foldingHandle}}（可折平的提手，一体打印）、{{ui:shape.dovetail}} 和 {{ui:shape.pipeClamp}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.enclosure}}：** 用于热熔螺母和自攻螺钉的 {{ui:shape.screwBoss}}、带卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撑板。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、用于握持的 {{ui:shape.knurl}} 和 {{ui:shape.bearing}}。
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}} 是按实际尺寸制作的 NEMA 17 电机，可围绕它设计支架或外壳。{{ui:shape.linearRail}} 是按实际尺寸制作的 MGN9 或 MGN12 导轨，带有滑块。
 - **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收纳盒和底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一块按实际尺寸做的单板计算机，用来围绕它设计外壳）、{{ui:shape.fan}}（离心和轴流风扇，其螺丝孔和风口可以穿过墙壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用来拼搭弹珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用于槽为 5 × 15 mm、间距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，还有适用于任何墙面的 {{ui:shape.frenchCleat}}和{{ui:shape.shelfConnector}}。更多见[螺纹与机械件](chapter:threads-and-mechanics)。
-- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}} 和 {{ui:shape.qrCode}}。更多见[文字](chapter:text)。
-- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。
+- **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圆弧或自绘曲线排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}} 和用来制作发光招牌零件的 {{ui:shape.lightLetters}}。更多见[文字](chapter:text)。
+- **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、{{ui:shape.patties}}（一块用于镂空模板和印章的图案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光线透过时显出照片，{{ui:shape.lithophaneStand}} 让它稳稳立住。
 - **{{ui:library.section.helpers}}：** {{ui:shape.ruler}}，它只是测量工具，永远不会出现在导出文件中。
 - **{{ui:library.section.architecture}}：** {{ui:shape.archPart}}（提供九种风格，用于窗户、门、屋顶和招牌）、{{ui:shape.houseRoof}}、{{ui:shape.corrugatedSheet}}、{{ui:shape.windowFrame}}、{{ui:shape.cagedLadder}}、{{ui:shape.latticeTower}}、{{ui:shape.entryStairs}} 和 {{ui:shape.gratingPlatform}}。
 - **{{ui:library.section.bricks}}：** 采用常见凸点间距的扣合积木，各种尺寸都有： {{ui:brick.entry.plate}}、{{ui:brick.entry.tile}}、{{ui:brick.entry.jumper}}、{{ui:brick.entry.corner}}、{{ui:brick.entry.baseplate}}、{{ui:shape.brick}}、斜坡、{{ui:brick.entry.ridge}}、{{ui:brick.entry.round}}、{{ui:brick.entry.cone}}、{{ui:brick.entry.arch}}、{{ui:brick.entry.steps}}、{{ui:brick.entry.gutter}}、{{ui:brick.type.figure}}、{{ui:brick.type.movingFigure}}、{{ui:brick.entry.pinHole}}，以及大号和迷你积木。
@@ -117,6 +117,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.keyhole}} | 放在零件背面的钥匙孔型{{ui:inspector.hole}}，能直接挂在墙上的螺钉或钉子上并紧贴墙面。 |
 | {{ui:threadInsert.title}} | 直接在所选实体上切出匹配热熔铜螺母的盲孔。选好{{ui:threadInsert.size}}后，点击需要开孔的表面即可放置。 |
 | {{ui:magnetPocket.title}} | 直接在所选实体上切出圆磁铁沉孔，底部还带一个较小的溢胶槽。选好{{ui:magnetPocket.size}}后，点击目标表面即可放置。 |
+| {{ui:drillJig.title}} | 生成一块带导向孔的板，打印出来后可以把某个面上的孔照样钻到木头或金属上。点击该面并选好{{ui:drillJig.size}}即可；实体本身不会改变。 |
 
 **{{ui:library.section.connections}}**
 
@@ -140,6 +141,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.latch}} | 由两个箱壁定位销和一个扣环组成的外置箱扣。通过{{ui:prop.snapFitPart}}选择成套放置或分开摆放，用{{ui:prop.latchSpacing}}配合箱盖接缝位置。 |
 | {{ui:shape.rib}} | 用来加固薄壁和底板的直加强筋或三角形拐角撑。开启{{ui:prop.ribFoot}}可加上更宽的底座，防止打印翘边。 |
 | {{ui:shape.panelScale}} | 在 {{ui:panelScale.type}} 中选择 {{ui:panelScale.type.dial}} 或 {{ui:panelScale.type.linear}}，为前面板生成刻度线与正向数字。切换为 {{ui:inspector.hole}} 可凹刻，点击 {{ui:panelScale.addShaftHole}} 或 {{ui:panelScale.addSliderSlot}} 可添加匹配开孔。 |
+| {{ui:shape.tyre}} | 用于模型汽车、卡车和拖拉机的轮胎。选一个 {{ui:wheel.preset}}，或输入真实的 {{ui:wheel.designation}} 和 {{ui:wheel.scale}}，再设置截面、{{ui:tyre.tread}} 和 {{ui:tyre.text}}。点击 {{ui:wheel.addRim}} 会在里面放入配套的轮圈。 |
+| {{ui:shape.rim}} | 与同尺寸轮胎配套的轮圈。在 {{ui:rim.style}} 中选择辐条或圆盘，轮毂可设置 {{ui:rim.bolts}} 和 {{ui:rim.cap}}，{{ui:rim.axle}} 可配圆形、D 形、方形或六边形车轴。点击 {{ui:wheel.addTyre}} 会在上面套上配套的轮胎。 |
 
 **{{ui:library.section.mechanics}}**
 
@@ -203,6 +206,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.nameTag}} | 带有立体文字、边框和挂孔的成品钥匙牌或行李牌，按可打印色层分组。开启{{ui:nameTag.flush}}可将所有颜色正面朝下平齐打印。 |
 | {{ui:shape.iconTag}} | 利用你的SVG、PNG或JPG图标生成分色层可打印徽章或标牌，并可设置数量直接铺满一整盘打印板。 |
 | {{ui:shape.qrCode}} | 支持双色打印的立体QR码，可用于网页链接、Wi-Fi密码或名片信息。在{{ui:qrCode.style}}中选择纯码、凸起或凹刻样式。 |
+| {{ui:shape.lightLetters}} | 用文字、扁平实体或 SVG 制作的发光字零件：每个字一个外壳，里面留有放 LED 灯带的空间，外加一块透光盖板。在 {{ui:lightLetters.cover}} 中选择盖板盖在侧壁上还是嵌在里面；字与字可以用连接条或底板连在一起。 |
 
 **{{ui:library.section.decorative}}**
 
@@ -213,6 +217,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.crescent}} | 用于饰品、吊坠和镶嵌的弯月造型。{{ui:prop.crescentThickness}}调节月牙的粗细，{{ui:prop.crescentTipFillet}}可把两端尖角磨圆。 |
 | {{ui:shape.patties}} | 布满蜂窝、网格、条纹或爱心等重复孔洞或凸起图案的板件，适合做模板、散热栅和印章。通过{{ui:prop.pattiesPattern}}和{{ui:prop.pattiesMode}}设定图案与凹凸方式。 |
 | {{ui:shape.pictureFrame}} | 带有背面卡槽、背板、桌面支架或壁挂孔的可打印相框，适用于照片和立体浮雕画（Lithophane）。 |
+| {{ui:shape.lithophane}} | 把照片做成薄板，光线透过时显出画面：平面、弧形、圆形灯，或有四个面的灯笼。{{ui:lithophane.load}} 可载入你自己的照片，卡片会立即显示亮灯时的样子。 |
+| {{ui:shape.lithophaneStand}} | 带插槽的条形底座，用来立住平面的透光浮雕；或者圆形、方形的灯底座，可放入 LED 茶蜡灯，或安装 E27、E14 灯座。 |
 
 **{{ui:library.section.helpers}}**
 
@@ -312,11 +318,11 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 - **{{ui:inspector.solid}} 或 {{ui:inspector.hole}}：** 实体保留材料，孔则去除材料。单击 {{ui:inspector.solid}} 会打开颜色；你在那里调出的自定义颜色之后会留在 {{ui:inspector.recentColors}} 下，最多最近八个。更多见[实体与孔](chapter:solids-and-holes)。{{ui:inspector.keptColors}} 一行中的图钉可永久保留你选的颜色：它独占一行，更新的颜色永远不会把它挤掉，再次单击同一图钉即可取消保留；此浏览器最多保留 21 种颜色。
 - **{{ui:inspector.transparent}}：** 让实体变得透明，例如看清它后面的形状。
-- **{{ui:inspector.finish}}：** 在颜色下方，用于展示模型：{{ui:finish.matte}}、{{ui:finish.glossy}}、{{ui:finish.metal}}、{{ui:finish.brushed}}、{{ui:finish.wood}} 或 {{ui:finish.stone}}。颜色仍由你决定：灰色金属看起来像钢，金色像黄铜；木材沿长度方向显示年轮，石材显示带纹理的斑点。下方的 {{ui:inspector.finishPresets}}（如 {{ui:finishPreset.steel}}、{{ui:finishPreset.brass}} 或 {{ui:finishPreset.oak}}）一键设置外观和合适的颜色。{{ui:finish.standard}} 取消外观。它和 {{ui:inspector.transparent}} 一样只影响显示：打印、文件中的颜色和所有导出都不变。
+- **{{ui:inspector.finish}}：** 在颜色下方，用于展示模型：{{ui:finish.matte}}、{{ui:finish.glossy}}、{{ui:finish.metal}}、{{ui:finish.brushed}}、{{ui:finish.wood}}、{{ui:finish.stone}} 或像从里面点亮一样的 {{ui:finish.glow}}。颜色仍由你决定：灰色金属看起来像钢，金色像黄铜；木材沿长度方向显示年轮，石材显示带纹理的斑点。下方的 {{ui:inspector.finishPresets}}（如 {{ui:finishPreset.steel}}、{{ui:finishPreset.brass}} 或 {{ui:finishPreset.oak}}）一键设置外观和合适的颜色。{{ui:finish.standard}} 取消外观。它和 {{ui:inspector.transparent}} 一样只影响显示：打印、文件中的颜色和所有导出都不变。
 - **{{ui:inspector.multicolor}}：** 用于分组或捆绑；[[Shift]]+[[M]] 可切换。开启后，分组中的每个部件都显示自己的颜色，被孔挖成单一实体的分组也一样（孔留下的壁采用被挖实体的颜色）。分组中的两个部件平齐叠在一起时，重叠处取对象列表中位置较高的那个部件的颜色；在捆绑中，那里显示的是较小的部件。为分组选择颜色会关闭它，并给整个分组上色；各部件自己的颜色仍保留在下面，所以再次开启时会恢复。捆绑一开始就是开启的；关闭后，捆绑会以单一颜色显示和导出。你新建的纯实体分组一开始是关闭的，显示为一个整体；之前建立的分组仍显示各部件的颜色。为某个分组开启后，之后新建的分组也会一开始就开启，直到你再次为某个分组关闭它；浏览器会记住这一选择。导出 3MF 时，每个部件都保留自己的颜色，切片软件可据此把部件映射到耗材；OBJ 把颜色记录在顶点上，所以两种颜色的交界在那里会略显粗糙。开关下方的 {{ui:inspector.partColors}} 列出分组或捆绑中的实体部件（超过 12 个时没有此列表；孔不列出，被挖成单一网格的分组也没有此列表），每个部件带一个色块：选一次颜色只给该部件重新上色，无需打开分组，并算作一个撤销步骤。将多种颜色的{{ui:editor.tool.bundle}}与导入的实体或孔一起分组时会保留颜色：分组时开关默认打开。含有已上色实体的分组也是如此。
 - **{{ui:inspector.properties}}：** 尺寸以及属于这个形状的一切。圆柱体有直径、高度和边数。圆管或圆环有 {{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}（用于已知轴径的衬套）和壁厚：任意两个值可得出第三个，输入顺序不限。最后输入的值保持不变，第三个随之改变：壁厚 1 毫米，再输入外径 30 毫米，内径就是 28 毫米。尚未输入任何一个时：设置外径时内孔保持不变，壁厚随之改变；设置内径时外径保持不变，壁厚随之改变；内孔比管更宽时，外径会按壁厚增大。管的长度就是它的高度。被拉过一条边的非圆管，会用“长度”和“宽度”两个值代替原来的外径；在那里改变宽度时壁厚保持不变。在 {{ui:prop.bentTubeProfile}} 和 {{ui:prop.bentTubeInnerProfile}} 下，直管也能像 {{ui:shape.bentTube}} 一样，在外部或内部采用 {{ui:bentTube.profileSquare}}、{{ui:bentTube.profileHexagon}} 或 {{ui:bentTube.profileOctagon}}（按对边距离测量），或选择 {{ui:bentTube.innerNone}} 做成实心棒。在那里，输入比管子更宽的内部尺寸时，管子同样会按壁厚变大。齿轮有齿数，弹簧有圈数。离开默认值的数值名称旁会出现一个小箭头：单击只恢复这个数值，无论你之后还做了什么，这一点与撤销不同。双击滑块也一样，这里以及工作区设置中的滑块都是如此。用鼠标拖动时，长度滑块会吸附到吸附步距，因此高度会得到整毫米值（网格关闭时以及短滑块上不会）；输入的值和滑块上的方向键仍保持精确。底部的 {{ui:inspector.saveDefaults}} 会把当前值设为这类形状的起始值（与设置中的 {{ui:workspace.shapeDefaults}} 相同），{{ui:inspector.resetDefaults}} 则恢复应用的默认值。 开启{{ui:prop.tubeBoreHole}}后，管子分组时其孔算作空洞：它也会切开与管子分组在一起的实体的壁，于是T形相接的两根管子彼此贯通。有开口的弯管也有同样的开关。 对于外圆内圆的管子，{{ui:prop.bellEnd}} 可将一端或两端扩大为插接承口，用来接入另一根相同外径的管子，带 {{ui:prop.bellDepth}}、{{ui:prop.bellClearance}}（默认取打印机实测间隙）以及内部 45° 止档锥面。打印时将承口朝下放在打印板上即可免支撑（内部为 45° 锥面），承口朝上也能正常打印；建议先打印一小段试配，且 3D 打印的插接接头不保证气密。
 - **{{ui:inspector.makeEllipse}}：** 仅用于圆柱体。圆柱体始终是圆的：它只有一个直径，每个手柄都会同时改变两侧。要得到椭圆，单击此项，它就会变成 {{ui:shape.ellipse}}——同一个实体，之后你可以分别设置它的长度和宽度。带有倒角、圆角或壁的圆柱体，经过包裹、切块或分组的圆柱体，以及已经转为网格的圆柱体，不能这样转换；这些情况请从一开始就使用 {{ui:shape.ellipse}}。
-- **{{ui:inspector.taper}}：** 顶部和底部尺寸不同，例如用于斜面或漏斗。打开 {{ui:inspector.keepProportions}} 后，同一端的长度和宽度按当前比例一起变化，方形顶部仍是方形；顶部和底部互不影响。对于分组，这些数值适用于所有部件整体；{{ui:group.edit}}可显示单个部件自己的数值。
+- **{{ui:inspector.taper}}：** 顶部和底部尺寸不同，例如用于斜面或漏斗。打开 {{ui:inspector.keepProportions}} 后，同一端的长度和宽度按当前比例一起变化，方形顶部仍是方形；顶部和底部互不影响。对于分组，这些数值适用于所有部件整体；{{ui:group.edit}}可显示单个部件自己的数值。除了顶部尺寸，也可以用{{ui:prop.taperAngleWidth}}和{{ui:prop.taperAngleDepth}}为侧面指定角度。0° 为垂直；正值向上变宽，负值向上变窄。底部保持不变，顶部随之调整，之后更改高度时也一样。手动输入顶部尺寸会取消角度。对于星形等带斜边的轮廓，该角度指最外侧各点处的角度。
 - **{{ui:inspector.twist}}：** 让顶部相对底部扭转或横向偏移。这样可以做出扭转的柱子和倾斜的塔。{{ui:prop.twistRoundHint}}
 - **{{ui:inspector.slope}}：** 让顶部朝一端倾斜下降。{{ui:prop.slopeSide}} 选择哪一端，{{ui:prop.slopeEnd}} 或 {{ui:prop.slopeAngle}} 决定降多低，{{ui:prop.slopeCurve}} 决定顶部是直的（0）、向上鼓起（大于 0）还是下凹（小于 0）。另一端保持实体的高度，除非 {{ui:prop.slopeFrom}} 设为 {{ui:slope.from.middle}}：此时两端从中间均匀下降。{{ui:prop.sideDrop}} 会降低两条较长的边，中间则保持原有高度。设定后，低端顶部会出现一个橙色圆点，可像调整高度一样上下拖动。适合沿长度方向降低的屋顶、坡道或斜切的管端。
 - **{{ui:inspector.narrow}}：** 从上方看，让两条长边均匀地朝一端收拢，使该端保持在中间。{{ui:prop.narrowSide}} 选择哪一端，{{ui:prop.narrowEnd}} 设定该端宽度（0 为尖端），{{ui:prop.narrowStart}} 设定收窄从哪里开始（宽端为 0 %，中间为 50 %），{{ui:prop.slopeCurve}} 决定两侧是直的（0）、像船头一样向外鼓（大于 0）还是向内收（小于 0）。它的橙色圆点位于窄端侧面，可横向拖动。与 {{ui:inspector.slope}} 配合使用，可以做出同时向下又向内收拢的船头或脊线。
@@ -554,10 +560,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 ![{{ui:paint.title}}](shot:tool-paint)
 
-- {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。点击之前，会填充的区域会在指针下亮起；按住 [[Ctrl]] 滚动鼠标滚轮，可以边看边调大或调小角度。
+- {{ui:paint.mode.fill}}：点击一下，把面一直填充到它的锐利边缘，就像画图软件里的油漆桶：长方体的顶面、圆柱的侧壁、凹槽的底面或孔的内壁，各点一下即可。{{ui:paint.angle}} 决定边缘要多锐利才会让填充停下；设为 90° 时会越过长方体的棱边。点击之前，会填充的区域会在指针下亮起；按住 [[Ctrl]] 滚动鼠标滚轮，可以边看边调大或调小角度。按住按键拖动，会填充经过的每一个区域，也可以从一个选中的实体拖到另一个：先设好角度，再划过一整排面。松开之前这些区域一直亮着；它们合起来只算一步撤销，松开前按 [[Esc]] 则什么也不画。
 - {{ui:paint.mode.circle}}：点击一下，在表面上放一个设定 {{ui:paint.diameter}} 的圆斑，圆心就在点击处，曲面上也可以。它会在实体的锐利边缘停下，也不会透到壁的背面。
 - {{ui:paint.mode.brush}}：在实体上按住鼠标键或笔，画出一条宽 {{ui:paint.diameter}} 的线。线条沿表面越过曲面和边缘，绝不会透到墙的背面。使用笔或数位板时，{{ui:paint.pressure}} 让轻触画得更细，最细为直径的五分之一：适合画眼睛、牙齿和细线。按住 [[Ctrl]] 滚动鼠标滚轮，或按 [ 和 ] 键，可放大或缩小画笔和圆圈；实体上的半透明球体显示涂抹范围。开启 {{ui:paint.ball}} 后，圆形和画笔会像切片软件的球体一样，涂满球内的一切，也包括边缘周围和凹处。
-- {{ui:paint.mode.height}}：点击即在该高度绕整个实体画一条高 {{ui:paint.band}} 的水平带，像头带一样；半透明的环显示它经过的位置。
+- {{ui:paint.mode.height}}：点击即在该高度绕整个实体画一条高 {{ui:paint.band}} 的水平带，像头带一样；半透明的环显示它经过的位置。指针旁的数字显示它从哪里到哪里，从实体最低点算起。要精确定位，请在{{ui:paint.bandFrom}}中输入其下边缘的高度，然后点击{{ui:paint.bandPaint}}。
 - {{ui:paint.mode.lasso}}：按住鼠标键圈出一块区域。区域内看得见的部分会被上色，实体背后的背面不会。
 - {{ui:paint.mode.magnet}}：大致沿边缘点击，线会自动找到边缘：表面转折处、实体相对背后的轮廓，或已有颜色的边界。点击第一个点、双击或按 [[Enter]] 闭合；[[Backspace]] 撤回最后一个点，[[Esc]] 放弃这条线。内部可见的部分会被上色，与套索相同：要填满用画笔勾过边的眼睛，沿它的边缘点一圈即可。它也能感知雕刻表面的柔和起伏，例如眼窝的边缘。{{ui:paint.smooth}} 会在应用前把线条抹平，套索也一样；角保持不变。
 
@@ -568,6 +574,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 {{ui:paint.eraser}} 用同样的工具把颜色去掉，{{ui:paint.clear}} 一次去掉全部颜色。每一笔都是单独的一步，所以 [[Ctrl]]+[[Z]] 会撤销最后一笔。两笔之间仍然可以像平时一样用鼠标右键旋转视图；{{ui:paint.done}} 或 [[Esc]] 关闭面板。{{ui:paint.gaps}} 用于收尾：小于 {{ui:paint.gapArea}} 的单色区域会变成周围的颜色，零散斑点消失，打印机换色更少。
 
 {{ui:paint.pick}} 可以从视图中任意实体上取一种颜色：点击显示该颜色的地方，就能接着用它上色。{{ui:paint.replace}} 会把一种颜色换成另一种，凡是正在上色的实体上看得到它的地方都会换掉，实体本身的颜色也可以：先选择要去掉的颜色，再点击下方的按钮。撤销时这只算一步。
+
+{{ui:paint.mode.smooth}} 用来整理颜色之间的边界。沿着网格三角形走的颜色（例如在切片软件里上过色的 3MF），以及手抖着画出的线，边界都会呈锯齿和波浪状。这个工具把它们变成平滑的线；实体的表面完全不变。在边界上涂抹，就会把那里的边界变平滑，或者点击 {{ui:paint.smoothAll}} 一次处理所有边界；在此之前，视图中的线条会显示边界将会经过的位置。{{ui:paint.smoothStrength}} 决定多长以内的锯齿或波浪会被去掉；更长的形状会保留。{{ui:paint.smoothAngle}} 保住本该尖锐的地方：边界上转折达到或超过此角度的角仍然是角，就像正方形或星形上的角；沿着实体上同样锐利的边缘走的边界，会留在这条边缘上。小斑点或细线保持原来的大小，三种颜色相交的地方仍然相交，中间不留缝隙。每次平滑在撤销时算一步。在非常大的网格上，一次只能增加一定数量的三角形；到达上限时状态栏会说明，再平滑一次即可继续。
+
+{{ui:paint.mirror}} 让每一笔同时画到实体的另一侧：{{ui:paint.mirror.x}}、{{ui:paint.mirror.y}} 或 {{ui:paint.mirror.z}}，可以只开一个，也可以同时开几个。两只眼睛、两只耳朵或四只爪子，一次就能画好。穿过实体中间的半透明平面显示镜子的位置，第二个球体显示画笔在另一侧上色的位置。镜子属于实体，随它一起转动。在两侧不一样的实体上，填充、圆或画笔画的线会落在朝向镜像方向的最近表面上；另一侧碰得到的范围内没有这样的表面时，那里不会上色。套索会给从另一侧看去、镜像后的轮廓内看得见的部分上色，高度带则画在镜像后的高度上。一笔和它的镜像在撤销时算一步。橡皮擦和 {{ui:paint.mode.smooth}} 的画笔同样会被镜像。
 
 圆和套索的边缘会切进实体的网格：长方体面上的圆是圆的，而不是几个三角形，实体也保持封闭。颜色属于实体：它随实体移动和旋转，调整尺寸时随之拉伸；修改后找不到位置的笔画会被跳过。导出 3MF 时颜色会写成已上色的面，OrcaSlicer、Bambu Studio 和 PrusaSlicer 会用各自的耗材打印（见[文件和保存](chapter:files-and-saving)）；OBJ 也保留颜色，STL 仍是单色。反过来，在这些切片软件中涂过色的 3MF 会把涂色的面作为实体上的颜色带进来，你可以像自己涂的一样修改它。
 
@@ -587,7 +597,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 新花瓶是光滑的。{{ui:inspector.vasePattern}}卡片把每种图案显示为带图片的图块，图片按花瓶实际得到的样子计算。除了凹槽、条纹、Voronoi 缝和刻面，还有凸起的浮雕，例如{{ui:vase.effectPetals}}、{{ui:vase.effectTulipLeaves}}、{{ui:vase.effectScales}}或{{ui:vase.effectHexagons}}，由公式计算的图案，例如{{ui:vase.effectBricks}}、{{ui:vase.effectKnit}}或{{ui:vase.effectHammered}}，以及带有一排专属叶形的{{ui:vase.effectLeaves}}；选择{{ui:vase.leafOwn}}可以自己画半片叶子。{{ui:vase.effectPicture}}把你自己的图片或输入的{{ui:prop.vasePatternText}}作为浮雕放到花瓶上：亮处凸起，暗处更深，可以铺满、绕瓶一圈成带，或只放一次。浮雕贴合花瓶本身的造型，其间的底面下沉{{ui:prop.vaseReliefDepth}}，因此没有任何部分超出轮廓；{{ui:prop.vasePatternCount}}表示图案绕瓶几次，{{ui:prop.vaseZoneFrom}}和{{ui:prop.vaseZoneTo}}表示从哪里开始、到哪里结束。花瓶变窄的地方，图案随之变小；{{ui:prop.vaseLeafFixed}}让它保持同样大小，改为在瓶颈处少排几个。{{ui:inspector.more}}下有更细的设置和{{ui:prop.vasePrintFriendly}}，它一开始就是打开的：浮雕的每条下边缘最多以 45° 上升，花瓶无需支撑即可打印。如果图案伸到放盖子的瓶颈里，卡片会提议让瓶颈保持光滑。拖动滑块时，视图先粗略显示花瓶，松开后再完整生成。
 
-花瓶设置上方的 {{ui:inspector.vaseDraw}} 会在工作区上方打开一个独立的大窗口：在里面按真实毫米亲手绘制花瓶。拖动标题栏可移动窗口，拖动角可放大；视图中的花瓶会跟随每一次更改。{{ui:vaseDraw.tabProfile}} 从侧面显示花瓶：拖动各点，最上面的点决定高度，最宽的点决定直径；{{ui:vaseDraw.handle}} 给点一个角度，{{ui:vaseDraw.corner}} 让它成为折角。{{ui:vaseDraw.tabSection}} 从上方显示截面，{{ui:prop.vaseDrawSymmetry}} 会镜像或重复你画的内容。{{ui:vaseDraw.tabTwist}} 把旋转画成一条沿高度的曲线。绘图软件的 SVG 文件可以成为截面或瓶身形状，样品花瓶的网格（STL、3MF、OBJ）可以成为瓶身形状。可以把花瓶照片放在绘图后面描摹，或用 {{ui:vaseDraw.takeOutline}} 提取它的轮廓。{{ui:vaseDraw.trace}} 用设置做同样的事：{{ui:vaseDraw.traceThreshold}} 决定实体要多明显地与背景区分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形状先以红色显示在照片上，按 {{ui:vaseDraw.traceApply}} 后成为花瓶的形状。花瓶放在杂乱背景前（书架、房间）时，搜索找不到它；这时用 **{{ui:vaseDraw.traceLasso}}** 抓住它：围绕花瓶大致点击，两次点击之间线条会自动沿边缘走，点击第一个点、双击或按 [[Enter]] 闭合。瓶身形状随后来自套索；{{ui:vaseDraw.traceLassoOff}} 让搜索重新查找。鼠标拖动一次就是一步撤销；拖动时，视图会粗略显示花瓶。瓶身形状画在轴线左侧，与要旋转的草图一样；右侧是它的镜像。画完后，点击底部的**{{ui:inspector.vaseDrawDone}}**关闭窗口：画的内容已经在花瓶上了。
+花瓶设置上方的 {{ui:inspector.vaseDraw}} 会在工作区上方打开一个独立的大窗口：在里面按真实毫米亲手绘制花瓶。拖动标题栏可移动窗口，拖动角可放大；视图中的花瓶会跟随每一次更改。{{ui:vaseDraw.tabProfile}} 从侧面显示花瓶：拖动各点，最上面的点决定高度，最宽的点决定直径；{{ui:vaseDraw.handle}} 给点一个角度，{{ui:vaseDraw.corner}} 让它成为折角。{{ui:vaseDraw.tabSection}} 从上方显示截面，{{ui:prop.vaseDrawSymmetry}} 会镜像或重复你画的内容。设置中的圆形或多边形在这里直接带有可拖动的点，绘图旁边的 {{ui:vaseDraw.groupShapes}} 提供星形、齿轮、心形等作为起点，它们的点同样可以拖动。{{ui:vaseDraw.tabTwist}} 把旋转画成一条沿高度的曲线。绘图软件的 SVG 文件可以成为截面或瓶身形状，样品花瓶的网格（STL、3MF、OBJ）可以成为瓶身形状。可以把花瓶照片放在绘图后面描摹，或用 {{ui:vaseDraw.takeOutline}} 提取它的轮廓。{{ui:vaseDraw.trace}} 用设置做同样的事：{{ui:vaseDraw.traceThreshold}} 决定实体要多明显地与背景区分，{{ui:vaseDraw.tracePoints}}（3 到 40）和 {{ui:vaseDraw.traceCorners}}；新的瓶身形状先以红色显示在照片上，按 {{ui:vaseDraw.traceApply}} 后成为花瓶的形状。花瓶放在杂乱背景前（书架、房间）时，搜索找不到它；这时用 **{{ui:vaseDraw.traceLasso}}** 抓住它：围绕花瓶大致点击，两次点击之间线条会自动沿边缘走，点击第一个点、双击或按 [[Enter]] 闭合。瓶身形状随后来自套索；{{ui:vaseDraw.traceLassoOff}} 让搜索重新查找。鼠标拖动一次就是一步撤销；拖动时，视图会粗略显示花瓶。瓶身形状画在轴线左侧，与要旋转的草图一样；右侧是它的镜像。画完后，点击底部的**{{ui:inspector.vaseDrawDone}}**关闭窗口：画的内容已经在花瓶上了。
 
 ![绘制花瓶的窗口：毫米方格上带有点的轮廓，旁边是所选点的输入框。](shot:vase-drawing)
 
@@ -596,6 +606,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 {{ui:inspector.vaseForm}}卡片顶部的{{ui:vase.purpose}}说明这个形体的用途：{{ui:shape.vase}}或{{ui:vase.purposePot}}（形状库里也有花盆自己的图块）。花盆有自己的造型（{{ui:vase.profilePotClassic}}、{{ui:vase.profilePotTub}}、{{ui:vase.profilePotBowl}}）、真正的盆壁、排水孔和托盘，还有一张{{ui:vase.purposePot}}卡片，放着与它相关的一切。用{{ui:prop.vaseDrainHoles}}可以打开或关闭这些孔；它下面的各行设定孔的数量和宽度。{{ui:prop.vaseDrainCenter}}在中间开一个单独设定大小的孔；{{ui:prop.vaseDrainAround}}排在可调的{{ui:prop.vaseDrainRing}}上（为 0 时按底部大小选择），从{{ui:prop.vaseDrainStartAngle}}开始。放不下的孔会被省去，检查会说明原因。原因也会直接显示在孔的设置项下方。{{ui:prop.vaseSaucer}}提供花盆所站的托盘，可选{{ui:vase.saucerFormPlate}}或{{ui:vase.saucerFormHug}}，水平的，或带{{ui:prop.vaseSaucerRise}}，环抱半个花盆；{{ui:vase.saucerDocked}}是齐平装在花盆下方、向下延续其轮廓的碗，用销钉或磁铁固定。{{ui:prop.vaseInnerPot}}添加一个底部有孔、浇水时可取出的内盆；即使花盆有鳍片或拱形，它也与内壁保持距离。{{ui:prop.vaseWallMount}}给花盆一个带导轨的平背，并生成一个拧在墙上的支架；花盆从上方插入，挡住螺丝。{{ui:vase.partsAssemble}}把托盘、内盆、盖子或支架组装在花盆周围，查看是否合适，并互相检查：卡片会列出每一对相互穿插的零件，或显示{{ui:vase.assemblyFits}}{{ui:inspector.vasePartsMake}}会把它们重新摆开以便打印。
 
 {{ui:vase.purpose}}下的第三个选项是{{ui:prop.vaseLamp}}（形状库里也有它自己的图块）。它有无需支撑即可打印的灯罩造型（{{ui:vase.profileShadeCone}}、{{ui:vase.profileShadeBell}}、{{ui:vase.profileShadeDome}}、{{ui:vase.profileShadeLantern}}、{{ui:vase.profileShadeDrum}}）、薄壁和灯座支架：设置{{ui:prop.vaseLampSpokes}}后，灯座周围的板变成由辐条撑起的圆环，让光线和热空气通过。{{ui:vase.lampOnBase}}把无底的灯罩放在一个单独的底座上，底座里装 LED 圆片或螺口灯座（{{ui:prop.vaseLampBaseShape}}、{{ui:prop.vaseLampBaseHeight}}、{{ui:prop.vaseLampBaseRibs}}）；电线从底脚后面引出。{{ui:vase.lampWall}}做成壁灯：灯罩的前半部分带平背，另有一块带螺丝孔的背板作为单独零件。{{ui:prop.vaseLampBulb}}把常见灯泡（或你自己的尺寸）放进灯罩比对：打印检查会说明它能否放下以及离罩壁有多近。在切片软件的花瓶模式下，灯罩立在底座上或 LED 灯饼上方，打印时不带底层。
+
+{{ui:vase.profileShadeEnds}}让灯罩中间保持笔直，只收窄两端。{{ui:prop.vaseEndTop}}和{{ui:prop.vaseEndBottom}}设定离各端多远开始收窄，{{ui:prop.vaseEndTopWidth}}和{{ui:prop.vaseEndBottomWidth}}设定端部有多窄，{{ui:prop.vaseEndForm}}决定壁是向内弯曲还是倾斜。顶部和底部以灯罩在视图中的摆放为准。端部在很短的高度内收得越多，悬垂就越大；打印检查会提示何时需要支撑。
+
+{{ui:shade.card}} 卡片把照片做进灯罩的壁里：壁随照片变薄变厚，开灯后照片就会显现。圆锥、钟形、穹顶和鼓形的灯罩都可以，有棱角的灯罩也可以。只需点击 {{ui:shade.start}}。{{ui:shade.addPhoto}} 最多可放入八张不同的照片；{{ui:shade.count}} 多于照片时，照片会轮流出现。选择 {{ui:shade.layout.frames}} 时，图片大小相同，四周是平整的壁面，{{ui:shade.fit}} 会把图片放大到灯罩允许的最大尺寸。选择 {{ui:shade.layout.around}} 时，照片共同占满整个灯罩，彼此之间隔着平整的条带。图片沿壁面测量，所以无论灯罩多么倾斜，人脸都不会被压扁。浮雕在内侧，因此灯罩在开灯之前看起来是光滑的；在 {{ui:lithophane.relief}} 中可以把它改到外侧。灯罩的图案到照片处为止。悬挂式灯罩是倒过来打印的，所以照片在视图中是倒着的。带照片的灯罩不要用花瓶模式打印，因为它的壁并非处处一样厚。
 
 {{ui:inspector.vaseFloor}} 卡片收纳实体在形状之外还需要的东西。空心花瓶上：带朝向排水孔坡度的排水孔、空心底脚、镂空的壁（{{ui:prop.vaseCutout}}：Voronoi、蜂窝、菱形或圆形，适合灯笼和篮子），以及 {{ui:prop.vaseLamp}}：吊挂、装在灯座上、罩在 LED 灯片上、放在自带底座上或装在墙上。实心花瓶上，{{ui:prop.vaseReinforce}} 会切出细缝，切片软件在花瓶模式下借此一次打印出内部加强筋或双层壁。橡胶脚垫的凹槽两种都可用。{{ui:prop.vaseRubberFootRing}}和{{ui:prop.vaseRubberFootStartAngle}}决定凹槽的位置，与排水孔的孔圆相同；为 0 时每个凹槽靠近边缘。会落在凹槽上的排水孔将被省略，检查会说明。{{ui:prop.vaseWatertight}} 把空心花瓶的壁和底加厚到至少 1.6 mm。
 
@@ -653,6 +667,24 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 比打印平台大的相框：相框设置下方的 {{ui:pictureFrame.split}} 会以 {{ui:split.modeFit}} 打开 {{ui:editor.tool.split}}，把相框切成能放上平台、用连接件拼接的块。按钮上方的一行会说明相框能否整块放下，或会被切成几块。外缘平滑的相框是精确实体：支持倒圆、倒角和开孔，并可随 STEP 导出。带花纹外缘的相框会保持为网格，仍可分组、切割并导出为 STL 或 3MF。
 
 顶边中间只有一个挂孔时，只要打印平台还有余地，切口会稍微移到锁孔槽旁边，这样两块都能得到连接件，锁孔槽也保持完整。
+
+## 透光浮雕
+
+{{ui:shape.lithophane}} 把照片变成一块薄板，板的厚度随画面的明暗变化：对着光看，照片就会显现。它在库的 {{ui:library.section.decorative}} 中。它按打印时的方向竖直立着，在你选择自己的照片之前，显示的是一张示例图片。
+
+- **{{ui:lithophane.photoCard}}：** {{ui:lithophane.load}} 可打开 JPG、PNG 或 WebP 文件；也可以把文件拖到图片上。这张图片显示打印件亮灯时的样子，由厚度计算得出，因此在打印之前就能判断效果。它下方是 {{ui:lithophane.turn}}、{{ui:lithophane.mirror}} 和 {{ui:lithophane.invert}}，然后是 {{ui:lithophane.zoom}}、{{ui:lithophane.brightness}}、{{ui:lithophane.contrast}} 和 {{ui:lithophane.sharpness}}。照片被裁切时，拖动图片即可选择显示哪一部分。照片以灰度保存在设计里，长边最多 1024 个点，所以之后仍可更改一切。
+- **{{ui:lithophane.form}}：** {{ui:lithophane.form.flat}} 适合放在底座上、窗边或相框里。{{ui:lithophane.form.curved}} 能自己立住，{{ui:lithophane.angle}} 决定它弯过多少。{{ui:lithophane.form.lamp}} 绕成完整的一圈，{{ui:lithophane.form.lantern}} 有四个面，拐角是圆的。灯会多次显示照片，次数由 {{ui:lithophane.count}} 设定。{{ui:lithophane.seam}} 把照片隔开；为 0 时，照片之间柔和过渡。{{ui:lithophane.taper}} 让灯的顶部更窄或更宽。
+- **{{ui:lithophane.format}}：** 只要照片完整显示，宽度和高度就会互相跟随。列表里有常见的照片尺寸，可装进同一尺寸的 {{ui:shape.pictureFrame}}。比例不同时，照片会被裁切：{{ui:lithophane.wholePhoto}} 让照片重新完整显示；照片卡片上的 {{ui:lithophane.fit.whole}} 则保持尺寸不变，改为加宽边框。
+- **{{ui:lithophane.thicknessSection}}：** {{ui:lithophane.thinnest}} 对应照片中的白色，{{ui:lithophane.thickest}} 对应黑色。选择 {{ui:lithophane.tone.light}} 时，layerling 会选取合适的厚度，让亮灯后的画面看起来和照片一样。{{ui:lithophane.translucency}} 表示你的耗材能透过多少光：如果打印件的中间调比预览暗，就把它调低一点。
+- **{{ui:lithophane.glow}}** 让透光浮雕在 3D 视图中也显示亮灯时的样子。关闭它就能看到浮雕的起伏。
+
+{{ui:lithophane.addStand}}、{{ui:lithophane.addBase}} 和 {{ui:lithophane.addFrame}} 会在旁边放上相配的零件，可以直接打印。平面的透光浮雕会得到一个 {{ui:shape.lithophaneStand}}，插槽略微后倾；灯会得到一个底座，上面有卡住灯壁的凹槽，中间有放 LED 茶蜡灯的凹坑。在 {{ui:lithophaneStand.light}} 中可以改选 E27 或 E14 灯座；这时底座是空心的，后面留有电线出口，并且要倒过来打印。相框用旋转扣固定浮雕板，不用玻璃和背板。
+
+**打印：** 透光浮雕要竖着打印，不要平放：只有这样，明暗才会细腻，而不是一级一级的台阶。使用白色耗材、100 % 填充和不超过 0.12 mm 的层高，慢速打印，并加裙边。灯里只能用 LED 光源：蜡烛或发热的灯泡会使塑料熔化。
+
+照片的表面是由许多小三角形组成的网格；{{ui:lithophane.detail}} 决定它有多精细。你可以对它分组、切割，并导出为 STL 或 3MF。底座和相框是精确实体，可用于边缘工具和 STEP。
+
+{{ui:prop.vaseLamp}} 也能把照片做进自身的壁里，任何造型都可以；做法见 {{ui:shape.vase}} 一节。
 
 ## 模型房屋的建筑部件
 
@@ -754,6 +786,10 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 要在设计中把部件组合起来，请按中心对齐，再把每个部件抬高，直到它的底部立在下面塔腿的顶端。这时插销正好在孔里。
 
+要让塔架向上逐渐变窄，请在标准节或顶节中把 {{ui:latticeTower.faceTop}} 设得比 {{ui:latticeTower.face}} 小。上面的下一个部件再把这个值用作 {{ui:latticeTower.face}}。三条腿时，这些部件的中心并不上下对齐，所以请用 {{ui:mate.mode.point}} 把它们组合起来。
+
+{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在墙上。两个圆环套住两条塔腿，两颗螺丝把板条固定在墙上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放打印。它装在两节标准节相接的地方：先从上方把圆环套到塔腿上，再装上下一节。两节的 {{ui:latticeTower.end}} 加起来必须大于 {{ui:latticeTower.bracketHeight}}。如果塔架向上变窄，请把支架的 {{ui:latticeTower.face}} 设为塔架在该连接处的值；如果圆环太紧，请增大 {{ui:latticeTower.play}}。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。
@@ -792,7 +828,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 {{ui:library.section.bricksAdapter}}：三种让自己的形状与积木相配的部件。{{ui:brick.type.studHoles}}和{{ui:brick.type.undersideHole}}用于切除：与形状的平整底面放在同一高度，然后一起分组。{{ui:brick.type.studHoles}}为每个凸点切一个孔，适合任何平整底面，也适合斜壁之间。{{ui:brick.type.undersideHole}}一次切出薄板的整个空腔，并保留其中的管；深度由{{ui:brick.plates}}决定。{{ui:brick.type.looseStuds}}用于平整的顶面：放上去，一起分组，积木就能扣在那里。{{ui:brick.play}}对三者都有效。
 
-{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。{{ui:brick.type.figure}}是一个整体的小人，站在两颗凸点上。{{ui:brick.plates}}决定它是孩子还是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一个小人，分成四个零件：按摆放的样子打印，再把头和手臂按入，直到卡住，头就能转动，手臂也能摆动。{{ui:brick.play}}让关节更松或更紧。
+{{ui:brick.type.axleHole}}：在四个凸点交汇处，轴可以垂直穿过薄板。{{ui:brick.type.gutter}}没有凸点，而是有一道纵向的槽；{{ui:brick.type.steps}}向后逐排升高。{{ui:brick.type.figure}}是一个整体的小人，站在两颗凸点上。{{ui:brick.plates}}决定它是孩子还是大人，鼻子指向前方。{{ui:brick.type.movingFigure}}是同一个小人，分成四个零件：按摆放的样子打印，再把头和手臂按入，直到卡住，头就能转动，手臂也能摆动。{{ui:brick.play}}让关节更松或更紧。比正常尺寸大的小人，头上的孔会自动稍宽一些，头更容易装上。
 适配你已有的积木的凸点。
 
 - {{ui:brick.type}} 改变零件的种类。薄板、砖、光面板和底板都是 {{ui:brick.type.block}}，只在高度、凸点和底面上不同。
@@ -801,6 +837,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 - {{ui:brick.scale}}：{{ui:brick.scale.large}} 把一切放大一倍，{{ui:brick.scale.mini}} 缩小一半。{{ui:brick.scale.free}}：{{ui:brick.pitchHint}}
 - {{ui:brick.play}} 让配合适应你的打印机：先打印一块 2 × 2 的砖，在你已有的积木上试一试。太紧就增加 0.05，太松就减小。{{ui:brick.playForAll}}：{{ui:brick.playForAllHint}}
 - {{ui:brick.playUnderOwn}}：{{ui:brick.playUnderHint}}数值在 {{ui:brick.playTubes}} / {{ui:brick.playPins}} 中设置。
+- {{ui:brick.playBore}}: {{ui:brick.playBoreHint}} 数值为 0 时，标准尺寸下孔宽 4.8 mm；它不随 {{ui:brick.play}} 变化。打开 {{ui:brick.playUnderOwn}} 即可看到此项。
 - {{ui:brick.wall}}：{{ui:brick.wallHint}}标准尺寸下通常为 1.2 mm，从 1.5 mm 起壁面会接触到下方的凸点。先拿一块积木试试：壁越厚，积木越难拔开。{{ui:brick.playForAll}} 也会一并传递壁厚。
 - {{ui:workspace.fitTestMake}}：{{ui:brick.fitTestHint}}
 
@@ -906,6 +943,25 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 要在编辑器中拼搭滑道，请把下一段较高的一端对到上一段较低的一端，高度保持一致。它是精确实体：可以给边缘倒圆角，STEP 导出也会如实写出。
 
 ![弹珠轨道：一段圆槽直轨、一段平底直轨、一段弯轨和一段螺旋。](shot:marble-track)
+
+## 轮胎与轮圈
+
+{{ui:library.section.mechanics}} 中的 {{ui:shape.tyre}} 和 {{ui:shape.rim}} 是互相配套的两个形状，用于模型汽车、卡车和拖拉机，也可以用来做你自己的小轮子。两者都平放，车轴朝上，车轮的外侧在上面。
+
+![装入轮辋的轮胎，旁边是轮胎的设置。](shot:tyre-rim)
+
+- **从预设开始：** {{ui:wheel.preset}} 提供七种现成的车轮：{{ui:wheel.preset.car}}、{{ui:wheel.preset.offRoad}}、{{ui:wheel.preset.tractor}}、{{ui:wheel.preset.truck}}、{{ui:wheel.preset.balloon}}、{{ui:wheel.preset.buggy}} 和 {{ui:wheel.preset.slick}}。预设会填好所有设置，同一预设的轮胎和轮圈互相匹配。
+- **按真实轮胎定尺寸：** 把真实轮胎上标的规格输入 {{ui:wheel.designation}}，例如 205/55 R16、31x10.5 R15、335/80 R20、7.50-16 或 1300x530-533，再选择模型的 {{ui:wheel.scale}}，从 1:5 到 1:160，也可以用自己的比例。毫米尺寸由这两项算出。你也可以把这一栏留空，自己输入 {{ui:wheel.diameter}}、{{ui:wheel.width}}、{{ui:wheel.rim}}、{{ui:wheel.rimWidth}} 和 {{ui:wheel.flange}}。胎面花纹、轮毂和其他细节也会随尺寸放大或缩小。
+- **轮胎和轮圈配成一套：** 在轮胎上点击 {{ui:wheel.addRim}}，或在轮圈上点击 {{ui:wheel.addTyre}}，就会按相同尺寸把另一件放到位。{{ui:wheel.play}} 是两者之间的空隙（初始为 0.15 mm）。两者可以分开打印，也可以分组成一个零件。做成一个零件时，把间隙设得略小于零，让两者重叠。
+- **截面：** {{ui:tyre.treadWidth}}、{{ui:tyre.crown}}、{{ui:tyre.shoulder}} 和 {{ui:tyre.sidewall}} 能让轮胎从扁平的轿车胎变到圆鼓的气球胎。{{ui:tyre.hollow}} 配合 {{ui:tyre.wall}} 可做出适合软质耗材的空心轮胎。
+- **胎面：** {{ui:tyre.tread}} 提供公路花纹、条纹、光头、全地形花纹块、泥地与军用花纹块、V 形花纹块、拖拉机抓地齿和颗粒。设置 {{ui:tyre.treadCount}}、{{ui:tyre.treadDepth}}、{{ui:tyre.groove}}、{{ui:tyre.treadRows}}、{{ui:tyre.treadAngle}} 和 {{ui:tyre.treadWrap}}。{{ui:tyre.treadFlip}} 会把花纹调转方向，用于车辆另一侧的车轮。
+- **胎侧：** {{ui:tyre.text}} 在外侧胎侧加上你自己的凸起文字。{{ui:tyre.rings}} 和 {{ui:tyre.ribs}} 加上圆环和一圈短筋条。{{ui:tyre.innerSide}} 会把这三样也加到内侧胎侧。
+- **轮圈：** {{ui:rim.style}} 可选辐条或圆盘。设置 {{ui:rim.spokes}}、{{ui:rim.spokeWidth}}、{{ui:rim.spokeTaper}}、{{ui:rim.spokeTwist}} 和 {{ui:rim.spokeSplit}}；做钢圈时则设置 {{ui:rim.holes}}。{{ui:rim.dish}} 可做出深唇轮圈，{{ui:rim.ring}} 可做出锁胎环或卡车轮圈的锁圈。
+- **轮毂与车轴：** 设置 {{ui:rim.hub}}、{{ui:rim.bore}}、{{ui:rim.bolts}}、{{ui:rim.boltCircle}}（螺栓可做成螺栓头或孔）和 {{ui:rim.cap}}，以及配圆形、D 形、方形或六边形车轴的 {{ui:rim.axle}}，并可加上 {{ui:rim.axlePlay}}。12 mm 的六边形可配 1:10 RC 车的六角结合器。
+
+**打印：** 让轮胎平放着打印。{{ui:tyre.treadChamfer}} 会把每个花纹块的底面做成 45° 斜面，所以胎面不需要支撑；内侧胎侧保持光面，轮胎就能平贴在平台上。使用光固化（树脂）打印机时请关闭这个斜面。胎侧圆鼓的轮胎只靠一圈窄环着地，下侧胎侧下面需要支撑。轮圈的边缘同样是 45° 斜面。盘面平的轮圈正面朝下打印，不需要支撑。轮胎或轮圈需要支撑时，设置下方的面板会给出提示。
+
+两者都是可用于 STEP 导出的精确 CAD 实体。花纹块超过 600 个或文字超过 16 个字符的轮胎则会做成精细的网格。精确轮胎的 STEP 文件很大，约 10 到 40 MB，因为每个花纹块都有自己的面。
 
 ## 面板刻度
 

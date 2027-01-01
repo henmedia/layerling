@@ -396,15 +396,21 @@ Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.d
 
 Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
 
+### Bagaimana saya memusingkan sambungan ekor merpati semasa membelah bahagian?
+
+Dalam tetapan ekor merpati, bukan dengan satah: dengan {{ui:split.connectors.dovetail}} dipilih, matikan {{ui:split.dovetailAutoTurn}} dan tetapkan {{ui:split.dovetailTurn}}. 0 meletakkan lidah memanjang, 90 melintang, dan sudut di antaranya memusingkannya sebanyak itu. {{ui:split.connectorCount}} menentukan berapa banyak lidah bersebelahan. Memusingkan seluruh reka bentuk tidak membantu, kerana arah automatik mengikut muka potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
-Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.
+Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya. Lubang berulir yang dipotong terus pada gelang bulat yang nipis, tanpa lubang gerek sendiri, turut membesar bersama gelang itu.
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
 
-Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya.
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran. Baris di bawah {{ui:prop.diameter}} menunjukkan kedua-dua lebar, dan {{ui:thread.counterpart}} menambah bahagian yang sepadan, termasuk kelegaan.
 
 Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -506,6 +512,14 @@ Dalam tetingkap {{ui:editor.tool.hollow}}, hidupkan {{ui:shell.floorOwn}} dan te
 
 Lagi: [Menolak muka keluar atau ke dalam](chapter:select-and-arrange#pushing-a-face-out-or-in)
 
+### Bagaimana saya membuat sisipan berpetak untuk laci?
+
+Tambah sebuah kotak yang sedikit lebih kecil daripada bahagian dalam laci, klik {{ui:editor.tool.hollow}} dan biarkan hanya {{ui:shell.side.top}} terbuka. Buka {{ui:shell.extras}} dan hidupkan {{ui:shell.dividers}}: dengan {{ui:shell.dividersGrid}} anda menetapkan bilangan melintang dan memanjang, dengan {{ui:shell.dividersManual}} anda meletakkan setiap dinding sendiri, jadi petak boleh berbeza saiz. Kemudian klik {{ui:shell.apply}}. Untuk mengubah pembahagi kemudian, buka {{ui:editor.tool.hollow}} pada kotak itu sekali lagi.
+
+Jika anda bermula daripada kotak luar, tandakan {{ui:shell.insert}}: pembahagi menjadi dulang berasingan yang muat di dalamnya. Laci dengan satu sisi terbuka hanya menerima dulang longgar tanpa pembahagi, jadi untuk laci berpetak, cetak sisipan sebagai bahagian tersendiri dan masukkannya.
+
+Lagi: [Mengosongkan badan](chapter:edges-and-hollowing#mengosongkan-badan)
+
 ### Mengapa salinan corak bulatan begitu berjauhan antara satu sama lain?
 
 Corak bulatan memutarkan salinan mengelilingi satu pusat, dan jarak dari bahagian ke pusat itu ialah jejarinya. Melainkan anda menetapkan pangsi putaran, pusat tersebut ialah bahagian tengah Platform. Oleh itu, bahagian yang berada jauh dari tengah akan menghasilkan bulatan yang besar. Untuk gelang yang rapat, tetapkan {{ui:array.centerX}} dan {{ui:array.centerY}} dalam corak kepada satu titik di sebelah bahagian itu, pada jarak yang sama dengan jejari gelang yang dikehendaki, atau klik satu muka berhampiran titik itu dengan {{ui:editor.tool.rotationPivot}} sebelum membuka corak.
@@ -525,6 +539,8 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 {{ui:split.title}} hanya memotong apa yang dipilih, dan satahnya sentiasa menembusi keseluruhannya. Jika bumbung ialah objek yang berasingan, pilih dinding sahaja dan pisahkan; bumbung kekal utuh. Jika kedua-duanya berada dalam satu kumpulan, klik {{ui:editor.tool.ungroup}} dahulu.
 
 Jika rumah itu satu jasad sahaja, asingkan bumbung dahulu: tetapkan {{ui:split.orientation}} kepada **Z**, gerakkan satah betul-betul di bawah bumbung dan pisahkan. Kemudian pilih bahagian bawah sahaja dan pisahkan di tempat yang anda mahu. Untuk potongan kedua yang menyilang potongan pertama, pilih kedua-dua belahan.
+
+Untuk memotong di satu tempat sahaja, contohnya jari pada sebuah figura, gunakan {{ui:shape.box}} sebagai alat pemotong. Tambahkannya, tetapkan kepada {{ui:inspector.hole}}, kemudian letakkan dan putarkannya supaya ia menutupi semua yang berada di seberang potongan dan tiada yang lain: permukaannya ialah satah potongan. Pilih model dan {{ui:shape.box}}, lalu klik {{ui:editor.tool.group}}. Untuk menyimpan cebisan yang dipotong sebagai bahagian tersendiri, biarkan {{ui:shape.box}} sebagai {{ui:inspector.solid}}, pilih kedua-duanya, klik {{ui:editor.tool.cutOut}} dengan model sebagai {{ui:cutOut.host}}, hidupkan {{ui:cutOut.keepBoth}} dan tetapkan {{ui:cutOut.clearance}} kepada 0.
 
 Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
@@ -594,6 +610,12 @@ Lukis setiap keratan rentas sebagai lakarannya sendiri atau import sebagai SVG, 
 
 Lagi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#persilangan)
 
+### Bagaimana saya menukar gambar menjadi puzzle?
+
+Letakkan gambar sebagai gambar rujukan di atas plat rata dan klik {{ui:referenceImage.paint}} pada kadnya. Kemudian pilih plat itu dan klik {{ui:editor.tool.jigsaw}}. Warna kekal pada kepingan; untuk beberapa warna, eksport sebagai 3MF.
+
+Lagi: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Bolehkah saya mencetak pustaka bentuk?
 
 Ya. Bahagian [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu) menyenaraikan setiap bentuk dalam pustaka mengikut bahagiannya dengan gambar dan nama. Butang di atasnya mencetak helaian ini secara berasingan atau menyimpannya sebagai PDF, dengan garisan di bawah setiap bentuk untuk nota anda sendiri.
@@ -644,7 +666,7 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 ### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
 
-Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
+Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya. Jika bahagian itu sudah masuk ke dalam satu sama lain dalam reka bentuk anda, pilih pasangan itu dalam senarai {{ui:editor.tool.clearance}} dan klik {{ui:fitPiece.make}}: hanya tempat yang perlu padan dipotong keluar sebagai dua kepingan kecil untuk dicetak dahulu.
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 

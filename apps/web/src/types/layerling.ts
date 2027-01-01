@@ -67,6 +67,8 @@ export type ShapeKind =
   | "ruler"
   | "archPart"
   | "pictureFrame"
+  | "lithophane"
+  | "lithophaneStand"
   | "windowFrame"
   | "vesaPlate"
   | "pipeClamp"
@@ -77,6 +79,8 @@ export type ShapeKind =
   | "gratingPlatform"
   | "latticeTower"
   | "panelScale"
+  | "tyre"
+  | "rim"
   | "brick"
   | "braille"
   | "mesh";
@@ -732,10 +736,11 @@ export type ShapeCustomization = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;
@@ -751,6 +756,8 @@ export type ShapeCustomization = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   towerScale?: number;
   towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
@@ -769,6 +776,71 @@ export type ShapeCustomization = {
   panelScaleArc?: boolean;
   panelScaleRotation?: number;
   panelScaleLabels?: string;
+  /**
+   * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
+   * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the
+   * tyre's outer diameter and width, the rim's diameter and its width between the flanges, the flanges' height and the play.
+   */
+  wheelPreset?: "car" | "offRoad" | "tractor" | "truck" | "balloon" | "buggy" | "slick";
+  wheelDesignation?: string;
+  wheelScale?: number;
+  wheelDiameter?: number;
+  wheelWidth?: number;
+  wheelRim?: number;
+  wheelRimWidth?: number;
+  wheelFlange?: number;
+  wheelPlay?: number;
+  /** Tyre: its cross-section (tread width, roundness of crown, shoulder and sidewall, solid or hollow with a wall), its tread (pattern, pitches round, depth, groove, rows, angle, reach over the shoulder, turned for the other side) and its sidewall (rings, ribbed ring, raised writing). */
+  tyreTreadWidth?: number;
+  tyreCrown?: number;
+  tyreShoulder?: number;
+  tyreSidewall?: number;
+  tyreHollow?: boolean;
+  tyreWall?: number;
+  tyreTread?: "slick" | "rib" | "road" | "allTerrain" | "mud" | "tractor" | "chevronBlocks" | "knobs";
+  tyreTreadCount?: number;
+  tyreTreadDepth?: number;
+  tyreGroove?: number;
+  tyreTreadRows?: number;
+  tyreTreadAngle?: number;
+  tyreTreadWrap?: number;
+  tyreTreadFlip?: boolean;
+  tyreTreadChamfer?: boolean;
+  tyreRings?: number;
+  tyreRibs?: number;
+  tyreText?: string;
+  tyreTextSize?: number;
+  tyreRelief?: number;
+  tyreInnerSide?: boolean;
+  /** Rim: spokes or a disc, flanges, wall, face (thickness, dish, cone), spokes (count, width, taper, twist, split), ventilation holes, hub, centre hole, the axle's seat, the bolt circle, a hub cap and a ring with bolts on the front flange. */
+  rimStyle?: "spokes" | "disc";
+  rimFlange?: "both" | "front";
+  rimWall?: number;
+  rimFace?: number;
+  rimDish?: number;
+  rimCone?: number;
+  rimSpokes?: number;
+  rimSpokeWidth?: number;
+  rimSpokeTaper?: number;
+  rimSpokeTwist?: number;
+  rimSpokeSplit?: number;
+  rimHoles?: number;
+  rimHoleSize?: number;
+  rimHoleShape?: "round" | "slot";
+  rimHub?: number;
+  rimHubLength?: number;
+  rimBore?: number;
+  rimAxle?: "none" | "round" | "d" | "square" | "hex";
+  rimAxleSize?: number;
+  rimAxleDepth?: number;
+  rimAxlePlay?: number;
+  rimBolts?: number;
+  rimBoltCircle?: number;
+  rimBoltSize?: number;
+  rimBoltStyle?: "holes" | "heads";
+  rimCap?: number;
+  rimRing?: boolean;
+  rimRingBolts?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -813,6 +885,8 @@ export type ShapeCustomization = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;
@@ -958,6 +1032,12 @@ export type ShapeCustomization = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -1183,6 +1263,11 @@ export type ShapeCustomization = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  /**
+   * Skådis board split for a print bed (skadisSplitBed): every piece gets screw holes of its own in its corners, and a
+   * screw spacing counts within each piece (Discussion #2674). Unset or false, the whole board shares its screw holes.
+   */
+  skadisPieceScrews?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
@@ -2368,6 +2453,9 @@ export type WorkplaneShape = {
   taperBottomScale?: number;
   /** Keep proportions in the Taper card (#1229): Length and Width of one end change together. */
   taperKeepProportions?: boolean;
+  /** The typed angle (degrees from upright, above 0 wider at the top) of the left and right side, and of the front and back (Discussion #3292). The ends above are what is drawn; see taperAngle.ts. */
+  taperAngleWidth?: number;
+  taperAngleDepth?: number;
   /** Rotates the top face relative to the base, in degrees, for a twisted extrusion. */
   extrudeTwist?: number;
   /** Shifts the top face along the shape's local X axis, in mm. */
@@ -2691,10 +2779,11 @@ export type WorkplaneShape = {
   marbleTrackSolid?: boolean;
   marbleTrackPinHole?: number;
   /** Lattice tower (lib/latticeTower.ts, Discussion #3211): which part of the mast it is, three legs or four, the bracing, the distance between the legs' middles, the legs, braces, height, bays and bare ends in mm, the top section's lean, the plates with their margin and bolt holes (0: none), the pipe's sleeve, and the pins that join the parts (0: none). */
-  towerPart?: "section" | "top" | "basePlate" | "topPlate";
+  towerPart?: "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;
@@ -2710,6 +2799,8 @@ export type WorkplaneShape = {
   towerPin?: number;
   towerPinLength?: number;
   towerPlay?: number;
+  towerReach?: number;
+  towerBracketHeight?: number;
   towerScale?: number;
   towerMinRod?: number;
   /** Panel scale (lib/panelScale.ts, Discussion #2731): dial or linear front-panel scale, inner diameter or length, angle, start/end values, major steps, minor ticks, tick length/width, number height, number side/visibility, and optional connecting arc. */
@@ -2728,6 +2819,71 @@ export type WorkplaneShape = {
   panelScaleArc?: boolean;
   panelScaleRotation?: number;
   panelScaleLabels?: string;
+  /**
+   * Tyre and rim (lib/modelWheel.ts, Discussion #2875). Both carry the sizes they share, so that a tyre and a rim with the same
+   * ones fit: the preset they began as, the tyre's designation (205/55 R16) and the model scale it is brought to, the
+   * tyre's outer diameter and width, the rim's diameter and its width between the flanges, the flanges' height and the play.
+   */
+  wheelPreset?: "car" | "offRoad" | "tractor" | "truck" | "balloon" | "buggy" | "slick";
+  wheelDesignation?: string;
+  wheelScale?: number;
+  wheelDiameter?: number;
+  wheelWidth?: number;
+  wheelRim?: number;
+  wheelRimWidth?: number;
+  wheelFlange?: number;
+  wheelPlay?: number;
+  /** Tyre: its cross-section (tread width, roundness of crown, shoulder and sidewall, solid or hollow with a wall), its tread (pattern, pitches round, depth, groove, rows, angle, reach over the shoulder, turned for the other side) and its sidewall (rings, ribbed ring, raised writing). */
+  tyreTreadWidth?: number;
+  tyreCrown?: number;
+  tyreShoulder?: number;
+  tyreSidewall?: number;
+  tyreHollow?: boolean;
+  tyreWall?: number;
+  tyreTread?: "slick" | "rib" | "road" | "allTerrain" | "mud" | "tractor" | "chevronBlocks" | "knobs";
+  tyreTreadCount?: number;
+  tyreTreadDepth?: number;
+  tyreGroove?: number;
+  tyreTreadRows?: number;
+  tyreTreadAngle?: number;
+  tyreTreadWrap?: number;
+  tyreTreadFlip?: boolean;
+  tyreTreadChamfer?: boolean;
+  tyreRings?: number;
+  tyreRibs?: number;
+  tyreText?: string;
+  tyreTextSize?: number;
+  tyreRelief?: number;
+  tyreInnerSide?: boolean;
+  /** Rim: spokes or a disc, flanges, wall, face (thickness, dish, cone), spokes (count, width, taper, twist, split), ventilation holes, hub, centre hole, the axle's seat, the bolt circle, a hub cap and a ring with bolts on the front flange. */
+  rimStyle?: "spokes" | "disc";
+  rimFlange?: "both" | "front";
+  rimWall?: number;
+  rimFace?: number;
+  rimDish?: number;
+  rimCone?: number;
+  rimSpokes?: number;
+  rimSpokeWidth?: number;
+  rimSpokeTaper?: number;
+  rimSpokeTwist?: number;
+  rimSpokeSplit?: number;
+  rimHoles?: number;
+  rimHoleSize?: number;
+  rimHoleShape?: "round" | "slot";
+  rimHub?: number;
+  rimHubLength?: number;
+  rimBore?: number;
+  rimAxle?: "none" | "round" | "d" | "square" | "hex";
+  rimAxleSize?: number;
+  rimAxleDepth?: number;
+  rimAxlePlay?: number;
+  rimBolts?: number;
+  rimBoltCircle?: number;
+  rimBoltSize?: number;
+  rimBoltStyle?: "holes" | "heads";
+  rimCap?: number;
+  rimRing?: boolean;
+  rimRingBolts?: number;
   /** Grating platform (lib/gratingPlatform.ts, Discussion #2637): the deck, its frame and its bar grating (open or as a relief), the railings on each edge and an opening for a ladder or stairs, in mm. */
   platformLength?: number;
   platformWidth?: number;
@@ -2774,6 +2930,8 @@ export type WorkplaneShape = {
   brickPlayUnder?: number;
   /** The fit of the thin pins under a row one stud wide, in mm; left out, they follow the underside (Discussion #1865). */
   brickPlayPins?: number;
+  /** The fit of the round holes inside the tubes, in mm, added to them; left out, they are as wide as a stud (Discussion #1865). */
+  brickPlayBore?: number;
   /** How thick the walls round the hollow are, in mm at the normal scale; left out, 1.2 (Discussion #1865). */
   brickWall?: number;
   brickArm?: number;
@@ -2938,6 +3096,12 @@ export type WorkplaneShape = {
   gridfinityLabelCornerSize?: number;
   /** Gridfinity bin: a slot in every label shelf with room, for a label printed apart (Discussion #2509). */
   gridfinityLabelSwap?: boolean;
+  /** Gridfinity bin or tray: a ridge in every label slot that holds its label, the label itself unchanged (Discussion #2509). */
+  gridfinityLabelCatch?: boolean;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a shelf's slot, 0.1 to 0.6 mm; missing is 0.25, 0 is none. */
+  gridfinityLabelCatchShelf?: number;
+  /** Gridfinity bin or tray: how high the label catch's ridge stands in a wall's pocket and on a wedge, 0.1 to 0.6 mm; missing is 0.15, 0 is none. */
+  gridfinityLabelCatchWall?: number;
   /** Gridfinity bin or tray: a wall label on the back wall for a label printed apart (Discussion #2509): "wall" a pocket in its outside, "wedge" a sloped face outside it. */
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   /** Gridfinity bin or tray: a wall label on the front wall. */
@@ -3183,6 +3347,7 @@ export type WorkplaneShape = {
    * the hole and the countersink for the head follow it. Unset is a 4 mm screw.
    */
   skadisScrewSize?: number;
+  skadisPieceScrews?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
@@ -3308,6 +3473,13 @@ export type WorkplaneShape = {
    * glass, mat and backing. Its box is the frame's own size; every setting builds it anew (Discussion #2448).
    */
   pictureFrame?: import("@/lib/pictureFrame/frameSettings").PictureFrameSettings;
+  /**
+   * Lithophane (lib/lithophane/, Discussion #2976): the photo, how it is shown, the form and the thicknesses. Its box's
+   * width and height are the picture's; its depth follows from the form and the thickness (lithophaneBox).
+   */
+  lithophane?: import("@/lib/lithophane/settings").LithophaneSettings;
+  /** The stand of a lithophane (lib/lithophane/stand.ts): a bar with a slot, or a base for a lamp with room for its light. */
+  lithophaneStand?: import("@/lib/lithophane/stand").LithophaneStandSettings;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Torus: how far the tube's cut runs round its own middle, centred on its bottom, the gap opening at the top, in degrees (1 to 360; 180 is the lower half with a flat top). */
@@ -3586,6 +3758,8 @@ export type WorkplaneShape = {
    * its window again and make it anew where it stands. On the group of the tray and its holes.
    */
   toolInsert?: import("@/lib/toolInsert").ToolInsertRecord;
+  /** Set on a bundle that is a glowing sign: its settings, and the outline it was made from when it is no text (editorLightLetters.ts). */
+  lightLetters?: import("@/lib/lightLetters").LightLettersRecord;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use

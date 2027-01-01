@@ -396,15 +396,21 @@ Damit das Gegenstück hineinpasst: Als Aussparung wird ein {{ui:shape.dovetail}}
 
 Mehr dazu: [Schwalbenschwanz](chapter:threads-and-mechanics#schwalbenschwanz)
 
+### Wie drehe ich die Schwalbenschwänze beim Teilen?
+
+In den Einstellungen des Schwalbenschwanzes, nicht mit der Ebene: Schalte bei {{ui:split.connectors.dovetail}} {{ui:split.dovetailAutoTurn}} aus und stelle {{ui:split.dovetailTurn}} ein. 0 führt die Federn längs, 90 quer, ein Winkel dazwischen dreht sie entsprechend. {{ui:split.connectorCount}} bestimmt, wie viele Federn nebeneinander stehen. Den ganzen Entwurf zu drehen hilft nicht, weil sich die automatische Richtung nach der Schnittfläche richtet.
+
+Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
+
 ### Warum bleibt mein Gewinde gleich groß, wenn ich eine Gruppe größer mache?
 
-Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein.
+Ein Gewinde in einer Platte oder ohne runde Wand darum herum behält seine Größe, damit die Schraube weiter passt. Ein Gewinde an der Wand eines runden Körpers, etwa einer Dose oder eines Deckels, wächst im Durchmesser mit, wenn du die Gruppe quer zur Achse gleichmäßig vergrößerst. Die Steigung bleibt gleich. Ändere beide Hälften (Dose und Deckel) gleichermaßen, damit sie weiter zusammenpassen. Wenn du den Durchmesser selbst festlegen willst, öffne die Gruppe oder hebe die Gruppierung auf, wähle das Gewinde und tippe den Durchmesser ein. Auch ein Gewindeloch, das ohne eigene Bohrung direkt in einen dünnen runden Ring geschnitten ist, wächst mit dem Ring mit.
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:solids-and-holes#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
 ### Warum misst mein Gewindeloch weniger, als ich eingetippt habe?
 
-Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser.
+Die Breite, die im Bild an einem Gewindeloch steht, zählt die Fase an der Mündung mit, und die ist weiter als das Gewinde selbst. Tippst du dort 97,5 mm ein, wird ein Gewinde mit 2 mm Steigung etwa 95,3 mm weit, und auch die Steigung ändert sich ein wenig. Tippe das Maß stattdessen in den Eigenschaften bei {{ui:prop.diameter}} ein, beim Loch und beim passenden Bolzen, und gib beiden denselben Wert bei {{ui:prop.pitch}}. {{ui:prop.clearance}} kommt beim Loch dann noch dazu und macht es weiter, nie enger. Über die Gewindespitzen gemessen ist jedes Gewindeloch enger als sein Durchmesser. Ist das Loch an einem Ende enger als am anderen, ist das Gewinde kegelig, oft noch von einer NPT-Rohrgröße, deren Maße später geändert wurden. Klicke in den Eigenschaften auf {{ui:inspector.threadMakeStraight}}, beim Loch und beim Bolzen. {{ui:prop.clearance}} zählt nur beim {{ui:thread.bore}}: Eine {{ui:thread.rod}} als Loch hat kein Spiel. Die Zeile unter {{ui:prop.diameter}} zeigt beide Maße, und {{ui:thread.counterpart}} legt ein passendes Teil dazu, Spiel inbegriffen.
 
 Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
 
@@ -506,6 +512,14 @@ Schalte im Fenster {{ui:editor.tool.hollow}} die Option {{ui:shell.floorOwn}} ei
 
 Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:select-and-arrange#eine-flaeche-heraus-oder-hineinziehen)
 
+### Wie mache ich einen Einsatz mit Fächern für eine Schublade?
+
+Lege einen Quader an, der etwas kleiner ist als das Innere der Schublade, klicke auf {{ui:editor.tool.hollow}} und lass nur die Seite {{ui:shell.side.top}} offen. Klappe {{ui:shell.extras}} auf und schalte {{ui:shell.dividers}} ein: Mit {{ui:shell.dividersGrid}} stellst du ein, wie viele quer und längs stehen, mit {{ui:shell.dividersManual}} setzt du jede Wand selbst, sodass die Fächer verschieden groß sein können. Klicke dann auf {{ui:shell.apply}}. Um die Trennwände später zu ändern, öffnest du {{ui:editor.tool.hollow}} bei diesem Quader noch einmal.
+
+Gehst du stattdessen von der äußeren Kiste aus, setze den Haken bei {{ui:shell.insert}}: Dann werden die Trennwände zu einer eigenen Schale, die hineinpasst. Eine Schublade mit offener Seite bekommt nur eine lose Schale ohne Trennwände. Für eine unterteilte Schublade druckst du den Einsatz deshalb als eigenes Teil und legst ihn hinein.
+
+Mehr dazu: [Körper aushöhlen](chapter:edges-and-hollowing#koerper-aushoehlen)
+
 ### Warum liegen die Kopien eines Kreismusters so weit auseinander?
 
 Ein Kreismuster dreht die Kopien um einen Mittelpunkt, und der Abstand des Teils zu diesem Mittelpunkt ist der Radius. Ohne gesetzten Drehpunkt ist der Mittelpunkt die Mitte der Platte, ein Teil abseits der Mitte bekommt also einen weiten Kreis. Für einen engen Ring setze {{ui:array.centerX}} und {{ui:array.centerY}} im Muster auf einen Punkt neben dem Teil, so weit von ihm entfernt, wie der Radius des Rings sein soll, oder klicke vor dem Öffnen des Musters mit {{ui:editor.tool.rotationPivot}} eine Fläche nahe diesem Punkt an.
@@ -525,6 +539,8 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 {{ui:split.title}} schneidet nur, was ausgewählt ist, und die Ebene geht immer ganz hindurch. Ist das Dach ein eigenes Objekt, wähle nur die Wände aus und teile sie; das Dach bleibt ganz. Stecken beide in einer Gruppe, klicke zuerst auf {{ui:editor.tool.ungroup}}.
 
 Ist das Haus ein einziger Körper, trenne zuerst das Dach ab: Stelle {{ui:split.orientation}} auf **Z**, schiebe die Ebene knapp unter das Dach und teile. Wähle dann nur den unteren Teil aus und teile ihn, wo du willst. Für einen zweiten Schnitt quer zum ersten wähle beide Hälften aus.
+
+Soll nur an einer Stelle geschnitten werden, etwa ein Finger von einer Figur, nimm den {{ui:shape.box}} als Schnittwerkzeug. Füge ihn ein, stelle ihn auf {{ui:inspector.hole}} und schiebe und drehe ihn so, dass er alles jenseits des Schnitts bedeckt und sonst nichts: Seine Fläche ist die Schnittebene. Wähle Modell und {{ui:shape.box}} aus und klicke auf {{ui:editor.tool.group}}. Soll das abgeschnittene Stück als eigenes Teil erhalten bleiben, lass den {{ui:shape.box}} auf {{ui:inspector.solid}}, wähle beide aus, klicke auf {{ui:editor.tool.cutOut}} mit dem Modell als {{ui:cutOut.host}}, schalte {{ui:cutOut.keepBoth}} ein und setze {{ui:cutOut.clearance}} auf 0.
 
 Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
@@ -594,6 +610,12 @@ Zeichne jeden Querschnitt (Spant) als eigene Skizze oder importiere ihn als SVG,
 
 Mehr dazu: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#schnittmenge)
 
+### Wie mache ich aus einem Bild ein Puzzle?
+
+Lege das Bild als Referenzbild über eine flache Platte und klicke auf seiner Karte auf {{ui:referenceImage.paint}}. Wähle dann die Platte aus und klicke auf {{ui:editor.tool.jigsaw}}. Die Farben bleiben auf den Teilen; für mehrere Farben exportierst du als 3MF.
+
+Mehr dazu: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
+
 ### Kann ich die Formenbibliothek ausdrucken?
 
 Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick) stehen alle Formen der Bibliothek in ihren Abschnitten mit Bild und Namen. Der Knopf darüber druckt die Übersicht für sich allein oder speichert sie als PDF, mit einer Linie unter jeder Form für eigene Notizen.
@@ -644,7 +666,7 @@ Mehr dazu: [Teilen](chapter:solids-and-holes#teilen)
 
 ### Meine Teile passen nicht ineinander. Wie viel Spiel brauchen sie?
 
-Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus.
+Meist 0,2 bis 0,4 mm, je nach Drucker. Die Passprobe misst es: Drucke die kleine Platte mit sieben Löchern, suche das engste Loch, in dem sich der Stift noch dreht, und trage diesen Wert als Spiel deines Druckers ein. Neue Deckel, Schwalbenschwänze und Gewinde gehen dann von ihm aus. Stecken die Teile in deinem Entwurf schon ineinander, klicke das Paar in der Liste von {{ui:editor.tool.clearance}} an und dann auf {{ui:fitPiece.make}}: Nur die Stelle, die passen muss, kommt als zwei kleine Stücke heraus, die du zuerst druckst.
 
 Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:printing#spiel-deines-druckers-die-passprobe)
 

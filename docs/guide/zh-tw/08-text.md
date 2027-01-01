@@ -197,6 +197,29 @@ QR Code 與其他實體一樣：可以移動、旋轉、縮放（保持寬度與
 
 列印前先用手機掃描一次，列印後再掃描一次。深色配淺色最易讀取；深色底板上的淺色 QR Code 並非所有手機都讀得到。
 
+## 發光字
+
+{{ui:shape.lightLetters}} 用來製作會發光的招牌或名字所需的零件：店鋪的名字、咖啡館的 OPEN、掛在床頭的孩子名字。每個字都有一個空心外殼，裡面留有放 LED 燈條的空間，正面再裝上一片透光蓋板。
+
+在形狀庫中選擇 {{ui:shape.lightLetters}}，在 {{ui:lightLetters.text}} 中輸入文字，再選一種字型。自訂字型也能用，按 Enter 換行。圖中顯示的是亮燈後的樣子：圓點是 LED 燈珠，纜線從字與字之間的開口穿過，放不下燈條的細筆畫會變成紅色。下方的提示會列出這些字，並說明字高達到多少，燈條就全都放得下。
+
+![發光字視窗：輸入的文字，以及圖中亮著燈的發光字和 LED 燈條的走向。](shot:light-letters)
+
+除了文字，也可以使用 {{ui:lightLetters.source.outline}}：先選取一個扁平實體，例如心形、草圖或匯入的標誌，再點擊 {{ui:lightLetters.useSelection}}；或者選擇一個 SVG 檔案。
+
+- **{{ui:lightLetters.depth}}：** LED 離蓋板太近時，會看到一個個光點。根據經驗，LED 到蓋板的距離至少要等於燈珠之間的間距：每公尺 60 顆時約 17 mm，120 顆時約 8 mm。COB 燈條看不到光點，可以離得更近。圖下方的提示會替你的發光字算好。
+- **{{ui:lightLetters.section.cover}}：** {{ui:lightLetters.cover.on}}，邊緣也會發光；或者 {{ui:lightLetters.cover.in}}，與側壁齊平，四周有一圈深色邊。用白色或半透明線材列印，厚 1 至 2 mm。{{ui:lightLetters.cover.fused}} 適合多色印表機：蓋板和側壁列印成一個零件，裝好燈條的背板再從後面壓進去。
+- **{{ui:lightLetters.clearance}}** 與 **{{ui:lightLetters.grip}}：** 用[配合測試](chapter:printing)量出印表機間隙後，這裡的間隙就從那個數值開始。蓋板上的小筋不用膠水就能把它卡住。先只列印一個字試試：蓋板太緊就把間隙調大，太鬆就夾緊一些。
+- **{{ui:lightLetters.section.strip}}：** 選擇燈條寬度，大多數是 8 或 10 mm。平貼時光線直接照向蓋板，但一般燈條不能橫向彎曲，所以轉彎處要在裁切標記處剪斷。{{ui:lightLetters.stripPlace.wall}} 時，燈條能順著每一個彎走，更細的字裡也放得下。還可以用凹槽或低矮的擋邊標出燈條的位置。在心形這類較寬的形狀裡，燈條會排成幾行。
+- **{{ui:lightLetters.section.mounting}}：** 在第一個字或每個字上開出線孔，在字與字之間開口，並在背板上開螺絲孔或鑰匙孔。{{ui:lightLetters.base}} 可以用背後的連接條、沿著字形的輪廓板或一塊矩形板把字連在一起；不連接時，每個字都是獨立的實體，適合比列印平台還大的發光字。
+- **自己決定位置：** 圖中的藍點就是出線孔和安裝孔。把點拖到需要的位置，或選取它後使用方向鍵移動。把出線孔拖到側壁上，它就會穿過這面側壁，這樣纜線可以從側面或下方引出。{{ui:lightLetters.addCable}} 與 {{ui:lightLetters.addMount}} 各新增一個孔，按兩下可刪除一個孔，{{ui:lightLetters.placesReset}} 則讓程式重新決定位置。
+- **{{ui:lightLetters.section.stand}}：** 適合立在架子或櫃檯上的發光字。選擇 {{ui:lightLetters.stand.each}} 時，可以自由擺放各個字；選擇 {{ui:lightLetters.stand.linked}} 時，底座的側面用燕尾互相扣住；選擇 {{ui:lightLetters.stand.whole}} 時，一個底座托住所有的字。字從後面沿燕尾滑入，所用間隙與蓋板相同。底座是空心的：纜線穿過字的底部向下，再從下邊緣的缺口引出。啟用 {{ui:lightLetters.standScrews}} 後，底座上會開出孔，用來固定在木板上。小圖顯示底座的俯視圖，在那裡同樣可以拖曳這些點。
+- **{{ui:lightLetters.layout}}：** {{ui:lightLetters.layout.print}} 會把每個零件平放好，可以直接交給切片軟體。{{ui:lightLetters.layout.assembled}} 顯示完成後的發光字。
+
+{{ui:lightLetters.ok}} 會把零件做成精確的 CAD 實體，並組成一個綁定。在 3MF 或 STEP 檔案中，它們是各自獨立的實體，外殼為深色，蓋板為淺色。發光字會記住自己的設定：在它的屬性中點擊 {{ui:lightLetters.edit}}，視窗會再次開啟，並在原處重新建立發光字。
+
+幾個製作小提示：深色或黑色的外殼不漏光，白色燈條配白色蓋板最亮。壓上蓋板之前先裝好燈條，裝之前先通電試一試。只使用低壓燈條（5、12 或 24 V）和與它相配的電源供應器，切勿把市電接進列印的外殼裡。PLA 在約 55 °C 時會變軟；燈條較亮、放在曬熱的櫥窗裡或用在戶外時，PETG 或 ASA 是更好的選擇。
+
 ## 弧形文字
 
 文字不一定得排成直線，也可以沿硬幣、蓋子或戒指的邊緣排列。為此提供了 {{ui:prop.textCurved}} 設定。

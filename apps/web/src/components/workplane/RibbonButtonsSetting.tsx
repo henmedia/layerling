@@ -6,6 +6,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { ribbonGroupKey, ribbonLayout, setRibbonEntryShown, useRibbonHidden, writeRibbonHidden } from "@/lib/ribbonHidden";
+import { useRibbonMore, writeRibbonMore } from "@/lib/ribbonMore";
 import { isDefaultRibbonOrder, RIBBON_GROUP_ORDER, moveRibbonGroupPast, readRibbonOrder, type RibbonGroupName, useRibbonOrder, writeRibbonOrder } from "@/lib/ribbonOrder";
 import { moveRibbonTool, readRibbonToolOrder, useRibbonToolOrder, withRibbonToolOrder, writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { clearFavoriteTools, favoriteToolLabel, MAX_FAVORITES, moveFavoriteTool, setFavoriteTool, setFavoritesFloating, useFavoriteTools } from "@/lib/favoriteTools";
@@ -18,6 +19,7 @@ import { allRibbonGroupsFolded, readRibbonFold, ribbonFoldOf, ribbonGroupFolds, 
  */
 export function RibbonButtonsSetting() {
   const hidden = useRibbonHidden();
+  const more = useRibbonMore();
   const order = useRibbonOrder();
   const toolOrder = useRibbonToolOrder();
   const folds = useRibbonFold();
@@ -57,6 +59,14 @@ export function RibbonButtonsSetting() {
           </button>
         </span>
       </div>
+      {/* The arrow under a group that opens the buttons taken out of it (Discussion #3319). */}
+      <label className="workspace-toggle ribbon-buttons-row">
+        <span className="workspace-toggle-copy">
+          <span {...settingHintProps(t("workspace.ribbonMore"), t("workspace.ribbonMoreHint"))}>{t("workspace.ribbonMore")}</span>
+          <small>{t("workspace.ribbonMoreHint")}</small>
+        </span>
+        <input type="checkbox" checked={more} onChange={(event) => writeRibbonMore(event.currentTarget.checked)} />
+      </label>
       {layout.map((group, index) => {
         const groupShown = !hidden.has(ribbonGroupKey(group.group));
         const shown = group.tools.filter((tool) => !hidden.has(tool.id)).length;

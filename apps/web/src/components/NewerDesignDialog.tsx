@@ -7,6 +7,7 @@ import { t } from "@/lib/i18n";
 import { designSaveState, releaseLeaveGuard } from "@/lib/leaveGuard";
 import type { NewerDesign } from "@/lib/newerDesignWarning";
 import { useLanguage } from "@/lib/useLanguage";
+import { shownVersion } from "@/lib/shownVersion.mjs";
 import { useModalDialog } from "@/lib/useModalDialog";
 import { useMovablePanel } from "@/lib/useMovablePanel";
 
@@ -36,9 +37,9 @@ export function NewerDesignDialog({ designs, current, onClose }: { designs: read
             </button>
           </span>
         </header>
-        <p>{t("newerDesign.body", { current })}</p>
+        <p>{t("newerDesign.body", { current: shownVersion(current) })}</p>
         <ul className="backup-differs-names">
-          {designs.map((design, index) => <li key={`${index}-${design.name}`}>{design.name} (layerling {design.saved})</li>)}
+          {designs.map((design, index) => <li key={`${index}-${design.name}`}>{design.name} (layerling {shownVersion(design.saved)})</li>)}
         </ul>
         <p id="newer-design-risk">{t("newerDesign.risk")}</p>
         <p>{t("newerDesign.advice")}</p>

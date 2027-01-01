@@ -76,6 +76,8 @@ Eine schräg gedrehte Form, etwa um 45°, hat als Bezug den Kasten um sich herum
 
 Die Taste dafür ist [[L]]. [[Esc]] bricht ab.
 
+Bist du so nah herangezoomt, dass eine Reihe von Punkten außerhalb der Ansicht oder hinter den Eigenschaften läge, wechselt sie auf eine andere Seite der Auswahl; passt sie auf keiner Seite ins Bild, rücken ihre Punkte an den Rand der Ansicht. Was jeder Punkt bewirkt, bleibt gleich.
+
 Hältst du [[Strg]] gedrückt und klickst auf einen Seitenpunkt (links, rechts, vorn, hinten, oben oder unten), landet die Mitte jeder bewegten Form auf dieser Seite des Bezugs, statt Seite an Seite auszurichten – etwa ein Zylinder mittig auf der rechten Kante eines Quaders, sodass er halb übersteht. Solange [[Strg]] gedrückt ist, werden die Seitenpunkte zu Ringen mit einem Punkt in der Mitte und beim Überfahren erscheint die Vorschau; der Mittelpunkt bleibt wie gewohnt. Auf einem Tablet schaltet {{ui:align.middleSwitch}} neben den Punkten denselben Modus ein, bis du ihn wieder ausschaltest.
 
 ### Größe angleichen
@@ -216,10 +218,24 @@ Ein Einschmelz-Gewindeeinsatz wird mit einem Lötkolben in ein Kunststoffteil ge
 
 1. Wähle im Fenster die {{ui:threadInsert.size}}: M2 bis M8, die kurzen M3, M4 und M5 oder 1/4-20. Mit {{ui:threadInsert.custom}} gibst du den Lochdurchmesser und die Länge des Einsatzes ein; die Wand, die rund um das Loch stehen bleiben muss, ergibt sich aus dem Durchmesser. Das Fenster zeigt Durchmesser und Tiefe des Lochs und diese Wand.
 2. Klicke die Stelle auf dem Teil an. Eine ebene Fläche geht, ebenso die Außenwand eines Zylinders oder Rohrs; jede andere Rundung wird mit einem Hinweis abgelehnt. Ein Ring zeigt das Loch: grün, wo das Teil die Wand neben dem Loch und die Tiefe dahinter hat, die der Einsatz braucht, rot, wo eines von beiden fehlt. Rot sagt, welches und um wie viel, und wie breit das Teil rund um das Loch sein muss.
-3. Verschiebe den Ring, indem du über das Teil ziehst, oder gib unter {{ui:threadInsert.position}} den Abstand vom linken und vom unteren Rand einer ebenen Fläche ein. {{ui:threadInsert.center}} setzt ihn in die Mitte der Fläche, die die violette Markierung zeigt. Jede Verschiebung wird neu gemessen. {{ui:threadInsert.corner}} wählt die Ecke, von der die Abstände gezählt werden, und {{ui:threadInsert.allCorners}} macht in jeder der vier Ecken eines mit diesen Abständen. Das Fenster {{ui:magnetPocket.title}} hat beides auch; dort bekommt das Teil, das an die Fläche stößt, keine Tasche, wenn alle vier gemacht werden.
+3. Verschiebe den Ring, indem du über das Teil ziehst, oder gib unter {{ui:threadInsert.position}} den Abstand vom linken und vom unteren Rand einer ebenen Fläche ein. {{ui:threadInsert.center}} setzt ihn in die Mitte der Fläche, die die violette Markierung zeigt. Jede Verschiebung wird neu gemessen. {{ui:threadInsert.corner}} wählt die Ecke, von der die Abstände gezählt werden. Mehr als ein Loch: siehe den nächsten Abschnitt.
 4. {{ui:threadInsert.repick}} wählt eine andere Stelle, und [[Esc]] schließt das Werkzeug. Nur {{ui:threadInsert.apply}} erzeugt das Loch, und nur dort, wo der Ring grün ist. Danach bleibt das Werkzeug am Teil offen, der nächste Klick beginnt das nächste Loch; {{ui:threadInsert.done}} schließt es. Ist nichts ausgewählt, wartet das Werkzeug, bis du das Teil anklickst.
 
 Das Loch ist eine gewöhnliche Aussparung, mit dem Körper gruppiert wie die Löcher des Lochmusters, und der CAD-Kern schneidet es als echten Zylinder, die Bohrung ist also exakt. {{ui:editor.tool.ungroup}} gibt das Loch wieder frei. Es ist so tief, wie der Einsatz lang ist, und steht ein Stück aus der Fläche heraus, damit es sauber öffnet. Eine KI kann dasselbe über die MCP-Schnittstelle tun, mit `layerling_thread_insert` (siehe das Kapitel [KI mit MCP](chapter:ai-with-mcp)).
+
+## Mehrere Löcher auf einmal
+
+Die Fenster {{ui:threadInsert.title}} und {{ui:magnetPocket.title}} machen zuerst ein Loch. Unter {{ui:spots.arrangement}} ordnen sie mehrere an, ausgehend von der angeklickten Stelle, auf einer ebenen Fläche oder an der Außenwand eines Zylinders oder Rohrs:
+
+- **{{ui:spots.arrangement.row}}:** Stelle ein, wie viele. {{ui:spots.row.by.edges}} teilt sie zwischen den Rändern der Fläche auf, {{ui:spots.row.by.spacing}} legt fest, wie weit sie auseinander liegen. Die Reihe nimmt den längeren Weg über die Fläche, bis du eine andere {{ui:spots.row.angle}} wählst.
+- **{{ui:spots.arrangement.circle}}:** um die Stelle, um die {{ui:spots.circle.center.face}} oder um ihren Rand ({{ui:spots.circle.center.round}}). Bei einem Ring reicht ein Klick irgendwohin: Der Kreis nimmt die Mitte des Rings und läuft mitten durch seine Wand. {{ui:spots.circle.span}} unter 360° ergibt einen Bogen.
+- **{{ui:spots.arrangement.edge}}:** ganz herum mit gleichem Abstand zum Rand, zum Beispiel für den Deckel einer Dose mit runden Ecken, nach Anzahl oder nach Abstand, auf Wunsch mit einem Loch auf jeder Ecke.
+- **{{ui:threadInsert.allCorners}}:** eines in jeder der vier Ecken, mit den Abständen der Stelle.
+- **{{ui:spots.arrangement.round}}:** Bei einem Zylinder oder Rohr gehen die Löcher um die Wand herum und zeigen alle auf seine Achse.
+
+Ein farbiger Ring zeigt jede Stelle, bevor etwas gemacht wird: Grün passt, Rot nicht, und das Fenster nennt den Grund zu den Nummern neben den roten Ringen. Eine rote Stelle hält alle auf; mit einem Haken bei {{ui:spots.leaveOut}} werden die anderen gemacht. {{ui:spots.side}} wiederholt die Löcher: {{ui:spots.side.opposite}} setzt sie gerade hinter die ersten, {{ui:spots.side.faces}} setzt sie auf jede Fläche, die du anklickst, mit denselben Abständen zur gewählten Ecke. Alle Löcher sind ein Schritt, einmal Rückgängig nimmt sie also alle zurück. Bei mehreren Magnet-Taschen bekommt das Teil, das an der Fläche anliegt, keine.
+
+![Vier Gewindeeinsätze in der Wand eines Rings: Ein Klick schlägt die Mitte und den Durchmesser des Kreises vor.](shot:several-holes)
 
 ## Magnet-Tasche
 
@@ -233,6 +249,20 @@ Figurenbemaler setzen kleine runde Magnete in die Fugen einer mehrteiligen Figur
 ![Das Fenster der Magnet-Tasche: Der Ring zeigt die Stelle für den Magneten, und der durchsichtige Zylinder darauf bekommt die gleiche Tasche.](shot:magnet-pocket)
 
 Jede Tasche ist eine gewöhnliche Aussparung, mit ihrem Teil gruppiert wie das Loch des Gewindeeinsatzes; {{ui:editor.tool.ungroup}} gibt sie wieder frei. Halte vor dem Eindrücken jedes Magnetpaar zusammen, sodass es sich anzieht, und markiere die Seite, die nach außen zeigt – sonst sitzt ein Magnet verkehrt herum. Um zwei Hälften eines Teils, das du teilst, gleich Magnete zu geben, hat das Teilen-Werkzeug sie als Verbinder (siehe das Kapitel über Körper und Aussparungen). Eine KI kann dasselbe über die MCP-Brücke mit `layerling_magnet_pocket` (siehe das Kapitel [KI mit MCP](chapter:ai-with-mcp)).
+
+## Bohrschablone
+
+Um ein gedrucktes Teil an Holz oder Metall zu schrauben, müssen dort dieselben Löcher hinein. Die {{ui:drillJig.title}} ist eine gedruckte Platte mit Führungslöchern: Du legst sie auf das Werkstück, und sie führt den Bohrer an die richtige Stelle und hält ihn senkrecht. Das Teil, aus dem du sie machst, bleibt unverändert. Willst du nur ein Brett bohren, zeichne einen Quader in der Größe des Bretts und mach die Schablone daraus.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Wähle einen Körper aus, öffne die Formenbibliothek und klicke unter {{ui:library.section.holes}} auf {{ui:drillJig.title}}. Klicke dann die Fläche an, auf der die Schablone liegen soll. Hat diese Fläche runde Löcher, nimmt die Schablone diese, egal ob Gewindeeinsätze, ein Lochmuster, von Hand gesetzte Löcher oder die eines importierten Teils; {{ui:drillJig.source.spots}} ordnet andere an, so wie oben beschrieben. Im Fenster des Gewindeeinsatzes öffnet {{ui:drillJig.fromSpots}} die Schablone mit den Stellen von dort.
+2. {{ui:drillJig.use}} sagt, wofür das Loch ist, und {{ui:drillJig.size}} stellt den Bohrer dafür ein, für M2 bis M8, #4-40 bis 5/16-18 und gängige Holzschrauben. {{ui:drillJig.use.own}} nimmt jeden Bohrer. Mit {{ui:drillJig.bushing}} werden die Führungslöcher für Buchsen aus Stahl gemacht, die du hineindrückst; das Fenster nennt die passende für deinen Bohrer.
+3. {{ui:drillJig.stop}} bietet an, was zur Fläche passt: Wände, die über eine oder zwei Kanten greifen, einen Zapfen für eine runde Öffnung oder einen Kragen, der um eine Scheibe geht. {{ui:drillJig.marks}} setzt feine Linien und Kerben, damit du die Schablone auf ein angezeichnetes Kreuz legen kannst.
+4. {{ui:drillJig.thickness}} ist die Länge, auf der der Bohrer geführt wird; mindestens das Doppelte seines Durchmessers hält ihn gerade. {{ui:drillJig.label}} schreibt die Größe auf die Oberseite, und mit {{ui:drillJig.screws}} machst du die Schablone fest, wo keine Zwinge hinkommt. Der Rest steht unter {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} legt die Schablone neben das Teil, so wie sie ohne Stützen gedruckt wird. Wird dieses Teil an das Werkstück geschraubt und du bohrst von dieser Seite, setze den Haken bei {{ui:drillJig.mirror}}: Von dort aus gesehen liegen die Löcher seitenverkehrt.
+
+An der Wand eines Rohrs ist die Schablone ein Sattel, und wo die Löcher um das Rohr herum gehen, eine Hülse, die über sein Ende geschoben wird. Probiere den Bohrer im ersten Druck: Klemmt er, gib bei {{ui:drillJig.play}} etwas mehr. Die Schablone ist eine gewöhnliche Gruppe aus Quadern und Zylindern, exakt auch in einer STEP-Datei, und {{ui:editor.tool.ungroup}} zerlegt sie. Eine KI macht eine mit `layerling_drilling_jig` (siehe das Kapitel [KI mit MCP](chapter:ai-with-mcp)).
 
 ## Eine Fläche heraus- oder hineinziehen
 
@@ -309,4 +339,4 @@ Um einen großen Entwurf leichter zu machen, ohne den ganzen Verlauf zu verliere
 
 Sobald der ganze Verlauf etwa 200 MB erreicht, sagt das eine Meldung, einmal je Entwurf, mit demselben Knopf {{ui:notice.projectHistoryTrimmedOpen}}. Ein großer Verlauf macht das Speichern langsam und kann den Browser an seine Speichergrenze bringen. Die Zahl der Schritte sagt dabei wenig: Ein paar Schritte, die ein neues Netz machen, etwa eine Oberfläche, wiegen Hunderte von Verschiebungen auf. Eine zweite, dringendere Meldung kommt bei etwa 400 MB.
 
-Ein kleiner Balken in der Mitte der Fußzeile zeigt auf einen Blick, wie voll der Verlauf oder der Speicher des Browsers für layerling ist: Er füllt sich von Grün über Gelb und Orange bis Rot. Zeigst du darauf, nennt er die Zahlen; ein Klick öffnet diese Liste der Schritte mit ihrer Größe. Im Fokusmodus steht er unten in der Ansicht.
+Ein kleiner Balken in der Mitte der Fußzeile zeigt auf einen Blick, wie voll der Verlauf oder der Speicher des Browsers für layerling ist: Er füllt sich von Grün über Gelb und Orange bis Rot. Zeigst du darauf, nennt er die Zahlen; ein Klick öffnet diese Liste der Schritte mit ihrer Größe. Im Fokusmodus steht er unten in der Ansicht. Brauchst du ihn nicht, schalte in den Einstellungen {{ui:workspace.memoryBar}} aus. Er erscheint dann von selbst wieder, sobald er orange wird.

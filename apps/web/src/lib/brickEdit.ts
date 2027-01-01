@@ -43,8 +43,9 @@ function brickPatch(shape: WorkplaneShape, asked: BrickFields, unstretch: boolea
     boreRotation: settings.boreRotation,
     // The underside's own fit likewise: without one it follows the fit again.
     brickPlayUnder: settings.brickPlayUnder,
-    // And the pins' own fit and the wall thickness, which follow the underside and the usual one.
+    // And the pins' own fit, that of the holes in the tubes and the wall thickness, which follow the underside and the usual ones.
     brickPlayPins: settings.brickPlayPins,
+    brickPlayBore: settings.brickPlayBore,
     brickWall: settings.brickWall,
     // The same for the distance between studs, which only the free scale has.
     brickPitch: settings.brickPitch,
@@ -108,5 +109,17 @@ export function brickUpdatePatch(shape: WorkplaneShape, patch: Partial<Workplane
 export function brickCreatePatch(shape: WorkplaneShape, wanted: { width?: number; depth?: number; height?: number }): Partial<WorkplaneShape> {
   const settings = brickSettings({ ...shape, ...brickFromSize(shape, wanted) });
   const box = brickNaturalSize(settings);
-  return { ...settings, boreRotation: settings.boreRotation, brickPitch: settings.brickPitch, width: box.width, depth: box.depth, height: box.height, size: Math.max(box.width, box.depth) };
+  return {
+    ...settings,
+    boreRotation: settings.boreRotation,
+    brickPlayUnder: settings.brickPlayUnder,
+    brickPlayPins: settings.brickPlayPins,
+    brickPlayBore: settings.brickPlayBore,
+    brickWall: settings.brickWall,
+    brickPitch: settings.brickPitch,
+    width: box.width,
+    depth: box.depth,
+    height: box.height,
+    size: Math.max(box.width, box.depth),
+  };
 }

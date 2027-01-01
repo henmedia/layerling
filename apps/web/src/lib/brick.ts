@@ -91,8 +91,8 @@ export function brickHasFixedHeight(type: BrickType): boolean {
 }
 export type BrickFields = Partial<BrickSettings>;
 
-/** What a change to a brick may set: every brick's settings, and those most do not have: the turn of a gear's cross hole, the own fits of the underside and its pins, a wall thickness and the free scale's distance between studs. */
-export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPlayPins", "brickWall", "brickPitch"];
+/** What a change to a brick may set: every brick's settings, and those most do not have: the turn of a gear's cross hole, the own fits of the underside, its pins and the holes in its tubes, a wall thickness and the free scale's distance between studs. */
+export const BRICK_CHANGE_KEYS: readonly (keyof BrickSettings)[] = [...BRICK_KEYS, "boreRotation", "brickPlayUnder", "brickPlayPins", "brickPlayBore", "brickWall", "brickPitch"];
 
 /** The system's measures at the normal scale, in mm. */
 export const BRICK_PITCH = 8;
@@ -145,6 +145,11 @@ export function normalizeBrickPlayUnder(value: unknown): number | undefined {
   return finite(value) ? normalizeBrickNumber("brickPlay", value) : undefined;
 }
 
+/** The fit of the holes in the tubes, within the limits of the fit; undefined at 0 too, where the hole is as wide as a stud. */
+export function normalizeBrickPlayBore(value: unknown): number | undefined {
+  return normalizeBrickPlayUnder(value) || undefined;
+}
+
 /** The wall thickness at the normal scale within its limits, fine enough for a large brick's 0.05 mm; undefined where none is set. */
 export function normalizeBrickWall(value: unknown): number | undefined {
   return finite(value) ? Math.round(Math.min(BRICK_WALL_LIMITS.max, Math.max(BRICK_WALL_LIMITS.min, value)) * 1e4) / 1e4 : undefined;
@@ -191,6 +196,8 @@ export const BRICK_PIN_MAX_LENGTH = 4;
 export const BRICK_FIGURE_LENGTH = 2;
 export const BRICK_FIGURE_MIN_PLATES = 7;
 export const BRICK_FIGURE_MAX_PLATES = 15;
+/** How much wider the hole in a movable figure's head is, in mm across, for every whole size a figure is larger than normal. */
+export const BRICK_FIGURE_HEAD_PLAY = 0.1;
 
 /** What the height in plates may be for this type: the limits of every part, a figure's own narrower ones. */
 export function brickPlatesLimits(type: BrickType): { min: number; max: number } {
@@ -225,6 +232,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
   const under = brickIsMotionPart(type) || type === "looseStuds" ? undefined : normalizeBrickPlayUnder(fields.brickPlayUnder);
   // Pins and walls belong to the hollow: the same parts have both.
   const pins = brickTakesPins(type) ? normalizeBrickPlayUnder(fields.brickPlayPins) : undefined;
+  const bore = brickTakesPins(type) ? normalizeBrickPlayBore(fields.brickPlayBore) : undefined;
   // The usual wall is the same as none set, however it was asked for.
   const givenWall = brickTakesPins(type) ? normalizeBrickWall(fields.brickWall) : undefined;
   const wall = givenWall === BRICK_WALL ? undefined : givenWall;
@@ -244,6 +252,7 @@ export function brickSettings(fields: BrickFields): BrickSettings {
     ...(boreRotation !== 0 ? { boreRotation } : {}),
     ...(under !== undefined ? { brickPlayUnder: under } : {}),
     ...(pins !== undefined ? { brickPlayPins: pins } : {}),
+    ...(bore !== undefined ? { brickPlayBore: bore } : {}),
     ...(wall !== undefined ? { brickWall: wall } : {}),
     ...(scale === "free" ? { brickPitch: normalizeBrickPitch(fields.brickPitch) } : {}),
   };
@@ -252,26 +261,30 @@ export function brickSettings(fields: BrickFields): BrickSettings {
 /**
  * The measures in mm for this scale and play: the play is taken off studs, tubes and pins and added to the pin holes and
  * the holes for studs. Tubes, pins and holes for studs grip the brick below; they take the underside's own play where
- * one is set, and the pins their own before that. `hollowWall` is the wall round the hollow, which can be set; `wall` is
+ * one is set, and the pins their own before that. The hole in a tube takes only its own play, added to it: it stops where
+ * the tube, or the top of a cone of a single stud, would have hardly a wall left (at the mini scale only). `hollowWall` is the wall round the hollow, which can be set; `wall` is
  * the usual one, for what else is a wall thick (a pin hole's sleeve, the sides of a gutter's channel).
  */
-export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPlayPins" | "brickWall" | "brickPitch">) {
+export function brickMeasures(settings: Pick<BrickSettings, "brickScale" | "brickPlay" | "brickPlayUnder" | "brickPlayPins" | "brickPlayBore" | "brickWall" | "brickPitch">) {
   const s = settings.brickScale === "free" ? normalizeBrickPitch(settings.brickPitch) / BRICK_PITCH : SCALE_FACTOR[settings.brickScale];
   const play = settings.brickPlay;
   const under = settings.brickPlayUnder ?? play;
+  const stud = Math.max(0.2, BRICK_STUD_DIAMETER * s - play);
+  const tubeOuter = Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - under);
+  const bore = settings.brickPlayBore ?? 0;
   return {
     scale: s,
     pitch: BRICK_PITCH * s,
     plate: BRICK_PLATE_HEIGHT * s,
     gap: BRICK_GAP * s,
-    stud: Math.max(0.2, BRICK_STUD_DIAMETER * s - play),
+    stud,
     studHeight: BRICK_STUD_HEIGHT * s,
     studHoleDepth: BRICK_STUD_HOLE_DEPTH * s,
     wall: BRICK_WALL * s,
     hollowWall: (settings.brickWall ?? BRICK_WALL) * s,
     top: BRICK_TOP * s,
-    tubeOuter: Math.max(BRICK_TUBE_INNER * s + 0.4 * s, BRICK_TUBE_OUTER * s - under),
-    tubeInner: BRICK_TUBE_INNER * s,
+    tubeOuter,
+    tubeInner: bore > 0 ? Math.min(BRICK_TUBE_INNER * s + bore, tubeOuter - 0.4 * s, stud + 1.2 * s) : BRICK_TUBE_INNER * s + bore,
     pin: Math.max(0.4, BRICK_PIN_DIAMETER * s - (settings.brickPlayPins ?? under)),
     hole: BRICK_HOLE_DIAMETER * s + play,
     studHole: BRICK_HOLE_DIAMETER * s + under,
@@ -545,6 +558,18 @@ export function brickHasGrip(settings: BrickSettings): boolean {
 }
 
 /**
+ * Whether the part has a round hole underneath that a stud sits in, and so a use for a fit of its own there: the one in
+ * each tube, or the socket of a round part of a single stud. The tubes of a brick with axle holes are solid round their cross.
+ */
+export function brickHasBore(settings: BrickSettings): boolean {
+  const type = settings.brickType;
+  if (!brickTakesPins(type) || type === "axleHole" || (type !== "undersideHole" && !settings.brickHollow)) return false;
+  const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings)).filter(({ top }) => top > 1e-6);
+  if ((type === "round" || type === "cone") && settings.brickLength === 1) return groups.length > 0;
+  return groups.some(({ cells }) => brickTubeSpots(settings, cells).length > 0);
+}
+
+/**
  * Whether the part has walls round a hollow, and so a use for a wall thickness of its own. A round part of a single stud
  * has a socket as wide as the stud instead.
  */
@@ -692,6 +717,7 @@ export function brickFigurePlan(settings: BrickSettings, m: BrickMeasures) {
  * two halves give way, and its bead, wider than the hole's throat, holds them. In the wider end of the hole the bead just
  * touches, so a head or an arm turns and stays where it is put; the play loosens or tightens that as it does the stud
  * holes. The body carries the head's peg; each arm lies on its outer side with its own peg up, and the body has the hole.
+ * On a figure larger than normal the head's hole is a little wider than the arms' (Discussion #3251).
  *
  * Every measure is in the kernel's frame (z up). Turned pieces of a hole start at z = 0 where the peg goes in.
  */
@@ -718,10 +744,16 @@ export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures)
   const throat = 1.7 * s + settings.brickPlay / 2;
   const seat = bead + settings.brickPlay / 2;
   const holeDepth = pegLength + room;
-  const hole: BrickFigureTurn = {
+  const holeWiderBy = (extra: number): BrickFigureTurn => ({
     x: 0,
-    points: [{ r: 0, z: -s }, { r: throat + 0.25 * s, z: -s }, { r: throat + 0.25 * s, z: 0 }, { r: throat, z: 0.25 * s }, { r: throat, z: 2.5 * s }, { r: seat, z: 2.5 * s + seat - throat }, { r: seat, z: holeDepth }, { r: 0, z: holeDepth }],
-  };
+    points: [
+      { r: 0, z: -s }, { r: throat + extra + 0.25 * s, z: -s }, { r: throat + extra + 0.25 * s, z: 0 }, { r: throat + extra, z: 0.25 * s },
+      { r: throat + extra, z: 2.5 * s }, { r: seat + extra, z: 2.5 * s + seat - throat }, { r: seat + extra, z: holeDepth }, { r: 0, z: holeDepth },
+    ],
+  });
+  const hole = holeWiderBy(0);
+  // The play is in mm and does not grow with the figure, but what the bead has to give way by does.
+  const headHole = holeWiderBy((BRICK_FIGURE_HEAD_PLAY * Math.max(0, s - 1)) / 2);
 
   // The head: the same ball, cut flat a little lower, so it stands on a ring wide enough to print on.
   const ball = 3.6 * s;
@@ -757,7 +789,7 @@ export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures)
   const headX = bodyX + bodyWidth / 2 + gap + ball;
   const firstArm = headX + ball + gap + arm.shoulder;
   return {
-    sole, peg, slot, pegLength, hole, holeDepth, room, body, head, arm,
+    sole, peg, slot, pegLength, hole, headHole, holeDepth, room, body, head, arm,
     /** Where each part stands: the middle of the body, the head and the two arms along x, and the arms' pegs along y. */
     at: { body: bodyX, head: headX, arms: [firstArm, firstArm + 2 * arm.shoulder + gap], armY: armDepth / 2 - arm.shoulder },
     box: { width, depth: Math.max(2 * sole.radius, armDepth), height: collar + pegLength },

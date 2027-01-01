@@ -10,6 +10,7 @@ import { latchCheekOutline, latchPlan, type LatchFields } from "@/lib/latchShape
 import type { LidLatchMeasures } from "@/lib/lidLatch";
 import { cagedLadderSolid, entryStairsSolid, gratingPlatformSolid } from "@/lib/modelPartSolid";
 import { pictureFrameSolid } from "@/lib/pictureFrame/frameSolid";
+import { lithophaneStandSolid } from "@/lib/lithophane/standSolid";
 import { pattiesSolid } from "@/lib/pattiesSolid";
 import { skadisPartSolid } from "@/lib/skadisSolid";
 import { archPartSolid } from "@/lib/archPartSolid";
@@ -23,6 +24,7 @@ import { shelfConnectorSolid } from "@/lib/shelfConnectorSolid";
 import { pipeFittingSolid } from "@/lib/pipeFittingSolid";
 import { latticeTowerSolid } from "@/lib/latticeTowerSolid";
 import { panelScaleSolid } from "@/lib/panelScaleSolid";
+import { rimSolid, tyreSolid } from "@/lib/modelWheelSolid";
 import { marbleTrackSolid } from "@/lib/marbleTrackSolid";
 
 /*
@@ -62,6 +64,7 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   entryStairs: "entry stairs",
   cagedLadder: "caged ladder",
   pictureFrame: "picture frame",
+  lithophaneStand: "lithophane stand",
   patties: "pattern plate",
   skadis: "wall hook, slot back, slot peg or snap peg",
   archPart: "building part",
@@ -75,6 +78,8 @@ export const ENCLOSURE_PART_NAMES: Record<CadModifierEnclosurePart["kind"], stri
   marbleTrack: "marble track",
   latticeTower: "lattice tower",
   panelScale: "panel scale",
+  tyre: "tyre",
+  rim: "rim",
 };
 
 /** The enclosure part's exact solid (two for a snap-fit's hook and catch, or a two-halves pipe clamp) in the shape's own frame, y up. Throws when the kernel cannot build it. */
@@ -90,6 +95,7 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "entryStairs": solid = entryStairsSolid(cad, part.fields); break;
     case "cagedLadder": solid = cagedLadderSolid(cad, part.fields); break;
     case "pictureFrame": solid = pictureFrameSolid(cad, part.fields); break;
+    case "lithophaneStand": solid = lithophaneStandSolid(cad, part.fields); break;
     case "patties": solid = pattiesSolid(cad, part.fields); break;
     case "skadis": solid = skadisPartSolid(cad, part.fields); break;
     case "archPart": solid = archPartSolid(cad, part.fields); break;
@@ -103,6 +109,8 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "marbleTrack": solid = marbleTrackSolid(cad, part.fields, part.stretch); break;
     case "latticeTower": solid = latticeTowerSolid(cad, part.fields, part.stretch); break;
     case "panelScale": solid = panelScaleSolid(cad, part.fields); break;
+    case "tyre": solid = tyreSolid(cad, part.fields, part.glyphs, part.stretch); break;
+    case "rim": solid = rimSolid(cad, part.fields, part.stretch); break;
   }
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;

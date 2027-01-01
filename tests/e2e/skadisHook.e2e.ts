@@ -456,3 +456,22 @@ describe("the Nordic Box's dividers in the editor's kernel (Discussion #2751)", 
     expect(meshForShape(fixed).faces.length).toBeGreaterThan(meshForShape(plain).faces.length);
   });
 });
+
+describe("screw holes in every piece of a split Nordic Board in the editor's kernel (Discussion #2674)", () => {
+  it("keeps the pieces apart and whole, solid and with an open pattern, and survives saving", async () => {
+    const { meshForShape } = await import("@/lib/editorMeshCore");
+    const { meshPartCount } = await import("@/lib/meshPartCount");
+    const { requestManifoldRuntime, loadedManifoldRuntime } = await import("@/lib/manifoldHandle");
+    requestManifoldRuntime();
+    for (let wait = 0; wait < 200 && !loadedManifoldRuntime(); wait += 1) await new Promise((done) => setTimeout(done, 50));
+    const asset = libraryShapeAssets.find((entry) => entry.id === "skadisBoard")!;
+    for (const skadisBoardPattern of [undefined, "mesh"] as const) {
+      const board = { ...makeShapeFromAsset(asset, { x: 0, z: 0 }, { skadisSplitBed: 256, skadisPieceScrews: true, skadisBoardPattern }), id: "board", elevation: 0, width: 500, height: 300 } as WorkplaneShape;
+      // Two pieces across and two up, as without the setting: every boss sits whole on its own piece and bridges no cut.
+      expect(meshPartCount(meshForShape(board), 0.0005)).toBe(4);
+      const shared = { ...board, skadisPieceScrews: undefined } as WorkplaneShape;
+      expect(meshForShape(board).faces.length).toBeGreaterThan(meshForShape(shared).faces.length);
+      expect(canonicalizeShape(board).skadisPieceScrews).toBe(true);
+    }
+  });
+});

@@ -68,7 +68,7 @@ git checkout -- package-lock.json 2>nul
 
 echo Checking for updates...
 for /f %%i in ('git rev-parse HEAD') do set BEFORE=%%i
-for /f "usebackq delims=" %%v in (`node -p "require('./package.json').version"`) do set OLDVER=%%v
+for /f "usebackq delims=" %%v in (`node -p "require('./apps/web/src/lib/shownVersion.mjs').shownVersion(require('./package.json').version)"`) do set OLDVER=%%v
 rem The update can replace this very file while cmd is still reading it, and cmd
 rem would then go on at the same place in the new file - in the middle of some
 rem other line ("'atch' is not recognized", #110). So everything from the update on
@@ -90,7 +90,7 @@ rem starting this script afresh: no line is read from the file after the update.
     rem look as if the check had been skipped.
     git diff --quiet %BEFORE% HEAD
     if errorlevel 1 (
-      for /f "usebackq delims=" %%v in (`node -p "require('./package.json').version"`) do echo layerling was updated from %OLDVER% to %%v. Installing dependencies...
+      for /f "usebackq delims=" %%v in (`node -p "require('./apps/web/src/lib/shownVersion.mjs').shownVersion(require('./package.json').version)"`) do echo layerling was updated from %OLDVER% to %%v. Installing dependencies...
       call npm install --no-save
       if errorlevel 1 (
         rem The update is already in place, so the next start finds nothing new and would not install again.

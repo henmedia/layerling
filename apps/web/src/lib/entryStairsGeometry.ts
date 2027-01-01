@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import { toCreasedNormals } from "@/lib/creasedNormals";
-import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/lib/manifoldHandle";
+import { freeManifold, loadedManifoldRuntime, noteManifoldFault, requestManifoldRuntime } from "@/lib/manifoldHandle";
 import { registerSessionCacheCleanup, trimByteLru } from "@/lib/sessionCacheRelease";
 import { entryStairsLayout, type EntryStairsFields, type EntryStairsLayout } from "@/lib/entryStairs";
 
@@ -213,7 +213,8 @@ function joinedBySlice(runtime: ManifoldToplevel, prisms: EntryStairsPrism[]): F
       out[i * 3 + 2] = mesh.vertProperties[at + 2];
     }
     return out;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach((value) => freeManifold(value));
@@ -247,7 +248,8 @@ function joined(runtime: ManifoldToplevel, pieces: Piece[]): Float32Array | null
       out[i * 3 + 2] = mesh.vertProperties[at + 2];
     }
     return out;
-  } catch {
+  } catch (error) {
+    noteManifoldFault(error);
     return null;
   } finally {
     made.forEach((value) => freeManifold(value));

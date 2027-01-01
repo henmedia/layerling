@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { DRAW_PROFILE, PROFILES, floorLayout, profileSpline } from "@/lib/vase/vase-geometry.mjs";
+import { bodyProfilePoints, floorLayout, profileSpline } from "@/lib/vase/vase-geometry.mjs";
 import type { CadModifierProfileLoop, CadModifierProfileSegment } from "@/lib/cadModifierTypes";
 import { DEFAULT_VASE_SIZE, vaseSettingsInFrame, type VaseSettings } from "@/lib/vaseSettings";
 
@@ -52,19 +52,13 @@ export function vaseExactBlocker(vase: VaseSettings): string | null {
   return null;
 }
 
-/** The body shape's points as the core reads them: the preset's or the drawn ones. */
-function profilePointsOf(vase: VaseSettings): number[][] {
-  if (vase.profile === "gezeichnet") return (vase.profilePoints as number[][] | null) ?? DRAW_PROFILE.map((point) => [...point]);
-  return (PROFILES as Record<string, { points: number[][] }>)[vase.profile]?.points ?? [];
-}
-
 /**
  * The outer wall from the bottom up, in the core's coordinates (x the distance from the axis, z the height): one cubic
  * Bezier piece per piece of the body shape, a straight line where the piece is straight. Null when the curve comes
  * near the axis, where the core holds the radius at a floor the curve does not know.
  */
 function outerWall(vase: VaseSettings, radiusAt: (z: number) => number): { start: Point; segments: CadModifierProfileSegment[]; knots: number[]; corners: number[] } | null {
-  const points = profilePointsOf(vase);
+  const points = bodyProfilePoints(vase);
   if (points.length < 2) return null;
   const spline = profileSpline(points);
   const profileMax = Math.max(...points.map((point) => point[1]));

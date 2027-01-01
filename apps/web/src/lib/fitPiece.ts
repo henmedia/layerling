@@ -4,7 +4,7 @@ import type { MeshBVH } from "three-mesh-bvh";
 import { clearancePairKey, closestPointGeometry, isLatchOnBox, rightWayRound, type ClearanceBox, type ClearanceResult, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import type { ClosedLidUnchecked } from "@/lib/closedLid";
 import { buildGroupedShapeFromSelection, buildIntersectionShapeFromSelection, disposeManifold, exportBundleScopeOf, shapeToManifoldSolid, visibleExportShapes, type ExportScopedShape } from "@/lib/editorBooleans";
-import { getManifoldRuntime } from "@/lib/editorMeshCore";
+import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
 import { quaternionForShape, rotationPatchFromQuaternion } from "@/lib/geometryRotation";
 import { t } from "@/lib/i18n";
 import { createLocalId, localIdBase } from "@/lib/localIds";
@@ -52,8 +52,8 @@ const CRUMB = 0.01;
 /** At most about this many triangles of each part are measured. */
 const MAX_SAMPLES = 20_000;
 
-/** One body of the design: its id, and the bundle it is in ("" for none). */
-export type FitEnd = { scope: string; id: string };
+/** One body of the design: its id, the bundle it is in ("" for none), and where the check found it. */
+export type FitEnd = { scope: string; id: string; box?: ClearanceBox };
 
 /** The pair a row of the clearance check stands for. With `closing` the first is a lid, set closed by that move. */
 export type FitPair = {
@@ -98,15 +98,21 @@ export function fitPieceRefusalText(refusal: FitPieceRefusal): string {
 
 const endOf = (part: ClearanceResult["parts"][number]): FitEnd => {
   const id = part.part === null ? part.key : part.key.slice(0, -`#${part.part}`.length);
-  return { scope: part.id === id ? "" : part.id, id };
+  return { scope: part.id === id ? "" : part.id, id, box: part.box };
 };
 /** The parts of a bundle get an id of their own each time it is taken apart: what they are made from stays. */
 const sameEnd = (one: FitEnd, other: FitEnd) => one.scope === other.scope && (one.id === other.id || (one.scope !== "" && localIdBase(one.id) === localIdBase(other.id)));
 
 /** What a row of the check's list is to be cut from. The row of a lid and its box stands for the closed lid, however the two lie. */
 export function fitPairOf(result: ClearanceResult, key: string): FitPair | null {
+  const boxIn = (end: FitEnd) => result.parts.find((part) => {
+    const own = endOf(part);
+    return own.scope === end.scope && own.id === end.id;
+  })?.box;
   const ofLid = (lid: ClearanceResult["lids"][number]): FitPair => ({
-    a: lid.ends.lid, b: lid.ends.body, near: lid.pointBody ?? lid.overlap?.center ?? null, gapMm: lid.gapMm, closing: lid.closing, unchecked: lid.unchecked,
+    a: { ...lid.ends.lid, box: boxIn(lid.ends.lid) },
+    b: { ...lid.ends.body, box: boxIn(lid.ends.body) },
+    near: lid.pointBody ?? lid.overlap?.center ?? null, gapMm: lid.gapMm, closing: lid.closing, unchecked: lid.unchecked,
   });
   const lid = result.lids.find((entry) => entry.key === key);
   if (lid) return ofLid(lid);
@@ -134,6 +140,13 @@ export function fitPairKey(result: ClearanceResult, [one, other]: readonly strin
   // A lid that slides or screws has a row that measures nothing; closed on its box the two have one that does.
   if (lid && (!lid.unchecked || !pair)) return lid.key;
   return pair ? clearancePairKey(pair.a, pair.b) : null;
+}
+
+/** How far a box is from being the one of `shape`: first how far it reaches out of that, then how much smaller it is. */
+function missesBox(shape: WorkplaneShape, { min, max }: ClearanceBox) {
+  const own = meshAabb(shape);
+  const beyond = [own.minX - min[0], max[0] - own.maxX, own.minY - min[1], max[1] - own.maxY, own.minZ - min[2], max[2] - own.maxZ];
+  return beyond.reduce((sum, by) => sum + (by > 0 ? 1000 * by : -by), 0);
 }
 
 type Range = [number, number];
@@ -274,7 +287,7 @@ function regionOf(runtime: ManifoldToplevel, a: Side, b: Side, near: THREE.Vecto
     const single = common(box, clusters.reduce((best, cluster) => (distance(cluster) < distance(best) ? cluster : best)));
     if (single.every((range) => extent(range) >= LEAST_DEPTH) && volumeOf(single) <= 0.9 * volumeOf(box)) {
       const own = contactsIn(single);
-      const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.7 && contact.at.distanceTo(facing.at) > 1));
+      const holds = own.some((contact) => contact.of === [a, b][index] && own.some((facing) => facing.of === contact.of && contact.normal.dot(facing.normal) < -0.45 && contact.at.distanceTo(facing.at) > 1));
       if (holds && [a, b].every((side) => bodiesIn(inBox(runtime, side.solid, grown(single, FIT_PIECE_MARGIN), created), created) === 1)) [box, contacts] = [single, own];
     }
   }
@@ -465,12 +478,22 @@ export async function fitPiece(source: readonly WorkplaneShape[], pair: FitPair,
   // The box of a lid as the check finds it, also one in a group: only among what is in the same bundle.
   const boxOfLid = (lid: WorkplaneShape) => lidOwner(visible.filter((shape) => exportBundleScopeOf(shape) === exportBundleScopeOf(lid)), lid);
   const matching = (end: FitEnd) => visible.filter((shape) => !shape.hole && sameEnd({ scope: exportBundleScopeOf(shape) ?? "", id: shape.id }, end));
-  let found: Array<WorkplaneShape | undefined> = [matching(pair.a)[0], matching(pair.b)[0]];
+  // In a bundle the halves of a split or the pieces of a puzzle can have one base: the one that stands where the check found it.
+  const best = (end: FitEnd) => {
+    const all = matching(end);
+    if (all.length < 2 || !end.box) return all[0];
+    const box = end.box;
+    return all.map((shape) => ({ shape, off: missesBox(shape, box) })).reduce((least, next) => (next.off < least.off ? next : least)).shape;
+  };
+  let found: Array<WorkplaneShape | undefined> = [best(pair.a), best(pair.b)];
   if (found[0] === found[1]) {
     // In a bundle, a lid made up to 1.217.0 for a box that was in a group has the box's base.
     const both = matching(pair.a);
     const lid = both.find((shape) => shape.lidFor && both.includes(boxOfLid(shape)!));
     found = [lid, lid && boxOfLid(lid)!];
+  } else if (found[0]?.lidFor && !pair.b.box) {
+    const owner = boxOfLid(found[0]);
+    if (owner && matching(pair.b).includes(owner)) found[1] = owner;
   }
   const screwed = [found, [...found].reverse()].some(([lid, body]) => lid?.lidFor && body && boxOfLid(lid) === body && ["screw", "screwIn"].includes(normalizeLidOptions(lid!.lidFor!.options).type));
   if (screwed) return { refused: "screw" };

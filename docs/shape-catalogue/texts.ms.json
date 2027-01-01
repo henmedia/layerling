@@ -155,6 +155,10 @@
   "about": "Alat yang memotong poket magnet ke dalam jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
   "example": "Penutup magnet tanpa skru."
  },
+ "drillJig": {
+  "about": "Alat yang membuat plat dengan lubang pandu daripada lokasi atau lubang pada jasad yang dipilih. Ia tidak diletakkan sebagai bentuk.",
+  "example": "Menggerudi lubang untuk pendakap bercetak pada papan."
+ },
  "thread": {
   "about": "Batang berulir, skru, nat atau lubang berulir.",
   "example": "Tombol M8 dan lubang berulir yang sepadan."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Galas biasa dalam saiz galas bebola lazim: dua cincin tanpa bebola, dicetak siap terpasang, yang berputar antara satu sama lain.",
   "example": "608 bercetak untuk memutar gelendong pada batang 8 mm."
+ },
+ "tyre": {
+  "about": "Tayar untuk model kereta, trak atau traktor, dengan ukuran berdasarkan saiz tayar sebenar dan skala, serta pilihan corak bunga tayar.",
+  "example": "Tayar luar jalan 335/80 R20 pada skala 1:16 untuk model trak."
+ },
+ "rim": {
+  "about": "Rim yang padan dengan tayar: jejari atau cakera, dengan hab, bolt dan lubang untuk gandar.",
+  "example": "Rim lima jejari dengan segi enam 12 mm untuk kereta RC."
  },
  "stepperMotor": {
   "about": "Motor NEMA 17 mengikut saiz sebenar.",
@@ -355,6 +367,10 @@
   "about": "Kod QR sebagai jasad yang boleh dicetak.",
   "example": "Akses Wi-Fi untuk tetamu."
  },
+ "lightLetters": {
+  "about": "Bahagian untuk papan tanda berlampu: setiap huruf mendapat perumah dengan ruang untuk jalur LED, dan penutup berwarna cerah di bahagian depan.",
+  "example": "Papan tanda OPEN untuk tingkap kafe."
+ },
  "star": {
   "about": "Bintang dengan 3 hingga 32 bucu.",
   "example": "Hiasan puncak pokok."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Bingkai gambar dengan profil hiasan, ruang untuk kaca dan alas belakang, serta lubang kunci untuk digantung.",
   "example": "Bingkai untuk foto 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Foto sebagai plat nipis yang memaparkan gambar apabila cahaya menembusinya: rata, melengkung, sebagai lampu bulat atau tanglung empat sisi.",
+  "example": "Foto keluarga sebagai lampu malam."
+ },
+ "lithophaneStand": {
+  "about": "Bar berslot untuk litofan rata, atau tapak bulat atau segi empat untuk lampu, dengan ruang untuk lilin teh LED atau soket E27 atau E14.",
+  "example": "Pemegang untuk plat foto di ambang tingkap."
  },
  "ruler": {
   "about": "Alat pengukur yang tidak pernah dieksport.",

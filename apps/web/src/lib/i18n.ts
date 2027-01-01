@@ -75,7 +75,9 @@ export function createCatalogueStore(
   const fetchPart = (name: string, loader: CatalogueLoader): Promise<Catalogue> => {
     let pending = parts.get(name);
     if (!pending) {
-      pending = loader()
+      // Asked for inside a promise: in a worker webpack fetches a part at once and throws when it does not come, which
+      // went past every catch below and ended the worker's job.
+      pending = (async () => loader())()
         // Damaged on this computer it is replaced; one that merely did not arrive is the caller's to ask for again.
         .catch(async (error: unknown) => {
           if (await repairProgramFile(error)) return loadFileRepairing(loader);
@@ -257,13 +259,30 @@ function drawSentencesAnew(): void {
   listeners.forEach((listener) => listener());
 }
 
+/**
+ * Tells the open page. A worker has none, and `typeof window` does not say so: the production build takes it for "object"
+ * there too, so a language file that did not arrive ended the worker's job with "window is not defined" instead of
+ * leaving it in English.
+ */
+function tellPage(type: string, detail: string): void {
+  try {
+    window.dispatchEvent(new CustomEvent(type, { detail }));
+  } catch {
+    // No page here.
+  }
+}
+
 function armOnlineRetry(): void {
-  if (onlineRetryArmed || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
-  onlineRetryArmed = true;
-  window.addEventListener("online", () => {
-    onlineRetryArmed = false;
-    if (sentencesMissed) void loadAllSentences();
-  }, { once: true });
+  if (onlineRetryArmed) return;
+  try {
+    window.addEventListener("online", () => {
+      onlineRetryArmed = false;
+      if (sentencesMissed) void loadAllSentences();
+    }, { once: true });
+    onlineRetryArmed = true;
+  } catch {
+    // A worker has no window: its next job asks for the sentences again.
+  }
 }
 
 /** Counts up when sentences arrived that were asked for before they were there (useLanguage draws anew then). */
@@ -292,9 +311,7 @@ export function loadAllSentences(): Promise<void> {
     }, (error: unknown) => {
       sentencesMissed = true;
       armOnlineRetry();
-      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
-      }
+      tellPage(PROGRAM_FILE_MISSING_EVENT, String(error));
     });
   return Promise.all([english, ofLanguage]).then(() => undefined);
 }
@@ -406,17 +423,13 @@ export function setLanguage(language: Language, persist = true): Promise<void> {
       if (requested === language) applyLanguage(language, persist);
     })
     .catch((error: unknown) => {
-      if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-        window.dispatchEvent(new CustomEvent(PROGRAM_FILE_MISSING_EVENT, { detail: String(error) }));
-      }
+      tellPage(PROGRAM_FILE_MISSING_EVENT, String(error));
       if (requested === language) {
         requested = current;
         if (typeof document !== "undefined") {
           document.documentElement.lang = LANGUAGE_INFO[current].htmlLang;
         }
-        if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
-          window.dispatchEvent(new CustomEvent(LANGUAGE_NOT_LOADED_EVENT, { detail: language }));
-        }
+        tellPage(LANGUAGE_NOT_LOADED_EVENT, language);
       }
     });
 }

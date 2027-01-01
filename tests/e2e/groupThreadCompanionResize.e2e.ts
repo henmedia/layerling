@@ -85,6 +85,23 @@ describe("kernel: thread on the wall of a round body grows with resized group (#
     expect(Math.max(...grooveVerts)).toBeGreaterThan(bounds.major - 0.25);
   });
 
+  it("thread cut straight into a thin ring (ellipse 101, thread 97.5) is still there and wider after 101 -> 104", async () => {
+    const made = (await build([
+      cyl("collar", 101, 25, { kind: "ellipse" }),
+      threadPart("thread", 97.5, 6, 40, { hole: true, elevation: -7 }),
+    ])).group!;
+    const factor = 104 / shapeWidth(made);
+    const grown = (await threadRecutGroup({ ...made, width: 104, depth: 104, size: 104 }, build))!;
+    const thread = grown.groupedShapes!.find((part) => part.kind === "thread")!;
+    expect(thread.threadDiameter).toBeCloseTo(97.5 * factor, 2);
+    expect(thread.threadPitch).toBe(6);
+    const { major, minor } = threadWallBounds(thread);
+    const radii = midBandRadiiInRange(grown, 40, 51);
+    expect(Math.max(...radii)).toBeCloseTo(major, 1);
+    expect(Math.min(...radii)).toBeGreaterThan(minor - 0.3);
+    expect(Math.min(...radii)).toBeLessThan(minor + 0.1);
+  });
+
   it("outside thread (cylinder 90, bore 80, thread 97 -> 106.7) stays raised and group is 106.7 wide", async () => {
     const made = (await build([
       cyl("body", 90, 25),
@@ -305,14 +322,23 @@ describe("kernel: thread on the wall of a round body grows with resized group (#
     const sqParts = threadRecutParts({ ...gSq, width: 116, depth: 116, size: 116 });
     expect(threadWallBounds(sqParts.find((p) => p.kind === "thread")!).diameter).toBeCloseTo(97, 2);
 
-    // 5. Off-axis round bore (94 mm bore shifted 1.5 mm in X) + thread 97 at origin -> must NOT grow
+    // 5. Off-axis round bore (94 mm bore shifted 1.5 mm in X) + thread 97 at origin -> must NOT grow. The body is thick:
+    //    in a thin one the thread sits in a ring coaxial with it and grows with that ring, wherever the bore lies.
     const offAxisBody = asStandaloneMesh("off-axis", (await build([
-      cyl("oa-outer", 110, 25),
+      cyl("oa-outer", 130, 25),
       cyl("oa-bore", 94, 27, { x: 1.5, elevation: -1, hole: true }),
     ])).group!);
     const gOff = (await build([offAxisBody, threadPart("t-oa", 97, 4, 26, { elevation: -0.5, hole: true })])).group!;
-    const offParts = threadRecutParts({ ...gOff, width: 120, depth: 120, size: 120 });
+    const offParts = threadRecutParts({ ...gOff, width: 142, depth: 142, size: 142 });
     expect(threadWallBounds(offParts.find((p) => p.kind === "thread")!).diameter).toBeCloseTo(97, 2);
+
+    const thinBody = asStandaloneMesh("off-axis-thin", (await build([
+      cyl("oat-outer", 110, 25),
+      cyl("oat-bore", 94, 27, { x: 1.5, elevation: -1, hole: true }),
+    ])).group!);
+    const gThin = (await build([thinBody, threadPart("t-oat", 97, 4, 26, { elevation: -0.5, hole: true })])).group!;
+    const thinParts = threadRecutParts({ ...gThin, width: 120, depth: 120, size: 120 });
+    expect(threadWallBounds(thinParts.find((p) => p.kind === "thread")!).diameter).toBeCloseTo(97 * (120 / shapeWidth(gThin)), 2);
 
     // 6. Oval resize of hollowed jar (102x102 -> 120x102) -> must NOT grow
     const hollowOval = asStandaloneMesh("hollow-oval", (await build([

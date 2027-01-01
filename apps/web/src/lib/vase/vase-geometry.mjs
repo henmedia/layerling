@@ -38,6 +38,9 @@ export const PROFILES = {
   schirmKuppel: { label: 'Schirm: Kuppel', points: [[0, 0.46], [0.2, 0.74], [0.45, 0.91], [0.75, 0.985], [1, 1]] },
   schirmLaterne: { label: 'Schirm: Laterne', points: [[0, 0.46], [0.28, 0.84], [0.55, 1], [0.8, 0.94], [1, 0.78]] },
   schirmTrommel: { label: 'Schirm: Trommel', points: [[0, 0.9], [1, 1]] },
+  // Straight in the middle and narrower at the ends only (Discussion #3246). Where the ends begin is set in mm, so its
+  // points come from the settings (bodyProfilePoints); these are the ones of the default settings at 160 mm.
+  schirmEnden: { label: 'Schirm: Gerade, Enden schmaler', points: [[0, 0.85, 2, 1.6], [0.1875, 1, 2, 0], [0.8125, 1, 2, 0], [1, 0.85, 2, -1.6]] },
   // Plant pots: a classic pot with a rim band, a rounded tub and a low bowl.
   topfKlassik: { label: 'Topf: Klassisch', points: [[0, 0.7], [0.88, 0.96], [0.92, 1], [1, 1]] },
   topfKuebel: { label: 'Topf: Kübel', points: [[0, 0.6], [0.35, 0.92], [0.65, 1], [1, 0.94]] },
@@ -123,6 +126,9 @@ export const VASE_MODE_BOTTOM = 1
 /** What the rotation is spread along: the height, or the arc length of the body shape (contour). */
 export const TWIST_ALONG = { hoehe: 'Nach der Höhe', kontur: 'Nach der Kontur' }
 
+/** How the ends of the body shape 'schirmEnden' get narrower: in a curve that leaves the straight wall smoothly, or in a slant. */
+export const END_FORMS = { rund: 'Rund', gerade: 'Gerade' }
+
 /** Defaults for drawn cross-sections per symmetry (unit circle, points of the base piece). */
 export const DRAW_PRESETS = Object.freeze({
   // Half: from the top (x = 0) round the right side down to the bottom (x = 0); gets mirrored.
@@ -150,6 +156,15 @@ export const QUALITY_LABELS = { entwurf: 'Entwurf', standard: 'Standard', fein: 
 export const DEFAULTS = Object.freeze({
   profile: 'flasche',
   purpose: 'vase',
+  /**
+   * Body shape 'schirmEnden': how far from the top and from the bottom the wall starts to get narrower (mm, 0: that
+   * end stays as wide as the middle), how wide each end is (share of the widest diameter), and in which form.
+   */
+  endTop: 30,
+  endTopWidth: 0.85,
+  endBottom: 30,
+  endBottomWidth: 0.85,
+  endForm: 'rund',
   height: 180,
   diameter: 90,
   ribCount: 48,
@@ -385,6 +400,11 @@ export const DEFAULTS = Object.freeze({
   patternImage: null,
   patternText: '',
   patternFit: 'kacheln',
+  /**
+   * Photos in the wall of a lampshade, which gets thinner and thicker after them. The core only carries them along: the
+   * editor completes them, and builds the wall with a function it hands to buildVase (`photos`). null: none.
+   */
+  photoWall: null,
   // Leaves: shape, size (% of 32 mm wide), overlap of the rows (%), layout, lean (degrees), dome 0..1, veins,
   // stretch of the leaf, and the outline of one's own leaf ([along, half width] pairs).
   leafShape: 'tulpe',
@@ -406,6 +426,10 @@ export const DEFAULTS = Object.freeze({
 export const LIMITS = {
   height: [20, 400],
   diameter: [10, 300],
+  endTop: [0, 400],
+  endTopWidth: [0.2, 1],
+  endBottom: [0, 400],
+  endBottomWidth: [0.2, 1],
   ribCount: [0, 240],
   ribDepth: [0, 10],
   grooveWidth: [0.1, 1],
@@ -544,7 +568,7 @@ const OLD_DRAIN_START_ANGLE = (0.4 * 180) / Math.PI
 export function normalizeParams(input = {}) {
   const p = { ...DEFAULTS }
   for (const key of Object.keys(DEFAULTS)) {
-    if (key === 'drawPoints' || key === 'profilePoints' || key === 'twistPoints' || key === 'leafPoints' || key === 'patternImage') continue
+    if (key === 'drawPoints' || key === 'profilePoints' || key === 'twistPoints' || key === 'leafPoints' || key === 'patternImage' || key === 'photoWall') continue
     // Only plain values; an object (even one without a prototype) or an array counts as not given.
     const value = input?.[key]
     if (typeof value !== 'number' && typeof value !== 'string' && typeof value !== 'boolean') continue
@@ -566,6 +590,7 @@ export function normalizeParams(input = {}) {
     if (input.drainStartAngle === undefined) p.drainStartAngle = OLD_DRAIN_START_ANGLE
   }
   p.patternImage = normalizeOwnPicture(input?.patternImage)
+  p.photoWall = input?.photoWall && typeof input.photoWall === 'object' ? input.photoWall : null
   for (const [key, [min, max]] of Object.entries(LIMITS)) p[key] = clamp(p[key], min, max)
   p.ribCount = Math.round(p.ribCount)
   for (const key of ['polySides', 'section2Sides', 'section2Waves', 'sectionWaves', 'drawRepeat', 'stripeCount', 'lowpolyAround', 'lowpolyRows', 'voronoiSeed', 'lowpolySeed', 'drainHoles', 'rubberFeet', 'legCount', 'cutoutSeed', 'reinforceCount', 'patternCount', 'patternGroup', 'lampSpokes', 'lampBaseRibs']) p[key] = Math.round(p[key])
@@ -597,6 +622,9 @@ export function normalizeParams(input = {}) {
   for (const key of ['saucerRibs', 'saucerSpout', 'saucerGrip']) if (!YES_NO[p[key]]) p[key] = DEFAULTS[key]
   if (!PROFILES[p.profile] && p.profile !== 'gezeichnet') p.profile = DEFAULTS.profile
   if (!PURPOSES[p.purpose]) p.purpose = DEFAULTS.purpose
+  if (!Object.hasOwn(END_FORMS, p.endForm)) p.endForm = DEFAULTS.endForm
+  // An end that narrows does so over a millimetre at least; on less there is no wall to draw.
+  for (const key of ['endTop', 'endBottom']) if (p[key] > 0 && p[key] < 1) p[key] = 1
   if (!SECTIONS[p.section]) p.section = DEFAULTS.section
   if (!SECTIONS2[p.section2]) p.section2 = DEFAULTS.section2
   if (!WAVE_STYLES[p.section2WaveStyle]) p.section2WaveStyle = DEFAULTS.section2WaveStyle
@@ -639,6 +667,31 @@ export function normalizeParams(input = {}) {
   if (p.bottom > 0) p.bottom = p.bottom < 0.2 ? 0 : Math.max(p.bottom, 0.4)
   if (input && typeof input === 'object' && input.vaseV2 === true) p.vaseV2 = true
   return p
+}
+
+/**
+ * The control points of the body shape these settings have: the drawn ones, a preset's, or for 'schirmEnden' the
+ * ones worked out from where its ends begin. That depends on the height, as the ends are set in mm. Ends that
+ * together are taller than the body are shortened alike, so they meet.
+ */
+export function bodyProfilePoints(p) {
+  if (p.profile === 'gezeichnet') return p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])
+  if (p.profile !== 'schirmEnden') return PROFILES[p.profile]?.points ?? []
+  const bottom = p.endBottomWidth < 1 ? p.endBottom : 0
+  const top = p.endTopWidth < 1 ? p.endTop : 0
+  const fit = Math.min(1, p.height / Math.max(bottom + top, 1e-9))
+  const low = (bottom * fit) / p.height, high = 1 - (top * fit) / p.height
+  // A round end is a parabola with its apex where the straight wall ends. Unlike a quarter circle it never lies flat
+  // at the rim, so a gentle end prints without supports; and it is one cubic piece, so the exact body has it too.
+  const slope = (width, span) => (p.endForm === 'rund' ? 2 : 1) * ((1 - width) / span)
+  const wall = p.endForm === 'rund' ? [PROFILE_HANDLE, 0] : [PROFILE_CORNER]
+  const points = []
+  if (bottom > 0) points.push([0, p.endBottomWidth, PROFILE_HANDLE, slope(p.endBottomWidth, low)])
+  // Where the ends meet there is one point and no straight wall between them.
+  if (high - low > 1e-6) points.push([low, 1, ...wall], [high, 1, ...wall])
+  else points.push([low, 1, ...wall])
+  if (top > 0) points.push([1, p.endTopWidth, PROFILE_HANDLE, -slope(p.endTopWidth, 1 - high)])
+  return points
 }
 
 /**
@@ -1523,7 +1576,7 @@ export function twistParameter(p, R, H) {
  */
 export function vaseShape(input, floorTop) {
   const p = normalizeParams(input)
-  const profilePts = p.profile === 'gezeichnet' ? (p.profilePoints ?? DRAW_PROFILE.map((pt) => [...pt])) : PROFILES[p.profile].points
+  const profilePts = bodyProfilePoints(p)
   const profileMax = Math.max(...profilePts.map((pt) => pt[1]))
   const radiusAt = profileFunction(profilePts)
   const maxR = p.diameter / 2
@@ -1701,7 +1754,15 @@ export function vaseShape(input, floorTop) {
     }
   /** Outer rim of the bottom (with facets, the polygon of the lowest corners). */
   const rimAt = (theta) => (lowpoly ? castMax(lowpolyRimFlat, lowpolyRimEdges, theta) || outerAt(theta, 0) * 0.5 : outerAt(theta, 0))
-  return { p, H, maxR, R, rotation, twistT, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, threadFits, threadThin, wall }
+  /** How far from the axis it is `depth` mm behind the outline, measured straight through the wall. */
+  const behind = (theta, z, depth) => {
+    const sec = sectionAt(theta, z)
+    const ds = (sectionAt(theta + dAngle, z) - sectionAt(theta - dAngle, z)) / (2 * dAngle)
+    return R(z) * sec - depth * Math.min(3, tiltZAt(z) * Math.sqrt(1 + (ds / Math.max(sec, 1e-6)) ** 2))
+  }
+  /** The inner wall where the wall is `thickness` mm thick and carries no pattern. */
+  const innerBehind = (theta, z, thickness) => capInner(theta, z, behind(theta, z, thickness))
+  return { p, H, maxR, R, rotation, twistT, turnedAt, behind, innerBehind, section, sectionAt, outerAt, minOuterAt, innerAt, baseInnerAt, rimAt, lowpolyVertex, lid, neck, threadFits, threadThin, wall }
 }
 
 /** Does a circle (cx, cy, r) with a margin of `margin` lie entirely inside the rim `radiusAt(angle)`? */
@@ -1768,6 +1829,8 @@ function bulbNotes(p, shape, lamp, plate) {
     for (let j = 0; j < 24; j++) inner = Math.min(inner, insideAt((2 * Math.PI * j) / 24, z))
     gap = Math.min(gap, inner - bulbAt(z))
   }
+  // Photos in the wall make it thicker towards the inside.
+  if (p.photoWall && p.body === 'hohl' && p.cutout === 'keine' && p.effect !== 'lowpoly') gap -= Math.max(0, (p.photoWall.thickest ?? 0) - p.wall)
   const notes = []
   if (!(start < p.height)) return notes
   if (gap < 0) notes.push(`Die Birne (Ø ${fmtMm(p.lampBulbDiameter)} mm) passt nicht in den Schirm – an der engsten Stelle fehlen ${fmtMm(Math.ceil(-gap))} mm.`)
@@ -2227,9 +2290,14 @@ export function vaseChecks(input) {
   const limit = Math.sin(Math.PI / 4)
   let worst = 0
   const ranges = []
+  const closesIn = p.profile === 'schirmEnden'
   // With a teapot lid the body ends at the cut; the lid prints upside down and is checked as it lies (below).
   const teapot = p.lidMode === 'kanne' ? floorLayout(p).teapot : null
-  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) {
+  const heights = []
+  for (let z = dz; z < (teapot ? teapot.cut : H) - dz; z += 1) heights.push(z)
+  // The steps stop short of the last millimetre, where a short end may have all of its slope.
+  if (closesIn && !teapot) heights.push(H - dz)
+  for (const z of heights) {
     let rowWorst = 0
     for (let k = 0; k < N; k++) {
       const th = (2 * Math.PI * k) / N
@@ -2239,6 +2307,8 @@ export function vaseChecks(input) {
       // Normal (r, -r_theta, -r r_z) in the co-rotating frame; pointing down when r_z > 0.
       const nz = (-r * rZ) / Math.hypot(r, rTheta, r * rZ)
       if (-nz > rowWorst) rowWorst = -nz
+      // A wall that closes in towards the top overhangs on its inside, and the end of a shade may close in over a few mm.
+      if (closesIn && nz > rowWorst) rowWorst = nz
     }
     if (rowWorst > limit) {
       const last = ranges.at(-1)
@@ -2426,13 +2496,14 @@ function vaseEdgeSizes(layout, outerAt, Htop, segments) {
 /**
  * The vase's body as a closed mesh. With a teapot lid (`layout.teapot`) the body ends open at the cut, and
  * `part: 'lid'` builds the lid instead: the same wall from the cut to the rim, so pattern and twist run on across
- * the joint.
+ * the joint. `photos` makes the wall of a lampshade out of its photos (settings `photoWall`): a function that takes
+ * the floor's layout and hands back how thick the wall is at each spot, and the grid it needs for that (or null).
  */
-export function buildVase(input, { part = 'body', positions: withPositions = true } = {}) {
-  return buildVaseInternal(input, { part, positions: withPositions }, { fineInner: false, refineSpokeWindows: false })
+export function buildVase(input, { part = 'body', positions: withPositions = true, photos = null } = {}) {
+  return buildVaseInternal(input, { part, positions: withPositions, photos }, { fineInner: false, refineSpokeWindows: false })
 }
 
-function buildVaseInternal(input, { part = 'body', positions: withPositions = true } = {}, { fineInner = false, refineSpokeWindows = false } = {}) {
+function buildVaseInternal(input, { part = 'body', positions: withPositions = true, photos = null } = {}, { fineInner = false, refineSpokeWindows = false } = {}) {
   const layout = floorLayout(input, { refineSpokeWindows })
   const { shape, teapot } = layout
   const { p, H, maxR, rotation, twistT, section, R, sectionAt } = shape
@@ -2444,6 +2515,9 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
   const lowpoly = p.effect === 'lowpoly'
   // A relief pattern (vase-patterns.mjs): its depth over the surface, and the size of its cells for the grid.
   const relief = isReliefPattern(p.effect) && p.reliefDepth > 0 && !reliefIsEmpty(p) ? reliefField(p, shape, (z) => zoneMask(z, p)) : null
+  // Photos in the wall of a lampshade: how thick the wall is at each spot.
+  const photo = photos && part === 'body' && p.photoWall ? photos(layout) : null
+  const photoOutside = photo?.settings.side === 'outside'
 
   // Columns round the vase: as many as the cross-section and effect need. Corners of
   // polygons and pointed waves fall exactly on columns.
@@ -2463,6 +2537,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     // model them itself, one and a half points per joint width are enough.
     if (p.effect === 'voronoi') needs.push(Math.ceil((2 * Math.PI * maxR) / (p.voronoiGap / (1.5 * scale))))
     if (layout.cutoutZone) needs.push(Math.ceil((2 * Math.PI * maxR) / cutoutStep(p)))
+    if (photo) needs.push(photo.columns)
     // A relief: enough columns per cell for its outlines, and at least one every 0.7 mm of the widest circumference (0.45 mm when fine).
     if (relief) needs.push(Math.min(MAX_SEGMENTS, Math.max(relief.around * Math.ceil(Math.max(28, 9 * relief.detail) * scale), Math.ceil(relief.maxCircumference / (0.7 / scale)))))
     segments = Math.min(MAX_SEGMENTS, Math.max(...needs))
@@ -2579,15 +2654,52 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
   const plainAt = shape.wall ? shape.wall.plainAt : null
   const plainOuter = (theta, z) => {
     const base = R(z) * sectionAt(theta, z)
-    const depth = effectAt(theta, z, base)
+    let depth = effectAt(theta, z, base)
+    if (photo && (photoOutside || depth !== 0)) {
+      // A photo takes the pattern away where it lies; with its relief outside the wall is cut in from the outline.
+      const spot = photo.at(theta, z)
+      depth *= 1 - spot.cover
+      // (Never through the inner wall, which stays off the middle where a narrow shade has no room for it all.)
+      if (photoOutside && spot.room > spot.wall) depth += base - Math.max(shape.behind(theta, z, spot.room - spot.wall), shape.innerBehind(theta, z, spot.room) + Math.min(spot.wall, 0.4))
+    }
     return base - (plainAt && depth !== 0 ? depth * plainAt(theta, z, base) : depth)
   }
+  const plainInner = photo ? (theta, z) => {
+    const spot = photo.at(theta, z), { cover } = spot
+    if (cover <= 0) return shape.innerAt(theta, z)
+    const inner = shape.innerBehind(theta, z, photoOutside ? spot.room : spot.wall)
+    return cover >= 1 ? inner : inner * cover + shape.innerAt(theta, z) * (1 - cover)
+  } : shape.innerAt
   // Round or chamfered edges (Discussion #1965): the rim at the top and the outer edge of the bottom set the wall
   // in over their own height, the outer wall inwards and at the rim of a hollow vase the inner wall outwards.
   // The pattern on the wall runs on over them.
   const edge = vaseEdgeSizes(layout, plainOuter, Htop, segments)
   const outerRadius = (theta, z) => plainOuter(theta, z) - edgeInset(p.rimEdge, edge.rim, Htop - z) - edgeInset(p.baseEdge, edge.base, z)
-  const innerRadius = (theta, z) => shape.innerAt(theta, z) + edgeInset(p.rimEdge, edge.rim, Htop - z)
+  const innerRadius = (theta, z) => plainInner(theta, z) + edgeInset(p.rimEdge, edge.rim, Htop - z)
+  /** Adds the rows the photos need between `a` and `b`: all over them where their relief is, else only along their edges. */
+  const withPhotoRows = (zs, a, b, relieved) => {
+    if (!photo) return zs
+    const from = Math.max(a, photo.from), to = Math.min(b, photo.to)
+    if (!(to > from)) return zs
+    // Cut-outs mesh their own stretch of the wall between two rows of it: those stay, and none come between them.
+    const out = zs.filter((z) => z <= from || z >= to || zones.some((zn) => zn.z0 === z || zn.z1 === z))
+    const add = (z0, z1, step) => {
+      const n = Math.max(1, Math.ceil((z1 - z0) / step))
+      for (let k = 0; k <= n; k++) {
+        const z = k === n ? z1 : z0 + ((z1 - z0) * k) / n
+        if (!out.some((have) => Math.abs(have - z) < 1e-6) && !zones.some((zn) => z > zn.z0 - 0.05 && z < zn.z1 + 0.05)) out.push(z)
+      }
+    }
+    let widest = 0
+    for (let k = 1; k < zs.length; k++) widest = Math.max(widest, zs[k] - zs[k - 1])
+    if (relieved) add(from, to, Math.min(photo.step, widest))
+    else {
+      add(from, Math.max(from, Math.min(to, photo.low)), 0.5)
+      add(Math.min(to, Math.max(from, photo.low)), Math.max(from, Math.min(to, photo.high)), Math.min(2, widest))
+      add(Math.min(to, Math.max(from, photo.high)), to, 0.5)
+    }
+    return out.sort((x, y) => x - y)
+  }
   /** Adds the rows the edges need between `a` and `b` (`base`: also the bottom edge's); zones keep their borders. */
   const withEdgeRows = (zs, a, b, base) => {
     const steps = { entwurf: 4, standard: 8, fein: 12 }[p.quality]
@@ -2612,7 +2724,8 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
   // A relief's pattern shrinks where the vase is narrow (its cells follow the circumference): its rows close up there by
   // as much, so a small scale at the neck gets as many rows as a large one on the belly and stays free of steps.
   const reliefRows = relief && !lowpoly && !zones.length ? reliefRowHeights(relief, Htop, H / rows) : null
-  const zsOuter = slitted ? [] : withEdgeRows(adaptive ? adaptiveRows((z) => R(z), 0, Htop, q.tol, q.maxStep, zones) : reliefRows ?? rowHeights(0, Htop, H / rows, zones), 0, Htop, true)
+  const wallRows = slitted ? [] : adaptive ? adaptiveRows((z) => R(z), 0, Htop, q.tol, q.maxStep, zones) : reliefRows ?? rowHeights(0, Htop, H / rows, zones)
+  const zsOuter = slitted ? [] : withEdgeRows(photoOutside ? withPhotoRows(wallRows, 0, Htop, true) : wallRows, 0, Htop, true)
   if (adaptive) rows = zsOuter.length - 1
   // A relief's grid turns with its pattern lines (from the bottom up), so slanted ribs run along it.
   const gridTurn = reliefRows ? relief.turnUp : null
@@ -2665,6 +2778,9 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     return radii
   }
   const reliefQuads = Boolean(relief) && !lowpoly && !wall
+  /** A photo's quad (left and right corner below, left and right above) is split along the diagonal it bends least over. */
+  const fromAxis = (v) => Math.hypot(verts[v * 3], verts[v * 3 + 1])
+  const crossed = (a, b, d, c) => Math.abs(fromAxis(b) - fromAxis(d)) < Math.abs(fromAxis(a) - fromAxis(c)) - 1e-6
   for (let i = 0; i < zsOuter.length - 1; i++) {
     if (zones.some((zn) => zn.z0 === zsOuter[i] && zn.z1 === zsOuter[i + 1])) continue
     // What all quads of a row share is worked out once per row: the corners' distances from the axis (each corner
@@ -2699,6 +2815,11 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
             continue
           }
         }
+      }
+      if (photoOutside && crossed(outer[i][j], outer[i][k], outer[i + 1][j], outer[i + 1][k])) {
+        tris.push(outer[i][j], outer[i][k], outer[i + 1][j])
+        tris.push(outer[i][k], outer[i + 1][k], outer[i + 1][j])
+        continue
       }
       tris.push(outer[i][j], outer[i][k], outer[i + 1][k])
       tris.push(outer[i][j], outer[i + 1][k], outer[i + 1][j])
@@ -2786,6 +2907,11 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       for (let i = 0; i < rowsList.length - 1; i++) {
         for (let j = 0; j < segments; j++) {
           const k = (j + 1) % segments
+          if (photo && crossed(rowsList[i][j], rowsList[i][k], rowsList[i + 1][j], rowsList[i + 1][k])) {
+            tris.push(rowsList[i][j], rowsList[i + 1][j], rowsList[i][k])
+            tris.push(rowsList[i][k], rowsList[i + 1][j], rowsList[i + 1][k])
+            continue
+          }
           tris.push(rowsList[i][j], rowsList[i + 1][k], rowsList[i][k])
           tris.push(rowsList[i][j], rowsList[i + 1][j], rowsList[i + 1][k])
         }
@@ -2806,7 +2932,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
           zs = [...keep, ...Array.from({ length: n + 1 }, (_, i) => z0 + ((z1 - z0) * i) / n)].sort((x, y) => x - y)
         }
       }
-      zs = withEdgeRows(zs, a, b, false)
+      zs = withEdgeRows(withPhotoRows(zs, a, b, !photoOutside), a, b, false)
       const list = zs.map((z) => innerRow(z))
       zs.forEach((z, i) => innerAtZ.set(z, list[i]))
       for (let i = 0; i < list.length - 1; i++) if (!inZone(zs[i], zs[i + 1])) wallBetween([list[i], list[i + 1]])
@@ -2875,7 +3001,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
         drains.forEach((_, k) => holeWall(under[k], upper[k], tris))
       } catch (error) {
         if (!p.vaseV2 && !refineSpokeWindows && (layout.lamp === 'haengend' || layout.lamp === 'stehend') && p.lampSpokes >= 2) {
-          return buildVaseInternal(input, { part, positions: withPositions }, { fineInner, refineSpokeWindows: true })
+          return buildVaseInternal(input, { part, positions: withPositions, photos }, { fineInner, refineSpokeWindows: true })
         }
         throw error
       }
@@ -2910,7 +3036,7 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
       finalTris = half.indices
       finalLocked = []
     } catch (error) {
-      if (!fineInner) return buildVaseInternal(input, { part, positions: withPositions }, { fineInner: true, refineSpokeWindows })
+      if (!fineInner) return buildVaseInternal(input, { part, positions: withPositions, photos }, { fineInner: true, refineSpokeWindows })
       throw error
     }
   }
@@ -2941,6 +3067,11 @@ function buildVaseInternal(input, { part = 'body', positions: withPositions = tr
     // Triangles that are shape and should get no surface pattern (hole walls), 1 each.
     locked: lockedMask(finalTris.length / 3, finalLocked),
     extent,
+    // The photos in the wall, the floor's layout they were laid out by, and how thick the wall is at a spot with its
+    // pattern: for whoever draws the shade lit.
+    photo,
+    layout,
+    wallAt: photo ? (theta, z) => (plainOuter(theta, z) - plainInner(theta, z)) / Math.max(1e-6, shape.outerAt(theta, z) - shape.behind(theta, z, 1)) : null,
   }
 }
 

@@ -155,6 +155,10 @@
   "about": "Ein Werkzeug, das eine Tasche für einen Magneten in den gewählten Körper schneidet. Es wird nicht als Form gesetzt.",
   "example": "Eine Magnetabdeckung ohne Schrauben."
  },
+ "drillJig": {
+  "about": "Ein Werkzeug, das aus den Stellen oder Löchern am gewählten Körper eine Platte mit Führungslöchern macht. Es wird nicht als Form gesetzt.",
+  "example": "Die Löcher für einen gedruckten Halter in ein Brett bohren."
+ },
  "thread": {
   "about": "Eine Gewindestange, Schraube, Mutter oder ein Gewindeloch.",
   "example": "Ein M8-Drehknopf und das passende Gewindeloch."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Ein Gleitlager in den Maßen gängiger Kugellager: zwei Ringe ohne Kugeln, an Ort und Stelle gedruckt, die sich ineinander drehen.",
   "example": "Ein gedrucktes 608, auf dem sich eine Spule auf einer 8-mm-Stange dreht."
+ },
+ "tyre": {
+  "about": "Ein Reifen für Modellauto, Lkw oder Traktor, bemessen nach einer echten Reifengröße und einem Maßstab, mit verschiedenen Profilen.",
+  "example": "Ein Geländereifen 335/80 R20 im Maßstab 1:16 für einen Modell-Lkw."
+ },
+ "rim": {
+  "about": "Eine Felge, die zum Reifen passt: Speichen oder Scheibe, mit Nabe, Schrauben und Loch für die Achse.",
+  "example": "Eine Fünfspeichenfelge mit 12-mm-Sechskant für ein RC-Auto."
  },
  "stepperMotor": {
   "about": "Ein NEMA-17-Motor in echter Größe.",
@@ -355,6 +367,10 @@
   "about": "Ein QR-Code als druckbarer Körper.",
   "example": "Der WLAN-Zugang für Gäste."
  },
+ "lightLetters": {
+  "about": "Die Teile einer Leuchtschrift: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne.",
+  "example": "Ein OPEN-Schild für das Schaufenster eines Cafés."
+ },
  "star": {
   "about": "Ein Stern mit 3 bis 32 Zacken.",
   "example": "Eine Christbaumspitze."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Ein Bilderrahmen mit Profilleiste, Platz für Glas und Rückwand und Schlüssellöchern zum Aufhängen.",
   "example": "Ein Rahmen für ein Foto im Format 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Ein Foto als dünne Platte, die das Bild zeigt, wenn Licht hindurchscheint: flach, gebogen, als runde Lampe oder als Laterne mit vier Seiten.",
+  "example": "Ein Familienfoto als Nachtlicht."
+ },
+ "lithophaneStand": {
+  "about": "Eine Leiste mit Schlitz für eine flache Lithophanie oder ein runder oder eckiger Fuß für eine Lampe, mit Platz für ein LED-Teelicht oder eine E27- oder E14-Fassung.",
+  "example": "Ein Ständer für eine Fotoplatte auf der Fensterbank."
  },
  "ruler": {
   "about": "Ein Messwerkzeug, das nie exportiert wird.",

@@ -15,8 +15,12 @@ type Finger = { startX: number; startY: number; x: number; y: number };
 export function pointerIn(svg: SVGSVGElement | null, event: { clientX: number; clientY: number }): Spot | null {
   const matrix = svg?.getScreenCTM();
   if (!svg || !matrix) return null;
-  const spot = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-  return { x: spot.x, y: spot.y };
+  try {
+    const spot = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+    return Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** How far some pixels of the screen reach in a drawing's own measures. */

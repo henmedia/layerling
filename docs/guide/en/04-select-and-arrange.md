@@ -76,6 +76,8 @@ A shape turned at an angle, say by 45°, has its box round it to line up with, n
 
 The key is [[L]]. [[Esc]] cancels.
 
+When you are zoomed in so close that a line of dots would lie outside the view or behind the properties, it moves to another side of the selection; where no side fits, its dots move to the edge of the view. What each dot does stays the same.
+
 Hold [[Ctrl]] and click a side dot (left, right, front, back, top or bottom) to put the middle of each moving shape onto that side of the reference instead of lining up the same sides — for example, a cylinder centred on the right edge of a box so half of it sticks out. While [[Ctrl]] is held, the side dots turn into rings with a dot inside and hovering shows the preview; the centre dot stays as usual. On a tablet, switch on {{ui:align.middleSwitch}} beside the dots for the same mode until you switch it off.
 
 ### Matching sizes
@@ -216,10 +218,24 @@ A heat-set thread insert is pressed into a plastic part with a soldering iron an
 
 1. Choose the {{ui:threadInsert.size}} in the window: M2 to M8, the short M3, M4 and M5, or 1/4-20. With {{ui:threadInsert.custom}} you type the hole diameter and the length of the insert; the wall that has to stay round the hole follows from the diameter. The window shows the hole's diameter and depth and that wall.
 2. Click the spot on the part. A flat face works, and so does the outside wall of a cylinder or tube; any other curve is refused with a hint. A ring shows the hole: green where the part has the wall beside the hole and the depth behind it that the insert needs, red where one of them falls short. Red says which one and by how much, and how wide the part has to be round the hole.
-3. Move the ring by dragging over the part, or type the distance from the left and the bottom edge of a flat face under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} puts it on the middle of the face, where the purple mark shows it. Every move is measured again. {{ui:threadInsert.corner}} chooses the corner the distances are counted from, and {{ui:threadInsert.allCorners}} makes one in each of the four corners at those distances. The {{ui:magnetPocket.title}} window has both too; there the part that meets the face gets no pocket when all four are made.
+3. Move the ring by dragging over the part, or type the distance from the left and the bottom edge of a flat face under {{ui:threadInsert.position}}. {{ui:threadInsert.center}} puts it on the middle of the face, where the purple mark shows it. Every move is measured again. {{ui:threadInsert.corner}} chooses the corner the distances are counted from. For more than one hole, see the next section.
 4. {{ui:threadInsert.repick}} chooses another spot, and [[Esc]] closes the tool. Only {{ui:threadInsert.apply}} makes the hole, and only where the ring is green. Afterwards the tool stays open on the part, so the next click starts the next hole; {{ui:threadInsert.done}} closes it. Opened with nothing selected, the tool waits for you to click the part.
 
 The hole is an ordinary hole shape grouped with the body, as the holes of the hole pattern are, and the CAD kernel cuts it as a true cylinder, so the bore is exact. {{ui:editor.tool.ungroup}} frees the hole again. It is as deep as the insert is long and stands a little out of the face so that it opens cleanly. An AI can do the same through the MCP bridge with `layerling_thread_insert` (see the chapter [AI with MCP](chapter:ai-with-mcp)).
+
+## Several holes at once
+
+The {{ui:threadInsert.title}} and {{ui:magnetPocket.title}} windows make one hole to start with. Under {{ui:spots.arrangement}} they lay out several from the spot you clicked, on a flat face or on the outside wall of a cylinder or tube:
+
+- **{{ui:spots.arrangement.row}}:** set how many. {{ui:spots.row.by.edges}} shares them out between the edges of the face, {{ui:spots.row.by.spacing}} sets how far apart they are. The row takes the longer way across the face until you choose another {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** round the spot, the {{ui:spots.circle.center.face}} or its {{ui:spots.circle.center.round}}. On a ring one click anywhere is enough: the circle takes the ring's middle and runs through the middle of its wall. {{ui:spots.circle.span}} below 360° gives an arc.
+- **{{ui:spots.arrangement.edge}}:** all the way round at the same distance from the edge, for a lid on a box with round corners for example, by number or by distance, with a hole on every corner if you like.
+- **{{ui:threadInsert.allCorners}}:** one in each of the four corners, at the distances of the spot.
+- **{{ui:spots.arrangement.round}}:** on a cylinder or tube the holes go round the wall and all point at its axis.
+
+A coloured ring marks every spot before anything is made: green fits, red does not, and the window gives the reason for the numbers beside the red rings. One red spot stops them all; tick {{ui:spots.leaveOut}} to make the others. {{ui:spots.side}} repeats the holes: {{ui:spots.side.opposite}} puts them straight behind the first ones, {{ui:spots.side.faces}} puts them on each face you click, at the same distances from the chosen corner. All the holes are one step, so one undo takes them all back. With several magnet pockets, the part that meets the face gets none.
+
+![Four thread inserts in the wall of a ring: one click suggests the middle and the diameter of the circle.](shot:several-holes)
 
 ## Magnet pocket
 
@@ -233,6 +249,20 @@ Figure painters set small round magnets into the joints of a multi-part figure i
 ![The magnet pocket window: the ring marks the spot for the magnet, and the see-through cylinder on top gets the same pocket.](shot:magnet-pocket)
 
 Each pocket is an ordinary hole grouped with its part, as the thread insert's hole is, and {{ui:editor.tool.ungroup}} frees it again. Before pressing the magnets in, put each pair together so they attract and mark the side that faces out, or one magnet ends up the wrong way round. To give two halves of a part you split magnets right away, the split tool has them as a connector (see the chapter on solids and holes). An AI can do the same through the MCP bridge with `layerling_magnet_pocket` (see the chapter [AI with MCP](chapter:ai-with-mcp)).
+
+## Drilling jig
+
+To screw a printed part to wood or metal, the same holes have to go in there. The {{ui:drillJig.title}} is a printed plate with guide holes: you lay it on the workpiece, and it leads the drill to the right place and keeps it upright. The part you make it from is not changed. If you only want to drill a board, draw a box in the size of the board and make the jig from that.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Select one body, open the shape library and click {{ui:drillJig.title}} under {{ui:library.section.holes}}. Then click the face the jig lies on. If that face has round holes, the jig takes those, whether they are thread inserts, a hole pattern, holes you set by hand or part of an import; {{ui:drillJig.source.spots}} lays out others, in the same arrangements as above. The thread insert window has {{ui:drillJig.fromSpots}}, which opens the jig with the spots laid out there.
+2. {{ui:drillJig.use}} says what the hole is for, and {{ui:drillJig.size}} sets the drill for it, for M2 to M8, #4-40 to 5/16-18 and common wood screws. {{ui:drillJig.use.own}} takes any drill. With {{ui:drillJig.bushing}} the guide holes are made for steel bushings that you press in; the window names the one for your drill.
+3. {{ui:drillJig.stop}} offers what suits the face: walls that hang over one edge or two, a pin for a round opening, or a rim that goes round a disc. {{ui:drillJig.marks}} adds fine lines and notches, to lay the jig on a cross drawn on the workpiece.
+4. {{ui:drillJig.thickness}} is the length over which the drill is led; at least twice its diameter keeps it straight. {{ui:drillJig.label}} cuts the size into the top, and {{ui:drillJig.screws}} lets you fasten the jig where no clamp reaches. The rest is under {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} lays the jig beside the part, the way it prints without supports. If this part will be screwed to the workpiece and you drill from that side, tick {{ui:drillJig.mirror}}: seen from there the holes lie the other way round.
+
+On the wall of a pipe the jig is a saddle, and where the holes go round the pipe, a sleeve that slips over its end. Try the drill in the first print: if it is too tight, give {{ui:drillJig.play}} a little more. The jig is an ordinary group of boxes and cylinders, exact in a STEP file as well, and {{ui:editor.tool.ungroup}} takes it apart. An AI makes one with `layerling_drilling_jig` (see the chapter [AI with MCP](chapter:ai-with-mcp)).
 
 ## Pushing a face out or in
 
@@ -309,4 +339,4 @@ To make a large design lighter without losing its whole history, delete single s
 
 Once the whole history reaches about 200 MB, a note says so, once per design, with the same {{ui:notice.projectHistoryTrimmedOpen}} button. A large history makes saving slow and can bring the browser to its memory limit. The number of steps says little about it: a few steps that make a new mesh, such as a surface texture, outweigh hundreds of moves. A second, more urgent note comes at about 400 MB.
 
-A small bar in the middle of the footer shows at a glance how full the history is, or how full the browser's storage for layerling is: it fills from green through yellow and orange to red. Point at it for the figures; a click opens this list of steps with their sizes. In focus mode it stands at the foot of the view.
+A small bar in the middle of the footer shows at a glance how full the history is, or how full the browser's storage for layerling is: it fills from green through yellow and orange to red. Point at it for the figures; a click opens this list of steps with their sizes. In focus mode it stands at the foot of the view. If you do not need it, switch off {{ui:workspace.memoryBar}} in the settings. It then comes back by itself once it turns orange.

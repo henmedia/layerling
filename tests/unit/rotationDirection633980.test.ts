@@ -32,7 +32,7 @@ vi.mock("@/components/WorkplaneViewport", async (original) => {
 });
 
 const h = setupRotationTickHarness(seen);
-const button = (way: "clockwise" | "counterclockwise") => h.container().querySelector<HTMLButtonElement>(`.rotation-direction[data-turn="${way}"]`)!;
+const button = (way: "clockwise" | "counterclockwise") => document.querySelector<HTMLButtonElement>(`.rotation-direction[data-turn="${way}"]`)!;
 const pick = async (way: "clockwise" | "counterclockwise") => {
   for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) await h.fire(button(way), type);
   await h.wait();
@@ -108,9 +108,9 @@ describe("the direction buttons beside the angle field (forum 633980)", () => {
 
   it("leaves the area round the field to the number", async () => {
     await h.openBox("Z");
-    expect(h.container().querySelector<HTMLLabelElement>("label.rotation-edit")!.control).toBe(h.input());
-    await act(async () => { h.container().querySelector<HTMLElement>(".rotation-edit > span")!.click(); });
-    expect(h.container().querySelectorAll('.rotation-direction[aria-pressed="true"]')).toHaveLength(0);
+    expect(document.querySelector<HTMLLabelElement>("label.rotation-edit")!.control).toBe(h.input());
+    await act(async () => { document.querySelector<HTMLElement>(".rotation-edit > span")!.click(); });
+    expect(document.querySelectorAll('.rotation-direction[aria-pressed="true"]')).toHaveLength(0);
     await act(async () => { h.input()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
   });
 
@@ -119,7 +119,7 @@ describe("the direction buttons beside the angle field (forum 633980)", () => {
     await pick("counterclockwise");
     await act(async () => { h.input()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
     await h.openBox("Z");
-    expect(h.container().querySelectorAll('.rotation-direction[aria-pressed="true"]')).toHaveLength(0);
+    expect(document.querySelectorAll('.rotation-direction[aria-pressed="true"]')).toHaveLength(0);
     expect(h.input()!.value).toBe("22.5");
   });
 });

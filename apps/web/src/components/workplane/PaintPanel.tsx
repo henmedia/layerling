@@ -2,18 +2,19 @@
 
 import type { CSSProperties } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Check, Eraser, Pipette, X } from "lucide-react";
+import { Check, Eraser, Pipette, Spline, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
 import { t } from "@/lib/i18n";
 import { SOLID_COLORS } from "@/lib/solidColors";
-import { PAINT_MAX_ANGLE, PAINT_MAX_GAP_AREA, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, type PaintToolMode, type PaintToolSettings } from "@/lib/paint";
+import { PAINT_MAX_ANGLE, PAINT_MAX_GAP_AREA, PAINT_MIN_ANGLE, PAINT_MIN_BAND, PAINT_MIN_DIAMETER, PAINT_MIN_GAP_AREA, PAINT_MIRROR_AXES, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH, type PaintMirrorAxis, type PaintToolMode, type PaintToolSettings } from "@/lib/paint";
 import { useLanguage } from "@/lib/useLanguage";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
 
-const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet"];
+const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet", "smooth"];
+const MIRROR_SETTING: Record<PaintMirrorAxis, "mirrorX" | "mirrorY" | "mirrorZ"> = { x: "mirrorX", y: "mirrorY", z: "mirrorZ" };
 
 /**
  * "Paint" (paint.ts): colours on parts of the body's surface, for printing in several colours. The panel
@@ -22,6 +23,10 @@ const MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "l
  * lasso, clicks along the body's edges for the magnetic lasso. Each stroke is a step of the history, so
  * Undo takes the last one back; "Clear all" takes them all off at once. A colour is picked from the palette or off a
  * body in the view, and one the bodies show is replaced everywhere at once (Discussion #3232).
+ *
+ * "Smooth borders" is a tool among them that paints nothing: the borders between the colours, where they run in steps or
+ * waves, become smooth lines, under its brush or all at once; the view shows the new lines before anything is laid. With
+ * the mirror on, every stroke is laid on the other side of the body too (paintMirror.ts).
  */
 export function PaintPanel({
   targetName,
@@ -32,12 +37,15 @@ export function PaintPanel({
   shownColors = [],
   strokes,
   wholeFaces,
+  bodyHeight,
   workspace,
   onChange,
   onPickColor,
   onReplaceColor,
   onClear,
   onFillGaps,
+  onSmoothAll,
+  onPaintBand,
   onClose,
 }: {
   targetName: string;
@@ -54,6 +62,8 @@ export function PaintPanel({
   strokes: number;
   /** The body's mesh is not closed: its circles and lassos colour whole triangles instead of being cut in. */
   wholeFaces: boolean;
+  /** How far the bodies reach from their lowest point to their highest, in mm: where a band can lie. */
+  bodyHeight: number;
   workspace: WorkplaneWorkspaceSettings;
   onChange: (patch: Partial<PaintToolSettings>) => void;
   /** Picks a colour off a body in the view, or stops waiting for that click. */
@@ -63,6 +73,10 @@ export function PaintPanel({
   onClear: () => void;
   /** Fill gaps: a stroke that gives specks smaller than the area set the colour round them. */
   onFillGaps: () => void;
+  /** Smooth borders, all of them at once: a stroke that smooths every border of the bodies. */
+  onSmoothAll: () => void;
+  /** Height band: lays it at the height set, without a click on the body. */
+  onPaintBand: () => void;
   onClose: () => void;
 }) {
   useLanguage();
@@ -70,19 +84,26 @@ export function PaintPanel({
   const colorInputRef = useRef<HTMLInputElement>(null);
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
+  const smoothing = settings.mode === "smooth";
   // The browser's picker reports every movement; the colour counts when it is closed (the change event), as on the colour card.
+  // The tool that smooths shows no colours: coming back from it, the picker is a new one and is listened to anew.
   useEffect(() => {
     const input = colorInputRef.current;
     if (!input) return;
     const commit = () => changeRef.current({ color: input.value, erase: false });
     input.addEventListener("change", commit);
     return () => input.removeEventListener("change", commit);
-  }, []);
+  }, [smoothing]);
   useEffect(() => {
     const input = colorInputRef.current;
     if (input && input.value.toLowerCase() !== settings.color.toLowerCase()) input.value = settings.color;
-  }, [settings.color]);
-  const hint = picking ? t("paint.hint.pick") : settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
+  }, [settings.color, smoothing]);
+  // The brush that smooths has no colour, so no eraser either.
+  const hint = picking ? t("paint.hint.pick") : settings.mode === "smooth" ? t("paint.hint.smooth") : settings.erase ? t(`paint.hint.erase.${settings.mode}`) : t(`paint.hint.${settings.mode}`);
+  // A band that starts under the body is set as a click near its foot sets it; the slider goes there in its own steps of 0.5 mm.
+  const bandLowest = -Math.ceil(settings.band * 2) / 2;
+  const bandMeets = settings.bandFrom + settings.band > 0 && settings.bandFrom < bodyHeight;
+  const mirrored = settings.mirrorX || settings.mirrorY || settings.mirrorZ;
   // The colour to replace counts as long as the bodies show it and it is not the one it would become.
   const replaceable = shownColors.filter((color) => color !== settings.color);
   const [replaceChoice, setReplaceChoice] = useState<string | null>(null);
@@ -148,6 +169,76 @@ export function PaintPanel({
         </div>
       </div>
 
+      <div className="edge-modifier-field shell-openings paint-mirror" role="group" aria-label={t("paint.mirror")}>
+        <span {...settingHintProps(t("paint.mirror"), t("paint.mirrorHint"))}>{t("paint.mirror")}</span>
+        <div className="shell-opening-options">
+          {PAINT_MIRROR_AXES.map((axis) => {
+            const on = settings[MIRROR_SETTING[axis]];
+            return (
+              <button
+                key={axis}
+                type="button"
+                aria-pressed={on}
+                className={on ? "active" : ""}
+                title={t(`paint.mirror.${axis}Hint`)}
+                onClick={() => onChange({ [MIRROR_SETTING[axis]]: !on })}
+              >
+                {t(`paint.mirror.${axis}`)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {mirrored ? <p className="cylinder-wrap-hint">{t("paint.mirrorHint")}</p> : null}
+
+      {smoothing ? (<>
+        <EdgeModifierSlider
+          label={t("paint.smoothStrength")}
+          hint={t("paint.smoothStrengthHint")}
+          value={settings.smoothStrength}
+          min={PAINT_SMOOTH_MIN_STRENGTH}
+          max={PAINT_SMOOTH_MAX_STRENGTH}
+          step={0.1}
+          coarse={{ step: 0.1, max: 10 }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ smoothStrength: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothStrengthHint")}</p>
+        <EdgeModifierSlider
+          label={t("paint.smoothAngle")}
+          hint={t("paint.smoothAngleHint")}
+          value={settings.smoothAngle}
+          min={PAINT_SMOOTH_MIN_ANGLE}
+          max={PAINT_SMOOTH_MAX_ANGLE}
+          step={5}
+          unit="°"
+          workspace={workspace}
+          onChange={(value) => onChange({ smoothAngle: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothAngleHint")}</p>
+        <EdgeModifierSlider
+          label={t("paint.smoothBrush")}
+          value={settings.diameter}
+          min={PAINT_MIN_DIAMETER}
+          max={100}
+          step={0.5}
+          coarse={{ step: 0.5, max: 100 }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ diameter: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.smoothBrushHint")}</p>
+        <div className="paint-gaps">
+          <button type="button" className="paint-eraser paint-gaps-button" disabled={!strokes} onClick={onSmoothAll}>
+            <Spline size={16} />
+            {t("paint.smoothAll")}
+          </button>
+          <p className="cylinder-wrap-hint">{t("paint.smoothAllHint")}</p>
+        </div>
+      </>) : null}
+
+      {smoothing ? null : (
       <div className="edge-modifier-field paint-colors">
         <span>{t("paint.color")}</span>
         <div className="paint-color-row">
@@ -182,6 +273,7 @@ export function PaintPanel({
           </button>
         </div>
       </div>
+      )}
 
       {settings.mode === "fill" ? (
         <EdgeModifierSlider
@@ -217,7 +309,7 @@ export function PaintPanel({
         </label>
         <p className="cylinder-wrap-hint">{t("paint.ballHint")}</p>
       </>) : null}
-      {settings.mode === "height" ? (
+      {settings.mode === "height" ? (<>
         <EdgeModifierSlider
           label={t("paint.band")}
           hint={t("paint.bandHint")}
@@ -230,7 +322,25 @@ export function PaintPanel({
           length
           onChange={(value) => onChange({ band: value })}
         />
-      ) : null}
+        <EdgeModifierSlider
+          label={t("paint.bandFrom")}
+          hint={t("paint.bandFromHint")}
+          value={settings.bandFrom}
+          min={bandLowest}
+          max={Math.max(bodyHeight, 0.5)}
+          step={0.5}
+          coarse={{ step: 0.5, max: Math.max(bodyHeight, 0.5) }}
+          workspace={workspace}
+          length
+          onChange={(value) => onChange({ bandFrom: value })}
+        />
+        <p className="cylinder-wrap-hint">{t("paint.bandFromHint")}</p>
+        <div className="paint-gaps">
+          <button type="button" className="paint-eraser paint-gaps-button" disabled={!bandMeets} onClick={onPaintBand}>
+            {t(settings.erase ? "paint.bandErase" : "paint.bandPaint")}
+          </button>
+        </div>
+      </>) : null}
       {settings.mode === "brush" ? (<>
         <label className="edge-modifier-field offset-copy">
           <input type="checkbox" checked={settings.pressure} onChange={(event) => onChange({ pressure: event.target.checked })} />

@@ -396,15 +396,21 @@ Para que la otra mitad entre deslizándose: como orificio, una {{ui:shape.doveta
 
 Más información: [Cola de milano](chapter:threads-and-mechanics#cola-de-milano)
 
+### ¿Cómo giro las colas de milano al dividir una pieza?
+
+En los ajustes de la cola de milano, no con el plano: con {{ui:split.connectors.dovetail}} elegido, desactiva {{ui:split.dovetailAutoTurn}} y ajusta {{ui:split.dovetailTurn}}. 0 coloca las lengüetas a lo largo, 90 a lo ancho, y un ángulo intermedio las gira esa cantidad. {{ui:split.connectorCount}} indica cuántas lengüetas van una al lado de otra. Girar todo el diseño no sirve, porque la dirección automática sigue la cara de corte.
+
+Más: [Dividir](chapter:solids-and-holes#dividir)
+
 ### ¿Por qué mi rosca mantiene el mismo tamaño cuando hago un grupo más grande?
 
-Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
+Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro. Un orificio roscado cortado directamente en un anillo redondo y fino, sin taladro propio, también crece con el anillo.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
 ### ¿Por qué mi orificio roscado mide menos de lo que escribí?
 
-El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro.
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura. La línea bajo {{ui:prop.diameter}} muestra ambas medidas, y {{ui:thread.counterpart}} añade una pieza que encaja, con la holgura incluida.
 
 Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
 
@@ -506,6 +512,14 @@ En la ventana {{ui:editor.tool.hollow}}, activa {{ui:shell.floorOwn}} y ajusta {
 
 Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
 
+### ¿Cómo hago un separador con compartimentos para un cajón?
+
+Añade una caja un poco más pequeña que el interior del cajón, haz clic en {{ui:editor.tool.hollow}} y deja abierta solo la cara {{ui:shell.side.top}}. Despliega {{ui:shell.extras}} y activa {{ui:shell.dividers}}: con {{ui:shell.dividersGrid}} indicas cuántos van a lo ancho y a lo largo; con {{ui:shell.dividersManual}} colocas cada pared tú mismo, así los compartimentos pueden tener tamaños distintos. Después haz clic en {{ui:shell.apply}}. Para cambiar los separadores más tarde, abre otra vez {{ui:editor.tool.hollow}} en esa caja.
+
+Si partes de la caja exterior, marca {{ui:shell.insert}}: los separadores pasan a ser una bandeja aparte que cabe dentro. Un cajón con un lado abierto solo admite una bandeja suelta sin separadores, así que para un cajón dividido imprime el inserto como pieza propia y mételo dentro.
+
+Más información: [Vaciar cuerpos](chapter:edges-and-hollowing#vaciar-cuerpos)
+
 ### ¿Por qué las copias de un patrón circular quedan tan separadas?
 
 Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de un punto al lado de la pieza, tan alejado de ella como el radio que deba tener el anillo, o haz clic en una cara cercana a ese punto con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
@@ -525,6 +539,8 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 {{ui:split.title}} solo corta lo que está seleccionado, y el plano siempre lo atraviesa por completo. Si el tejado es un objeto aparte, selecciona solo las paredes y divídelas; el tejado queda entero. Si ambos están en un grupo, haz clic primero en {{ui:editor.tool.ungroup}}.
 
 Si la casa es un único cuerpo, separa primero el tejado: pon {{ui:split.orientation}} en **Z**, mueve el plano justo por debajo del tejado y divide. Después selecciona solo la parte inferior y divídela donde quieras. Para un segundo corte que cruce el primero, selecciona las dos mitades.
+
+Para cortar solo en un sitio, por ejemplo un dedo de una figura, usa la forma {{ui:shape.box}} como herramienta de corte. Añádela, ponla en {{ui:inspector.hole}} y colócala y gírala de modo que cubra todo lo que queda más allá del corte y nada más: su cara es el plano de corte. Selecciona el modelo y la forma {{ui:shape.box}} y haz clic en {{ui:editor.tool.group}}. Para conservar el trozo cortado como pieza propia, deja la forma {{ui:shape.box}} en {{ui:inspector.solid}}, selecciona ambos, haz clic en {{ui:editor.tool.cutOut}} con el modelo como {{ui:cutOut.host}}, activa {{ui:cutOut.keepBoth}} y pon {{ui:cutOut.clearance}} en 0.
 
 Más información: [Dividir](chapter:solids-and-holes#dividir)
 
@@ -594,6 +610,12 @@ Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala c
 
 Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
 
+### ¿Cómo convierto una imagen en un puzle?
+
+Coloca la imagen como imagen de referencia sobre una placa plana y haz clic en {{ui:referenceImage.paint}} en su tarjeta. Después selecciona la placa y haz clic en {{ui:editor.tool.jigsaw}}. Los colores se quedan en las piezas; para varios colores, exporta como 3MF.
+
+Más información: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzle)
+
 ### ¿Puedo imprimir la biblioteca de formas?
 
 Sí. La sección [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo) muestra todas las formas de la biblioteca en sus secciones con su imagen y su nombre. El botón que está encima imprime la hoja por separado o la guarda como PDF, con una línea debajo de cada forma para tus propias notas.
@@ -644,7 +666,7 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Mis piezas no encajan entre sí. ¿Cuánta holgura necesitan?
 
-Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.
+Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él. Si las piezas ya encajan una en otra en tu diseño, elige el par en la lista de {{ui:editor.tool.clearance}} y haz clic en {{ui:fitPiece.make}}: solo sale la zona que tiene que encajar, como dos piezas pequeñas para imprimir primero.
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 

@@ -84,6 +84,7 @@ import {
   lidHingeHasDots,
   lidHingeStyle,
   lidLatchesFit,
+  lidStackNoFootFits,
   lidStackTopFits,
   LID_LATCH_STYLES,
   type LidLatchStyle,
@@ -103,6 +104,7 @@ import {
   MIN_LID_SLIDER_WIDTH,
   lidNeckDiameter,
   lidNeckFit,
+  lidIsBayonet,
   lidTakesExtras,
   lidTakesMagnets,
   lidStandardThread,
@@ -274,7 +276,9 @@ export function LidPanel({
   const extras = lidTakesExtras(settings);
   const screw = settings.type === "screw";
   const screwIn = settings.type === "screwIn";
-  const bayonet = settings.type === "bayonet";
+  const bayonet = lidIsBayonet(settings);
+  // Its lugs inside the opening (Discussion #3267): the slots are on a plug instead of in a cap.
+  const bayonetIn = settings.type === "bayonetIn";
   // A lid that slides over the box (`slideOver`) shares the slide-in lid's side and click bump; its skirts take the cap's
   // depth and wall, and it has no frame.
   const slideOver = settings.type === "slideOver";
@@ -494,7 +498,7 @@ export function LidPanel({
           {/* How many lugs, how far the cap's rim reaches down over them, and its room along the axis above the ledge. */}
           <EdgeModifierSlider
             label={t("lid.bayonetLugs")}
-            hint={t("lid.bayonetLugsHint")}
+            hint={t(bayonetIn ? "lid.bayonetInLugsHint" : "lid.bayonetLugsHint")}
             value={settings.bayonetLugs}
             min={MIN_BAYONET_LUGS}
             max={MAX_BAYONET_LUGS}
@@ -521,7 +525,7 @@ export function LidPanel({
           />
           {settings.bayonetTurn > 0 ? <span className="shell-openings-summary">{t("lid.bayonetTurnHint")}</span> : null}
           <EdgeModifierSlider
-            label={t("lid.depthCap")}
+            label={t(bayonetIn ? "lid.depthPlug" : "lid.depthCap")}
             value={settings.bayonetDepth}
             min={MIN_BAYONET_DEPTH}
             max={MAX_BAYONET_DEPTH}
@@ -612,7 +616,7 @@ export function LidPanel({
         {/* A slide-in lid has neither lip nor rim: its tongues follow the walls' grooves. */}
         {slide && !slideOver ? null : (
           <EdgeModifierSlider
-            label={t(screwIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet || slideOver ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
+            label={t(screwIn || bayonetIn ? "lid.wallPlug" : settings.type === "cap" || screw || bayonet || slideOver ? "lid.wallCap" : settings.type === "both" ? "lid.wallBoth" : "lid.wall")}
             value={settings.wall}
             min={MIN_LID_WALL}
             max={MAX_LID_WALL}
@@ -660,7 +664,7 @@ export function LidPanel({
             onChange={(value) => onChange({ bayonetDetent: value })}
           />
           <span className="shell-openings-summary">{t("lid.bayonetDetentHint")}</span>
-          <span className="shell-openings-summary">{t("lid.bayonetHint", { count: settings.bayonetLugs, turn: plainNum(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
+          <span className="shell-openings-summary">{t(bayonetIn ? "lid.bayonetInHint" : "lid.bayonetHint", { count: settings.bayonetLugs, turn: plainNum(settings.bayonetTurn || bayonetTurn(settings.bayonetLugs)) })}</span>
         </>) : null}
         {/* The body widened below a screw cap to the cap's width, so the two close flush (Discussion #2148); not with a tether, whose ring goes round the body there. */}
         {lidFlushBaseFits(settings) && !settings.tether ? (<>
@@ -923,6 +927,14 @@ export function LidPanel({
           <span {...settingHintProps(t("lid.stackTop"), t("lid.stackTopHint"))}>{t("lid.stackTop")}</span>
         </label>
         {settings.stackTop ? <span className="shell-openings-summary">{t("lid.stackTopHint")} {t("lid.outcomeUpright")}</span> : null}
+        {/* Without the solid foot the lid takes no more room in the box than one without a stacking top (Issue #3297). */}
+        {lidStackNoFootFits(settings) ? (<>
+          <label className="edge-modifier-field offset-copy">
+            <input type="checkbox" checked={settings.stackNoFoot} disabled={busy} onChange={(event) => onChange({ stackNoFoot: event.target.checked })} />
+            <span {...settingHintProps(t("lid.stackNoFoot"), t("lid.stackNoFootHint"))}>{t("lid.stackNoFoot")}</span>
+          </label>
+          {settings.stackNoFoot ? <span className="shell-openings-summary">{t("lid.stackNoFootHint")}</span> : null}
+        </>) : null}
       </>) : null}
       {settings.hinge && hingeFits ? (<>
         {/* Where it sits: behind the back, in the wall (the box keeps its size), or a lid that turns on two pins. A cap's

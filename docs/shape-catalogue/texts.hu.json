@@ -155,6 +155,10 @@
   "about": "Eszköz, amely a kijelölt testbe mágnesnek való fészket vág. Alakzatként nem helyezhető el.",
   "example": "Mágneses fedél csavarok nélkül."
  },
+ "drillJig": {
+  "about": "Eszköz, amely a kijelölt test pontjaiból vagy furataiból vezetőfuratos lemezt készít. Alakzatként nem helyezhető el.",
+  "example": "Egy nyomtatott tartó furatainak kifúrása egy deszkába."
+ },
  "thread": {
   "about": "Menetes szár, csavar, anya vagy menetes furat.",
   "example": "M8-as tekerőgomb és a hozzá illő menetes furat."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Siklócsapágy a szokásos golyóscsapágyak méretében: két golyó nélküli, helyben nyomtatott gyűrű, amelyek egymásban forognak.",
   "example": "Nyomtatott 608-as, hogy egy orsó forogjon egy 8 mm-es rúdon."
+ },
+ "tyre": {
+  "about": "Gumiabroncs autó-, teherautó- vagy traktormodellhez, valódi abroncsméret és méretarány alapján méretezve, választható mintázattal.",
+  "example": "335/80 R20-as terepabroncs 1:16 méretarányban egy teherautó-modellhez."
+ },
+ "rim": {
+  "about": "Az abroncshoz illő felni: küllők vagy tárcsa, aggyal, csavarokkal és lyukkal a tengelynek.",
+  "example": "Ötküllős felni 12 mm-es hatszöggel egy RC-autóhoz."
  },
  "stepperMotor": {
   "about": "Méretpontos NEMA 17 motor.",
@@ -355,6 +367,10 @@
   "about": "QR-kód nyomtatható testként.",
   "example": "Wi-Fi-hozzáférés a vendégeknek."
  },
+ "lightLetters": {
+  "about": "Egy világító felirat részei: minden betűhöz egy ház, benne hely a LED-szalagnak, és egy világos előlap.",
+  "example": "Egy OPEN felirat egy kávézó kirakatába."
+ },
  "star": {
   "about": "3–32 ágú csillag.",
   "example": "Karácsonyfacsúcsdísz."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Képkeret díszléccel, hellyel az üvegnek és a hátlapnak, valamint kulcslyukakkal a felakasztáshoz.",
   "example": "Keret egy 10 × 15 cm-es fényképhez."
+ },
+ "lithophane": {
+  "about": "Egy fénykép vékony lapként, amely megmutatja a képet, ha fény süt át rajta: laposan, ívesen, kerek lámpaként vagy négyoldalú lámpásként.",
+  "example": "Családi fénykép éjjeli fényként."
+ },
+ "lithophaneStand": {
+  "about": "Hornyos léc egy lapos litofániához, vagy kerek, illetve szögletes talapzat egy lámpához, benne hely egy LED-teamécsesnek vagy egy E27-es, illetve E14-es foglalatnak.",
+  "example": "Tartó egy fényképes laphoz az ablakpárkányon."
  },
  "ruler": {
   "about": "Mérőeszköz, amely soha nem kerül exportálásra.",

@@ -396,15 +396,21 @@ For at den anden halvdel kan glide ind: Som hul bliver en {{ui:shape.dovetail}} 
 
 Mere: [Svalehale](chapter:threads-and-mechanics#svalehale)
 
+### Hvordan drejer jeg svalehalerne, når jeg deler en del?
+
+I indstillingerne for svalehalen, ikke med planet: med {{ui:split.connectors.dovetail}} valgt skal du slå {{ui:split.dovetailAutoTurn}} fra og indstille {{ui:split.dovetailTurn}}. 0 lægger tungerne på langs, 90 på tværs, og en vinkel derimellem drejer dem tilsvarende. {{ui:split.connectorCount}} bestemmer, hvor mange tunger der står ved siden af hinanden. Det hjælper ikke at dreje hele designet, for den automatiske retning følger snitfladen.
+
+Mere: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvorfor beholder mit gevind den samme størrelse, når jeg gør en gruppe større?
 
-Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren.
+Et gevind i en plade eller uden en rund væg omkring sig beholder sin størrelse, så skruen stadig passer. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser i diameter med den, når du gør gruppen ens større i begge retninger på tværs af aksen. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Vil du selv sætte diameteren, så åbn gruppen eller ophæv grupperingen, vælg gevindet og indtast diameteren. Et gevindhul, der er skåret direkte i en tynd rund ring uden sin egen boring, vokser også med ringen.
 
 Mere: [Ændre størrelse på en gruppe: huller og små dele bevares](chapter:solids-and-holes#ndre-st-rrelse-pa-en-gruppe-huller-og-sma-dele-bevares)
 
 ### Hvorfor måler mit gevindhul mindre end det mål, jeg skrev?
 
-Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter.
+Bredden, der vises på et gevindhul i visningen, omfatter fasen ved mundingen, og den er bredere end selve gevindet. Skriver du 97,5 mm der, bliver et gevind med en stigning på 2 mm cirka 95,3 mm, og stigningen ændrer sig også en smule. Skriv i stedet målet i {{ui:prop.diameter}} i egenskabspanelet, både for hullet og for den bolt, der passer til, og giv begge samme værdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} lægges så til hullet og gør det bredere, aldrig smallere. Målt hen over gevindets spidser er ethvert gevindhul smallere end sin diameter. Er hullet smallere i den ene ende end i den anden, er gevindet konisk, ofte fra en NPT-rørstørrelse, hvis mål blev ændret senere. Klik på {{ui:inspector.threadMakeStraight}} i egenskaberne, både for hullet og for bolten. {{ui:prop.clearance}} gælder kun for {{ui:thread.bore}}: en {{ui:thread.rod}} brugt som hul har intet spillerum. Linjen under {{ui:prop.diameter}} viser begge bredder, og {{ui:thread.counterpart}} tilføjer en del, der passer, med spillerum.
 
 Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
 
@@ -506,6 +512,14 @@ I vinduet {{ui:editor.tool.hollow}} slår du {{ui:shell.floorOwn}} til og indsti
 
 Mere: [Skub en flade ud eller ind](chapter:select-and-arrange#skub-en-flade-ud-eller-ind)
 
+### Hvordan laver jeg et indlæg med rum til en skuffe?
+
+Tilføj en kasse, der er lidt mindre end skuffens inderside, klik på {{ui:editor.tool.hollow}}, og lad kun {{ui:shell.side.top}} være åben. Fold {{ui:shell.extras}} ud, og slå {{ui:shell.dividers}} til: med {{ui:shell.dividersGrid}} indstiller du, hvor mange der går på tværs og på langs, med {{ui:shell.dividersManual}} placerer du selv hver væg, så rummene kan have forskellig størrelse. Klik derefter på {{ui:shell.apply}}. Vil du ændre skillevæggene senere, så åbn {{ui:editor.tool.hollow}} på den kasse igen.
+
+Starter du i stedet fra den ydre kasse, så sæt hak ved {{ui:shell.insert}}: skillevæggene bliver til en selvstændig bakke, der passer ned i den. En skuffe med en åben side får kun en løs bakke uden skillevægge, så til en opdelt skuffe printer du indlægget som en selvstændig del og lægger det i.
+
+Mere: [Udhuling af former](chapter:edges-and-hollowing#udhuling-af-former)
+
 ### Hvorfor ligger kopierne i et cirkelmønster så langt fra hinanden?
 
 Et cirkelmønster drejer kopierne rundt om et centrum, og delens afstand til centrum er radius. Har du ikke sat et rotationspunkt, er centrum midten af pladen. En del uden for midten får derfor en stor cirkel. For en tæt ring sætter du {{ui:array.centerX}} og {{ui:array.centerY}} i mønsteret til et punkt ved siden af delen, så langt fra den, som ringens radius skal være, eller du klikker på en flade nær det punkt med {{ui:editor.tool.rotationPivot}}, før du åbner mønsteret.
@@ -525,6 +539,8 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 {{ui:split.title}} skærer kun i det, der er valgt, og planet går altid helt igennem. Er taget et objekt for sig, så vælg kun væggene og del dem; taget forbliver helt. Er begge i en gruppe, så klik først på {{ui:editor.tool.ungroup}}.
 
 Er huset ét samlet legeme, så skær taget af først: sæt {{ui:split.orientation}} til **Z**, flyt planet til lige under taget, og del. Vælg derefter kun den nederste del, og del den, hvor du vil. Til et andet snit på tværs af det første vælger du begge halvdele.
+
+Skal der kun skæres ét sted, fx en finger af en figur, så brug {{ui:shape.box}} som skæreværktøj. Indsæt den, sæt den til {{ui:inspector.hole}}, og flyt og drej den, så den dækker alt bag snittet og intet andet: dens flade er snitplanet. Vælg modellen og {{ui:shape.box}}, og klik på {{ui:editor.tool.group}}. Skal det afskårne stykke blive en del for sig, så lad {{ui:shape.box}} være {{ui:inspector.solid}}, vælg begge, klik på {{ui:editor.tool.cutOut}} med modellen som {{ui:cutOut.host}}, slå {{ui:cutOut.keepBoth}} til, og sæt {{ui:cutOut.clearance}} til 0.
 
 Mere: [Deling](chapter:solids-and-holes#deling)
 
@@ -594,6 +610,12 @@ Tegn hvert tværsnit (spant) som sin egen skitse eller importér det som SVG, hv
 
 Mere: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#f-lles)
 
+### Hvordan laver jeg et billede om til et puslespil?
+
+Læg billedet som referencebillede over en flad plade, og klik på {{ui:referenceImage.paint}} på dets kort. Vælg derefter pladen, og klik på {{ui:editor.tool.jigsaw}}. Farverne bliver på brikkerne; eksportér som 3MF for at få flere farver med.
+
+Mere: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puslespil)
+
 ### Kan jeg udskrive formbiblioteket?
 
 Ja. Afsnittet [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang) viser alle bibliotekets former i deres sektioner med billede og navn. Knappen ovenover udskriver oversigten for sig selv eller gemmer den som PDF, med en linje under hver form til egne noter.
@@ -644,7 +666,7 @@ Mere: [Deling](chapter:solids-and-holes#deling)
 
 ### Mine dele passer ikke ind i hinanden. Hvor meget spillerum har de brug for?
 
-Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den.
+Som regel 0,2 til 0,4 mm, afhængigt af printeren. Pasprøven måler det: print den lille plade med syv huller, find det strammeste hul, som stiften stadig kan drejes i, og indtast den værdi som din printers spillerum. Nye låg, svalehaler og gevind tager så udgangspunkt i den. Sidder delene allerede i hinanden i dit design, så klik på parret på listen i {{ui:editor.tool.clearance}} og derefter på {{ui:fitPiece.make}}: Kun det sted, der skal passe, kommer ud som to små stykker, du kan printe først.
 
 Mere: [Din printers spillerum: pasprøven](chapter:printing#din-printers-spillerum-paspr-ven)
 

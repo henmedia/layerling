@@ -75,6 +75,7 @@ export type PrinterPlaySettingId =
   | "hinge.clearance"
   | "flexi.clearance"
   | "jigsaw.play"
+  | "adapter.joinGap"
   | "gear.backlash"
   | "gridfinity.swallowtailClearance"
   | "port.clearance"
@@ -96,7 +97,8 @@ export type PrinterPlaySettingId =
   | "pipeFitting.clearance"
   | "bellEnd.clearance"
   | "channelDovetail.gap"
-  | "latticeTower.play";
+  | "latticeTower.play"
+  | "lightLetters.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -146,6 +148,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "flexi.clearance", takes: null },
   // The pieces of a jigsaw puzzle: a tab in a socket, side by side on the plate, the gap between two walls that stand.
   { id: "jigsaw.play", takes: "perSide" },
+  // An adapter's plug in the opening of a body, or its sleeve over the outside: a printed part pushed on and pulled off again.
+  { id: "adapter.joinGap", takes: "perSide" },
   // The play of two meshing gears, along the pitch circle and half taken off each: not a pin in a hole.
   { id: "gear.backlash", takes: null },
   // The Gridfinity keys click in under a lip and hold the plates together: a press fit.
@@ -190,6 +194,8 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "channelDovetail.gap", takes: null },
   // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
   { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
+  // Light letters: the lip of a cover, or its plate, in the wall of its housing, printed apart. Small ribs on it do the holding, so the room is a plain fit.
+  { id: "lightLetters.clearance", takes: "perSide" },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

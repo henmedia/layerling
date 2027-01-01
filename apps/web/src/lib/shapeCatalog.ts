@@ -329,6 +329,8 @@ import { marbleTrackNaturalSize, marbleTrackSettings } from "@/lib/marbleTrack";
 import { latticeTowerNaturalSize, latticeTowerSettings } from "@/lib/latticeTower";
 import { DEFAULT_PANEL_SCALE_HEIGHT, panelScaleSettings } from "@/lib/panelScale";
 import { panelScaleResolvedSize } from "@/lib/panelScaleText";
+import { isWheelKind, WHEEL_KEYS, wheelStartFields, type WheelFields } from "@/lib/modelWheel";
+import { wheelNaturalSize } from "@/lib/modelWheelPlan";
 import { gratingPlatformNaturalSize, gratingPlatformSettings } from "@/lib/gratingPlatform";
 import { BRICK_LIBRARY_ENTRIES, brickEntrySettings, brickIsCutter, brickNaturalSize } from "@/lib/brick";
 import { brailleNaturalSize, brailleSettings, translateGrade2SyncIfLoaded } from "@/lib/braille";
@@ -344,6 +346,8 @@ function brailleInitialSettings(customization?: ShapeCustomization) {
 import { DEFAULT_WINDOW_FRAME_BORDER, DEFAULT_WINDOW_FRAME_COLUMNS, DEFAULT_WINDOW_FRAME_DIVIDER, DEFAULT_WINDOW_FRAME_ROWS, DEFAULT_WINDOW_FRAME_SIZE, normalizeWindowFrameBar, normalizeWindowFrameCount } from "@/lib/windowFrameLayout";
 import { DEFAULT_PIPE_CLAMP_DIAMETER, DEFAULT_PIPE_CLAMP_EAR_LENGTH, DEFAULT_PIPE_CLAMP_GAP, DEFAULT_PIPE_CLAMP_NUT_POCKET, DEFAULT_PIPE_CLAMP_PARTS, DEFAULT_PIPE_CLAMP_PLAY, DEFAULT_PIPE_CLAMP_SCREW_ROWS, DEFAULT_PIPE_CLAMP_SCREW_SIZE, DEFAULT_PIPE_CLAMP_SINGLE_EAR, DEFAULT_PIPE_CLAMP_SINK_HEAD, DEFAULT_PIPE_CLAMP_SPACER, DEFAULT_PIPE_CLAMP_SPACER_THICKNESS, normalizePipeClampEarLength, normalizePipeClampSpacer, normalizePipeClampSpacerThickness, DEFAULT_PIPE_CLAMP_SLOTS, DEFAULT_PIPE_CLAMP_SLOT_DEPTH, DEFAULT_PIPE_CLAMP_SLOT_PITCH, DEFAULT_PIPE_CLAMP_SLOT_WIDTH, DEFAULT_PIPE_CLAMP_WALL, NO_PIPE_CLAMP_SECOND_PIPE, normalizePipeClampDiameter, normalizePipeClampDiameter2, normalizePipeClampScrewRows, normalizePipeClampGap, normalizePipeClampNutPocket, normalizePipeClampParts, normalizePipeClampPlay, normalizePipeClampScrewSize, normalizePipeClampSingleEar, normalizePipeClampSinkHead, normalizePipeClampSlotDepth, normalizePipeClampSlotPitch, normalizePipeClampSlots, normalizePipeClampSlotWidth, normalizePipeClampWall, pipeClampNaturalSize } from "@/lib/pipeClampPlan";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
+import { lithophaneStartSize, normalizeLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneStandStart, normalizeLithophaneStandSettings } from "@/lib/lithophane/stand";
 import { ARCH_PART_LIBRARY_ENTRIES, ARCH_PART_MODELS, archPartEntryModel, archPartEntryPartCount, archPartModelOf, archPartModelText, archPartNaturalSize, normalizeArchPartScale } from "@/lib/archPartShape";
 import { MAX_TORUS_ANGLE, normalizeTorusAngle, torusTubeRatio } from "@/lib/torusShape";
 import type { ShapeAsset, ShapeCustomization, ShapeKind, WorkplaneShape } from "@/types/layerling";
@@ -446,6 +450,8 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "crescent", name: "Crescent", src: "assets/editor/shape-icons-gray/crescent.png", menuIcon: "assets/editor/shape-icons-gray/crescent.png", kind: "crescent", color: "#f5c518" },
   { id: "patties", name: "Patties", src: "assets/editor/shape-icons-gray/patties.png", menuIcon: "assets/editor/shape-icons-gray/patties.png", kind: "patties", color: "#c9682e" },
   { id: "pictureFrame", name: "Picture frame", src: "assets/editor/shape-icons-gray/pictureFrame.png", menuIcon: "assets/editor/shape-icons-gray/pictureFrame.png", kind: "pictureFrame", color: "#a0713f" },
+  { id: "lithophane", name: "Lithophane", src: "assets/editor/shape-icons-gray/lithophane.png", menuIcon: "assets/editor/shape-icons-gray/lithophane.png", colorIcon: "assets/editor/shape-icons-color/lithophane.png", kind: "lithophane", color: "#e9e4d9" },
+  { id: "lithophaneStand", name: "Lithophane stand", src: "assets/editor/shape-icons-gray/lithophaneStand.png", menuIcon: "assets/editor/shape-icons-gray/lithophaneStand.png", kind: "lithophaneStand", color: "#8a6f55" },
   { id: "windowFrame", name: "Window frame", src: "assets/editor/shape-icons-gray/windowFrame.png", menuIcon: "assets/editor/shape-icons-gray/windowFrame.png", kind: "windowFrame", color: "#e8e4da" },
   { id: "pipeClamp", name: "Pipe clamp", src: "assets/editor/shape-icons-gray/pipeClamp.png", menuIcon: "assets/editor/shape-icons-gray/pipeClamp.png", kind: "pipeClamp", color: "#5f8a96" },
   { id: "cagedLadder", name: "Caged ladder", src: "assets/editor/shape-icons-gray/cagedLadder.png", menuIcon: "assets/editor/shape-icons-gray/cagedLadder.png", kind: "cagedLadder", color: "#9aa3ab" },
@@ -460,6 +466,9 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "corrugatedSheet", name: "Corrugated sheet", src: "assets/editor/shape-icons-gray/corrugatedSheet.png", menuIcon: "assets/editor/shape-icons-gray/corrugatedSheet.png", kind: "corrugatedSheet", color: "#a3adb5" },
   { id: "gemstone", name: "Gemstone", src: "assets/editor/shape-icons-gray/gemstone.png", menuIcon: "assets/editor/shape-icons-gray/gemstone.png", kind: "gemstone", color: "#4da6ff" },
   { id: "panelScale", name: "Panel scale", src: "assets/editor/shape-icons-gray/panelScale.png", menuIcon: "assets/editor/shape-icons-gray/panelScale.png", kind: "panelScale", color: "#f0f4f8" },
+  // A tyre and the rim it fits on (Discussion #2875): two shapes that share their size settings.
+  { id: "tyre", name: "Tyre", src: "assets/editor/shape-icons-gray/tyre.png", menuIcon: "assets/editor/shape-icons-gray/tyre.png", kind: "tyre", color: "#5b6068" },
+  { id: "rim", name: "Rim", src: "assets/editor/shape-icons-gray/rim.png", menuIcon: "assets/editor/shape-icons-gray/rim.png", kind: "rim", color: "#c3c9d1" },
   { id: "ruler", name: "Ruler", src: "assets/editor/shape-icons-gray/ruler.png", menuIcon: "assets/editor/shape-icons-gray/ruler.png", kind: "ruler", color: "#f2e4b8" },
 ];
 /**
@@ -514,6 +523,19 @@ export const qrCodeAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/qrCode.png",
   kind: "text",
   color: "#1f1f1f",
+};
+
+/**
+ * Light letters: the parts of a glowing sign, a housing for an LED strip and a light cover for every letter. Like the QR
+ * code, the library entry opens a window for the text and the choices; the kind only names its picture.
+ */
+export const lightLettersAsset: ToolbarShapeAsset = {
+  id: "lightLetters",
+  name: "Light letters",
+  src: "assets/editor/shape-icons-gray/lightLetters.png",
+  menuIcon: "assets/editor/shape-icons-gray/lightLetters.png",
+  kind: "text",
+  color: "#2f3640",
 };
 
 /**
@@ -898,6 +920,16 @@ export const magnetPocketLibraryAsset: ToolbarShapeAsset = {
   color: "#b04a4a",
 };
 
+/** The drilling jig tool beside them: a printed plate that guides the drill, from the same spots or a face's own holes (drillJig.ts). */
+export const drillJigLibraryAsset: ToolbarShapeAsset = {
+  id: "drillJig",
+  name: "Drilling jig",
+  src: "assets/editor/shape-icons-gray/drillJig.png",
+  menuIcon: "assets/editor/shape-icons-gray/drillJig.png",
+  kind: "box",
+  color: "#f2a33a",
+};
+
 /**
  * The building parts (archPartShape.ts) in the library: an entry per style of the catalogue, each putting in a part of
  * that style; the panel offers all of them. The classic one is the kind's own entry above.
@@ -937,7 +969,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1019,6 +1051,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
     // A picture frame's box is the frame's own size, which its settings give (pictureFrameShape.ts).
     return pictureFrameNaturalSize(undefined);
   }
+  // A lithophane starts as wide as a postcard and as high as its photo makes it (lithophane/edit.ts).
+  if (kind === "lithophane") return lithophaneStartSize({});
+  if (kind === "lithophaneStand") return lithophaneStandStart({});
   if (kind === "windowFrame") {
     // The N-scale office window of Discussion #2490: 18 x 8 mm with three openings, 1.2 mm thick.
     return { ...DEFAULT_WINDOW_FRAME_SIZE };
@@ -1042,6 +1077,8 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "latticeTower") return latticeTowerNaturalSize({});
   if (kind === "panelScale") return panelScaleResolvedSize({}, DEFAULT_PANEL_SCALE_HEIGHT);
+  // A tyre and a rim (Discussion #2875): as large as their settings make them, lying flat.
+  if (isWheelKind(kind)) return wheelNaturalSize(kind, wheelStartFields(kind, {}));
   if (kind === "gratingPlatform") {
     // The N-scale landing of Discussion #2637: 12 x 8 mm, the box what the settings give, railings included.
     return gratingPlatformNaturalSize({});
@@ -1650,6 +1687,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     taperTopScale: shape.taperTopScale,
     taperBottomScale: shape.taperBottomScale,
     taperKeepProportions: shape.taperKeepProportions,
+    taperAngleWidth: shape.taperAngleWidth,
+    taperAngleDepth: shape.taperAngleDepth,
     teeth: shape.teeth,
     toothSize: shape.toothSize,
     toothWidth: shape.toothWidth,
@@ -1850,6 +1889,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPlan: shape.towerPlan,
     towerBracing: shape.towerBracing,
     towerFace: shape.towerFace,
+    towerFaceTop: shape.towerFaceTop,
     towerLeg: shape.towerLeg,
     towerBrace: shape.towerBrace,
     towerHeight: shape.towerHeight,
@@ -1865,6 +1905,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     towerPin: shape.towerPin,
     towerPinLength: shape.towerPinLength,
     towerPlay: shape.towerPlay,
+    towerReach: shape.towerReach,
+    towerBracketHeight: shape.towerBracketHeight,
     towerScale: shape.towerScale,
     towerMinRod: shape.towerMinRod,
     panelScaleType: shape.panelScaleType,
@@ -1919,6 +1961,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     brickPlay: shape.brickPlay,
     brickPlayUnder: shape.brickPlayUnder,
     brickPlayPins: shape.brickPlayPins,
+    brickPlayBore: shape.brickPlayBore,
     brickWall: shape.brickWall,
     brickArm: shape.brickArm,
     brickV2: shape.brickV2 === true ? true : undefined,
@@ -1991,6 +2034,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     gridfinityLabelCorner: shape.gridfinityLabelCorner,
     gridfinityLabelCornerSize: shape.gridfinityLabelCornerSize,
     gridfinityLabelSwap: shape.gridfinityLabelSwap,
+    gridfinityLabelCatch: shape.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: shape.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: shape.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: shape.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: shape.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: shape.gridfinityLabelOutsideLeft,
@@ -2092,6 +2138,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     skadisSplitBed: shape.skadisSplitBed,
     skadisScrewSpacing: shape.skadisScrewSpacing,
     skadisScrewSize: shape.skadisScrewSize,
+    skadisPieceScrews: shape.skadisPieceScrews,
     skadisDividersX: shape.skadisDividersX,
     skadisDividersZ: shape.skadisDividersZ,
     skadisDividerThickness: shape.skadisDividerThickness,
@@ -2210,6 +2257,8 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     paint: shape.paint,
     vase: shape.vase,
     pictureFrame: shape.pictureFrame,
+    lithophane: shape.lithophane,
+    lithophaneStand: shape.lithophaneStand,
     vasePartOf: shape.vasePartOf,
     vaseAssembled: shape.vaseAssembled,
     gridfinityKeyOf: shape.gridfinityKeyOf,
@@ -2229,7 +2278,10 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     groupOperation: shape.groupOperation,
     locked: shape.locked ?? false,
     hidden: shape.hidden ?? false,
-  }));
+  },
+  // A tyre's and a rim's settings (lib/modelWheel.ts), every one of them: apart, because a spread inside the list above
+  // makes building it several times slower for every shape.
+  isWheelKind(shape.kind) ? Object.fromEntries(WHEEL_KEYS.map((key) => [key, shape[key]])) as WheelFields : null));
 }
 
 /**
@@ -2262,7 +2314,7 @@ const KNOWN_SHAPE_KINDS: Record<ShapeKind, true> = {
   star: true, heart: true, crescent: true, sector: true, gear: true, hirth: true, pulley: true, bearing: true, patties: true, honeycomb: true, hinge: true,
   knurl: true, dovetail: true, skadis: true, screwBoss: true, snapFit: true, latch: true, rib: true, counterbore: true, countersink: true,
   doubleCountersink: true, finishingWasher: true, turningKnob: true, shelfConnector: true, pipeFitting: true, teardrop: true, keyhole: true, arrow: true, port: true, loft: true, vase: true, thread: true, spring: true,
-  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, brick: true, braille: true,
+  gridfinity: true, ring: true, wedge: true, cove: true, profileBar: true, corrugatedSheet: true, gemstone: true, archPart: true, pictureFrame: true, lithophane: true, lithophaneStand: true, windowFrame: true, vesaPlate: true, pipeClamp: true, cagedLadder: true, entryStairs: true, houseRoof: true, marbleTrack: true, gratingPlatform: true, latticeTower: true, panelScale: true, tyre: true, rim: true, brick: true, braille: true,
   polygon: true, icosahedron: true, ruler: true, mesh: true,
 };
 
@@ -2342,6 +2394,8 @@ export function makeShapeFromAsset(
           : asset.kind === "latticeTower" ? latticeTowerNaturalSize(customization)
           // And a front-panel scale (Discussion #2731).
           : asset.kind === "panelScale" ? panelScaleResolvedSize(customization, customization.height ?? DEFAULT_PANEL_SCALE_HEIGHT)
+          // A tyre and a rim (Discussion #2875) lie flat, as large as their settings make them.
+          : isWheelKind(asset.kind) ? wheelNaturalSize(asset.kind, wheelStartFields(asset.kind, customization))
           // A building brick starts as its library entry's part, as large as its studs and plates make it.
           : asset.kind === "brick" ? brickNaturalSize(brickEntrySettings(asset.id, customization))
           // Braille starts at the exact ISO 17049 layout box for its text and settings (with Grade 2 cells populated when liblouis is loaded).
@@ -2776,6 +2830,8 @@ export function makeShapeFromAsset(
     archPartPotUpright: asset.kind === "archPart" ? true : undefined,
     archPartScale: asset.kind === "archPart" ? normalizeArchPartScale(customization.archPartScale) : undefined,
     pictureFrame: asset.kind === "pictureFrame" ? normalizePictureFrameSettings(undefined) : undefined,
+    lithophane: asset.kind === "lithophane" ? normalizeLithophaneSettings(undefined) : undefined,
+    lithophaneStand: asset.kind === "lithophaneStand" ? normalizeLithophaneStandSettings(undefined) : undefined,
     coveLand: asset.kind === "cove" ? normalizeCoveLand(width, height, customization.coveLand) : undefined,
     coveRadius: asset.kind === "cove" ? normalizeCoveRadius(width, height, customization.coveRadius, normalizeCoveLand(width, height, customization.coveLand) ?? 0) : undefined,
     sides: asset.kind === "cylinder" || asset.kind === "ellipse" || asset.kind === "slot" || asset.kind === "cone" || asset.kind === "curvedCone" || asset.kind === "head" || asset.kind === "tube" || asset.kind === "ring" || asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" || asset.kind === "teardrop" || asset.kind === "keyhole" || asset.kind === "torus" ? customization.sides : asset.kind === "egg" ? normalizeEggSides(customization.sides) : asset.kind === "sector" ? normalizeSectorSides(customization.sides) : asset.kind === "roundRoof" ? customization.sides ?? 64 : asset.kind === "pyramid" ? customization.sides ?? 4 : asset.kind === "trapezohedron" ? normalizeTrapezohedronSides(customization.sides) : asset.kind === "polygon" ? customization.sides ?? 6 : undefined,
@@ -3102,6 +3158,8 @@ export function makeShapeFromAsset(
   asset.kind === "latticeTower" ? latticeTowerSettings(customization) : null,
   // And a front-panel scale (Discussion #2731).
   asset.kind === "panelScale" ? panelScaleSettings(customization) : null,
+  // And a tyre or a rim (Discussion #2875): the sizes both share and the kind's own settings.
+  isWheelKind(asset.kind) ? wheelStartFields(asset.kind, customization) : null,
   // And a building brick, as its library entry starts it.
   asset.kind === "brick" ? brickEntrySettings(asset.id, customization) : null,
   asset.kind === "brick" ? { brickV2: true } : null,
@@ -3141,6 +3199,9 @@ export function makeShapeFromAsset(
     gridfinityLabelCorner: customization.gridfinityLabelCorner,
     gridfinityLabelCornerSize: customization.gridfinityLabelCornerSize,
     gridfinityLabelSwap: customization.gridfinityLabelSwap,
+    gridfinityLabelCatch: customization.gridfinityLabelCatch,
+    gridfinityLabelCatchShelf: customization.gridfinityLabelCatchShelf,
+    gridfinityLabelCatchWall: customization.gridfinityLabelCatchWall,
     gridfinityLabelOutsideBack: customization.gridfinityLabelOutsideBack,
     gridfinityLabelOutsideFront: customization.gridfinityLabelOutsideFront,
     gridfinityLabelOutsideLeft: customization.gridfinityLabelOutsideLeft,
@@ -3292,6 +3353,8 @@ export function makeShapeFromAsset(
     skadisScrewSpacing: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) > 0 ? normalizeSkadisScrewSpacing(customization.skadisScrewSpacing) : undefined,
     // The screw the holes are made for (Discussion #2674): kept only where it is not the usual 4 mm one.
     skadisScrewSize: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisScrewSize(customization.skadisScrewSize) !== DEFAULT_SKADIS_SCREW_SIZE ? normalizeSkadisScrewSize(customization.skadisScrewSize) : undefined,
+    // Screw holes in every piece of a split board (Discussion #2674): only with screw holes and a split.
+    skadisPieceScrews: skadisPart === "board" && customization.skadisScrewHoles !== false && normalizeSkadisSplitBed(customization.skadisSplitBed) > 0 && customization.skadisPieceScrews === true ? true : undefined,
     // The board's open edges (Discussion #1427), closed all round unless asked for.
     skadisOpenEdges: skadisPart === "board" ? skadisOpenEdgesValue(normalizeSkadisOpenEdges(customization.skadisOpenEdges)) : undefined,
   },
@@ -3414,12 +3477,15 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "QR code": "shape.qrCode",
   "QR plate": "shape.qrPlate",
   "Tool insert": "shape.toolInsert",
+  "Light letters": "shape.lightLetters",
   // The two VESA cards of 1.198.0 became one; plates made from them keep their generated names.
   "VESA plate 75 x 75": "shape.vesaPlate75",
   "VESA plate 100 x 100": "shape.vesaPlate100",
   "Insert tray": "toolInsert.part.tray",
   "Insert pockets": "toolInsert.part.pockets",
   "Grip recess": "toolInsert.part.grip",
+  "Insert test print": "toolInsert.test",
+  "Insert test frame": "toolInsert.testFrame",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",
@@ -3436,6 +3502,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
+  "Drilling jig": "drillJig.title",
   "Pin end piece": "energyChain.startPiece",
   "Hole end piece": "energyChain.endPiece",
   "Loose brick": "surfaceTexture.brickPart",
@@ -3511,11 +3578,23 @@ function chainPieceLabel(shape: NamedShape, name: string, language: Language = g
   return match[1] === "Link" ? translate(language, "energyChain.link", { number: match[2] }) : `${translate(language, "energyChain.door")} ${match[2]}`;
 }
 
+/** The parts of a sign of light letters, with their letter or number: "Housing O", "Cover 3", or "Back" for the one plate of all. */
+const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back|Stand)(?: (\d{1,3}|\S{1,2}))?$/u;
+
+function lightLetterPartLabel(name: string, language: Language): string | undefined {
+  const match = LIGHT_LETTER_PART.exec(name);
+  if (!match) return undefined;
+  const part = translate(language, `lightLetters.part.${match[1].toLowerCase()}` as MessageKey);
+  return match[2] ? translate(language, "lightLetters.part.named", { part, letter: match[2] }) : part;
+}
+
 /** The interface wording of a name the editor handed out itself, or undefined for any other name. */
 function generatedNameLabel(name: string, partsToo = true, language: Language = getLanguage()): string | undefined {
   const key = Object.prototype.hasOwnProperty.call(GENERATED_NAME_KEYS, name) ? GENERATED_NAME_KEYS[name] : undefined;
   if (key) return translate(language, key);
   if (partsToo && Object.prototype.hasOwnProperty.call(PART_NAME_KEYS, name)) return translate(language, PART_NAME_KEYS[name]);
+  const lightPart = partsToo ? lightLetterPartLabel(name, language) : undefined;
+  if (lightPart) return lightPart;
   for (const [pattern, numbered] of NUMBERED_NAME_KEYS) {
     const match = pattern.exec(name);
     // "Pin 1" is an everyday name: like the parts above it is only shown in the language.

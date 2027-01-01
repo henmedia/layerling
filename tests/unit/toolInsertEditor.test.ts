@@ -14,6 +14,7 @@ import {
   MAX_TOOL_INSERT_CORNER_RADIUS,
   MAX_TOOL_INSERT_FLOOR,
   MAX_TOOL_INSERT_GRIP,
+  MAX_TOOL_INSERT_GRIP_DEPTH,
   MAX_TOOL_INSERT_GRIPS,
   MAX_TOOL_INSERT_POCKET_DEPTH,
   MAX_TOOL_INSERT_RIM,
@@ -22,6 +23,7 @@ import {
   MIN_TOOL_INSERT_CLEARANCE,
   MIN_TOOL_INSERT_FLOOR,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_GRIP_DEPTH,
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
@@ -29,6 +31,7 @@ import {
   pocketOutline,
   TOOL_INSERT_DEFAULTS,
   toolField,
+  normalizeToolInsertSettings,
   toolInsertPlan,
 } from "@/lib/toolInsert";
 
@@ -166,6 +169,25 @@ describe("toolDrawingFromSvg", () => {
   });
 });
 
+describe("the half-size grid (Discussion #3249)", () => {
+  const span = (width: number) => ({ minX: 0, minY: 0, maxX: width, maxY: 10 });
+  const set = { ...TOOL_INSERT_DEFAULTS, base: "gridfinity" as const, halfGrid: true, rim: 1 };
+  it("is off unless asked for, and only true counts", () => {
+    expect(normalizeToolInsertSettings({}).halfGrid).toBe(false);
+    expect(normalizeToolInsertSettings({ halfGrid: 1 as unknown as boolean }).halfGrid).toBe(false);
+    // A box has no cells.
+    expect(toolInsertPlan({ ...set, base: "box" }, span(50)).cells).toBeNull();
+  });
+  it("takes one more half cell only past its edge, up to the 252 mm of the whole grid", () => {
+    // Three half cells are 62.5 mm: 60.5 mm of pockets and the rim fit exactly.
+    expect(toolInsertPlan(set, span(60.5)).cells).toMatchObject({ x: 3, z: 1 });
+    expect(toolInsertPlan(set, span(60.51)).cells).toMatchObject({ x: 4, z: 1 });
+    expect(toolInsertPlan(set, span(249.5))).toMatchObject({ cells: { x: 12 }, width: 251.5, problem: null });
+    expect(toolInsertPlan(set, span(249.95)).problem).toBe("tooLarge");
+    expect(toolInsertPlan({ ...set, halfGrid: false }, span(249.5))).toMatchObject({ cells: { x: 6 }, width: 251.5, problem: null });
+  });
+});
+
 describe("toolInsertProblemText", () => {
   it("says what is wrong in a sentence, and nothing when the insert can be made", () => {
     const box = { minX: 10, minY: 10, maxX: 110, maxY: 60 };
@@ -223,6 +245,16 @@ describe("layerling_create_tool_insert", () => {
     expect(properties.drawingWidth).toMatchObject({ minimum: MIN_DRAWING_WIDTH, maximum: MAX_DRAWING_WIDTH });
   });
 
+  it("takes a PDF, objects of the design and half cells too (Discussion #3249)", () => {
+    expect(properties.ids).toMatchObject({ type: "array", minItems: 1, items: { type: "string" } });
+    expect(properties.halfGrid).toMatchObject({ type: "boolean" });
+    expect(properties.fileName).toMatchObject({ description: expect.stringContaining(".pdf") });
+    expect(tool.description).toMatch(/`ids` names objects of the design/);
+    expect(tool.description).toMatch(/`halfGrid` true/);
+    const skill = readFileSync(resolve("docs/skills/layerling-mcp-skill/SKILL.md"), "utf8");
+    expect(skill).toMatch(/`create_tool_insert` \(pockets from photo\/SVG\/PDF or, with `ids`[^)]*`halfGrid`/);
+  });
+
   it("has the window's settings within the window's limits", () => {
     expect(properties.sensitivity).toMatchObject({ minimum: 0, maximum: 100 });
     expect(properties.clearance).toMatchObject({ minimum: MIN_TOOL_INSERT_CLEARANCE, maximum: MAX_TOOL_INSERT_CLEARANCE });
@@ -233,6 +265,8 @@ describe("layerling_create_tool_insert", () => {
     expect(properties.depth).toMatchObject({ minimum: MIN_TOOL_INSERT_SIZE, maximum: MAX_TOOL_INSERT_SIZE });
     expect(properties.cornerRadius).toMatchObject({ minimum: 0, maximum: MAX_TOOL_INSERT_CORNER_RADIUS });
     expect(properties.gripDiameter).toMatchObject({ minimum: MIN_TOOL_INSERT_GRIP, maximum: MAX_TOOL_INSERT_GRIP });
+    expect(properties.gripDepth).toMatchObject({ minimum: 0, maximum: MAX_TOOL_INSERT_GRIP_DEPTH });
+    expect(tool.description).toContain(`(${MIN_TOOL_INSERT_GRIP_DEPTH} to ${MAX_TOOL_INSERT_GRIP_DEPTH}; 0, the default`);
     expect(properties.base.enum).toEqual(["box", "gridfinity"]);
     expect(properties.grips).toMatchObject({ type: "array", maxItems: MAX_TOOL_INSERT_GRIPS });
     expect(properties.grips.items?.required).toEqual(["x", "z"]);

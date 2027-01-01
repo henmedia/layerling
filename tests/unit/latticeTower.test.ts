@@ -5,7 +5,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { guideSectionForShape } from "@/lib/guideLinks";
-import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerScalePatch, latticeTowerSettings, withLatticeTowerScale, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
+import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, LATTICE_TOWER_PARTS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerScalePatch, latticeTowerSettings, withLatticeTowerScale, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
 import { latticeTowerSettingsPatch, latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { createLatticeTowerGeometry, latticeTowerTriangles } from "@/lib/latticeTowerGeometry";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -69,6 +69,8 @@ describe("the lattice tower's mesh", () => {
       { ...cross, towerPart: "section", towerFace: 60, towerLeg: 3, towerBrace: 3, towerHeight: 100, towerBay: 30, towerEnd: 5 },
       { ...cross, towerPart: "section", towerPlan: "triangle", towerFace: 30, towerLeg: 2, towerBrace: 1.5, towerHeight: 50, towerBay: 15, towerEnd: 5 },
       { ...cross, towerPart: "section", towerPlan: "triangle", towerFace: 60, towerLeg: 4, towerBrace: 3, towerHeight: 120, towerBay: 25, towerEnd: 0 },
+      { ...cross, towerPart: "section", towerFace: 60, towerFaceTop: 25, towerLeg: 3, towerBrace: 3, towerHeight: 100, towerBay: 30, towerEnd: 0 },
+      { ...cross, towerPart: "top", towerPlan: "triangle", towerFace: 40, towerFaceTop: 20, towerLeg: 3, towerBrace: 2, towerHeight: 80, towerBay: 20, towerEnd: 5 },
     ] as LatticeTowerFields[]) expect(touching(fields), JSON.stringify(fields)).toBe(0);
   });
 
@@ -78,7 +80,7 @@ describe("the lattice tower's mesh", () => {
     expect(volume({ width: width * 2, depth, height: height * 1.5 }) / volume({})).toBeCloseTo(3, 3);
   });
 
-  const everyPart = (["section", "top", "basePlate", "topPlate"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
+  const everyPart = (["section", "top", "basePlate", "topPlate", "wallBracket"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
   it.each(everyPart)("stays one closed body with every number at either end of its limits: $towerPart, $towerPlan", (part) => {
     for (const key of Object.keys(LATTICE_TOWER_LIMITS) as LatticeTowerNumberKey[]) for (const end of ["min", "max"] as const) {
       const fields = { ...part, towerHeight: 60, [key]: LATTICE_TOWER_LIMITS[key][end] };
@@ -119,6 +121,7 @@ describe("the lattice tower at the ends of several limits at once", () => {
     stays({ towerPart: "section", towerHeight: 2, towerBrace: 4 });
     stays({ towerPart: "top", towerHeight: 2, towerBrace: 4 });
     stays({ towerPart: "topPlate", towerMargin: 0, towerPipe: 1, towerPipeWall: 10 });
+    stays({ towerPart: "wallBracket", towerFace: 0.5, towerLeg: 0.05, towerPlate: 0.05, towerMargin: 0, towerReach: 0.1, towerBracketHeight: 0.05, towerBolt: 0, towerPlay: 2 });
     expect(latticeTowerLayout({ towerHeight: 2, towerBrace: 4, towerPin: 0 }).warnings).toEqual(["narrowed"]);
     expect(latticeTowerLayout({ towerPart: "top", towerHeight: 2, towerLeg: 10, towerPin: 0 }).warnings).toEqual(["narrowed"]);
     expect(latticeTowerLayout({ towerPart: "topPlate", towerMargin: 0, towerPipe: 1, towerPipeWall: 10 }).warnings).toEqual(["narrowed"]);
@@ -176,6 +179,60 @@ describe("parts that fit on each other", () => {
   });
 });
 
+describe("the wall bracket", () => {
+  /** Where the bracket stands at a tower whose middle is at x = z = 0, as the towerPart description of the MCP tool says it. */
+  const besideTower = (fields: LatticeTowerFields) => {
+    const { towerLeg, towerPlay, towerPlate } = latticeTowerSettings(fields);
+    return (latticeTowerNaturalSize({ ...fields, towerPart: "section" }).depth + latticeTowerNaturalSize({ ...fields, towerPart: "wallBracket" }).depth) / 2 - towerLeg - towerPlay / 2 - towerPlate;
+  };
+
+  it.each(["triangle", "square"] as const)("goes round the two front legs where two sections meet: %s", (towerPlan) => {
+    const section = solidOf(latticeTowerTriangles({ towerPlan }));
+    const mast = section.add(section.translate([0, 120, 0]));
+    const fields: LatticeTowerFields = { towerPlan, towerPart: "wallBracket" };
+    const at = (x: number, y: number, z: number) => solidOf(latticeTowerTriangles(fields)).translate([x, 120 - 3 + y, besideTower(fields) + z]);
+    expect(mast.intersect(at(0, 0, 0)).volume()).toBeLessThan(1e-3);
+    // The legs hold it on every side, and the rungs from above and below.
+    for (const [x, y, z] of [[0.4, 0, 0], [-0.4, 0, 0], [0, 0, 0.4], [0, 0, -0.4], [0, 4, 0], [0, -4, 0]]) expect(mast.intersect(at(x, y, z)).volume(), `${x} ${y} ${z}`).toBeGreaterThan(0.05);
+  });
+
+  it("has its rings where its legs are and the wall as far off as asked", () => {
+    const { legs, depth, width, strips, warnings } = latticeTowerLayout({ towerPart: "wallBracket" });
+    expect(legs[1].x - legs[0].x).toBeCloseTo(30);
+    expect(depth / 2 - legs[0].z).toBeCloseTo(40);
+    expect(width).toBeCloseTo(50);
+    // The wall's strip, the bar, two arms and two struts.
+    expect(strips).toHaveLength(6);
+    expect(warnings).toEqual([]);
+  });
+
+  it("warns about bolt holes without room and strips made narrower, exactly at the boundary", () => {
+    const warnings = (fields: LatticeTowerFields) => latticeTowerLayout({ towerPart: "wallBracket", ...fields }).warnings;
+    // A 3.2 mm hole keeps 0.6 mm all round: 4.4 mm of height.
+    expect(warnings({ towerBracketHeight: 4.4 })).toEqual([]);
+    expect(warnings({ towerBracketHeight: 4.3 })).toEqual(["noBolts"]);
+    expect(warnings({ towerMargin: 1 })).toEqual(["noBolts"]);
+    expect(warnings({ towerMargin: 1, towerBolt: 0 })).toEqual([]);
+    // Thick rings widen the strip, so the holes have their room there again.
+    expect(warnings({ towerPlate: 15 })).toEqual([]);
+    expect(warnings({ towerPlate: 15.1, towerBolt: 0 })).toEqual(["narrowed"]);
+  });
+
+  it("follows the model scale, and is built no thinner than the least thickness", () => {
+    const patch = latticeTowerScalePatch({ towerPart: "wallBracket" }, 160);
+    expect(patch).toMatchObject({ towerReach: 2.5, towerBracketHeight: 0.375, towerMinRod: 0.8 });
+    const small = latticeTowerLayout({ towerPart: "wallBracket", ...patch });
+    expect(small.height).toBeCloseTo(0.8);
+    expect(small.settings.towerBracketHeight).toBe(0.375);
+    expect(small.warnings).toContain("thickened");
+    // A ring's hole is never smaller than the leg that goes through it, however close the legs stand.
+    for (const towerFace of [0.5, 0.6, 1, 1.2, 1.875, 30]) for (const towerPlay of [0, 0.3, 2]) {
+      const { holes, legRadius } = latticeTowerLayout({ towerPart: "wallBracket", towerFace, towerPlay, towerLeg: 100 });
+      expect(holes[0].radius, `${towerFace} ${towerPlay}`).toBeGreaterThanOrEqual(legRadius);
+    }
+  });
+});
+
 describe("the lattice tower's measures", () => {
   it("spread the bays evenly, none higher than asked, and never build too many", () => {
     expect(latticeTowerLayout({})).toMatchObject({ bays: 4, bayHeight: 27, height: 126, width: 34, warnings: [] });
@@ -223,12 +280,12 @@ describe("the lattice tower's measures", () => {
 });
 
 describe("the lattice tower in a model scale (#3259)", () => {
-  const parts = (["section", "top", "basePlate", "topPlate"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
+  const parts = (["section", "top", "basePlate", "topPlate", "wallBracket"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
   const at = (fields: LatticeTowerFields, ...scales: number[]) => scales.reduce<LatticeTowerFields>((now, scale) => ({ ...now, ...latticeTowerScalePatch(now, scale) }), fields);
 
   it("brings every measure of the real tower along, but not the play and the bolts", () => {
     const half = at({}, 20);
-    expect(half).toMatchObject({ towerScale: 20, towerFace: 15, towerLeg: 2, towerBrace: 0.8, towerHeight: 60, towerBay: 15, towerEnd: 3, towerTaper: 12, towerPlate: 1.5, towerMargin: 4, towerPipe: 3, towerPipeWall: 0.8, towerPipeLength: 8, towerPin: 1, towerPinLength: 3 });
+    expect(half).toMatchObject({ towerScale: 20, towerReach: 20, towerBracketHeight: 3, towerFace: 15, towerLeg: 2, towerBrace: 0.8, towerHeight: 60, towerBay: 15, towerEnd: 3, towerTaper: 12, towerPlate: 1.5, towerMargin: 4, towerPipe: 3, towerPipeWall: 0.8, towerPipeLength: 8, towerPin: 1, towerPinLength: 3 });
     for (const key of ["towerPlay", "towerBolt", "towerMinRod", "towerPart"] as const) expect(half).not.toHaveProperty(key);
     expect(latticeTowerScalePatch({ towerHeight: 90 }, 10)).toEqual({ towerScale: 10 });
   });
@@ -248,17 +305,20 @@ describe("the lattice tower in a model scale (#3259)", () => {
 
   it.each([45, 87, 120, 160])("builds every part at 1:%i as one closed body, with the same legs and pins", (scale) => {
     for (const towerPlan of ["triangle", "square"] as const) {
-      const legs = new Set<string>();
-      for (const towerPart of ["section", "top", "basePlate", "topPlate"] as const) {
+      const legs = new Set<number>();
+      const pins = new Set<number>();
+      for (const towerPart of LATTICE_TOWER_PARTS) {
         const fields = at({ towerPart, towerPlan }, scale);
         const name = JSON.stringify(fields);
         const solid = solidOf(latticeTowerTriangles(fields));
         expect(solid.status(), name).toBe("NoError");
         expect(solid.decompose().length, name).toBe(1);
         const layout = latticeTowerLayout(fields);
-        legs.add(JSON.stringify([layout.legRadius, layout.pins?.radius ?? 0]));
+        legs.add(layout.legRadius);
+        // The wall bracket goes round the legs and has no pins.
+        if (towerPart !== "wallBracket") pins.add(layout.pins?.radius ?? 0);
       }
-      expect(legs.size, `${scale} ${towerPlan}`).toBe(1);
+      expect([legs.size, pins.size], `${scale} ${towerPlan}`).toEqual([1, 1]);
     }
   });
 
@@ -303,13 +363,115 @@ describe("the lattice tower in a model scale (#3259)", () => {
   });
 });
 
+describe("a lattice tower that gets narrower towards the top (#3259)", () => {
+  const radial = (point: { x: number; z: number }, axis: { x: number; z: number }) => Math.hypot(point.x - axis.x, point.z - axis.z);
+
+  it("goes in evenly to the axis, from the spacing at the foot to the one at the top", () => {
+    for (const towerPlan of ["triangle", "square"] as const) {
+      const { rods, axis, faceTop, legs, warnings, width, depth } = latticeTowerLayout({ towerPlan, towerFaceTop: 20, towerPin: 0 });
+      expect(faceTop).toBe(20);
+      expect(warnings).toEqual([]);
+      const standing = rods.filter((rod) => rod.level);
+      expect(standing).toHaveLength(legs.length);
+      for (const { from, to } of standing) {
+        expect([from.y, to.y]).toEqual([0, 120]);
+        expect(radial(to, axis) / radial(from, axis)).toBeCloseTo(20 / 30);
+      }
+      expect(Math.hypot(standing[0].to.x - standing[1].to.x, standing[0].to.z - standing[1].to.z)).toBeCloseTo(20);
+      const same = latticeTowerLayout({ towerPlan, towerPin: 0 });
+      expect([width, depth]).toEqual([same.width, same.depth]);
+    }
+  });
+
+  it("stays the straight tower it was with 0, the foot's own spacing or a wider one, and on plates", () => {
+    const plain = [...latticeTowerTriangles({})];
+    for (const towerFaceTop of [0, 30, 31, 500]) expect([...latticeTowerTriangles({ towerFaceTop })]).toEqual(plain);
+    const { towerFaceTop: _top, ...old } = latticeTowerSettings({});
+    expect([...latticeTowerTriangles(old)]).toEqual(plain);
+    for (const towerPart of ["basePlate", "topPlate"] as const) expect([...latticeTowerTriangles({ towerPart, towerFaceTop: 10 })]).toEqual([...latticeTowerTriangles({ towerPart })]);
+  });
+
+  it.each(["triangle", "square"] as const)("fits on the base plate, and the narrower parts fit on it: %s", (towerPlan) => {
+    const body = (fields: LatticeTowerFields, y: number, z = 0) => solidOf(latticeTowerTriangles({ towerPlan, ...fields })).translate([0, y, z]);
+    const narrowing: LatticeTowerFields = { towerFaceTop: 24 };
+    expect(latticeTowerLayout({ towerPlan, ...narrowing }).pins).not.toBeNull();
+    // On a triangle the axis lies before the box's middle by a part of the leg spacing.
+    const aside = latticeTowerLayout({ towerPlan }).axis.z - latticeTowerLayout({ towerPlan, towerFace: 24 }).axis.z;
+    expect(aside).toBeCloseTo(towerPlan === "triangle" ? 0.1443 * 6 : 0, 3);
+    const pairs: [ReturnType<typeof solidOf>, (y: number, x?: number) => ReturnType<typeof solidOf>, number][] = [
+      [body({ towerPart: "basePlate" }, 0), (y, x = 0) => body(narrowing, y).translate([x, 0, 0]), 3],
+      ...(["section", "top", "topPlate"] as const).map((towerPart): [ReturnType<typeof solidOf>, (y: number, x?: number) => ReturnType<typeof solidOf>, number] =>
+        [body(narrowing, 0), (y, x = 0) => body({ towerPart, towerFace: 24 }, y, aside).translate([x, 0, 0]), 120]),
+      [body(narrowing, 0), (y, x = 0) => body({ towerFace: 24, towerFaceTop: 18 }, y, aside).translate([x, 0, 0]), 120],
+    ];
+    for (const [lower, upper, y] of pairs) {
+      expect(lower.intersect(upper(y)).volume()).toBeLessThan(1e-3);
+      expect(lower.intersect(upper(y - 0.1)).volume()).toBeGreaterThan(0.5);
+      expect(lower.intersect(upper(y, 0.5)).volume()).toBeGreaterThan(0.5);
+    }
+  });
+
+  it("leans no more than 30 degrees and says so", () => {
+    const { faceTop, warnings, rods } = latticeTowerLayout({ towerFaceTop: 4, towerHeight: 20, towerPin: 0 });
+    expect(warnings).toContain("steep");
+    const { from, to } = rods.find((rod) => rod.level)!;
+    expect(Math.atan2(Math.hypot(to.x - from.x, to.z - from.z), to.y - from.y)).toBeCloseTo(Math.PI / 6);
+    expect(faceTop).toBeCloseTo(10);
+    // Exactly as steep as allowed is no reason to warn.
+    expect(latticeTowerLayout({ towerFaceTop: 10 + 1e-10, towerHeight: 20, towerPin: 0 }).warnings).not.toContain("steep");
+  });
+
+  it("leaves the pins out where the legs lean too much for their upright holes, and tells that from legs too thin", () => {
+    // 0.3 mm stay round the hole: 2 - 0.3 - 1.15 = 0.55 mm for a hole 6.5 mm deep to move aside.
+    const reach = (0.55 / 6.5) * 120 * Math.sqrt(3);
+    expect(latticeTowerLayout({ towerFaceTop: 30 - reach + 0.01 })).toMatchObject({ warnings: [] });
+    expect(latticeTowerLayout({ towerFaceTop: 30 - reach - 0.01 })).toMatchObject({ pins: null, warnings: ["noPinsLean"] });
+    expect(latticeTowerLayout({ towerFaceTop: 30 - reach - 0.01, towerPinLength: 5 }).warnings).toEqual([]);
+    expect(latticeTowerLayout({ towerFaceTop: 20, towerPin: 3.5 }).warnings).toEqual(["noPins"]);
+  });
+
+  it("makes legs and braces narrower where the top has no room for them", () => {
+    expect(latticeTowerLayout({ towerFace: 60, towerFaceTop: 6, towerPin: 0 })).toMatchObject({ legRadius: 1.5, warnings: ["narrowed"] });
+  });
+
+  it("follows the model scale, and 0 stays 0", () => {
+    expect(latticeTowerScalePatch({ towerFaceTop: 16 }, 20).towerFaceTop).toBe(8);
+    expect(latticeTowerScalePatch({}, 160).towerFaceTop).toBe(0);
+  });
+
+  it.each([1, 2, 3])("stays one closed body whatever it narrows to (run %i)", (run) => {
+    const next = numbers(run * 6151);
+    const pick = <T,>(list: readonly T[]) => list[Math.floor(next() * list.length)];
+    let tried = 0;
+    while (tried < 50) {
+      const towerFace = 5 + next() * 95;
+      const fields: LatticeTowerFields = {
+        towerPart: pick(["section", "top"] as const), towerPlan: pick(LATTICE_TOWER_CHOICES.towerPlan), towerBracing: pick(LATTICE_TOWER_CHOICES.towerBracing),
+        towerFace, towerFaceTop: towerFace * next(), towerLeg: towerFace * (0.03 + next() * 0.3), towerBrace: towerFace * (0.02 + next() * 0.3),
+        towerHeight: towerFace * (0.3 + next() * 5), towerBay: towerFace * (0.5 + next()), towerEnd: pick([0, next() * 8]), towerTaper: towerFace * (0.1 + next() * 2), towerPin: pick([0, 2]),
+      };
+      if (latticeTowerLayout(fields).rods.length > 60) continue;
+      const name = JSON.stringify(fields);
+      const solid = solidOf(latticeTowerTriangles(fields));
+      expect([solid.status(), solid.decompose().length], name).toEqual(["NoError", 1]);
+      const { width, depth, height } = latticeTowerNaturalSize(fields);
+      const box = solid.boundingBox();
+      [[-width / 2, width / 2], [0, height], [-depth / 2, depth / 2]].forEach(([low, high], axis) => {
+        expect(Math.abs(box.min[axis] - low), `${name} axis ${axis}`).toBeLessThan(0.01);
+        expect(Math.abs(box.max[axis] - high), `${name} axis ${axis}`).toBeLessThan(0.01);
+      });
+      tried += 1;
+    }
+  }, 60_000);
+});
+
 describe("the lattice tower as a shape", () => {
   const asset = toolbarShapeAssets.find((entry) => entry.kind === "latticeTower")!;
   const tower = (fields: LatticeTowerFields = {}, place: Partial<WorkplaneShape> = {}) =>
     canonicalizeShape({ ...makeShapeFromAsset(asset, { x: 0, z: 0, elevation: 0 }, fields as never), id: "tower", ...place } as WorkplaneShape);
   const other: Required<LatticeTowerFields> = {
-    towerPart: "topPlate", towerPlan: "square", towerBracing: "cross", towerFace: 40, towerLeg: 5, towerBrace: 2, towerHeight: 90, towerBay: 20, towerEnd: 9, towerTaper: 30,
-    towerPlate: 4, towerMargin: 9, towerBolt: 4, towerPipe: 8, towerPipeWall: 2, towerPipeLength: 20, towerPin: 2.5, towerPinLength: 7, towerPlay: 0.4, towerScale: 87.1, towerMinRod: 0.6,
+    towerPart: "topPlate", towerPlan: "square", towerBracing: "cross", towerFace: 40, towerFaceTop: 25, towerLeg: 5, towerBrace: 2, towerHeight: 90, towerBay: 20, towerEnd: 9, towerTaper: 30,
+    towerPlate: 4, towerMargin: 9, towerBolt: 4, towerPipe: 8, towerPipeWall: 2, towerPipeLength: 20, towerPin: 2.5, towerPinLength: 7, towerPlay: 0.4, towerReach: 55, towerBracketHeight: 7, towerScale: 87.1, towerMinRod: 0.6,
   };
 
   it("lies among the building parts at the size its settings give and has its place in the guide", () => {
@@ -326,7 +488,7 @@ describe("the lattice tower as a shape", () => {
   it("keeps the middle of its foot in place when a setting or the part changes, also turned and lying", () => {
     for (const place of [{}, { rotation: 35, x: 12, z: -7, elevation: 40 }, { rotationX: 90, elevation: 3 }] as Partial<WorkplaneShape>[]) {
       const before = tower({}, place);
-      for (const change of [{ towerHeight: 170 }, { towerPlan: "square" }, { towerPart: "basePlate" }, { towerPin: 0 }] as LatticeTowerFields[]) {
+      for (const change of [{ towerHeight: 170 }, { towerPlan: "square" }, { towerFaceTop: 18 }, { towerPart: "basePlate" }, { towerPin: 0 }] as LatticeTowerFields[]) {
         const after = canonicalizeShape({ ...before, ...latticeTowerSettingsPatch(before, change) });
         const back = canonicalizeShape({ ...after, ...latticeTowerSettingsPatch(after, Object.fromEntries(Object.keys(change).map((key) => [key, before[key as keyof WorkplaneShape]]))) });
         for (const key of ["x", "z", "elevation", "width", "depth", "height"] as const) expect(back[key] ?? 0, `${JSON.stringify(place)} ${JSON.stringify(change)} ${key}`).toBeCloseTo(before[key] ?? 0, 4);

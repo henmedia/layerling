@@ -69,7 +69,7 @@ describe("the building brick in the settings panel", () => {
     const { panel } = mount("brick", { brickPlay: 0.15 }, () => {}, (fit) => fits.push(fit));
     expect(button(panel)!.textContent).toBe("Use this fit for all bricks");
     act(() => button(panel)!.click());
-    expect(fits).toEqual([{ play: 0.15, under: null, pins: null, wall: null }]);
+    expect(fits).toEqual([{ play: 0.15, under: null, pins: null, bore: null, wall: null }]);
     act(() => root?.unmount());
     expect(button(mount("brick", { locked: true }, () => {}, () => {}).panel)!.disabled).toBe(true);
     act(() => root?.unmount());
@@ -164,15 +164,15 @@ describe("the building brick in the settings panel", () => {
     const order = (id: string, fields: Partial<WorkplaneShape> = {}) => {
       const names = [...mount(id, fields).panel.querySelectorAll<HTMLElement>("label")].map((label) => label.querySelector(".range-property-name, span")?.textContent ?? "");
       act(() => root?.unmount());
-      const wanted = ["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"];
+      const wanted = ["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"];
       const fits = names.filter((name) => wanted.includes(name));
       expect(names.slice(names.indexOf(fits[0])), id).toEqual(fits);
       return fits;
     };
     expect(order("brick")).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
     expect(order("brick", { brickScale: "free", brickPitch: 20 })).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
-    expect(order("brick", { brickPlayUnder: 0, brickPlayPins: -0.1, brickWall: 1.45 })).toEqual(["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"]);
-    expect(order("brick-undersideHole")).toEqual(["Fit of the tubes (mm)", "Fit of the pins (mm)", "Wall thickness (mm)"]);
+    expect(order("brick", { brickPlayUnder: 0, brickPlayPins: -0.1, brickWall: 1.45 })).toEqual(["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
+    expect(order("brick-undersideHole")).toEqual(["Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
     // These have walls but nothing in the hollow that grips, so there is no switch the thickness could wait for.
     for (const [id, fields] of [["brick", { brickLength: 1, brickWidth: 1 }], ["brick-arch", {}], ["brick-door", {}], ["brick-undersideHole", { brickLength: 1, brickWidth: 1 }]] as const) {
       expect(order(id, fields), id).toEqual(["Fit (mm)", "Wall thickness (mm)"]);
@@ -185,6 +185,42 @@ describe("the building brick in the settings panel", () => {
     type(field(set, "Wall thickness (mm)"), "1.2");
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0.15 });
     for (const key of ["brickWall", "brickPlayUnder", "brickPlayPins"]) expect(patches.at(-1)).toHaveProperty(key, undefined);
+  });
+
+  it("sets the fit inside the tubes, on every part a stud can sit in from below (Discussion #1865)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const label = "Fit inside the tubes (mm)";
+    const own = (panel: HTMLElement) => [...panel.querySelectorAll<HTMLLabelElement>("label")].find((row) => row.textContent === "Own fit underneath")?.querySelector<HTMLInputElement>("input");
+    const open = (id: string, fields: Partial<WorkplaneShape> = {}) => mount(id, fields, (patch) => patches.push(patch)).panel;
+    const close = () => act(() => root?.unmount());
+    // It waits for the switch, starts at 0 whatever the other fits are, and moves nothing else.
+    expect(rowNamed(open("brick", { brickPlay: 0.1 }), label)).toBeUndefined();
+    close();
+    const set = open("brick", { brickPlay: 0.1, brickPlayUnder: 0.15, brickPlayPins: 0.15 });
+    expect(Number(field(set, label).value)).toBe(0);
+    type(field(set, label), "0.2");
+    expect(patches.at(-1)).toMatchObject({ brickPlay: 0.1, brickPlayUnder: 0.15, brickPlayPins: 0.15, brickPlayBore: 0.2 });
+    close();
+    // One that is set shows without another, and goes with the switch and at 0.
+    const alone = open("brick", { brickPlayBore: 0.2 });
+    expect(own(alone)!.checked).toBe(true);
+    type(field(alone, label), "0");
+    expect(patches.at(-1)).toHaveProperty("brickPlayBore", undefined);
+    act(() => own(alone)!.click());
+    expect(patches.at(-1)).toHaveProperty("brickPlayBore", undefined);
+    close();
+    // A round part of a single stud has only its socket: no switch, but the field.
+    const round = open("brick", { brickType: "round", brickLength: 1, brickWidth: 1 });
+    expect(own(round)).toBeUndefined();
+    type(field(round, label), "-0.1");
+    expect(patches.at(-1)).toMatchObject({ brickPlayBore: -0.1 });
+    close();
+    // Pins only, and a fit kept from a wider brick: nothing to set and no switch turned on by it.
+    const narrow = open("brick", { brickWidth: 1, brickPlayBore: 0.2 });
+    expect(rowNamed(narrow, label)).toBeUndefined();
+    expect(own(narrow)!.checked).toBe(false);
+    close();
+    expect(rowNamed(open("brick", { brickType: "axleHole", brickPlayUnder: 0.1 }), label)).toBeUndefined();
   });
 
   it("makes the brick fit test in the brick's own scale, from a locked brick too (Discussion #2995)", () => {

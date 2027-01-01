@@ -66,17 +66,18 @@ const names = (panel: HTMLElement) => rows(panel).map((row) => row.querySelector
 describe("the lattice tower in the settings panel", () => {
   it("shows a section's rows, its choices and how high its bays come out", () => {
     const panel = mount();
-    expect(names(panel)).toEqual(["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Pin thickness", "Pin length", "Play"]);
-    expect([...selectNamed(panel, "Part")!.options].map((option) => option.textContent)).toEqual(["Section", "Top section", "Base plate", "Top plate"]);
+    expect(names(panel)).toEqual(["Own scale 1 :", "Leg spacing", "Leg spacing at the top", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Pin thickness", "Pin length", "Play"]);
+    expect([...selectNamed(panel, "Part")!.options].map((option) => option.textContent)).toEqual(["Section", "Top section", "Base plate", "Top plate", "Wall bracket"]);
     expect([...selectNamed(panel, "Ground plan")!.options].map((option) => option.textContent)).toEqual(["Triangle, three legs", "Square, four legs"]);
     expect([...selectNamed(panel, "Bracing")!.options].map((option) => option.textContent)).toEqual(["Rungs and diagonals", "Crossed", "Zigzag"]);
     expect(hint(panel, "Bay height")).toBe("Bays: 4, each 27 mm high.");
   });
 
   it.each([
-    ["top", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Height of the leaning legs", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
+    ["top", ["Own scale 1 :", "Leg spacing", "Leg spacing at the top", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Height of the leaning legs", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
     ["basePlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Bolt holes", "Pin thickness", "Pin length", "Play"]],
     ["topPlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
+    ["wallBracket", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Distance from the wall", "Bracket height", "Plate thickness", "Plate edge", "Bolt holes", "Play"]],
   ] as const)("shows the rows of the part %s", (towerPart, wanted) => {
     expect(names(mount({ towerPart }))).toEqual(wanted);
   });
@@ -89,6 +90,14 @@ describe("the lattice tower in the settings panel", () => {
     act(() => root?.unmount());
     container?.remove();
     expect(hint(mount({ towerPart: "basePlate", towerMargin: 2 }), "Bolt holes")).toBe("There is no room for the bolt holes: they need a wider plate edge.");
+    act(() => root?.unmount());
+    container?.remove();
+    expect(hint(mount({ towerPart: "wallBracket", towerBracketHeight: 3 }), "Bolt holes")).toBe("There is no room for the bolt holes: they need a wider plate edge or a higher bracket.");
+    act(() => root?.unmount());
+    container?.remove();
+    // The bracket has no pins, but its rings still have their play.
+    expect(names(mount({ towerPart: "wallBracket", towerPin: 0 }))).toContain("Play");
+    expect(selectNamed(container!, "Ground plan")).toBeUndefined();
     act(() => root?.unmount());
     container?.remove();
     const bare = names(mount({ towerPin: 0 }));
@@ -121,6 +130,28 @@ describe("the lattice tower in the settings panel", () => {
     type(field(panel, "Own scale 1 :"), "87.1");
     expect(patches.at(-1)!.towerScale).toBeCloseTo(87.1);
     expect(patches.at(-1)!.towerFace).toBeCloseTo(300 / 87.1);
+  });
+
+  it("narrows the tower towards the top, and follows the foot's spacing again at its end (#3259)", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const again = (fields: Partial<WorkplaneShape>) => {
+      act(() => root?.unmount());
+      container?.remove();
+      return mount(fields, (patch) => patches.push(patch));
+    };
+    const top = "Leg spacing at the top";
+    let panel = again({});
+    expect(Number(field(panel, top).value)).toBe(30);
+    type(field(panel, top), "24");
+    expect(patches.at(-1)).toMatchObject({ towerFaceTop: 24, width: 34, height: 126 });
+    panel = again({ towerFaceTop: 24 });
+    expect(Number(field(panel, top).value)).toBe(24);
+    type(field(panel, top), "30");
+    expect(patches.at(-1)).toMatchObject({ towerFaceTop: 0 });
+    // A foot made narrower than the top takes the top along.
+    expect(Number(field(again({ towerFace: 20, towerFaceTop: 24 }), top).value)).toBe(20);
+    expect(hint(again({ towerFaceTop: 5, towerHeight: 20 }), top)).toBe("The legs lean 30° at most, so they stand 10 mm apart at the top.");
+    expect(hint(again({ towerFaceTop: 10 }), "Pin thickness")).toBe("The legs lean too much for the pins: they need shorter pins, thicker legs or a wider top.");
   });
 
   it("sends a setting with the box that fits it", () => {

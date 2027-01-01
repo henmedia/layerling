@@ -105,10 +105,10 @@ describe("the pins' own fit and the wall thickness", () => {
   it("are handed to all bricks and kept for new ones", () => {
     const from = brickSettings({ brickPlay: 0, brickPlayUnder: 0, brickPlayPins: -0.05, brickWall: 1.5 });
     const fit = brickFitOf(from);
-    expect(fit).toEqual({ play: 0, under: 0, pins: -0.05, wall: 1.5 });
+    expect(fit).toEqual({ play: 0, under: 0, pins: -0.05, bore: null, wall: 1.5 });
     // A single stud has walls to hand on, but no pins.
     expect(brickFitOf(brickSettings({ brickLength: 1, brickWidth: 1, brickWall: 1.5 }))).toEqual({ play: 0, wall: 1.5 });
-    expect(brickFitOf(brickSettings({ brickType: "undersideHole", brickPlayPins: 0.1 }))).toEqual({ under: 0, pins: 0.1, wall: null });
+    expect(brickFitOf(brickSettings({ brickType: "undersideHole", brickPlayPins: 0.1 }))).toEqual({ under: 0, pins: 0.1, bore: null, wall: null });
     const [change] = brickFitChanges([brick({ id: "a" })], fit);
     expect(change.patch).toMatchObject({ brickPlayPins: -0.05, brickWall: 1.5 });
     expect(brickFitChanges([brick({ id: "a", ...from })], fit)).toEqual([]);

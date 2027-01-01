@@ -35,7 +35,7 @@ function checkPictureSetting(
 
 /**
  * Texts that stand in the scene of a state while the stored design keeps them once: one's own height picture of a
- * texture or a vase, and the paint of a finely painted body. Without this every step of a design with such a picture
+ * texture or a vase, a lithophane's photo, and the paint of a finely painted body. Without this every step of a design with such a picture
  * seemed to take a megabyte of its own, and "Delete the largest steps" took the whole history. What an edge step keeps
  * is no part of the scene (rememberedResources).
  */
@@ -49,7 +49,13 @@ function textsKeptOnce(shapes: readonly WorkplaneShape[], found: (key: string, b
         checkPictureSetting(layers[j] as { imageOwn?: unknown; patternImage?: unknown }, found);
       }
     }
-    if (shape.vase) checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
+    if (shape.vase) {
+      checkPictureSetting(shape.vase as { imageOwn?: unknown; patternImage?: unknown }, found);
+      // The photos in a lampshade's wall.
+      const photos = (shape.vase as { photoWall?: { photos?: readonly { photo?: unknown }[] } | null }).photoWall?.photos;
+      if (Array.isArray(photos)) for (const { photo } of photos) if (photo) checkPictureSetting({ imageOwn: photo }, found);
+    }
+    if (shape.lithophane?.photo) checkPictureSetting({ imageOwn: shape.lithophane.photo }, found);
     if (shape.paint?.length) {
       for (const { strokes, chars } of paintFileParts(shape.paint).files) found(`paint:${objectResourceSignature(strokes).fingerprint}`, chars * 2);
     }

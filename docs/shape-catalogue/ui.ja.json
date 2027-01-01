@@ -18,6 +18,7 @@
  "noteArchPart": "スタイルと型は「{t:shape.archPart}」カードで選びます。このカードでは壁の開口も追加できます。",
  "windowIconTag": "専用のウィンドウで SVG、PNG、JPG ファイルから作り、その後「{t:iconTag.title}」カードで調整します。",
  "windowQrCode": "専用のウィンドウでテキストから作ります。",
+ "windowLightLetters": "専用のウィンドウで、テキスト、平たい立体、または SVG ファイルから作ります。「テキストと設定を変更」でもう一度ウィンドウが開きます。",
  "windowToolInsert": "専用のウィンドウで工具の写真や図面から作り、Gridfinity または普通の箱の土台にのせます。「{t:toolInsert.edit}」でウィンドウをもう一度開けます。",
  "boardWithCamera": "「{t:sbcBoard.board}」がカメラ付きのもの",
  "upThroughLid": "リボンケーブル、ピンヘッダー、カメラレンズをふたから上に出す：{on}",

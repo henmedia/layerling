@@ -5,6 +5,7 @@ import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { GridEyeIcon } from "@/components/GridEyeIcon";
 import { FocusModeBar } from "@/components/workplane/FocusModeBar";
 import { FavoriteContextMenu, FavoritesFloatingBar, FavoritesRibbonGroup, TOUCH_HOLD_MS, TOUCH_SLOP, type FavoriteItem, type FavoriteMenuState } from "@/components/workplane/FavoritesBar";
+import { RibbonGroupMenu, ribbonGroupNeighbours, type RibbonGroupMenuState } from "@/components/workplane/RibbonGroupMenu";
 import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
@@ -33,11 +34,12 @@ import { useBrandLogoSrc } from "@/lib/useBrandLogoSrc";
 import { useSimpleMode } from "@/lib/useSimpleMode";
 import { simpleModeKeepsShape, simpleModeKeepsTool } from "@/lib/simpleMode";
 import { getEditorProfile, profileToolVisible } from "@/lib/editorProfile";
-import { ribbonGroupShown, setRibbonLayout, shownInRibbon, useRibbonHidden } from "@/lib/ribbonHidden";
+import { useRibbonMore } from "@/lib/ribbonMore";
+import { ribbonGroupShown, setRibbonLayout, shownInRibbon, takenOutOfRibbon, useRibbonHidden } from "@/lib/ribbonHidden";
 import { ribbonSectionOrders, sketchRibbonSectionOrders, useRibbonOrder } from "@/lib/ribbonOrder";
 import { ribbonToolOrderFor, sortByRibbonToolOrder, useRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { ribbonCollapsePriority, ribbonFoldOf, useRibbonFold } from "@/lib/ribbonFold";
-import { ribbonLabel } from "@/lib/ribbonLabel";
+import { ribbonLabel, withoutBreaks } from "@/lib/ribbonLabel";
 import { normalizePolygonSides, normalizeStarInnerPercent, SKETCH_POLYGON_MAX_SIDES, SKETCH_POLYGON_MIN_SIDES, SKETCH_STAR_MAX_INNER_PERCENT, SKETCH_STAR_MIN_INNER_PERCENT } from "@/lib/sketchPrimitives";
 import { SketchBoltCircleIcon, SketchEllipseIcon, SketchHalfCircleIcon, SketchPieSliceIcon, ToolbarAlignIcon, ToolbarMoldIcon, ToolbarAttachmentsIcon, ToolbarBuildPlatesIcon, ToolbarCenterOnWorkplaneIcon, ToolbarChamferIcon, ToolbarCaretDownIcon, ToolbarAdapterIcon, ToolbarCookieCutterIcon, ToolbarFlexiIcon, ToolbarJigsawIcon, ToolbarLidIcon,
   ToolbarCableChannelIcon, ToolbarMouldingIcon, ToolbarRuinIcon, ToolbarCopyIcon, ToolbarDuplicateIcon, ToolbarDropToWorkplaneIcon, ToolbarBundleIcon, ToolbarGroupIcon, ToolbarGuideIcon, ToolbarHideSelectedIcon, ToolbarHomeIcon, ToolbarNewDesignIcon, ToolbarImportIcon, ToolbarIntersectionIcon,ToolbarClearanceIcon, ToolbarPrintCheckIcon, ToolbarLayerCheckIcon, ToolbarBlendIcon, ToolbarHullIcon, ToolbarLoftSketchesIcon, ToolbarKeyboardIcon, ToolbarFilletIcon, ToolbarHistoryIcon, ToolbarHollowIcon, ToolbarOffsetIcon, ToolbarCutOutIcon, ToolbarPunchIcon, ToolbarDeleteFaceIcon, ToolbarSimplifyIcon, ToolbarMakeExactIcon, ToolbarSurfaceTextureIcon, ToolbarPaintIcon, ToolbarMirrorIcon, ToolbarRotationPivotIcon, ToolbarPatternIcon, ToolbarHolePatternIcon, ToolbarFaceToolIcon, ToolbarSupportRibIcon, ToolbarStencilBridgeIcon, ToolbarConstructionLineIcon, ToolbarMiddleLineIcon, ToolbarLayFlatIcon, ToolbarMateFacesIcon, ToolbarNoteIcon, ToolbarSplitIcon, ToolbarPasteIcon, ToolbarRedoIcon, ToolbarSnapGridIcon, ToolbarSettingsIcon, ToolbarShapeAddIcon, ToolbarTrashIcon, ToolbarUngroupIcon, ToolbarUndoIcon, ToolbarVectorExportIcon } from "../icons";
@@ -59,7 +61,7 @@ import { archPartEntryPartCount } from "@/lib/archPartShape";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import type { TopPanel } from "./TopActionPanel";
-import { useToolbarCollapse } from "./useToolbarCollapse";
+import { CLOSE_FOLDED_GROUPS_EVENT, useToolbarCollapse } from "./useToolbarCollapse";
 import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
 import { clickIfWiggle, noteDragStart } from "@/lib/wiggleClick";
 
@@ -419,6 +421,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   onThreadInsert,
   threadInsertActive,
   onMagnetPocket,
+  onDrillJig,
   canHolePattern,
   onFaceTool,
   faceToolActive,
@@ -665,6 +668,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   threadInsertActive: boolean;
   /** The magnet pocket tool: the thread insert's spot and check, for a magnet's pocket (magnetPocketGeometry.ts). */
   onMagnetPocket: () => void;
+  /** The drilling jig: a printed plate that guides the drill, from the same spots or a face's own holes (drillJig.ts). */
+  onDrillJig: () => void;
   canHolePattern: boolean;
   onFaceTool: () => void;
   faceToolActive: boolean;
@@ -982,6 +987,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       // "Recently used" as a shape put in is.
       if (canHolePattern || threadInsertActive || !hasSelection) {
         if (shape.id === "magnetPocket") onMagnetPocket();
+        else if (shape.id === "drillJig") onDrillJig();
         else onThreadInsert();
         storeRecentShape(shape.id);
         closeShapesAfterPick();
@@ -1008,25 +1014,35 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   const simpleMode = useSimpleMode();
   // Buttons and groups taken out of the ribbon in the settings (#1519); the command search and the keys still have them.
   const ribbonHidden = useRibbonHidden();
+  const ribbonMore = useRibbonMore();
   // Favourites (Discussion #2327): tools of any group, gathered in a group of their own or in a bar over the view.
   const favorites = useFavoriteTools();
   // Taken out like any group (Discussion #2809), in the ribbon and as a floating bar; the shape library keeps its favourites.
   const favoritesGroupShown = ribbonGroupShown("favorites", ribbonHidden);
   const [favoriteMenu, setFavoriteMenu] = useState<FavoriteMenuState | null>(null);
   const closeFavoriteMenu = useCallback(() => setFavoriteMenu(null), []);
+  const [groupMenu, setGroupMenu] = useState<RibbonGroupMenuState | null>(null);
+  const closeGroupMenu = useCallback(() => setGroupMenu(null), []);
   // Preview and presentation hide the toolbar via CSS: close any open menus so hidden menus do not swallow Escape
   // and the portaled favourite context menu does not float over the view. A pinned shapes panel stays pinned for return.
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
   useEffect(() => {
-    if (historyViewActive) setFavoriteMenu(null);
+    if (!historyViewActive) return;
+    setFavoriteMenu(null);
+    setGroupMenu(null);
   }, [historyViewActive]);
+  // The group's menu belongs to the 3D ribbon: left, it is gone, not shown again on the way back.
+  useEffect(() => {
+    if (toolbarMode !== "geometry") setGroupMenu(null);
+  }, [toolbarMode]);
   useEffect(() => {
     if (!viewMode) return;
     if (!shapesPinnedRef.current) setShapesOpen(false);
     setVisibilityOpen(false);
     setSketchSvgMenuOpen(false);
     setFavoriteMenu(null);
+    setGroupMenu(null);
   }, [viewMode]);
   /** A finger held on a button or a shape: let go without moving, it opens the favourites menu as a right click does. */
   const longPressRef = useRef<{ pointerId: number; x: number; y: number; timer: number; held: boolean; moved: boolean; target: HTMLElement } | null>(null);
@@ -1295,7 +1311,8 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   // The simple mode (#695) shows the tools of a workshop only; the others stay in the lists the command search and the keys read.
   const profile = getEditorProfile();
   const availableInRibbon = (id: string) => profileToolVisible(profile, id, !simpleMode || simpleModeKeepsTool(id));
-  const shownLayoutTools = <T extends { id: string }>(tools: T[]) => shownInRibbon(tools.filter(({ id }) => availableInRibbon(id)), ribbonHidden);
+  const availableTools = <T extends { id: string }>(tools: readonly T[]) => tools.filter(({ id }) => availableInRibbon(id));
+  const shownLayoutTools = <T extends { id: string }>(tools: readonly T[]) => shownInRibbon(availableTools(tools), ribbonHidden);
   const shownShapeAssets = simpleMode ? libraryShapeAssets.filter((shape) => simpleModeKeepsShape(shape.id)) : libraryShapeAssets;
   const leftTools = [
     { id: "copy", label: t("editor.tool.copy"), icon: ToolbarCopyIcon, action: onCopy, enabled: hasSelection, needs: need("selection") },
@@ -1839,6 +1856,22 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   // command search and its key, from the spot where the group would stand.
   const shapesTools = [{ id: "shapes-panel", label: t("editor.addShape") }];
   const shapesInRibbon = ribbonGroupShown("shapes", ribbonHidden, shownInRibbon(shapesTools, ribbonHidden));
+  /**
+   * The arrow at the lower edge of a group that has buttons taken out, and the box with them (#3319); useToolbarCollapse
+   * opens and shuts it. It stands inside the group's tools, so a folded group shows it at the edge of its opened box. Its
+   * buttons are there all the time, unseen, as a folded group's are. The simple mode takes buttons away by itself: no arrow.
+   */
+  const moreBox = <T extends { id: string }>(label: string, tools: readonly T[], render: (tool: T) => ReactNode) => {
+    const takenOut = simpleMode || !ribbonMore ? [] : takenOutOfRibbon(tools, ribbonHidden);
+    if (takenOut.length === 0) return null;
+    const hint = t("editor.group.takenOutHint", { group: label });
+    return (
+      <span className="toolbar-more" data-more>
+        <button className="toolbar-more-tab" type="button" aria-label={hint} title={hint} aria-expanded={false} data-more-trigger />
+        <span className="toolbar-more-box" role="group" aria-label={hint} data-more-box>{takenOut.map(render)}</span>
+      </span>
+    );
+  };
   // The File group's three buttons, in the order set for the group (#1519).
   const renderFileButton = (tool: { id: string }) => {
     if (tool.id === "import") {
@@ -1965,16 +1998,39 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       ),
     }];
   }) : [];
+  // The group's own menu (Discussion #3227) opens on its name and, folded, on its one button; on the free space of a
+  // group too. The simple mode keeps the ribbon as it is.
+  const openGroupMenu = (element: Element, x: number, y: number) => {
+    const section = element.closest<HTMLElement>(".toolbar-section[data-group]");
+    const group = section?.dataset.group;
+    const content = toolbarContentRef.current;
+    if (!section || !group || !content) return;
+    const shown = Array.from(content.querySelectorAll<HTMLElement>(".toolbar-section[data-group]:not(.out-of-ribbon)"), (one) => one.dataset.group!);
+    const name = section.querySelector<HTMLElement>(":scope > .toolbar-section-label")?.textContent ?? group;
+    setFavoriteMenu(null);
+    // A folded group under the pointer neither opens nor stays open beneath the menu.
+    content.dispatchEvent(new Event(CLOSE_FOLDED_GROUPS_EVENT));
+    setGroupMenu({ group, label: withoutBreaks(name), x, y, ...ribbonGroupNeighbours(ribbonOrder, shown, group) });
+  };
   const onToolbarContextMenu = (event: ReactMouseEvent) => {
     if (toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
     const target = event.target.closest<HTMLElement>("[data-favorite-id]");
     const id = target?.dataset.favoriteId;
-    if (!target || !id) return;
+    if (!target || !id) {
+      const groupPlace = event.target.matches(".toolbar-section, .toolbar-section-tools, .action-buttons") || event.target.closest(".toolbar-section-label, [data-collapse-trigger], [data-more-trigger]");
+      if (simpleMode || !groupPlace || !event.target.closest(".toolbar-section[data-group]")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (longPressRef.current || longPressFiredRef.current) return;
+      openGroupMenu(event.target, event.clientX, event.clientY);
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     // Android Chrome sends a context menu while the finger still lies on a favourite: the long press opens the menu
     // once the finger is let go, and a favourite held to be moved must not get a menu over the bar in between.
     if (longPressRef.current || longPressFiredRef.current) return;
+    setGroupMenu(null);
     setFavoriteMenu({ id, label: favoriteLabels[id] ?? target.getAttribute("aria-label") ?? id, x: event.clientX, y: event.clientY, inBar: Boolean(target.closest("[data-favorite-slot]")) });
   };
 
@@ -1987,7 +2043,9 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
     onPointerDownCapture: (event: ReactPointerEvent) => {
       endLongPress();
       if (event.pointerType !== "touch" || toolbarMode !== "geometry" || !(event.target instanceof Element)) return;
-      const target = event.target.closest<HTMLElement>("[data-favorite-id]");
+      // A held favourite first; else a group's name or folded button (not the favourites' name, which is dragged).
+      const target = event.target.closest<HTMLElement>("[data-favorite-id]")
+        ?? (simpleMode || event.target.closest(".favorites-section-grip") ? null : event.target.closest<HTMLElement>(".toolbar-section-label, [data-collapse-trigger], [data-more-trigger]"));
       if (!target) return;
       const press = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, timer: 0, held: false, moved: false, target };
       press.timer = window.setTimeout(() => { press.held = true; }, TOUCH_HOLD_MS);
@@ -2005,9 +2063,12 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       endLongPress();
       if (!press.held || press.moved) return;
       const id = press.target.dataset.favoriteId;
-      if (!id) return;
       longPressFiredRef.current = true;
       window.setTimeout(() => { longPressFiredRef.current = false; }, 400);
+      if (!id) {
+        openGroupMenu(press.target, press.x, press.y);
+        return;
+      }
       setFavoriteMenu({ id, label: favoriteLabels[id] ?? press.target.getAttribute("aria-label") ?? id, x: press.x, y: press.y, inBar: Boolean(press.target.closest("[data-favorite-slot]")) });
     },
     onPointerCancelCapture: endLongPress,
@@ -2041,6 +2102,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   return (
     <div className="secondary-toolbar" onContextMenu={onToolbarContextMenu} {...longPressHandlers}>
       {favoriteMenu ? <FavoriteContextMenu menu={favoriteMenu} favorites={favorites} onClose={closeFavoriteMenu} /> : null}
+      {groupMenu && toolbarMode === "geometry" ? <RibbonGroupMenu menu={groupMenu} onClose={closeGroupMenu} /> : null}
       {favoritesGroupShown && favorites.floating && favoriteItems.length > 0 ? <FavoritesFloatingBar items={favoriteItems} favorites={favorites} anchor={toolbarContentRef.current} /> : null}
       {paletteOpen ? <CommandPalette commands={buildPaletteCommands()} onClose={() => setPaletteOpen(false)} /> : null}
       <div className="toolbar-title-row">
@@ -2172,14 +2234,14 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
         <div className="toolbar-section" data-group="clipboard" {...foldProps("clipboard", 2)} style={{ order: sectionOrder.clipboard }} inert={historyViewActive}>
           <div className="toolbar-section-label" title={t("editor.group.clipboard")} {...ribbonLabel(t("editor.group.clipboard"))} />
           {collapseBox(t("editor.group.clipboard"), ToolbarPasteIcon)}
-          <div className="toolbar-section-tools">{clipboardShown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{clipboardShown.map(renderToolButton)}{moreBox(t("editor.group.clipboard"), ordered("clipboard", clipboardTools), renderToolButton)}</div>
         </div>
         ) : null}
         {ribbonGroupShown("history", ribbonHidden, historyShown) ? (
         <div className="toolbar-section" data-group="history" {...foldProps("history", 3)} style={{ order: sectionOrder.history }}>
           <div className="toolbar-section-label" title={t("editor.group.history")} {...ribbonLabel(t("editor.group.history"))} />
           {collapseBox(t("editor.group.history"), ToolbarUndoIcon, historyShown.find((tool) => tool.id === "undo"))}
-          <div className="toolbar-section-tools">{historyShown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{historyShown.map(renderToolButton)}{moreBox(t("editor.group.history"), availableTools(ordered("history", leftTools.slice(4))), renderToolButton)}</div>
         </div>
         ) : null}
         <div className={`toolbar-section toolbar-shapes-section${shapesInRibbon ? "" : " out-of-ribbon"}`} data-group="shapes" style={{ order: sectionOrder.shapes }} ref={shapesMenuRef} inert={historyViewActive} {...shapesHoverProps}>
@@ -2284,6 +2346,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
                 </button>
               ) : null}
             </span>
+            {moreBox(t("editor.group.visibility"), ordered("visibility", visibilityTools), renderToolButton)}
           </div>
           {visibilityOpen ? (
             <div
@@ -2379,28 +2442,28 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
         <div className="toolbar-section" data-group="combine" {...foldProps("combine", 6)} style={{ order: sectionOrder.combine }}>
           <div className="toolbar-section-label" title={t("editor.group.combine")} {...ribbonLabel(t("editor.group.combine"))} />
           {collapseBox(t("editor.group.combine"), ToolbarGroupIcon)}
-          <div className="toolbar-section-tools">{combineShown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{combineShown.map(renderToolButton)}{moreBox(t("editor.group.combine"), availableTools(ordered("combine", combineTools)), renderToolButton)}</div>
         </div>
         ) : null}
         {modifyGroups.map((entry) => ribbonGroupShown(entry.group, ribbonHidden, entry.shown) ? (
         <div key={entry.group} className="toolbar-section" data-group={entry.group} data-collapse={foldProps(entry.group, entry.priority)["data-collapse"]} data-fold={foldProps(entry.group, entry.priority)["data-fold"]} style={{ order: sectionOrder[entry.group] }}>
           <div className="toolbar-section-label" title={entry.label} {...ribbonLabel(entry.label)} />
           {collapseBox(entry.label, MODIFY_SECTION_ICONS[entry.section])}
-          <div className="toolbar-section-tools">{entry.shown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{entry.shown.map(renderToolButton)}{moreBox(entry.label, availableTools(ordered(entry.group, entry.tools)), renderToolButton)}</div>
         </div>
         ) : null)}
         {ribbonGroupShown("arrange", ribbonHidden, arrangeShown) ? (
         <div className="toolbar-section" data-group="arrange" {...foldProps("arrange", 4)} style={{ order: sectionOrder.arrange }}>
           <div className="toolbar-section-label" title={t("editor.group.arrange")} {...ribbonLabel(t("editor.group.arrange"))} />
           {collapseBox(t("editor.group.arrange"), ToolbarAlignIcon)}
-          <div className="toolbar-section-tools">{arrangeShown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{arrangeShown.map(renderToolButton)}{moreBox(t("editor.group.arrange"), availableTools(ordered("arrange", arrangeTools)), renderToolButton)}</div>
         </div>
         ) : null}
         {ribbonGroupShown("print", ribbonHidden, printShown) ? (
         <div className="toolbar-section" data-group="print" {...foldProps("print", 4.5)} style={{ order: sectionOrder.print }}>
           <div className="toolbar-section-label" title={t("editor.group.print")} {...ribbonLabel(t("editor.group.print"))} />
           {collapseBox(t("editor.group.print"), ToolbarPrintCheckIcon)}
-          <div className="toolbar-section-tools">{printShown.map(renderToolButton)}</div>
+          <div className="toolbar-section-tools">{printShown.map(renderToolButton)}{moreBox(t("editor.group.print"), availableTools(ordered("print", printTools)), renderToolButton)}</div>
         </div>
         ) : null}
       </div>
@@ -2410,6 +2473,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
         {collapseBox(t("editor.group.file"), ToolbarVectorExportIcon)}
         <div className="action-buttons">
           {fileShown.map(renderFileButton)}
+          {moreBox(t("editor.group.file"), fileTools, renderFileButton)}
         </div>
       </div>
       ) : null}

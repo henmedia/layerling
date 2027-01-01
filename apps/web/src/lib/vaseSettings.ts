@@ -1,3 +1,4 @@
+import { normalizeShadePhotos, shadePhotosForBuild, shadePhotosKey } from "@/lib/lithophane/shade";
 import { DEFAULTS, LIMITS as VASE_LIMITS, normalizeParams, type VaseSettings } from "@/lib/vase/vase-geometry.mjs";
 import { ownPictureKey } from "@/lib/vase/vase-own-picture.mjs";
 
@@ -12,7 +13,10 @@ export const DEFAULT_VASE_SIZE = { width: DEFAULTS.diameter, depth: DEFAULTS.dia
 
 /** Complete and limited settings; what the core does not know falls away. */
 export function normalizeVaseSettings(input: unknown): VaseSettings {
-  return normalizeParams(input ?? {});
+  const vase = normalizeParams(input ?? {});
+  // The core carries the photos of a lampshade along as they come; here they are completed.
+  if (vase.photoWall) vase.photoWall = normalizeShadePhotos(vase.photoWall);
+  return vase;
 }
 
 /**
@@ -47,7 +51,7 @@ export function vaseDraftBuild(id: string | undefined) {
 export function vaseSettingsInFrame(settings: unknown, width: number, depth: number, height: number, draft = false): VaseSettings {
   const vase = normalizeVaseSettings(settings);
   const body = vase.legMode === "angeformt" ? Math.max(20, height - vase.legHeight) : height;
-  return normalizeParams({ ...vase, height: body, diameter: Math.max(width, depth), ...(draft ? { quality: "entwurf" } : {}) });
+  return normalizeParams({ ...vase, height: body, diameter: Math.max(width, depth), photoWall: shadePhotosForBuild(vase.photoWall), ...(draft ? { quality: "entwurf" } : {}) });
 }
 
 /** The settings that differ from the defaults: what makes this vase this vase. */
@@ -57,7 +61,7 @@ export function vaseSettingsChanges(settings: unknown): Partial<VaseSettings> {
   (Object.keys(full) as (keyof VaseSettings)[]).forEach((key) => {
     if (key === "height" || key === "diameter" || key === "vaseV2") return;
     // One's own picture is there or not; its grey values are not gone through for that.
-    if (key === "patternImage" ? full[key] !== null : JSON.stringify(full[key]) !== JSON.stringify(DEFAULTS[key])) changes[key] = full[key];
+    if (key === "patternImage" || key === "photoWall" ? full[key] !== null : JSON.stringify(full[key]) !== JSON.stringify(DEFAULTS[key])) changes[key] = full[key];
   });
   // Holes without their own middle hole and start angle read as settings from before those could be set (#2402), so
   // whoever sets the holes says both, even where they are the defaults.
@@ -102,7 +106,10 @@ export function parseVaseSettingsInput(value: unknown): Record<string, unknown> 
  * which are up to a third of a megabyte of text.
  */
 export function vaseSettingsKey(value: unknown): string {
-  return JSON.stringify(value, (key, entry: unknown) => (key === "patternImage" && entry && typeof entry === "object" ? `picture:${ownPictureKey(entry)}` : entry)) ?? "";
+  return JSON.stringify(value, (key, entry: unknown) => {
+    if (!entry || typeof entry !== "object") return entry;
+    return key === "patternImage" ? `picture:${ownPictureKey(entry)}` : key === "photoWall" ? `photos:${shadePhotosKey(entry)}` : entry;
+  }) ?? "";
 }
 
 /** Whether two vase settings build the same vase. */
@@ -116,7 +123,7 @@ export function vaseSettingsEqual(a: unknown, b: unknown) {
 export const VASE_PURPOSE_PROFILES: Record<string, readonly string[]> = {
   vase: ["flasche", "bauchig", "schale", "fass", "zylinder", "trichter", "gezeichnet"],
   topf: ["topfKlassik", "topfKuebel", "topfSchale", "zylinder", "trichter", "gezeichnet"],
-  lampe: ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "zylinder", "gezeichnet"],
+  lampe: ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "schirmEnden", "zylinder", "gezeichnet"],
 };
 
 /**

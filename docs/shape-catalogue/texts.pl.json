@@ -155,6 +155,10 @@
   "about": "Narzędzie, które wycina w zaznaczonej bryle gniazdo na magnes. Nie wstawia się go jako kształtu.",
   "example": "Osłona na magnesy, bez śrub."
  },
+ "drillJig": {
+  "about": "Narzędzie, które z miejsc lub otworów na zaznaczonej bryle robi płytkę z otworami prowadzącymi. Nie wstawia się go jako kształtu.",
+  "example": "Wiercenie w desce otworów pod drukowany uchwyt."
+ },
  "thread": {
   "about": "Pręt gwintowany, śruba, nakrętka lub otwór z gwintem.",
   "example": "Gałka M8 i pasujący otwór gwintowany."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "Łożysko ślizgowe w rozmiarach popularnych łożysk kulkowych: dwa pierścienie bez kulek, drukowane w jednym kawałku, obracające się w sobie.",
   "example": "Drukowane łożysko 608 do obracania szpuli na pręcie 8 mm."
+ },
+ "tyre": {
+  "about": "Opona do modelu auta, ciężarówki lub traktora, o wymiarach wyliczonych z prawdziwego rozmiaru opony i skali, z różnymi bieżnikami do wyboru.",
+  "example": "Opona terenowa 335/80 R20 w skali 1:16 do modelu ciężarówki."
+ },
+ "rim": {
+  "about": "Felga pasująca do opony: ramiona albo tarcza, z piastą, śrubami i otworem na oś.",
+  "example": "Felga pięcioramienna z sześciokątem 12 mm do auta RC."
  },
  "stepperMotor": {
   "about": "Silnik NEMA 17 w rzeczywistym rozmiarze.",
@@ -355,6 +367,10 @@
   "about": "Kod QR jako bryła do druku.",
   "example": "Dostęp do Wi-Fi dla gości."
  },
+ "lightLetters": {
+  "about": "Części świecącego napisu: dla każdej litery obudowa z miejscem na taśmę LED i jasna osłona na przód.",
+  "example": "Napis OPEN do witryny kawiarni."
+ },
  "star": {
   "about": "Gwiazda o 3 do 32 ramionach.",
   "example": "Czubek na choinkę."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "Ramka na zdjęcie z profilowaną listwą, miejscem na szybę i tył oraz otworami do zawieszenia.",
   "example": "Ramka na zdjęcie 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Zdjęcie jako cienka płytka, która pokazuje obraz, gdy prześwieca przez nią światło: płaska, wygięta, jako okrągła lampa albo jako lampion o czterech bokach.",
+  "example": "Zdjęcie rodzinne jako lampka nocna."
+ },
+ "lithophaneStand": {
+  "about": "Listwa ze szczeliną na płaską litofanię albo okrągła lub kwadratowa podstawa lampy, z miejscem na świeczkę LED (tealight) albo oprawkę E27 lub E14.",
+  "example": "Podstawka na płytkę ze zdjęciem na parapet."
  },
  "ruler": {
   "about": "Narzędzie pomiarowe, którego nigdy się nie eksportuje.",

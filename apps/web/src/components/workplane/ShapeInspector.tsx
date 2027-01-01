@@ -169,6 +169,7 @@ import {
   threadUsesInchPitch,
   threadsPerInchToPitch,
   type ThreadSettings, threadNutShape, threadGripFields, threadGripSettings, threadKnobNotchLimits, threadNutSizeLimits, threadWingWidthLimits } from "@/lib/threadGeometry";
+import { threadMeasuredText } from "@/lib/threadCounterpart";
 import { MAX_KNOB_LOBES, MIN_KNOB_LOBES } from "@/lib/threadOutline";
 import {
   DEFAULT_STAR_INNER_SIZE,
@@ -228,10 +229,13 @@ import { LATTICE_TOWER_CHOICES, LATTICE_TOWER_LIMITS, LATTICE_TOWER_THIN, lattic
 import { latticeTowerSettingsPatch } from "@/lib/latticeTowerEdit";
 import { DEFAULT_PANEL_SCALE_SHAFT_DIAMETER, DEFAULT_PANEL_SCALE_SLOT_WIDTH, PANEL_SCALE_LABELS_MAX_LENGTH, PANEL_SCALE_LIMITS, PANEL_SCALE_SIGNED_KEYS, PANEL_SCALE_TYPES, normalizePanelScaleLabels, normalizePanelScaleNumber, panelScaleWords, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, type PanelScaleFields, type PanelScaleNumberKey, type PanelScaleNumbers, type PanelScaleType } from "@/lib/panelScale";
 import { panelScaleSettingsPatch } from "@/lib/panelScaleEdit";
+import { isWheelKind, normalizeWheelNumber, normalizeWheelText, parseTyreDesignation, RIM_AXLES, RIM_BOLT_STYLES, RIM_FLANGES, RIM_HOLE_SHAPES, RIM_STYLES, TYRE_TREADS, WHEEL_LIMITS, WHEEL_PRESETS, WHEEL_SCALE_CHOICES, WHEEL_TEXTS, wheelLargestScale, wheelMatchesPreset, wheelPresetFields, wheelPresetStart, wheelSettings, type WheelFields, type WheelNumberKey, type WheelPreset, type WheelSwitchKey } from "@/lib/modelWheel";
+import { wheelSettingsPatch } from "@/lib/modelWheelEdit";
+import { rimPlan, tyreMeshOnly, tyrePlan } from "@/lib/modelWheelPlan";
 import { PANEL_SCALE_FONT, panelScaleResolvedLayout } from "@/lib/panelScaleText";
 import { GRATING_PLATFORM_EDGES, GRATING_PLATFORM_LIMITS, GRATING_PLATFORM_OPENINGS, GRATING_PLATFORM_RAIL_KEY, gratingPlatformLayout, normalizeGratingPlatformBarsAlong, normalizeGratingPlatformGrating, normalizeGratingPlatformNumber, normalizeGratingPlatformOpening, type GratingPlatformFields, type GratingPlatformNumberKey, type GratingPlatformSwitchKey } from "@/lib/gratingPlatform";
 import { gratingPlatformSettingsPatch } from "@/lib/gratingPlatformEdit";
-import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, normalizeBrickWall, brickFitIsUnder, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
+import { BRICK_COMMON_SIZES, BRICK_GEAR_MAX_SIZE, BRICK_GEAR_MIN_SIZE, BRICK_LIMITS, BRICK_PIN_MAX_LENGTH, BRICK_WALL, BRICK_WALL_LIMITS, BRICK_WALL_TOUCH, brickGearPlan, brickHasFixedHeight, brickHasHollowWalls, brickTakesPins, normalizeBrickWall, brickFitIsUnder, brickHasBore, brickHasGrip, brickHasNoStuds, brickIsAdapter, brickIsFigure, brickIsMotionPart, brickIsOneWide, brickMeasures, BRICK_STUDS, BRICK_TYPES, brickNaturalSize, brickPlatesLimits, brickSettings, brickSlopeAngle, brickWarnings, normalizeBrickNumber, normalizeBrickPlayBore, normalizeBrickPlayUnder, normalizeBrickScale, normalizeBrickStuds, normalizeBrickType, BRICK_PITCH_LIMITS, brickFitTestScale, BRICK_SCALE_CHOICES, normalizeBrickPitch, type BrickFields, type BrickNumberKey, type BrickFixedScale } from "@/lib/brick";
 import { brickSettingsPatch } from "@/lib/brickEdit";
 import { brickFitOf, type BrickFit } from "@/lib/brickFit";
 import { BRAILLE_GRADES, BRAILLE_ISO_DEFAULTS, BRAILLE_ISO_RANGES, BRAILLE_LIMITS, BRAILLE_MAX_TEXT_LENGTH, brailleIsIsoDefault, brailleIsoOutOfRangeKeys, brailleLayout, brailleSettings, normalizeBrailleGrade, normalizeBrailleNumber, normalizeBraillePlate, normalizeBrailleText, type BrailleFields, type BrailleGrade, type BrailleIsoKey } from "@/lib/braille";
@@ -348,7 +352,7 @@ import { comboLabel } from "@/lib/keyNames";
 import { lazyPanel, loadProgramPart } from "@/lib/lazyPanel";
 import { localizedError, localizedErrorDetail } from "@/lib/userErrors";
 import { normalizeHexColor } from "@/lib/coloredImport";
-import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, lampshadeAsset, makeShapeFromAsset, planterAsset, renamedShapeName, ropePulleyAsset, shapeAssetDefaultDimensions, shapeKindLabel, toolbarShapeAssets, typedNamePatch, washerAsset } from "@/lib/shapeCatalog";
 import { foldTyped } from "@/lib/commandSearch";
 import { cylinderToEllipsePatch } from "@/lib/cylinderToEllipse";
 import { copiedSurfaceTexture, onSurfaceTextureDefaultChanged, onSurfaceTextureRemembered, pastedSurfaceTexture, portableSurfaceTexture, rememberSurfaceTexture, resetSurfaceTextureDefault, saveSurfaceTextureDefault, savedSurfaceTextureDefault, surfaceTextureStart } from "@/lib/surfaceTextureMemory";
@@ -408,8 +412,17 @@ import { pictureFrameHangerLayout, PICTURE_FRAME_KEYHOLE } from "@/lib/pictureFr
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { PICTURE_FRAME_EDGES, PICTURE_FRAME_FORMATS, PICTURE_FRAME_GLASSES, PICTURE_FRAME_HANGERS, PICTURE_FRAME_LIMITS, PICTURE_FRAME_OUTLINES, PICTURE_FRAME_PICTURES, PICTURE_FRAME_PROFILES, PICTURE_FRAME_TURN_BUTTONS, normalizePictureFrameSettings, pictureFrameDims, pictureFrameSettingsKey, type PictureFrameNumberKey, type PictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { pictureFramePair, PICTURE_FRAME_PAIR } from "@/lib/pictureFrame/framePair";
+import { LithophanePhotoCard } from "@/components/workplane/LithophanePhotoCard";
+import { ShadePhotosCard } from "@/components/workplane/ShadePhotosCard";
+import { lithophaneFitsFrame, lithophaneStandFor, lithophaneSettingsPatch, lithophaneSizePatch, lithophaneStandSettingsPatch, lithophaneWholePhotoPatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
+import { LITHOPHANE_FITS, LITHOPHANE_FORMS, LITHOPHANE_LIMITS, LITHOPHANE_MAX_SIZE, LITHOPHANE_RELIEFS, LITHOPHANE_TONES, lithophaneIsLamp, lithophaneLayout, lithophanePhotoSize, lithophaneShowsWholePhoto, type LithophaneNumberKey, type LithophaneSettings, type NormalizedLithophaneSettings } from "@/lib/lithophane/settings";
+import { lithophaneTriangles } from "@/lib/lithophane/mesh";
+import { normalizeShadePhotos, SHADE_LAYOUTS, SHADE_LIMITS, SHADE_SIDES, shadePlaces, type ShadeNumberKey, type ShadePhotos } from "@/lib/lithophane/shade";
+import { lithophaneCrop } from "@/lib/lithophane/thickness";
+import { LITHOPHANE_STAND_FORMS, LITHOPHANE_STAND_LIGHTS, LITHOPHANE_STAND_LIMITS, lithophaneStandPlan, normalizeLithophaneStandSettings, type LithophaneStandNumberKey, type LithophaneStandSettings } from "@/lib/lithophane/stand";
 import { pictureFrameSettingsPatch, pictureFrameSwapPatch } from "@/lib/pictureFrameEdit";
 import { pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { MAX_TAPER_ANGLE, minTaperAngle, shownTaperAngle, taperAngleOf, taperTopForAngle } from "@/lib/taperAngle";
 import { MAX_WEDGE_ANGLE, MIN_WEDGE_ANGLE, wedgeAngle, wedgeHeightForAngle } from "@/lib/wedgeAngle";
 import { MAX_PORT_CLEARANCE, maxPortCorner, normalizePortClearance, normalizePortCorner, PORT_PRESET_ORDER, PORT_PRESETS, portPresetFor, portPresetSize, type PortPreset } from "@/lib/portGeometry";
 import {
@@ -456,7 +469,6 @@ import {
   MIN_SKADIS_DIVIDER_HEIGHT,
   skadisScrewHole,
   normalizeSkadisScrewSpacing,
-  skadisBoardPieces,
   normalizeSkadisClearance,
   normalizeSkadisCornerRadius,
   normalizeSkadisArm,
@@ -484,7 +496,7 @@ import {
   normalizeSkadisPart,
   normalizeSkadisWall,
   SKADIS_PART_START,
-  skadisBoardLayout,
+  skadisBoardPlan,
   skadisDepthForHolder,
   skadisDepthForPlate,
   skadisHolderDepth,
@@ -576,7 +588,7 @@ import { TEXT_FILL_CHOICES, textFillChoice, textStrokeForChoice, type TextFillCh
 import { apartAlong, MAX_TEXT_LAYERS, MAX_TEXT_LAYER_GROW, MIN_TEXT_LAYER_HEIGHT, nameTagKeyringAlongLimit, namesFromList, spreadSameSideKeyrings, type NameTagKeyring, type TagFlush, type TextLayer } from "@/lib/textLayers";
 import { DEFAULT_FLUSH_DEPTH, flushDepthFor, MAX_FLUSH_DEPTH, MIN_FLUSH_DEPTH, MIN_FLUSH_FLOOR } from "@/lib/flushLayers";
 import { iconKeyringAlongLimit } from "@/lib/sketchKeyring";
-import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, missingFontCharacters, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_RADIUS, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_RADIUS, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
+import { DEFAULT_KEYRING_DIAMETER, curvedRadiusPatch, startingTextPath, MAX_TEXT_LETTER_WIDTH, MAX_TEXT_RADIUS, MAX_TEXT_SPACING, MIN_KEYRING_DIAMETER, MIN_TEXT_LETTER_WIDTH, MIN_TEXT_RADIUS, MIN_TEXT_SPACING, oppositeKeyringSide, TEXT_KEYRING_SIDES } from "@/lib/textGeometry";
 import { DEFAULT_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_GAP, MAX_TEXT_BLOCK_LINES, MAX_TEXT_BLOCK_STEP, MIN_TEXT_BLOCK_STEP, TEXT_BLOCK_ALIGNS, textBlockLines, type TextBlockAlign, type TextBlockOptions } from "@/lib/textBlock";
 import { limitedText, MAX_TEXT_LENGTH } from "@/lib/textLength";
 import { addTextLayer, MAX_LETTER_SIZE, MIN_LETTER_SIZE, MIN_NAME_TAG_LAYERS, NAME_TAG_GAP, NAME_TAG_LAYERS, NAME_TAG_LETTER_SIZE, nameTagFinishedWidth, nameTagLetterSizeFor, removeTextLayer, tagHasLayerSteps, textBaselineKeepShift, textLetterSize, textLetterSizePatch, textKerningPatch, textSpacingPatch, textWordsPatch, type NameTagStack } from "@/lib/nameTag";
@@ -590,6 +602,7 @@ import { ENERGY_CHAIN_SIZES, energyChainLength, energyChainSpec, linksForLength,
 import { BLEND_DETAILS, BLEND_RADIUS, drawnBlendRadius } from "@/lib/blendLimits";
 import { widestRadiusOfBlend } from "@/lib/editorBooleans";
 import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
+import type { LightLettersSettings } from "@/lib/lightLetters";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
@@ -648,7 +661,8 @@ import { ICON_TAG_LAYERS, iconLayersReach, iconTagFinishedWidth, iconTagFitCount
 import { iconSourceFromFile, PICTURE_FILE_ACCEPT } from "@/lib/pictureIcon";
 import { PICTURE_PAINT_MAX_COLORS, PICTURE_PAINT_MIN_COLORS, type PicturePaintSettings } from "@/lib/picturePaint";
 import { DEFAULT_TEXT_LOGO_COLOR, MAX_TEXT_LOGO_SIZE, MIN_TEXT_LOGO_SIZE, TEXT_LOGO_PLACES, textTakesLogo } from "@/lib/textLogo";
-import { customFontList, ensureJapaneseGlyphs, textFontLabel } from "@/lib/textFonts";
+import { customFontList, textFontLabel } from "@/lib/textFonts";
+import { missingFontHint, textFontOptions } from "@/lib/textFontOptions";
 import { SURFACE_TEXT_FONTS } from "@/lib/surfaceTextOutline";
 import { MIN_SLOT_END_RATIO, normalizeSlotEndRatio, taperedSlotOutline } from "@/lib/slotGeometry";
 import { loftEffectiveLips, loftLipLimit, loftMeasures, loftMiddleRange, loftMiddlesWithCount, MAX_LOFT_MIDDLES, normalizeLoftThrough, loftShapePatch, loftTiltLimit, loftWallLimits, MAX_LOFT_SEGMENTS, MIN_LOFT_TOP_WALL, MAX_LOFT_SIDES, MAX_LOFT_TWIST, MIN_LOFT_SEGMENTS, MIN_LOFT_SIDES, MIN_LOFT_SIZE, normalizeLoftOutline, type LoftMeasures } from "@/lib/loftGeometry";
@@ -669,6 +683,7 @@ import {
   GRIDFINITY_SCOOP_WALL_KEYS,
   MAX_GRIDFINITY_DIVIDER_THICKNESS,
   MAX_GRIDFINITY_HEIGHT_UNITS,
+  MAX_GRIDFINITY_LABEL_CATCH,
   MAX_GRIDFINITY_LABEL_TEXT_LENGTH,
   MAX_GRIDFINITY_LABEL_WEDGE_ANGLE,
   MAX_GRIDFINITY_LABEL_WEDGE_PULL,
@@ -683,6 +698,7 @@ import {
   MIN_GRIDFINITY_DIVIDER_HEIGHT,
   MIN_GRIDFINITY_DIVIDER_THICKNESS,
   MIN_GRIDFINITY_DRAWER,
+  MIN_GRIDFINITY_LABEL_CATCH,
   MIN_GRIDFINITY_LABEL_CORNER_SIZE,
   MIN_GRIDFINITY_LABEL_HEIGHT_UNITS,
   MIN_GRIDFINITY_LABEL_TEXT_SIZE,
@@ -731,6 +747,7 @@ import {
   gridfinityLabelFits,
   gridfinityLabelShelvesSet,
   gridfinityLabelLength,
+  gridfinityLabelCatches,
   gridfinityLabelOutsideSlot,
   gridfinityLabelLimits,
   gridfinityLabelOutsideChoices,
@@ -799,6 +816,7 @@ import {
   gridfinityWallMaxThickness,
   gridfinityWallSolid,
   gridfinityWallThickness,
+  normalizeGridfinityLabelCatchHeight,
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
@@ -896,7 +914,6 @@ import { maxSideDrop, narrowBothEnds, narrowCrossWidth, narrowEndWidth, normaliz
 import { DEFAULT_TAG_CABLE_DIAMETER, DEFAULT_TAG_CABLE_GRIP, MAX_TAG_CABLE_DIAMETER, MIN_TAG_CABLE_DIAMETER, maxTagCableGrip, minTagCableGrip, normalizeTagCable, tagCableOpening, tagCableThickness } from "@/lib/tagCable";
 import type { BlendDetail, TagCable, TextLogo, BentTubeInnerProfile, BentTubeProfile, GearType, GridfinityCompartmentLabel, GridfinityType, GridSize, MeasurementAccuracy, ShapeCustomization, SketchProfile, SketchStroke, SketchStrokeAlign, SketchStrokeJoin, TextEdgeSide, ThreadDrive, ThreadHead, ThreadProfile, ThreadRole, WorkplaneShape, WorkplaneWorkspaceSettings, TagBack } from "@/types/layerling";
 import { selectWholeValue } from "@/lib/numberField";
-import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { formulaMatchesValue, formulaToRemember, withFieldFormula, type FieldFormulas } from "@/lib/fieldFormulas";
 import { useKeptColors, useRecentColors } from "@/lib/recentColors";
 import { ColorKeepRows } from "@/components/workplane/ColorKeepRows";
@@ -1097,9 +1114,10 @@ const VASE_CHOICES: Partial<Record<VaseChoiceKey, Record<string, MessageKey>>> =
   profile: {
     flasche: "vase.profileBottle", bauchig: "vase.profileBellied", schale: "vase.profileBowl", fass: "vase.profileBarrel", zylinder: "vase.profileCylinder", trichter: "vase.profileFunnel", gezeichnet: "vase.profileDrawn",
     topfKlassik: "vase.profilePotClassic", topfKuebel: "vase.profilePotTub", topfSchale: "vase.profilePotBowl",
-    schirmKegel: "vase.profileShadeCone", schirmGlocke: "vase.profileShadeBell", schirmKuppel: "vase.profileShadeDome", schirmLaterne: "vase.profileShadeLantern", schirmTrommel: "vase.profileShadeDrum",
+    schirmKegel: "vase.profileShadeCone", schirmGlocke: "vase.profileShadeBell", schirmKuppel: "vase.profileShadeDome", schirmLaterne: "vase.profileShadeLantern", schirmTrommel: "vase.profileShadeDrum", schirmEnden: "vase.profileShadeEnds",
   },
   purpose: { vase: "shape.vase", topf: "vase.purposePot", lampe: "prop.vaseLamp" },
+  endForm: { rund: "vase.endRound", gerade: "vase.endStraight" },
   section: { kreis: "vase.sectionCircle", vieleck: "vase.sectionPolygon", welle: "vase.sectionWave", gezeichnet: "vase.sectionDrawn" },
   sectionWaveStyle: { weich: "vase.waveSoft", spitz: "vase.wavePointed", bogen: "vase.waveArches", lamellen: "vase.waveFins" },
   body: { voll: "vase.bodySolid", hohl: "vase.bodyHollow" },
@@ -1456,7 +1474,7 @@ type ColorPropertyConfig = {
  * A row that belongs to a folded group (Discussion #2509): consecutive rows with the same `section` are drawn under one
  * header that opens and closes them, so the basic settings of a body stand together and the rest is out of the way.
  */
-type ShapePropertySection = { section?: MessageKey };
+type ShapePropertySection = { section?: MessageKey; /** A warning that its folded group opens for, so it is seen. */ alert?: boolean };
 type ShapePropertyConfig = (RangePropertyConfig | TextPropertyConfig | SelectPropertyConfig | TogglePropertyConfig | ColorPropertyConfig) & ShapePropertySection;
 /**
  * `angle`: the measure typed is an angle that changes the body's form through one size (a wedge's slope, a teardrop's tip),
@@ -1481,7 +1499,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -1503,7 +1521,7 @@ const SKADIS_PATTERN_LABELS: Record<SkadisBoardPattern, MessageKey> = {
 };
 
 /** Property ids whose value is a length in mm, shown and typed in the chosen unit. Built once, not per call. */
-const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["boreKeyWidth", "eggOpenWallCell", "eggOpenWallWeb", "towerFace", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerBolt", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength", "towerPlay", "towerMinRod", "panelScaleDiameter", "panelScaleLength", "panelScaleTickLength", "panelScaleTickWidth", "panelScaleTextSize", "linearRailLength", "linearRailFirstHole", "linearCarriageAt", "linearSlotGap", "linearClearance", "linearReach", "corrugatedThickness", "corrugatedPitch", "gemGirdle", "shapedEdge", "shapedTop", "shapedBottom", "shapedTopRim", "shapedBottomRim", "shapedWall", "turningKnobDiameter", "turningKnobNotchDepth", "turningKnobTipRadius", "turningKnobLength", "turningKnobHubDiameter", "turningKnobArmWidth", "turningKnobArmTipWidth", "turningKnobFluteDepth", "turningKnobCollarHeight", "turningKnobCollarDiameter", "turningKnobChamfer", "turningKnobHexAcrossFlats", "turningKnobHexHoleDiameter", "turningKnobPocketDepth", "turningKnobPocketRoom", "turningKnobInsertDiameter", "turningKnobInsertLength", "turningKnobHoleDepth", "shelfConnectorBoardThickness", "shelfConnectorBoardRight", "shelfConnectorBoardLeft", "shelfConnectorBoardFront", "shelfConnectorBoardBack", "shelfConnectorBoardBottom", "shelfConnectorBoardSide", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth", "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBraceSize", "shelfConnectorScrewHole", "shelfConnectorScrewHead", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre", "pipeFittingEndCDiameter", "pipeFittingEndCLength", "bellDepth", "bellClearance", "channelDovetailGap", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance", "profileBarFillPlay", "profileBarSnapPlay", "profileBarSnapGrip", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggBead", "eggNeck", "eggPitch", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "energyChainLength", "energyChainPinPlay", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "keyring2Diameter", "keyring2Along", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "headCrown", "headJaw", "headNeck", "headTop", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "pulleyDiameter", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformToeHeight", "platformOpeningWidth", "platformOpeningOffset", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampEarLength", "pipeClampDiameter2", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampSpacerThickness", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "keyholeHead", "keyholeLength", "keyholeShank", "keyholeLip", "keyholeDepth", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityPartPositionX-0", "gridfinityPartPositionX-1", "gridfinityPartPositionX-2", "gridfinityPartPositionX-3", "gridfinityPartPositionX-4", "gridfinityPartPositionZ-0", "gridfinityPartPositionZ-1", "gridfinityPartPositionZ-2", "gridfinityPartPositionZ-3", "gridfinityPartPositionZ-4", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceBrickPlasterHole", "surfaceBrickPlasterDepth", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "tClipSeatWall", "topFillet", "bottomFillet", "cornerFillet-backLeft", "cornerFillet-backRight", "cornerFillet-frontRight", "cornerFillet-frontLeft", "slopeEnd", "sideDrop", "narrowEnd", "tagBackSize", "tagBackDepth", "nameTagLogoSize", "nameTagFinishedWidth", "letterEdgeSize", "coveRadius", "coveLand", "hingeConeSize", "hingeKnuckleWidth", "latchWidth", "latchGrip", "latchSpacing", "gearRim", "screwHoleHead", "portCorner", "cornerReliefDiameter", "flareBottom", "flareTop", "skadisScrewSpacing", "skadisScrewSize", "skadisPatternRib", "skadisDividerThickness", "skadisDividerHeight", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelOutsideLengthBack", "gridfinityLabelOutsideLengthFront", "gridfinityLabelOutsideLengthLeft", "gridfinityLabelOutsideLengthRight", "gridfinityLabelOutsideWidthBack", "gridfinityLabelOutsideWidthFront", "gridfinityLabelOutsideWidthLeft", "gridfinityLabelOutsideWidthRight", "houseRoofLength", "houseRoofWidth", "houseRoofOverhang", "houseRoofEdge", "stairsRise", "stairsWidth", "stairsTread", "stairsLanding", "stairsPlank", "stairsStringer", "stairsRailHeight", "stairsRailThickness", "vase.reliefDepth", "vasePattern.reliefDepth", "vasePattern.ribDepth", "vasePattern.waveAmplitude", "vasePattern.stripeDepth", "vasePattern.voronoiDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePatternMore.zoneFade", "vaseLamp.lampBaseHeight", "vaseLamp.lampDisc", "vaseLamp.lampDiscHeight", "vaseLamp.lampHole", "vaseLamp.lampRing", "vaseLamp.lampSpokeWidth", "vaseLamp.lampWallScrew", "vaseLamp.lampBulbDiameter", "vaseLamp.lampBulbLength", "vaseLamp.puckDiameter", "vaseLamp.lampNotch", "vaseLamp.lampNotchHeight", "vaseFloor.lampBaseHeight", "vaseFloor.lampDisc", "vaseFloor.lampDiscHeight", "vaseFloor.lampRing", "vaseFloor.lampSpokeWidth", "vaseFloor.lampWallScrew", "vaseFloor.lampBulbDiameter", "vaseFloor.lampBulbLength", "vasePot.magnetDiameter", "vasePot.magnetHeight", "vasePot.lampWallScrew", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "surfaceSidingGap", "surfaceRoofWidth", "surfaceRoofGap", "arrowShaft", "arrowHead", "arrowHeadWidth", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlateThickness", "brailleMargin", "brickPitch", "nameTagCableDiameter", "nameTagCableGrip", "marbleTrackMarble", "marbleTrackPlay", "marbleTrackWall", "marbleTrackLength", "marbleTrackRadius", "marbleTrackPinHole"]);
+const LENGTH_UNIT_PROPERTIES: ReadonlySet<string> = new Set(["vaseShade.gap", "vaseShade.rim", "vaseShade.width", "vaseShade.height", "vaseShade.border", "vaseShadeMore.thinnest", "vaseShadeMore.thickest", "vaseShadeMore.detail", "lithophane.seam", "lithophane.corner", "lithophane.thinnest", "lithophane.thickest", "lithophane.border", "lithophane.borderThickness", "lithophane.detail", "lithophaneStand.wall", "lithophaneStand.play", "lithophaneStand.grip", "lithophaneStand.corner", "lithophaneStand.opening", "boreKeyWidth", "eggOpenWallCell", "eggOpenWallWeb", "towerFace", "towerFaceTop", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerBolt", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength", "towerPlay", "towerReach", "towerBracketHeight", "towerMinRod", "panelScaleDiameter", "panelScaleLength", "panelScaleTickLength", "panelScaleTickWidth", "panelScaleTextSize", "wheelDiameter", "wheelWidth", "wheelRim", "wheelRimWidth", "wheelFlange", "wheelPlay", "tyreWall", "tyreTreadDepth", "tyreGroove", "tyreTextSize", "tyreRelief", "rimWall", "rimFace", "rimDish", "rimCone", "rimSpokeWidth", "rimHoleSize", "rimHub", "rimHubLength", "rimBore", "rimAxleSize", "rimAxleDepth", "rimAxlePlay", "rimBoltCircle", "rimBoltSize", "rimCap", "linearRailLength", "linearRailFirstHole", "linearCarriageAt", "linearSlotGap", "linearClearance", "linearReach", "corrugatedThickness", "corrugatedPitch", "gemGirdle", "shapedEdge", "shapedTop", "shapedBottom", "shapedTopRim", "shapedBottomRim", "shapedWall", "turningKnobDiameter", "turningKnobNotchDepth", "turningKnobTipRadius", "turningKnobLength", "turningKnobHubDiameter", "turningKnobArmWidth", "turningKnobArmTipWidth", "turningKnobFluteDepth", "turningKnobCollarHeight", "turningKnobCollarDiameter", "turningKnobChamfer", "turningKnobHexAcrossFlats", "turningKnobHexHoleDiameter", "turningKnobPocketDepth", "turningKnobPocketRoom", "turningKnobInsertDiameter", "turningKnobInsertLength", "turningKnobHoleDepth", "shelfConnectorBoardThickness", "shelfConnectorBoardRight", "shelfConnectorBoardLeft", "shelfConnectorBoardFront", "shelfConnectorBoardBack", "shelfConnectorBoardBottom", "shelfConnectorBoardSide", "shelfConnectorClearance", "shelfConnectorArmLength", "shelfConnectorGripDepth", "shelfConnectorWall", "shelfConnectorBase", "shelfConnectorBraceSize", "shelfConnectorScrewHole", "shelfConnectorScrewHead", "pipeFittingBendRadius", "pipeFittingMiddleLength", "pipeFittingWall", "pipeFittingClearance", "pipeFittingEndADiameter", "pipeFittingEndALength", "pipeFittingEndACentre", "pipeFittingEndBDiameter", "pipeFittingEndBLength", "pipeFittingEndBCentre", "pipeFittingEndCDiameter", "pipeFittingEndCLength", "bellDepth", "bellClearance", "profileBarWeb", "profileBarFlange", "profileBarRadius", "profileBarSlot", "profileBarBore", "profileBarClearance", "profileBarFillPlay", "profileBarSnapPlay", "profileBarSnapGrip", "eggWidth", "eggHeight", "eggWidest", "eggBase", "eggHole", "eggWall", "eggGap", "eggBead", "eggNeck", "eggPitch", "eggToothHeight", "eggCrackAt", "eggCrackWidth", "eggCrackDepth", "energyChainLength", "energyChainPinPlay", "pattiesGap", "pattiesFrame", "pattiesChamfer", "pattiesBase", "pattiesFanTop", "pattiesFanBottom", "pattiesFanSide", "textLineWidth", "textBlockGap", "textEdgeSize", "letterSize", "flushDepth", "iconWidth", "keyringDiameter", "keyringAlong", "keyring2Diameter", "keyring2Along", "positionX", "positionY", "positionZ", "pivotX", "pivotY", "pivotZ", "radius", "length", "width", "height", "bevel", "topRadius", "baseRadius", "headCrown", "headJaw", "headNeck", "headTop", "curvedConeTop", "thickness", "outerDiameter", "innerDiameter", "textRadius", "extrudeTopOffsetX", "extrudeTopOffsetZ", "toothSize", "toothWidth", "gearBacklash", "centerHole", "boreFlat", "boreClearance", "pulleyBeltWidth", "pulleyFlange", "pulleyFlangeRise", "pulleyHubHeight", "pulleyHubDiameter", "pulleyDiameter", "pulleyGrooveDepth", "pulleyGrooveWidth", "pulleyRopeDiameter", "pulleyThrustRingHeight", "pulleyThrustRingDiameter", "bearingBore", "bearingOuterDiameter", "bearingWidth", "bearingClearance", "bearingRidgeDepth", "slotSmallEnd", "slotCentreDistance", "torusTube", "torusWall", "boxFrameX", "boxFrameY", "boxFrameZ", "boxFrameInnerRadius", "boxFrameInnerTop", "boxFrameInnerFront", "boxFrameInnerSide", "sketchLineWidth", "sketchCuttingEdge", "topLength", "topWidth", "bottomLength", "bottomWidth", "diameter", "pitch", "clearance", "axialClearance", "boltClearance", "threadDepth", "threadCoreDiameter", "threadLength", "headHeight", "headDiameter", "nutSize", "wingWidth", "knobNotch", "collarHeight", "collarDiameter", "driveSize", "driveDepth", "chamfer", "chamferBottom", "headChamfer", "wire", "starOuterSize", "starInnerSize", "starOuterFillet", "starInnerFillet", "heartTipFillet", "crescentThickness", "crescentTipFillet", "sectorEndRadius", "honeycombCellSize", "honeycombWallThickness", "honeycombFrameWidth", "windowFrameBorder", "windowFrameDivider", "ladderWidth", "ladderRail", "ladderRung", "platformLength", "platformWidth", "platformThickness", "platformFrame", "platformBar", "platformGap", "platformCrossBar", "platformCrossSpacing", "platformReliefDepth", "platformMinimum", "platformRailHeight", "platformRailThickness", "platformPostSpacing", "platformToeHeight", "platformOpeningWidth", "platformOpeningOffset", "ladderRungSpacing", "ladderFirstRung", "ladderBracketSetback", "ladderBracketThickness", "ladderBracketBottom", "ladderBracketTop", "ladderCageStart", "ladderCageEnd", "ladderCageWidth", "ladderCageDepth", "ladderHoopSpacing", "ladderHoopThickness", "ladderBarThickness", "pipeClampDiameter", "pipeClampPlay", "pipeClampWall", "pipeClampGap", "pipeClampEarLength", "pipeClampDiameter2", "pipeClampSlotWidth", "pipeClampSlotPitch", "pipeClampSlotDepth", "pipeClampSpacerThickness", "cornerFillet", "topBottomFillet", "bentTubeSize", "bentTubeProfileWidth", "bentTubeInner", "bentTubeWall", "bentTubeSegmentLength", "bentTubeBendRadius", "dovetailNeckWidth", "dovetailClearance", "vesaHole", "vesaCorner", "skadisPlate", "skadisClearance", "skadisFillet", "skadisRound", "skadisArm", "skadisArmThickness", "skadisTip", "skadisOpening", "skadisForkGap", "skadisDiameter", "skadisHolder", "skadisWall", "skadisFloor", "skadisCornerRadius", "skadisBoard", "skadisSpacer", "skadisSlotChamfer", "skadisSplitBed", "skadisLabelWidth", "skadisLabelHeight", "skadisLabelThickness", "skadisLabelPartHeight", "skadisNotchWidth", "skadisNotchDepth", "screwBossHole", "screwBossHoleDepth", "screwBossDiameter", "screwBossGussetHeight", "screwBossGussetThickness", "screwBossReach", "snapFitThickness", "snapFitUndercut", "snapFitClearance", "snapFitFoot", "ribLength", "ribThickness", "ribFootThickness", "portClearance", "hingePinDiameter", "hingeLeafThickness", "hingeClearance", "hingeCornerRadius", "hingeScrewDiameter", "hingeScrewSpacing", "hingeScrewAcross", "hingeNutWidth", "hingeSnapGrip", "keyholeHead", "keyholeLength", "keyholeShank", "keyholeLip", "keyholeDepth", "screwHoleShaft", "screwHoleHeadDepth", "screwHoleSlotLength", "screwHoleRecess", "screwHoleChamfer", "screwHoleLengthBelowHead", "knurlDepth", "knurlChamfer", "loftBottomWidth", "loftBottomDepth", "loftTopWidth", "loftTopDepth", "loftBottomCorner", "loftTopCorner", "loftOffsetX", "loftOffsetZ", "loftWall", "loftTopWall", "loftBottomLip", "loftTopLip", "loftSectionHeight", "loftSectionWidth", "loftSectionDepth", "loftSectionCorner", "loftSectionOffsetX", "loftSectionOffsetZ", "gridfinityLabelBackLength", "gridfinityLabelBackOffset", "gridfinityLabelBackWidth", "gridfinityLabelCornerSize", "gridfinityLabelTextSize", "gridfinityLabelFrontLength", "gridfinityLabelFrontOffset", "gridfinityLabelFrontWidth", "gridfinityLabelLeftLength", "gridfinityLabelLeftOffset", "gridfinityLabelLeftWidth", "gridfinityLabelRightLength", "gridfinityLabelRightOffset", "gridfinityLabelRightWidth", "gridfinityScoopRadius", "gridfinityFloorHeight", "gridfinityLipChamfer", "gridfinityWallThickness", "gridfinityDrawerWidth", "gridfinityDrawerDepth", "gridfinityPaddingBack", "gridfinityPaddingFront", "gridfinityPaddingLeft", "gridfinityPaddingRight", "gridfinityOverhangBack", "gridfinityOverhangFront", "gridfinityOverhangLeft", "gridfinityOverhangRight", "gridfinityOverhangChamfer", "gridfinityCornerRadius", "gridfinityBinCornerRadius", "gridfinitySwallowtailClearance", "gridfinityDividerThickness", "gridfinityDividerHeight", "gridfinityDividerPositionX", "gridfinityDividerPositionZ", "gridfinityPartPositionX-0", "gridfinityPartPositionX-1", "gridfinityPartPositionX-2", "gridfinityPartPositionX-3", "gridfinityPartPositionX-4", "gridfinityPartPositionZ-0", "gridfinityPartPositionZ-1", "gridfinityPartPositionZ-2", "gridfinityPartPositionZ-3", "gridfinityPartPositionZ-4", "gridfinityCompartmentLabelWidth", "gridfinityOpeningCornerSize", "gridfinityOpeningDepthBack", "gridfinityOpeningDepthFront", "gridfinityOpeningDepthLeft", "gridfinityOpeningDepthRight", "gridfinityOpeningWidthBack", "gridfinityOpeningWidthFront", "gridfinityOpeningWidthLeft", "gridfinityOpeningWidthRight", "gridfinityOpeningDistanceBack", "gridfinityOpeningDistanceFront", "gridfinityOpeningDistanceLeft", "gridfinityOpeningDistanceRight", "surfaceSpacing", "surfaceDepth", "surfaceFade", "surfaceMargin", "surfaceCrackWidth", "surfaceCrackRecess", "surfaceTextSize", "surfaceCarbonCross", "surfaceBrickHeight", "surfaceBrickJoint", "surfaceBrickPlasterHole", "surfaceBrickPlasterDepth", "surfaceTimberHeight", "surfaceTimberBeam", "surfaceStoneJoint", "surfaceTileGap", "surfaceRingWidth", "surfaceTileHeight", "vase.endTop", "vase.endBottom", "vase.wall", "vase.bottom", "vase.rimEdgeSize", "vase.baseEdgeSize", "vase.ribDepth", "vase.stripeDepth", "vase.voronoiCell", "vase.voronoiGap", "vase.voronoiDepth", "vase.waveAmplitude", "vaseFloor.drainDiameter", "vaseFloor.drainCenterDiameter", "vaseFloor.drainRingDiameter", "vaseFloor.floorSlope", "vasePot.drainDiameter", "vasePot.drainCenterDiameter", "vasePot.drainRingDiameter", "vasePot.floorSlope", "vasePot.saucerHeight", "vasePot.saucerRise", "vasePot.saucerGap", "vasePot.saucerWall", "vasePot.insertWall", "vasePot.insertStandoff", "vasePot.reservoirHeight", "vasePot.frogHole", "vasePot.tubeDiameter", "vaseParts.saucerRise", "vaseFloor.footHeight", "vaseFloor.rubberFootDiameter", "vaseFloor.rubberFootDepth", "vaseFloor.rubberFootRingDiameter", "vaseFloor.cutoutSize", "vaseFloor.cutoutWeb", "vaseFloor.lampHole", "vaseFloor.puckDiameter", "vaseFloor.lampNotch", "vaseFloor.lampNotchHeight", "vaseFloor.reinforceDepth", "vaseFloor.slitWidth", "vaseFloor.lineWidth", "vasePrint.lineWidth", "vaseParts.legHeight", "vaseParts.legDiameter", "vaseParts.saucerHeight", "vaseParts.saucerGap", "vaseParts.saucerWall", "vaseParts.insertWall", "vaseParts.insertStandoff", "vaseParts.reservoirHeight", "vaseParts.frogHole", "vaseParts.tubeDiameter", "vaseParts.lidClearance", "vaseParts.lidThickness", "vaseParts.lidDepth", "vaseParts.lidHeight", "vaseParts.lidJoint", "vaseParts.threadPitch", "vaseParts.fitClearance", "archPartWidth", "archPartHeight", "archPartRelief", "archPartSmokeDia", "archPartBarWidth", "archPartWall", "archPartClearance", "pictureFrame.artWidth", "pictureFrame.artHeight", "pictureFrame.overlap", "pictureFrame.artThickness", "pictureFrame.matBorder", "pictureFrame.matThickness", "pictureFrame.backerThickness", "pictureFrame.cornerRadius", "pictureFrame.profileWidth", "pictureFrame.profileHeight", "pictureFrame.relief", "pictureFrame.edgeBreak", "pictureFrame.edgeAmplitude", "pictureFrame.edgePitch", "skadisJoinerPlate", "skadisRailDepth", "skadisTClipBoard", "tClipSeatWall", "topFillet", "bottomFillet", "cornerFillet-backLeft", "cornerFillet-backRight", "cornerFillet-frontRight", "cornerFillet-frontLeft", "slopeEnd", "sideDrop", "narrowEnd", "tagBackSize", "tagBackDepth", "nameTagLogoSize", "nameTagFinishedWidth", "letterEdgeSize", "coveRadius", "coveLand", "hingeConeSize", "hingeKnuckleWidth", "latchWidth", "latchGrip", "latchSpacing", "gearRim", "screwHoleHead", "portCorner", "cornerReliefDiameter", "flareBottom", "flareTop", "skadisScrewSpacing", "skadisScrewSize", "skadisPatternRib", "skadisDividerThickness", "skadisDividerHeight", "gridfinityLabelWedgePullBack", "gridfinityLabelWedgePullFront", "gridfinityLabelWedgePullLeft", "gridfinityLabelWedgePullRight", "gridfinityLabelOutsideLengthBack", "gridfinityLabelOutsideLengthFront", "gridfinityLabelOutsideLengthLeft", "gridfinityLabelOutsideLengthRight", "gridfinityLabelOutsideWidthBack", "gridfinityLabelOutsideWidthFront", "gridfinityLabelOutsideWidthLeft", "gridfinityLabelOutsideWidthRight", "houseRoofLength", "houseRoofWidth", "houseRoofOverhang", "houseRoofEdge", "stairsRise", "stairsWidth", "stairsTread", "stairsLanding", "stairsPlank", "stairsStringer", "stairsRailHeight", "stairsRailThickness", "vase.reliefDepth", "vasePattern.reliefDepth", "vasePattern.ribDepth", "vasePattern.waveAmplitude", "vasePattern.stripeDepth", "vasePattern.voronoiDepth", "vasePattern.voronoiCell", "vasePattern.voronoiGap", "vasePatternMore.zoneFade", "vaseLamp.lampBaseHeight", "vaseLamp.lampDisc", "vaseLamp.lampDiscHeight", "vaseLamp.lampHole", "vaseLamp.lampRing", "vaseLamp.lampSpokeWidth", "vaseLamp.lampWallScrew", "vaseLamp.lampBulbDiameter", "vaseLamp.lampBulbLength", "vaseLamp.puckDiameter", "vaseLamp.lampNotch", "vaseLamp.lampNotchHeight", "vaseFloor.lampBaseHeight", "vaseFloor.lampDisc", "vaseFloor.lampDiscHeight", "vaseFloor.lampRing", "vaseFloor.lampSpokeWidth", "vaseFloor.lampWallScrew", "vaseFloor.lampBulbDiameter", "vaseFloor.lampBulbLength", "vasePot.magnetDiameter", "vasePot.magnetHeight", "vasePot.lampWallScrew", "vaseParts.magnetDiameter", "vaseParts.magnetHeight", "vaseParts.lampWallScrew", "surfaceSidingGap", "surfaceRoofWidth", "surfaceRoofGap", "arrowShaft", "arrowHead", "arrowHeadWidth", "brailleDotDiameter", "brailleDotHeight", "brailleDotSpacing", "brailleCellSpacing", "brailleLineSpacing", "braillePlateThickness", "brailleMargin", "brickPitch", "nameTagCableDiameter", "nameTagCableGrip", "marbleTrackMarble", "marbleTrackPlay", "marbleTrackWall", "marbleTrackLength", "marbleTrackRadius", "marbleTrackPinHole", "channelDovetailGap"]);
 
 export function propertyUsesLengthUnit(key: string) {
   return LENGTH_UNIT_PROPERTIES.has(key);
@@ -2219,6 +2237,31 @@ function PanelScaleHoleRow({
   );
 }
 
+/**
+ * Under a tyre's or a rim's settings (Discussion #2875): the button that lays the other part of the wheel into this
+ * one, with the same sizes so that the two fit, and how the part is best printed.
+ */
+function WheelCompanionRow({ shape, disabled, onAdd }: { shape: WorkplaneShape; disabled: boolean; onAdd?: () => void }) {
+  const tyre = shape.kind === "tyre";
+  const warnings: readonly string[] = tyre ? tyrePlan(shape).warnings : rimPlan(shape).warnings;
+  const tip: MessageKey = tyre
+    ? warnings.includes("sidewallOverhang") ? "wheel.printTyreSupports" : warnings.includes("hollowOverhang") ? "wheel.printTyreHollow" : "wheel.printTyre"
+    : warnings.includes("needsSupports") ? "wheel.printRimSupports" : "wheel.printRimFlat";
+  return (
+    <div className="wheel-companion-box" style={{ display: "grid", gap: "6px", marginTop: "6px" }}>
+      {onAdd ? (
+        <>
+          <button className="inspector-action-button wheel-add-companion" type="button" data-testid="wheel-add-companion" disabled={disabled} onClick={onAdd}>
+            {t(tyre ? "wheel.addRim" : "wheel.addTyre")}
+          </button>
+          <p className="name-tag-hint">{t(tyre ? "wheel.addRimHint" : "wheel.addTyreHint")}</p>
+        </>
+      ) : null}
+      <p className="name-tag-hint" data-testid="wheel-print-tip">{t(tip)}</p>
+    </div>
+  );
+}
+
 function ArchPartCard({ shape, disabled, onUpdate, onAddCutout }: {
   shape: WorkplaneShape;
   disabled: boolean;
@@ -2432,6 +2475,280 @@ function pictureFrameProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorU
   ];
 }
 
+/**
+ * A lithophane's settings (Discussion #2976, lib/lithophane/): its form and size, the thicknesses and grey tones here, the
+ * photo's own rows (ids "lithophanePhoto.") on the card with the lit picture. While the whole photo is shown, width and
+ * height follow each other and whatever changes the photo's proportions (lithophane/edit.ts).
+ */
+function lithophaneProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig[] {
+  const layout = lithophaneLayout(shape);
+  const { settings } = layout;
+  const set = (change: LithophaneSettings) => onUpdate(lithophaneSettingsPatch(shape, change));
+  const range = (key: LithophaneNumberKey, label: MessageKey, hint?: MessageKey, more: Partial<RangePropertyConfig> = {}): ShapePropertyConfig => {
+    const [min, max, step] = LITHOPHANE_LIMITS[key];
+    return { id: `lithophane.${key}`, label: t(label), value: settings[key], min, max, step, hint: hint ? t(hint) : undefined, onChange: (value) => set({ [key]: value }), ...more };
+  };
+  const photo = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace("lithophane.", "lithophanePhoto.") });
+  const later = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, section: "lithophane.thicknessSection" });
+  const select = <T extends string>(key: "fit" | "tone" | "relief", values: readonly T[], label: MessageKey, hint: MessageKey): ShapePropertyConfig => ({
+    type: "select",
+    id: `lithophane.${key}`,
+    label: t(label),
+    value: settings[key],
+    options: values.map((value) => ({ value, label: t(`lithophane.${key}.${value}` as MessageKey) })),
+    hint: t(hint),
+    onChange: (value) => set({ [key]: value } as LithophaneSettings),
+  });
+  const lamp = lithophaneIsLamp(settings.form);
+  const whole = lithophaneShowsWholePhoto(shape);
+  // The sizes of photos, as the picture frame offers them, lying on their side for a wide plate.
+  const landscape = layout.width > layout.height;
+  const photoSize = lithophanePhotoSize(settings);
+  const crop = lithophaneCrop(layout, photoSize);
+  const spare = { width: photoSize.width - crop.width, height: photoSize.height - crop.height };
+  const formats = PICTURE_FRAME_FORMATS.map((entry) => (landscape ? { id: entry.id, width: entry.height, height: entry.width } : entry));
+  const format = formats.find((entry) => Math.abs(entry.width - layout.width) < 0.05 && Math.abs(entry.height - layout.height) < 0.05);
+  const formatLabel = (entry: (typeof PICTURE_FRAME_FORMATS)[number]) => (/^A\d$/.test(entry.id) ? entry.id : `${entry.width / 10} × ${entry.height / 10} cm`);
+  return [
+    {
+      type: "select",
+      id: "lithophane.form",
+      label: t("lithophane.form"),
+      value: settings.form,
+      options: LITHOPHANE_FORMS.map((value) => ({ value, label: t(`lithophane.form.${value}`) })),
+      onChange: (value) => set({ form: value as LithophaneSettings["form"] }),
+    },
+    ...(settings.form === "flat" ? [{
+      type: "select" as const,
+      id: "lithophane.format",
+      label: t("lithophane.format"),
+      value: format ? format.id : whole ? "photo" : "",
+      options: [{ value: "photo", label: t("lithophane.formatPhoto") }, ...formats.map((entry) => ({ value: entry.id, label: formatLabel(entry) })), { value: "", label: t("pictureFrame.formatOwn") }],
+      hint: t("lithophane.formatHint"),
+      onChange: (id: string) => {
+        const entry = formats.find((candidate) => candidate.id === id);
+        if (entry) onUpdate(lithophaneSizePatch(shape, { width: entry.width, height: entry.height }));
+        else if (id === "photo") onUpdate(lithophaneWholePhotoPatch(shape));
+      },
+    }] : []),
+    { id: settings.form === "lamp" ? "diameter" : "width", label: t(settings.form === "lamp" ? "prop.diameter" : "prop.width"), value: layout.width, min: 20, max: lamp ? 250 : 400, typedMax: LITHOPHANE_MAX_SIZE, onChange: (width) => onUpdate(lithophaneSizePatch(shape, { width }), { resizeAxis: "width" }) },
+    {
+      id: "height",
+      label: t("prop.height"),
+      value: layout.height,
+      min: 20,
+      max: 400,
+      typedMax: LITHOPHANE_MAX_SIZE,
+      note: !whole && settings.fit === "fill" ? t("lithophane.wholePhotoHint") : undefined,
+      after: (disabled) => (whole ? null : (
+        <div className="gridfinity-padding-actions">
+          <button type="button" className="property-subheading-action" data-testid="lithophane-whole-photo" disabled={disabled} onClick={() => onUpdate(lithophaneWholePhotoPatch(shape))}>
+            {t("lithophane.wholePhoto")}
+          </button>
+        </div>
+      )),
+      onChange: (height) => onUpdate(lithophaneSizePatch(shape, { height }), { resizeAxis: "height" }),
+    },
+    ...(settings.form === "curved" ? [range("angle", "lithophane.angle", "lithophane.angleHint", {
+      note: t("lithophane.angleNote", { length: formatInspectorLength(Math.round(layout.length * 10) / 10, workspace), radius: formatInspectorLength(Math.round(layout.radius * 10) / 10, workspace) }),
+    })] : []),
+    ...(lamp ? [
+      range("count", "lithophane.count", "lithophane.countHint"),
+      range("seam", "lithophane.seam", "lithophane.seamHint"),
+      range("taper", "lithophane.taper", "lithophane.taperHint"),
+      ...(settings.form === "lantern" ? [range("corner", "pictureFrame.cornerRadius")] : []),
+    ] : []),
+    range("border", "lithophane.border", "lithophane.borderHint"),
+    ...(settings.border > 0 || (lamp && settings.seam > 0) ? [range("borderThickness", "lithophane.borderThickness", "lithophane.borderThicknessHint")] : []),
+    { type: "toggle", id: "lithophane.glow", label: t("lithophane.glow"), value: settings.glow, hint: t("lithophane.glowHint"), onChange: (glow) => set({ glow }) },
+    later(range("thinnest", "lithophane.thinnest", "lithophane.thinnestHint")),
+    later(range("thickest", "lithophane.thickest", "lithophane.thickestHint")),
+    later(select("tone", LITHOPHANE_TONES, "lithophane.tone", "lithophane.toneHint")),
+    later(range("translucency", "lithophane.translucency", "lithophane.translucencyHint")),
+    later(select("relief", LITHOPHANE_RELIEFS, "lithophane.relief", "lithophane.reliefHint")),
+    later(range("detail", "lithophane.detail", "lithophane.detailHint", {
+      note: layout.coarser ? t("lithophane.coarser", { pitch: formatInspectorLength(layout.pitch, workspace, 2) }) : undefined,
+    })),
+    photo(select("fit", LITHOPHANE_FITS, "lithophane.fit", "lithophane.fitHint")),
+    ...(settings.fit === "fill" ? [
+      photo(range("zoom", "lithophane.zoom")),
+      // Only where there is more of the photo than is shown.
+      ...(spare.width > 0.5 ? [photo(range("shiftX", "lithophane.shiftX"))] : []),
+      ...(spare.height > 0.5 ? [photo(range("shiftY", "lithophane.shiftY"))] : []),
+    ] : []),
+    // How close it is goes with the part shown, above.
+    ...photoLookProperties("lithophanePhoto", settings, set).slice(1),
+  ];
+}
+
+/** The settings of a lithophane's stand (lib/lithophane/stand.ts): a bar with a slot, or a lamp's base with room for its light. */
+function lithophaneStandProperties(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig[] {
+  const settings = normalizeLithophaneStandSettings(shape.lithophaneStand);
+  const plan = lithophaneStandPlan(shape);
+  const set = (change: LithophaneStandSettings) => onUpdate(lithophaneStandSettingsPatch(shape, change));
+  const range = (key: LithophaneStandNumberKey, label: MessageKey, hint?: MessageKey): ShapePropertyConfig => {
+    const [min, max, step] = LITHOPHANE_STAND_LIMITS[key];
+    return { id: `lithophaneStand.${key}`, label: t(label), value: settings[key], min, max, step, hint: hint ? t(hint) : undefined, onChange: (value) => set({ [key]: value }) };
+  };
+  const size = (key: "width" | "depth" | "height") => (value: number) => onUpdate({ [key]: value, ...(key === "height" ? {} : { size: Math.max(value, key === "width" ? plan.depth : plan.width) }) }, { resizeAxis: key });
+  const form: ShapePropertyConfig = {
+    type: "select",
+    id: "lithophaneStand.form",
+    label: t("lithophaneStand.form"),
+    value: settings.form,
+    options: LITHOPHANE_STAND_FORMS.map((value) => ({ value, label: t(`lithophaneStand.form.${value}`) })),
+    onChange: (value) => set({ form: value as LithophaneStandSettings["form"] }),
+  };
+  const slot = [
+    range("wall", "lithophaneStand.wall", "lithophaneStand.wallHint"),
+    range("play", "lithophaneStand.play", "lithophaneStand.playHint"),
+    range("grip", "lithophaneStand.grip", "lithophaneStand.gripHint"),
+  ];
+  if (plan.kind === "bar") {
+    return [
+      form,
+      { id: "width", label: t("prop.width"), value: plan.width, min: 10, max: 300, onChange: size("width") },
+      { id: "length", label: t("prop.length"), value: plan.depth, min: 10, max: 150, onChange: size("depth") },
+      { id: "height", label: t("prop.height"), value: plan.height, min: 4, max: 60, onChange: size("height") },
+      ...slot,
+      range("lean", "lithophaneStand.lean", "lithophaneStand.leanHint"),
+    ];
+  }
+  return [
+    form,
+    {
+      id: plan.square ? "width" : "diameter",
+      label: t(plan.square ? "prop.width" : "prop.diameter"),
+      value: plan.width,
+      min: 20,
+      max: 300,
+      note: t("lithophaneStand.lampHint", { size: formatInspectorLength(Math.round(plan.lamp * 10) / 10, workspace) }),
+      onChange: size("width"),
+    },
+    { id: "height", label: t("prop.height"), value: plan.height, min: 6, max: 120, onChange: size("height") },
+    {
+      type: "select",
+      id: "lithophaneStand.light",
+      label: t("lithophaneStand.light"),
+      value: settings.light,
+      options: LITHOPHANE_STAND_LIGHTS.map((value) => ({ value, label: t(`lithophaneStand.light.${value}`) })),
+      hint: plan.noRoom ? t("lithophaneStand.noRoom") : t(plan.hollow > 0 ? "lithophaneStand.socketHint" : "lithophaneStand.lightHint"),
+      showHint: plan.noRoom || plan.hollow > 0,
+      onChange: (value) => set({ light: value as LithophaneStandSettings["light"] }),
+    },
+    ...(settings.light === "own" ? [range("opening", "lithophaneStand.opening")] : []),
+    ...slot,
+    ...(plan.square ? [range("corner", "pictureFrame.cornerRadius")] : []),
+  ];
+}
+
+/** What a lithophane goes with, one click each, how large its mesh is, and how to print it. */
+function LithophaneActions({ shape, workspace, disabled, onCompanion }: {
+  shape: WorkplaneShape;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onCompanion?: (kind: LithophaneCompanionKind) => void;
+}) {
+  const layout = lithophaneLayout(shape);
+  const lamp = lithophaneIsLamp(layout.settings.form);
+  return (
+    <>
+      {onCompanion && lithophaneStandFor(shape) ? (
+        <button className="inspector-action-button" type="button" disabled={disabled} data-testid="lithophane-add-stand" onClick={() => onCompanion("stand")}>
+          <Plus size={17} strokeWidth={2.5} />
+          <span>{t(lamp ? "lithophane.addBase" : "lithophane.addStand")}</span>
+        </button>
+      ) : null}
+      {onCompanion && lithophaneFitsFrame(shape) ? (
+        <>
+          <button className="inspector-action-button" type="button" disabled={disabled} data-testid="lithophane-add-frame" onClick={() => onCompanion("frame")}>
+            <Plus size={17} strokeWidth={2.5} />
+            <span>{t("lithophane.addFrame")}</span>
+          </button>
+          <p className="cylinder-wrap-hint">{t("lithophane.addFrameHint")}</p>
+        </>
+      ) : null}
+      <p className="cylinder-wrap-hint" data-testid="lithophane-size-hint">
+        {t("lithophane.sizeHint", {
+          width: formatInspectorLengthNumber(Math.round(layout.pictureWidth * 10) / 10, workspace),
+          height: formatInspectorLength(Math.round(layout.pictureHeight * 10) / 10, workspace),
+          count: lithophaneTriangles(layout).toLocaleString(numberLocale()),
+        })}
+      </p>
+      <p className="cylinder-wrap-hint" data-testid="lithophane-print-hint">{lamp ? `${t("lithophane.printHint")} ${t("lithophane.ledHint")}` : t("lithophane.printHint")}</p>
+    </>
+  );
+}
+
+/** The rows of one photo that are the same for a lithophane and for a photo on a lampshade: how close, how bright, how sharp. */
+function photoLookProperties(prefix: string, settings: Pick<NormalizedLithophaneSettings, "zoom" | "brightness" | "contrast" | "sharpness" | "autoLevels">, set: (change: LithophaneSettings) => void): ShapePropertyConfig[] {
+  const range = (key: "zoom" | "brightness" | "contrast" | "sharpness", hint?: MessageKey): ShapePropertyConfig => {
+    const [min, max, step] = LITHOPHANE_LIMITS[key];
+    return { id: `${prefix}.${key}`, label: t(`lithophane.${key}`), value: settings[key], min, max, step, hint: hint ? t(hint) : undefined, onChange: (value) => set({ [key]: value }) };
+  };
+  return [
+    range("zoom"),
+    range("brightness"),
+    range("contrast"),
+    range("sharpness", "lithophane.sharpnessHint"),
+    { type: "toggle", id: `${prefix}.autoLevels`, label: t("lithophane.autoLevels"), value: settings.autoLevels, hint: t("lithophane.autoLevelsHint"), onChange: (autoLevels) => set({ autoLevels }) },
+  ];
+}
+
+/**
+ * Where the photos of a lampshade lie and how thick its wall gets for them (Discussion #2976, lib/lithophane/shade.ts), for
+ * the card of the photos: ids "vaseShade.", the finer ones "vaseShadeMore.". `vase` is the vase in its frame, with its own photos.
+ */
+function shadePhotosProperties(vase: VaseSettings, set: (change: Partial<ShadePhotos>) => void, workspace: WorkplaneWorkspaceSettings): ShapePropertyConfig[] {
+  const settings = normalizeShadePhotos(vase.photoWall);
+  if (!settings) return [];
+  const range = (key: ShadeNumberKey, label: MessageKey, hint?: MessageKey, more: Partial<RangePropertyConfig> = {}): ShapePropertyConfig => {
+    const [min, max, step] = SHADE_LIMITS[key];
+    return { id: `vaseShade.${key}`, label: t(label), value: settings[key], min, max, step, hint: hint ? t(hint) : undefined, onChange: (value) => set({ [key]: value }), ...more };
+  };
+  const finer = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace("vaseShade.", "vaseShadeMore.") });
+  const select = <K extends "layout" | "side" | "tone">(key: K, values: readonly ShadePhotos[K][], label: MessageKey, name: (value: ShadePhotos[K]) => MessageKey, hint: MessageKey): ShapePropertyConfig => ({
+    type: "select",
+    id: `vaseShade.${key}`,
+    label: t(label),
+    value: settings[key],
+    options: values.map((value) => ({ value, label: t(name(value)) })),
+    hint: t(hint),
+    onChange: (value) => set({ [key]: value } as Partial<ShadePhotos>),
+  });
+  const places = shadePlaces(floorLayout(vase));
+  const room = places?.smaller ? t("shade.smaller", { width: formatInspectorLengthNumber(Math.floor(places.width), workspace), height: formatInspectorLength(Math.floor(places.height), workspace) }) : undefined;
+  return [
+    select("layout", SHADE_LAYOUTS, "shade.layout", (value) => `shade.layout.${value}`, "shade.layoutHint"),
+    range("count", "shade.count", "shade.countHint", { note: settings.photos.length > settings.count ? t("shade.photosLeft") : undefined }),
+    ...(settings.layout === "frames" ? [
+      range("width", "shade.width", "shade.sizeHint", { max: 300, typedMax: SHADE_LIMITS.width[1] }),
+      range("height", "shade.height", "shade.sizeHint", { max: 300, typedMax: SHADE_LIMITS.height[1], note: room }),
+      range("position", "shade.position", "shade.positionHint"),
+    ] : [
+      range("gap", "lithophane.seam", "shade.gapHint"),
+      range("rim", "shade.rim", "shade.rimHint"),
+    ]),
+    range("around", "shade.around"),
+    range("border", "lithophane.border", "shade.borderHint"),
+    select("side", SHADE_SIDES, "lithophane.relief", (value) => `shade.side.${value}`, "shade.sideHint"),
+    { type: "toggle", id: "vaseShade.glow", label: t("lithophane.glow"), value: settings.glow, hint: t("shade.glowHint"), onChange: (glow) => set({ glow }) },
+    finer(range("thinnest", "lithophane.thinnest", "lithophane.thinnestHint")),
+    finer(range("thickest", "lithophane.thickest", "lithophane.thickestHint")),
+    finer(select("tone", LITHOPHANE_TONES, "lithophane.tone", (value) => `lithophane.tone.${value}`, "lithophane.toneHint")),
+    finer(range("translucency", "lithophane.translucency", "lithophane.translucencyHint")),
+    finer(range("detail", "lithophane.detail", "lithophane.detailHint", { note: places && places.pitch > settings.detail + 0.005 ? t("lithophane.coarser", { pitch: formatInspectorLength(places.pitch, workspace, 2) }) : undefined })),
+  ];
+}
+
+/** Small drawings of a lithophane's forms for their tiles: the plate, the bent plate, the round lamp and the lantern. */
+const LITHOPHANE_FORM_DRAWINGS: Record<(typeof LITHOPHANE_FORMS)[number], ReactNode> = {
+  flat: <path d="M4 6h16v12H4zM7 15l3.5-4 2.5 2.5 2-2 2 3.5" />,
+  curved: <path d="M4 7c5 3 11 3 16 0v10c-5 3-11 3-16 0zM7.5 15.5l3-3.5 2.5 2.5 1.5-1.5 2 2.5" />,
+  lamp: <path d="M5 6c0-1.7 3-3 7-3s7 1.3 7 3-3 3-7 3-7-1.3-7-3zM5 6v12c0 1.7 3 3 7 3s7-1.3 7-3V6M8 16l3-3.5 2.5 2.5 2.5-2" />,
+  lantern: <path d="M4 7l8-3.5L20 7l-8 3.5zM4 7v10l8 3.5V10.5M20 7v10l-8 3.5" />,
+};
+
 /** How a ready figure of Patties stands in the one list of patterns and figures: this, then the figure's name. */
 const MOTIF_CHOICE = "motif:";
 
@@ -2455,7 +2772,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2479,6 +2796,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisSplitBed: next === "board" ? shape.skadisSplitBed : undefined,
         skadisScrewSpacing: next === "board" ? shape.skadisScrewSpacing : undefined,
         skadisScrewSize: next === "board" ? shape.skadisScrewSize : undefined,
+        skadisPieceScrews: next === "board" ? shape.skadisPieceScrews : undefined,
         skadisOpenEdges: next === "board" ? shape.skadisOpenEdges : undefined,
         // So are its open pattern and the pattern's rib.
         skadisBoardPattern: next === "board" ? shape.skadisBoardPattern : undefined,
@@ -2836,7 +3154,9 @@ function skadisPartProperties(
     const open = normalizeSkadisOpenEdges(shape.skadisOpenEdges);
     const screwSpacing = screws ? normalizeSkadisScrewSpacing(shape.skadisScrewSpacing) : 0;
     const pattern = normalizeSkadisBoardPattern(shape.skadisBoardPattern);
-    const layout = skadisBoardLayout(width, shape.height, clearance, screws, open, screwSpacing);
+    const bed = normalizeSkadisSplitBed(shape.skadisSplitBed);
+    const pieceScrews = screws && shape.skadisPieceScrews === true;
+    const { layout, split } = skadisBoardPlan({ width, height: shape.height, bed, clearance, screws, corner: normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, spacing: screwSpacing, pieceScrews });
     // Open at both ends of a direction (Discussion #1427), the board is a whole number of 40 mm long that way, so its
     // half slots meet any other board's.
     const acrossOpen = open.left && open.right;
@@ -2899,7 +3219,7 @@ function skadisPartProperties(
         label: t("prop.skadisScrewHoles"),
         value: screws,
         hint: t("skadis.screwHolesHint"),
-        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
+        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, skadisPieceScrews: value ? shape.skadisPieceScrews : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
       },
     ];
     if (screws) {
@@ -2956,17 +3276,15 @@ function skadisPartProperties(
       onChange: (value) => onUpdate({ skadisSlotChamfer: normalizeSkadisSlotChamfer(value, board) || undefined }),
     });
     // Split for a print bed (Discussion #2478): pieces with dovetail joints, each fitting the bed.
-    const bed = normalizeSkadisSplitBed(shape.skadisSplitBed);
     rows.push({
       type: "toggle",
       id: "skadisSplit",
       label: t("prop.skadisSplit"),
       value: bed > 0,
       hint: t("skadis.splitHint"),
-      onChange: (value) => onUpdate({ skadisSplitBed: value ? DEFAULT_SKADIS_SPLIT_BED : undefined }),
+      onChange: (value) => onUpdate({ skadisSplitBed: value ? DEFAULT_SKADIS_SPLIT_BED : undefined, skadisPieceScrews: undefined }),
     });
     if (bed > 0) {
-      const split = skadisBoardPieces(width, shape.height, bed, clearance, screws, normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, screwSpacing);
       rows.push({
         id: "skadisSplitBed",
         label: t("prop.skadisSplitBed"),
@@ -2982,6 +3300,17 @@ function skadisPartProperties(
         }),
         onChange: (value) => onUpdate({ skadisSplitBed: normalizeSkadisSplitBed(value) || MIN_SKADIS_SPLIT_BED }),
       });
+      // Screw holes in every piece (Discussion #2674), so that each can be screwed to the wall by itself.
+      if (screws) {
+        rows.push({
+          type: "toggle",
+          id: "skadisPieceScrews",
+          label: t("prop.skadisPieceScrews"),
+          value: pieceScrews,
+          hint: t("skadis.pieceScrewsHint", { screws: layout.screws.length }),
+          onChange: (value) => onUpdate({ skadisPieceScrews: value || undefined }),
+        });
+      }
     }
     // The open edges (Discussion #1427): each runs through a column or row of slots, for boards set edge to edge.
     const edges: Array<[SkadisBoardEdge, MessageKey]> = [["left", "prop.skadisOpenLeft"], ["right", "prop.skadisOpenRight"], ["top", "prop.skadisOpenTop"], ["bottom", "prop.skadisOpenBottom"]];
@@ -4196,6 +4525,8 @@ function getShapePropertiesWithAppLimits(
     const warned = (warning: (typeof layout.warnings)[number]) => layout.warnings.includes(warning);
     const part = settings.towerPart;
     const lattice = part === "section" || part === "top";
+    const bracket = part === "wallBracket";
+    const boltHint = warned("noBolts") ? t(bracket ? "latticeTower.noBracketBolts" : "latticeTower.noBolts") : undefined;
     // The model scale (Discussion #3259), chosen as for the building parts: every measure of the real tower follows it.
     const scale = settings.towerScale;
     const namedScale = ARCH_PART_SCALES.find((entry) => entry.ratio === scale);
@@ -4226,8 +4557,22 @@ function getShapePropertiesWithAppLimits(
         step: 0.1,
         onChange: setScale,
       } as ShapePropertyConfig]),
-      select("towerPlan", "latticeTower.plan"),
+      ...(bracket ? [] : [select("towerPlan", "latticeTower.plan")]),
       range("towerFace", "latticeTower.face", 0.5, 150),
+      // The spacing at the top ends at the foot's own, and there it follows the foot's again (0): a straight tower.
+      ...(lattice
+        ? [{
+            id: "towerFaceTop",
+            label: t("latticeTower.faceTop"),
+            value: settings.towerFaceTop > 0 ? Math.min(settings.towerFace, settings.towerFaceTop) : settings.towerFace,
+            min: LATTICE_TOWER_LIMITS.towerFace.min,
+            max: settings.towerFace,
+            step: 0.5,
+            hint: warned("steep") ? t("latticeTower.steep", { width: lenText(Math.round(layout.faceTop * 100) / 100, 2) }) : t("latticeTower.faceTopHint"),
+            showHint: warned("steep"),
+            onChange: (value: number) => set({ towerFaceTop: value < settings.towerFace ? normalizeLatticeTowerNumber("towerFaceTop", value) : 0 }),
+          } as ShapePropertyConfig]
+        : []),
       range("towerLeg", "latticeTower.leg", 0.1, 20, legHint, Boolean(legHint)),
       range("towerMinRod", "latticeTower.minRod", 0.1, 3, t("latticeTower.minRodHint")),
       ...(lattice
@@ -4239,11 +4584,17 @@ function getShapePropertiesWithAppLimits(
             range("towerEnd", "latticeTower.end", 0.5, 60),
           ]
         : [
+            ...(bracket
+              ? [
+                  range("towerReach", "latticeTower.reach", 1, 200),
+                  range("towerBracketHeight", "latticeTower.bracketHeight", 0.5, 40, t("latticeTower.bracketHint"), true),
+                ]
+              : []),
             range("towerPlate", "latticeTower.plate", 0.1, 20),
             range("towerMargin", "latticeTower.margin", 0.5, 40),
           ]),
       ...(part === "top" ? [range("towerTaper", "latticeTower.taper", 1, 120)] : []),
-      ...(part === "basePlate" ? [range("towerBolt", "latticeTower.bolt", 0.1, 12, warned("noBolts") ? t("latticeTower.noBolts") : undefined, warned("noBolts"))] : []),
+      ...(part === "basePlate" || bracket ? [range("towerBolt", "latticeTower.bolt", 0.1, 12, boltHint, Boolean(boltHint))] : []),
       ...(part === "top" || part === "topPlate"
         ? [
             range("towerPipe", "latticeTower.pipe", 0.1, 60),
@@ -4251,13 +4602,13 @@ function getShapePropertiesWithAppLimits(
             range("towerPipeLength", "latticeTower.pipeLength", 0.5, 80),
           ]
         : []),
-      range("towerPin", "latticeTower.pin", 0.1, 15, warned("noPins") ? t("latticeTower.noPins") : t("latticeTower.pinHint"), true),
-      ...(settings.towerPin > 0
-        ? [
-            range("towerPinLength", "latticeTower.pinLength", 0.5, 30),
-            range("towerPlay", "latticeTower.play", 0.05, 1),
-          ]
-        : []),
+      ...(bracket
+        ? []
+        : [
+            range("towerPin", "latticeTower.pin", 0.1, 15, t(warned("noPins") ? "latticeTower.noPins" : warned("noPinsLean") ? "latticeTower.noPinsLean" : "latticeTower.pinHint"), true),
+            ...(settings.towerPin > 0 ? [range("towerPinLength", "latticeTower.pinLength", 0.5, 30)] : []),
+          ]),
+      ...(bracket || settings.towerPin > 0 ? [range("towerPlay", "latticeTower.play", 0.05, 1)] : []),
     ];
   }
 
@@ -4365,6 +4716,204 @@ function getShapePropertiesWithAppLimits(
       ...(showsNumbers
         ? [range("panelScaleTextSize", "panelScale.textSize", 0.5, 15, PANEL_SCALE_LIMITS.panelScaleTextSize.min, thinnedHint, Boolean(thinnedHint))]
         : []),
+    ];
+  }
+
+  if (isWheelKind(shape.kind)) {
+    // Discussion #2875: a tyre and a rim. Every setting builds the part anew and its box follows; the sizes both share
+    // stand first, so that a tyre and its rim are set alike and fit.
+    const kind = shape.kind;
+    const settings = wheelSettings(shape);
+    const tyre = kind === "tyre" ? tyrePlan(shape) : null;
+    const rim = kind === "rim" ? rimPlan(shape) : null;
+    const warned = (name: string) => ((tyre ?? rim)?.warnings as readonly string[] | undefined)?.includes(name) ?? false;
+    const set = (change: WheelFields) => onUpdate(wheelSettingsPatch(shape, change));
+    type RowOptions = { min?: number; hint?: string; warn?: boolean; section?: MessageKey; typedMax?: number };
+    const range = (key: WheelNumberKey, label: MessageKey, step: number, max: number, options: RowOptions = {}): ShapePropertyConfig => ({
+      id: key,
+      label: t(label),
+      value: settings[key],
+      min: options.min ?? WHEEL_LIMITS[key].min,
+      max,
+      typedMin: WHEEL_LIMITS[key].min,
+      typedMax: options.typedMax ?? WHEEL_LIMITS[key].max,
+      step,
+      hint: options.hint,
+      showHint: options.warn,
+      alert: options.warn,
+      section: options.section,
+      onChange: (value) => set({ [key]: normalizeWheelNumber(key, Math.min(value, options.typedMax ?? Infinity)) }),
+    });
+    const choice = (key: "tyreTread" | "rimStyle" | "rimFlange" | "rimHoleShape" | "rimAxle" | "rimBoltStyle", label: MessageKey, values: readonly string[], options: RowOptions = {}): ShapePropertyConfig => ({
+      type: "select",
+      id: key,
+      label: t(label),
+      value: settings[key],
+      options: values.map((value) => ({ value, label: t(`${label}.${value}` as MessageKey) })),
+      hint: options.hint,
+      showHint: options.warn,
+      alert: options.warn,
+      section: options.section,
+      onChange: (value) => set({ [key]: value }),
+    });
+    const toggle = (key: WheelSwitchKey, label: MessageKey, options: RowOptions = {}): ShapePropertyConfig => ({
+      type: "toggle",
+      id: key,
+      label: t(label),
+      value: settings[key],
+      hint: options.hint,
+      showHint: options.warn,
+      alert: options.warn,
+      section: options.section,
+      onChange: (value) => set({ [key]: value }),
+    });
+    const own = !wheelMatchesPreset(kind, shape);
+    const real = parseTyreDesignation(settings.wheelDesignation);
+    const unread = Boolean(settings.wheelDesignation.trim()) && !real;
+    const listed = WHEEL_SCALE_CHOICES.includes(settings.wheelScale);
+    const largestScale = wheelLargestScale(settings);
+    const shared: ShapePropertyConfig[] = [
+      {
+        type: "select",
+        id: "wheelPreset",
+        label: t("wheel.preset"),
+        value: own ? "own" : settings.wheelPreset,
+        options: [
+          ...WHEEL_PRESETS.map((value) => ({ value, label: t(`wheel.preset.${value}` as MessageKey) })),
+          ...(own ? [{ value: "own", label: t("wheel.preset.own") }] : []),
+        ],
+        hint: t("wheel.presetHint"),
+        // Every setting the preset has, so that choosing it again after changes brings all of them back.
+        onChange: (value) => { if (value !== "own") set(wheelPresetFields(value as WheelPreset, kind)); },
+      },
+      {
+        type: "text",
+        id: "wheelDesignation",
+        label: t("wheel.designation"),
+        value: settings.wheelDesignation,
+        maxLength: WHEEL_TEXTS.wheelDesignation,
+        hint: unread ? undefined : real?.assumed ? t("wheel.designationAssumed") : t("wheel.designationHint"),
+        showHint: Boolean(real?.assumed),
+        warning: unread ? t("wheel.designationUnread") : undefined,
+        onChange: (value) => set({ wheelDesignation: normalizeWheelText("wheelDesignation", value) }),
+      },
+      {
+        type: "select",
+        id: "wheelScaleChoice",
+        label: t("wheel.scale"),
+        value: listed ? String(settings.wheelScale) : "own",
+        options: [
+          // Only the scales the wheel can be built at: at a larger one it would be under the smallest size, and not at that scale.
+          ...WHEEL_SCALE_CHOICES.filter((value) => value <= largestScale).map((value) => ({ value: String(value), label: value === 1 ? t("wheel.scaleFull") : `1:${shownNumber(value)}` })),
+          ...(listed ? [] : [{ value: "own", label: `1:${shownNumber(Math.round(settings.wheelScale * 100) / 100)}` }]),
+        ],
+        hint: t("wheel.scaleChoiceHint"),
+        onChange: (value) => { if (value !== "own") set({ wheelScale: normalizeWheelNumber("wheelScale", Number(value)) }); },
+      },
+      range("wheelScale", "wheel.scaleOwn", 1, Math.min(100, largestScale), { hint: t("wheel.scaleHint"), typedMax: largestScale }),
+    ];
+    const fit: MessageKey = "wheel.sectionFit";
+    if (kind === "tyre" && tyre) {
+      const pattern = settings.tyreTread;
+      const repeats = pattern !== "slick" && pattern !== "rib";
+      const leans = repeats && pattern !== "knobs";
+      const shape2: MessageKey = "tyre.sectionShape";
+      const tread: MessageKey = "tyre.sectionTread";
+      const side: MessageKey = "tyre.sectionSidewall";
+      const meshOnly = tyreMeshOnly(tyre);
+      return [
+        ...shared,
+        range("wheelDiameter", "wheel.diameter", 0.5, 200),
+        range("wheelWidth", "wheel.width", 0.5, 100, { hint: warned("widened") ? t("tyre.widened") : undefined, warn: warned("widened") }),
+        range("wheelRim", "wheel.rim", 0.5, 150, { section: fit, hint: warned("rimTooLarge") ? t("tyre.rimTooLarge") : t("wheel.rimHint"), warn: warned("rimTooLarge") }),
+        range("wheelRimWidth", "wheel.rimWidth", 0.5, 100, { section: fit, hint: t("wheel.rimWidthHint") }),
+        range("wheelFlange", "wheel.flange", 0.1, 10, { section: fit, hint: t("wheel.flangeHint") }),
+        range("wheelPlay", "wheel.play", 0.05, 1, { section: fit, min: -0.5, hint: t("wheel.playHint") }),
+        range("tyreTreadWidth", "tyre.treadWidth", 1, 100, { section: shape2, hint: t("tyre.treadWidthHint") }),
+        range("tyreCrown", "tyre.crown", 1, 100, { section: shape2, hint: t("tyre.crownHint") }),
+        range("tyreShoulder", "tyre.shoulder", 1, 100, { section: shape2, hint: t("tyre.shoulderHint") }),
+        range("tyreSidewall", "tyre.sidewall", 1, 100, { section: shape2, hint: t("tyre.sidewallHint") }),
+        toggle("tyreHollow", "tyre.hollow", { section: shape2, hint: t(warned("noHollow") ? "tyre.noHollow" : "tyre.hollowHint"), warn: warned("noHollow") }),
+        ...(settings.tyreHollow ? [range("tyreWall", "tyre.wall", 0.1, 10, { section: shape2 })] : []),
+        choice("tyreTread", "tyre.tread", TYRE_TREADS, { section: tread, hint: t(meshOnly ? "tyre.meshOnly" : "tyre.treadHint"), warn: meshOnly }),
+        ...(repeats ? [range("tyreTreadCount", "tyre.treadCount", 1, 120, { section: tread, hint: t(warned("tooManyBlocks") ? "tyre.tooManyBlocks" : "tyre.treadCountHint"), warn: warned("tooManyBlocks") })] : []),
+        range("tyreTreadDepth", "tyre.treadDepth", 0.1, 10, { section: tread, hint: t("tyre.treadDepthHint") }),
+        ...(pattern !== "slick" ? [range("tyreGroove", "tyre.groove", 0.1, 20, { section: tread, hint: t("tyre.grooveHint") })] : []),
+        ...(pattern !== "slick" && pattern !== "tractor" ? [range("tyreTreadRows", "tyre.treadRows", 1, 12, { section: tread, hint: t("tyre.treadRowsHint") })] : []),
+        ...(leans ? [range("tyreTreadAngle", "tyre.treadAngle", 1, 60, { section: tread, hint: t("tyre.treadAngleHint") })] : []),
+        range("tyreTreadWrap", "tyre.treadWrap", 1, 100, { section: tread, hint: t("tyre.treadWrapHint") }),
+        ...(leans ? [toggle("tyreTreadFlip", "tyre.treadFlip", { section: tread, hint: t("tyre.treadFlipHint") })] : []),
+        ...(pattern !== "slick" ? [toggle("tyreTreadChamfer", "tyre.treadChamfer", { section: tread, hint: t("tyre.treadChamferHint") })] : []),
+        {
+          type: "text",
+          id: "tyreText",
+          label: t("tyre.text"),
+          value: settings.tyreText,
+          maxLength: WHEEL_TEXTS.tyreText,
+          hint: t("tyre.textHint"),
+          section: side,
+          onChange: (value) => set({ tyreText: normalizeWheelText("tyreText", value) }),
+        },
+        ...(settings.tyreText.trim() ? [range("tyreTextSize", "tyre.textSize", 0.1, 20, { section: side, hint: warned("textShortened") ? t("tyre.textShortened") : undefined, warn: warned("textShortened") })] : []),
+        range("tyreRings", "tyre.rings", 1, 6, { section: side, hint: t("tyre.ringsHint") }),
+        range("tyreRibs", "tyre.ribs", 1, 120, { section: side, hint: t("tyre.ribsHint") }),
+        range("tyreRelief", "tyre.relief", 0.05, 2, { section: side, hint: t(warned("sidewallFull") ? "tyre.sidewallFull" : "tyre.reliefHint"), warn: warned("sidewallFull") }),
+        toggle("tyreInnerSide", "tyre.innerSide", { section: side, hint: t("tyre.innerSideHint") }),
+      ];
+    }
+    const face: MessageKey = "rim.sectionFace";
+    const hub: MessageKey = "rim.sectionHub";
+    const bolts: MessageKey = "rim.sectionBolts";
+    const spokes = settings.rimStyle === "spokes";
+    const axle = settings.rimAxle !== "none";
+    return [
+      ...shared,
+      range("wheelRim", "wheel.rim", 0.5, 150, { hint: t("wheel.rimHint") }),
+      range("wheelRimWidth", "wheel.rimWidth", 0.5, 100, { hint: t("wheel.rimWidthHint") }),
+      range("wheelFlange", "wheel.flange", 0.1, 10, { hint: t("wheel.flangeHint") }),
+      range("wheelDiameter", "wheel.diameter", 0.5, 200, { section: fit, hint: t("rim.tyreSizeHint") }),
+      range("wheelWidth", "wheel.width", 0.5, 100, { section: fit, hint: t("rim.tyreSizeHint") }),
+      range("wheelPlay", "wheel.play", 0.05, 1, { section: fit, min: -0.5, hint: t("wheel.playHint") }),
+      choice("rimStyle", "rim.style", RIM_STYLES, { section: face, hint: t("rim.styleHint") }),
+      choice("rimFlange", "rim.flange", RIM_FLANGES, { section: face, hint: t(settings.rimFlange === "front" ? "rim.flangeFrontHint" : "rim.flangeBothHint") }),
+      range("rimWall", "rim.wall", 0.1, 10, { section: face, hint: t("rim.wallHint") }),
+      range("rimFace", "rim.face", 0.1, 20, { section: face, hint: t("rim.faceHint") }),
+      range("rimDish", "rim.dish", 0.1, 50, { section: face, hint: t("rim.dishHint") }),
+      range("rimCone", "rim.cone", 0.1, 20, { section: face, min: -20, hint: t("rim.coneHint") }),
+      ...(spokes
+        ? [
+            range("rimSpokes", "rim.spokes", 1, 36, { section: face }),
+            range("rimSpokeWidth", "rim.spokeWidth", 0.1, 30, { section: face, hint: t(warned("spokesTooWide") ? "rim.spokesTooWide" : "rim.spokeWidthHint"), warn: warned("spokesTooWide") }),
+            range("rimSpokeTaper", "rim.spokeTaper", 1, 300, { section: face, hint: t("rim.spokeTaperHint") }),
+            range("rimSpokeTwist", "rim.spokeTwist", 1, 60, { section: face, hint: t("rim.spokeTwistHint") }),
+            range("rimSpokeSplit", "rim.spokeSplit", 1, 80, { section: face, hint: t("rim.spokeSplitHint") }),
+          ]
+        : [
+            range("rimHoles", "rim.holes", 1, 36, { section: face, hint: t("rim.holesHint") }),
+            ...(settings.rimHoles > 0 ? [range("rimHoleSize", "rim.holeSize", 0.1, 30, { section: face, hint: t("rim.holeSizeHint") }), choice("rimHoleShape", "rim.holeShape", RIM_HOLE_SHAPES, { section: face })] : []),
+          ]),
+      range("rimHub", "rim.hub", 0.5, 60, { section: hub }),
+      range("rimHubLength", "rim.hubLength", 0.5, 50, { section: hub, hint: t("rim.hubLengthHint") }),
+      range("rimCap", "rim.cap", 0.5, 60, { section: hub, hint: t("rim.capHint") }),
+      range("rimBore", "rim.bore", 0.1, 30, { section: hub, hint: t(warned("boreTooLarge") ? "rim.boreTooLarge" : "rim.boreHint"), warn: warned("boreTooLarge") }),
+      choice("rimAxle", "rim.axle", RIM_AXLES, { section: hub, hint: t("rim.axleHint") }),
+      ...(axle
+        ? [
+            range("rimAxleSize", "rim.axleSize", 0.1, 20, { section: hub, hint: warned("axleTooLarge") ? t("rim.axleTooLarge") : t(settings.rimAxle === "round" || settings.rimAxle === "d" ? "rim.axleSizeRound" : "rim.axleSizeFlats"), warn: warned("axleTooLarge") }),
+            range("rimAxleDepth", "rim.axleDepth", 0.1, 50, { section: hub, hint: t("rim.axleDepthHint") }),
+            range("rimAxlePlay", "rim.axlePlay", 0.05, 1, { section: hub, hint: t("rim.axlePlayHint") }),
+          ]
+        : []),
+      range("rimBolts", "rim.bolts", 1, 24, { section: bolts, hint: t("rim.boltsHint") }),
+      ...(settings.rimBolts > 0
+        ? [
+            range("rimBoltCircle", "rim.boltCircle", 0.1, 100, { section: bolts, hint: t(warned("boltsOutside") ? "rim.boltsOutside" : "rim.boltCircleHint"), warn: warned("boltsOutside") }),
+            range("rimBoltSize", "rim.boltSize", 0.1, 10, { section: bolts, hint: t("rim.boltSizeHint") }),
+            choice("rimBoltStyle", "rim.boltStyle", RIM_BOLT_STYLES, { section: bolts }),
+          ]
+        : []),
+      toggle("rimRing", "rim.ring", { section: bolts, hint: t("rim.ringHint") }),
+      ...(settings.rimRing ? [range("rimRingBolts", "rim.ringBolts", 1, 72, { section: bolts, hint: t("rim.ringBoltsHint") })] : []),
     ];
   }
 
@@ -4514,7 +5063,20 @@ function getShapePropertiesWithAppLimits(
       showHint: true,
       onChange: (value) => set({ brickPlayPins: normalizeBrickPlayUnder(value) }),
     });
-    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined;
+    // The holes in the tubes hold a stud when a brick is set half a stud over. They follow no other fit, so 0 is none set.
+    const hasBore = brickHasBore(settings);
+    const playBore = (): ShapePropertyConfig => ({
+      id: "brickPlayBore",
+      label: t("brick.playBore"),
+      value: settings.brickPlayBore ?? 0,
+      min: BRICK_LIMITS.brickPlay.min,
+      max: BRICK_LIMITS.brickPlay.max,
+      step: 0.05,
+      hint: t("brick.playBoreHint"),
+      showHint: true,
+      onChange: (value) => set({ brickPlayBore: normalizeBrickPlayBore(value) }),
+    });
+    const ownUnder = settings.brickPlayUnder !== undefined || settings.brickPlayPins !== undefined || (hasBore && settings.brickPlayBore !== undefined);
     // The setting is kept at the normal scale; the panel shows the wall as it is printed.
     const wallScale = brickMeasures(settings).scale;
     const wallShown = (wall: number) => Math.round(wall * wallScale * 100) / 100;
@@ -4607,7 +5169,7 @@ function getShapePropertiesWithAppLimits(
       } as ShapePropertyConfig] : []),
       // The adapters cut out of a shape and a figure only grip the brick below: their one fit is the underside's (Discussion #1865).
       ...(brickFitIsUnder(type)
-        ? [playUnder(ownPins ? "brick.playTubes" : "brick.play", t("brick.playHint"), true), ...(ownPins ? [playPins()] : [])]
+        ? [playUnder(ownPins ? "brick.playTubes" : "brick.play", t("brick.playHint"), true), ...(ownPins ? [playPins()] : []), ...(hasBore ? [playBore()] : [])]
         : [
             range("brickPlay", "brick.play", BRICK_LIMITS.brickPlay.max, 0.05, t("brick.playHint"), true),
             // The underside follows the fit until it is given its own, so most people see one number only.
@@ -4618,12 +5180,14 @@ function getShapePropertiesWithAppLimits(
                     id: "brickPlayUnderOwn",
                     label: t("brick.playUnderOwn"),
                     value: ownUnder,
-                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined }),
+                    onChange: (value: boolean) => set({ brickPlayUnder: value ? settings.brickPlay : undefined, brickPlayPins: value && brickTakesPins(type) ? settings.brickPlay : undefined, brickPlayBore: undefined }),
                   } as ShapePropertyConfig,
                   ...(ownUnder ? [playUnder(brickTakesPins(type) ? "brick.playTubes" : "brick.playUnder", t("brick.playUnderHint"), true)] : []),
                   ...(ownUnder && brickTakesPins(type) ? [playPins()] : []),
+                  ...(ownUnder && hasBore ? [playBore()] : []),
                 ]
-              : []),
+              // A round part of a single stud has nothing but its socket, and so no switch.
+              : hasBore ? [playBore()] : []),
           ]),
       // The walls hold the studs below too, so their thickness stands with the fits of the tubes and pins. It does not wait
       // for "Own fit underneath": it never followed the fit, and a single stud or a narrow arch or door has walls but no such switch.
@@ -6808,7 +7372,8 @@ function getShapePropertiesWithAppLimits(
     // The body is built on a worker, and the change comes once it is there; while a value is held (a slider dragged)
     // the body is a coarse one, and the full one follows when it is let go (vaseDraft.ts). Laid over what was asked for
     // last, not over this render's: a field left by the same press has just set its own value.
-    const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...normalizeVaseSettings(vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase }).vase), ...patch }), (vasePatch) => onUpdate(vasePatch));
+    const askedVase = () => normalizeVaseSettings(vaseAsAsked({ id: shape.id, width, depth, height: shape.height, vase }).vase);
+    const setVase = (patch: Partial<VaseSettings>) => applyVaseChange({ id: shape.id, width, depth, height: shape.height }, normalizeVaseSettings({ ...askedVase(), ...patch }), (vasePatch) => onUpdate(vasePatch));
     const limits = (key: VaseNumberKey): [number, number] => VASE_LIMITS[key] ?? [0, 100];
     const range = (key: VaseNumberKey, label: MessageKey, step: number, hint?: MessageKey): RangePropertyConfig => {
       const [min, max] = limits(key);
@@ -6860,7 +7425,18 @@ function getShapePropertiesWithAppLimits(
     // The body shapes of the use (the drawn one is always there).
     const profile = choice("profile", "prop.vaseProfile");
     const offered = VASE_PURPOSE_PROFILES[vase.purpose] ?? VASE_PURPOSE_PROFILES.vase;
-    properties.push(profile.type === "select" ? { ...profile, options: profile.options.filter((option) => offered.includes(option.value) || option.value === vase.profile) } : profile, choice("section", "prop.vaseSection"));
+    properties.push(profile.type === "select" ? { ...profile, options: profile.options.filter((option) => offered.includes(option.value) || option.value === vase.profile) } : profile);
+    // Straight with narrower ends (Discussion #3246): where each end begins, how wide it is, and its form.
+    if (vase.profile === "schirmEnden") {
+      const endStart = (key: "endTop" | "endBottom", label: MessageKey): ShapePropertyConfig => ({ ...range(key, label, 1, "vase.endStartHint"), max: Math.max(vase[key], Math.min(limits(key)[1], Math.round(shape.height))) });
+      const endWidth = (key: "endTopWidth" | "endBottomWidth", label: MessageKey): ShapePropertyConfig => ({ ...percent(key, label), hint: t("vase.endWidthHint") });
+      properties.push(endStart("endTop", "prop.vaseEndTop"));
+      if (vase.endTop > 0) properties.push(endWidth("endTopWidth", "prop.vaseEndTopWidth"));
+      properties.push(endStart("endBottom", "prop.vaseEndBottom"));
+      if (vase.endBottom > 0) properties.push(endWidth("endBottomWidth", "prop.vaseEndBottomWidth"));
+      if (vase.endTop > 0 || vase.endBottom > 0) properties.push(choice("endForm", "prop.vaseEndForm", "vase.endFormHint"));
+    }
+    properties.push(choice("section", "prop.vaseSection"));
     if (vase.section === "vieleck") properties.push(range("polySides", "prop.vaseSides", 1), percent("polyRound", "prop.vaseCornerRound"));
     if (vase.section === "welle") properties.push(range("sectionWaves", "prop.vaseWaves", 1), percent("sectionWaveAmp", "prop.vaseWaveDepth"), choice("sectionWaveStyle", "prop.vaseWaveStyle"));
     properties.push(choice("section2", "prop.vaseSection2", "vase.section2Hint"));
@@ -7025,6 +7601,10 @@ function getShapePropertiesWithAppLimits(
         properties.push(lampRow(range("lampNotch", "prop.vaseLampNotch", 0.5)));
         if (vase.lampNotch > 0) properties.push(lampRow(range("lampNotchHeight", "prop.vaseLampNotchHeight", 0.5)));
       }
+    }
+    // Photos in a lampshade's wall, on a card of their own (ids "vaseShade." and "vaseShadeMore.").
+    if (vase.purpose === "lampe" && vase.photoWall) {
+      properties.push(...shadePhotosProperties({ ...vaseSettingsInFrame(vase, width, depth, shape.height), photoWall: vase.photoWall }, (change) => setVase({ photoWall: normalizeShadePhotos({ ...askedVase().photoWall, ...change }) }), workspace));
     }
     // Accessories, on a card of their own (ids "vaseParts."): the legs' sockets, a lid's groove or thread go into the body.
     const part = (config: ShapePropertyConfig): ShapePropertyConfig => ({ ...config, id: config.id.replace(/^vase\./, "vaseParts.") });
@@ -7463,6 +8043,20 @@ function getShapePropertiesWithAppLimits(
         { wall: "right", label: "prop.gridfinityLabelRight", outside: "prop.gridfinityLabelOutsideRight" },
       ] as const;
       const swapLabels = gridfinitySwapLabels(fields);
+      const shelvesSet = shelvesFit && gridfinityLabelShelvesSet(fields);
+      // Label catch (Discussion #2509): a ridge in every slot that holds its label, once a label has one. Under Swappable
+      // labels, or under the wall labels on a bin without label shelves. Switched on, a height for the shelves' ridges and
+      // one for the wall labels', each where the bin has such a label: how tight a label sits depends on the printer.
+      const caught = shape.gridfinityLabelCatch === true;
+      const catches = gridfinityLabelCatches(shape);
+      // In mm in every workspace, as the bricks' fit: 1/64 in would show a ridge under 0.2 mm as 0, which is none.
+      const catchHeight = (id: "gridfinityLabelCatchShelf" | "gridfinityLabelCatchWall", value: number): ShapePropertyConfig =>
+        ({ id, label: t(`prop.${id}`), value, min: 0, max: MAX_GRIDFINITY_LABEL_CATCH, step: 0.05, gap: { from: 0, to: MIN_GRIDFINITY_LABEL_CATCH, typedUp: true }, onChange: (next) => onUpdate({ [id]: normalizeGridfinityLabelCatchHeight(next) }) });
+      const catchRows: ShapePropertyConfig[] = swapLabels.length > 0
+        ? [{ type: "toggle", id: "gridfinityLabelCatch", label: t("prop.gridfinityLabelCatch"), value: caught, onChange: (value) => onUpdate({ gridfinityLabelCatch: value }) },
+          ...(caught && swapLabels.some(({ shelf }) => !gridfinityLabelOutsideSlot(shelf)) ? [catchHeight("gridfinityLabelCatchShelf", catches.shelf)] : []),
+          ...(caught && swapLabels.some(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? [catchHeight("gridfinityLabelCatchWall", catches.wall)] : [])]
+        : [];
       walls.forEach(({ wall, label }) => {
         if (!shelvesFit || compartments || switched[wall]) return;
         const keys = GRIDFINITY_LABEL_WALL_KEYS[wall];
@@ -7484,7 +8078,7 @@ function getShapePropertiesWithAppLimits(
         // The letters raised on the shelf (#1308).
         properties.push(gridfinityLabelTextProperty(fields, wall, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels));
       });
-      if (shelvesFit && gridfinityLabelShelvesSet(fields)) {
+      if (shelvesSet) {
         // Square stands for a corner size of 0 (Discussion #2509): the size is offered for round and chamfered corners only, from
         // 0.5 mm or a smaller one already set, and there are no corner rows where the bin leaves them no room.
         const maxCorner = gridfinityLabelMaxCornerSize(plan);
@@ -7505,6 +8099,7 @@ function getShapePropertiesWithAppLimits(
         properties.push(
           // Swappable labels (Discussion #2509): a slot in every shelf with room, for a label printed apart.
           { type: "toggle", id: "gridfinityLabelSwap", label: t("prop.gridfinityLabelSwap"), value: shape.gridfinityLabelSwap === true, hint: shape.gridfinityLabelSwap === true && swapLabels.every(({ shelf }) => gridfinityLabelOutsideSlot(shelf)) ? t("gridfinity.labelSwapNoneHint") : undefined, showHint: true, onChange: (value) => onUpdate({ gridfinityLabelSwap: value }) },
+          ...catchRows,
         );
       }
       // Wall labels (Discussion #2509), in the shelves' order: each wall's choice of none, a pocket in the wall or a wedge
@@ -7574,6 +8169,7 @@ function getShapePropertiesWithAppLimits(
         // A shelf on the same wall has a row for the same text: the outside one needs an id of its own.
         properties.push({ ...gridfinityLabelTextProperty(fields, { outside: wall }, shape[GRIDFINITY_LABEL_TEXT_KEYS[wall]], (text) => onUpdate({ [GRIDFINITY_LABEL_TEXT_KEYS[wall]]: text }), swapLabels), id: `${GRIDFINITY_LABEL_TEXT_KEYS[wall]}Outside` });
       });
+      if (!shelvesSet) properties.push(...catchRows);
       // One angle for all the bin's or tray's wedges, once a wall has one.
       if (walls.some(({ wall }) => outsideStates[wall] !== "unfit" && wedgeReach[wall] > 0)) {
         properties.push({ id: "gridfinityLabelWedgeAngle", label: t("prop.gridfinityLabelWedgeAngle"), value: normalizeGridfinityLabelWedgeAngle(shape.gridfinityLabelWedgeAngle), min: MIN_GRIDFINITY_LABEL_WEDGE_ANGLE, max: MAX_GRIDFINITY_LABEL_WEDGE_ANGLE, step: GRIDFINITY_LABEL_WEDGE_ANGLE_STEP, hint: t("gridfinity.labelWedgeAngleHint"), onChange: (angle) => wedgePatch({ gridfinityLabelWedgeAngle: normalizeGridfinityLabelWedgeAngle(angle) }) });
@@ -9116,6 +9712,9 @@ function getShapePropertiesWithAppLimits(
     ];
   }
 
+  if (shape.kind === "lithophane") return lithophaneProperties(shape, onUpdate, workspace);
+  if (shape.kind === "lithophaneStand") return lithophaneStandProperties(shape, onUpdate, workspace);
+
   if (shape.kind === "archPart") {
     // The box stretches the part; its own settings build it anew.
     return [
@@ -10017,6 +10616,7 @@ function getShapePropertiesWithAppLimits(
         min: MIN_THREAD_DIAMETER,
         max: MAX_THREAD_DIAMETER,
         step: 0.1,
+        note: threadMeasuredText(shape, workspace),
         onChange: (diameter) => applyThread({ diameter }),
       },
       {
@@ -11880,20 +12480,6 @@ function sketchFillProperties(profile: SketchProfile, onUpdate: ShapeInspectorUp
   ];
 }
 
-/** A hint naming characters the font lacks and draws "?" for, or undefined when all are there. */
-function missingFontHint(
-  text: string,
-  fontName: string | undefined,
-  options?: { vertical?: boolean; multiline?: boolean },
-): string | undefined {
-  if (!text.trim()) return undefined;
-  ensureJapaneseGlyphs(text);
-  const { characters, more } = missingFontCharacters(text, fontName, options);
-  if (!characters.length) return undefined;
-  const chars = `${characters.join(", ")}${more ? ", …" : ""}`;
-  return tPlural(more ? characters.length + 1 : characters.length, "prop.textMissingChar", "prop.textMissingChars", { chars });
-}
-
 /**
  * The text's font: the built-in ones, then the fonts of one's own this browser keeps or the open
  * design brought along, and "Your own fonts …" to add one. A font the design names but nobody
@@ -11908,14 +12494,7 @@ function textFontProperty(
   const current = shape.font ?? "Multilanguage";
   // The words of the text itself, so the list shows how they will look.
   const sample = typeof shape.text === "string" ? shape.text : "";
-  const builtIn = t("font.builtInGroup");
-  const own = t("font.customGroup");
-  const options: SelectPropertyOption[] = [
-    ...BUILT_IN_TEXT_FONTS.map((value) => ({ value, label: value, group: builtIn })),
-    ...customFontList().map((font) => ({ value: font.id, label: font.name, group: own })),
-  ];
-  if (!options.some((option) => option.value === current)) options.push({ value: current, label: textFontLabel(current) ?? t("font.missing"), group: own });
-  options.push({ value: FONT_MANAGER_OPTION, label: t("font.manage"), group: own });
+  const options: SelectPropertyOption[] = textFontOptions(current);
   const missingWarning = missing === false
     ? undefined
     : missingFontHint(
@@ -12089,6 +12668,7 @@ export function ShapeInspector({
   onBoltSplit,
   pictureFrameSplit = null,
   onPictureFrameSplit,
+  onLithophaneCompanion,
   onGridfinityClips,
   onGridfinityLabels,
   onLayerText,
@@ -12113,9 +12693,11 @@ export function ShapeInspector({
   frenchCleat,
   energyChain,
   toolInsert,
+  lightLetters,
   referenceImage,
   onArchPartCutout,
   onPanelScaleHole,
+  onWheelCompanion,
   onInteractionActiveChange,
   onSnapGridAwayChange,
   proportionLock = false,
@@ -12127,6 +12709,7 @@ export function ShapeInspector({
   onBrickFitForAll,
   onMakeBrickFitTest,
   onMakePipeTestRings,
+  onMakeThreadCounterpart,
   pinned = false,
   onTogglePinned,
 }: {
@@ -12216,6 +12799,8 @@ export function ShapeInspector({
    */
   pictureFrameSplit?: { pieces: number | null } | null;
   onPictureFrameSplit?: () => void;
+  /** Adds what a lithophane stands on, or a picture frame it goes into, beside it. */
+  onLithophaneCompanion?: (kind: LithophaneCompanionKind) => void;
   /** Lays so many clips out in front of this baseplate, ready to print, for its clip notches; 0 takes them away. */
   onGridfinityClips?: (count: number) => void;
   /** Lays this bin's swappable labels out in front of it, ready to print (Discussion #2509). */
@@ -12258,12 +12843,15 @@ export function ShapeInspector({
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
   toolInsert?: ToolInsertControls | null;
+  lightLetters?: LightLettersControls | null;
   /** The reference image card's wiring (#680), for a reference image; null for anything else. */
   referenceImage?: ReferenceImageControls | null;
   /** Lays a building part's cutout beside it (archPartCutoutShape); missing where that cannot be done. */
   onArchPartCutout?: () => void;
   /** Adds an ordinary cylinder shaft hole (dial) or capsule slider slot (linear) centered on a panel scale. */
   onPanelScaleHole?: (measure?: number) => void;
+  /** Lays the rim into the selected tyre, or the tyre onto the selected rim (Discussion #2875). */
+  onWheelCompanion?: () => void;
   onInteractionActiveChange?: (active: boolean) => void;
   /** The snap control lives in the expanded panel; collapsed, the workplane shows its own. */
   /** Called with true while the inspector does not carry the snap grid control (collapsed, or floating), so the workplane shows it. */
@@ -12284,6 +12872,8 @@ export function ShapeInspector({
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
   /** Puts the test rings of this pipe fitting on the plate (pipeTestRings.ts, Discussion #3212). */
   onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
+  /** Puts the part that screws together with this thread on the plate (threadCounterpart.ts, Discussion #3213). */
+  onMakeThreadCounterpart?: (thread: WorkplaneShape) => void;
   /** Keeps the properties open on empty-space clicks (Discussion #3114). */
   pinned?: boolean;
   onTogglePinned?: () => void;
@@ -12496,7 +13086,9 @@ export function ShapeInspector({
   const springForm = shape.kind === "spring" ? (shape.springForm === "flat" ? shape.springPattern === "spiral" ? "spiral" as const : "flat" as const : "coil" as const) : undefined;
   const pulleyGroove = shape.kind === "pulley" ? normalizePulleyGroove(shape.pulleyGroove) : undefined;
   const vasePurpose = shape.kind === "vase" && (shape.vase?.purpose === "topf" || shape.vase?.purpose === "lampe") ? shape.vase.purpose : undefined;
-  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet]);
+  const wheelStartKey = isWheelKind(shape.kind) ? JSON.stringify(wheelPresetStart(shape)) : "";
+  const wheelStart = useMemo((): WheelFields | undefined => (wheelStartKey ? JSON.parse(wheelStartKey) as WheelFields : undefined), [wheelStartKey]);
+  const propertyDefaults = useMemo(() => shapePropertyDefaults(shape.kind, workspace, shape.kind === "gridfinity" ? normalizeGridfinityType(shape.gridfinityType) : undefined, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart), [shape.kind, workspace, shape.gridfinityType, printerPlay, tubeIsWasher, shape.vesaSpacing, eggParts, bar, skadisPart, springForm, pulleyGroove, vasePurpose, sheet, wheelStart]);
   const savedDefaults = workspace.shapeCustomizations[shape.kind];
   const defaultsToSave = shapeDefaultsFromShape(shape, workspace.shapeCustomizations, printerPlay);
   const sameDefaults = JSON.stringify(defaultsToSave ?? null) === JSON.stringify(savedDefaults && Object.keys(savedDefaults).length > 0 ? savedDefaults : null);
@@ -12512,21 +13104,38 @@ export function ShapeInspector({
   // Nor is a reference image, a box by its kind alone, tapered, twisted, sloped or narrowed.
   const showTaperCards = !shapeIgnoresTaper && !shape.layeredText && !shape.imagePlate;
   const threadRoleProperty = isThread ? findSelectProperty(properties, "threadRole") : null;
+  // Tapered at a size of its own: usually left over from an NPT size whose measures were changed since (#3213).
+  const threadTaperProperty = isThread && findSelectProperty(properties, "threadSize")?.value === "custom"
+    ? properties.find((property) => property.id === "threadTaper")
+    : undefined;
   const threadHeadProperty = isThread ? findSelectProperty(properties, "threadHead") : null;
   const threadNutShapeProperty = isThread ? findSelectProperty(properties, "threadNutShape") : null;
   const threadDriveProperty = isThread ? findSelectProperty(properties, "threadDrive") : null;
   // A vase: its measures here, its form and pattern and its bottom and wall on cards of their own.
   const vaseFormProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vase.") && property.id !== "vase.purpose") : [];
   const vase = normalizeVaseSettings(shownShape.vase);
+  // With its real height and diameter, for whatever is measured on it.
+  const [shownWidth, shownDepth] = [shownShape.width ?? shownShape.size, shownShape.depth ?? shownShape.size];
+  const shownVaseInFrame = useMemo(() => vaseSettingsInFrame(shownShape.vase, shownWidth, shownDepth, shownShape.height), [shownShape.vase, shownWidth, shownDepth, shownShape.height]);
+  // The same with the photos as they are set: the settings a body is built from say nothing of the light in the view.
+  const shownShade = useMemo(() => ({ ...shownVaseInFrame, photoWall: normalizeVaseSettings(shownShape.vase).photoWall }), [shownVaseInFrame, shownShape.vase]);
+  const shownFrame = useMemo(() => ({ width: shownWidth, depth: shownDepth, height: shownShape.height }), [shownWidth, shownDepth, shownShape.height]);
   const vaseLampProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseLamp.")) : [];
+  const vaseShadeProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseShade.")) : [];
+  const vaseShadeMoreProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseShadeMore.")) : [];
   const vasePotProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePot.")) : [];
   const vasePurposeProperty = shape.kind === "vase" ? findSelectProperty(properties, "vase.purpose") : null;
   const vasePatternRows = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePattern.") || property.id.startsWith("vasePatternMore.")) : [];
   const vaseFloorProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseFloor.")) : [];
   const vasePrintProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vasePrint.")) : [];
   const vasePartProperties = shape.kind === "vase" ? properties.filter((property) => property.id.startsWith("vaseParts.")) : [];
+  // A lithophane: the photo's own rows on the card with the lit picture, its form as tiles.
+  const lithophanePhotoProperties = shape.kind === "lithophane" ? properties.filter((property) => property.id.startsWith("lithophanePhoto.")) : [];
+  const lithophaneFormProperty = shape.kind === "lithophane" ? findSelectProperty(properties, "lithophane.form") : null;
   const primaryProperties = shape.kind === "vase"
     ? properties.filter((property) => !property.id.startsWith("vase"))
+    : shape.kind === "lithophane"
+    ? properties.filter((property) => !property.id.startsWith("lithophanePhoto.") && property !== lithophaneFormProperty)
     : shape.kind === "gear"
     ? properties.filter((property) => ["centerHole", "boreShaft", "boreForm", "boreTeeth", "boreKeyWidth", "boreFlat", "boreRotation", "boreClearance", "length", "width", "height"].includes(property.id))
     : isThread
@@ -12557,6 +13166,27 @@ export function ShapeInspector({
   const taperKeepsProportions = shape.taperKeepProportions === true;
   const taperPartner = (changed: number, before: number, partner: number) =>
     taperKeepsProportions ? Math.min(taperDimensionMax, Math.max(MIN_SHAPE_SIZE, partner * (changed / Math.max(MIN_SHAPE_SIZE, before)))) : partner;
+  // The sides at an angle (Discussion #3292): the bottom stays, the top follows. With the proportions kept, the other two sides lean along.
+  const taperAngleProperty = (axis: "width" | "depth"): ShapePropertyConfig => {
+    const [top, bottom, otherTop, otherBottom] = axis === "width"
+      ? [taper.topWidth, taper.bottomWidth, taper.topDepth, taper.bottomDepth]
+      : [taper.topDepth, taper.bottomDepth, taper.topWidth, taper.bottomWidth];
+    return {
+      id: axis === "width" ? "taperAngleWidth" : "taperAngleDepth",
+      label: t(axis === "width" ? "prop.taperAngleWidth" : "prop.taperAngleDepth"),
+      value: shownTaperAngle(shape, axis),
+      min: minTaperAngle(shape, axis),
+      max: Math.max(0, Math.min(MAX_TAPER_ANGLE, Math.floor(taperAngleOf(taperDimensionMax, bottom, shape.height) * 100) / 100)),
+      step: 0.5,
+      onChange: (angle) => {
+        const other = taperKeepsProportions
+          ? taperAngleOf(taperPartner(taperTopForAngle(bottom, shape.height, angle), top, otherTop), otherBottom, shape.height)
+          : undefined;
+        const [width, depth] = axis === "width" ? [angle, other] : [other, angle];
+        onUpdate({ ...(width === undefined ? {} : { taperAngleWidth: width }), ...(depth === undefined ? {} : { taperAngleDepth: depth }) });
+      },
+    };
+  };
   const taperProperties: ShapePropertyConfig[] = shapeIgnoresTaper ? [] : [
     {
       id: "topLength",
@@ -12590,6 +13220,8 @@ export function ShapeInspector({
       max: taperDimensionMax,
       onChange: (taperBottomWidth) => onUpdate({ taperBottomWidth, taperBottomDepth: taperPartner(taperBottomWidth, taper.bottomWidth, taper.bottomDepth), taperBottomScale: undefined }),
     },
+    taperAngleProperty("width"),
+    taperAngleProperty("depth"),
     {
       type: "toggle",
       id: "taperKeepProportions",
@@ -12946,9 +13578,11 @@ export function ShapeInspector({
   const [narrowOpen, setNarrowOpen] = useInspectorCard("narrow", false);
   const [gearTeethOpen, setGearTeethOpen] = useInspectorCard("gearTeeth", true);
   const [vaseFormOpen, setVaseFormOpen] = useInspectorCard("vaseForm", true);
+  const [lithophanePhotoOpen, setLithophanePhotoOpen] = useInspectorCard("lithophanePhoto", true);
   const [vasePatternOpen, setVasePatternOpen] = useInspectorCard("vasePattern", true);
   const [vasePotOpen, setVasePotOpen] = useInspectorCard("vasePot", true);
   const [vaseLampOpen, setVaseLampOpen] = useInspectorCard("vaseLamp", true);
+  const [vaseShadeOpen, setVaseShadeOpen] = useInspectorCard("vaseShade", true);
   const [vaseFloorOpen, setVaseFloorOpen] = useInspectorCard("vaseFloor", false);
   const [vasePartsOpen, setVasePartsOpen] = useInspectorCard("vaseParts", false);
   const [vasePrintOpen, setVasePrintOpen] = useInspectorCard("vasePrint", false);
@@ -13120,6 +13754,7 @@ export function ShapeInspector({
         </div>
       ) : null}
       {energyChain ? <EnergyChainCard key={`energy-chain-${shape.id}`} shapeId={shape.id} controls={energyChain} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {lightLetters ? <LightLettersCard key={`light-letters-${shape.id}`} shapeId={shape.id} controls={lightLetters} workspace={workspace} disabled={frozen} /> : null}
       {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -13305,6 +13940,18 @@ export function ShapeInspector({
         <VaseDrawingWindow key={`vase-draw-${shape.id}`} shape={shape} workspace={workspace} disabled={frozen} onUpdate={onUpdate} onInteractionActiveChange={onInteractionActiveChange} onClose={() => setVaseDrawOpen(false)} />
       ) : null}
 
+      {shape.kind === "lithophane" ? (
+        <LithophanePhotoCard
+          shape={shape}
+          disabled={frozen}
+          open={lithophanePhotoOpen}
+          onOpenChange={setLithophanePhotoOpen}
+          onChange={(change) => onUpdate(lithophaneSettingsPatch(shape, change))}
+          onInteractionActiveChange={onInteractionActiveChange}
+          rows={<ShapePropertyRows properties={lithophanePhotoProperties} defaults={propertyDefaults?.main} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} />}
+        />
+      ) : null}
+
       {(shape.sketchProfile || (shape.kind === "text" && shape.textPath)) && onEditSketch ? (
         <button className="edit-sketch-button" type="button" disabled={frozen} onClick={onEditSketch}>
           {t(shape.textPath ? "inspector.editTextPath" : "inspector.editSketch")}
@@ -13477,6 +14124,20 @@ export function ShapeInspector({
         </button>
         {propertiesOpen ? (
           <div className="property-list" id={`properties-${shape.id}`}>
+            {lithophaneFormProperty ? (
+              <IconOptionSelector
+                label={lithophaneFormProperty.label}
+                value={lithophaneFormProperty.value}
+                columns={2}
+                disabled={frozen}
+                options={LITHOPHANE_FORMS.map((value) => ({
+                  value,
+                  label: t(`lithophane.form.${value}`),
+                  preview: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">{LITHOPHANE_FORM_DRAWINGS[value]}</svg>,
+                }))}
+                onChange={lithophaneFormProperty.onChange}
+              />
+            ) : null}
             {gearType ? (
               <GearTypeSelector
                 value={gearType}
@@ -13550,6 +14211,25 @@ export function ShapeInspector({
                 </button>
               </>
             ) : null}
+            {threadTaperProperty?.type === "toggle" && threadTaperProperty.value ? (
+              <>
+                <p className="cylinder-wrap-hint">{t("inspector.threadTaperedHint")}</p>
+                <button className="inspector-action-button" type="button" disabled={frozen} onClick={() => threadTaperProperty.onChange(false)}>
+                  <RefreshCw size={17} strokeWidth={2.5} />
+                  <span>{t("inspector.threadMakeStraight")}</span>
+                </button>
+              </>
+            ) : null}
+            {shape.kind === "thread" && onMakeThreadCounterpart ? (
+              <>
+                {/* It adds a part of its own and leaves this one as it is, so a locked thread offers it too. */}
+                <button className="inspector-action-button" type="button" data-testid="thread-counterpart" onClick={() => onMakeThreadCounterpart(shape)}>
+                  <Plus size={17} strokeWidth={2.5} />
+                  <span>{t("thread.counterpart")}</span>
+                </button>
+                <p className="cylinder-wrap-hint">{t("thread.counterpartHint")}</p>
+              </>
+            ) : null}
             {threadHeadProperty ? (
               <IconOptionSelector
                 label={t("inspector.threadHead")}
@@ -13604,6 +14284,9 @@ export function ShapeInspector({
             ) : null}
             {shape.kind === "panelScale" && onPanelScaleHole ? (
               <PanelScaleHoleRow key={`panel-scale-hole-${shape.id}-${shape.panelScaleType ?? "dial"}`} shape={shape} workspace={workspace} disabled={frozen} onAddHole={onPanelScaleHole} />
+            ) : null}
+            {isWheelKind(shape.kind) && !shape.importedMesh && !shape.cadBrep ? (
+              <WheelCompanionRow shape={shape} disabled={frozen} onAdd={onWheelCompanion} />
             ) : null}
             {/* The fields take more than millimetres (Facebook group, Car'OS): said in small print where the sizes are. */}
             {primaryProperties.some((property) => isPlainMeasure(property, MEASURE_LABELS())) ? (
@@ -13733,6 +14416,7 @@ export function ShapeInspector({
                 </button>
               </>
             ) : null}
+            {shape.kind === "lithophane" ? <LithophaneActions shape={shape} workspace={workspace} disabled={frozen} onCompanion={onLithophaneCompanion} /> : null}
             {shape.kind === "pictureFrame" && pictureFrameSplit && onPictureFrameSplit ? (
               <>
                 <p className="cylinder-wrap-hint" data-testid="picture-frame-split-hint">
@@ -13782,8 +14466,9 @@ export function ShapeInspector({
               </>
             ) : null}
             {/* The Roof (#1931) is a polygon underneath: its sizes saved as defaults would turn every new polygon into a triangle.
-                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer. */}
-            {onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
+                A Washer (#2556) is a tube underneath: its sizes would turn every new tube into a flat washer.
+                A tyre and a rim (Discussion #2875) start from their preset and have no saved default: their arrows go back to the preset. */}
+            {isWheelKind(shape.kind) ? null : onShapeDefaultsChange && propertyDefaults && !shape.polygonRoof && !shape.washer ? (
               <div className="property-defaults-actions">
                 <button type="button" disabled={frozen || sameDefaults} title={t("inspector.saveDefaultsHint")} onClick={() => onShapeDefaultsChange(shape.kind, defaultsToSave)}>
                   {t("inspector.saveDefaults")}
@@ -14130,6 +14815,26 @@ export function ShapeInspector({
                 </div>
               ) : null}
             </div>
+          ) : null}
+          {vaseLampProperties.length ? (
+            <ShadePhotosCard
+              id={shape.id}
+              vase={shownShade}
+              frame={shownFrame}
+              rows={<ShapePropertyRows properties={vaseShadeProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
+              moreRows={<ShapePropertyRows properties={vaseShadeMoreProperties} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
+              formatLength={(millimetres) => formatInspectorLength(millimetres, workspace)}
+              photoRows={(photo, change) => <ShapePropertyRows properties={photoLookProperties("vaseShadePhoto", photo, change)} workspace={workspace} disabled={frozen} onInteractionActiveChange={holdVase} />}
+              disabled={frozen}
+              open={vaseShadeOpen}
+              onOpenChange={setVaseShadeOpen}
+              onChange={(photoWall) => {
+                const frame = { id: shape.id, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height };
+                const asked = normalizeVaseSettings(vaseAsAsked({ ...frame, vase: normalizeVaseSettings(shape.vase) }).vase);
+                applyVaseChange(frame, normalizeVaseSettings({ ...asked, photoWall }), (vasePatch) => onUpdate(vasePatch));
+              }}
+              onInteractionActiveChange={holdVase}
+            />
           ) : null}
           <VasePatternCard
             shape={shownShape}
@@ -15957,6 +16662,43 @@ function ToolInsertCard({ shapeId, controls, workspace, disabled }: { shapeId: s
           <button className="inspector-action-button" type="button" disabled={disabled} data-testid="tool-insert-card-edit" onClick={controls.onEdit}>
             <SlidersHorizontal size={17} strokeWidth={2.5} />
             <span>{t("toolInsert.edit")}</span>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** The light letters card's wiring: what the sign was made with, and opening its window again. */
+export type LightLettersControls = { settings: LightLettersSettings; onEdit: () => void };
+
+/** The light letters card, open and first: what the sign says and how large it is, and the button that opens its window again. */
+function LightLettersCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: LightLettersControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
+  const [open, setOpen] = useState(true);
+  const { settings } = controls;
+  const summary = t("lightLetters.cardSummary", {
+    name: settings.source === "text" ? settings.text.replace(/\s*\n\s*/g, " / ") : t("lightLetters.source.outline"),
+    height: formatInspectorLength(settings.height, workspace, 1),
+    depth: formatInspectorLength(settings.depth, workspace, 1),
+  });
+  return (
+    <div className={`property-card name-tag-card light-letters-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`light-letters-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.lightLetters")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? (
+        <p className="name-tag-hint">
+          {t("lightLetters.cardHint")}
+          <GuideHelpLink chapter="text" section="lightLetters" className="inspector-help-link" />
+        </p>
+      ) : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`light-letters-${shapeId}`}>
+          <p className="name-tag-hint" data-testid="light-letters-card-summary">{summary}</p>
+          <button className="inspector-action-button" type="button" disabled={disabled} data-testid="light-letters-card-edit" onClick={controls.onEdit}>
+            <SlidersHorizontal size={17} strokeWidth={2.5} />
+            <span>{t("lightLetters.edit")}</span>
           </button>
         </div>
       ) : null}
@@ -18798,8 +19540,8 @@ function withFitTestNotes(properties: ShapePropertyConfig[], kind: WorkplaneShap
  * different things in them. Null for a shape that is not made from the toolbar: a sketch,
  * a mesh, a group.
  */
-function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape) {
-  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : shapeDefaultsAsset(kind, vesaSpacing);
+function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: WorkplaneWorkspaceSettings, gridfinityType?: GridfinityType, printerPlay: number | null = null, washer = false, vesaSpacing?: number, eggParts?: EggParts, bar?: WorkplaneShape, skadisPart?: SkadisPart, spring?: "coil" | "flat" | "spiral", pulleyGroove?: ReturnType<typeof normalizePulleyGroove>, vasePurpose?: "topf" | "lampe", sheet?: WorkplaneShape, wheel?: WheelFields) {
+  const asset = washer && (kind === "tube" || kind === "ring") ? washerAsset : kind === "pulley" && pulleyGroove === "round" ? ropePulleyAsset : kind === "vase" && vasePurpose === "topf" ? planterAsset : kind === "vase" && vasePurpose === "lampe" ? lampshadeAsset : wheel ? toolbarShapeAssets.find((entry) => entry.kind === kind) ?? null : shapeDefaultsAsset(kind, vesaSpacing);
   if (!asset) return null;
   try {
     // A tray (#837) is held to a tray made new, its floor starting at 1.2 mm, and a bin or baseplate to its own type
@@ -18818,7 +19560,9 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       : spring ? { ...(savedSpring === spring ? saved : { ...saved, width: undefined, depth: undefined, height: undefined, springTurns: undefined, springWire: undefined }), springForm: spring === "coil" ? undefined : "flat" as const, springPattern: spring === "spiral" ? "spiral" as const : spring === "flat" && savedSpring === "flat" ? saved?.springPattern : undefined }
         : saved;
     // A clearance that follows the printer's play goes back to what the play gives, as a shape made now starts with.
-    const fresh = makeShapeFromAsset(asset, undefined, withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
+    // A tyre and a rim have no saved default (shapeDefaultsAsset): they are held to their own preset at their own tyre size
+    // and scale, so a truck tyre at 1:16 goes back to the truck's at 1:16, not to a car's (Discussion #2875).
+    const fresh = makeShapeFromAsset(asset, undefined, wheel ? wheel : withPrinterPlay(kind, tray ? { ...saved, gridfinityType } : eggParts ? { ...saved, eggParts } : ownForm, printerPlay));
     const main = new Map<string, number | string | boolean>();
     getShapeProperties(fresh, () => undefined, workspace).forEach((property) => {
       if (property.type !== "text") main.set(property.id, property.value);
@@ -18889,6 +19633,8 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
       ["topWidth", taperSize.topWidth],
       ["bottomLength", taperSize.bottomDepth],
       ["bottomWidth", taperSize.bottomWidth],
+      ["taperAngleWidth", shownTaperAngle(fresh, "width")],
+      ["taperAngleDepth", shownTaperAngle(fresh, "depth")],
     ]);
     const twist = new Map<string, number | string | boolean>([["extrudeTwist", 0], ["extrudeTopOffsetX", 0], ["extrudeTopOffsetZ", 0]]);
     // A Gridfinity bin's compartments card (#554): the counts, the dividers' thickness and a height saved as the default (#1560), not the labels of one bin.
@@ -18908,7 +19654,7 @@ function shapePropertyDefaults(kind: WorkplaneShape["kind"], workspace: Workplan
 // The motor shaft and bearing size preset fill in their own rows, which reset themselves (Discussions #2436, #2894), and so
 // does a drive's bit or key (#1052): its size stands right below it. The number of hooks (Discussion #3172) follows the width
 // unless it is typed, so a new part's number is no value to go back to; 0 is.
-const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "driveBit", "skadisHookCount"]);
+const NO_RESET_PROPERTY_IDS = new Set(["color", "name", "boreShaft", "bearingPreset", "wheelPreset", "driveBit", "skadisHookCount"]);
 
 /**
  * The rows of a Gridfinity bin put into groups (Discussion #2509): the basics (size, walls, floor, scoops) first, then the
@@ -18932,8 +19678,12 @@ function gridfinityBinSections(properties: ShapePropertyConfig[]): ShapeProperty
 }
 
 /** A folded group of rows under a header of its own; the rows stay in the page while it is closed, hidden by the style sheet. */
-function PropertySection({ title, children }: { title: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+function PropertySection({ title, alert = false, children }: { title: string; alert?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(alert);
+  // A warning in a folded group would not be seen: the group opens when one comes up in it.
+  useEffect(() => {
+    if (alert) setOpen(true);
+  }, [alert]);
   return (
     <div className={`property-section${open ? "" : " collapsed"}`}>
       <button className="property-section-header" type="button" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
@@ -18990,7 +19740,7 @@ function ShapePropertyRows({
       <>
         {groups.map(({ section, rows }, index) => {
           const inner = <ShapePropertyRows properties={rows} defaults={defaults} workspace={workspace} disabled={disabled} formulas={formulas} onFormula={onFormula} onInteractionActiveChange={onInteractionActiveChange} />;
-          return section ? <PropertySection key={section} title={t(section)}>{inner}</PropertySection> : <Fragment key={rows[0]?.id ?? index}>{inner}</Fragment>;
+          return section ? <PropertySection key={section} title={t(section)} alert={rows.some((row) => row.alert)}>{inner}</PropertySection> : <Fragment key={rows[0]?.id ?? index}>{inner}</Fragment>;
         })}
       </>
     );
@@ -19565,7 +20315,8 @@ export function RangeProperty({
   const minTyped = typedMin !== undefined ? Math.min(safeMin, typedMin) : safeMin;
   const maxTyped = typedMax !== undefined ? Math.max(safeMax, typedMax) : allowsAboveSliderMax ? Math.max(safeMax, POSITION_TYPED_LIMIT) : safeMax;
   const isLength = propertyUsesLengthUnit(id);
-  const keepFraction = isLength || PANEL_SCALE_SIGNED_KEYS.has(id as PanelScaleNumberKey);
+  // A model scale may be 1:22.5, and is shown so.
+  const keepFraction = isLength || PANEL_SCALE_SIGNED_KEYS.has(id as PanelScaleNumberKey) || id === "wheelScale";
   const accuracy = workspace.accuracy;
   // A position can be typed beyond the slider, on both sides (#425).
   const freePosition = id === "positionX" || id === "positionY" || id === "positionZ" || id === "pivotX" || id === "pivotY" || id === "pivotZ";

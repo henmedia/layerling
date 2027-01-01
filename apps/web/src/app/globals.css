@@ -3611,7 +3611,7 @@ html[data-theme="dark"] .dashboard-description-hint {
    on the message keeps it there. The menus' own z-index counts inside the toolbar only, so the toolbar itself rises
    above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. The colour
    scheme and language menus too: a tool window (z-index 46, the print analysis) covered all but three languages (#2922). */
-.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
+.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .toolbar-section[data-more-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
   z-index: 51;
 }
 
@@ -4001,6 +4001,16 @@ html[data-theme="dark"] .model-scale-result {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+/* Smooth borders, the one tool that paints nothing, has the row under the others to itself. */
+.paint-panel .shell-opening-options > button:last-child:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+}
+
+/* The mirror's three sides under the tools, a little apart from them. */
+.paint-panel .paint-mirror {
+  margin-top: 8px;
+}
+
 /* The colours to paint with, a colour of one's own under them, and the eraser beside it. */
 .paint-color-row {
   display: grid;
@@ -4133,6 +4143,11 @@ html[data-theme="dark"] .model-scale-result {
 .shell-closed-option {
   grid-template-columns: minmax(0, 1fr);
   margin-top: 6px;
+}
+
+/* One button on its own, such as a value the tool suggests. */
+.shell-opening-options.spot-single {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .shell-openings-summary {
@@ -4613,8 +4628,8 @@ html[data-theme="dark"] .lid-preview {
   padding: 0 7px;
 }
 
-/* The magnet pocket's typed measures (and the thread insert's own size): boxes like the selects beside them. */
-.magnet-pocket-panel .edge-modifier-field input[type="text"] {
+/* The magnet pocket's typed measures, and the thread insert's own size and its spot: boxes like the selects beside them. */
+.thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"] {
   display: block;
   box-sizing: border-box;
   width: 100%;
@@ -6035,6 +6050,79 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
 .toolbar-section[data-collapsed][data-open="end"] > .action-buttons {
   right: 0;
   left: auto;
+}
+
+/* The arrow of the buttons taken out of a group (#3319): the same tab as a folded group's, at the lower edge of the group's
+   frame or of its opened box, without any width of its own. Its box opens beneath it. */
+.toolbar-section > .action-buttons {
+  position: relative;
+}
+
+.toolbar-more {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  z-index: 72;
+  width: 0;
+  height: 0;
+}
+
+.toolbar-section .toolbar-more-tab {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 30px;
+  min-width: 0;
+  height: 13px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.toolbar-more-tab::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 11px;
+  content: "";
+  background-color: var(--group-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M5.5 3.5 9 7l3.5-3.5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 0 0 6px 6px;
+  transform: translateX(-50%);
+  transition: transform 0.15s ease;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-tab::before {
+  transform: translateX(-50%) scaleY(-1);
+}
+
+.toolbar-more-box {
+  display: none;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-box {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  min-height: calc(var(--editor-toolbar-tools-height) - 24px);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 6px;
+  background: color-mix(in srgb, var(--group-color) 7%, var(--toolbar-tile));
+  border: 2px solid var(--group-color);
+  border-radius: 11px;
+  box-shadow: 0 14px 34px rgba(66, 48, 29, 0.22);
+  transform: translateX(calc(-50% + var(--toolbar-more-shift, 0px)));
 }
 
 .toolbar-spacer {
@@ -11929,6 +12017,13 @@ html:is([data-pointer="touch"], [data-pointer="pen"]) :has(> input[type="range"]
   box-shadow: 0 2px 8px rgba(58, 40, 20, 0.15);
 }
 
+/* Put into the editor stage where no part of the view is free for it: a phone with its panel open.
+   Above the panel, tool windows and status notices (50), below modal dialogs (55). */
+.rotation-edit.over-all {
+  position: fixed;
+  z-index: 52;
+}
+
 .rotation-edit input {
   min-width: 0;
   width: 100%;
@@ -14466,6 +14561,140 @@ html[data-theme="dark"] .mesh-compare-actions .secondary {
   aspect-ratio: 1;
   border-radius: 5px;
   background: #e9e1d4;
+}
+
+/* A lithophane's photo as it looks with the light on (Discussion #2976): dark all round in every theme, as a lit picture is
+   looked at, with a little of its light on the wall behind it. */
+.lithophane-preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  background: #17120e;
+  border: 1px solid #2f261c;
+  border-radius: 10px;
+}
+
+.lithophane-preview.dropping {
+  border-color: #f59b36;
+  box-shadow: 0 0 0 2px rgba(245, 155, 54, 0.45);
+}
+
+.lithophane-preview canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  box-shadow: 0 0 26px rgba(255, 190, 112, 0.34);
+}
+
+.lithophane-preview canvas.movable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.lithophane-preview canvas.movable:active {
+  cursor: grabbing;
+}
+
+.lithophane-preview-count {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 8px;
+  color: #ffe2b8;
+  font: 700 12px/1.2 var(--font-ui);
+  background: rgba(23, 18, 14, 0.78);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.lithophane-photo-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lithophane-photo-actions button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 6px 4px;
+  color: #6d4b28;
+  font: 700 12px/1.15 var(--font-ui);
+  overflow-wrap: anywhere;
+  background: #ffffff;
+  border: 1px solid #d8c5b1;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lithophane-photo-actions button:hover:not(:disabled) {
+  color: #98540d;
+  background: #f8f4ed;
+  border-color: #d1995e;
+}
+
+.lithophane-photo-actions button[aria-pressed="true"] {
+  color: #8a4b06;
+  background: #fdeedb;
+  border-color: #e0821f;
+}
+
+.lithophane-photo-actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.shade-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+  gap: 6px;
+}
+
+.shade-photos button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding: 3px;
+  overflow: hidden;
+  background: #171310;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.shade-photos button.selected {
+  border-color: #e0821f;
+}
+
+.shade-photos button canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 3px;
+}
+
+.shade-photos button.shade-photo-add {
+  color: inherit;
+  background: transparent;
+  border: 2px dashed currentColor;
+  opacity: 0.6;
+}
+
+.shade-photos button.shade-photo-add:hover:not(:disabled) {
+  opacity: 1;
+}
+
+.shade-photos button:disabled {
+  cursor: not-allowed;
+}
+
+.shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #b03a1e;
 }
 
 /* One's own picture or text as the pattern, and the line that offers to keep a lid's neck smooth. */
@@ -18378,7 +18607,7 @@ html[data-theme="dark"] .edge-modifier-quick-actions button,
 html[data-theme="dark"] .edge-modifier-footer .secondary,
 html[data-theme="dark"] .edge-modifier-field.tool-roles button,
 html[data-theme="dark"] .edge-modifier-field select,
-html[data-theme="dark"] .magnet-pocket-panel .edge-modifier-field input[type="text"],
+html[data-theme="dark"] .thread-insert-panel .edge-modifier-field:not(.edge-modifier-slider) input[type="text"],
 html[data-theme="dark"] .split-axis-control button,
 html[data-theme="dark"] .split-position-value input,
 html[data-theme="dark"] .split-position-pick:not(.active),
@@ -18935,6 +19164,28 @@ html[data-theme="dark"] .vase-print-verdict.supports {
 html[data-theme="dark"] .vase-print-verdict.notes {
   color: #d8ccb8;
   background: #2a2016;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button {
+  color: #eadccd;
+  background: #2b251f;
+  border-color: #51463a;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button:hover:not(:disabled) {
+  color: #ffd39c;
+  background: #3a3128;
+  border-color: #8a6a45;
+}
+
+html[data-theme="dark"] .lithophane-photo-actions button[aria-pressed="true"] {
+  color: #ffd39c;
+  background: #4a3620;
+  border-color: #c98433;
+}
+
+html[data-theme="dark"] .shape-inspector .cylinder-wrap-hint.lithophane-warning {
+  color: #ff9d85;
 }
 
 html[data-theme="dark"] .vase-tile-picture {
@@ -22294,6 +22545,12 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
   gap: 10px;
 }
 
+/* It is opened from the font list of another tool window (Light letters) at the same spot, so it lies
+   above the other tool windows, whichever of them the editor draws later (#3276). */
+.edge-modifier-panel.font-manager-panel {
+  z-index: 49;
+}
+
 .font-manager-actions {
   display: flex;
   flex-wrap: wrap;
@@ -22976,6 +23233,53 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   overflow-y: auto;
 }
 
+/* The saved sets of settings: the list with its bin, and a name to save the settings under. */
+.tool-insert-presets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-presets > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tool-insert-preset-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.tool-insert-preset-row > select,
+.tool-insert-preset-row > input {
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  color: #1d2b3a;
+  font: inherit;
+  font-size: 13px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-preset-row > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-label-row {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 32px;
@@ -23020,6 +23324,49 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   opacity: 0.45;
 }
 
+/* The test print: the pockets to try as small numbered buttons. */
+.tool-insert-test-body {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tool-insert-test-pockets {
+  display: grid;
+  gap: 6px;
+}
+
+.tool-insert-test-pockets > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 110px;
+  overflow-y: auto;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 6px;
+  color: #1d2b3a;
+  font-size: 12px;
+  background: #fff;
+  border: 1px solid #c9d1da;
+  border-radius: 6px;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button[aria-pressed="true"] {
+  color: #fff;
+  background: #2f6fb3;
+  border-color: #2f6fb3;
+}
+
+.top-action-body .tool-insert-test-pockets > div > button:disabled {
+  opacity: 0.5;
+}
+
 .tool-insert-panel .tool-insert-clash {
   color: #b3261e;
 }
@@ -23035,13 +23382,165 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   font-size: 12px;
 }
 
+/* The light letters window: the sign lit against the dark, whatever the theme, for a glowing sign is judged by its light. */
+.light-letters-panel .light-letters-preview {
+  display: grid;
+  height: 190px;
+  place-items: center;
+  padding: 8px;
+  background: #1c2129;
+  border: 1px solid #39424f;
+  border-radius: 8px;
+}
+
+.light-letters-preview > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.light-letters-base {
+  fill: #3a4452;
+}
+
+.light-letters-wall {
+  fill: #7d8a9b;
+}
+
+.light-letters-room {
+  fill: #ffe7a3;
+  filter: drop-shadow(0 0 5px rgba(255, 214, 120, 0.75));
+}
+
+.light-letters-opening {
+  fill: #e0b45c;
+}
+
+.light-letters-narrow {
+  fill: #e5484d;
+}
+
+.light-letters-strip {
+  fill: none;
+  stroke: #ff8a1f;
+  stroke-linecap: round;
+}
+
+.light-letters-hole {
+  fill: #1c2129;
+  stroke: #ffffff;
+}
+
+.light-letters-socket {
+  fill: #2c3542;
+  stroke: #7d8a9b;
+}
+
+/* The dots that are put elsewhere by hand, ringed so that they are seen on the light and on the dark. */
+.light-letters-handle {
+  fill: rgba(47, 140, 255, 0.35);
+  stroke: #2f8cff;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+  touch-action: none;
+}
+
+.light-letters-handle:hover,
+.light-letters-handle:focus-visible,
+.light-letters-handle.held {
+  fill: rgba(47, 140, 255, 0.7);
+  outline: none;
+}
+
+.light-letters-handle.held {
+  cursor: grabbing;
+}
+
+.light-letters-places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.light-letters-places button {
+  flex: 1 1 auto;
+  padding: 7px 10px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.light-letters-places button:disabled {
+  opacity: 0.5;
+}
+
+.light-letters-panel .light-letters-preview.light-letters-stand-preview {
+  position: static;
+  height: 130px;
+}
+
+.light-letters-section {
+  margin-top: 6px;
+  padding-top: 10px;
+  font-size: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.light-letters-notes {
+  display: grid;
+  gap: 4px;
+}
+
+.light-letters-panel .light-letters-warning {
+  color: #b02f17;
+}
+
+.light-letters-panel .light-letters-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.light-letters-panel .light-letters-widths {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+/* The window is long: the button stays in reach, and on a high screen the picture in sight while a setting below it changes. */
+.light-letters-footer {
+  position: sticky;
+  /* Down to the window's edge, over the room round what scrolls. */
+  bottom: -14px;
+  z-index: 2;
+  display: grid;
+  margin: -6px 0 -14px;
+  padding: 8px 0 14px;
+  background: inherit;
+}
+
+@media (min-height: 760px) {
+  .light-letters-panel .light-letters-preview {
+    position: sticky;
+    top: -14px;
+    z-index: 2;
+  }
+}
+
+html[data-theme="dark"] .light-letters-panel .light-letters-warning {
+  color: #ff8a70;
+}
+
 html[data-theme="dark"] .tool-insert-paper select {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;
 }
 
+html[data-theme="dark"] .tool-insert-preset-row > select,
+html[data-theme="dark"] .tool-insert-preset-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-preset-row > button,
 html[data-theme="dark"] .tool-insert-label-row > input,
+html[data-theme="dark"] .top-action-body .tool-insert-test-pockets > div > button:not([aria-pressed="true"]),
 html[data-theme="dark"] .top-action-body .tool-insert-label-row > button:not([aria-pressed="true"]) {
   color: #ddccb9;
   background: #35281b;
@@ -25374,10 +25873,50 @@ html[lang="he"] {
   }
 
   .whats-new-close,
-  .dashboard-welcome-hide {
+  .dashboard-welcome-hide,
+  .bed-overhang-dismiss {
     width: 40px;
     height: 40px;
     min-width: 40px;
     min-height: 40px;
+  }
+
+  .bed-overhang-move,
+  .light-letters-places button {
+    min-height: 40px;
+  }
+
+  .rotation-edit {
+    width: 128px;
+    min-height: 40px;
+  }
+
+  .rotation-edit .rotation-direction {
+    width: 36px;
+    height: 36px;
+  }
+
+  .tool-insert-preset-row > select,
+  .tool-insert-preset-row > input {
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .top-action-body .tool-insert-test-pockets > div > button,
+  .top-action-body .tool-insert-preset-row > button {
+    min-width: 40px;
+    min-height: 40px;
+    height: 40px;
+  }
+
+  .edge-modifier-check,
+  .qr-code-check {
+    min-height: 40px;
+  }
+
+  .edge-modifier-check input[type="checkbox"],
+  .qr-code-check input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
   }
 }

@@ -1,5 +1,6 @@
 
 import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
+import { normalizeLightLettersRecord } from "@/lib/lightLetters";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
 import { shapeFinish } from "@/lib/shapeFinish";
 import { paintColors } from "@/lib/paint";
@@ -23,20 +24,23 @@ import { tubeInnerDiameter } from "@/lib/tubeDiameters";
 import { washerSizeFor } from "@/lib/washerSizes";
 import { customFontList } from "@/lib/textFonts";
 import { isCustomFontId } from "@/lib/customFonts";
+import { heldTaperAngle } from "@/lib/taperAngle";
 import { shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { offersGroupResize } from "@/lib/groupScale";
 import { drawnBlendRadius } from "@/lib/blendLimits";
 import { shapePivotWorld, type PivotPoint } from "@/lib/rotationPivot";
 import { MCP_SHAPE_SETTING_KEYS, mcpThreadSizeName } from "@/lib/mcpShapeSettings";
+import { wheelNotes } from "@/lib/modelWheelEdit";
 import { DEFAULT_SKETCH_STROKE, MAX_SKETCH_STROKE_WIDTH, MIN_SKETCH_STROKE_WIDTH, normalizeSketchStroke, SKETCH_STROKE_ALIGNS, SKETCH_STROKE_CAPS, SKETCH_STROKE_JOINS } from "@/lib/sketchStroke";
 import { DEFAULT_NARROWER_WIDTH } from "@/lib/textFillChoice";
 import { surfaceTextureEntry } from "@/lib/surfaceTextureShape";
 import { type LayerlingMcpShapeSummary } from "@/lib/layerlingMcpProtocol";
 import { vaseSettingsWithoutPictureData } from "@/lib/vaseRelief";
-import { vaseSettingsChanges } from "@/lib/vaseSettings";
+import { vaseSettingsChanges, vaseSettingsInFrame } from "@/lib/vaseSettings";
 import { normalizePatties } from "@/lib/pattiesSettings";
 import { pictureFrameHangerLayout } from "@/lib/pictureFrame/frameHangers";
 import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
+import { mcpLithophaneReport, mcpShadePhotosReport } from "@/lib/lithophane/mcp";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
 import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
@@ -123,7 +127,8 @@ const MCP_FOLLOWING_SIDE_KINDS = new Set<ShapeKind>(["cylinder", "ellipse", "con
 function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number | boolean> | undefined {
   const settings: Record<string, string | number | boolean> = {};
   MCP_SHAPE_SETTING_KEYS.forEach((key) => {
-    const value = shape[key];
+    // A typed angle counts only while the body still has it (taperAngle.ts).
+    const value = key === "taperAngleWidth" ? heldTaperAngle(shape, "width") : key === "taperAngleDepth" ? heldTaperAngle(shape, "depth") : shape[key];
     if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
       settings[key] = value;
     } else if (key === "gridfinityOutline" && Array.isArray(value)) {
@@ -140,6 +145,8 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       // The vase's many settings go out as text too, only those that differ from the defaults; one's own picture for a
       // relief by its size alone (given back so, the vase keeps the picture it has).
       settings[key] = JSON.stringify(vaseSettingsWithoutPictureData(vaseSettingsChanges(value)));
+      const frame = { width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height };
+      Object.assign(settings, mcpShadePhotosReport(vaseSettingsInFrame(value, frame.width, frame.depth, frame.height), frame));
     } else if (key === "pictureFrame" && value && typeof value === "object") {
       // A picture frame's settings go out whole, as text: sent back as they are, they give the same frame.
       settings[key] = JSON.stringify(normalizePictureFrameSettings(shape.pictureFrame));
@@ -151,6 +158,9 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       const turn = pictureFrameTurnLayout(shape.pictureFrame);
       if (turn.noRoom) settings.pictureFrameTurnButtonsNoRoom = true;
       else if (turn.buttons.length) settings.pictureFrameTurnButtons = turn.buttons.length;
+    } else if ((key === "lithophane" || key === "lithophaneStand") && shape.kind === key && !shape.importedMesh && !shape.groupedShapes?.length) {
+      // A lithophane's settings and its stand's, whole as text; the photo by its size alone (lithophane/mcp.ts).
+      Object.assign(settings, mcpLithophaneReport(shape));
     } else if (key === "patties" && shape.patties) {
       // A pattern plate's settings go out whole, as text: sent back as they are, they give the same plate.
       settings[key] = JSON.stringify(normalizePatties(shape.patties));
@@ -334,6 +344,18 @@ function mcpSurfaceTextureSummary(shape: WorkplaneShape) {
   };
 }
 
+/** What a tyre or rim is built differently from its settings (modelWheelEdit.ts); nothing for any other shape. */
+function wheelNotesOf(shape: WorkplaneShape): { wheelNotes?: string[] } {
+  const notes = wheelNotes(shape);
+  return notes.length ? { wheelNotes: notes } : {};
+}
+
+/** A sign's settings as layerling reads them, not as a file happens to hold them. */
+function lightLettersSummary(shape: WorkplaneShape) {
+  const record = shape.lightLetters ? normalizeLightLettersRecord(shape.lightLetters) : null;
+  return record ? { lightLetters: { settings: record.settings, ...(record.outline ? { outline: true as const } : {}) } } : {};
+}
+
 export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary {
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
@@ -425,6 +447,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.lidFor ? { lidFor: shape.lidFor.body } : {}),
     ...(shape.insertFor ? { insertFor: shape.insertFor.body } : {}),
     ...(shape.vaseAssembled !== undefined ? { vaseAssembled: shape.vaseAssembled } : {}),
+    ...wheelNotesOf(shape),
     ...(shape.layeredText ? { layeredText: true } : {}),
     ...(shape.layeredIcon ? { layeredIcon: true } : {}),
     // A QR code (#553): the text and the choices it was made with.
@@ -439,6 +462,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
+    // A glowing sign: its settings; an outline it was made from is long too, so only whether there is one.
+    ...lightLettersSummary(shape),
     // A surface texture: its settings (without raw pixel data or letter outlines), masks as a count, and whether it can still be changed.
     ...(shape.surfaceTexture ? { surfaceTexture: mcpSurfaceTextureSummary(shape) } : {}),
     ...(shape.surfaceTextureLayers?.length ? { surfaceTextureLayers: shape.surfaceTextureLayers.map((layer) => ({ pattern: layer.pattern, faces: layer.faces.length, ...(layer.region ? { region: layer.region.points.length } : {}) })) } : {}),

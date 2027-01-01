@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { OcctKernel } from "occt-wasm";
-import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape, toolInsertTestShape } from "@/lib/editorToolInsert";
 import { GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER } from "@/lib/gridfinityGeometry";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
@@ -168,6 +168,50 @@ describe("the tool insert as a group", () => {
     // Less than the straight recess takes, and no deeper than the pockets: the floor stays whole.
     expect(taken).toBeLessThan((Math.PI * 10 * 10 * 8) / 2);
     expect(extent(insert).height).toBeCloseTo(10, 3);
+  });
+
+  it("cuts the grip recesses as deep as set for them, shallower and deeper than the pockets (Discussion #3249)", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const plain = settings({ clearance: 1, pocketDepth: 8, floor: 3, rim: 10, cornerRadius: 0, gripDiameter: 20 });
+    // One on the pocket's middle, all of it inside: only what lies below the pocket's floor is taken away.
+    const inside = [{ id: "a", x: 60, y: 35 }];
+    const solid = async (patch: Partial<ToolInsertSettings>) => meshVolume((await toolInsertShape(outline, { ...plain, ...patch }, LIMIT)).importedMesh!.positions);
+    const without = await solid({});
+    expect(Math.abs(without - await solid({ grips: inside, gripDepth: 4 }))).toBeLessThan(1);
+    const deeper = without - await solid({ grips: inside, gripDepth: 10 });
+    expect(deeper).toBeGreaterThan(Math.PI * 100 * 2 * 0.97);
+    expect(deeper).toBeLessThan(Math.PI * 100 * 2 * 1.01);
+    // Beside the pocket, half as deep takes half as much.
+    const beside = [{ id: "a", x: 60, y: 45 }];
+    const full = without - await solid({ grips: beside });
+    expect((without - await solid({ grips: beside, gripDepth: 4 })) / full).toBeCloseTo(0.5, 2);
+    const round = await toolInsertShape(outline, { ...plain, grips: beside, gripShape: "round", gripDepth: 50 }, LIMIT);
+    // Held at 0.6 mm of floor, and the insert keeps the depth that was asked for.
+    expect(round.groupedShapes![2]).toMatchObject({ kind: "sphere", height: 20.8 });
+    expect(round.groupedShapes![2].elevation).toBeCloseTo(0.6, 6);
+    expect(extent(round).height).toBeCloseTo(11, 3);
+    expect(toolInsertOf(round)?.settings.gripDepth).toBe(50);
+  });
+
+  it("makes a Gridfinity block of half cells, each with a foot of its own, as wide as one and a half (Discussion #3249)", async () => {
+    // 50 x 20 mm of pocket: two cells of 42 mm wide, or three of 21.
+    const outline = outlineOf(sheet(120, 70, (x, y) => x >= 30 && x <= 78 && y >= 25 && y <= 43), 1);
+    const set = settings({ base: "gridfinity", clearance: 1, pocketDepth: 8, floor: 2, rim: 3 });
+    expect(toolInsertPlan(set, outline.box)).toMatchObject({ cells: { x: 2, z: 1 }, width: 83.5, depth: 41.5 });
+    const half = { ...set, halfGrid: true };
+    expect(toolInsertPlan(half, outline.box)).toMatchObject({ cells: { x: 3, z: 2 }, width: 62.5, depth: 41.5 });
+    const insert = await toolInsertShape(outline, half, LIMIT);
+    expect(insert.groupedShapes![0]).toMatchObject({ kind: "gridfinity", gridfinityHalfGrid: true, width: 62.5, depth: 41.5 });
+    const size = extent(insert);
+    expect(size.width).toBeCloseTo(62.5, 2);
+    expect(size.depth).toBeCloseTo(41.5, 2);
+    expect(toolInsertOf(insert)?.settings.halfGrid).toBe(true);
+    // Six feet stand on the plate, not the one and a half of the whole grid.
+    const { positions } = insert.importedMesh!;
+    const lowest = Math.min(...positions.filter((_, index) => index % 3 === 1));
+    const feet = new Set<string>();
+    for (let index = 0; index < positions.length; index += 3) if (positions[index + 1] < lowest + 1e-3) feet.add(`${Math.floor((positions[index] + 31.5) / 21)},${Math.floor((positions[index + 2] + 21) / 21)}`);
+    expect(feet.size).toBe(6);
   });
 
   it("bevels the pockets' rims: a body of its own round their tops, as wide as the bevel, taking a wedge along the rim", async () => {
@@ -395,5 +439,54 @@ describe("the pockets' outline as an exact body", () => {
       return cad.getBoundingBox(solid);
     });
     expect(Math.min(...boxes.map((box) => box.xmin))).toBeCloseTo(17, 0);
+  });
+});
+
+describe("the test print of a tool insert (Discussion #2427)", () => {
+  const set = settings({ clearance: 1, rim: 5, cornerRadius: 0 });
+
+  it("cuts the pockets and the recesses right through a thin plate as large as the insert", async () => {
+    const outline = outlineOf(sheet(160, 70, barAndRound), 1);
+    const plan = toolInsertPlan(set, outline.box);
+    const plate = await toolInsertTestShape(outline, set, {}, LIMIT);
+    expect(extent(plate).height).toBeCloseTo(1, 4);
+    expect(extent(plate).width).toBeCloseTo(plan.width, 2);
+    expect(extent(plate).depth).toBeCloseTo(plan.depth, 2);
+    // The stand-in sketch body is one box round both pockets; it goes through the whole plate, so only the rest is left.
+    const pocket = plate.groupedShapes![1];
+    expect(meshVolume(plate.importedMesh!.positions)).toBeCloseTo(plan.width * plan.depth - pocket.width * pocket.depth!, 0);
+    // It is not the insert: nothing offers to make it anew with the insert's settings.
+    expect(toolInsertOf(plate)).toBeNull();
+    const one = await toolInsertTestShape(outline, { ...set, gripShape: "round", gripDiameter: 20, grips: [{ id: "a", x: 60, y: 45 }] }, { pockets: [outline.rings.findIndex((ring) => ring.nodes[0].x < 100)], thickness: 2 }, LIMIT);
+    expect(one.width).toBeLessThan(75);
+    expect(one.height).toBeCloseTo(2, 4);
+    expect(one.groupedShapes![2]).toMatchObject({ kind: "cylinder", hole: true, width: 20 });
+  });
+
+  it("frames the outside edge, and lays plate and frame clear of each other, the longer side kept short", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const round = { ...set, cornerRadius: 6 };
+    const plan = toolInsertPlan(round, outline.box);
+    const frame = await toolInsertTestShape(outline, round, { part: "edge", thickness: 1 }, LIMIT);
+    expect(extent(frame).width).toBeCloseTo(plan.width, 2);
+    expect(extent(frame).height).toBeCloseTo(1, 4);
+    const ring = plan.width * plan.depth - (plan.width - 8) * (plan.depth - 8);
+    const volume = meshVolume(frame.importedMesh!.positions);
+    expect(volume).toBeLessThan(ring);
+    expect(volume).toBeGreaterThan(ring * 0.9);
+    const both = await toolInsertTestShape(outline, round, { part: "both" }, LIMIT);
+    expect(both).toMatchObject({ groupOperation: "bundle" });
+    expect(both.width).toBeCloseTo(plan.width, 1);
+    expect(both.depth).toBeCloseTo(2 * plan.depth + 8, 1);
+    // A tall insert's pieces stand beside each other.
+    const tall = outlineOf(sheet(70, 120, (x, y) => bar(y, x)), 1);
+    const beside = await toolInsertTestShape(tall, round, { part: "both" }, LIMIT);
+    expect(beside.width).toBeCloseTo(2 * toolInsertPlan(round, tall.box).width + 8, 1);
+    expect(both.groupedShapes!.map((piece) => piece.name)).toEqual(["Insert test print", "Insert test frame"]);
+  });
+
+  it("is refused where the insert itself would be", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    await expect(toolInsertTestShape(outline, { ...set, fixedSize: true, width: 20, depth: 20 }, {}, LIMIT)).rejects.toThrow(/do not fit/);
   });
 });

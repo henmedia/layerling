@@ -76,6 +76,8 @@ Una forma ruotata, per esempio di 45°, viene allineata usando il proprio riquad
 
 Il tasto è [[L]]. [[Esc]] annulla.
 
+Se hai ingrandito tanto che una fila di punti finirebbe fuori dalla vista o dietro le proprietà, la fila passa su un altro lato della selezione; se non entra su nessun lato, i suoi punti si spostano al bordo della vista. L'effetto di ogni punto resta lo stesso.
+
 Tieni premuto [[Ctrl]] e fai clic su un punto laterale (sinistra, destra, davanti, dietro, sopra o sotto) per portare il centro di ogni forma mossa su quel lato del riferimento invece di allineare gli stessi lati — ad esempio un cilindro centrato sul bordo destro di un parallelepipedo, così che sporga per metà. Mentre [[Ctrl]] è premuto, i punti laterali diventano anelli con un punto al centro e il passaggio del puntatore mostra l'anteprima; il punto centrale resta invariato. Su un tablet, attiva {{ui:align.middleSwitch}} accanto ai punti per la stessa modalità finché non la disattivi.
 
 ### Uguagliare le dimensioni
@@ -216,10 +218,24 @@ Un inserto filettato a caldo si preme in una parte di plastica con un saldatore 
 
 1. Scegli la {{ui:threadInsert.size}} nella finestra: da M2 a M8, i corti M3, M4 e M5, oppure 1/4-20. Con {{ui:threadInsert.custom}} digiti il diametro del foro e la lunghezza dell'inserto; la parete che deve restare attorno al foro deriva dal diametro. La finestra mostra il diametro e la profondità del foro e quella parete.
 2. Fai clic sul punto del corpo. Va bene una faccia piana, e anche la parete esterna di un cilindro o di un tubo; qualsiasi altra curva viene rifiutata con un avviso. Un anello mostra il foro: verde dove il corpo ha la parete accanto al foro e la profondità dietro che servono all'inserto, rosso dove una delle due manca. Il rosso dice quale e di quanto, e quanto deve essere largo il corpo attorno al foro.
-3. Sposta l'anello trascinando sul corpo, oppure digita sotto {{ui:threadInsert.position}} la distanza dal bordo sinistro e da quello inferiore di una faccia piana. {{ui:threadInsert.center}} lo porta al centro della faccia, che il segno viola indica. Ogni spostamento viene misurato di nuovo. {{ui:threadInsert.corner}} sceglie l'angolo da cui si contano le distanze, e {{ui:threadInsert.allCorners}} ne crea uno in ciascuno dei quattro angoli a quelle distanze. Anche la finestra {{ui:magnetPocket.title}} li ha entrambi; lì il pezzo che tocca la faccia non riceve alcuna tasca quando si fanno tutti e quattro.
+3. Sposta l'anello trascinando sul corpo, oppure digita sotto {{ui:threadInsert.position}} la distanza dal bordo sinistro e da quello inferiore di una faccia piana. {{ui:threadInsert.center}} lo porta al centro della faccia, che il segno viola indica. Ogni spostamento viene misurato di nuovo. {{ui:threadInsert.corner}} sceglie l'angolo da cui si contano le distanze. Per fare più di un foro, vedi la sezione successiva.
 4. {{ui:threadInsert.repick}} sceglie un altro punto e [[Esc]] chiude lo strumento. Solo {{ui:threadInsert.apply}} fa il foro, e solo dove l'anello è verde. Dopo lo strumento resta aperto sul pezzo, così il clic successivo inizia il foro successivo; {{ui:threadInsert.done}} lo chiude. Aperto senza nulla di selezionato, lo strumento aspetta che tu faccia clic sul pezzo.
 
 Il foro è una normale forma di foro raggruppata con il corpo, come i fori dello schema di fori, e il kernel CAD lo taglia come un vero cilindro, quindi l'alesaggio è esatto. {{ui:editor.tool.ungroup}} libera di nuovo il foro. È profondo quanto è lungo l'inserto e sporge un poco dalla faccia, così si apre in modo netto. Un'IA può fare lo stesso tramite il ponte MCP con `layerling_thread_insert` (vedi il capitolo [Progettare con un’IA (MCP)](chapter:ai-with-mcp)).
+
+## Più fori in una volta
+
+Le finestre {{ui:threadInsert.title}} e {{ui:magnetPocket.title}} all'inizio fanno un foro solo. Con {{ui:spots.arrangement}} ne dispongono diversi a partire dal punto su cui hai fatto clic, su una faccia piana o sulla parete esterna di un cilindro o di un tubo:
+
+- **{{ui:spots.arrangement.row}}:** imposta quanti. {{ui:spots.row.by.edges}} li ripartisce tra i bordi della faccia, {{ui:spots.row.by.spacing}} stabilisce quanto distano l'uno dall'altro. La fila segue il lato più lungo della faccia finché non scegli un'altra {{ui:spots.row.angle}}.
+- **{{ui:spots.arrangement.circle}}:** intorno al punto, al {{ui:spots.circle.center.face}} o al suo {{ui:spots.circle.center.round}}. Su un anello basta un clic in un punto qualsiasi: il cerchio prende il centro dell'anello e passa a metà della sua parete. {{ui:spots.circle.span}} sotto i 360° dà un arco.
+- **{{ui:spots.arrangement.edge}}:** tutt'intorno, sempre alla stessa distanza dal bordo, per esempio per il coperchio di una scatola con gli angoli arrotondati, in base al numero o alla distanza, se vuoi con un foro in ogni angolo.
+- **{{ui:threadInsert.allCorners}}:** alle stesse distanze del punto scelto.
+- **{{ui:spots.arrangement.round}}:** su un cilindro o un tubo i fori girano intorno alla parete e puntano tutti al suo asse.
+
+Un anello segna ogni punto prima che venga fatto qualcosa: verde va bene, rosso no, e la finestra spiega il motivo per i numeri accanto agli anelli rossi. Un solo punto rosso li blocca tutti; spunta {{ui:spots.leaveOut}} per fare gli altri. {{ui:spots.side}} ripete i fori: {{ui:spots.side.opposite}} li mette proprio dietro ai primi, {{ui:spots.side.faces}} li mette su ogni faccia su cui fai clic, alle stesse distanze dall'angolo scelto. Tutti i fori sono un solo passaggio, quindi basta annullare una volta per toglierli tutti. Con più sedi per magnete, il pezzo che tocca la faccia non ne riceve.
+
+![Quattro inserti filettati nella parete di un anello: un clic propone il centro e il diametro del cerchio.](shot:several-holes)
 
 ## Sede per magnete
 
@@ -233,6 +249,20 @@ Chi dipinge miniature mette piccoli magneti tondi nei giunti di una figura in pi
 ![La finestra della sede per magnete: l'anello segna il punto del magnete e il cilindro trasparente sopra riceve la stessa sede.](shot:magnet-pocket)
 
 Ogni sede è un foro normale raggruppato con il suo pezzo; {{ui:editor.tool.ungroup}} lo libera. Prima di inserire i magneti, avvicina ogni coppia perché si attragga e segna il lato esterno. Anche lo strumento Dividi offre i magneti come connettore. Un’IA fa lo stesso con `layerling_magnet_pocket` (vedi il capitolo [IA con MCP](chapter:ai-with-mcp)).
+
+## Dima di foratura
+
+Per avvitare un pezzo stampato al legno o al metallo, anche lì servono gli stessi fori. La {{ui:drillJig.title}} è una piastra stampata con fori guida: la appoggi sul pezzo da forare e lei porta la punta nel posto giusto e la tiene perpendicolare. Il pezzo da cui la ricavi resta com'è. Se vuoi solo forare una tavola, disegna un parallelepipedo con le misure della tavola e ricava la dima da quello.
+
+![{{ui:drillJig.title}}](shot:tool-shape-drill-jig)
+
+1. Seleziona un corpo, apri la libreria delle forme e fai clic su {{ui:drillJig.title}} sotto {{ui:library.section.holes}}. Poi fai clic sulla faccia su cui va appoggiata la dima. Se quella faccia ha fori rotondi, la dima prende quelli, che siano inserti filettati, uno schema di fori, fori messi a mano o quelli di un pezzo importato; {{ui:drillJig.source.spots}} ne dispone altri, nelle stesse disposizioni descritte sopra. Nella finestra dell'inserto filettato c'è {{ui:drillJig.fromSpots}}, che apre la dima con i punti disposti lì.
+2. {{ui:drillJig.use}} dice a cosa serve il foro, e {{ui:drillJig.size}} imposta la punta adatta, da M2 a M8, da #4-40 a 5/16-18 e per le comuni viti per legno. {{ui:drillJig.use.own}} accetta qualsiasi punta. Con {{ui:drillJig.bushing}} i fori guida vengono fatti per boccole in acciaio da inserire a pressione; la finestra indica quella giusta per la tua punta.
+3. {{ui:drillJig.stop}} propone ciò che è adatto alla faccia: battute che scendono oltre uno o due bordi, un perno per un'apertura rotonda o un collare che abbraccia un disco. {{ui:drillJig.marks}} aggiunge linee sottili e tacche, per appoggiare la dima su una croce tracciata sul pezzo da forare.
+4. {{ui:drillJig.thickness}} è la lunghezza per cui la punta viene guidata; almeno il doppio del suo diametro la tiene dritta. {{ui:drillJig.label}} scrive la misura sulla faccia superiore, e con {{ui:drillJig.screws}} fissi la dima dove un morsetto non arriva. Il resto è sotto {{ui:supportRib.more}}.
+5. {{ui:drillJig.apply}} mette la dima accanto al pezzo, così come si stampa senza supporti. Se questo pezzo verrà avvitato al pezzo da forare e fori da quel lato, metti la spunta su {{ui:drillJig.mirror}}: visti da lì i fori sono speculari.
+
+Sulla parete di un tubo la dima è una sella e, quando i fori girano intorno al tubo, un manicotto che si infila sulla sua estremità. Prova la punta nella prima stampa: se entra a fatica, aumenta un po' {{ui:drillJig.play}}. La dima è un normale gruppo di parallelepipedi e cilindri, esatto anche in un file STEP, e {{ui:editor.tool.ungroup}} la scompone. Un'IA ne crea una con `layerling_drilling_jig` (vedi il capitolo [Progettare con un’IA (MCP)](chapter:ai-with-mcp)).
 
 ## Estrudere una faccia verso l’esterno o l’interno
 
@@ -309,4 +339,4 @@ Per alleggerire un progetto grande senza perdere tutta la cronologia, elimina si
 
 Quando l'intera cronologia raggiunge circa 200 MB, un messaggio lo dice, una volta per progetto, con lo stesso pulsante {{ui:notice.projectHistoryTrimmedOpen}}. Una cronologia grande rende lento il salvataggio e può portare il browser al limite di memoria. Il numero di passi dice poco: pochi passi che creano una nuova mesh, come una texture di superficie, pesano più di centinaia di spostamenti. Un secondo avviso, più urgente, arriva intorno ai 400 MB.
 
-Una piccola barra al centro del piè di pagina mostra a colpo d'occhio quanto sono pieni la cronologia o lo spazio del browser per layerling: si riempie dal verde al rosso passando per giallo e arancione. Passandoci sopra indica i numeri; un clic apre questo elenco di passaggi con la loro dimensione. In modalità concentrazione si trova in fondo alla vista.
+Una piccola barra al centro del piè di pagina mostra a colpo d'occhio quanto sono pieni la cronologia o lo spazio del browser per layerling: si riempie dal verde al rosso passando per giallo e arancione. Passandoci sopra indica i numeri; un clic apre questo elenco di passaggi con la loro dimensione. In modalità concentrazione si trova in fondo alla vista. Se non ti serve, disattiva {{ui:workspace.memoryBar}} nelle impostazioni. Torna poi da sola quando diventa arancione.

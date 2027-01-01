@@ -155,6 +155,10 @@
   "about": "A tool that cuts a pocket for a magnet into the selected body. It is not placed as a shape.",
   "example": "A magnetic cover without screws."
  },
+ "drillJig": {
+  "about": "A tool that makes a plate with guide holes from the spots or holes on the selected body. It is not placed as a shape.",
+  "example": "Drilling the holes for a printed bracket into a board."
+ },
  "thread": {
   "about": "A threaded rod, screw, nut or tapped hole.",
   "example": "An M8 knob and the matching tapped hole."
@@ -234,6 +238,14 @@
  "bearing": {
   "about": "A plain bearing in the sizes of common ball bearings: two rings without balls, printed in place, that turn in each other.",
   "example": "A printed 608 to turn a spool on an 8 mm rod."
+ },
+ "tyre": {
+  "about": "A tyre for a model car, truck or tractor, sized from a real tyre size and a scale, with a choice of treads.",
+  "example": "A 335/80 R20 off-road tyre at 1:16 for a model truck."
+ },
+ "rim": {
+  "about": "A rim that fits the tyre: spokes or a disc, with hub, bolts and a hole for the axle.",
+  "example": "A five-spoke rim with a 12 mm hexagon for an RC car."
  },
  "stepperMotor": {
   "about": "A NEMA 17 motor true to size.",
@@ -355,6 +367,10 @@
   "about": "A QR code as a printable body.",
   "example": "The Wi-Fi access for guests."
  },
+ "lightLetters": {
+  "about": "The parts of a glowing sign: for every letter a housing with room for an LED strip and a light cover.",
+  "example": "An OPEN sign for a café window."
+ },
  "star": {
   "about": "A star with 3 to 32 points.",
   "example": "A tree topper."
@@ -378,6 +394,14 @@
  "pictureFrame": {
   "about": "A picture frame with a moulding, room for glass and backing, and keyholes to hang it.",
   "example": "A frame for a 10 × 15 cm photo."
+ },
+ "lithophane": {
+  "about": "A photo as a thin plate, bent plate, round lamp or lantern: the picture appears when light shines through it.",
+  "example": "A family photo as a night light."
+ },
+ "lithophaneStand": {
+  "about": "A bar with a slot for a flat lithophane, or a base for a lamp with room for an LED tea light or a screw socket.",
+  "example": "A stand for a photo plate on the windowsill."
  },
  "ruler": {
   "about": "A measuring tool that is never exported.",

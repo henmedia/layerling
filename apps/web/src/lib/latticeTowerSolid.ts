@@ -22,8 +22,9 @@ export function latticeTowerSolid(cad: OcctKernel, fields: LatticeTowerFields, s
   });
 }
 
-function rodSolid(cad: OcctKernel, own: OwnShape, { from, to, radius }: LatticeTowerRod) {
+function rodSolid(cad: OcctKernel, own: OwnShape, { from, to, radius, level }: LatticeTowerRod) {
   const [x, y, z] = [to.x - from.x, to.y - from.y, to.z - from.z];
+  if (level) return own(cad.extrude(own(cad.makeFace(own(cad.makeWire([own(cad.makeCircleEdge(from, { x: 0, y: 1, z: 0 }, radius))])))), x, y, z));
   const length = Math.hypot(x, y, z);
   // The kernel's cylinder stands on z: laid along the rod about the axis square to both.
   let rod = own(cad.makeCylinder(radius, length));
@@ -62,6 +63,7 @@ function plateSolid(cad: OcctKernel, own: OwnShape, { corners, radius, height }:
 function buildLatticeTowerSolid(cad: OcctKernel, own: OwnShape, layout: LatticeTowerLayout): ShapeHandle {
   const pieces = layout.rods.map((rod) => rodSolid(cad, own, rod));
   if (layout.plate) pieces.push(plateSolid(cad, own, layout.plate));
+  for (const corners of layout.strips) pieces.push(plateSolid(cad, own, { corners, radius: 0, height: layout.height }));
   for (const rib of layout.ribs) {
     const side = latticeTowerRibSide(rib);
     const outline = latticeTowerRibOutline(rib, layout.plate!.height).map(({ x, y, z }) => ({ x: x - side.x, y, z: z - side.z }));
