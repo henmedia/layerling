@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **FAQ: cutting in one place only (Discussion #3298, freddotu):** The question about splitting only part of a model now also tells how to cut in one spot, say a finger off a figure: a box as a hole and **Group**, or a solid box and **Cut out** with **Keep both pieces** to keep the piece, in every language.
+
 ## 2.0.0
 
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.
