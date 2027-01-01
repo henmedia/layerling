@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 2.0.0
+
 - **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.
 
 - **Shape catalogue as a PDF (Facebook group, David Guess):** Every shape of the library with every setting, what it starts at, how far it goes and what it does, on layerling.com as one PDF per language of the program, made again with each release. Linked at the top of the shape library, in the user guide and in the FAQ.
