@@ -3477,6 +3477,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Insert tray": "toolInsert.part.tray",
   "Insert pockets": "toolInsert.part.pockets",
   "Grip recess": "toolInsert.part.grip",
+  "Insert test print": "toolInsert.test",
+  "Insert test frame": "toolInsert.testFrame",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",

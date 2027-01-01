@@ -313,6 +313,8 @@ Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:
 
 Vrstica pod nastavitvami pove končno velikost. {{ui:toolInsert.ok}} postavi vložek na sredino plošče kot skupino pladnja in njegovih lukenj: odpri skupino, da poglobiš posamezno ležišče, premakneš vdolbino za prste ali spremeniš pladenj. Preden natisneš velik vložek, preveri eno mero v pogledu ob pravem orodju.
 
+Če želiš pred tiskom velikega vložka preskusiti, ali se vse prilega, odpri pod gumbom {{ui:toolInsert.test}}. Na ploščo postavi tanke kose, najprej debele 1 mm: ležišča kot ploščo z odprtinami skozi vso debelino, zunanji rob vložka kot ozek okvir, ki ga položiš v škatlo ali predal, ali oboje. Klikni številke posameznih ležišč, da natisneš samo ta; vdolbine za prste in napise lahko izpustiš. Pri posodi Gridfinity ima okvir mero nad nožicami; same nožice se ne preskusijo. Okno ostane odprto, zato {{ui:toolInsert.ok}} naredi sam vložek, ko se vse prilega. Če želiš nadaljevati drug dan, naredi tudi vložek in ga znova odpri z {{ui:toolInsert.edit}}.
+
 Pri {{ui:toolInsert.base.gridfinity}} da {{ui:toolInsert.magnets}} posodi običajne luknje za magnete 6 × 2 mm pod nogicami, da se drži na osnovni plošči z magneti. Če želiš spremeniti končan vložek, ga izberi in na plošči lastnosti klikni {{ui:toolInsert.edit}}: okno se znova odpre z nastavitvami in ležišči, s katerimi je bil narejen, {{ui:toolInsert.update}} pa ga naredi na novo na njegovem mestu. Dokler je urejevalnik odprt, so fotografije zadnjih treh vložkov še pri roki in lahko spremeniš vse; v znova odprtem projektu so shranjena le ležišča, zato {{ui:toolInsert.clearance}} in {{ui:toolInsert.smoothing}} ostaneta, kot sta bila, dokler fotografije ne izbereš znova.
 
 ## Wall-System

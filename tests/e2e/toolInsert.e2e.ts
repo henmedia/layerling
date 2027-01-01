@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { OcctKernel } from "occt-wasm";
-import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape, toolInsertTestShape } from "@/lib/editorToolInsert";
 import { GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER } from "@/lib/gridfinityGeometry";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
@@ -439,5 +439,54 @@ describe("the pockets' outline as an exact body", () => {
       return cad.getBoundingBox(solid);
     });
     expect(Math.min(...boxes.map((box) => box.xmin))).toBeCloseTo(17, 0);
+  });
+});
+
+describe("the test print of a tool insert (Discussion #2427)", () => {
+  const set = settings({ clearance: 1, rim: 5, cornerRadius: 0 });
+
+  it("cuts the pockets and the recesses right through a thin plate as large as the insert", async () => {
+    const outline = outlineOf(sheet(160, 70, barAndRound), 1);
+    const plan = toolInsertPlan(set, outline.box);
+    const plate = await toolInsertTestShape(outline, set, {}, LIMIT);
+    expect(extent(plate).height).toBeCloseTo(1, 4);
+    expect(extent(plate).width).toBeCloseTo(plan.width, 2);
+    expect(extent(plate).depth).toBeCloseTo(plan.depth, 2);
+    // The stand-in sketch body is one box round both pockets; it goes through the whole plate, so only the rest is left.
+    const pocket = plate.groupedShapes![1];
+    expect(meshVolume(plate.importedMesh!.positions)).toBeCloseTo(plan.width * plan.depth - pocket.width * pocket.depth!, 0);
+    // It is not the insert: nothing offers to make it anew with the insert's settings.
+    expect(toolInsertOf(plate)).toBeNull();
+    const one = await toolInsertTestShape(outline, { ...set, gripShape: "round", gripDiameter: 20, grips: [{ id: "a", x: 60, y: 45 }] }, { pockets: [outline.rings.findIndex((ring) => ring.nodes[0].x < 100)], thickness: 2 }, LIMIT);
+    expect(one.width).toBeLessThan(75);
+    expect(one.height).toBeCloseTo(2, 4);
+    expect(one.groupedShapes![2]).toMatchObject({ kind: "cylinder", hole: true, width: 20 });
+  });
+
+  it("frames the outside edge, and lays plate and frame clear of each other, the longer side kept short", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    const round = { ...set, cornerRadius: 6 };
+    const plan = toolInsertPlan(round, outline.box);
+    const frame = await toolInsertTestShape(outline, round, { part: "edge", thickness: 1 }, LIMIT);
+    expect(extent(frame).width).toBeCloseTo(plan.width, 2);
+    expect(extent(frame).height).toBeCloseTo(1, 4);
+    const ring = plan.width * plan.depth - (plan.width - 8) * (plan.depth - 8);
+    const volume = meshVolume(frame.importedMesh!.positions);
+    expect(volume).toBeLessThan(ring);
+    expect(volume).toBeGreaterThan(ring * 0.9);
+    const both = await toolInsertTestShape(outline, round, { part: "both" }, LIMIT);
+    expect(both).toMatchObject({ groupOperation: "bundle" });
+    expect(both.width).toBeCloseTo(plan.width, 1);
+    expect(both.depth).toBeCloseTo(2 * plan.depth + 8, 1);
+    // A tall insert's pieces stand beside each other.
+    const tall = outlineOf(sheet(70, 120, (x, y) => bar(y, x)), 1);
+    const beside = await toolInsertTestShape(tall, round, { part: "both" }, LIMIT);
+    expect(beside.width).toBeCloseTo(2 * toolInsertPlan(round, tall.box).width + 8, 1);
+    expect(both.groupedShapes!.map((piece) => piece.name)).toEqual(["Insert test print", "Insert test frame"]);
+  });
+
+  it("is refused where the insert itself would be", async () => {
+    const outline = outlineOf(sheet(120, 70, bar), 1);
+    await expect(toolInsertTestShape(outline, { ...set, fixedSize: true, width: 20, depth: 20 }, {}, LIMIT)).rejects.toThrow(/do not fit/);
   });
 });

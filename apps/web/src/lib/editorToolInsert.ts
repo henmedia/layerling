@@ -1,6 +1,7 @@
 import { multicolorChoiceOf } from "@/lib/groupColors";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
+import { groupedShape } from "@/lib/editorBooleans";
 import { buildGroupedShapeOffThread } from "@/lib/geometryWorker";
 import { cadShapeFromSketchProfile } from "@/lib/editorSketchCad";
 import { gridfinityShapePatch } from "@/lib/gridfinityGeometry";
@@ -32,6 +33,7 @@ import {
   type ToolPicture,
 } from "@/lib/toolInsert";
 import { loadToolInsertLabelFonts, toolInsertLayout } from "@/lib/toolInsertLabels";
+import { normalizeToolInsertTest, TOOL_INSERT_TEST_GAP, toolInsertTestPlan, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
 import { canonicalizeShape, withHoleMode } from "@/lib/workplaneShapes";
@@ -283,6 +285,80 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   // Named in English as the editor names what it makes; the object list shows it translated.
   const kept: ToolInsertRecord = { settings, pockets: { rings: outline.rings.map((ring) => structuredClone(ring)), box: outline.box ? { ...outline.box } : null } };
   return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert"), name: "Tool insert", color: TOOL_INSERT_COLOR, groupOperation: "group", x: 0, z: 0, elevation: 0, toolInsert: kept });
+}
+
+/** A flat piece with rounded corners, its middle at `x` and the plate's middle line. */
+function flatPiece(x: number, size: { width: number; depth: number; height: number }, radius: number) {
+  const at = { x, z: 0, elevation: 0 };
+  return radius > 0 ? makeShapeFromAsset(asset("roundedBox"), at, { ...size, cornerFillet: radius, topBottomFillet: 0 }) : makeShapeFromAsset(asset("box"), at, size);
+}
+
+/**
+ * The test print of a tool insert (Discussion #2427, toolInsertTest.ts) as a new shape: a plate with the pockets and the
+ * grip recesses cut right through and the labels engraved, a frame of the insert's outside edge, or a bundle of both,
+ * clear of each other. Like the insert, each piece is a group that can be opened. It keeps no settings, as it is not the insert.
+ * Throws with a sentence when the insert itself could not be made.
+ */
+export async function toolInsertTestShape(outline: PocketOutline, input: ToolInsertSettings, wanted: Partial<ToolInsertTest>, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const settings = normalizeToolInsertSettings(input);
+  const test = normalizeToolInsertTest(wanted);
+  await loadToolInsertLabelFonts(settings.labels);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const { plate, frame, insert, labelled } = toolInsertTestPlan(outline, settings, test);
+  const problem = toolInsertProblemText(insert, labelled);
+  if (problem) throw new Error(problem);
+  const height = test.thickness;
+  // Through the piece, and a little past both its faces.
+  const through = { height: height + 2 * POCKET_OVERSHOOT, elevation: -POCKET_OVERSHOOT };
+  const build = async (parts: WorkplaneShape[], name: string) => {
+    const result = await buildGroupedShapeOffThread(parts, triangleLimit, signal);
+    if (!result.group) throw new Error(result.failureNotice || t("toolInsert.testFailed"));
+    return canonicalizeShape({ ...result.group, id: createLocalId("tool-insert-test"), name, color: TOOL_INSERT_COLOR, groupOperation: "group", elevation: 0 });
+  };
+  const pieces: WorkplaneShape[] = [];
+  if (plate) {
+    const tray = canonicalizeShape({ ...flatPiece(0, { width: plate.width, depth: plate.depth, height }, plate.radius), id: createLocalId("tool-insert-tray"), name: "Insert tray", color: TOOL_INSERT_COLOR });
+    const pocketBody = await cadShapeFromSketchProfile(pocketSketchProfile(plate, plate.centre, createLocalId), through.height);
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const pocket = canonicalizeShape({ ...pocketBody, id: createLocalId("tool-insert-pocket"), name: "Insert pockets", color: TOOL_INSERT_COLOR, hole: true, elevation: through.elevation });
+    // A round hollow is as wide at the insert's top as a straight recess, and the plate is the insert's top.
+    const grips = plate.grips.map((grip) => canonicalizeShape({
+      ...makeShapeFromAsset(asset("cylinder"), { x: grip.x - plate.centre.x, z: grip.y - plate.centre.y, elevation: through.elevation }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: through.height }),
+      id: createLocalId("tool-insert-grip"),
+      name: "Grip recess",
+      hole: true,
+    }));
+    // No deeper than half the plate, so no letter falls out of it.
+    const engraved = Math.min(settings.labelDepth, height / 2);
+    const texts = plate.labels.map((place) => canonicalizeShape({
+      ...place.shape,
+      id: createLocalId("tool-insert-label"),
+      name: place.label.text.trim(),
+      color: TOOL_INSERT_COLOR,
+      hole: true,
+      height: engraved + POCKET_OVERSHOOT,
+      x: place.x - plate.centre.x,
+      z: place.y - plate.centre.y,
+      elevation: height - engraved,
+      rotation: place.label.turned ? 90 : 0,
+    }));
+    pieces.push(await build([tray, pocket, ...grips, ...texts], "Insert test print"));
+  }
+  if (frame) {
+    const edge = canonicalizeShape({ ...flatPiece(0, { width: frame.width, depth: frame.depth, height }, frame.radius), id: createLocalId("tool-insert-tray"), name: "Insert tray", color: TOOL_INSERT_COLOR });
+    const inner = { width: frame.width - 2 * frame.rail, depth: frame.depth - 2 * frame.rail, height: through.height };
+    const inside = canonicalizeShape({ ...flatPiece(0, inner, Math.max(0, frame.radius - frame.rail)), id: createLocalId("tool-insert-inside"), color: TOOL_INSERT_COLOR, hole: true, elevation: through.elevation });
+    pieces.push(await build([edge, inside], "Insert test frame"));
+  }
+  if (pieces.length === 1) return pieces[0];
+  // Beside each other, or one in front of the other where that keeps the longer side shorter: so they fit a printer's bed.
+  const across = plate!.width + frame!.width + TOOL_INSERT_TEST_GAP;
+  const along = plate!.depth + frame!.depth + TOOL_INSERT_TEST_GAP;
+  const beside = Math.max(across, plate!.depth, frame!.depth) <= Math.max(along, plate!.width, frame!.width);
+  const shift = beside ? { x: pieces[1].x + across - (plate!.width + frame!.width) / 2 } : { z: pieces[1].z + along - (plate!.depth + frame!.depth) / 2 };
+  const bundle = groupedShape([pieces[0], canonicalizeShape({ ...pieces[1], ...shift })]);
+  if (!bundle) throw new Error(t("toolInsert.testFailed"));
+  return canonicalizeShape({ ...bundle, id: createLocalId("tool-insert-test"), name: "Insert test print", color: TOOL_INSERT_COLOR, groupOperation: "bundle", x: 0, z: 0, elevation: 0 });
 }
 
 /** What a shape keeps of how its tool insert was made, or null for any other shape (Discussion #2427). */
