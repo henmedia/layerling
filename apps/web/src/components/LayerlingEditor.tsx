@@ -25247,6 +25247,7 @@ export function LayerlingEditor({
   /** The tool insert window's button: the tray with its pockets and grip recesses as one group on the middle of the plate, selected. */
   const createToolInsert = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings) => {
     const sourceProjectId = projectInfoRef.current.projectId;
+    const sourceHistoryJump = historyJumpRef.current;
     const run = ++toolInsertCreateRunRef.current;
     toolInsertAbortRef.current?.abort();
     const controller = new AbortController();
@@ -25266,6 +25267,8 @@ export function LayerlingEditor({
     if (droppedUnderHistory(sourceProjectId, toolInsertCreateRunRef, run)) return;
     if (controller.signal.aborted) return;
     if (toolInsertCreateRunRef.current !== run || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) return;
+    // An undo meanwhile keeps its steps to redo; the window says why there is no insert.
+    if (historyJumpRef.current !== sourceHistoryJump) throw new Error(t("threadInsert.status.changedWhile"));
     const [shape] = ontoActivePlate([built]);
     if (!commitShapes([...shapesRef.current, shape], [shape.id], t("status.toolInsertAdded"))) return;
     setToolInsertPanelOpen(false);

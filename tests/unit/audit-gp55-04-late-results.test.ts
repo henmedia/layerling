@@ -140,3 +140,24 @@ describe("the pieces of a fit cut while the design goes on", () => {
     expect(calm.placed()).toBe(1);
   });
 });
+
+describe("a tool insert built while Undo is pressed", () => {
+  const code = `${between("const createToolInsert = useCallback(", "/**\n   * The tool insert window's button when it was opened again for an insert")}\nreturn createToolInsert;`;
+  const create = (meanwhile: (jump: { current: number }) => void) => {
+    const made = design([{ id: "body", width: 40 }]);
+    const call = run(code, {
+      ...made.scope, toolInsertCreateRunRef: { current: 0 }, toolInsertAbortRef: { current: null }, geometryAbortRef: { current: null }, historyViewStateRef: { current: null },
+      droppedUnderHistory: () => false, toolInsertShape: async () => { meanwhile(made.scope.historyJumpRef); return { id: "insert", width: 1 }; },
+    }) as (...given: unknown[]) => Promise<unknown>;
+    return { made, done: call({}, {}) };
+  };
+
+  it("leaves the steps to redo, as the light letters' window does, and says why", async () => {
+    const undone = create((jump) => { jump.current += 1; });
+    await expect(undone.done).rejects.toThrow("threadInsert.status.changedWhile");
+    expect(undone.made.commits).toHaveLength(0);
+    const calm = create(() => undefined);
+    await expect(calm.done).resolves.toBe("insert");
+    expect(calm.made.commits).toHaveLength(1);
+  });
+});
