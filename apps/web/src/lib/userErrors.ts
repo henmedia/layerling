@@ -287,6 +287,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Could not save (project )?thumbnail|Could not capture the current project preview|Could not prepare the shared project thumbnail/i, key: "error.thumbnailSave" },
   // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadShellGrid.ts, cadModifierRuntime.ts).
   { pattern: /as a mesh it only gets plain walls inward/i, key: "shell.errorHollowGrid", values: (m) => ({ settings: hollowGridSettings(m.input ?? "") }) },
+  { pattern: /Hollowing this body took too long/i, key: "shell.errorTooSlow" },
   { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
   { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
   { pattern: /The halves of this egg are hollow already/i, key: "shell.errorHalvesHollow", values: () => ({ field: t("prop.bentTubeWall"), openWall: t("shell.openWall") }) },

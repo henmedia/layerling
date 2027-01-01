@@ -35,6 +35,8 @@ export function shellInwardThickness(thickness: number, max: number) {
 }
 
 export const TOO_THICK_MESSAGE = "The walls cannot be this thick for this body. Choose a thinner wall.";
+/** A thin wall works, but the time was up before every way to make the one asked for was tried: no verdict on the wall. */
+export const HOLLOW_TIME_UP_MESSAGE = "Hollowing this body took too long and was stopped; nothing changed.";
 export const CANNOT_HOLLOW_MESSAGE = "This body cannot be hollowed with any wall thickness.";
 
 /** What Hollow answers for the halves of an egg whose own walls leave no room; the editor words it for the person (cadModifierRuntime). */

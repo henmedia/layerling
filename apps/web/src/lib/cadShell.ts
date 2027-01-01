@@ -1,6 +1,6 @@
 import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
-import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, SHELL_SIDES, TOO_THICK_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
+import { CANNOT_CLEARANCE_MESSAGE, CANNOT_HOLLOW_MESSAGE, CANNOT_HOLLOW_OUTWARD_MESSAGE, HOLLOW_TIME_UP_MESSAGE, SHELL_SIDES, TOO_THICK_MESSAGE, shellOpenSides } from "@/lib/shellLimits";
 import type { ShellEdges, ShellOpenings, ShellSide } from "@/types/layerling";
 import type { CadModifierMeshPart, CadModifierProfilePart } from "@/lib/cadModifierTypes";
 import { profileExtrusionSolid } from "@/lib/cadProfileSolid";
@@ -415,7 +415,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // Of a body with a moved wall left to checkedOffsetMeasured, which asks the kernel only where the meshes cannot tell.
     const baseOf = (body: ShapeHandle) => (hasMovedFace(cad, body) ? undefined : { volume: cad.getVolume(body), bounds: cad.getBoundingBox(body, false) });
     const getTargetBase = () => hasMovedFace(cad, target) ? undefined : ({ volume: target === solid ? getSolidVolume() : cad.getVolume(target), bounds: (cachedTargetBounds ??= cad.getBoundingBox(target, false)) });
-    const attempt = (wall: number, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attempt = (wall: number, deadline: number, triedRef: { count: number; cut?: boolean }): ShapeHandle | null => {
       // The body without the rounded edges the wall swallows, and the body grown over its open faces,
       // worked out once for every (joinType, tolerance) try below.
       let sharp: ShapeHandle | null | undefined;
@@ -469,7 +469,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (extended) cad.release(extended);
       }
     };
-    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number }): ShapeHandle | null => {
+    const attemptWith = (wall: number, sharpened: () => ShapeHandle | null, extendedOverOpen: () => ShapeHandle | null, knownExtendedBase: () => { volume: number; bounds: BoundingBox } | undefined, sharpenedExtended: () => ShapeHandle | null, preSharpExtended: () => { grown: ShapeHandle; open: ShapeHandle[]; base?: { volume: number; bounds: BoundingBox } } | null, deadline: number, triedRef: { count: number; cut?: boolean }): ShapeHandle | null => {
       for (const joinType of joinTypes) {
         for (const tolerance of [1e-6, 1e-3]) {
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
@@ -514,7 +514,10 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               }
             }];
           for (const build of builds) {
-            if (triedRef.count > 0 && performance.now() > deadline) return null;
+            if (triedRef.count > 0 && performance.now() > deadline) {
+              triedRef.cut = true;
+              return null;
+            }
             triedRef.count += 1;
             let result: ShapeHandle | null = null;
             let handedOn = false;
@@ -582,7 +585,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         ? performance.now() + SHELL_CURVED_RETRY_BUDGET_MS
         : Infinity;
     const retryDeadline = externalDeadline !== undefined ? Math.min(ownDeadline, externalDeadline) : ownDeadline;
-    const triedRef = { count: 0 };
+    const triedRef: { count: number; cut?: boolean } = { count: 0 };
     const openFaceIndices = new Set<number>();
     for (const oFace of open) {
       const idx = faces.findIndex((f) => cad.isSame(f, oFace));
@@ -692,13 +695,15 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     // On a slow computer the retries above may have used up their time: a body of few faces still gets a short try of
     // its own, or the message would say that no wall thickness works.
     const inTime = performance.now() <= retryDeadline;
+    // Ways left untried for want of time: the wall asked for may fit all the same.
+    const cutShort = triedRef.cut === true;
     if (!skipBevels && thickness > probe * 1.01 && (inTime || faces.length <= PROBE_LATE_MAX_FACES)) {
       const thin = inTime
         ? attempt(probe, retryDeadline, triedRef)
         : attempt(probe, performance.now() + PROBE_LATE_BUDGET_MS, { count: 0 });
       if (thin) {
         cad.release(thin);
-        throw new Error(TOO_THICK_MESSAGE);
+        throw new Error(cutShort ? HOLLOW_TIME_UP_MESSAGE : TOO_THICK_MESSAGE);
       }
     }
     throw new Error(CANNOT_HOLLOW_MESSAGE);
