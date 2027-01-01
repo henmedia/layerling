@@ -16,6 +16,7 @@ summary: 能相互配合的螺絲、螺帽與螺紋孔，以及齒輪、彈簧�
   {{ui:thread.headHammer}}是橫跨桿身的扁平條，像用於 2020 型材的錘頭螺栓的頭部；{{ui:prop.headLength}}和{{ui:prop.headWidth}}由你自己設定。扁平條起初長為螺紋直徑的 2.4 倍（1.6 到 8 倍），寬為 1.2 倍（但至少比螺紋寬 0.4 公釐），高為 0.6 倍。
 - **{{ui:thread.nut}}：** 對應的螺帽。配套的墊圈是一個{{ui:shape.washer}}（{{ui:library.section.connections}}，從 M6 起）：在{{ui:prop.washerSize}}中選擇螺絲規格，外徑、內徑和厚度即依 ISO 7089 設定。在{{ui:inspector.threadNutShape}}中還可選{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角下帶圓盤）、{{ui:thread.nutWing}}或用手轉的{{ui:thread.nutKnob}}；蝶翼平放，所以蝶形螺帽不需支撐即可列印。調整握持部分時螺紋保持不變：蝶形螺母有{{ui:prop.headSpan}}和{{ui:prop.wingWidth}}，星形旋鈕螺母有{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3 到 12）和{{ui:prop.knobNotch}}；蝶形頭和星形頭螺絲同樣可以設定寬度、角數和缺口。{{ui:thread.nutRound}}螺帽是螺紋外的一個光滑圓環：寬度由{{ui:prop.outerDiameter}}決定。
 - **{{ui:thread.bore}}：** 螺紋孔。它是一個孔。把它拖進零件、將兩者群組，零件就有內螺紋。 要做鎖螺栓的孔，請一律使用{{ui:thread.bore}}：{{ui:thread.rod}}或{{ui:thread.screw}}作為孔時是螺栓的完整尺寸，沒有間隙，會太緊。如果仍把它設為孔，layerling 會提示你，點選{{ui:inspector.threadMakeTappedHole}}即可改為{{ui:thread.bore}}。
+- **{{ui:thread.counterpart}}:** 此按鈕會在旁邊放置能與該螺紋鎖在一起的零件：螺紋桿或螺絲配{{ui:thread.nut}}，螺帽或{{ui:thread.bore}}配{{ui:thread.rod}}。直徑、螺距、牙型和旋向相同，間隙已包含在內。兩個螺帽或兩個螺紋孔永遠無法鎖在一起。{{ui:prop.diameter}}下方的一行說明用卡尺在零件上會量到多少。
 
 ![帶圓柱頭的螺絲。右側：類型與頭部形狀，往下是規格、螺距與牙型。](shot:thread-screw)
 

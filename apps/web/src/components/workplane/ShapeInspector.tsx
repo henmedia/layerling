@@ -169,6 +169,7 @@ import {
   threadUsesInchPitch,
   threadsPerInchToPitch,
   type ThreadSettings, threadNutShape, threadGripFields, threadGripSettings, threadKnobNotchLimits, threadNutSizeLimits, threadWingWidthLimits } from "@/lib/threadGeometry";
+import { threadMeasuredText } from "@/lib/threadCounterpart";
 import { MAX_KNOB_LOBES, MIN_KNOB_LOBES } from "@/lib/threadOutline";
 import {
   DEFAULT_STAR_INNER_SIZE,
@@ -10555,6 +10556,7 @@ function getShapePropertiesWithAppLimits(
         min: MIN_THREAD_DIAMETER,
         max: MAX_THREAD_DIAMETER,
         step: 0.1,
+        note: threadMeasuredText(shape, workspace),
         onChange: (diameter) => applyThread({ diameter }),
       },
       {
@@ -12647,6 +12649,7 @@ export function ShapeInspector({
   onBrickFitForAll,
   onMakeBrickFitTest,
   onMakePipeTestRings,
+  onMakeThreadCounterpart,
   pinned = false,
   onTogglePinned,
 }: {
@@ -12809,6 +12812,8 @@ export function ShapeInspector({
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
   /** Puts the test rings of this pipe fitting on the plate (pipeTestRings.ts, Discussion #3212). */
   onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
+  /** Puts the part that screws together with this thread on the plate (threadCounterpart.ts, Discussion #3213). */
+  onMakeThreadCounterpart?: (thread: WorkplaneShape) => void;
   /** Keeps the properties open on empty-space clicks (Discussion #3114). */
   pinned?: boolean;
   onTogglePinned?: () => void;
@@ -14153,6 +14158,16 @@ export function ShapeInspector({
                   <RefreshCw size={17} strokeWidth={2.5} />
                   <span>{t("inspector.threadMakeStraight")}</span>
                 </button>
+              </>
+            ) : null}
+            {shape.kind === "thread" && onMakeThreadCounterpart ? (
+              <>
+                {/* It adds a part of its own and leaves this one as it is, so a locked thread offers it too. */}
+                <button className="inspector-action-button" type="button" data-testid="thread-counterpart" onClick={() => onMakeThreadCounterpart(shape)}>
+                  <Plus size={17} strokeWidth={2.5} />
+                  <span>{t("thread.counterpart")}</span>
+                </button>
+                <p className="cylinder-wrap-hint">{t("thread.counterpartHint")}</p>
               </>
             ) : null}
             {threadHeadProperty ? (

@@ -492,6 +492,7 @@ import { brickCreatePatch, brickUpdatePatch } from "@/lib/brickEdit";
 import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
 import { pipeTestRings, pipeTestRingsShape } from "@/lib/pipeTestRings";
+import { threadCounterpartShape } from "@/lib/threadCounterpart";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -25741,6 +25742,16 @@ export function LayerlingEditor({
     [placeTestPiece],
   );
 
+  /** What screws together with a thread (threadCounterpart.ts, Discussion #3213), with the play a new nut starts with. */
+  const placeThreadCounterpart = useCallback(
+    (thread: WorkplaneShape) => {
+      const start = withPrinterPlay("thread", workspaceSettingsRef.current.shapeCustomizations.thread, getPrinterPlay())?.threadClearance;
+      const made = threadCounterpartShape(thread, start);
+      return placeTestPiece(async () => made, t("status.threadCounterpartAdded", { part: made.name }));
+    },
+    [placeTestPiece],
+  );
+
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
     const current = selectedShapes.length === 1 ? selectedShape : null;
@@ -38505,6 +38516,7 @@ export function LayerlingEditor({
           onMakeFitTest={() => void placeFitTest()}
           onMakeBrickFitTest={(scale) => void placeBrickFitTest(scale)}
           onMakePipeTestRings={(fitting) => void placePipeTestRings(fitting)}
+          onMakeThreadCounterpart={historyViewState || presentationOn ? undefined : (thread) => void placeThreadCounterpart(thread)}
           onAlignAnchorChange={chooseAlignAnchor}
           onAlignPreview={previewAlignSelection}
           onAlignPreviewClear={clearAlignPreview}

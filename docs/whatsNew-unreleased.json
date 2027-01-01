@@ -1,6 +1,24 @@
 [
   {
     "title": {
+      "en": "Threads: the matching part at a click",
+      "de": "Gewinde: das passende Gegenstück mit einem Klick"
+    },
+    "body": {
+      "en": "Made a threaded rod and need the nut for it? Click Make the matching part in its settings. The nut appears next to it with the same diameter, pitch and direction, and the clearance is already included. It works the other way round too: a nut or a tapped hole gets its threaded rod.\n\nMeasuring a printed thread? The line under Diameter now says what your caliper should show, in the grooves and across the tips.",
+      "de": "Du hast eine Gewindestange und brauchst die Mutter dazu? Klicke in den Einstellungen auf „Passendes Gegenstück“. Die Mutter erscheint daneben, mit gleichem Durchmesser, gleicher Steigung und gleicher Drehrichtung, und das Spiel ist schon dabei. Das geht auch andersherum: Eine Mutter oder ein Gewindeloch bekommt die passende Gewindestange.\n\nDu misst ein gedrucktes Gewinde nach? Die Zeile unter „Durchmesser“ sagt jetzt, was dein Messschieber zeigen soll, in den Rillen und an den Spitzen."
+    },
+    "image": {
+      "file": "thread-counterpart.jpg",
+      "width": 1200,
+      "height": 620
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "New: Tyre and Rim",
       "de": "Neu: Reifen und Felge",
       "da": "Nyt: Dæk og Fælg"

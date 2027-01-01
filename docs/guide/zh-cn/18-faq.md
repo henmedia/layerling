@@ -410,7 +410,7 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 为什么我的螺纹孔量出来比输入的尺寸小？
 
-视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。
+视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。{{ui:prop.diameter}}下方的一行显示这两个宽度，{{ui:thread.counterpart}}会添加一个已含间隙的配合零件。
 
 更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
 

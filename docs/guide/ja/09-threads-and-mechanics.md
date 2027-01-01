@@ -16,6 +16,7 @@ summary: ぴったり合うねじ・ナット・ねじ穴、そして歯車、�
   {{ui:thread.headHammer}}は、2020プロファイル用のハンマーヘッドボルトの頭のように、軸を横切る平らなバーです。{{ui:prop.headLength}}と{{ui:prop.headWidth}}は自分で設定します。バーは最初、長さがねじ径の 2.4 倍（1.6〜8 倍）、幅が 1.2 倍（ただしねじより 0.4 mm 以上広い）、高さが 0.6 倍です。
 - **{{ui:thread.nut}}：** 対になるナットです。いっしょに使うワッシャーは{{ui:shape.washer}}（{{ui:library.section.connections}}、M6 から）で作ります。{{ui:prop.washerSize}}でねじのサイズを選ぶと、外径、内径、厚さが ISO 7089 に合わせて決まります。{{ui:inspector.threadNutShape}}では、{{ui:thread.nutSquare}}、{{ui:thread.nutFlange}}（六角の下に円板付き）、{{ui:thread.nutWing}}、または手で回す{{ui:thread.nutKnob}}も選べます。蝶の羽根は平らなので、蝶ナットもサポートなしでプリントできます。ねじ山はそのままで持ち手の形を変えられます。蝶ナットには{{ui:prop.headSpan}}と{{ui:prop.wingWidth}}、星形ノブナットには{{ui:prop.knobDiameter}}、{{ui:prop.knobLobes}}（3～12）、{{ui:prop.knobNotch}}があります。蝶頭や星形ノブ頭のねじでも、幅、山の数、くぼみを設定できます。{{ui:thread.nutRound}}のナットは、ねじのまわりの滑らかなリングです。幅は{{ui:prop.outerDiameter}}で決めます。
 - **{{ui:thread.bore}}：** ねじが切られた穴です。これは「穴」のシェイプです。パーツの中にドラッグして 2 つをグループ化すると、パーツの内側にめねじができます。ボルトをねじこむ穴を作るときは、かならず{{ui:thread.bore}}を使ってください。{{ui:thread.rod}}や{{ui:thread.screw}}を穴に変えただけでは、ボルトと同じ太さですき間がないため、きつすぎて入りません。うっかり穴にしてしまったときは layerling が知らせてくれるので、{{ui:inspector.threadMakeTappedHole}}をクリックして{{ui:thread.bore}}に変えてください。
+- **{{ui:thread.counterpart}}:** このボタンは、そのねじとねじ合う部品を横に置きます。寸切りボルトやねじには{{ui:thread.nut}}、ナットや{{ui:thread.bore}}には{{ui:thread.rod}}です。直径、ピッチ、ねじ山の形、向きは同じで、クリアランスも入っています。ナット同士やねじ穴同士がねじ合うことはありません。{{ui:prop.diameter}}の下の行は、ノギスで部品を測ったときの値を示します。
 
 ![キャップ頭のねじ。右側に種類と頭部の形、その下にサイズ、ピッチ、プロファイルが並んでいます。](shot:thread-screw)
 

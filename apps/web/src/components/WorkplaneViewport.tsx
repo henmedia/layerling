@@ -324,6 +324,8 @@ type WorkplaneViewportProps = {
   onMakeBrickFitTest?: (scale: BrickFixedScale) => void;
   /** Places the test rings of this pipe fitting (pipeTestRings.ts), from the button in its settings. */
   onMakePipeTestRings?: (fitting: WorkplaneShape) => void;
+  /** Places the part that screws together with this thread (threadCounterpart.ts), from the button in its settings. */
+  onMakeThreadCounterpart?: (thread: WorkplaneShape) => void;
   /** Shape following the cursor until a click drops it. Null places immediately. */
   cruiseAsset?: ShapeAsset | null;
   /** Puts down the shape on the pointer when a tool here takes over the click. */
@@ -2824,6 +2826,7 @@ export function WorkplaneViewport({
   onMakeFitTest,
   onMakeBrickFitTest,
   onMakePipeTestRings,
+  onMakeThreadCounterpart,
   cruiseAsset = null,
   carryIds = null,
   onCarryDrop,
@@ -14911,6 +14914,7 @@ export function WorkplaneViewport({
           } : undefined}
           onMakeBrickFitTest={onMakeBrickFitTest}
           onMakePipeTestRings={onMakePipeTestRings}
+          onMakeThreadCounterpart={onMakeThreadCounterpart}
           onSnapChange={chooseSnapGrid}
           onSnapOpenChange={setSnapOpen}
           onObjectSnapChange={changeObjectSnap}
