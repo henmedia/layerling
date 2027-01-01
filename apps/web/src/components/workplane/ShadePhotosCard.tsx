@@ -57,6 +57,7 @@ export function ShadePhotosCard({
   formatLength: (millimetres: number) => string;
 }) {
   const settings = normalizeShadePhotos(vase.photoWall);
+  const blocker = shadePhotosBlocker(vase);
   const [chosen, setChosen] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -72,8 +73,8 @@ export function ShadePhotosCard({
     };
   }, [id]);
   useEffect(() => {
-    if (disabled) request.current += 1;
-  }, [disabled]);
+    if (disabled || blocker) request.current += 1;
+  }, [disabled, blocker]);
 
   const layout = useMemo<VaseLayout | null>(() => (open ? floorLayout(vase) : null), [open, vase]);
   const places = useMemo(() => (layout ? shadePlaces(layout) : null), [layout]);
@@ -118,7 +119,6 @@ export function ShadePhotosCard({
     }
   };
 
-  const blocker = shadePhotosBlocker(vase);
   const choose = (
     <input
       ref={input}
@@ -151,7 +151,7 @@ export function ShadePhotosCard({
                 <ImageUp size={17} strokeWidth={2.5} />
                 <span>{t("shade.start")}</span>
               </button>
-              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-sample" onClick={() => onChange(layout ? shadePhotosFitted(layout, firstShadePhotos(vase.lamp, {})) : firstShadePhotos(vase.lamp, {}))}>
+              <button className="inspector-action-button" type="button" disabled={disabled || Boolean(blocker)} data-testid="shade-sample" onClick={() => { request.current += 1; onChange(layout ? shadePhotosFitted(layout, firstShadePhotos(vase.lamp, {})) : firstShadePhotos(vase.lamp, {})); }}>
                 <span>{t("shade.sample")}</span>
               </button>
               {problem}
@@ -190,6 +190,7 @@ export function ShadePhotosCard({
                   disabled={disabled}
                   data-testid="shade-remove-photo"
                   onClick={() => {
+                    request.current += 1;
                     change({ photos: settings.photos.filter((_, index) => index !== at) });
                     setChosen(Math.max(0, at - 1));
                     setTaken((count) => count + 1);
@@ -211,7 +212,7 @@ export function ShadePhotosCard({
                 <span>{t(moreOpen ? "inspector.less" : "inspector.more")}</span>
               </button>
               {moreOpen ? moreRows : null}
-              <button className="inspector-action-button" type="button" disabled={disabled} data-testid="shade-off" onClick={() => onChange(null)}>
+              <button className="inspector-action-button" type="button" disabled={disabled} data-testid="shade-off" onClick={() => { request.current += 1; onChange(null); }}>
                 <Trash2 size={17} strokeWidth={2.3} />
                 <span>{t("shade.remove")}</span>
               </button>
