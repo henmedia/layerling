@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import * as protocol from "@/lib/layerlingMcpProtocol";
+import * as parts from "@/lib/mcpActiveParts";
 import * as limits from "@/lib/mcpLimits";
 
 const source = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
@@ -28,7 +29,7 @@ export async function runMcpAction(action: string, params: Record<string, unknow
   const code = `return (async () => { const command = { action: ${JSON.stringify(action)} }; ${["mcpNumber", "mcpString", "mcpOptionalNumber", "mcpCheckRange", "mcpStringArray", ...functions].map(functionCode).join("")}${actionCode(action)} })();`;
   const js = ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText;
   const given: Record<string, unknown> = {
-    ...protocol, ...limits, MCP_MAX_POSITION: 1e6, MCP_MAX_DIMENSION: 1e6, MIN_SHAPE_DIMENSION: 0.1,
+    ...protocol, ...limits, ...parts, MCP_MAX_POSITION: 1e6, MCP_MAX_DIMENSION: 1e6, MIN_SHAPE_DIMENSION: 0.1,
     t: (key: string) => key, tPlural: (_count: number, one: string) => one, setNotice: () => undefined, madeToKeep: (make: () => unknown) => make(),
     params: protocol.mcpShapeParams(action, params), ...scope,
   };

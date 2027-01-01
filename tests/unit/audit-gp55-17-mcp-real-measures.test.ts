@@ -33,3 +33,18 @@ it("perforate_face and split_objects name what they brought to the limit, and la
   expect(holes.data!.note).toMatch(/spacing 4 became [\d.]+/);
   expect((await editor.run("layer_icon", { id: "sketch", count: "some" })).error).toContain("count must be a finite number");
 });
+
+it("split_objects does not name a number of connectors where points say how many", async () => {
+  editor = await openMcpEditor([box]);
+  const spots = [{ x: 0, z: 10, elevation: 20 }];
+  const split = await editor.run("split_objects", { ids: ["box"], axis: "x", connectors: "dowels", connectorCount: 9999, connectorSpots: spots });
+  expect(split.error).toBeUndefined();
+  expect(split.data!.note).toBeUndefined();
+});
+
+it("perforate_face does not name a spacing or a head that its holes do not have", async () => {
+  editor = await openMcpEditor([{ ...box, height: 5 }]);
+  const holes = await editor.run("perforate_face", { targetId: "box", arrangement: "corners", size: 8, spacing: 4, headSize: 3 });
+  expect(holes.error).toBeUndefined();
+  expect(holes.data!.note).toBeUndefined();
+});

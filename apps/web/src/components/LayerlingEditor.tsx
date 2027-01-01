@@ -554,6 +554,7 @@ import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatm
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
 import { mcpCoordinate, mcpLimitNote, mcpMeshNumbers, mcpReadSwitches, mcpTextField, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
+import { mcpCookieCutterUsed, mcpHolePatternUsed, mcpLidUsed, mcpMoldUsed } from "@/lib/mcpActiveParts";
 import { mcpHollowUsed } from "@/lib/mcpHollowUsed";
 import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
@@ -29208,8 +29209,7 @@ export function LayerlingEditor({
           ? tPlural(plan.holes.length, "status.holePatternCreatedPiecesOne", "status.holePatternCreatedPieces")
           : tPlural(plan.holes.length, "status.holePatternCreatedOne", "status.holePatternCreated"), result),
         );
-        // The settings under the names the command takes them by.
-        const used = { ...settings, rows: settings.rowCount, border: settings.edgeBorder, topLayer: settings.topLayerThickness, start: settings.perimeterStart, sizeSpread: settings.randomSizeSpread, turnSpread: settings.randomTurnSpread };
+        const used = mcpHolePatternUsed(settings, isRoundWallFace(read.face) && read.face.round.outline.closed);
         return withMcpLimitNote({
           object: committedSummary(editableGroup),
           ...cutResultAnswer(result),
@@ -31117,7 +31117,7 @@ export function LayerlingEditor({
         const result = await makeCookieCutter(asked, targets);
         if (!result.ok) throw new Error(result.message);
         const cutter = currentShapes().find((shape) => shape.id === result.id);
-        return withMcpLimitNote({ object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) }, asked, { ...normalizeCookieCutterOptions(asked) });
+        return withMcpLimitNote({ object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) }, asked, mcpCookieCutterUsed(normalizeCookieCutterOptions(asked)));
       }
 
       if (command.action === "make_adapter") {
@@ -31148,7 +31148,7 @@ export function LayerlingEditor({
         if (!result.ok) throw new Error(result.message);
         const made = currentShapes().find((shape) => shape.id === result.id);
         const { clearance, size } = normalizeFlexiOptions(asked);
-        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size });
+        return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, joints: result.joints, links: result.links, swing: result.swing, axis: result.axis === "x" ? "X" : "Y", bend: result.bend }, asked, { joints: result.joints, swing: result.swing, clearance, size: result.bend === "fold" ? undefined : size });
       }
 
       if (command.action === "jigsaw_puzzle") {
@@ -31228,7 +31228,7 @@ export function LayerlingEditor({
           } : {}),
           // A slip mold: its pieces, what each locks or drags on, the optimal setup and the flags, as the panel shows them.
           ...(figures?.slip ? { slip: slipReportForMcp(figures.slip) } : {}),
-        }, params, { ...normalizeMoldOptions(given as Partial<Record<keyof MoldOptions, unknown>>) });
+        }, params, mcpMoldUsed(normalizeMoldOptions(given as Partial<Record<keyof MoldOptions, unknown>>), analysis?.axis));
       }
       if (command.action === "make_lid") {
         mcpValidateMakeLidParams(params, LID_TYPES);
@@ -31382,7 +31382,7 @@ export function LayerlingEditor({
         const moved = { ...("onBox" in result && result.onBox ? { onBox: true } : {}), ...("moved" in result && result.moved ? { moved: result.moved } : {}) };
         // A lid that was there already and was made again, as the tool says (Antigravity round 27).
         const changed = { ...("changed" in result && result.changed ? { changed: true } : {}), ...("insertNotMade" in result && result.insertNotMade ? { insertNotMade: result.insertNotMade } : {}) };
-        const used = { ...normalizeLidOptions(params) };
+        const used = mcpLidUsed(normalizeLidOptions(params), "slide" in result && Boolean(result.slide?.stopBumps));
         if (!("bodyId" in result)) return withMcpLimitNote({ object: made ? mcpShapeSummary(made) : { id: result.id }, type: result.type, ...changed, ...moved, ...("lids" in result && result.lids ? { lids: result.lids } : {}), ...(result.handle !== "none" ? { handle: result.handle } : {}), ...("screw" in result && result.screw ? { screw: result.screw } : {}), ...("flipTop" in result && result.flipTop ? { flipTop: result.flipTop } : {}), ...("grip" in result && result.grip ? { grip: result.grip } : {}), ...fitted }, params, used);
         const body = currentShapes().find((shape) => shape.id === result.bodyId);
         const pin = "hinge" in result && result.hinge?.pinId ? currentShapes().find((shape) => shape.id === result.hinge!.pinId) : null;
@@ -32098,7 +32098,8 @@ export function LayerlingEditor({
         }, splitConnectorDefaults(getPrinterPlay()));
         // What the connectors came to, for the answer: the settings used and the tally.
         const connectorNote = mcpLimitNote(params, {
-          connectorCount: connectors.count, connectorDiameter: connectors.diameter, connectorDepth: connectors.depth, connectorClearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
+          // Connectors on points set by hand are as many as the points.
+          connectorCount: connectors.spots?.length ? undefined : connectors.count, connectorDiameter: connectors.diameter, connectorDepth: connectors.depth, connectorClearance: connectors.kind === "snaps" ? snapFinMeasures(connectors).clearance : connectors.clearance,
           dovetailWidth: connectors.dovetailWidth, dovetailDepth: connectors.dovetailDepth, dovetailAngle: connectors.dovetailAngle, dovetailDirection: connectors.dovetailTurn, dovetailStop: connectors.dovetailStop,
           magnetDiameter: connectors.magnetDiameter, magnetHeight: connectors.magnetHeight, lipWidth: connectors.lipWidth, teethDepth: connectors.teethDepth, teethDirection: connectors.teethTurn, teethEdge: connectors.teethEdge,
           snapDepth: connectors.snapDepth, snapThickness: connectors.snapThickness, snapHold: connectors.snapHold,
