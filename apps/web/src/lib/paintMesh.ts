@@ -149,11 +149,12 @@ export function paintBodiesSpan(shapes: readonly WorkplaneShape[]): { bottom: nu
   let bottom = Infinity;
   let top = -Infinity;
   for (const shape of shapes) {
-    const surface = paintBodySurface(shape);
-    if (!surface) continue;
+    // Only the body's vertices are needed; paintBodySurface would build a MeshBVH on large meshes just for this.
+    const mesh = paintBaseMesh(shape.paint ? { ...shape, paint: undefined } : shape);
+    if (!mesh.faces.length) continue;
     // The world height of a point of the body is the matrix's second row.
     const [, a, , , , b, , , , c, , , , d] = paintBodyMatrix(shape).elements;
-    for (const [x, y, z] of surface.mesh.vertices) {
+    for (const [x, y, z] of mesh.vertices) {
       const level = a * x + b * y + c * z + d;
       if (level < bottom) bottom = level;
       if (level > top) top = level;
