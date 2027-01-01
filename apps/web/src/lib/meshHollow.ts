@@ -353,9 +353,7 @@ export function kernelGaveUpHollowing(error: unknown, mesh = false) {
 export function calledOffRefusalLasts(shape: WorkplaneShape, error: unknown): error is Error {
   if (!(error instanceof Error)) return false;
   if (error.message.includes(CANNOT_HOLLOW_MESSAGE)) return true;
-  // Out of time is no lasting answer for an exact body: the next try may finish.
-  if (error.message.includes(HOLLOW_TIME_UP_MESSAGE)) return Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape);
-  return error.message.includes(TOO_THICK_MESSAGE) && !(shape.importedMesh && (shape.cadBrep || exactBehindMesh(shape)));
+  return [TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE].some((message) => error.message.includes(message)) && !(shape.importedMesh && (shape.cadBrep || exactBehindMesh(shape)));
 }
 
 /** The triangles of the body with walls `wall` thick, grown inward, and the sides asked for open, in world coordinates. */

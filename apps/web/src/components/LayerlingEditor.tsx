@@ -14041,8 +14041,8 @@ export function LayerlingEditor({
       }
       if (error instanceof HollowGridRefusal || !(error instanceof Error)) throw error;
       if (!kernelGaveUpHollowing(error, Boolean(shape.importedMesh && !shape.cadBrep) && !exactBehindMesh(shape))) {
-        // Too thick for a body the kernel has exactly: its answer, and the same one next time.
-        if (refusal && !shape.importedMesh && !error.message.includes(HOLLOW_TIME_UP_MESSAGE)) refusals.add(shape, thickness, openings, ask, { message: error.message });
+        // Too thick for a body the kernel has exactly, or out of time over it: the same answer next time, without the wait.
+        if (refusal && !shape.importedMesh) refusals.add(shape, thickness, openings, ask, { message: error.message });
         throw error;
       }
       if (refusal && refusals.find(shape, thickness, openings, ask)?.meshToo) throw error;

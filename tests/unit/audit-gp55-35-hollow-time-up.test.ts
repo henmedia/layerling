@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { shellErrorMessage } from "@/components/workplane/ShellPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { t } from "@/lib/i18n";
 import { calledOffRefusalLasts, KernelRefusals, kernelGaveUpHollowing } from "@/lib/meshHollow";
@@ -31,9 +32,16 @@ describe("audit gp55-35: Hollow says when time ran out", () => {
     expect([2, 3, 9].map((wall) => refusals.has(shape, wall, "top"))).toEqual([false, true, true]);
   });
 
-  it("is no lasting answer for a body the kernel has exactly", () => {
-    expect(calledOffRefusalLasts(box, new Error(HOLLOW_TIME_UP_MESSAGE))).toBe(false);
+  it("is remembered like a wall too thick, so the same wall does not take its time again", () => {
+    expect(calledOffRefusalLasts(box, new Error(HOLLOW_TIME_UP_MESSAGE))).toBe(true);
     expect(calledOffRefusalLasts(box, new Error(TOO_THICK_MESSAGE))).toBe(true);
     expect(calledOffRefusalLasts(mesh(), new Error(HOLLOW_TIME_UP_MESSAGE))).toBe(true);
+  });
+
+  it("still names the rounded edges of a box as the likely cause (#401)", () => {
+    for (const refusal of [HOLLOW_TIME_UP_MESSAGE, TOO_THICK_MESSAGE]) {
+      expect(shellErrorMessage(refusal, true)).toContain(t("shell.errorRoundedEdges"));
+      expect(shellErrorMessage(refusal, false)).not.toContain(t("shell.errorRoundedEdges"));
+    }
   });
 });
