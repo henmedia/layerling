@@ -76,6 +76,8 @@ Kształt obrócony pod kątem, na przykład o 45°, wyrównuje się według otac
 
 Klawisz to [[L]]. [[Esc]] anuluje.
 
+Gdy widok jest tak przybliżony, że rząd kropek znalazłby się poza widokiem lub za właściwościami, przechodzi on na inną stronę zaznaczenia; jeśli nie mieści się po żadnej stronie, jego kropki przesuwają się do krawędzi widoku. Działanie każdej kropki pozostaje takie samo.
+
 Przytrzymaj [[Ctrl]] i kliknij boczną kropkę (lewo, prawo, przód, tył, góra lub dół), aby ustawić środek każdej przesuwanej figury na tej krawędzi obiektu odniesienia zamiast wyrównywać te same boki — na przykład walec wyśrodkowany na prawej krawędzi prostopadłościanu tak, że wystaje w połowie. Gdy [[Ctrl]] jest wciśnięty, boczne kropki zmieniają się w pierścienie z kropką w środku, a najechanie pokazuje podgląd; środkowa kropka działa jak zwykle. Na tablecie włącz przełącznik {{ui:align.middleSwitch}} obok kropek, aby korzystać z tego samego trybu aż do jego wyłączenia.
 
 ### Dopasowywanie rozmiarów

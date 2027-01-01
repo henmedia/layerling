@@ -76,6 +76,8 @@ Una forma ruotata, per esempio di 45°, viene allineata usando il proprio riquad
 
 Il tasto è [[L]]. [[Esc]] annulla.
 
+Se hai ingrandito tanto che una fila di punti finirebbe fuori dalla vista o dietro le proprietà, la fila passa su un altro lato della selezione; se non entra su nessun lato, i suoi punti si spostano al bordo della vista. L'effetto di ogni punto resta lo stesso.
+
 Tieni premuto [[Ctrl]] e fai clic su un punto laterale (sinistra, destra, davanti, dietro, sopra o sotto) per portare il centro di ogni forma mossa su quel lato del riferimento invece di allineare gli stessi lati — ad esempio un cilindro centrato sul bordo destro di un parallelepipedo, così che sporga per metà. Mentre [[Ctrl]] è premuto, i punti laterali diventano anelli con un punto al centro e il passaggio del puntatore mostra l'anteprima; il punto centrale resta invariato. Su un tablet, attiva {{ui:align.middleSwitch}} accanto ai punti per la stessa modalità finché non la disattivi.
 
 ### Uguagliare le dimensioni

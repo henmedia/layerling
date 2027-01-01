@@ -118,14 +118,25 @@ export function useWhatsNew(current: string) {
     let live = true;
     const showAgain = () => {
       void loadWhatsNew(whatsNewLanguage()).then((all) => {
+        // Only an effect that is still there takes the mark off: one cleaned up while loading leaves it for the next.
+        if (live && window.location.hash === "#whats-new") {
+          window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+        }
         const entries = latestWhatsNew(current, all);
         if (live && entries.length > 0) setView((previous) => previous ?? { entries, from: null });
       });
     };
     window.addEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
+    // The guide's footer links here with #whats-new; an installed app may bring an open start page to that address.
+    const showForAddress = () => {
+      if (window.location.hash === "#whats-new") showAgain();
+    };
+    window.addEventListener("hashchange", showForAddress);
+    showForAddress();
     return () => {
       live = false;
       window.removeEventListener(SHOW_WHATS_NEW_EVENT, showAgain);
+      window.removeEventListener("hashchange", showForAddress);
     };
   }, [current]);
 

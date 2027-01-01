@@ -76,6 +76,8 @@ Bentuk yang dipusingkan pada sesuatu sudut, katakan 45°, menggunakan kotak di s
 
 Kekuncinya ialah [[L]]. [[Esc]] membatalkan.
 
+Apabila anda mengezum terlalu dekat sehingga sebaris titik akan berada di luar paparan atau di belakang sifat, baris itu berpindah ke sisi lain pilihan; jika tiada sisi yang muat, titik-titiknya beralih ke tepi paparan. Fungsi setiap titik kekal sama.
+
 Tahan [[Ctrl]] dan klik pada titik sisi (kiri, kanan, depan, belakang, atas atau bawah) untuk meletakkan tengah setiap bentuk yang bergerak pada sisi rujukan itu dan bukannya menjajarkan sisi yang sama — contohnya silinder berpusat pada tepi kanan kotak supaya separuhnya terjulur keluar. Semasa [[Ctrl]] ditahan, titik sisi bertukar menjadi gelung dengan titik di dalamnya dan mengarahkan penunjuk menunjukkan pratonton; titik tengah kekal seperti biasa. Pada tablet, hidupkan {{ui:align.middleSwitch}} di sebelah titik untuk mod yang sama sehingga anda mematikannya.
 
 ### Memadankan saiz

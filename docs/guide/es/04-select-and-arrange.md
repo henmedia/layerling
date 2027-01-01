@@ -76,6 +76,8 @@ Una forma girada en ángulo, por ejemplo 45°, se alinea por el cuadro que la ro
 
 La tecla es [[L]]. [[Esc]] cancela.
 
+Si has acercado tanto la vista que una fila de puntos quedaría fuera de ella o detrás de las propiedades, la fila pasa a otro lado de la selección; si no cabe en ninguno, sus puntos se desplazan al borde de la vista. Lo que hace cada punto no cambia.
+
 Mantén pulsada [[Ctrl]] y haz clic en un punto lateral (izquierda, derecha, delante, detrás, arriba o abajo) para colocar el centro de cada forma que se mueve sobre ese lado de la referencia en lugar de alinear los mismos lados; por ejemplo, un cilindro centrado en el borde derecho de una caja para que sobresalga la mitad. Mientras mantienes [[Ctrl]], los puntos laterales se convierten en anillos con un punto en el centro y al pasar por encima se muestra la vista previa; el punto central no cambia. En una tableta, activa {{ui:align.middleSwitch}} junto a los puntos para el mismo modo hasta que lo apagues.
 
 ### Igualar tamaños

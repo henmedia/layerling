@@ -76,6 +76,8 @@ Une forme tournée selon un angle, disons de 45°, a sa boîte autour d'elle pou
 
 La touche est [[L]]. [[Esc]] annule.
 
+Si vous avez tellement zoomé qu'une ligne de points se trouverait hors de la vue ou derrière les propriétés, elle passe d'un autre côté de la sélection ; si elle ne tient d'aucun côté, ses points se placent au bord de la vue. L'effet de chaque point reste le même.
+
 Maintenez [[Ctrl]] et cliquez sur un point latéral (gauche, droite, avant, arrière, haut ou bas) pour placer le milieu de chaque forme déplacée sur ce côté de la référence au lieu d'aligner les mêmes côtés — par exemple un cylindre centré sur le bord droit d'un bloc de sorte qu'il dépasse de moitié. Tant que [[Ctrl]] est maintenu, les points latéraux deviennent des anneaux avec un point au centre et le survol affiche l'aperçu ; le point central reste inchangé. Sur tablette, activez {{ui:align.middleSwitch}} à côté des points pour le même mode jusqu'à ce que vous le désactiviez.
 
 ### Ajuster les tailles

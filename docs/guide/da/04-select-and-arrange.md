@@ -78,6 +78,8 @@ En form vendt i en vinkel, for eksempel med 45°, har sin kasse omkring sig at j
 
 Tasten er [[L]]. [[Esc]] annullerer.
 
+Når du har zoomet så tæt på, at en række punkter ville ligge uden for visningen eller bag egenskaberne, flytter den til en anden side af markeringen; passer den ikke på nogen side, rykker dens punkter ud til kanten af visningen. Hvad hvert punkt gør, er det samme.
+
 Hold [[Ctrl]] nede og klik på et sidepunkt (venstre, højre, foran, bagved, top eller bund) for at sætte midten af hver flyttet form på den side af referencen i stedet for at flugte samme sider — for eksempel en cylinder centreret på højre kant af en kasse, så halvdelen stikker ud. Mens [[Ctrl]] holdes nede, bliver sidepunkterne til ringe med en prik i midten, og pegning viser forhåndsvisningen; midterpunktet virker som sædvanligt. På en tablet slår {{ui:align.middleSwitch}} ved siden af punkterne den samme tilstand til, indtil du slår den fra igen.
 
 ### Tilpas størrelser

@@ -76,6 +76,8 @@ En form som vridits snett, exempelvis 45°, har sin rätvinkliga ram runt sig vi
 
 Tangenten är [[L]]. [[Esc]] avbryter.
 
+När du har zoomat in så nära att en rad prickar skulle hamna utanför vyn eller bakom egenskaperna flyttas den till en annan sida av markeringen; får den inte plats på någon sida flyttas prickarna till kanten av vyn. Vad varje prick gör är detsamma.
+
 Håll ned [[Ctrl]] och klicka på en sidoprick (vänster, höger, fram, bak, topp eller botten) för att lägga mitten av varje flyttad form på den sidan av referensen i stället för att rikta in samma sidor — till exempel en cylinder centrerad på högerkant av en låda så att halva sticker ut. Medan [[Ctrl]] hålls ned blir sidoprickarna ringar med en prick i mitten och hovring visar förhandsvisningen; mittpricken fungerar som vanligt. På en surfplatta slår {{ui:align.middleSwitch}} bredvid prickarna på samma läge tills du stänger av det.
 
 ### Matcha storlekar

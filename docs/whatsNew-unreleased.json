@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "title": {
+      "en": "Align: the dots stay in sight when you zoom in",
+      "de": "Ausrichten: Die Punkte bleiben beim Heranzoomen im Bild",
+      "da": "Justér: Punkterne bliver i billedet, når du zoomer ind"
+    },
+    "body": {
+      "en": "Zoomed in close on two parts, some of the dots for lining them up lay outside the view or under the properties panel. Such a line of dots now moves to a side of the selection you can see. Where no side fits, its dots move to the edge of the view. What each dot does stays the same.",
+      "de": "Nah an zwei Teilen lagen manche Punkte zum Ausrichten außerhalb des Bildes oder unter den Eigenschaften. Eine solche Punktreihe wechselt jetzt auf eine Seite der Auswahl, die zu sehen ist. Passt sie auf keiner Seite ins Bild, rücken ihre Punkte an den Bildrand. Was jeder Punkt bewirkt, bleibt gleich.",
+      "da": "Tæt på to dele lå nogle af punkterne til at justere med uden for visningen eller under egenskaberne. En sådan række punkter flytter nu til en side af markeringen, som du kan se. Passer den ikke på nogen side, rykker punkterne ud til kanten af visningen. Hvad hvert punkt gør, er det samme."
+    },
+    "guide": {
+      "chapter": "select"
+    }
+  }
+]

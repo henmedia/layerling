@@ -76,6 +76,8 @@ Sürükleme başladığında [[Alt]] zaten basılıysa, Tinkercad'de olduğu gib
 
 Kısayol tuşu [[L]]'dir. [[Esc]] iptal eder.
 
+Görünümü, bir nokta sırası görünümün dışında veya özelliklerin arkasında kalacak kadar yakınlaştırdıysanız sıra, seçimin başka bir kenarına geçer; hiçbir kenara sığmıyorsa noktaları görünümün kenarına kayar. Her noktanın işlevi aynı kalır.
+
 [[Ctrl]] tuşunu basılı tutup bir yan noktaya (sol, sağ, ön, arka, üst veya alt) tıkladığınızda, aynı kenarları hizalamak yerine hareket eden her şeklin ortası referansın o kenarına konur — örneğin bir kutunun sağ kenarına ortalanmış, yarısı dışarı taşan bir silindir. [[Ctrl]] basılıyken yan noktalar içinde nokta bulunan halkalara dönüşür ve üzerine gelindiğinde önizleme görünür; orta nokta her zamanki gibi çalışır. Tablette aynı mod için noktaların yanındaki {{ui:align.middleSwitch}} anahtarını kapatana kadar açabilirsiniz.
 
 ### Boyutları eşitleme

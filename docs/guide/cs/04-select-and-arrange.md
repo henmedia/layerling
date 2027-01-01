@@ -76,6 +76,8 @@ U šikmo natočeného tvaru, například o 45°, se jinak zarovnává podle obá
 
 Zkratka je [[L]], [[Esc]] nástroj ukončí.
 
+Když je pohled přiblížený tak, že by řada bodů ležela mimo zobrazení nebo za vlastnostmi, přesune se na jinou stranu výběru; pokud se nevejde na žádnou stranu, posunou se její body k okraji zobrazení. Co který bod dělá, zůstává stejné.
+
 Podržte [[Ctrl]] a klikněte na boční bod (vlevo, vpravo, vpředu, vzadu, nahoře nebo dole): střed každého posouvaného tvaru se položí na tuto stranu referenčního objektu místo zarovnání stejných stran — například válec vycentrovaný na pravé hraně kvádru tak, že z poloviny přesahuje. Dokud držíte [[Ctrl]], boční body se změní na kroužky s tečkou uvnitř a najetí zobrazí náhled; středový bod funguje jako obvykle. Na tabletu zapněte přepínač {{ui:align.middleSwitch}} vedle bodů pro stejný režim, dokud ho nevypnete.
 
 ### Přizpůsobení velikostí

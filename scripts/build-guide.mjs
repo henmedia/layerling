@@ -91,31 +91,49 @@ export function supportUrl(environment, language) {
   return `${url}${url.includes("?") ? "&" : "?"}lang=${language}`;
 }
 
+const FACEBOOK_GROUP = "https://www.facebook.com/groups/1652302960025098/";
+
+const HEART_ICON = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+
 /**
- * The footer of the program, for the guide's pages: the same links from the
- * same settings (apps/web/.env.local), so an installation shows its own legal
- * notice and privacy policy here too. Entries that are not set are left out.
+ * The footer of the start page, for the guide's pages: the same links in the same order (AppFooter.tsx), from the same
+ * settings (apps/web/.env.local), so an installation shows its own legal notice and privacy policy here too. Entries
+ * that are not set are left out, and so are those only the running program has (announcement, welcome, update notice).
  * The addresses start with "/", so they hold from any folder.
  */
-export function renderFooter({ language, messages, environment, version }) {
+export function renderFooter({ language, messages, environment, version, chapterSlugs = {} }) {
   const link = (href, label, extra = "") => `<a href="${escapeHtml(href)}"${extra}>${escapeHtml(label)}</a>`;
   const external = ' rel="noopener"';
-  const fallback = LANGUAGE_INFO[language].legal;
+  const title = (key) => (messages[key] ? ` title="${escapeHtml(messages[key])}"` : "");
+  const info = LANGUAGE_INFO[language];
+  const guide = `/${info.guideDir}`;
   const left = [];
   const sponsorUrl = supportUrl(environment, language);
-  if (sponsorUrl) left.push(link(sponsorUrl, environment.NEXT_PUBLIC_SPONSOR_LABEL?.trim() || messages["dashboard.sponsor"], external));
-  left.push(link(GUIDE_LANGUAGES[language].forumUrl, messages["dashboard.forum"], external));
-  const imprintUrl = environment.NEXT_PUBLIC_IMPRINT_URL?.trim();
-  if (imprintUrl) left.push(link(imprintUrl, environment.NEXT_PUBLIC_IMPRINT_LABEL?.trim() || fallback.imprint));
-  const privacyUrl = environment.NEXT_PUBLIC_PRIVACY_URL?.trim();
-  if (privacyUrl) left.push(link(privacyUrl, environment.NEXT_PUBLIC_PRIVACY_LABEL?.trim() || fallback.privacy));
+  if (sponsorUrl) {
+    const label = environment.NEXT_PUBLIC_SPONSOR_LABEL?.trim() || messages["dashboard.sponsor"];
+    left.push(`<a class="sponsor" href="${escapeHtml(sponsorUrl)}"${external}>${HEART_ICON}${escapeHtml(label)}</a>`);
+  }
+  left.push(link(`${guide}/index.html`, messages["dashboard.userGuide"]));
+  left.push(link(`${guide}/${chapterSlugs.shortcuts ?? "shortcuts"}.html`, messages["dashboard.shortcutsLink"]));
+  left.push(link(`${guide}/${chapterSlugs.faq ?? "faq"}.html`, messages["dashboard.faq"]));
+  left.push(link(info.communityUrl, messages["dashboard.forum"], external));
+  if (info.discord) left.push(link(info.discord.url, "Discord", `${external} title="${escapeHtml(info.discord.hint)}"`));
+  left.push(link(FACEBOOK_GROUP, "Facebook", `${external}${title("dashboard.facebookGroup")}`));
+  left.push(link(`/logos.html?lang=${language}`, "Logos", title("dashboard.logosLink")));
   const right = [
-    link(SOURCE_CODE, messages["dashboard.projectOnGitHub"], external),
-    link(`${SOURCE_CODE}/releases`, (messages["dashboard.releaseNotes"] ?? "").replace("{version}", shownVersion(version)), external),
+    link(`${SOURCE_CODE}/blob/main/${info.readme}`, "GitHub", `${external}${title("dashboard.projectOnGitHub")}`),
+    link("/#whats-new", messages["whatsNew.footerLink"]),
+    link(`${SOURCE_CODE}/releases`, (messages["dashboard.releaseNotes"] ?? "").replace("{version}", shownVersion(version)), `${external}${title("dashboard.releaseNotesTitle")}`),
   ];
-  const group = (items) => `<div>${items.join('<span class="dot" aria-hidden="true">&middot;</span>')}</div>`;
-  const trademark = messages["footer.trademark"] ? `<p class="trademark">${escapeHtml(messages["footer.trademark"])}</p>` : "";
-  return `<footer class="site-footer">${group(left)}${group(right)}${trademark}</footer>`;
+  const legal = [];
+  const imprintUrl = environment.NEXT_PUBLIC_IMPRINT_URL?.trim();
+  if (imprintUrl) legal.push(link(imprintUrl, environment.NEXT_PUBLIC_IMPRINT_LABEL?.trim() || info.legal.imprint));
+  const privacyUrl = environment.NEXT_PUBLIC_PRIVACY_URL?.trim();
+  if (privacyUrl) legal.push(link(privacyUrl, environment.NEXT_PUBLIC_PRIVACY_LABEL?.trim() || info.legal.privacy));
+  if (messages["footer.trademark"]) legal.push(`<span>${escapeHtml(messages["footer.trademark"])}</span>`);
+  const dots = (items) => items.join('<span class="dot" aria-hidden="true">&middot;</span>');
+  const trademark = legal.length ? `<p class="trademark">${dots(legal)}</p>` : "";
+  return `<footer class="site-footer"><div>${dots(left)}</div><div>${dots(right)}</div>${trademark}</footer>`;
 }
 
 export function escapeHtml(text) {
@@ -839,11 +857,13 @@ body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.7 "
 a { color: var(--accent); }
 .bar { position: sticky; top: 0; z-index: 5; background: var(--ground); border-bottom: 1px solid var(--edge); }
 .bar-inner { max-width: 1100px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 14px; }
-.brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; margin-right: auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.brand a { color: inherit; text-decoration: none; }
+.brand-home { display: flex; align-items: center; gap: 10px; }
 .brand img { width: 34px; height: 34px; }
 .brand b { font-size: 19px; letter-spacing: -0.03em; }
-.brand-text { display: flex; align-items: baseline; gap: 10px; }
-.brand-note { color: var(--muted); font-size: 13px; font-weight: 600; }
+.brand .brand-note { position: relative; top: 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.brand .brand-note:hover { color: var(--accent); text-decoration: underline; }
 .guide-search { position: relative; flex: 0 1 280px; min-width: 0; margin: 0; }
 .guide-search input { width: 100%; padding: 7px 12px; border: 1px solid var(--edge); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; font-size: 14px; }
 .guide-search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -947,17 +967,23 @@ th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transfor
 .cards b { display: block; margin-bottom: 2px; }
 .cards span { color: var(--muted); font-size: 14px; line-height: 1.45; display: block; }
 footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: var(--muted); font-size: 14px; }
-.site-footer { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; color: var(--muted); font-size: 13px; }
-.site-footer .trademark { flex: 1 0 100%; margin: 0; font-size: 12px; line-height: 1.45; }
+.site-footer { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.site-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.site-footer .trademark { flex: 1 0 100%; margin: 0; font-size: 12px; font-weight: 500; line-height: 1.45; }
+.site-footer .trademark .dot { margin: 0 8px; }
 .site-footer a { color: var(--muted); text-decoration: none; }
 .site-footer a:hover { color: var(--accent); text-decoration: underline; }
-.site-footer .dot { margin: 0 8px; }
+.site-footer .dot { font-weight: 400; opacity: 0.6; }
+.site-footer a.sponsor { display: inline-flex; align-items: center; gap: 6px; margin-block: -5px; padding: 5px 12px; border: 1px solid var(--accent); border-radius: 999px; background: var(--tint); color: var(--accent); }
+.site-footer a.sponsor:hover { text-decoration: none; }
 @media (max-width: 820px) {
   .shell { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   nav.chapters { position: static; }
   nav.chapters ol { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
   h1 { font-size: 28px; }
-  .brand-note { display: none; }
+  .brand { flex-direction: column; align-items: flex-start; gap: 0; }
+  .brand-home b { position: relative; top: -7px; }
+  .brand .brand-note { top: 0; margin-top: -13px; padding-inline-start: 44px; font-size: 12px; line-height: 1.25; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .bar-inner { flex-wrap: wrap; }
@@ -1490,7 +1516,7 @@ function pageShell({ language, title, description, path, alternates, chapters, c
   </head>
   <body${bodyClass ? ` class="${bodyClass}"` : ""}>
     <header class="bar"><div class="bar-inner">
-      <a class="brand" href="/${strings.dir}/index.html"><img src="/assets/layerling/layerling-logo.svg" alt=""><span class="brand-text"><b>layerling</b><span class="brand-note">${escapeHtml(strings.home)}</span></span></a>
+      <div class="brand"><a class="brand-home" href="/"><img src="/assets/layerling/layerling-logo.svg" alt=""><b>layerling</b></a><a class="brand-note" href="/${strings.dir}/index.html">${escapeHtml(strings.home)}</a></div>
       ${searchForm(strings, language)}
       ${languageMenu(languageLinks, language, strings)}
       <a class="button" id="open-editor" href="/">${escapeHtml(strings.openEditor)}</a>
@@ -1661,7 +1687,8 @@ export async function buildGuide({ log = console.log } = {}) {
     const messages = await loadMessages(language);
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
     const shapeSheetHtml = renderShapeSheet({ messages });
-    const footer = renderFooter({ language, messages, environment, version });
+    const chapterSlug = (number) => chapters.find((chapter) => chapter.number === number)?.slug;
+    const footer = renderFooter({ language, messages, environment, version, chapterSlugs: { shortcuts: chapterSlug("13"), faq: chapterSlug("18") } });
     const outputRoot = join(publicDirectory, strings.dir);
     await mkdir(join(outputRoot, "img"), { recursive: true });
 

@@ -211,6 +211,14 @@ describe("guide footer", () => {
     expect(bare).toContain("Discussions");
   });
 
+  it("carries the links of the start page's footer", async () => {
+    const footer = renderFooter({ language: "de", messages: await loadMessages("de"), version: "1.0.0", environment: {}, chapterSlugs: { shortcuts: "shortcuts", faq: "faq" } });
+    for (const href of ["/guide/de/index.html", "/guide/de/shortcuts.html", "/guide/de/faq.html", "https://www.facebook.com/groups/1652302960025098/", "/logos.html?lang=de", "https://github.com/henmedia/layerling/blob/main/README.de.md", "/#whats-new"]) {
+      expect(footer).toContain(`href="${href}"`);
+    }
+    expect(footer).toContain("https://discord.gg/");
+  });
+
   it("links the project's support page by default and drops it when switched off", async () => {
     const messages = await loadMessages("en");
     const byDefault = renderFooter({ language: "en", messages, version: "1.0.0", environment: {} });
