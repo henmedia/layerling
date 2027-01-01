@@ -4,6 +4,7 @@ import { maxScrewHoleBridge, normalizeScrewHoleBridge, screwHoleOutlines, screwH
 import { meshForShape } from "@/lib/editorMeshCore";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { checkPrint } from "@/lib/printCheck";
 import { shapeGeometrySignature } from "@/components/workplane/viewportShapeObjects";
 import { analyzeTriangleSoup } from "@/lib/svgImport";
 import { editorHistoryEntry } from "@/lib/editorHistory";
@@ -93,6 +94,25 @@ describe("a bridged counterbore's mesh", () => {
     const layer = (await volumeWith(shape())) - (await volumeWith(shape({ screwHoleBridge: undefined })));
     // The hole is cut a thousandth wider on every side, so the layer is two thousandths thinner.
     expect(layer / polygonArea(1.7)).toBeCloseTo(0.198, 2);
+  });
+
+  it.each([
+    ["head down", { rotationX: 180 }],
+    ["slotted", { rotationX: 180, width: 12, screwHoleSlot: true }],
+    ["slotted the other way and turned", { rotationX: 180, rotation: 30, depth: 12, screwHoleSlot: true }],
+  ] as const)("the print check does not call it a thin wall, %s, but still a real one", async (_name, extra) => {
+    const plate = { id: "plate", name: "plate", kind: "box", color: "#cccccc", x: 5, z: -3, elevation: 0, size: 30, width: 30, depth: 30, height: 12, rotation: 0 } as WorkplaneShape;
+    const thin = async (...holes: WorkplaneShape[]) => {
+      const { group } = await buildGroupedShapeFromSelection([plate, ...holes], 400_000);
+      return (await checkPrint([{ ...group!, rotation: 20 }])).thinWalls!.places.map((place) => place.thinnestMm);
+    };
+    const bridged = shape({ x: 5, z: -3, ...extra });
+    expect(await thin(bridged)).toEqual([]);
+    // A pocket from above that stops 0.3 mm over a lower one leaves a wall the slicer drops.
+    const box = { ...plate, width: 5, depth: 5, size: 5, x: 16, hole: true } as WorkplaneShape;
+    const real = await thin(bridged, { ...box, id: "low", height: 5 }, { ...box, id: "high", elevation: 5.3, height: 6.7 });
+    expect(real.length).toBeGreaterThan(0);
+    expect(Math.min(...real)).toBeCloseTo(0.3, 1);
   });
 
   it("is built again when the layer changes, and counts as a change", () => {
