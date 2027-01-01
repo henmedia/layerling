@@ -32,6 +32,7 @@ import {
   LIGHT_LETTERS_DEFAULTS,
   lightLettersStart,
   lightLettersText,
+  lightHeightInForm,
   lightOutlineHeight,
   lightOutlineMeasure,
   MAX_LIGHT_LETTERS_LINES,
@@ -238,7 +239,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
   const printerPlay = usePrinterPlay();
   // Taken once, when the window opens: the editor gives it a new key for another sign.
   const [start] = useState(() => editing?.record ?? null);
-  const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, ...lightLettersStart(form), ...(form === "channel" ? { source: "outline", way: "outline" } : {}), clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
+  const [settings, setSettings] = useState<LightLettersSettings>(() => start?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, ...lightLettersStart(form, form === "channel" ? "outline" : "text"), source: form === "channel" ? "outline" : "text", clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance });
   const [taken, setTaken] = useState<Taken | null>(() => (start?.outline ? { outline: start.outline, name: "", bodyId: null } : null));
   const [planned, setPlanned] = useState<{ plan: LightLettersPlan; key: string; outline: LightOutline | null; fontRound: number } | null>(null);
   const plan = planned?.plan ?? null;
@@ -269,8 +270,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
   /** Housings or channels: each with its own way for the wires, and a drawing with lines as large as it was. */
   const build = (next: LightLetterForm) => {
     if (next === settings.form) return;
-    const [before, after] = outline ? [lightOutlineMeasure(outline, settings.form), lightOutlineMeasure(outline, next)] : [1, 1];
-    change({ ...lightLettersStart(next), ...(before > 0 && after > 0 && before !== after ? { height: lightOutlineHeight((settings.height * after) / before) } : {}) });
+    change({ ...lightLettersStart(next, settings.source), height: lightHeightInForm(outline, settings.height, settings.form, next) });
   };
 
   // Layout and glow do not affect the 2D plan: toggling them skips recomputing lightLettersPlan.
@@ -529,7 +529,7 @@ export function LightLettersPanel({ workspace, editing = null, form = "box", sel
       <div className="top-action-body">
         <p>{t(channel ? "lightLetters.channelHint" : "lightLetters.hint")}</p>
         {choice(t("lightLetters.form"), t("lightLetters.formHint"), "form", LIGHT_LETTER_FORMS, settings.form, (option) => t(`lightLetters.form.${option}`), build)}
-        {choice(t("lightLetters.source"), t("lightLetters.sourceHint"), "source", LIGHT_LETTER_SOURCES, settings.source, (option) => t(`lightLetters.source.${option}`), (source) => change({ source }))}
+        {choice(t("lightLetters.source"), t("lightLetters.sourceHint"), "source", LIGHT_LETTER_SOURCES, settings.source, (option) => t(`lightLetters.source.${option}`), (source) => change({ source, ...(channel ? { way: lightLettersStart("channel", source).way } : {}) }))}
         {settings.source === "text" ? (<>
           <label className="qr-code-text">
             <span {...settingHintProps(t("lightLetters.text"), t("lightLetters.textHint", { count: MAX_LIGHT_LETTERS_TEXT, lines: MAX_LIGHT_LETTERS_LINES }))}>{t("lightLetters.text")}</span>

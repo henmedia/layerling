@@ -94,7 +94,7 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { LIGHT_LETTERS_DEFAULTS, lightOutlineHeight, lightOutlineMeasure, mcpLightLettersSettings, type LightLetterForm, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { LIGHT_LETTERS_DEFAULTS, lightHeightInForm, lightOutlineHeight, lightOutlineMeasure, mcpLightLettersSettings, type LightLetterForm, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
@@ -30304,6 +30304,7 @@ export function LayerlingEditor({
         const fontOf = (name: string) => mcpTextFont(name) ?? (BUILT_IN_TEXT_FONTS.includes(name) ? name : null);
         let settings = mcpLightLettersSettings(params, record?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance }, fontOf);
         let outline = record?.outline ?? null;
+        if (record && params.height === undefined && settings.source === "outline") settings = { ...settings, height: lightHeightInForm(outline, settings.height, record.settings.form, settings.form) };
         const body = params.outlineOf === undefined ? null : findShape(params.outlineOf);
         if (params.replace !== undefined && typeof params.replace !== "boolean") throw new Error("replace must be true or false");
         if (params.replace === true && (!body || existing)) throw new Error("replace goes with outlineOf on a new sign, whose place it takes");
@@ -30318,8 +30319,8 @@ export function LayerlingEditor({
             if (typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
             ({ outline, height } = lightOutlineFromSvg(params.svg, settings.form));
           }
-          // A drawn line is what its channel follows, unless it is asked to do otherwise.
-          settings = { ...settings, source: "outline", ...(outline.lines && params.way === undefined ? { way: "outline" } : {}), ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
+          // A channel follows the outline or the line it is given, unless it is asked to do otherwise.
+          settings = { ...settings, source: "outline", ...(settings.form === "channel" && params.way === undefined ? { way: "outline" } : {}), ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
         let plan!: LightLettersPlan;
         const options = { plateWidth: workspaceSettingsRef.current.width, onPlan: (made: LightLettersPlan) => { plan = made; } };

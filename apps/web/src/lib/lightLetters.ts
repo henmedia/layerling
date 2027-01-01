@@ -228,11 +228,12 @@ export const LIGHT_LETTERS_DEFAULTS: LightLettersSettings = {
 
 /**
  * What changes with the form where nothing else was chosen: every piece of tube has wires of its own, which go out behind it,
- * and channels lie flat as they hang on the wall, so the mouth of a cat stays in its face.
+ * and channels lie flat as they hang on the wall, so the mouth of a cat stays in its face. A tube runs down the middle of
+ * letters, and along the outline of a shape, whose middle says little: that of a heart is a short line.
  */
-export const lightLettersStart = (form: LightLetterForm): Pick<LightLettersSettings, "form" | "cable" | "through" | "layout"> => (form === "channel"
-  ? { form, cable: "every", through: "none", layout: "assembled" }
-  : { form, cable: LIGHT_LETTERS_DEFAULTS.cable, through: LIGHT_LETTERS_DEFAULTS.through, layout: LIGHT_LETTERS_DEFAULTS.layout });
+export const lightLettersStart = (form: LightLetterForm, source: LightLetterSource = "text"): Pick<LightLettersSettings, "form" | "way" | "cable" | "through" | "layout"> => (form === "channel"
+  ? { form, way: source === "outline" ? "outline" : "middle", cable: "every", through: "none", layout: "assembled" }
+  : { form, way: LIGHT_LETTERS_DEFAULTS.way, cable: LIGHT_LETTERS_DEFAULTS.cable, through: LIGHT_LETTERS_DEFAULTS.through, layout: LIGHT_LETTERS_DEFAULTS.layout });
 
 /** A number within its range, to a thousandth of a millimetre; anything that is no number gives the starting value. */
 const within = (value: unknown, min: number, max: number, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) * 1000) / 1000 : fallback);
@@ -373,6 +374,13 @@ export function lightOutlineMeasure(outline: LightOutline, form: LightLetterForm
   return Math.max(width, height);
 }
 
+/** The height that keeps a sign from an outline as large as it is when its form changes, as the two may measure it along different sides. */
+export function lightHeightInForm(outline: LightOutline | null, height: number, from: LightLetterForm, to: LightLetterForm): number {
+  if (!outline || from === to) return height;
+  const [before, after] = [lightOutlineMeasure(outline, from), lightOutlineMeasure(outline, to)];
+  return before > 0 && after > 0 && before !== after ? lightOutlineHeight((height * after) / before) : height;
+}
+
 /** The height a sign starts with from an outline that is `height` mm high: its own, or the nearest one a sign can have. */
 export function lightOutlineHeight(height: number) {
   const { min, max } = LIGHT_LETTER_LIMITS.height;
@@ -465,6 +473,6 @@ export function mcpLightLettersSettings(params: Record<string, unknown>, base: L
     patch.font = font;
   }
   // Another form comes with its own way for the wires and its own layout, unless they are asked for.
-  const start = patch.form !== undefined && patch.form !== base.form ? lightLettersStart(patch.form as LightLetterForm) : {};
+  const start = patch.form !== undefined && patch.form !== base.form ? lightLettersStart(patch.form as LightLetterForm, (patch.source as LightLetterSource | undefined) ?? base.source) : {};
   return normalizeLightLettersSettings({ ...base, ...start, ...patch });
 }

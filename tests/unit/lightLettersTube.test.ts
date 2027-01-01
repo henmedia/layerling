@@ -2,6 +2,7 @@ import manifoldModule, { type CrossSection, type ManifoldToplevel } from "manifo
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   LIGHT_LETTERS_DEFAULTS,
+  lightHeightInForm,
   lightLettersStart,
   lightOutlineMeasure,
   mcpLightLettersSettings,
@@ -239,6 +240,10 @@ describe("the channel round an LED tube", () => {
 describe("the settings of a channel", () => {
   it("start with a hole at every end, and as it hangs, unless something else is chosen", () => {
     expect(mcpLightLettersSettings({ form: "channel" }, LIGHT_LETTERS_DEFAULTS, () => null)).toMatchObject({ form: "channel", cable: "every", through: "none", layout: "assembled" });
+    // Down the middle of letters, along the outline of a shape.
+    expect(mcpLightLettersSettings({ form: "channel" }, LIGHT_LETTERS_DEFAULTS, () => null).way).toBe("middle");
+    expect(mcpLightLettersSettings({ form: "channel" }, { ...LIGHT_LETTERS_DEFAULTS, source: "outline" }, () => null).way).toBe("outline");
+    expect(mcpLightLettersSettings({ form: "channel", way: "middle" }, { ...LIGHT_LETTERS_DEFAULTS, source: "outline" }, () => null).way).toBe("middle");
     expect(mcpLightLettersSettings({ form: "channel", cable: "none", layout: "print" }, LIGHT_LETTERS_DEFAULTS, () => null)).toMatchObject({ cable: "none", layout: "print" });
     // One that is a channel already keeps what was chosen for it.
     expect(mcpLightLettersSettings({ form: "channel", proud: 2 }, set({ cable: "first" }), () => null)).toMatchObject({ cable: "first", proud: 2 });
@@ -257,5 +262,14 @@ describe("the settings of a channel", () => {
     expect(lightOutlineMeasure(kept.outline!, "channel")).toBe(100);
     expect(lightOutlineMeasure(kept.outline!, "box")).toBe(0);
     for (const lines of [[], [[[0, 0]]], [[[0, 0], [NaN, 1]]], [[[3, 3], [3, 3]]], "x"]) expect(normalizeLightOutline({ rings: [], lines }), JSON.stringify(lines)).toBeNull();
+  });
+
+  it("stays as large when its form changes, though a channel along a wide line is measured by its longer side", () => {
+    const outline: LightOutline = { rings: [[[-50, -10], [50, -10], [50, 10], [-50, 10]]], lines: [[[-50, -10], [50, 10]]] };
+    expect(lightHeightInForm(outline, 20, "box", "channel")).toBe(100);
+    expect(lightHeightInForm(outline, 100, "channel", "box")).toBe(20);
+    expect(lightHeightInForm({ rings: outline.rings }, 33, "box", "channel")).toBe(33);
+    expect(lightHeightInForm({ rings: [], lines: outline.lines }, 33, "channel", "box")).toBe(33);
+    expect(lightHeightInForm(null, 33, "box", "channel")).toBe(33);
   });
 });
