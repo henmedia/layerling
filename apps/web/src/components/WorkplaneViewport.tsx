@@ -11405,7 +11405,9 @@ export function WorkplaneViewport({
         return;
       }
       // A click that stays a click picks the segment under it (finishDrag); a drag moves the tube as ever.
-      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey
+      // Part of a multi-selection stays selected together on click, so its single-shape panel does not open.
+      const staysInMulti = selectedIdsSnapshot.length > 1 && selectedIdsSnapshot.includes(id);
+      const tubeSpot = shape?.kind === "bentTube" && !shape.bentTubeLid && !additive && !held && !event.altKey && !staysInMulti
         ? pressedSpotOf(state, shapesRef.current, event.clientX, event.clientY, event.pointerType, id)
         : null;
       bentTubePressRef.current = shape && tubeSpot
