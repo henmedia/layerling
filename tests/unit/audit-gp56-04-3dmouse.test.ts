@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { turntableTurn } from "@/lib/navlibCamera";
+import { moveCameraBySpaceMouse, SPACE_MOUSE_NO_INVERT, SPACE_MOUSE_REST, spaceMouseAmount } from "@/lib/spaceMouse";
 import { poleDirectionKeepingTurn, VIEW_CUBE_POLE_EPSILON } from "@/lib/viewCubeDrag";
 
 function cameraLookingAtOrigin(position: [number, number, number], up: [number, number, number] = [0, 1, 0]) {
@@ -29,5 +30,20 @@ describe("GP56-04: 3D mouse and view cube regression tests", () => {
     );
     const resTop = turntableTurn(camUpDownTop.quaternion, pureTwist, { tilt: 1, twist: 1 }, camUpDownTop.quaternion);
     expect(resTop.upsideDown).toBe(true);
+  });
+
+  it("allows WebHID 3D mouse to tilt away from Top/Bottom poles and returns 0 for NaN axes", () => {
+    expect(spaceMouseAmount(Number.NaN)).toBe(0);
+
+    // Starting at Top view (VIEW_CUBE_POLE_EPSILON from pole), tilting away must move the camera.
+    const topDir = poleDirectionKeepingTurn("top", new THREE.Vector3(0, 0, 100));
+    const cam = cameraLookingAtOrigin([topDir.x * 100, topDir.y * 100, topDir.z * 100]);
+    const target = new THREE.Vector3(0, 0, 0);
+    const startPos = cam.position.clone();
+    for (let i = 0; i < 10; i += 1) {
+      moveCameraBySpaceMouse(cam, target, { ...SPACE_MOUSE_REST, rx: -350 }, 1 / 60, SPACE_MOUSE_NO_INVERT, 1);
+    }
+    expect(cam.position.distanceTo(startPos)).toBeGreaterThan(20);
+    expect(Number.isFinite(cam.position.x + cam.position.y + cam.position.z)).toBe(true);
   });
 });
