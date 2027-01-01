@@ -1984,7 +1984,7 @@ export function shellSolidOutward(cad: OcctKernel, solid: ShapeHandle, thickness
             else low[axis] = cutAt;
           }
           // A cut at an open side would not come back through a moved free wall (#3296).
-          const written = closesToTinyEnd(cad, target) ? null : withOffsetFacesWrittenOut(cad, grown, measured.volume);
+          const written = withOffsetFacesWrittenOut(cad, grown, measured.volume, target);
           const room = own(cad.common(written === null ? grown : own(written), own(cad.translate(own(cad.makeBox(high.x - low.x, high.y - low.y, high.z - low.z)), low.x, low.y, low.z))));
           const around = own(cad.cut(room, target));
           if (written === null) return checked(around, cad.getVolume(room) - bodyVolume);
@@ -2107,7 +2107,7 @@ export function shellClearanceRoom(cad: OcctKernel, solid: ShapeHandle, clearanc
         if (!grown) continue;
         let room = own(grown.solid);
         // The cuts below would not come back through a moved free wall (#3296).
-        const written = closesToTinyEnd(cad, solid) ? null : withOffsetFacesWrittenOut(cad, room, grown.volume);
+        const written = withOffsetFacesWrittenOut(cad, room, grown.volume, solid);
         if (written !== null) room = own(written);
         for (const { point, out } of ends) room = own(cad.common(room, own(cad.halfSpace(point, { x: -out.x, y: -out.y, z: -out.z }))));
         const solids = cad.isSolid(room) ? [cad.copy(room)] : cad.getSubShapes(room, "solid");
@@ -2714,17 +2714,17 @@ const WRITTEN_OUT_VOLUME_SHARE = 1e-4;
  * null when it has none or the faces do not close again. Cutting a plane through such a moved face can keep the kernel
  * busy without end (#3296: a smooth loft grown sideways); through the written-out face it takes a moment. The other
  * faces stay what they are, so planes and cylinders are still planes and cylinders. `knownVolume` is the body's volume
- * where it is measured already: through moved faces that alone takes seconds. Not for a body that closes to a tiny tangent
+ * where it is measured already: through moved faces that alone takes seconds. Not where `grownFrom` closes to a tiny tangent
  * end, such as an oval head: written out, its crown comes out uneven there (#3175), and cutting it never hung.
  */
-function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null): ShapeHandle | null {
+function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null, grownFrom: ShapeHandle | null = null): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
   const owned: ShapeHandle[] = [...faces];
   let sewn: ShapeHandle | null = null;
   let handedOn = false;
   try {
     const moved = faces.map((face) => cad.surfaceType(face) === "offset");
-    if (!moved.includes(true)) return null;
+    if (!moved.includes(true) || (grownFrom !== null && closesToTinyEnd(cad, grownFrom))) return null;
     const written = faces.map((face, index) => {
       if (!moved[index]) return face;
       const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
