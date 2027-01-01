@@ -782,6 +782,8 @@ Pro modelovou železnici nejdřív zvolte {{ui:archPart.scale}}: všechny rozmě
 
 Chcete-li díly složit v návrhu, zarovnejte je podle středů a každý zvedněte tak, aby jeho pata stála na horním konci noh pod ním. Čepy pak stojí v otvorech.
 
+Má-li se stožár směrem nahoru zužovat, nastavte u dílce nebo vrcholu {{ui:latticeTower.faceTop}} menší než {{ui:latticeTower.face}}. Další díl nad ním pak dostane tuto hodnotu jako {{ui:latticeTower.face}}. U tří noh neleží středy takových dílů nad sebou, proto je sestavte pomocí {{ui:mate.mode.point}}.
+
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdete ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.

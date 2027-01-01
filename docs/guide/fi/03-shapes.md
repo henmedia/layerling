@@ -782,6 +782,8 @@ Pienoisrautatietä varten valitse ensin {{ui:archPart.scale}}: kaikki maston mit
 
 Kun kokoat osat suunnitelmassa, tasaa ne keskikohtiensa mukaan ja nosta kutakin, kunnes sen alapää seisoo alla olevien jalkojen päällä. Tapit ovat silloin rei'issä.
 
+Jos maston pitää kaveta ylöspäin, aseta masto-osassa tai huipussa {{ui:latticeTower.faceTop}} pienemmäksi kuin {{ui:latticeTower.face}}. Seuraava osa yläpuolella saa sitten tämän arvon kohtaan {{ui:latticeTower.face}}. Kolmella jalalla tällaisten osien keskikohdat eivät ole päällekkäin, joten kokoa ne tavalla {{ui:mate.mode.point}}.
+
 ## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.

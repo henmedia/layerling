@@ -782,6 +782,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 要在設計中把部件組合起來，請按中心對齊，再把每個部件抬高，直到它的底部立在下面塔腿的頂端。這時插銷正好在孔裡。
 
+要讓塔架向上逐漸變窄，請在標準節或頂節中把 {{ui:latticeTower.faceTop}} 設得比 {{ui:latticeTower.face}} 小。上面的下一個部件再把這個值用作 {{ui:latticeTower.face}}。三條腿時，這些部件的中心並不上下對齊，所以請用 {{ui:mate.mode.point}} 把它們組合起來。
+
 ## 管夾
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。

@@ -591,6 +591,7 @@ export const settingKinds = {
   towerPlan: ["latticeTower"],
   towerBracing: ["latticeTower"],
   towerFace: ["latticeTower"],
+  towerFaceTop: ["latticeTower"],
   towerLeg: ["latticeTower"],
   towerBrace: ["latticeTower"],
   towerHeight: ["latticeTower"],

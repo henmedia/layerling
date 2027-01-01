@@ -782,6 +782,8 @@ För en modelljärnväg väljer du först {{ui:archPart.scale}}: alla mastens m�
 
 För att sätta ihop delarna i designen justerar du dem efter mitten och lyfter varje del tills dess fot står ovanpå benen under den. Då står tapparna i hålen.
 
+Ska masten bli smalare uppåt ställer du in {{ui:latticeTower.faceTop}} mindre än {{ui:latticeTower.face}} i en sektion eller en topp. Nästa del ovanför får sedan detta värde som {{ui:latticeTower.face}}. Med tre ben ligger mitten av sådana delar inte över varandra, så sätt ihop dem med {{ui:mate.mode.point}}.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.

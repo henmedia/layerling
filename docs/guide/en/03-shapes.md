@@ -782,6 +782,8 @@ For a model railway, first choose the {{ui:archPart.scale}}: every measure of th
 
 To put the parts together in the design, align them by their middles and lift each one until its foot stands on the top of the legs under it. The pins then stand in the holes.
 
+For a tower that gets narrower towards the top, set {{ui:latticeTower.faceTop}} smaller than {{ui:latticeTower.face}}, in a section or a top section. The next part up then takes this value as its own {{ui:latticeTower.face}}. With three legs the middles of such parts do not lie above each other, so put them together with {{ui:mate.mode.point}}.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.

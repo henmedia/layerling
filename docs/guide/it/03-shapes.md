@@ -782,6 +782,8 @@ Per un plastico ferroviario scegli prima {{ui:archPart.scale}}: tutte le misure 
 
 Per montare le parti nel progetto, allineale al centro e solleva ognuna finché il suo piede poggia sulla cima delle gambe sottostanti. I perni stanno allora nei fori.
 
+Per un traliccio che si restringe verso l'alto, in un modulo o in una testa imposta {{ui:latticeTower.faceTop}} minore di {{ui:latticeTower.face}}. La parte successiva sopra prende poi questo valore come {{ui:latticeTower.face}}. Con tre gambe i centri di queste parti non stanno uno sopra l'altro, quindi uniscile con {{ui:mate.mode.point}}.
+
 ## Fascetta per tubo
 
 {{ui:shape.pipeClamp}} avvolge un tubo o una barra e si stringe con vite e dado. Si trova in {{ui:library.section.connections}}. Poggia in piano come si stampa, con l'asse del tubo verticale e la vite orizzontale.

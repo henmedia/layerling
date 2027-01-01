@@ -782,6 +782,8 @@ Für eine Modellbahn wählst du zuerst den {{ui:archPart.scale}}: Alle Maße des
 
 Um die Teile im Entwurf zusammenzusetzen, richte sie an ihren Mitten aus und hebe jedes Teil an, bis sein Fuß oben auf den Beinen darunter steht. Die Zapfen stehen dann in den Löchern.
 
+Soll der Mast nach oben schmaler werden, stellst du bei einem Mastschuss oder einer Spitze {{ui:latticeTower.faceTop}} kleiner als {{ui:latticeTower.face}} ein. Das nächste Teil darüber bekommt diesen Wert dann als {{ui:latticeTower.face}}. Bei drei Beinen liegen die Mitten solcher Teile nicht übereinander, setze sie deshalb mit {{ui:mate.mode.point}} zusammen.
+
 ## Rohrschelle
 
 {{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.

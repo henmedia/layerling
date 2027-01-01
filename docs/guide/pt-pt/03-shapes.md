@@ -782,6 +782,8 @@ Para uma maquete ferroviária, escolha primeiro {{ui:archPart.scale}}: todas as 
 
 Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até a base ficar sobre o topo das pernas de baixo. Os pernos ficam então nos furos.
 
+Para uma torre que fica mais estreita para cima, define num módulo ou num topo {{ui:latticeTower.faceTop}} menor do que {{ui:latticeTower.face}}. A peça seguinte, por cima, recebe então esse valor como {{ui:latticeTower.face}}. Com três pernas, os centros dessas peças não ficam uns sobre os outros, por isso monta-as com {{ui:mate.mode.point}}.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou vareta e aperta com parafuso e porca. Encontra-se em {{ui:library.section.connections}}. Fica deitada tal como imprime, com o eixo do tubo vertical e o parafuso horizontal.

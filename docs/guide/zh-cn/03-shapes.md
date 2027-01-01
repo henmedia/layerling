@@ -782,6 +782,8 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 
 要在设计中把部件组合起来，请按中心对齐，再把每个部件抬高，直到它的底部立在下面塔腿的顶端。这时插销正好在孔里。
 
+要让塔架向上逐渐变窄，请在标准节或顶节中把 {{ui:latticeTower.faceTop}} 设得比 {{ui:latticeTower.face}} 小。上面的下一个部件再把这个值用作 {{ui:latticeTower.face}}。三条腿时，这些部件的中心并不上下对齐，所以请用 {{ui:mate.mode.point}} 把它们组合起来。
+
 ## 管夹
 
 {{ui:shape.pipeClamp}}包住管子或圆杆，用螺丝和螺母拧紧，位于{{ui:library.section.connections}}中。它按打印方向平放，管轴竖直，螺丝水平。

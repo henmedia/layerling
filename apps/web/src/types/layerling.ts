@@ -738,6 +738,7 @@ export type ShapeCustomization = {
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;
@@ -2700,6 +2701,7 @@ export type WorkplaneShape = {
   towerPlan?: "triangle" | "square";
   towerBracing?: "rungs" | "cross" | "zigzag";
   towerFace?: number;
+  towerFaceTop?: number;
   towerLeg?: number;
   towerBrace?: number;
   towerHeight?: number;

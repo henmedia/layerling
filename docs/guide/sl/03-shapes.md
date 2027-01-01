@@ -782,6 +782,8 @@ Za modelno železnico najprej izberi {{ui:archPart.scale}}: vse mere stolpa mu s
 
 Če želiš dele sestaviti v načrtu, jih poravnaj po sredinah in vsakega dvigni, dokler njegovo dno ne stoji na vrhu nog pod njim. Čepi so potem v luknjah.
 
+Če naj se stolp proti vrhu oži, pri odseku ali vrhu nastavi {{ui:latticeTower.faceTop}} manjše kot {{ui:latticeTower.face}}. Naslednji del nad njim dobi to vrednost kot {{ui:latticeTower.face}}. Pri treh nogah sredine takih delov ne ležijo druga nad drugo, zato jih sestavi z načinom {{ui:mate.mode.point}}.
+
 ## Objemka za cev
 
 {{ui:shape.pipeClamp}} objame cev ali palico in se zategne z vijakom in matico. Najdeš jo v {{ui:library.section.connections}}. Leži plosko, kot se tiska: os cevi je navpična, vijak pa vodoraven.

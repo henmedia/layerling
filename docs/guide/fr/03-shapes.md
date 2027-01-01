@@ -782,6 +782,8 @@ Pour un réseau de trains miniatures, choisissez d'abord {{ui:archPart.scale}} :
 
 Pour assembler les pièces dans le modèle, alignez-les par leurs milieux et soulevez chacune jusqu'à ce que sa base repose sur le haut des pieds du dessous. Les tenons sont alors dans les trous.
 
+Pour un mât plus étroit vers le haut, réglez {{ui:latticeTower.faceTop}} plus petit que {{ui:latticeTower.face}}, dans un tronçon ou une tête. La pièce du dessus reprend alors cette valeur pour {{ui:latticeTower.face}}. Avec trois pieds, les milieux de ces pièces ne sont pas l'un au-dessus de l'autre : assemblez-les avec {{ui:mate.mode.point}}.
+
 ## Collier de serrage
 
 {{ui:shape.pipeClamp}} entoure un tube ou une tige et se serre avec une vis et un écrou. Vous le trouvez sous {{ui:library.section.connections}}. Il repose à plat comme à l'impression, axe du tube vertical et vis horizontale.

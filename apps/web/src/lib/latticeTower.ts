@@ -11,6 +11,10 @@ export { LATTICE_TOWER_PARTS, LATTICE_TOWER_PLANS, LATTICE_TOWER_BRACINGS, LATTI
  * legs and holes under them, the base plate has the pins, the top section and the top plate have the holes. The box of
  * every part has the same middle over its legs, so parts aligned by their middles stand exactly on each other.
  *
+ * A section or top section may get narrower towards its top (towerFaceTop): its legs then lean in evenly to the tower's axis.
+ * They are cut level, so each end is the same circle as an upright leg's, and the pins and their holes stay upright, so
+ * the parts still go together straight down. The part above takes the narrower spacing as its own towerFace.
+ *
  * The box follows the settings (latticeTowerNaturalSize); a box drawn larger only stretches the part.
  *
  * This module only does the arithmetic; the mesh is built by latticeTowerGeometry.ts and the exact body by latticeTowerSolid.ts.
@@ -36,6 +40,8 @@ const LEANING_DEPTH = 1.2;
 const THICKEST_BRACE = 0.95;
 /** The second brace of a cross is this much of the first: two of the same size crossing touch along edges the kernel leaves open. */
 const CROSSING_BRACE = 0.98;
+/** The most a narrowing lattice's legs lean, 30 degrees off upright: how far they go in for each millimetre up. */
+const STEEPEST = Math.tan(Math.PI / 6);
 const EPS = 1e-9;
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
@@ -58,22 +64,25 @@ export function latticeTowerSettings(fields: LatticeTowerFields): LatticeTowerSe
 
 /**
  * What the panel warns about: rods built thicker than set (towerMinRod), rods too thin to print, legs, braces or a pipe made narrower to fit between the legs, pins
- * left out because the legs have no room for them, and bolt holes left out because the plate's edge has none.
+ * left out because the legs have no room for them (noPinsLean: only because the legs lean), a top built wider than set
+ * because the legs would lean too far, and bolt holes left out because the plate's edge has none.
  */
-export type LatticeTowerWarning = "thickened" | "thin" | "narrowed" | "noPins" | "noBolts";
+export type LatticeTowerWarning = "thickened" | "thin" | "narrowed" | "steep" | "noPins" | "noPinsLean" | "noBolts";
 
 type Plan = { x: number; z: number };
 export type LatticeTowerPoint = { x: number; y: number; z: number };
-/** A round rod or hole from one middle to the other. */
-export type LatticeTowerRod = { from: LatticeTowerPoint; to: LatticeTowerPoint; radius: number };
+/** A round rod or hole from one middle to the other. A `level` one leans with its ends cut level: every level cut through it is a circle of this radius. */
+export type LatticeTowerRod = { from: LatticeTowerPoint; to: LatticeTowerPoint; radius: number; level?: boolean };
 
 export type LatticeTowerLayout = {
   /** The settings as they were made, before towerMinRod thickens anything. */
   settings: LatticeTowerSettings;
-  /** The legs' middles, seen from above, in order round the tower; the middle of the box is at x = z = 0. */
+  /** The legs' middles at the foot, seen from above, in order round the tower; the middle of the box is at x = z = 0. */
   legs: Plan[];
   /** The tower's axis, where the pipe stands: behind the box's middle on a triangle. */
   axis: Plan;
+  /** The leg spacing at the lattice's top, as it is built; the foot's on a straight lattice and on a plate. */
+  faceTop: number;
   legRadius: number;
   braceRadius: number;
   /** How many bays the lattice has and how high each is; none for a plate or a lattice with no room for one. */
@@ -120,7 +129,7 @@ function latticeTowerBuiltSettings(s: LatticeTowerSettings): LatticeTowerSetting
 }
 
 /** What follows the model scale: every measure of the real tower. The play and the bolts, which are real screws, stay. */
-const SCALED_KEYS = ["towerFace", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength"] as const satisfies readonly LatticeTowerNumberKey[];
+const SCALED_KEYS = ["towerFace", "towerFaceTop", "towerLeg", "towerBrace", "towerHeight", "towerBay", "towerEnd", "towerTaper", "towerPlate", "towerMargin", "towerPipe", "towerPipeWall", "towerPipeLength", "towerPin", "towerPinLength"] as const satisfies readonly LatticeTowerNumberKey[];
 
 /**
  * The settings of the same tower in another model scale (Discussion #3259), `scale` the number behind "1:". Where that
@@ -159,29 +168,46 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
   const lattice = part === "section" || part === "top";
   const face = s.towerFace;
   const triangle = s.towerPlan === "triangle";
-  // Legs no thicker than half a face keep a gap between them. Braces a little thinner than the legs end inside them, and
+  const circle = triangle ? face / Math.sqrt(3) : face * Math.SQRT1_2;
+  // A lattice only gets narrower, and never so fast that its legs lean more than STEEPEST.
+  const wanted = lattice && s.towerFaceTop > 0 ? Math.min(face, Math.max(LATTICE_TOWER_LIMITS.towerFace.min, s.towerFaceTop)) : face;
+  const faceTop = Math.max(wanted, face * (1 - (STEEPEST * s.towerHeight) / circle));
+  const straight = faceTop === face;
+  const circleTop = straight ? circle : circle * (faceTop / face);
+  const slope = straight ? 0 : (circle - circleTop) / s.towerHeight;
+  if (faceTop > wanted + EPS) warnings.push("steep");
+  // Legs no thicker than half a face, the narrower one, keep a gap between them. Braces a little thinner than the legs end inside them, and
   // spare the kernel two cylinders of the same size meeting, whose crossing it sometimes fails to find.
-  const legRadius = Math.min(s.towerLeg, face / 2) / 2;
-  const fitting = Math.min(s.towerBrace / 2, legRadius * THICKEST_BRACE);
+  const legRadius = Math.min(s.towerLeg, faceTop / 2) / 2;
+  // A brace's end is a disc square to the brace. Over its height a leaning leg moves aside by up to `slope` times its
+  // radius, so the brace is that much thinner to end inside the leg.
+  const roomForBrace = legRadius / (1 + slope);
+  const fitting = Math.min(s.towerBrace / 2, roomForBrace * THICKEST_BRACE);
   // A lattice lower than a brace is thick makes the brace thinner: it never comes out of the legs' ends.
   const braceRadius = lattice ? Math.min(fitting, s.towerHeight / 2) : fitting;
-  let narrowed = legRadius < s.towerLeg / 2 - EPS || (lattice && (s.towerBrace / 2 > legRadius + EPS || braceRadius < fitting - EPS));
+  let narrowed = legRadius < s.towerLeg / 2 - EPS || (lattice && (s.towerBrace / 2 > roomForBrace + EPS || braceRadius < fitting - EPS));
   const half = face / 2;
   const back = triangle ? -(face * Math.sqrt(3)) / 4 : -half;
   const legs: Plan[] = triangle
     ? [{ x: -half, z: -back }, { x: half, z: -back }, { x: 0, z: back }]
     : [{ x: -half, z: half }, { x: half, z: half }, { x: half, z: -half }, { x: -half, z: -half }];
   const axis = { x: 0, z: triangle ? -back - face / (2 * Math.sqrt(3)) : 0 };
-  const circle = triangle ? face / Math.sqrt(3) : face * Math.SQRT1_2;
-  const inscribed = triangle ? face / (2 * Math.sqrt(3)) : half;
+  /** A leg's middle at a height: on a narrowing lattice it goes in evenly towards the axis. */
+  const legAt = (leg: Plan, y: number): Plan => {
+    if (straight) return leg;
+    const share = 1 - (1 - faceTop / face) * (y / s.towerHeight);
+    return { x: axis.x + (leg.x - axis.x) * share, z: axis.z + (leg.z - axis.z) * share };
+  };
 
   let pins: LatticeTowerLayout["pins"] = null;
   if (s.towerPin > 0) {
     const holeRadius = (s.towerPin + s.towerPlay) / 2;
     const holeDepth = s.towerPinLength + PIN_ROOM;
     const deepEnough = !lattice || holeDepth <= s.towerHeight - PLATE_FLOOR + EPS;
-    if (holeRadius <= legRadius - PIN_SKIN + EPS && deepEnough) pins = { radius: s.towerPin / 2, length: s.towerPinLength, holeRadius, holeDepth };
-    else warnings.push("noPins");
+    const fits = holeRadius <= legRadius - PIN_SKIN + EPS && deepEnough;
+    // The hole is upright, so a leaning leg moves aside from it all the way up.
+    if (fits && holeRadius + holeDepth * slope <= legRadius - PIN_SKIN + EPS) pins = { radius: s.towerPin / 2, length: s.towerPinLength, holeRadius, holeDepth };
+    else warnings.push(fits ? "noPinsLean" : "noPins");
   }
 
   const rods: LatticeTowerRod[] = [];
@@ -196,7 +222,8 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
 
   // The pipe stays clear of the legs and within the tower's outline: a wider one is made narrower.
   const pipeSize = () => {
-    const outer = Math.min(s.towerPipe / 2 + s.towerPipeWall, circle - legRadius, inscribed + legRadius);
+    const inscribed = triangle ? faceTop / (2 * Math.sqrt(3)) : faceTop / 2;
+    const outer = Math.min(s.towerPipe / 2 + s.towerPipeWall, circleTop - legRadius, inscribed + legRadius);
     if (outer < s.towerPipe / 2 + s.towerPipeWall - EPS) narrowed = true;
     return { outer, inner: outer - Math.min(s.towerPipeWall, outer / 2) };
   };
@@ -213,7 +240,7 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
     const levels = Array.from({ length: bays + 1 }, (_, i) => end + bayHeight * i);
     legs.forEach((leg, side) => {
       const next = legs[(side + 1) % legs.length];
-      const brace = (a: Plan, y0: number, b: Plan, y1: number, radius = braceRadius) => rods.push({ from: at(a, y0), to: at(b, y1), radius });
+      const brace = (a: Plan, y0: number, b: Plan, y1: number, radius = braceRadius) => rods.push({ from: at(legAt(a, y0), y0), to: at(legAt(b, y1), y1), radius });
       levels.forEach((y, level) => {
         if (s.towerBracing !== "zigzag" || level === 0 || level === bays) brace(leg, y, next, y);
         if (level === bays) return;
@@ -224,12 +251,16 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
         if (s.towerBracing === "cross") brace(next, y, leg, above, braceRadius * CROSSING_BRACE);
       });
     });
+    /** A leg from the foot to a height: upright, or leaning with level ends. */
+    const standing = (leg: Plan, to: number): LatticeTowerRod => ({ from: at(leg, 0), to: at(legAt(leg, to), to), radius: legRadius, ...(straight ? {} : { level: true }) });
     if (part === "section") {
       height = top + (pins ? pins.length : 0);
       for (const leg of legs) {
-        rods.push({ from: at(leg, 0), to: at(leg, top), radius: legRadius });
-        // A pin starts inside its leg, so the two are joined and not only touching.
-        if (pins) rods.push({ from: at(leg, top - Math.min(legRadius, top / 4)), to: at(leg, height), radius: pins.radius });
+        rods.push(standing(leg, top));
+        // A pin starts inside its leg, so the two are joined and not only touching. In a leaning leg it starts no deeper
+        // than a pin's hole goes, where it has been found to have room.
+        const root = Math.min(legRadius, top / 4, straight || !pins ? Infinity : pins.holeDepth);
+        if (pins) rods.push({ from: at(legAt(leg, top), top - root), to: at(legAt(leg, top), height), radius: pins.radius });
       }
     } else {
       const { outer, inner } = pipeSize();
@@ -240,20 +271,25 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
       const from = Math.max(0, meet - reach);
       pipe = { inner, outer, from, to: height };
       const wall = (inner + outer) / 2;
-      const lean = Math.atan2(circle - wall, s.towerTaper);
+      const lean = Math.atan2(circleTop - wall, s.towerTaper);
+      // The legs of a narrowing lattice lean already: they bend by the rest only, and are thinner square to themselves.
+      const leaned = Math.atan(slope);
+      const bend = Math.abs(lean - leaned);
+      const across = legRadius * Math.cos(leaned);
       // The leaning stretch is a little thinner than the leg and begins inside it, never so far down that its end would
       // come out of the leg's side or only touch it. The upright stretch runs on past the bend until the leaning one is
       // whole, so that its outer side closes to a corner.
       // Under a very low lattice it is thinner still, so that its lower end stays above the foot.
-      const leaning = Math.min(legRadius * LEANING, top / LEANING_DEPTH);
-      if (leaning < legRadius * LEANING - EPS) narrowed = true;
-      const start = Math.min(leaning * Math.tan(lean / 2), 0.7 * Math.sqrt(legRadius ** 2 - leaning ** 2));
-      const past = Math.max(legRadius * Math.tan(lean / 2), 1.03 * (leaning * Math.sin(lean) - start * Math.cos(lean)));
+      const leaning = Math.min(across * LEANING, top / LEANING_DEPTH);
+      if (leaning < across * LEANING - EPS) narrowed = true;
+      const start = Math.min(leaning * Math.tan(bend / 2), 0.7 * Math.sqrt(across ** 2 - leaning ** 2));
+      const past = Math.max(legRadius * Math.tan(bend / 2), 1.03 * (leaning * Math.sin(bend) - start * Math.cos(bend)));
       for (const leg of legs) {
         const out = { x: (leg.x - axis.x) / circle, z: (leg.z - axis.z) / circle };
-        rods.push({ from: at(leg, 0), to: at(leg, top + past), radius: legRadius });
+        const turn = legAt(leg, top);
+        rods.push(standing(leg, top + past * Math.cos(leaned)));
         rods.push({
-          from: { x: leg.x + out.x * start * Math.sin(lean), y: top - start * Math.cos(lean), z: leg.z + out.z * start * Math.sin(lean) },
+          from: { x: turn.x + out.x * start * Math.sin(lean), y: top - start * Math.cos(lean), z: turn.z + out.z * start * Math.sin(lean) },
           to: { x: axis.x + out.x * wall, y: meet, z: axis.z + out.z * wall },
           radius: leaning,
         });
@@ -315,7 +351,7 @@ export function latticeTowerLayout(fields: LatticeTowerFields): LatticeTowerLayo
   if (s.towerLeg > settings.towerLeg || (lattice ? s.towerBrace > settings.towerBrace : s.towerPlate > settings.towerPlate)) warnings.push("thickened");
   if (narrowed) warnings.push("narrowed");
   if (thinnest.some((value) => value < LATTICE_TOWER_THIN - EPS)) warnings.push("thin");
-  return { settings, legs, axis, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
+  return { settings, legs, axis, faceTop, legRadius, braceRadius, bays, bayHeight, pins, pipe, rods, holes, plate, ribs, width: face + 2 * rim, depth: -2 * back + 2 * rim, height, warnings };
 }
 
 /** The box's width, depth and height for these settings. */

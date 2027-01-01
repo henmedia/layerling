@@ -782,6 +782,8 @@ A(z) {{ui:latticeTower.bracing}} adja meg, hogyan kapcsolódnak a lábak. A mez�
 
 Ha a tervben szeretnéd összerakni az elemeket, igazítsd őket a közepükhöz, és emeld meg mindegyiket, amíg az alja az alatta lévő lábak tetején áll. A csapok ekkor a lyukakban vannak.
 
+Ha a toronynak felfelé keskenyednie kell, egy toronytagnál vagy csúcsnál legyen a(z) {{ui:latticeTower.faceTop}} kisebb, mint a(z) {{ui:latticeTower.face}}. A fölötte lévő következő elem ezt az értéket kapja a(z) {{ui:latticeTower.face}} mezőben. Három lábnál az ilyen elemek közepe nem esik egymás fölé, ezért ezzel illeszd össze őket: {{ui:mate.mode.point}}.
+
 ## Csőbilincs
 
 A {{ui:shape.pipeClamp}} csövet vagy rudat fog közre csavarral és anyával. A {{ui:library.section.connections}} csoportban találod. Fekve áll, ahogy nyomtatódik: a cső függőleges, a csavar vízszintes.

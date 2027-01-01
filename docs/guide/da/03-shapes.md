@@ -784,6 +784,8 @@ Til en modelbane vælger du først {{ui:archPart.scale}}: alle tårnets mål fø
 
 For at samle delene i designet skal du justere dem efter deres midte og løfte hver del, til dens fod står oven på benene under den. Så står tappene i hullerne.
 
+Skal masten blive smallere opad, så sæt {{ui:latticeTower.faceTop}} mindre end {{ui:latticeTower.face}} i en sektion eller en top. Den næste del ovenpå får så denne værdi som {{ui:latticeTower.face}}. Med tre ben ligger midten af sådanne dele ikke over hinanden, så sæt dem sammen med {{ui:mate.mode.point}}.
+
 ## Rørbøjle
 
 {{ui:shape.pipeClamp}} slutter om et rør eller en stang og spændes med skrue og møtrik. Du finder den under {{ui:library.section.connections}}. Den ligger fladt, som den printes, med røret lodret og skruen vandret.

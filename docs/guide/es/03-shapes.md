@@ -782,6 +782,8 @@ Para una maqueta de tren, elige primero {{ui:archPart.scale}}: todas las medidas
 
 Para montar las piezas en el diseño, alinéalas por sus centros y sube cada una hasta que su base se apoye en la parte alta de las patas de abajo. Las espigas quedan entonces en los agujeros.
 
+Para una torre que se estrecha hacia arriba, pon en un tramo o un remate {{ui:latticeTower.faceTop}} menor que {{ui:latticeTower.face}}. La pieza siguiente de encima toma entonces ese valor como {{ui:latticeTower.face}}. Con tres patas, los centros de esas piezas no quedan uno sobre otro, así que únelas con {{ui:mate.mode.point}}.
+
 ## Abrazadera de tubo
 
 {{ui:shape.pipeClamp}} rodea un tubo o barra y se aprieta con tornillo y tuerca. La encuentras en {{ui:library.section.connections}}. Reposa plana tal como se imprime, con el eje del tubo vertical y el tornillo horizontal.

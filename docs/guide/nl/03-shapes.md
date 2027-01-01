@@ -782,6 +782,8 @@ Voor een modelspoorbaan kies je eerst de {{ui:archPart.scale}}: alle maten van d
 
 Om de onderdelen in het ontwerp samen te zetten, lijn je ze uit op hun midden en til je elk deel op tot zijn voet boven op de poten eronder staat. De pennen staan dan in de gaten.
 
+Wil je een mast die naar boven toe smaller wordt, zet dan bij een mastdeel of een top {{ui:latticeTower.faceTop}} kleiner dan {{ui:latticeTower.face}}. Het volgende deel erboven krijgt deze waarde als {{ui:latticeTower.face}}. Bij drie poten liggen de middens van zulke delen niet boven elkaar, zet ze daarom in elkaar met {{ui:mate.mode.point}}.
+
 ## Buisklem
 
 {{ui:shape.pipeClamp}} klemt om een buis of stang met een bout en moer. Je vindt hem onder {{ui:library.section.connections}}. Hij ligt plat zoals hij print, met de buis verticaal en de schroef horizontaal.

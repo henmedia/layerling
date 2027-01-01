@@ -782,6 +782,8 @@ Para uma maquete de ferromodelismo, escolha primeiro {{ui:archPart.scale}}: toda
 
 Para montar as peças no projeto, alinhe-as pelo centro e levante cada uma até que sua base fique sobre o topo das pernas de baixo. Os pinos ficam então nos furos.
 
+Para uma torre que fica mais estreita para cima, defina em um módulo ou em um topo {{ui:latticeTower.faceTop}} menor que {{ui:latticeTower.face}}. A peça seguinte, acima, recebe então esse valor como {{ui:latticeTower.face}}. Com três pernas, os centros dessas peças não ficam um sobre o outro, então monte-as com {{ui:mate.mode.point}}.
+
 ## Abraçadeira de tubo
 
 {{ui:shape.pipeClamp}} envolve um tubo ou barra e aperta com parafuso e porca. Fica em {{ui:library.section.connections}}. Ela fica deitada como será impressa, com o eixo do tubo vertical e o parafuso horizontal.

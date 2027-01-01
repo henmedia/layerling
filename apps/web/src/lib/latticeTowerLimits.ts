@@ -13,6 +13,8 @@ export const LATTICE_TOWER_DEFAULTS = {
   towerPlan: "triangle" as LatticeTowerPlan,
   towerBracing: "rungs" as LatticeTowerBracing,
   towerFace: 30,
+  /** The leg spacing at the top of a lattice that gets narrower towards it (Discussion #3259); 0 leaves it straight. */
+  towerFaceTop: 0,
   towerLeg: 4,
   towerBrace: 1.6,
   towerHeight: 120,
@@ -52,6 +54,7 @@ export const isLatticeTowerChoice = (key: string): key is LatticeTowerChoiceKey 
 /** What each number may be, in millimetres (the scale is a ratio). The low ends leave room for a full-size mast brought down to N. */
 export const LATTICE_TOWER_LIMITS: Record<LatticeTowerNumberKey, { min: number; max: number }> = {
   towerFace: { min: 0.5, max: 500 },
+  towerFaceTop: { min: 0, max: 500 },
   towerLeg: { min: 0.05, max: 100 },
   towerBrace: { min: 0.05, max: 50 },
   towerHeight: { min: 0.5, max: 1000 },

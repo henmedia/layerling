@@ -782,6 +782,8 @@ Do makiety kolejowej najpierw wybierz {{ui:archPart.scale}}: wszystkie wymiary m
 
 Aby złożyć części w projekcie, wyrównaj je do środków i podnieś każdą, aż jej spód stanie na górze nóg pod nią. Czopy są wtedy w otworach.
 
+Aby maszt zwężał się ku górze, ustaw w segmencie lub szczycie {{ui:latticeTower.faceTop}} mniejszy niż {{ui:latticeTower.face}}. Następna część nad nią przyjmuje wtedy tę wartość jako {{ui:latticeTower.face}}. Przy trzech nogach środki takich części nie leżą nad sobą, dlatego złóż je za pomocą {{ui:mate.mode.point}}.
+
 ## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.
