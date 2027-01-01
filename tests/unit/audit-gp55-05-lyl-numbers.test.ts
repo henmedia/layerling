@@ -1,0 +1,41 @@
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setLanguage } from "@/lib/i18n";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { localizedError } from "@/lib/userErrors";
+import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
+
+/* Numbers of a damaged design file that every body has: how finely it is divided, and its height above the plate. */
+const shapeOf = (kind: string) => makeShapeFromAsset(toolbarShapeAssets.find((asset) => asset.kind === kind)!);
+
+/** The body of a saved design whose setting `field` stands in the file as the text `written`. */
+async function reopenedWith(kind: string, field: string, written: string) {
+  const files = unzipSync(await exportLylProject({
+    projectId: "p", projectName: "Numbers", createdAt: 1, modifiedAt: 2, shapes: [shapeOf(kind)], assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0,
+  }));
+  const document = JSON.parse(strFromU8(files["project.json"]));
+  document.states[0].nodes[0].definition[field] = "@@value@@";
+  const text = JSON.stringify(document).replace("\"@@value@@\"", written);
+  return (await importLylProject(zipSync({ ...files, "project.json": strToU8(text) }))).shapes[0];
+}
+
+describe("numbers of a damaged design file", () => {
+  beforeEach(() => setLanguage("en"));
+
+  it.each([["polygon", "sides", 4096], ["pyramid", "sides", 4096], ["cylinder", "segments", 1024], ["sphere", "steps", 1024]] as const)("a %s with endless %s is divided as finely as can be built", async (kind, field, most) => {
+    for (const written of ["1e9", "1000000", "1e999"]) expect((await reopenedWith(kind, field, written))[field]).toBe(most);
+    // What a design can have is kept as it is.
+    for (const value of [3, 24, 256, 512, most]) expect((await reopenedWith(kind, field, String(value)))[field]).toBe(value);
+  });
+
+  it("a height above the plate that is no number is refused, and a missing one is not", async () => {
+    for (const written of ["\"x\"", "[]", "1e999", "{}"]) await expect(reopenedWith("box", "elevation", written)).rejects.toThrow(/elevation must be a finite number/);
+    expect((await reopenedWith("box", "elevation", "null")).width).toBe(shapeOf("box").width);
+    expect((await reopenedWith("box", "elevation", "-3.5")).elevation).toBe(-3.5);
+  });
+
+  it("says that a file is damaged where the shared list of its bodies is", () => {
+    for (const message of ["State 'state-3' references a missing node", "Project has too many stored objects for the project format"]) expect(localizedError(message)).toBe("The file is damaged or incomplete.");
+  });
+});

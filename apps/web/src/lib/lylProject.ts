@@ -140,6 +140,9 @@ export const LYL_LIMITS = {
   displayEdgeNumbers: 30_000_000,
 } as const;
 
+/** The panels end at 512 sides and 256 steps; an assistant can ask for more, which is kept as far as it can be built. */
+const MAX_DIVISIONS = [["sides", 4096], ["segments", 1024], ["steps", 1024]] as const;
+
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "trapezohedron", "roof", "text", "roundRoof",
   "halfSphere", "paraboloid", "curvedCone", "shapedCylinder", "head", "egg", "torus", "tube", "bentTube", "pipeFitting", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "bearing", "patties", "honeycomb", "hinge", "knurl", "dovetail", "skadis", "screwBoss", "snapFit", "latch", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "turningKnob", "shelfConnector", "teardrop", "keyhole", "arrow", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "cove", "profileBar", "corrugatedSheet", "gemstone", "archPart", "pictureFrame", "lithophane", "lithophaneStand", "windowFrame", "vesaPlate", "pipeClamp", "cagedLadder", "entryStairs", "houseRoof", "marbleTrack", "gratingPlatform", "latticeTower", "panelScale", "tyre", "rim", "brick", "braille", "polygon", "icosahedron", "ruler", "mesh",
@@ -2502,8 +2505,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   stringValue(definition.color, `${label}.color`);
   ["x", "z", "size", "width", "depth", "height", "rotation"].forEach((field) => finiteNumber(definition[field], `${label}.${field}`));
   // (null as well as left out: a number that was not finite came out of JSON as null, and such a file opened before.)
-  for (const field of ["y", "rotationX", "rotationZ"] as const) {
+  for (const field of ["y", "elevation", "rotationX", "rotationZ"] as const) {
     if (definition[field] !== undefined && definition[field] !== null) finiteNumber(definition[field], `${label}.${field}`);
+  }
+  // How finely a round body is divided: a count far beyond what any control gives kept the page busy for good.
+  for (const [field, most] of MAX_DIVISIONS) {
+    if (typeof definition[field] === "number" && definition[field] > most) definition[field] = most;
   }
   if ((definition.width as number) <= 0 || (definition.depth as number) <= 0 || (definition.height as number) <= 0) {
     throw new Error(`${label} has non-positive dimensions`);
