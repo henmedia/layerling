@@ -115,6 +115,48 @@ describe("a bridged counterbore's mesh", () => {
     expect(Math.min(...real)).toBeCloseTo(0.3, 1);
   });
 
+  describe("the print check knows the layer however the bore comes to cut", () => {
+    const box = (id: string, over: Partial<WorkplaneShape>) => ({ id, name: id, kind: "box", color: "#cccccc", x: 0, z: 0, elevation: 0, size: 30, width: 30, depth: 30, height: 12, rotation: 0, ...over }) as WorkplaneShape;
+    const group = async (...shapes: WorkplaneShape[]) => (await buildGroupedShapeFromSelection(shapes, 400_000)).group!;
+    const thin = async (...shapes: WorkplaneShape[]) => (await checkPrint(shapes)).thinWalls!.places.map((place) => place.thinnestMm);
+    const bore = (over: Partial<WorkplaneShape> = {}) => shape({ x: 4, z: -3, rotationX: 180, ...over });
+
+    it("as a loose hole, and beside another loose hole", async () => {
+      expect(await thin(box("plate", {}), bore())).toEqual([]);
+      expect(await thin(await group(box("plate", {}), bore()), box("other", { x: -10, width: 4, depth: 4, size: 4, hole: true }))).toEqual([]);
+    });
+
+    it("as solid bores in a group that is a hole", async () => {
+      const solids = await group(bore({ hole: false }), bore({ id: "second", x: -9, hole: false }));
+      expect(await thin(await group(box("plate", {}), { ...solids, hole: true }))).toEqual([]);
+    });
+
+    it.each([
+      ["twice as high", { height: 24 }],
+      ["twice as wide", { width: 60, size: 60 }],
+      ["twice as large and turned", { width: 60, depth: 60, size: 60, height: 24, rotation: 35 }],
+      ["mirrored and tilted", { width: 45, mirrorX: true, rotationZ: 20, elevation: 20 }],
+    ] as const)("in a group made %s", async (_name, stretch) => {
+      const made = await group(box("plate", {}), bore());
+      expect(await thin({ ...made, ...stretch })).toEqual([]);
+      expect(await thin(await group({ ...made, ...stretch }, box("far", { x: 80, size: 10, width: 10, depth: 10 })))).toEqual([]);
+    });
+
+    it.each([
+      ["along z", { width: 6.4, depth: 25.6 }, { x: 5.8, width: 4, depth: 4 }],
+      ["along x", { width: 25.6, depth: 6.4 }, { z: 5.8, width: 4, depth: 4 }],
+    ] as const)("of an oval bore %s, but not the thin wall beside it", async (_name, size, at) => {
+      const oval = shape({ rotationX: 180, ...size });
+      const plate = box("plate", { width: 40, depth: 40, size: 40 });
+      expect(await thin(plate, oval)).toEqual([]);
+      const layerAt = oval.screwHoleHeadDepth!;
+      const wall = [box("low", { ...at, size: 4, height: layerAt, hole: true }), box("high", { ...at, size: 4, elevation: layerAt + 0.2, height: 12 - layerAt, hole: true })];
+      const real = await thin(plate, oval, ...wall);
+      expect(real.length).toBeGreaterThan(0);
+      expect(Math.min(...real)).toBeCloseTo(0.2, 1);
+    });
+  });
+
   it("is built again when the layer changes, and counts as a change", () => {
     const off = shape({ screwHoleBridge: undefined });
     expect(shapeGeometrySignature(shape())).not.toBe(shapeGeometrySignature(off));
