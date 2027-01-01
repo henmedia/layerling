@@ -994,7 +994,7 @@ export const MESSAGES_EN = {
   "jigsaw.rows": "Pieces down",
   "jigsaw.rowsHint": "How many pieces the puzzle has from top to bottom.",
   "jigsaw.count": "{count} pieces, about {width} × {height} each.",
-  "jigsaw.joined": "{count} at the edge were too small and are joined to a neighbour.",
+  "jigsaw.joined": "Too small at the edge and joined to a neighbour: {count}.",
   "jigsaw.manyPieces": "With this many pieces, cutting them takes a while.",
   "jigsaw.smallParts": "Pieces this small are not for children under 3: they could swallow them.",
   "jigsaw.hollowWarning": "This body is hollow inside with no opening. Inner pieces will split into two loose skins.",

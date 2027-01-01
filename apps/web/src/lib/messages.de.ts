@@ -993,7 +993,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "jigsaw.rows": "Teile untereinander",
   "jigsaw.rowsHint": "Wie viele Teile das Puzzle von oben nach unten hat.",
   "jigsaw.count": "{count} Teile, jedes etwa {width} × {height}.",
-  "jigsaw.joined": "{count} am Rand waren zu klein und gehören jetzt zu einem Nachbarn.",
+  "jigsaw.joined": "Am Rand zu klein und mit einem Nachbarn verbunden: {count}.",
   "jigsaw.manyPieces": "Bei so vielen Teilen dauert das Schneiden eine Weile.",
   "jigsaw.smallParts": "So kleine Teile sind nichts für Kinder unter 3 Jahren: Sie könnten sie verschlucken.",
   "jigsaw.hollowWarning": "Dieser Körper ist innen geschlossen hohl. Innere Teile zerfallen in zwei lose Schalen.",
