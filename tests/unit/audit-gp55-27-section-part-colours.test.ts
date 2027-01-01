@@ -3,14 +3,14 @@ import { getManifoldRuntime, setManifoldAssetBase } from "@/lib/editorMeshCore";
 import { buildGroupedShapeFromSelection } from "@/lib/editorBooleans";
 import { sectionCapArea, sectionCapMesh } from "@/lib/sectionCaps";
 import { buildSectionMeshes, packSectionMeshes, unpackSectionMeshes } from "@/lib/sectionMeshes";
-import { sectionBodiesInColours, sectionPiecesOfBodies } from "@/lib/sectionPartColors";
-import { sectionSvgDocument, sliceMeshContours, type SectionBody } from "@/lib/sectionSvg";
+import { sectionPiecesOfBodies } from "@/lib/sectionPartColors";
+import { sectionSvgDocument, sliceMeshContours, type SectionBody, type SectionLoop } from "@/lib/sectionSvg";
 import type { SectionPlaneAxis } from "@/lib/sectionView";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
- * The cut of a group in several colours shows each part's colour, in the section view and the section SVG. Only the
+ * The cut of a group in several colours shows each part's colour in the section view. Only the
  * colours change: together the pieces are the area of the body's own cut.
  */
 
@@ -34,7 +34,7 @@ async function cut(shapes: WorkplaneShape[], axis: SectionPlaneAxis, offset: num
   const bodies: SectionBody[] = loops.map((own, index) => ({ name: made.parts[index].name, color: made.parts[index].color, loops: own, pieces: pieces[index] }));
   const whole = loops.reduce((sum, own) => sum + sectionCapArea(sectionCapMesh(own)), 0);
   const areas: Record<string, number> = {};
-  for (const own of sectionBodiesInColours(bodies)) areas[own.color] = (areas[own.color] ?? 0) + sectionCapArea(sectionCapMesh(own.loops));
+  for (const own of bodies.flatMap((body): { color: string; loops: SectionLoop[] }[] => (body.pieces ? [...body.pieces] : [body]))) areas[own.color] = (areas[own.color] ?? 0) + sectionCapArea(sectionCapMesh(own.loops));
   return { made, bodies, whole, areas, total: Object.values(areas).reduce((sum, area) => sum + area, 0) };
 }
 
@@ -83,11 +83,10 @@ describe("audit gp55-27: the cut of a group in several colours", () => {
     expect(bodies[0].pieces![0].loops).toEqual(bodies[0].loops);
   });
 
-  it("writes one path per colour into the section SVG", async () => {
+  it("keeps the section SVG at the outline of the whole group: a laser would cut a line between two colours", async () => {
     const { bodies } = await cut([await grouped([body("a", RED, 10, 10), body("b", BLUE, 10, 10, { x: 10 })])], "y", 5);
-    const svg = sectionSvgDocument(sectionBodiesInColours(bodies), "y", 5, "test")!;
+    const svg = sectionSvgDocument(bodies, "y", 5, "test")!;
     expect(svg.width).toBeCloseTo(24, 6);
-    expect(svg.height).toBeCloseTo(14, 6);
-    expect([...svg.svg.matchAll(/stroke="(#[0-9a-f]+)"/g)].map((match) => match[1]).sort()).toEqual([BLUE, RED]);
+    expect([...svg.svg.matchAll(/stroke="(#[0-9a-f]+)"/g)].map((match) => match[1])).toEqual(["#888888"]);
   });
 });

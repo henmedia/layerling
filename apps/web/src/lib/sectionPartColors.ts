@@ -140,8 +140,3 @@ export function sectionPiecesOfBodies(
     }
   });
 }
-
-/** The bodies of the cut for a drawing: a divided group gives one body per colour, in the group's name. */
-export function sectionBodiesInColours<T extends SectionBody>(bodies: readonly T[]): T[] {
-  return bodies.flatMap((body) => (body.pieces ? body.pieces.map(({ color, loops }) => ({ ...body, color, loops, pieces: undefined })) : [body]));
-}
