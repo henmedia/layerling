@@ -73,6 +73,7 @@ describe("audit gp4-11: release helpers rethrow kernel memory faults", () => {
       isSolid: () => false,
       isValid: () => true,
       getSubShapes: () => [(9000 + next) as unknown as ShapeHandle],
+      surfaceType: () => "plane",
       subShapeCount: () => 1,
       release: () => { throw FAULT; },
     } as unknown as OcctKernel;
