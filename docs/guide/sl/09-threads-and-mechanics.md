@@ -292,7 +292,7 @@ Pri datoteki SVG je vsak sklenjen obris eno orodje, razen drobcev, manjših od 1
 
 Datoteka PDF pride v velikosti, ki jo navaja njena stran, zato sken lista, na katerem so orodja obrisana s pisalom, ne potrebuje velikosti papirja. Prebere se samo prva stran, črke se izpustijo. {{ui:toolInsert.fromSelection}} namesto tega vzame oblike iz načrta: izberi jih in njihovi obrisi od zgoraj postanejo ležišča, v svoji velikosti. Oblike, ki se dotikajo, si delijo ležišče.
 
-Nov vložek se začne z nastavitvami zadnjega narejenega in z nazadnje izbranim listom papirja. Za enak vložek čez nekaj tednov shrani nastavitve pod imenom v razdelku {{ui:toolInsert.presets}} in jih tam znova izberi s seznama. Ostanejo v tem brskalniku; vdolbine za prste in napisi pripadajo enemu vložku in se ne shranijo z njimi.
+Nov vložek se začne z nastavitvami zadnjega narejenega in z nazadnje izbranim listom papirja. Za enak vložek čez nekaj tednov shrani nastavitve pod imenom v razdelku {{ui:toolInsert.presets}} in jih tam znova izberi s seznama. Ostanejo v tem brskalniku; širina, oblika in globina vdolbin za prste se shranijo tudi, njihova mesta in besedila napisov pa ne, ker pripadajo enemu vložku.
 
 Druge nastavitve so za oboje enake:
 
@@ -303,6 +303,7 @@ Druge nastavitve so za oboje enake:
 - **{{ui:toolInsert.chamfer}}:** posname zgornje robove ležišč pod 45°, od 0 do 5 mm, da orodje laže pade na mesto. Pri 0 ostane rob raven. Posnetje nastane v stopnicah po največ 0,2 mm, približno po en tiskalni sloj, in nikoli ne prereže stranice vložka.
 - **{{ui:toolInsert.gripDiameter}}:** širina vdolbin za prste, 8 do 50 mm. Klikni v sliko {{ui:toolInsert.view.pockets}}, da postaviš okroglo vdolbino, globoko kot ležišča, da prst pride pod orodje - najbolje počez čez steblo, napol ob njem. Povleci vdolbino, da jo premakneš, klikni jo znova, da jo odstraniš; lahko jih je do 24. Pika označuje sredino vsake vdolbine, črtkan krog pa kaže, kam jo bo postavil naslednji klik.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} gre navpično navzdol z ravnim dnom; {{ui:toolInsert.gripShape.round}} izdolbe vdolbino kot skodelico do dna ležišč, kar je prijetnejše za prst.
+- **{{ui:toolInsert.gripDepth}}:** kako globoke so vdolbine za prste, 0,5 do 120 mm. Pri 0, kot na začetku, so tako globoke kot ležišča. Za tanko orodje v globokem ležišču zadošča plitvejša vdolbina; z globljo pride prst dlje pod orodje. Pod njo vedno ostane vsaj 0,6 mm dna, pri posodi Gridfinity nad nogicami; če povečaš {{ui:toolInsert.floor}}, je vdolbina lahko globlja.
 - **{{ui:toolInsert.labels}}:** besedilo, vgravirano ob ležišču, da se vidi, katero orodje sodi kam. Vsako ležišče ima polje z isto številko kot na sliki; prazno polje ne naredi napisa. Napis stoji pred svojim ležiščem; gumb ob polju ga zavrti in postavi desno od ležišča, za dolgo orodje, ki leži pokonci. Napis premakneš tako, da ga povlečeš na sliki. Obarva se rdeče, kjer sega v ležišče, vdolbino za prste ali drug napis. {{ui:toolInsert.labelSize}} (3 do 30 mm) in {{ui:toolInsert.labelDepth}} (0,2 do 5 mm) veljata za vse napise, vložek pa se poveča, da imajo prostor.
 
 Pod {{ui:toolInsert.base}} izbereš, za kaj je vložek:

@@ -36,6 +36,7 @@ import {
   MAX_TOOL_INSERT_CORNER_RADIUS,
   MAX_TOOL_INSERT_FLOOR,
   MAX_TOOL_INSERT_GRIP,
+  MAX_TOOL_INSERT_GRIP_DEPTH,
   MAX_TOOL_INSERT_GRIPS,
   MAX_TOOL_INSERT_LABEL_DEPTH,
   MAX_TOOL_INSERT_LABEL_LENGTH,
@@ -49,11 +50,13 @@ import {
   MIN_TOOL_INSERT_CLEARANCE,
   MIN_TOOL_INSERT_FLOOR,
   MIN_TOOL_INSERT_GRIP,
+  MIN_TOOL_INSERT_GRIP_DEPTH,
   MIN_TOOL_INSERT_LABEL_DEPTH,
   MIN_TOOL_INSERT_LABEL_SIZE,
   MIN_TOOL_INSERT_POCKET_DEPTH,
   MIN_TOOL_INSERT_RIM,
   MIN_TOOL_INSERT_SIZE,
+  normalizeToolInsertGripDepth,
   outlinesPicture,
   pocketContains,
   pocketOutline,
@@ -68,6 +71,7 @@ import {
   type ToolInsertRecord,
   type ToolInsertSettings,
   type ToolPicture,
+  toolInsertGripDepth,
 } from "@/lib/toolInsert";
 import {
   clashingPockets,
@@ -783,6 +787,9 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const sizeNote = !kept?.box ? null : plan.cells
     ? t("toolInsert.sizeGridfinity", { x: formatMm(plan.cells.x / (settings.halfGrid ? 2 : 1)), z: formatMm(plan.cells.z / (settings.halfGrid ? 2 : 1)), y: plan.cells.y, width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) })
     : t("toolInsert.sizeBox", { width: formatMm(plan.width), depth: formatMm(plan.depth), height: formatMm(plan.height) });
+  // A recess's own depth is held where it would go through the floor: said, as the field keeps the depth typed in.
+  const gripDepth = toolInsertGripDepth(settings, plan);
+  const gripDepthHeld = Boolean(kept?.box) && settings.gripDepth > 0 && settings.gripDepth > gripDepth;
   // As large in the picture whatever its scale and however far it is zoomed in, and never larger than the picture is good for.
   const shownSide = shown ? Math.max(shown.width, shown.height) : 0;
   const numberSize = shownSide / 24;
@@ -1107,6 +1114,9 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
         <EdgeModifierSlider label={t("toolInsert.chamfer")} hint={t("toolInsert.chamferHint")} picture="chamfer" value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
         <small className="qr-code-note">{t("toolInsert.chamferHint")}</small>
         <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
+        <EdgeModifierSlider label={t("toolInsert.gripDepth")} hint={t("toolInsert.gripDepthHint")} value={settings.gripDepth} min={0} max={MAX_TOOL_INSERT_GRIP_DEPTH} gap={{ from: 0, to: MIN_TOOL_INSERT_GRIP_DEPTH }} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDepth: normalizeToolInsertGripDepth(value) })} />
+        <small className="qr-code-note">{t("toolInsert.gripDepthHint")}</small>
+        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatMm(gripDepth) })}</small> : null}
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
           <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
           <div className="shell-opening-options">

@@ -21,7 +21,9 @@ import {
   pocketSketchProfile,
   svgUnitInMm,
   toolInsertChamfer,
+  toolInsertGripDepth,
   toolInsertGripPlaces,
+  toolInsertPocketDepth,
   type PocketOutline,
   normalizeToolInsertRecord,
   type ToolInsertPlan,
@@ -204,7 +206,7 @@ export function toolInsertProblemText(plan: ToolInsertPlan, labelled = false) {
  * A tool insert as a new shape, standing on the middle of the plate: the tray - a box with rounded corners
  * or a Gridfinity bin without a lip, filled to its top - with the pockets cut into its top as one extruded
  * sketch, the bevel round their rims as a body of its own, and the grip recesses as round holes (a cylinder
- * straight down, or half an ellipsoid down to the pockets' floor for a round hollow) and the labels as texts
+ * straight down, or half an ellipsoid for a round hollow, as deep as the pockets or as set for them) and the labels as texts
  * (Discussion #3084), all in one group. Opened, the group shows the tray, the pockets' sketch, the bevel, the
  * recesses and the labels, each to be changed on its own. A Gridfinity bin with magnets has the usual magnet holes under its feet. The group keeps the settings and the
  * pockets (`toolInsert`), so its properties panel can open the window again and make it anew (Discussion #2427).
@@ -235,7 +237,7 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
     tray = radius > 0 ? makeShapeFromAsset(asset("roundedBox"), at, { ...size, cornerFillet: radius, topBottomFillet: 0 }) : makeShapeFromAsset(asset("box"), at, size);
   }
   tray = canonicalizeShape({ ...tray, id: createLocalId("tool-insert-tray"), name: "Insert tray", color: TOOL_INSERT_COLOR });
-  const depth = Math.min(settings.pocketDepth, plan.height - 0.2);
+  const depth = toolInsertPocketDepth(settings, plan);
   const pocketBody = await cadShapeFromSketchProfile(pocketSketchProfile(outline, plan.centre, createLocalId), depth + POCKET_OVERSHOOT);
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   // The sketch is measured from the insert's middle, so the body stands where the kernel built it.
@@ -249,12 +251,14 @@ export async function toolInsertShape(outline: PocketOutline, input: ToolInsertS
   }
   const bevelBody = bevelPositions ? clearanceMeshShape(createLocalId("tool-insert-bevel"), "Insert pocket bevel", TOOL_INSERT_COLOR, bevelPositions) : null;
   const bevel = bevelBody ? [canonicalizeShape({ ...bevelBody, hole: true, elevation: plan.height - chamfer })] : [];
-  // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and its bottom on the pockets' floor.
+  // A round hollow is the lower half of an ellipsoid as wide as the recess, its middle at the top and
+  // its bottom on the pockets' floor, or at the recesses' own depth (Discussion #3249).
   const round = settings.gripShape === "round";
+  const gripDepth = toolInsertGripDepth(settings, plan);
   const grips = toolInsertGripPlaces(settings, plan).map((grip) => canonicalizeShape({
     ...(round
-      ? makeShapeFromAsset(asset("sphere"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: 2 * depth })
-      : makeShapeFromAsset(asset("cylinder"), { x: grip.x, z: grip.z, elevation: plan.height - depth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: depth + POCKET_OVERSHOOT })),
+      ? makeShapeFromAsset(asset("sphere"), { x: grip.x, z: grip.z, elevation: plan.height - gripDepth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: 2 * gripDepth })
+      : makeShapeFromAsset(asset("cylinder"), { x: grip.x, z: grip.z, elevation: plan.height - gripDepth }, { width: settings.gripDiameter, depth: settings.gripDiameter, height: gripDepth + POCKET_OVERSHOOT })),
     id: createLocalId("tool-insert-grip"),
     name: "Grip recess",
     hole: true,

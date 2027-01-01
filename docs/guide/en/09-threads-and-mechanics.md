@@ -294,7 +294,7 @@ For an SVG file, every closed outline is a tool, except specks smaller than 12 m
 
 A PDF comes in at the size its page states, so a scan of a sheet on which you traced the tools with a pen needs no sheet size. Only the first page is read, and letters are left out. {{ui:toolInsert.fromSelection}} takes shapes of your design instead: select them, and their outlines from above become the pockets, in their own size. Shapes that touch share one pocket.
 
-A new insert starts with the settings of the last one you made and with the sheet of paper chosen last. For a matching insert weeks later, save the settings under a name in {{ui:toolInsert.presets}} and pick them from the list there. They stay in this browser; grip recesses and labels belong to one insert and are not saved with them.
+A new insert starts with the settings of the last one you made and with the sheet of paper chosen last. For a matching insert weeks later, save the settings under a name in {{ui:toolInsert.presets}} and pick them from the list there. They stay in this browser; the width, shape and depth of the grip recesses are saved too, but not where they are set or what the labels say, because that belongs to one insert.
 
 The other settings are the same for both:
 
@@ -305,6 +305,7 @@ The other settings are the same for both:
 - **{{ui:toolInsert.chamfer}}:** bevels the pockets' top edges at 45°, 0 to 5 mm, so a tool drops in more easily. 0 leaves a square edge. The bevel is built in steps of at most 0.2 mm, about one print layer each, and never cuts through the side of the insert.
 - **{{ui:toolInsert.gripDiameter}}:** the width of the grip recesses, 8 to 50 mm. Click in the {{ui:toolInsert.view.pockets}} picture to set a round recess as deep as the pockets, so a finger gets under the tool - best across a shaft, half beside it. Drag a recess to move it, click it again to remove it; there can be up to 24. A dot marks each recess's middle, and a dashed circle shows where the next click sets one.
 - **{{ui:toolInsert.gripShape}}:** {{ui:toolInsert.gripShape.straight}} goes straight down with a flat bottom; {{ui:toolInsert.gripShape.round}} hollows the recess out like a bowl down to the pockets' floor, which is gentler on the finger.
+- **{{ui:toolInsert.gripDepth}}:** how deep the grip recesses go, 0.5 to 120 mm. At 0, the start, they are as deep as the pockets. A flatter recess is enough for a thin tool in a deep pocket; a deeper one lets the finger reach further under the tool. At least 0.6 mm of floor always stays under it, in a Gridfinity bin above the feet; with a thicker {{ui:toolInsert.floor}} a recess can go deeper.
 - **{{ui:toolInsert.labels}}:** a text engraved beside a pocket, so you see which tool goes where. Every pocket has a field, numbered as in the picture; an empty field makes no label. A label stands in front of its pocket; the button beside the field turns it and puts it at the pocket's right, for a long tool lying upright. Drag a label in the picture to move it. It turns red where it runs into a pocket, a grip recess or another label. {{ui:toolInsert.labelSize}} (3 to 30 mm) and {{ui:toolInsert.labelDepth}} (0.2 to 5 mm) are the same for all labels, and the insert grows to take them.
 
 Under {{ui:toolInsert.base}} you choose what the insert is for:

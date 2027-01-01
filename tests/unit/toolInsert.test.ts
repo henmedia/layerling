@@ -15,7 +15,7 @@ import {
   TOOL_INSERT_DEFAULTS,
   toolField,
   toolInsertChamfer,
-  toolInsertGripPlaces,
+  toolInsertGripDepth, toolInsertGripPlaces,
   toolInsertPlan,
   type ToolPicture,
 } from "@/lib/toolInsert";
@@ -283,6 +283,36 @@ describe("toolInsertPlan", () => {
     const settings = { ...TOOL_INSERT_DEFAULTS, rim: 5, gripDiameter: 20, grips: [{ id: "a", x: 60, y: 24 }, { id: "b", x: 200, y: 35 }] };
     const plan = toolInsertPlan(settings, box);
     expect(toolInsertGripPlaces(settings, plan)).toEqual([{ id: "a", x: 0, z: -11 }]);
+  });
+
+  it("takes a depth of its own for the grip recesses, 0 for the pockets' depth (Discussion #3249)", () => {
+    const depthOf = (gripDepth: unknown) => normalizeToolInsertSettings({ gripDepth: gripDepth as number }).gripDepth;
+    expect(TOOL_INSERT_DEFAULTS.gripDepth).toBe(0);
+    // Saved before there was one, no number, or below 0: the pockets' depth.
+    expect([undefined, null, "6", Number.NaN, -3, 0, 0.004].map(depthOf)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect([0.01, 0.5, 6.126, 120, 500].map(depthOf)).toEqual([0.5, 0.5, 6.13, 120, 120]);
+  });
+
+  it("cuts the grip recesses as deep as set, never through the floor (Discussion #3249)", () => {
+    const depth = (patch: Partial<ToolInsertSettings>) => {
+      const settings = normalizeToolInsertSettings({ ...TOOL_INSERT_DEFAULTS, pocketDepth: 10, floor: 2, ...patch });
+      return toolInsertGripDepth(settings, toolInsertPlan(settings, box));
+    };
+    expect(depth({})).toBe(10);
+    expect(depth({ pocketDepth: 30 })).toBe(30);
+    expect(depth({ gripDepth: 4 })).toBe(4);
+    // Deeper than the pockets, as far as 0.6 mm of floor stays.
+    expect(depth({ gripDepth: 11.4 })).toBe(11.4);
+    expect(depth({ gripDepth: 11.5 })).toBe(11.4);
+    expect(depth({ gripDepth: 120, floor: 20 })).toBe(29.4);
+    // With the thinnest floor there is no room below the pockets, but the recesses still reach their floor.
+    expect(depth({ gripDepth: 120, floor: 0.6 })).toBe(10);
+    // Settings not brought within their limits yet read as the insert is built: 0.25 as 0.5, next to nothing as the pockets.
+    const raw = { ...TOOL_INSERT_DEFAULTS, pocketDepth: 10 };
+    expect([0.25, 0.004].map((gripDepth) => toolInsertGripDepth({ ...raw, gripDepth }, toolInsertPlan(raw, box)))).toEqual([0.5, 10]);
+    // A bin of 21 mm, its feet 4.75 mm high.
+    expect(depth({ gripDepth: 120, base: "gridfinity" })).toBe(15.65);
+    expect(depth({ gripDepth: 12, base: "gridfinity" })).toBe(12);
   });
 });
 
