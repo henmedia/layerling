@@ -222,6 +222,15 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "panelScaleTickLength",
   "panelScaleTickWidth",
   "panelScaleTo",
+  // Tyre and rim: sizes and counts whose label says it all
+  "wheelDiameter",
+  "wheelWidth",
+  "tyreWall",
+  "tyreTextSize",
+  "rimSpokes",
+  "rimHoleShape",
+  "rimHub",
+  "rimBoltStyle",
   // Ladder, grating platform, entry stairs dimensions
   "ladderBracketBottom",
   "ladderBrackets",

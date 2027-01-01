@@ -141,6 +141,8 @@ Ogni forma con tutte le impostazioni, i loro intervalli e il loro effetto si tro
 | {{ui:shape.latch}} | Una chiusura esterna per scatole composta da due perni a parete e una clip a scatto. Scegli {{ui:prop.snapFitPart}} per entrambi insieme o separati e adattala alla giunzione del coperchio con {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Una nervatura diritta di irrigidimento o squadretta triangolare d'angolo per rinforzare pareti e fondi sottili. Attiva {{ui:prop.ribFoot}} per una base più ampia contro le deformazioni. |
 | {{ui:shape.panelScale}} | Tacche graduate e numeri diritti per pannelli frontali in stile {{ui:panelScale.type.dial}} o {{ui:panelScale.type.linear}} sotto {{ui:panelScale.type}}. Passa a {{ui:inspector.hole}} per inciderla e usa {{ui:panelScale.addShaftHole}} o {{ui:panelScale.addSliderSlot}} per l'apertura abbinata. |
+| {{ui:shape.tyre}} | Un pneumatico per modelli di auto, camion e trattori. Scegli una {{ui:wheel.preset}}, oppure inserisci una {{ui:wheel.designation}} reale e una {{ui:wheel.scale}}, poi regola la sezione, il {{ui:tyre.tread}} e la {{ui:tyre.text}}. {{ui:wheel.addRim}} ci mette dentro il cerchione adatto. |
+| {{ui:shape.rim}} | Il cerchione per un pneumatico delle stesse dimensioni, con razze o un disco sotto {{ui:rim.style}}, un mozzo con {{ui:rim.bolts}} e {{ui:rim.cap}}, e una {{ui:rim.axle}} per un asse tondo, a D, quadrato o esagonale. {{ui:wheel.addTyre}} ci mette sopra il pneumatico adatto. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -934,6 +936,23 @@ Quando cambi un’impostazione, l’estremità superiore resta dov’è. Cambia 
 Per costruire un percorso nell’editor, porta l’estremità superiore del pezzo successivo contro quella inferiore del precedente, alla stessa altezza. È un corpo esatto: puoi raccordarne gli spigoli, e l’esportazione STEP lo scrive come tale.
 
 ![Piste per biglie: un rettilineo con scanalatura tonda, uno con fondo piatto, una curva e una spirale.](shot:marble-track)
+
+## Pneumatici e cerchioni
+
+{{ui:shape.tyre}} e {{ui:shape.rim}}, sotto {{ui:library.section.mechanics}}, sono due forme che combaciano tra loro, per modelli di auto, camion e trattori e per le tue piccole ruote. Entrambe sono posate in piano, con l'asse rivolto verso l'alto e il lato esterno della ruota in alto.
+
+- **Parti da una preimpostazione:** {{ui:wheel.preset}} offre sette ruote già pronte: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} e {{ui:wheel.preset.slick}}. Una preimpostazione regola tutte le impostazioni, e pneumatico e cerchione della stessa preimpostazione vanno insieme.
+- **Misura di un pneumatico vero:** scrivi in {{ui:wheel.designation}} la misura riportata su un pneumatico vero, per esempio 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 o 1300x530-533, e scegli la {{ui:wheel.scale}} del tuo modello, da 1:5 a 1:160 oppure una scala tua. Le dimensioni in millimetri vengono calcolate da questi due valori. Puoi anche lasciare vuoto il campo e inserire tu {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} e {{ui:wheel.flange}}. Il battistrada, il mozzo e gli altri dettagli crescono e si riducono con le dimensioni.
+- **Pneumatico e cerchione abbinati:** {{ui:wheel.addRim}} su un pneumatico, oppure {{ui:wheel.addTyre}} su un cerchione, mette al suo posto l'altro pezzo con le stesse dimensioni. {{ui:wheel.play}} è lo spazio tra i due (0,15 mm all'inizio). Stampali separati oppure raggruppali in un unico pezzo. Per un unico pezzo imposta il gioco un po' sotto lo zero, così i due si sovrappongono.
+- **Sezione:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} e {{ui:tyre.sidewall}} portano il pneumatico da un pneumatico da auto piatto a un pneumatico balloon tondo. {{ui:tyre.hollow}} con {{ui:tyre.wall}} dà un pneumatico cavo per filamento flessibile.
+- **Battistrada:** {{ui:tyre.tread}} offre un disegno stradale, nervature, uno slick, blocchi fuoristrada, blocchi da fango e militari, blocchi a V, ramponi da trattore e tasselli. Regola {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} e {{ui:tyre.treadWrap}}. {{ui:tyre.treadFlip}} gira il disegno per la ruota sull'altro lato del veicolo.
+- **Fianco:** {{ui:tyre.text}} mette una tua scritta in rilievo sul fianco esterno. {{ui:tyre.rings}} e {{ui:tyre.ribs}} aggiungono anelli e una corona di corte nervature. {{ui:tyre.innerSide}} mette tutti e tre anche sul fianco interno.
+- **Cerchione:** {{ui:rim.style}} offre razze o un disco. Regola {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} e {{ui:rim.spokeSplit}}, oppure {{ui:rim.holes}} per un cerchione in acciaio. {{ui:rim.dish}} dà un cerchione a canale profondo (deep dish), {{ui:rim.ring}} un anello beadlock o l'anello di bloccaggio di un cerchione da camion.
+- **Mozzo e asse:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} con il relativo {{ui:rim.boltCircle}}, come teste dei bulloni o come fori, un {{ui:rim.cap}} e una {{ui:rim.axle}} per un asse tondo, a D, quadrato o esagonale con {{ui:rim.axlePlay}}. Un esagono da 12 mm si adatta ai trascinatori delle ruote delle auto RC in scala 1:10.
+
+**Stampa:** stampa il pneumatico in piano. {{ui:tyre.treadChamfer}} inclina a 45° il lato inferiore di ogni blocco del battistrada, così il battistrada non richiede supporti, e il fianco interno resta liscio, così il pneumatico poggia in piano sul piatto. Disattiva l'inclinazione per una stampante a resina. Un pneumatico con i fianchi tondi poggia su un anello stretto e richiede supporti sotto il fianco inferiore. Anche i bordi del cerchione sono inclinati a 45°. Un cerchione con il centro piatto si stampa con il lato anteriore in basso, senza supporti. Sotto le impostazioni, il pannello segnala quando un pneumatico o un cerchione richiede supporti.
+
+Entrambi sono corpi CAD esatti per l'esportazione STEP. Un pneumatico con più di 600 blocchi del battistrada o con una scritta di più di 16 lettere viene invece costruito come una mesh fine. Il file STEP di un pneumatico esatto è grande, da circa 10 a 40 MB, perché ogni blocco ha le proprie facce.
 
 ## Scala da pannello
 

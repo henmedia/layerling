@@ -507,6 +507,8 @@ import { LATTICE_TOWER_KEYS, withLatticeTowerScale } from "@/lib/latticeTower";
 import { latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { PANEL_SCALE_KEYS, validatePanelScaleMcpParams } from "@/lib/panelScale";
 import { panelScaleCompanionHole, panelScaleUpdatePatch } from "@/lib/panelScaleEdit";
+import { isWheelKind, WHEEL_KEYS } from "@/lib/modelWheel";
+import { validateWheelMcpParams, wheelCompanion, wheelUpdatePatch } from "@/lib/modelWheelEdit";
 import { lithophanePhotoFromFile } from "@/components/workplane/LithophanePhotoCard";
 import { lithophaneCompanion, lithophaneStandSettingsPatch, lithophaneUpdatePatch, type LithophaneCompanionKind } from "@/lib/lithophane/edit";
 import { firstShadePhotosFitted, lithophaneFromRequest, lithophaneStandFromRequest, shadePhotosFromRequest } from "@/lib/lithophane/mcp";
@@ -921,6 +923,13 @@ type EdgeModifierSession = {
   preview: WorkplaneShape | null;
   componentPreviews: EdgeModifierComponentPreview[];
 };
+
+/** The other part of a tyre or a rim as a shape of its own, named after the part it goes with (wheelCompanion, Discussion #2875). */
+function wheelCompanionShape(shape: WorkplaneShape): WorkplaneShape | null {
+  const made = wheelCompanion(shape);
+  if (!made) return null;
+  return canonicalizeShape({ ...made, id: createLocalId("shape"), name: t(made.kind === "rim" ? "wheel.rimName" : "wheel.tyreName", { name: displayShapeName(shape) }) } as WorkplaneShape);
+}
 
 /** The moulding the CAD worker built along edges of `source`, as an exact body in its colour (Discussion #3106). */
 function mouldingShape(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, id: string): WorkplaneShape | null {
@@ -25970,6 +25979,14 @@ export function LayerlingEditor({
     commitShapes([...shapesRef.current, hole], [hole.id], t(isDial ? "panelScale.shaftHoleAdded" : "panelScale.sliderSlotAdded"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** Lays the rim into the selected tyre, or the tyre onto the selected rim: the two fit, and are one undo step (Discussion #2875). */
+  const addWheelCompanion = useCallback(() => {
+    if (selectedShapes.length !== 1 || !selectedShape || !isWheelKind(selectedShape.kind)) return;
+    const other = wheelCompanionShape(selectedShape);
+    if (!other) return;
+    commitShapes([...shapesRef.current, other], [other.id], t(other.kind === "rim" ? "wheel.rimAdded" : "wheel.tyreAdded"));
+  }, [commitShapes, selectedShape, selectedShapes.length]);
+
   const sbcBoardControls = useMemo(() => {
     const settings = selectedShapes.length === 1 && !bodyLocked(selectedShape) ? sbcBoardOf(selectedShape) : null;
     return settings ? { settings, onRegenerate: regenerateSelectedSbcBoard } : null;
@@ -27208,6 +27225,10 @@ export function LayerlingEditor({
         if (kind === "shelfConnector") validateShelfConnectorMcpParams(params);
         if (kind === "pipeFitting") validatePipeFittingMcpParams(params);
         if (kind === "panelScale") validatePanelScaleMcpParams(params);
+        if (isWheelKind(kind)) validateWheelMcpParams(kind, params);
+        if (params.wheelCompanion !== undefined && params.wheelCompanion !== null && (typeof params.wheelCompanion !== "boolean" || !isWheelKind(kind))) {
+          throw new Error("wheelCompanion must be true or false, on a tyre or a rim");
+        }
         if (kind === "egg") validateEggOpenWallMcpParams(params);
         if (kind === "tube" || kind === "ring" || kind === "bentTube") validateBellEndMcpParams(params);
         if (kind === "bentTube") validateChannelDovetailMcpParams(params);
@@ -27522,6 +27543,15 @@ export function LayerlingEditor({
           commitShapes([...currentShapes(), withScrewHoles], withScrewHoles.id, t("status.shapeAddedMcp", { name: displayShapeName(withScrewHoles) }));
           return { object: mcpShapeSummary(withScrewHoles) };
         }
+        if (params.wheelCompanion === true && isWheelKind(committedShape.kind)) {
+          // The other part of the wheel, laid into this one in the step that made it: one command, one undo step.
+          const other = wheelCompanionShape(committedShape);
+          if (other) {
+            commitShapes([...currentShapes(), committedShape, other], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
+            const warning = mcpShapeWarning(committedShape, workspaceSettingsRef.current, currentShapes());
+            return { object: mcpShapeSummary(committedShape), parts: [mcpShapeSummary(other)], ...(warning ? { warning } : {}) };
+          }
+        }
         commitShapes([...currentShapes(), committedShape], committedShape.id, t("status.shapeAddedMcp", { name: displayShapeName(committedShape) }));
         const shapeWarning = mcpShapeWarning(committedShape, workspaceSettingsRef.current, currentShapes());
         if (committedShape.kind === "vase" && (params.vaseParts === true || params.vaseAssembled === true)) {
@@ -27765,6 +27795,8 @@ export function LayerlingEditor({
         }
         if (target.kind === "pipeClamp") validatePipeClampMcpParams(params);
         if (target.kind === "panelScale") validatePanelScaleMcpParams(params, target.panelScaleType);
+        if (isWheelKind(target.kind)) validateWheelMcpParams(target.kind, params, target);
+        if (params.wheelCompanion !== undefined && params.wheelCompanion !== null) throw new Error("wheelCompanion belongs to layerling_create_shape: it makes the other part of the wheel with a new tyre or rim");
         if (target.kind === "egg") validateEggOpenWallMcpParams(params, target.eggParts, target.eggOpenWallCell);
         const settings = mcpShapeCustomization(target.kind, shapeParams);
         (Object.keys(settings) as (keyof ShapeCustomization)[]).forEach((key) => {
@@ -28058,6 +28090,10 @@ export function LayerlingEditor({
         if (target.kind === "panelScale" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && PANEL_SCALE_KEYS.some((key) => params[key] !== undefined)) {
           // Discussion #2731: the panel scale's box follows its settings, as in the panel, unless a size is asked for as well.
           Object.assign(patch, panelScaleUpdatePatch(target, patch));
+        }
+        if (isWheelKind(target.kind) && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && WHEEL_KEYS.some((key) => params[key] !== undefined)) {
+          // Discussion #2875: a preset sets all its settings, a designation the sizes, and the box follows, as in the panel, unless a size is asked for as well.
+          Object.assign(patch, wheelUpdatePatch(target, patch));
         }
         if (target.kind === "brick" && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length && (BRICK_CHANGE_KEYS.some((key) => params[key] !== undefined) || ["width", "depth", "height", "size"].some((key) => params[key] !== undefined))) {
           // A building brick: its settings are brought within their limits and its box follows them, as in the panel; a size
@@ -38561,6 +38597,7 @@ export function LayerlingEditor({
           onArchPartCutout={selectedShapes.length === 1 && selectedShape?.kind === "archPart" && !selectedShape.archPartCutout && !bodyLocked(selectedShape) && !historyViewState ? addArchPartCutout : undefined}
           onLithophaneCompanion={selectedShapes.length === 1 && selectedShape?.kind === "lithophane" && !bodyLocked(selectedShape) && !historyViewState ? addLithophaneCompanion : undefined}
           onPanelScaleHole={selectedShapes.length === 1 && selectedShape?.kind === "panelScale" && !bodyLocked(selectedShape) && !historyViewState ? addPanelScaleHole : undefined}
+          onWheelCompanion={selectedShapes.length === 1 && selectedShape && isWheelKind(selectedShape.kind) && !selectedShape.importedMesh && !selectedShape.cadBrep && !bodyLocked(selectedShape) && !historyViewState ? addWheelCompanion : undefined}
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}

@@ -141,6 +141,8 @@ Vse oblike z vsako nastavitvijo, njenim razponom in učinkom so tudi v [katalogu
 | {{ui:shape.latch}} | Zunanji zapah za škatlo iz dveh stenskih zatičev in zaskočne sponke. Izberi {{ui:prop.snapFitPart}} za oba skupaj ali ločeno in prilagodi režo pokrova z {{ui:prop.latchSpacing}}. |
 | {{ui:shape.rib}} | Ravna ojačitvena rebra ali trikotna kotna opornica za utrjevanje tankih sten in dna. Vklopi {{ui:prop.ribFoot}} za širšo peto proti zvijanju. |
 | {{ui:shape.panelScale}} | Razdelki in pokončne številke za čelne plošče v slogu {{ui:panelScale.type.dial}} ali {{ui:panelScale.type.linear}} pod {{ui:panelScale.type}}. Preklopi na {{ui:inspector.hole}} za poglobitev ter uporabi {{ui:panelScale.addShaftHole}} ali {{ui:panelScale.addSliderSlot}} za ustrezen izrez. |
+| {{ui:shape.tyre}} | Pnevmatika za modele avtomobilov, tovornjakov in traktorjev. Izberi gotovo kolo v seznamu {{ui:wheel.preset}} ali vnesi pravo dimenzijo v polje {{ui:wheel.designation}} in izberi {{ui:wheel.scale}}, nato nastavi prerez, {{ui:tyre.tread}} in {{ui:tyre.text}}. Gumb {{ui:wheel.addRim}} vanjo položi ustrezno platišče. |
+| {{ui:shape.rim}} | Platišče za pnevmatiko enakih mer: kraki ali disk pod nastavitvijo {{ui:rim.style}}, pesto z nastavitvama {{ui:rim.bolts}} in {{ui:rim.cap}} ter {{ui:rim.axle}} za okroglo os, os v obliki črke D, kvadratno ali šesterokotno os. Gumb {{ui:wheel.addTyre}} nanj položi ustrezno pnevmatiko. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -934,6 +936,23 @@ Ko spremeniš nastavitev, zgornji konec ostane na mestu. Velikost spreminjaj z n
 Če želiš progo sestaviti v urejevalniku, premakni zgornji konec naslednjega kosa k spodnjemu koncu prejšnjega, na isto višino. Je natančno telo: robove mu lahko zaokrožiš, izvoz STEP pa ga tako tudi zapiše.
 
 ![Steze za frnikole: ravna z zaobljenim žlebom, ravna z ravnim dnom, zavoj in spirala.](shot:marble-track)
+
+## Pnevmatike in platišča
+
+{{ui:shape.tyre}} in {{ui:shape.rim}} pod {{ui:library.section.mechanics}} sta obliki, ki se ujemata: za modele avtomobilov, tovornjakov in traktorjev ter za lastna majhna kolesa. Obe ležita plosko, z osjo navzgor in z zunanjo stranjo kolesa zgoraj.
+
+- **Začni s prednastavitvijo:** seznam {{ui:wheel.preset}} ponuja sedem gotovih koles: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} in {{ui:wheel.preset.slick}}. Prednastavitev nastavi vse vrednosti, pnevmatika in platišče iste prednastavitve pa se ujemata.
+- **Mere s prave pnevmatike:** v polje {{ui:wheel.designation}} vnesi dimenzijo, zapisano na pravi pnevmatiki, na primer 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 ali 1300x530-533, in pod {{ui:wheel.scale}} izberi merilo svojega modela, od 1:5 do 1:160 ali lastno. Iz obojega se izračunajo mere v milimetrih. Polje lahko pustiš tudi prazno in sam vneseš vrednosti {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} in {{ui:wheel.flange}}. Profil, pesto in druge podrobnosti rastejo in se manjšajo z velikostjo.
+- **Pnevmatika in platišče kot komplet:** gumb {{ui:wheel.addRim}} pri pnevmatiki ali {{ui:wheel.addTyre}} pri platišču položi drugi del na mesto z enakimi merami. Nastavitev {{ui:wheel.play}} je reža med njima (za začetek 0,15 mm). Natisni ju ločeno ali ju združi v en kos. Za en kos nastavi zračnost malo pod ničlo, da se dela prekrivata.
+- **Prerez:** nastavitve {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} in {{ui:tyre.sidewall}} pnevmatiko spremenijo od ravne avtomobilske do okrogle balonske. Možnost {{ui:tyre.hollow}} z nastavitvijo {{ui:tyre.wall}} naredi votlo pnevmatiko za prožen filament.
+- **Profil:** seznam {{ui:tyre.tread}} ponuja cestni profil, rebra, slick, terenske bloke, blatne in vojaške bloke, bloke v obliki V, traktorska rebra in čepe. Nastavi vrednosti {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} in {{ui:tyre.treadWrap}}. Možnost {{ui:tyre.treadFlip}} obrne vzorec za kolo na drugi strani vozila.
+- **Bočnica:** polje {{ui:tyre.text}} doda lasten izbočen napis na zunanjo bočnico. Nastavitvi {{ui:tyre.rings}} in {{ui:tyre.ribs}} dodata obroče in venec kratkih reber. Možnost {{ui:tyre.innerSide}} postavi vse troje tudi na notranjo bočnico.
+- **Platišče:** nastavitev {{ui:rim.style}} ponuja krake ali disk. Nastavi vrednosti {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} in {{ui:rim.spokeSplit}} ali pa {{ui:rim.holes}} za jekleno platišče. Nastavitev {{ui:rim.dish}} da platišče z globokim robom, {{ui:rim.ring}} pa obroč beadlock ali zaporni obroč tovornjaškega platišča.
+- **Pesto in os:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} na krogu iz nastavitve {{ui:rim.boltCircle}} kot glave vijakov ali luknje, {{ui:rim.cap}} ter {{ui:rim.axle}} za okroglo os, os v obliki črke D, kvadratno ali šesterokotno os z nastavitvijo {{ui:rim.axlePlay}}. Šesterokotnik 12 mm se prilega nosilcem koles RC-avtomobilov v merilu 1:10.
+
+**Tisk:** pnevmatiko natisni leže. Možnost {{ui:tyre.treadChamfer}} posname spodnjo stran vsakega bloka profila pod 45°, zato profil ne potrebuje podpor, notranja bočnica pa ostane gladka, zato pnevmatika leži plosko na plošči. Za tiskalnik na smolo posnetje izklopi. Pnevmatika z okroglima bočnicama sloni na ozkem obroču in potrebuje podpore pod spodnjo bočnico. Tudi robova platišča sta poševna pod 45°. Platišče z ravno sredino se natisne s sprednjo stranjo navzdol brez podpor. Plošča lastnosti pod nastavitvami pove, kdaj pnevmatika ali platišče potrebuje podpore.
+
+Obe sta natančni CAD-telesi za izvoz STEP. Pnevmatika z več kot 600 bloki profila ali z napisom, daljšim od 16 črk, se namesto tega zgradi kot fina mreža. Datoteka STEP natančne pnevmatike je velika, približno 10 do 40 MB, ker ima vsak blok svoje ploskve.
 
 ## Lestvica za ploščo
 

@@ -123,6 +123,8 @@ export type LayerlingMcpShapeSummary = {
   lidFor?: string;
   insertFor?: string;
   vaseAssembled?: number;
+  /** A tyre or a rim: what is built differently from its settings or left out, and how it prints (wheelNotes). */
+  wheelNotes?: string[];
   layeredText?: boolean;
   layeredIcon?: boolean;
   qrCode?: WorkplaneShape["qrCode"];

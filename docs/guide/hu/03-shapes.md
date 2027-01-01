@@ -141,6 +141,8 @@ Minden alakzat minden beállítása, tartománya és hatása megtalálható az [
 | {{ui:shape.latch}} | Külső dobozzár két falicsapból és egy rápattható kapocsból. Válaszd {{ui:prop.snapFitPart}} alatt mindkettőt együtt vagy külön, és igazítsd a fedél hézagához {{ui:prop.latchSpacing}} segítségével. |
 | {{ui:shape.rib}} | Egyenes merevítőborda vagy háromszögletű saroktámasz vékony falak és fenéklapok erősítésére. Kapcsold be {{ui:prop.ribFoot}} opciót a vetemedés elleni szélesebb talphoz. |
 | {{ui:shape.panelScale}} | Osztásvonalak és álló számok előlapokra {{ui:panelScale.type.dial}} vagy {{ui:panelScale.type.linear}} módban a {{ui:panelScale.type}} alatt. Válts {{ui:inspector.hole}} módba a süllyesztéshez, és használd a {{ui:panelScale.addShaftHole}} vagy {{ui:panelScale.addSliderSlot}} gombot a kivágáshoz. |
+| {{ui:shape.tyre}} | Gumiabroncs autó-, teherautó- és traktormodellekhez. Válassz kész kereket az {{ui:wheel.preset}} listából, vagy írj be egy valódi méretet az {{ui:wheel.designation}} mezőbe, és állítsd be a {{ui:wheel.scale}} értékét, majd add meg a keresztmetszetet, a {{ui:tyre.tread}} és a {{ui:tyre.text}} beállítást. A {{ui:wheel.addRim}} gomb beleteszi a hozzáillő felnit. |
+| {{ui:shape.rim}} | Felni az azonos méretű abroncshoz: küllők vagy tárcsa a {{ui:rim.style}} beállításnál, agy a {{ui:rim.bolts}} és az {{ui:rim.cap}} beállítással, valamint {{ui:rim.axle}} kerek, D alakú, négyzetes vagy hatszögű tengelyhez. A {{ui:wheel.addTyre}} gomb ráteszi a hozzáillő abroncsot. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -934,6 +936,23 @@ Ha módosítasz egy beállítást, a felső vég a helyén marad. A méretet a b
 Ha a szerkesztőben akarsz pályát építeni, told a következő elem felső végét az előző alsó végéhez, azonos magasságban. Pontos test: lekerekítheted az éleit, és a STEP-export is így írja ki.
 
 ![Golyópályák: egy egyenes kerek vájattal, egy lapos aljú, egy kanyar és egy spirál.](shot:marble-track)
+
+## Gumiabroncsok és felnik
+
+A {{ui:shape.tyre}} és a {{ui:shape.rim}} a {{ui:library.section.mechanics}} alatt két egymáshoz illő alakzat autó-, teherautó- és traktormodellekhez, valamint saját kis kerekekhez. Mindkettő laposan fekszik, a tengely felfelé mutat, a kerék külső oldala van felül.
+
+- **Indulj egy előbeállításból:** az {{ui:wheel.preset}} lista hét kész kereket kínál: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} és {{ui:wheel.preset.slick}}. Az előbeállítás minden beállítást megad, és az azonos előbeállítású abroncs és felni összeillik.
+- **Méret valódi abroncsról:** írd be az {{ui:wheel.designation}} mezőbe a valódi abroncson álló méretet, például 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 vagy 1300x530-533, és a {{ui:wheel.scale}} beállításnál válaszd ki a modelled méretarányát 1:5-től 1:160-ig, vagy adj meg sajátot. A kettőből a program kiszámolja a méreteket milliméterben. A mezőt üresen is hagyhatod, és magad írhatod be ezeket: {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} és {{ui:wheel.flange}}. A mintázat, az agy és a többi részlet a mérettel együtt nő és csökken.
+- **Abroncs és felni készletként:** a {{ui:wheel.addRim}} gomb az abroncsnál, illetve a {{ui:wheel.addTyre}} gomb a felninél azonos méretekkel a helyére teszi a másik részt. A {{ui:wheel.play}} beállítás a kettő közötti rés (kezdetnek 0,15 mm). Nyomtasd ki őket külön, vagy csoportosítsd egy darabbá. Egy darabhoz állítsd a hézagot kicsivel nulla alá, hogy a kettő átfedje egymást.
+- **Keresztmetszet:** a {{ui:tyre.treadWidth}}, a {{ui:tyre.crown}}, a {{ui:tyre.shoulder}} és az {{ui:tyre.sidewall}} beállítás a lapos autógumitól a kerek ballonos abroncsig viszi az abroncsot. Az {{ui:tyre.hollow}} kapcsoló a {{ui:tyre.wall}} beállítással üreges abroncsot készít rugalmas filamenthez.
+- **Mintázat:** a {{ui:tyre.tread}} lista országúti mintát, bordákat, slicket, terepblokkokat, sár- és katonai blokkokat, V alakban álló blokkokat, traktorkörmöket és bütyköket kínál. Állítsd be ezeket: {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} és {{ui:tyre.treadWrap}}. A {{ui:tyre.treadFlip}} kapcsoló megfordítja a mintát a jármű másik oldalán lévő kerékhez.
+- **Oldalfal:** a {{ui:tyre.text}} mező saját kiemelkedő feliratot tesz a külső oldalfalra. A {{ui:tyre.rings}} és a {{ui:tyre.ribs}} beállítás gyűrűket és rövid bordák gyűrűjét adja hozzá. A {{ui:tyre.innerSide}} kapcsoló mindhármat a belső oldalfalra is felteszi.
+- **Felni:** a {{ui:rim.style}} beállítás küllőket vagy tárcsát ad. Állítsd be ezeket: {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} és {{ui:rim.spokeSplit}}, acélfelnihez pedig ezt: {{ui:rim.holes}}. A {{ui:rim.dish}} beállítás mélyágyas felnit ad, a {{ui:rim.ring}} beállítás pedig beadlock gyűrűt vagy teherautó-felni zárógyűrűjét.
+- **Agy és tengely:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} az {{ui:rim.boltCircle}} beállítás szerinti körön csavarfejként vagy lyukként, {{ui:rim.cap}}, valamint {{ui:rim.axle}} kerek, D alakú, négyzetes vagy hatszögű tengelyhez, a {{ui:rim.axlePlay}} beállítással. A 12 mm-es hatszög illik az 1:10-es RC-autók kerékmenesztőire.
+
+**Nyomtatás:** az abroncsot fektetve nyomtasd. Az {{ui:tyre.treadChamfer}} kapcsoló minden mintablokk alját 45°-ban ferdére vágja, így a mintázathoz nem kell támasz, a belső oldalfal pedig sima marad, így az abroncs laposan fekszik a tárgyasztalon. Gyantanyomtatóhoz kapcsold ki a ferdítést. A kerek oldalfalú abroncs keskeny gyűrűn nyugszik, és támasz kell az alsó oldalfala alá. A felni peremei is 45°-ban lejtenek. A lapos közepű felni elejével lefelé, támasz nélkül nyomtatható. A beállítások alatt a panel kiírja, ha egy abroncshoz vagy felnihez támasz kell.
+
+Mindkettő pontos CAD-test a STEP-exporthoz. A 600-nál több mintablokkal vagy 16 betűnél hosszabb felirattal készülő abroncs ehelyett finom hálóként épül fel. Egy pontos abroncs STEP-fájlja nagy, körülbelül 10–40 MB, mert minden blokknak saját lapjai vannak.
 
 ## Előlap-skála
 

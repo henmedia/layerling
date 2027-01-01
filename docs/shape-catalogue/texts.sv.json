@@ -239,6 +239,14 @@
   "about": "Ett glidlager i vanliga kullagerstorlekar: två ringar utan kulor, utskrivna på plats, som vrids i varandra.",
   "example": "Ett utskrivet 608 för att snurra en spole på en 8 mm stång."
  },
+ "tyre": {
+  "about": "Ett däck till en modellbil, lastbil eller traktor, med mått utifrån en verklig däckdimension och en skala, och med flera mönster att välja mellan.",
+  "example": "Ett terrängdäck 335/80 R20 i skala 1:16 till en modellastbil."
+ },
+ "rim": {
+  "about": "En fälg som passar till däcket: ekrar eller skiva, med nav, bultar och hål för axeln.",
+  "example": "En femekrad fälg med en sexkant på 12 mm till en RC-bil."
+ },
  "stepperMotor": {
   "about": "En NEMA 17-motor i verklig storlek.",
   "example": "Konstruera motorfästet till en skrivare."

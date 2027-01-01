@@ -141,6 +141,8 @@ Jede Form mit allen Einstellungen, ihren Bereichen und ihrer Wirkung steht auße
 | {{ui:shape.latch}} | Ein äußerer Kistenverschluss aus zwei Wandstiften und einem aufsteckbaren Bügel. Über {{ui:prop.snapFitPart}} platzierst du beide zusammen oder getrennt, und {{ui:prop.latchSpacing}} passt ihn an die Trennfuge an. |
 | {{ui:shape.rib}} | Eine gerade Rippe oder dreieckige Eckstütze, die dünne Wände und Böden versteift. {{ui:prop.ribFoot}} ergänzt eine breitere Grundplatte für sicheren Halt auf dem Druckbett. |
 | {{ui:shape.panelScale}} | Teilstriche und aufrechte Zahlen für Frontplatten als {{ui:panelScale.type.dial}} oder {{ui:panelScale.type.linear}} unter {{ui:panelScale.type}}. Als {{ui:inspector.hole}} geschaltet wird sie vertieft, und {{ui:panelScale.addShaftHole}} bzw. {{ui:panelScale.addSliderSlot}} legt die passende Aussparung an. |
+| {{ui:shape.tyre}} | Ein Reifen für Modellautos, Lkw und Traktoren. Wähle eine {{ui:wheel.preset}} oder tippe eine echte {{ui:wheel.designation}} und einen {{ui:wheel.scale}} ein, dann stellst du den Querschnitt, das {{ui:tyre.tread}} und die {{ui:tyre.text}} ein. {{ui:wheel.addRim}} legt die Felge hinein, die dazu passt. |
+| {{ui:shape.rim}} | Die Felge für einen Reifen mit denselben Maßen, mit Speichen oder Scheibe unter {{ui:rim.style}}, einer Nabe mit {{ui:rim.bolts}} und {{ui:rim.cap}} und einer {{ui:rim.axle}} für eine runde, D-förmige, vierkantige oder sechskantige Achse. {{ui:wheel.addTyre}} legt den Reifen darauf, der dazu passt. |
 
 **{{ui:library.section.mechanics}}**
 
@@ -933,6 +935,23 @@ Wenn du eine Einstellung änderst, bleibt das obere Ende an seinem Platz. Änder
 Um im Editor eine Bahn zu bauen, schiebe das obere Ende des nächsten Teils an das untere Ende des vorigen, auf gleicher Höhe. Die Murmelbahn ist ein exakter Körper: Du kannst ihre Kanten verrunden, und der STEP-Export schreibt sie als solchen.
 
 ![Murmelbahnen: eine Gerade mit runder Rinne, eine mit flachem Boden, eine Kurve und eine Spirale.](shot:marble-track)
+
+## Reifen und Felgen
+
+{{ui:shape.tyre}} und {{ui:shape.rim}} unter {{ui:library.section.mechanics}} sind zwei Formen, die zueinander passen: für Modellautos, Lkw und Traktoren und für kleine eigene Räder. Beide liegen flach, die Achse zeigt nach oben und die Außenseite des Rads liegt oben.
+
+- **Mit einer Vorlage beginnen:** {{ui:wheel.preset}} bietet sieben fertige Räder: {{ui:wheel.preset.car}}, {{ui:wheel.preset.offRoad}}, {{ui:wheel.preset.tractor}}, {{ui:wheel.preset.truck}}, {{ui:wheel.preset.balloon}}, {{ui:wheel.preset.buggy}} und {{ui:wheel.preset.slick}}. Eine Vorlage setzt alle Einstellungen, und Reifen und Felge derselben Vorlage passen zusammen.
+- **Größe von einem echten Reifen:** Tippe bei {{ui:wheel.designation}} die Größe ein, die auf einem echten Reifen steht, zum Beispiel 205/55 R16, 31x10.5 R15, 335/80 R20, 7.50-16 oder 1300x530-533, und wähle den {{ui:wheel.scale}} deines Modells, von 1:5 bis 1:160 oder einen eigenen. Aus beidem werden die Maße in Millimetern berechnet. Du kannst das Feld auch leer lassen und {{ui:wheel.diameter}}, {{ui:wheel.width}}, {{ui:wheel.rim}}, {{ui:wheel.rimWidth}} und {{ui:wheel.flange}} selbst eintippen. Profil, Nabe und die anderen Details wachsen und schrumpfen mit der Größe.
+- **Reifen und Felge als Satz:** {{ui:wheel.addRim}} beim Reifen oder {{ui:wheel.addTyre}} bei der Felge legt das andere Teil mit denselben Maßen an seinen Platz. {{ui:wheel.play}} ist der Abstand zwischen beiden (am Anfang 0,15 mm). Drucke sie einzeln oder gruppiere sie zu einem Teil. Für ein Teil stellst du das Spiel etwas unter null, dann überlappen sich beide.
+- **Querschnitt:** {{ui:tyre.treadWidth}}, {{ui:tyre.crown}}, {{ui:tyre.shoulder}} und {{ui:tyre.sidewall}} führen vom flachen Autoreifen bis zum runden Ballonreifen. {{ui:tyre.hollow}} mit {{ui:tyre.wall}} ergibt einen hohlen Reifen für biegsames Filament.
+- **Profil:** {{ui:tyre.tread}} bietet Straßenprofil, Rillen, Slick, Gelände-Blöcke, Matsch- und Militär-Blöcke, Blöcke in V-Form, Traktor-Stollen und Noppen. Stelle {{ui:tyre.treadCount}}, {{ui:tyre.treadDepth}}, {{ui:tyre.groove}}, {{ui:tyre.treadRows}}, {{ui:tyre.treadAngle}} und {{ui:tyre.treadWrap}} ein. {{ui:tyre.treadFlip}} dreht das Muster um, für das Rad auf der anderen Seite des Fahrzeugs.
+- **Seitenwand:** {{ui:tyre.text}} setzt eine eigene erhabene Schrift auf die äußere Seitenwand. {{ui:tyre.rings}} und {{ui:tyre.ribs}} fügen Ringe und einen Ring aus kurzen Rippen hinzu. {{ui:tyre.innerSide}} setzt alle drei auch auf die innere Seitenwand.
+- **Felge:** {{ui:rim.style}} ist Speichen oder Scheibe. Stelle {{ui:rim.spokes}}, {{ui:rim.spokeWidth}}, {{ui:rim.spokeTaper}}, {{ui:rim.spokeTwist}} und {{ui:rim.spokeSplit}} ein oder {{ui:rim.holes}} für eine Stahlfelge. {{ui:rim.dish}} ergibt eine Tiefbettfelge, {{ui:rim.ring}} einen Beadlock-Ring oder den Sprengring einer Lkw-Felge.
+- **Nabe und Achse:** {{ui:rim.hub}}, {{ui:rim.bore}}, {{ui:rim.bolts}} auf einem {{ui:rim.boltCircle}} als Schraubenköpfe oder Löcher, eine {{ui:rim.cap}} und eine {{ui:rim.axle}} für eine runde, D-förmige, vierkantige oder sechskantige Achse mit {{ui:rim.axlePlay}}. Ein Sechskant mit 12 mm passt auf die Radmitnehmer von RC-Autos im Maßstab 1:10.
+
+**Drucken:** Drucke den Reifen liegend. {{ui:tyre.treadChamfer}} schrägt die Unterseite jedes Profilblocks um 45° ab, so braucht das Profil keine Stützen, und die innere Seitenwand bleibt glatt, damit der Reifen flach auf der Platte liegt. Schalte die Schräge für einen Harzdrucker aus. Ein Reifen mit runden Seitenwänden liegt auf einem schmalen Ring auf und braucht Stützen unter der unteren Seitenwand. Auch die Ränder der Felge sind 45° schräg. Eine Felge mit flacher Felgenmitte druckt mit der Vorderseite nach unten ohne Stützen. Unter den Einstellungen steht, wann ein Reifen oder eine Felge Stützen braucht.
+
+Beide sind exakte CAD-Körper für den STEP-Export. Ein Reifen mit mehr als 600 Profilblöcken oder mehr als 16 Buchstaben Schrift wird stattdessen als feines Netz gebaut. Die STEP-Datei eines exakten Reifens ist groß, etwa 10 bis 40 MB, weil jeder Block eigene Flächen hat.
 
 ## Skala
 
