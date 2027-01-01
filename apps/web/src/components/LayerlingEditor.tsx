@@ -29339,6 +29339,7 @@ export function LayerlingEditor({
         if (asked && wantedHoles !== null) throw new Error("drilling_jig takes spots (new ones) or holes (the ones the face has), not both");
         const { point, normal, given } = mcpFaceSpot(target, params, "drilling_jig");
         const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceHistoryJump = historyJumpRef.current;
         const triangles = await faceReadPositionsOffThread(target, geometryAbortRef.current?.signal);
         const read = readHolePatternFace(triangles, point, normal);
         if (!read.ok) throw new Error(read.reason === "curved" ? "That face is curved but not a round wall; drilling_jig needs a flat face or the outside wall of a cylinder or tube" : "drilling_jig found no face there");
@@ -29366,6 +29367,10 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
         const report = mcpDrillJigReport(plan, settings, places.map((at) => spotWorkplane(face, at)), sizes);
         if (dryRun) return { made: false, ...report };
+        // Undone while the face was read: as in placeTestPiece, the jig leaves the steps to redo.
+        if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) {
+          throw new Error("The design was changed by an undo while the jig was made; run the command again");
+        }
         const targetFingerprint = projectShapesFingerprint([target]);
         const targetChanged = () => {
           const live = findShape(target.id);

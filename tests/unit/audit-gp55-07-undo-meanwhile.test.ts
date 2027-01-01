@@ -99,12 +99,12 @@ describe("what is being made while Undo is pressed", () => {
 });
 
 describe("an assistant's drilling jig for a part changed meanwhile", () => {
-  const jig = (meanwhile: (made: Design) => void) => {
+  const jig = (meanwhile: (made: Design) => void, whileReading: (made: Design) => void = () => undefined) => {
     const made = design();
     const face = { middle: 1 };
     return { made, done: run(`return (async () => { ${between('if (command.action === "drilling_jig") {', 'if (command.action === "magnet_pocket") {')} })();`, {
       ...made.scope, command: { action: "drilling_jig" }, params: {}, mcpTargetShape: () => made.shapesRef.current[0], isNonSolidShape: () => false,
-      findShape: (id: string) => made.shapesRef.current.find((shape) => shape.id === id), readMcpDrillJig: () => ({ settings: {}, holes: true }), mcpFaceSpot: () => ({ given: true }),
+      findShape: (id: string) => made.shapesRef.current.find((shape) => shape.id === id), faceReadPositionsOffThread: async () => { whileReading(made); }, readMcpDrillJig: () => ({ settings: {}, holes: true }), mcpFaceSpot: () => ({ given: true }),
       readHolePatternFace: () => ({ ok: true, face }), holesInFace: () => [], holeSizesInFace: () => [{ diameter: 3, holes: [{ at: {} }] }], planDrillJig: () => ({}), mcpDrillJigReport: () => ({}),
       placeDrillJig: async (_face: unknown, _places: unknown, _settings: unknown, _middle: unknown, dropped?: () => boolean) => { meanwhile(made); return dropped?.() ? { error: "failed" } : { shape: { id: "jig" } }; },
       committedSummary: (shape: Body) => shape,
@@ -114,6 +114,12 @@ describe("an assistant's drilling jig for a part changed meanwhile", () => {
   it("makes no drilling jig for a face that was changed meanwhile, but does when another body was", async () => {
     await expect(jig((made) => { made.shapesRef.current = [{ id: "a", width: 9 }, made.shapesRef.current[1]]; }).done).rejects.toThrow("changed while the jig was made");
     await expect(jig((made) => { made.shapesRef.current = [made.shapesRef.current[0], { id: "b", width: 9 }]; }).done).resolves.toMatchObject({ made: true });
+  });
+
+  it("leaves the steps to redo after an Undo while the face is read", async () => {
+    const nothing = () => undefined;
+    await expect(jig(nothing, (made) => { made.historyJumpRef.current += 1; made.historyIndexRef.current -= 1; }).done).rejects.toThrow("run the command again");
+    await expect(jig(nothing, (made) => { undo(made); redo(made); }).done).resolves.toMatchObject({ made: true });
   });
 });
 
