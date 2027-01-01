@@ -282,7 +282,8 @@ function sliceWelded(welded: WeldedSectionMesh, axis: SectionPlaneAxis, offset: 
   const axisMax = bounds[component * 2 + 1];
   // A corner of a turned body lies on the plane only to rounding: within that it counts as on it, so a face in the
   // plane is cut whole or not at all. Taken corner by corner, half of its triangles were cut and half were not.
-  const level = offset - Math.max(ON_PLANE, 1e-7 * Math.max(Math.abs(axisMin), Math.abs(axisMax)));
+  // Never more than a hundredth of the body's own height, or a very thin one far out would be missed or cut beside it.
+  const level = offset - Math.min(Math.max(ON_PLANE, 1e-7 * Math.max(Math.abs(axisMin), Math.abs(axisMax))), (axisMax - axisMin) * 0.01);
   if (level <= axisMin || level > axisMax) return [];
   const slabs = axisSlabsFor(welded, component);
   if (slabs && (level <= slabs.min || level > slabs.max)) return [];

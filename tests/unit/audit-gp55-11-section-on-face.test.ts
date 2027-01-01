@@ -51,4 +51,17 @@ describe("a section exactly on a face", () => {
       expect(v).toBeLessThanOrEqual(10.001);
     }
   });
+
+  it("cuts a very thin body, also far out, between its faces and not above them", () => {
+    const sheet = (bottom: number, top: number): SectionMesh => {
+      const position = new THREE.BoxGeometry(10, 1, 10).toNonIndexed().getAttribute("position");
+      const vertices = Array.from({ length: position.count }, (_, index): [number, number, number] => [position.getX(index), position.getY(index) > 0 ? top : bottom, position.getZ(index)]);
+      return { vertices, faces: Array.from({ length: position.count / 3 }, (_, index): [number, number, number] => [index * 3, index * 3 + 1, index * 3 + 2]) };
+    };
+    for (const [bottom, thick] of [[0, 0.0001], [0, 0.01], [100_000, 0.01], [-100_000, 0.01], [100_000, 0.2]]) {
+      const mesh = sheet(bottom, bottom + thick);
+      const loops = [-0.5, 0.05, 0.5, 0.99, 1.5].map((share) => sliceMeshContours(mesh, "y", bottom + thick * share).length);
+      expect(loops, `${thick} mm at ${bottom}`).toEqual([0, 1, 1, 1, 0]);
+    }
+  });
 });
