@@ -510,7 +510,7 @@ export function LightLettersPanel({ workspace, editing = null, selection, onTake
         </div>
         {slider("height", { label: t(settings.source === "outline" ? "lightLetters.outlineHeight" : "lightLetters.height"), hint: settings.source === "outline" ? "" : undefined, coarse: { step: 5, max: 300 } })}
         {settings.source === "text" ? slider("spacing", { label: t("prop.textSpacing"), hint: t("prop.textSpacingHint"), coarse: { step: 1, max: 60 }, percent: true }) : null}
-        {settings.source === "text" && settings.text.trim().includes("\n") ? choice(t("lightLetters.align"), t("textBlock.linesHint", { max: settings.text.split("\n").length }), "align", LIGHT_LETTER_ALIGNS, settings.align, (option) => t(`textBlock.align.${option}`), (align) => change({ align })) : null}
+        {settings.source === "text" && settings.text.trim().includes("\n") ? choice(t("lightLetters.align"), t("prop.textBlockAlignHint"), "align", LIGHT_LETTER_ALIGNS, settings.align, (option) => t(`textBlock.align.${option}`), (align) => change({ align })) : null}
         {slider("depth", { coarse: { step: 1, max: 60 } })}
         {slider("wall")}
         {plated ? null : slider("back", { coarse: { step: 0.2, max: 5 } })}
