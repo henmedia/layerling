@@ -31,6 +31,23 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   if (action === "jigsaw_puzzle" && params.tray !== true && given(params.trayLines)) {
     return "trayLines had no effect: it draws the cuts into the tray's floor, which is only made with tray: true.";
   }
+  if (action === "make_adapter") {
+    const joinA = params.joinA === "plug" || params.joinA === "sleeve" ? params.joinA : "none";
+    const joinB = params.joinB === "plug" || params.joinB === "sleeve" ? params.joinB : "none";
+    const pushesOn = joinA !== "none" || joinB !== "none";
+    const inside = params.inside === "wall" || params.inside === "openings" ? params.inside : "solid";
+    const notes: string[] = [];
+    if (!pushesOn) {
+      const idle = ["joinDepth", "joinGap", "joinWall"].filter((name) => given(params[name]));
+      if (idle.length) notes.push(`${idle.join(", ")} had no effect: they only apply when joinA or joinB is plug or sleeve.`);
+    } else if (given(params.joinWall) && inside === "solid" && joinA !== "sleeve" && joinB !== "sleeve") {
+      notes.push("joinWall had no effect: a solid plug has no wall of its own (it applies to a sleeve, or to a plug with a passage).");
+    }
+    if (joinA !== "none" && joinB !== "none" && typeof params.reach === "number" && params.reach > 0) {
+      notes.push("reach had no effect: an end that pushes on begins at the body, not inside it.");
+    }
+    if (notes.length) return notes.join(" ");
+  }
   if (action === "create_shape" || action === "update_object") {
     const notes: string[] = [];
     const shape = shapes.find((candidate) => candidate.id === object?.id);
