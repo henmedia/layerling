@@ -33153,6 +33153,8 @@ export function LayerlingEditor({
         const source = currentShapes().filter((shape) => ids.includes(shape.id));
         if (source.some((shape) => !clearanceSourceShapes([shape]).length)) throw new Error("fit_piece needs two visible solid bodies");
         const around = clearanceSurroundings(source, currentShapes());
+        const sourceProjectId = projectInfoRef.current.projectId;
+        const sourceFingerprint = projectShapesFingerprint(source);
         const result = await checkClearanceOffThread(source, { plateCenters: layerCheckPlateCenters(workspaceSettingsRef.current), lidMates: around.lidMates, looseHoles: around.looseHoles, leastLidGap: closedLidLeastGap(getPrinterPlay()) });
         const key = fitPairKey(result, ids);
         if (!key) {
@@ -33161,6 +33163,8 @@ export function LayerlingEditor({
         const pair = fitPairOf(result, key)!;
         const made = await fitPieceOffThread([...source, ...around.all], pair, { size: params.size as number | undefined, make: true });
         if (made.refused !== null) throw new Error(fitPieceRefusalText(made.refused));
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("Another project was opened; run the command again");
+        if (projectShapesFingerprint(currentShapes().filter((shape) => ids.includes(shape.id))) !== sourceFingerprint) throw new Error("The objects were changed while the pieces were cut; run the command again");
         const placed = placeFitPieces(made.pieces!);
         if ("error" in placed) throw new Error(placed.error);
         return {

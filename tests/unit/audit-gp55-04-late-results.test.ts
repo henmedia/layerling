@@ -110,3 +110,33 @@ describe("light letters built while their body or sign is changed", () => {
     expect(beside.made.shapesRef.current.map((shape) => shape.id)).toEqual(["body", "sign", "new"]);
   });
 });
+
+describe("the pieces of a fit cut while the design goes on", () => {
+  const code = `return (async () => { ${between('if (command.action === "fit_piece") {', 'if (command.action === "check_layers") {')} })();`;
+  const fit = (meanwhile: (made: ReturnType<typeof design>) => void) => {
+    const made = design([{ id: "a", width: 10 }, { id: "b", width: 20 }, { id: "c", width: 30 }]);
+    let placed = 0;
+    return { placed: () => placed, done: run(code, {
+      ...made.scope, params: { ids: ["a", "b"] }, command: { action: "fit_piece" }, mcpObjectIds: (ids: string[]) => ids,
+      clearanceSourceShapes: (shapes: Body[]) => shapes, clearanceSurroundings: () => ({ all: [] }), fitPairKey: () => "a|b", fitPairOf: () => ({ gapMm: 0.2 }),
+      checkClearanceOffThread: async () => ({ notClosed: [] }),
+      fitPieceOffThread: async () => { meanwhile(made); return { refused: null, pieces: [{}, {}], size: 1, whole: 1, least: 1 }; },
+      placeFitPieces: () => { placed += 1; return { shapes: [] }; },
+    }) as Promise<unknown> };
+  };
+
+  it("does not lay them into another design", async () => {
+    const run = fit(({ projectInfoRef }) => { projectInfoRef.current = { projectId: "two" }; });
+    await expect(run.done).rejects.toThrow("Another project was opened");
+    expect(run.placed()).toBe(0);
+  });
+
+  it("does not lay them in for a part that was changed, but does when another body was", async () => {
+    const changed = fit(({ shapesRef }) => wider(shapesRef, "b"));
+    await expect(changed.done).rejects.toThrow("changed while the pieces were cut");
+    expect(changed.placed()).toBe(0);
+    const calm = fit(({ shapesRef }) => wider(shapesRef, "c"));
+    await calm.done;
+    expect(calm.placed()).toBe(1);
+  });
+});
