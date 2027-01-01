@@ -39,7 +39,7 @@ export const GUIDE_LANGUAGE_TEXTS = guideTexts.GUIDE_LANGUAGE_TEXTS;
 export const GUIDE_LANGUAGES = Object.fromEntries(
   LANGUAGE_CODES.map((code) => {
     const info = LANGUAGE_INFO[code];
-    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, forumUrl: info.communityUrl, ...GUIDE_LANGUAGE_TEXTS.en, ...GUIDE_LANGUAGE_TEXTS[code] }];
+    return [code, { dir: info.guideDir, htmlLang: info.htmlLang, quotes: info.quotes, ...GUIDE_LANGUAGE_TEXTS.en, ...GUIDE_LANGUAGE_TEXTS[code] }];
   }),
 );
 
@@ -966,7 +966,6 @@ th { color: var(--muted); font-size: 12px; letter-spacing: 0.06em; text-transfor
 .cards a:hover { border-color: var(--accent); }
 .cards b { display: block; margin-bottom: 2px; }
 .cards span { color: var(--muted); font-size: 14px; line-height: 1.45; display: block; }
-footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: var(--muted); font-size: 14px; }
 .site-footer { max-width: 1100px; margin: 0 auto; padding: 14px 16px 40px; border-top: 1px solid var(--edge); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; color: var(--muted); font-size: 13px; font-weight: 700; }
 .site-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .site-footer .trademark { flex: 1 0 100%; margin: 0; font-size: 12px; font-weight: 500; line-height: 1.45; }
@@ -1039,7 +1038,7 @@ footer.note { max-width: 1100px; margin: 0 auto; padding: 0 16px 12px; color: va
   h2, h3, h4 { break-after: avoid; }
   figure, table, pre, aside.tip, .tool-card { break-inside: avoid; }
   figure img { max-height: 120mm; width: auto; max-width: 100%; }
-  .print-all .site-footer, .print-all footer.note { display: none; }
+  .print-all .site-footer { display: none; }
   .print-chapter { margin-top: 0; padding-top: 0; border-top: 0; break-before: page; }
   .print-sheet-actions { display: none; }
   /* The table or shape sheet of a print button alone (#2297, #3194). */
@@ -1527,7 +1526,6 @@ function pageShell({ language, title, description, path, alternates, chapters, c
 ${body}
       </main>
     </div>
-    <footer class="note">${escapeHtml(strings.sourceNote)} <a href="${strings.forumUrl}" rel="noopener">${escapeHtml(strings.forum)}</a>.</footer>
     ${footer}
     <script>${editorButtonScript(strings)}</script>
     <script>${guideSearchScript()}</script>
