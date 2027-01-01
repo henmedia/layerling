@@ -762,7 +762,7 @@ export const settingEnums = {
   marbleTrackType: ["straight","curve"],
   marbleTrackFloor: ["round","flat"],
   marbleTrackTurn: ["left","right"],
-  towerPart: ["section","top","basePlate","topPlate"],
+  towerPart: ["section","top","basePlate","topPlate","wallBracket"],
   towerPlan: ["triangle","square"],
   towerBracing: ["rungs","cross","zigzag"],
   panelScaleType: ["dial","linear"],

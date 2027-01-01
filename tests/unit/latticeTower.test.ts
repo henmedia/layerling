@@ -5,7 +5,7 @@ import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { guideSectionForShape } from "@/lib/guideLinks";
-import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerScalePatch, latticeTowerSettings, withLatticeTowerScale, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
+import { isLatticeTowerChoice, LATTICE_TOWER_CHOICES, LATTICE_TOWER_KEYS, LATTICE_TOWER_LIMITS, LATTICE_TOWER_MAX_BAYS, LATTICE_TOWER_PARTS, latticeTowerLayout, latticeTowerNaturalSize, latticeTowerScalePatch, latticeTowerSettings, withLatticeTowerScale, type LatticeTowerFields, type LatticeTowerNumberKey } from "@/lib/latticeTower";
 import { latticeTowerSettingsPatch, latticeTowerUpdatePatch } from "@/lib/latticeTowerEdit";
 import { createLatticeTowerGeometry, latticeTowerTriangles } from "@/lib/latticeTowerGeometry";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
@@ -278,12 +278,12 @@ describe("the lattice tower's measures", () => {
 });
 
 describe("the lattice tower in a model scale (#3259)", () => {
-  const parts = (["section", "top", "basePlate", "topPlate"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
+  const parts = (["section", "top", "basePlate", "topPlate", "wallBracket"] as const).flatMap((towerPart) => (["triangle", "square"] as const).map((towerPlan) => ({ towerPart, towerPlan })));
   const at = (fields: LatticeTowerFields, ...scales: number[]) => scales.reduce<LatticeTowerFields>((now, scale) => ({ ...now, ...latticeTowerScalePatch(now, scale) }), fields);
 
   it("brings every measure of the real tower along, but not the play and the bolts", () => {
     const half = at({}, 20);
-    expect(half).toMatchObject({ towerScale: 20, towerFace: 15, towerLeg: 2, towerBrace: 0.8, towerHeight: 60, towerBay: 15, towerEnd: 3, towerTaper: 12, towerPlate: 1.5, towerMargin: 4, towerPipe: 3, towerPipeWall: 0.8, towerPipeLength: 8, towerPin: 1, towerPinLength: 3 });
+    expect(half).toMatchObject({ towerScale: 20, towerReach: 20, towerBracketHeight: 3, towerFace: 15, towerLeg: 2, towerBrace: 0.8, towerHeight: 60, towerBay: 15, towerEnd: 3, towerTaper: 12, towerPlate: 1.5, towerMargin: 4, towerPipe: 3, towerPipeWall: 0.8, towerPipeLength: 8, towerPin: 1, towerPinLength: 3 });
     for (const key of ["towerPlay", "towerBolt", "towerMinRod", "towerPart"] as const) expect(half).not.toHaveProperty(key);
     expect(latticeTowerScalePatch({ towerHeight: 90 }, 10)).toEqual({ towerScale: 10 });
   });
@@ -303,17 +303,20 @@ describe("the lattice tower in a model scale (#3259)", () => {
 
   it.each([45, 87, 120, 160])("builds every part at 1:%i as one closed body, with the same legs and pins", (scale) => {
     for (const towerPlan of ["triangle", "square"] as const) {
-      const legs = new Set<string>();
-      for (const towerPart of ["section", "top", "basePlate", "topPlate"] as const) {
+      const legs = new Set<number>();
+      const pins = new Set<number>();
+      for (const towerPart of LATTICE_TOWER_PARTS) {
         const fields = at({ towerPart, towerPlan }, scale);
         const name = JSON.stringify(fields);
         const solid = solidOf(latticeTowerTriangles(fields));
         expect(solid.status(), name).toBe("NoError");
         expect(solid.decompose().length, name).toBe(1);
         const layout = latticeTowerLayout(fields);
-        legs.add(JSON.stringify([layout.legRadius, layout.pins?.radius ?? 0]));
+        legs.add(layout.legRadius);
+        // The wall bracket goes round the legs and has no pins.
+        if (towerPart !== "wallBracket") pins.add(layout.pins?.radius ?? 0);
       }
-      expect(legs.size, `${scale} ${towerPlan}`).toBe(1);
+      expect([legs.size, pins.size], `${scale} ${towerPlan}`).toEqual([1, 1]);
     }
   });
 
