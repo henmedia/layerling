@@ -12,7 +12,7 @@ import { PIPE_FITTING_KEYS, pipeFittingFieldsOf, pipeFittingHasBranch, pipeFitti
 import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
-import { channelDovetailPlan } from "@/lib/uChannelDovetail";
+import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
 import { gemstoneLayout } from "@/lib/gemstone";
@@ -241,14 +241,23 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
     }
     // The dovetail ends as built: none on another profile or where the channel has no room for them.
     const dovetail = channelDovetailPlan(bentTubeSettings(shape));
+    const branch = channelBranchPlan(bentTubeSettings(shape));
     if (dovetail.mode !== "none") {
       settings.channelDovetail = dovetail.mode;
       // Only a socket carries the gap.
-      if (dovetail.mode === "end") delete settings.channelDovetailGap;
+      if (dovetail.mode === "end" && branch.end !== "socket") delete settings.channelDovetailGap;
       else settings.channelDovetailGap = dovetail.gap;
     } else {
       delete settings.channelDovetail;
-      delete settings.channelDovetailGap;
+      if (branch.end === "socket") settings.channelDovetailGap = dovetail.gap;
+      else delete settings.channelDovetailGap;
+    }
+    if (branch.end) {
+      settings.channelBranch = branch.end;
+      settings.channelBranchLength = branch.branchLength;
+    } else {
+      delete settings.channelBranch;
+      delete settings.channelBranchLength;
     }
   }
   // So do a corrugated sheet and a profile bar: the stored measures may be more than the section takes.

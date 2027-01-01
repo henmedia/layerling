@@ -111,6 +111,10 @@
   "about": "Egyenes szakaszokból álló cső, közöttük hajlításokkal.",
   "example": "Kampó vagy kábelvezető."
  },
+ "channelTee": {
+  "about": "T alakú elágazás kábel- vagy LED-csatornához, a hajlított cső U-csatornájából.",
+  "example": "Elágazás, ahol egy LED-szalag lefordul egy polc mentén."
+ },
  "pipeFitting": {
   "about": "Könyök, toldó, T-idom vagy Y-idom, a végeken tokkal vagy csonkkal.",
   "example": "Két porelszívó tömlő összekötése."

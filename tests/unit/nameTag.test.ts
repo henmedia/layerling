@@ -292,8 +292,8 @@ describe("finding the name tag (#215)", () => {
     // seat (Discussion #2482), the Joiner and the Edge Joiner (Discussion #2533) and the Snap Peg (Discussion #2921) after the Nordic Hook and the Washer (Discussion #2556) the VESA plate for 100 mm after the one for 75, the Rope pulley and the Worm gear set (Discussion #2603) and the energy chain (Discussion #2032) are the library's twenty-eight entries
     // beyond the kinds, plus the thread
     // insert, magnet pocket and drilling jig tools, the light letters and the roof (#1931), and the building parts' eight further styles. The double
-    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more, the stepper motor another, and the linear rail one more.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 76);
+    // countersink is not listed on its own (#621): one entry less. The building bricks add thirty-five more sizes, types and parts (six fewer since Discussion #1865). The French cleat (Discussion #1625) is one more, the stepper motor another, and the linear rail one more. The channel T piece after the bent tube is another.
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 77);
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

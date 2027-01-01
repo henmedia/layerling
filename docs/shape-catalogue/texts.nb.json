@@ -111,6 +111,10 @@
   "about": "Et rør av rette stykker med bøyer mellom.",
   "example": "En krok eller en kabelføring."
  },
+ "channelTee": {
+  "about": "En T-formet avgrening for en kabel- eller LED-kanal, laget med det bøyde rørets U-kanal.",
+  "example": "En forgrening der en LED-stripe svinger av langs en hylle."
+ },
  "pipeFitting": {
   "about": "Bend, skjøtemuffe, T-rør eller grenrør, med muffer eller tapper i endene.",
   "example": "Koble sammen to slanger til sponavsug."

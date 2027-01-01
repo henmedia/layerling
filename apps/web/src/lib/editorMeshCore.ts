@@ -1150,6 +1150,8 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         bellClearance: shape.bellClearance,
         channelDovetail: shape.channelDovetail,
         channelDovetailGap: shape.channelDovetailGap,
+        channelBranch: shape.channelBranch,
+        channelBranchLength: shape.channelBranchLength,
         bellCut: shape.bellCut,
       });
       break;

@@ -1229,7 +1229,7 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     : piece.kind === "revolved"
       ? { kind: "revolved", frame: piece.frame, length: piece.length, outer: piece.outer, ...(piece.inner ? { inner: piece.inner } : {}) }
       : piece.kind === "faces"
-        ? { kind: "faces", frame: piece.frame, length: piece.length, faces: piece.faces }
+        ? { kind: "faces", frame: piece.frame, length: piece.length, faces: piece.faces, ...(piece.arcs ? { arcs: piece.arcs } : {}), ...(piece.turned ? { turned: piece.turned } : {}) }
       : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
   if (!path.length) return null;
   const length = settings.segments.reduce((total, segment) => total + segment.length + (Math.abs(segment.bendAngle) * Math.PI / 180) * segment.bendRadius, 0);

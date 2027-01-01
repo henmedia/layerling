@@ -101,6 +101,7 @@ layerling 里的每个零件都从一个形状开始。用这些形状，你可�
 | {{ui:shape.loft}} | 在两个不同轮廓之间平滑过渡的造型，比如方转圆气管接头。设置{{ui:prop.loftWall}}可变成空心风道，开启{{ui:prop.loftSmooth}}可得到柔和的S形曲线。 |
 | {{ui:shape.tube}} | 圆形、方形、六边形或八边形截面的直空心管或轴套。在{{ui:prop.outerDiameter}}、{{ui:prop.innerDiameter}}和{{ui:prop.bentTubeWall}}中任意输入两项，第三项会自动算出。 |
 | {{ui:shape.bentTube}} | 最多由12段直管和弯头拼接而成的管道或U型槽，适合风道与走线。U型槽还可以配上{{ui:prop.uChannelLid}}。 |
+| {{ui:shape.channelTee}} | 带侧分支和燕尾端的 U 形槽，可扣到其他槽上。在直的 U 形槽上开启{{ui:prop.channelBranch}}可得到同样的零件。 |
 | {{ui:shape.pipeFitting}} | 用于排烟、集尘和软管转接的弯头（15° 至 180°）、直通接头、三通或 Y 形三通（30° 至 60°），各端可自由选择承口（{{ui:pipeFitting.connection.socket}}）或插口（{{ui:pipeFitting.connection.spigot}}）及尺寸。 |
 | {{ui:shape.vase}} | 可自定义轮廓、棱肋、扭转和表面纹理的花瓶或收纳篮器型。开启{{ui:prop.vaseVaseMode}}即可用单壁螺旋花瓶模式打印。 |
 | {{ui:vase.purposePot}} | 底部带有{{ui:prop.vaseDrainHoles}}的花盆，还可根据需要配上尺寸匹配的{{ui:prop.vaseSaucer}}、内胆盆或壁挂支架。 |

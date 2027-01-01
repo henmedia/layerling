@@ -357,9 +357,17 @@ function sweptSolid(cad: OcctKernel, face: ShapeHandle, profile: CadModifierProf
     path.forEach((piece, index) => {
       if (piece.kind === "faces") {
         // Already without the section it goes on from: its flat faces are sewn on as they are.
-        piece.faces.forEach((corners) => {
-          const points = corners.map(([x, y, z]) => ({ x, y, z }));
-          kept.push(own(cad.makeFace(own(cad.makeWire(points.map((point, corner) => own(cad.makeLineEdge(point, points[(corner + 1) % points.length]))))))));
+        const at = ([x, y, z]: V3) => ({ x, y, z });
+        piece.faces.forEach((corners, face) => {
+          const points = corners.map(at);
+          kept.push(own(cad.makeFace(own(cad.makeWire(points.map((point, corner) => {
+            const next = points[(corner + 1) % points.length];
+            const middle = piece.arcs?.[face]?.[corner];
+            return own(middle ? cad.makeArcEdge(point, at(middle), next) : cad.makeLineEdge(point, next));
+          }))))));
+        });
+        piece.turned?.forEach(({ a, b, center, axis, angle }) => {
+          kept.push(own(cad.revolve(own(cad.makeLineEdge(at(a), at(b))), { point: at(center), direction: at(axis) }, angle)));
         });
         return;
       }

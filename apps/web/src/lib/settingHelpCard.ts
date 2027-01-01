@@ -352,6 +352,8 @@ export const DEFAULT_PROPERTY_HINT_KEYS: Partial<Record<string, MessageKey>> = {
   bellClearance: "prop.bellClearanceHint",
   channelDovetail: "prop.channelDovetailHint",
   channelDovetailGap: "prop.channelDovetailGapHint",
+  channelBranch: "prop.channelBranchHint",
+  channelBranchLength: "prop.channelBranchLengthHint",
   honeycombCellSize: "prop.honeycombCellSizeHint",
   honeycombWallThickness: "prop.honeycombWallThicknessHint",
   honeycombFrameWidth: "prop.honeycombFrameWidthHint",

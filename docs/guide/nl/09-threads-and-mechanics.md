@@ -156,6 +156,8 @@ Het profiel {{ui:bentTube.profileUChannel}} is een open goot voor een ledstrip, 
 
 {{ui:prop.channelDovetail}}: Klikt goten aan de uiteinden in elkaar: het begin krijgt een uitsparing in de bodem, het einde een staart die van boven in de uitsparing van de volgende goot valt. De buitenkant blijft glad en beide printen liggend zonder support. Een uitsparing heeft 18,5 mm rechte goot nodig aan het begin, een staart 9 mm aan het einde. {{ui:prop.channelDovetailGap}}: Ruimte per kant rond de staart: minder zit strakker, meer zit losser. Alleen de uitsparing verandert, dus elke staart past.
 
+{{ui:prop.channelBranch}}: Laat uit het midden van deze goot een tweede haaks vertrekken, als T-stuk. De aftakking eindigt glad, met een uitsparing of met een staart, en het deksel volgt. Spiegel de vorm voor de andere kant. {{ui:prop.channelBranchLength}}: Van het midden van de goot tot de opening van de aftakking.
+
 Bij een ronde buis met ronde opening verwijdt {{ui:prop.bellEnd}} het begin, het einde of beide tot een schuifmof voor een andere buis met dezelfde buitendiameter, met {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (vanuit de gemeten printerspeling) en een 45°-aanslagkegel binnenin. De mof zit in het rechte uiteinde en bij {{ui:prop.tubeBoreHole}} snijdt de bredere opening mee. Met de mof omlaag zijn geen steunen nodig dankzij de 45°-kegel (bovenaan print ook); maak eerst een korte proefprint — geprinte verbindingen zijn niet gegarandeerd luchtdicht.
 
 ## Buiskoppelingen

@@ -313,7 +313,12 @@ import {
   normalizeBentTubeInnerProfile,
   normalizeBentTubeProfile,
   normalizedBentTubeFields,
+  normalizeBentTubeProfileWidth,
+  normalizeBentTubeSize,
+  bentTubeSettings,
+  type BentTubeShapeFields,
 } from "@/lib/bentTubeGeometry";
+import { channelBranchPlan, DEFAULT_CHANNEL_BRANCH_LENGTH } from "@/lib/uChannelDovetail";
 import { DEFAULT_WASHER_SIZE, washerTubeFields } from "@/lib/washerSizes";
 import { getLanguage, t, translate, type MessageKey } from "@/lib/i18n";
 import type { Language } from "@/lib/languages";
@@ -704,6 +709,35 @@ export const lampshadeAsset: ToolbarShapeAsset = {
   color: "#e9dfc8",
 };
 /**
+ * A T piece for cable and LED channels: the bent tube as a straight U channel with a side branch and dovetail ends,
+ * an entry of its own right after the bent tube, so it is found by what one wants to make.
+ */
+export const channelTeeAsset: ToolbarShapeAsset = {
+  id: "channelTee",
+  name: "Channel T piece",
+  src: "assets/editor/shape-icons-gray/channelTee.png",
+  menuIcon: "assets/editor/shape-icons-gray/channelTee.png",
+  kind: "bentTube",
+  color: "#b5651d",
+};
+/** What the entry starts with; the size and the wall are those saved for a U channel, so that it fits one's own channels. */
+function channelTeeStart(saved: ShapeCustomization): BentTubeShapeFields {
+  const own = saved.bentTubeProfile === "uChannel" ? saved : {};
+  const width = normalizeBentTubeProfileWidth(own.bentTubeProfileWidth, normalizeBentTubeSize(own.bentTubeSize));
+  // A thick wall takes wider roundings inside the corners, so more length too.
+  const { minBranchLength } = channelBranchPlan(bentTubeSettings({
+    bentTubeProfile: "uChannel", bentTubeSize: own.bentTubeSize, bentTubeProfileWidth: own.bentTubeProfileWidth, bentTubeWall: own.bentTubeWall, bentTubeQuality: saved.bentTubeQuality,
+  }));
+  const reach = Math.max(DEFAULT_CHANNEL_BRANCH_LENGTH, Math.ceil(width / 2 + 15), Math.ceil(minBranchLength));
+  return {
+    bentTubeProfile: "uChannel", bentTubeSize: own.bentTubeSize, bentTubeProfileWidth: own.bentTubeProfileWidth, bentTubeWall: own.bentTubeWall,
+    bentTubeQuality: saved.bentTubeQuality, channelDovetailGap: own.channelDovetailGap,
+    // Its ends as a T piece saved as default had them; a plain channel saved so says nothing about them.
+    channelDovetail: own.channelBranch ? own.channelDovetail : "both",
+    channelBranch: own.channelBranch ?? "tail", channelBranchLength: own.channelBranchLength ?? reach, bentTubeSegments: [{ length: 2 * reach, bendAngle: 0, bendRadius: 0, roll: 0 }],
+  };
+}
+/**
  * A flat washer to ISO 7089 (Discussion #2556): a straight tube started in M6 measures and marked as a washer,
  * shown in Connections beside the finishing washer so users looking for a washer find it there.
  */
@@ -969,7 +1003,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -2446,7 +2480,7 @@ export function makeShapeFromAsset(
   const threadFootprint = threadDefaults ? threadNaturalFootprint(threadDefaults) : null;
   // Ein gebogenes Rohr bekommt seinen Rahmen aus Profil und Segmenten. Ein
   // vorgegebenes Mass wuerde es nur verzerren.
-  const bentTube = asset.kind === "bentTube" ? normalizedBentTubeFields({
+  const bentTube = asset.id === channelTeeAsset.id ? normalizedBentTubeFields(channelTeeStart(customization)) : asset.kind === "bentTube" ? normalizedBentTubeFields({
     bentTubeProfile: customization.bentTubeProfile,
     bentTubeInnerProfile: customization.bentTubeInnerProfile,
     bentTubeSize: customization.bentTubeSize,
@@ -2458,6 +2492,7 @@ export function makeShapeFromAsset(
     bellClearance: customization.bellClearance,
     channelDovetail: customization.channelDovetail,
     channelDovetailGap: customization.channelDovetailGap,
+    // Not the branch: a branch saved as default is that of the T piece's own entry, and the bent tube starts with a bend.
   }) : null;
   const bentTubeFootprint = bentTube ? bentTubeNaturalDimensions(bentTube) : null;
   // A transition's frame is what its two ends need together (#188).

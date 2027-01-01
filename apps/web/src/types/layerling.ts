@@ -920,6 +920,9 @@ export type ShapeCustomization = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
+  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  channelBranch?: "plain" | "socket" | "tail";
+  channelBranchLength?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /** Hinge: the knuckles are at most this wide in mm and their number follows; left out, the count of `hingeKnuckles` stands (#907). */
@@ -2970,6 +2973,9 @@ export type WorkplaneShape = {
   channelDovetail?: "none" | "start" | "end" | "both";
   /** With channelDovetail only: the socket's room per side round the tail in mm (0 to 0.3). */
   channelDovetailGap?: number;
+  /** U channel only, a straight one: a side branch from its middle (a T piece), by what its end is, and how far it reaches from the middle. */
+  channelBranch?: "plain" | "socket" | "tail";
+  channelBranchLength?: number;
   /** T-Clip seat that cuts its own hole: how thick the part's wall is from the seat's back to its front, in mm (default 10). */
   tClipSeatWall?: number;
   /**

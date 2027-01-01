@@ -101,6 +101,7 @@ Cada forma com todos os ajustes, seus intervalos e efeitos também está no [cat
 | {{ui:shape.loft}} | Uma transição suave entre dois contornos diferentes, como de quadrado para redondo em adaptadores de mangueira. Defina {{ui:prop.loftWall}} para um duto oco e {{ui:prop.loftSmooth}} para uma curva em S. |
 | {{ui:shape.tube}} | Um tubo reto oco ou bucha com perfil redondo, quadrado, sextavado ou octogonal. Informe duas medidas entre {{ui:prop.outerDiameter}}, {{ui:prop.innerDiameter}} e {{ui:prop.bentTubeWall}} e a terceira acompanha. |
 | {{ui:shape.bentTube}} | Um tubo ou canaleta em U montada com até doze trechos retos e curvas para dutos e passagens de cabos. Uma canaleta em U também pode receber uma {{ui:prop.uChannelLid}}. |
+| {{ui:shape.channelTee}} | Uma canaleta em U com derivação e pontas em rabo de andorinha que encaixam em outras canaletas. {{ui:prop.channelBranch}} em uma canaleta em U reta dá a mesma peça. |
 | {{ui:shape.pipeFitting}} | Joelho (15° a 180°), luva, T ou Y (30° a 60°) para exaustão, coleta de pó e adaptadores de mangueira, com bolsa ({{ui:pipeFitting.connection.socket}}) ou ponta ({{ui:pipeFitting.connection.spigot}}) em qualquer medida. |
 | {{ui:shape.vase}} | Um recipiente com contorno próprio, nervuras, torção e padrões na superfície para vasos e cestos. Ative {{ui:prop.vaseVaseMode}} para imprimir em espiral de parede única. |
 | {{ui:vase.purposePot}} | Um vaso de planta com {{ui:prop.vaseDrainHoles}} no fundo e opção de {{ui:prop.vaseSaucer}} combinando, vaso interno ou suporte de parede. |

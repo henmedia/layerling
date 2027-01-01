@@ -111,6 +111,10 @@
   "about": "O țeavă din bucăți drepte cu coturi între ele.",
   "example": "Un cârlig sau un ghidaj de cabluri."
  },
+ "channelTee": {
+  "about": "O ramificație în T pentru un canal de cabluri sau LED, făcută din canalul U al tubului îndoit.",
+  "example": "O joncțiune unde o bandă LED cotește de-a lungul unui raft."
+ },
  "pipeFitting": {
   "about": "Cot, mufă, teu sau ramificație în Y, cu capete mufă sau nut.",
   "example": "Îmbinarea a două furtunuri de aspirare a prafului."

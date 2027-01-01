@@ -156,6 +156,8 @@ Az {{ui:bentTube.profileUChannel}} profil nyitott csatorna LED-szalaghoz, LED-f�
 
 {{ui:prop.channelDovetail}}: Végükkel egymásba pattintja a csatornákat: az eleje fészket kap a fenékbe, a vége fecskefarkat, amely felülről ül a következő csatorna fészkébe. Kívül sima marad, és mindkettő fektetve, támasz nélkül nyomtatható. A fészekhez az elején 18,5 mm, a fecskefarokhoz a végén 9 mm egyenes csatorna kell. {{ui:prop.channelDovetailGap}}: Hézag oldalanként a fecskefarok körül: kisebb értékkel szorosabb, nagyobbal lazább. Csak a fészek változik, így bármelyik fecskefarok beleillik.
 
+{{ui:prop.channelBranch}}: A csatorna közepéből derékszögben egy második csatorna indul, így T idom lesz belőle. Az elágazás vége lehet sima, fészek vagy fecskefarok, és a fedél is követi. A másik oldalra tükrözéssel kerül. {{ui:prop.channelBranchLength}}: A csatorna közepétől az elágazás nyílásáig.
+
 Kívül-belül kerek csőnél a {{ui:prop.bellEnd}} az elejét, a végét vagy mindkettőt dugaszolható tokká szélesíti egy azonos külső átmérőjű csőhöz, {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (a nyomtató mért hézagából) és belső 45°-os ütközőkúp mellett. A tok az egyenes végdarabon ül, és {{ui:prop.tubeBoreHole}} esetén a tágabb furata is kivágja a csoportosított testeket. Tokkal lefelé támasz nélkül nyomtatható a 45°-os kúp miatt (felül is nyomtatható); előbb nyomtass rövid próbadarabot — a nyomtatott illesztés nem garantáltan légtömör.
 
 ## Csőidomok

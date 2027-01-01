@@ -156,6 +156,8 @@ Profilen {{ui:bentTube.profileUChannel}} er en åpen kanal for en LED-stripe, LE
 
 {{ui:prop.channelDovetail}}: Klikker kanaler sammen i endene: starten får et feste i bunnen, slutten en hale som går ned i festet på neste kanal ovenfra. Utsiden forblir glatt, og begge skrives ut liggende uten støtte. Et feste trenger 18,5 mm rett kanal i starten, en hale 9 mm i slutten. {{ui:prop.channelDovetailGap}}: Klaring på hver side av halen: mindre sitter strammere, mer sitter løsere. Bare festet endres, så alle haler passer.
 
+{{ui:prop.channelBranch}}: Lar en annen kanal gå ut fra midten av denne i rett vinkel, som et T-stykke. Avgreningen ender glatt, med et feste eller med en hale, og lokket følger med. Speil formen for den andre siden. {{ui:prop.channelBranchLength}}: Fra midten av kanalen til avgreningens åpning.
+
 For et rundt rør med rund åpning utvider {{ui:prop.bellEnd}} start, slutt eller begge til en skyvemuffe for et annet rør med samme utvendige diameter, med {{ui:prop.bellDepth}}, {{ui:prop.bellClearance}} (fra skriverens målte klaring) og en 45° stoppkjegle innvendig. Muffen sitter i den rette enden, og med {{ui:prop.tubeBoreHole}} skjærer også den videre åpningen ut ved gruppering. Med muffen ned på platen trengs ingen støtter takket være 45°-kjeglen (øverst fungerer også); prøveskriv et kort stykke først — utskrevne skjøter er ikke garantert lufttette.
 
 ## Rørdeler

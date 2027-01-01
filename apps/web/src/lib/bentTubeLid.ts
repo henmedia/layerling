@@ -79,6 +79,8 @@ export function uChannelLidFields(channel: WorkplaneShape, play: number): BentTu
     // The dovetail ends sit in the channel's floor: the lid passes over the joint as over the rest.
     channelDovetail: undefined,
     channelDovetailGap: undefined,
+    // Round the branch the lid goes along, with plain ends as its others.
+    channelBranch: fields.channelBranch ? "plain" : undefined,
     bentTubeSegments: [{ ...first, roll: roll > 180 ? roll - 360 : roll }, ...rest],
     bentTubeLid: { of: channel.id, play },
   };
@@ -148,6 +150,8 @@ function lidHasFields(lid: WorkplaneShape, fields: BentTubeShapeFields) {
     && now.bentTubeWall === fields.bentTubeWall
     && now.bentTubeQuality === fields.bentTubeQuality
     && now.bentTubeInnerProfile === fields.bentTubeInnerProfile
+    && now.channelBranch === fields.channelBranch
+    && now.channelBranchLength === fields.channelBranchLength
     && JSON.stringify(now.bentTubeSegments) === JSON.stringify(fields.bentTubeSegments);
 }
 
@@ -199,7 +203,7 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
 /** Whether two states of a tube differ in anything a lid takes from its channel, or a channel asks of its lid. */
 function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
   return a !== b && (["kind", "width", "depth", "height", "bentTubeProfile", "bentTubeInnerProfile", "bentTubeSize", "bentTubeProfileWidth", "bentTubeWall",
-    "bentTubeQuality", "bentTubeSegments", "mirrorX", "mirrorY", "mirrorZ", "locked", "shapeLocked", "edgeTreatments"] as const).some((key) => a[key] !== b[key]);
+    "bentTubeQuality", "bentTubeSegments", "channelBranch", "channelBranchLength", "mirrorX", "mirrorY", "mirrorZ", "locked", "shapeLocked", "edgeTreatments"] as const).some((key) => a[key] !== b[key]);
 }
 
 /**
