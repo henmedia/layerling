@@ -2912,12 +2912,16 @@ function offsetSolidSidewaysWithPlan(
       const restVolume = cad.getVolume(rest);
       if (!(restVolume > 0)) return { kind: "vanished" };
       // On some lofts the kernel only parts the room and takes nothing away; what is left then holds more than the layer did.
-      // So does a piece that still reaches one of the room's own walls, well clear of the body.
+      // Nor may a flat face of the room's own side walls be left, which stand well clear of the body.
       if (anyWrittenOut) {
-        const left = cad.getBoundingBox(rest, { precise: false });
-        const reachesWall = left.xmin <= bounds.xmin - margin + 1e-3 || left.xmax >= bounds.xmax + margin - 1e-3
-          || left.zmin <= bounds.zmin - margin + 1e-3 || left.zmax >= bounds.zmax + margin - 1e-3;
-        if (reachesWall || restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
+        const faces = cad.getSubShapes(rest, "face");
+        local.push(...faces);
+        const onRoomWall = faces.some((face) => {
+          if (cad.surfaceType(face) !== "plane") return false;
+          const { x, z } = cad.getSurfaceCenterOfMass(face);
+          return x < bounds.xmin - margin + 1e-3 || x > bounds.xmax + margin - 1e-3 || z < bounds.zmin - margin + 1e-3 || z > bounds.zmax + margin - 1e-3;
+        });
+        if (onRoomWall || restVolume >= cad.getVolume(layerCopy)) return { kind: "failed" };
       }
       if (!isClosedSolid(cad, rest)) return { kind: "failed" };
       if (!openEndsShrunk(rest, clampBottom, bottom, clampTop, top)) return { kind: "bad_open_end" };
