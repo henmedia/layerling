@@ -9,7 +9,7 @@ import { pictureFrameAcrossSamples, pictureFrameCrossSection } from "@/lib/pictu
 import { normalizePictureFrameSettings, pictureFrameDims } from "@/lib/pictureFrame/frameSettings";
 import { pattiesCanHollow } from "@/lib/pattiesSolid";
 import { isKernelMemoryFault } from "@/lib/kernelFault";
-import { MESHES_CLEARLY_APART, meshesApart, volumeClearOf } from "@/lib/cadQuickVolume";
+import { hasMovedFace, MESHES_CLEARLY_APART, meshesApart, volumeClearOf } from "@/lib/cadQuickVolume";
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
@@ -471,7 +471,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               // For the thin wall tried after a refusal, any body will do.
               const wanted = wall === thickness;
               if (cad.subShapeCount(thick, "shell") <= solidShells && !(wanted && openingShut(cad, target, thick, shellOpenSides(openings)))) {
-                if (wanted && hasOffsetFace(cad, thick) && turnsRoundings()) {
+                if (wanted && hasMovedFace(cad, thick) && turnsRoundings()) {
                   if (insideOut === null && shapeIsValid(cad, thick) && cad.getVolume(thick) < getSolidVolume() * (1 - 1e-6)) {
                     handedOn = true;
                     owned.push((insideOut = thick));
@@ -770,7 +770,7 @@ function shellWithoutRounds(cad: OcctKernel, solid: ShapeHandle, thickness: numb
     const cavity = own(cad.cut(sharp, own(shellSolid(cad, sharp, thickness, openings, edges))));
     const cut = own(cad.cut(solid, cavity));
     const solids = cad.isSolid(cut) ? [cut] : cad.getSubShapes(cut, "solid").map(own);
-    const good = solids.length === 1 && shapeIsValid(cad, solids[0]) && !hasOffsetFace(cad, solids[0]) && !openingShut(cad, solid, solids[0], shellOpenSides(openings))
+    const good = solids.length === 1 && shapeIsValid(cad, solids[0]) && !hasMovedFace(cad, solids[0]) && !openingShut(cad, solid, solids[0], shellOpenSides(openings))
       && Math.abs(cad.getVolume(solid) - cad.getVolume(cavity) - cad.getVolume(solids[0])) <= cad.getVolume(solid) * 1e-4;
     return good ? cad.copy(solids[0]) : null;
   } catch (error) {
@@ -797,22 +797,12 @@ function onlyPlainFaces(cad: OcctKernel, solid: ShapeHandle) {
   }
 }
 
-/** Whether the kernel left a face as "that other one, moved": of a plain body only a rounding its wall turned inside out is one. */
-function hasOffsetFace(cad: OcctKernel, solid: ShapeHandle) {
-  const faces = cad.getSubShapes(solid, "face");
-  try {
-    return faces.some((face) => cad.surfaceType(face) === "offset");
-  } finally {
-    releaseAll(cad, faces);
-  }
-}
-
 /**
  * What a body holds, to be held against `base` only: from its mesh where a face is "that other one, moved" and the mesh
  * says it for certain, as the kernel's own figure takes seconds to minutes over such a face (after #3296).
  */
 function volumeAgainst(cad: OcctKernel, solid: ShapeHandle, base: number): number {
-  return (hasOffsetFace(cad, solid) ? volumeClearOf(cad, solid, base) : null) ?? cad.getVolume(solid);
+  return (hasMovedFace(cad, solid) ? volumeClearOf(cad, solid, base) : null) ?? cad.getVolume(solid);
 }
 
 /**
@@ -2292,7 +2282,7 @@ function checkedOffsetMeasured(
     if (!isClosedSolid(cad, candidate)) return null;
     if (!shrink && !reachesOffsetBounds(cad.getBoundingBox(candidate, { precise: false }), baseBounds, distance, false)) return null;
     if (offsetSurfaceFolded(cad, body, candidate, distance)) return "folded";
-    const moved = hasOffsetFace(cad, candidate);
+    const moved = hasMovedFace(cad, candidate);
     const clear = moved && !isAcceptableVolume ? volumeClearOf(cad, candidate, baseVolume) : null;
     const volume = clear ?? cad.getVolume(candidate);
     if (!(volume > 0 && (shrink ? volume < baseVolume * (1 - 1e-6) : volume > baseVolume * (1 + 1e-6)))) return null;
@@ -2427,7 +2417,7 @@ function refineShrunkOffsetBounds(
   if (bounds.xmax - bounds.xmin <= 1e-4 || bounds.ymax - bounds.ymin <= 1e-4 || bounds.zmax - bounds.zmin <= 1e-4) {
     return null;
   }
-  if (!hasOffsetFace(cad, solid)) return null;
+  if (!hasMovedFace(cad, solid)) return null;
   const slack = Math.max(1e-3, distance * 1e-3);
   const loose = cad.getBoundingBox(solid, { precise: false });
   const refined: BoundingBox = { ...bounds };

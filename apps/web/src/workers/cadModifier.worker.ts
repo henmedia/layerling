@@ -46,7 +46,7 @@ import { threadPartSolid } from "@/lib/threadSolid";
 import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { flushMove } from "@/lib/cadFlushParts";
-import { boxesReachIntoAny, checkedFuse, checkedHoleCut, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownVolume, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
+import { boxesReachIntoAny, checkedFuse, checkedHoleCut, cutTookNothing, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownVolume, measuredByMesh, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -1091,13 +1091,16 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     const merges: CutMerges = {};
     // How much less the rebuilt level has to hold to be taken: the least a hole that went through untouched would cut.
     let missed: number | null = null;
+    let missedByMesh = false;
     const missedHoles = new Map<number, ShapeHandle>();
     let holesCut = 0;
     const cut = (body: ShapeHandle, hole: ShapeHandle, activeBoxes?: readonly CadBoundingBox[]) => {
       const place = holesCut;
       holesCut += 1;
       const reaches = again ? again.missed.has(place) : boxesReachIntoAny(cad, body, hole, activeBoxes);
-      const before = reaches ? knownVolume(cad, body, merges) : 0;
+      // A body with a moved face is measured by its mesh, and what a hole took from it where the hole is (after #3296).
+      const byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
+      const before = reaches && !byMesh ? knownVolume(cad, body, merges) : 0;
       let after: ShapeHandle;
       try {
         after = own(checkedHoleCut(cad, body, hole, cadShapeIsValid, merges, again !== null, activeBoxes));
@@ -1106,9 +1109,10 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
         throw error;
       }
       if (reaches) {
-        const holeVolume = knownVolume(cad, hole, merges);
-        if (!again && holeTookNothing(before, knownVolume(cad, after, merges), holeVolume)) {
-          const threshold = holeMissedBelow(before, holeVolume);
+        const holeVolume = byMesh ? 0 : knownVolume(cad, hole, merges);
+        if (!again && (byMesh ? cutTookNothing(cad, body, after, hole, merges) : holeTookNothing(before, knownVolume(cad, after, merges), holeVolume))) {
+          const threshold = byMesh ? 0 : holeMissedBelow(before, holeVolume);
+          missedByMesh ||= byMesh;
           missed = missed === null ? threshold : Math.min(missed, threshold);
           missedHoles.set(place, hole);
         }
@@ -1157,7 +1161,11 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     exactReports.length = reports;
     facetedMeshSolids = faceted;
     meshRebuiltSolids = meshRebuilt;
-    if (kept === null || Math.abs(cad.getVolume(result)) - Math.abs(cad.getVolume(kept)) <= missed) {
+    const first = result;
+    const holdsLess = (second: ShapeHandle) => missedByMesh
+      ? [...missedHoles.values()].some((hole) => !cutTookNothing(cad, first, second, hole, {}))
+      : Math.abs(cad.getVolume(first)) - Math.abs(cad.getVolume(second)) > (missed ?? 0);
+    if (kept === null || !holdsLess(kept)) {
       releaseSince(cad, retryMark);
       finalResult = result;
       return result;

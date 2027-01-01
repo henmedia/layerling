@@ -90,6 +90,35 @@ function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LI
   return { volume: sum / 6, slack: (area / 2) * linearDeflection };
 }
 
+/** Whether the kernel left a face of a body as "that other one, moved": what it reckons over such a face takes it seconds to minutes. */
+export function hasMovedFace(kernel: OcctKernel, body: ShapeHandle): boolean {
+  const faces = kernel.getSubShapes(body, "face");
+  let failed = false;
+  try {
+    return faces.some((face) => kernel.surfaceType(face) === "offset");
+  } catch (error) {
+    failed = true;
+    throw error;
+  } finally {
+    releaseHandles(kernel, faces, failed);
+  }
+}
+
+/**
+ * What a body holds by its mesh, in mm³, how much that may be off at most, and its surface in mm²; null where the mesh is
+ * not closed or the kernel cannot mesh it. `fine` for a small piece, whose round walls a coarse mesh cuts short.
+ */
+export function heldByMesh(kernel: OcctKernel, body: ShapeHandle, fine = false): { volume: number; slack: number; surface: number } | null {
+  const [linear, angular] = fine ? [LINEAR_DEFLECTION, ANGULAR_DEFLECTION] : [0.1, 0.5];
+  try {
+    const meshed = meshVolume(kernel, body, linear, angular);
+    return meshed && { volume: Math.abs(meshed.volume), slack: meshed.slack, surface: meshed.slack / linear };
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return null;
+  }
+}
+
 /** `meshVolume` as coarse as openMeshEdges meshes; null as well where the kernel cannot mesh it. */
 function coarseMeshVolume(kernel: OcctKernel, body: ShapeHandle) {
   try {
