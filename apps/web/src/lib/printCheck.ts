@@ -3,7 +3,7 @@ import { MeshBVH } from "three-mesh-bvh";
 import { BREAKAWAY_FOOT_MM, standsOnBreakawayBase } from "@/lib/breakawayBase";
 import { clearanceBoxesNear, clearanceCheckShapes, clearancePartName, closestPointGeometry, closestPointsBetweenGeometries, rightWayRound, separateParts, type ClearanceBox, type ClearanceVec3 } from "@/lib/clearanceCheck";
 import { disposeManifold, exportBundleScopeOf, shapeToManifoldSolid } from "@/lib/editorBooleans";
-import { getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
+import { CUTTER_LATERAL_PADDING, getManifoldRuntime, importedMeshWorldPositions, meshForShape } from "@/lib/editorMeshCore";
 import { mergeStraddlingOpenCorners, weldFlatOnGrid, weldOnGrid } from "@/lib/gridWeld";
 import { t } from "@/lib/i18n";
 import type { ManifoldSolid } from "@/lib/manifoldSplit";
@@ -12,6 +12,7 @@ import { overhangFigures, type OverhangFigures } from "@/lib/overhangFigures";
 import { DEFAULT_OVERHANG_ANGLE, normalizeOverhangAngle, OVERHANG_PLATE_TOLERANCE } from "@/lib/overhangLimits";
 import { EdgeTable } from "@/lib/edgeTable";
 import { overlappingExportClusters, type ExportBounds } from "@/lib/exportUnion";
+import { ROUND_DEVIATION_TOLERANCE } from "@/lib/roundness";
 import { displayShapeName } from "@/lib/shapeCatalog";
 import { surfaceMeshReport } from "@/lib/surfaceTextureMesh";
 import { isSupportRib } from "@/lib/supportRibMark";
@@ -24,7 +25,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * line of the panel and a part of the MCP tool's answer:
  *
  * - thin walls: places thinner than two lines of the nozzle, which the slicer leaves out or prints as one weak line;
- * - floating parts: pieces that touch neither the plate nor another piece, and would be printed in the air;
+ * - floating parts: pieces that touch neither the plate nor another piece, and would be printed in the air, and pieces
+ *   that lie below the plate as a whole, which are not printed at all;
  * - small contact: pieces that stand on very little of the plate for their height, and can come loose;
  * - overhangs: the figures of "Show overhangs" (lib/overhangFigures.ts), not worked out a second time;
  * - open meshes: imported meshes with edges that one triangle uses, or three and more.
@@ -68,10 +70,18 @@ export const PRINT_CHECK_WALL_TRIANGLE_LIMIT = 2_000_000;
 const MAX_SPLIT = 64;
 /** The ray starts this far inside the surface (mm), and a face it meets within this much more is the same place. */
 const RAY_OFFSET = 1e-3;
-/** Float32 vertex rounding margin (mm) so a wall at exact minimumWall or a body at exact PRINT_CHECK_TOUCH_MM is not falsely flagged. */
-const THIN_WALL_TOLERANCE = 1e-4;
-/** Polygonal chord-faceting share on circular walls (1 - cos(pi / 32) = 0.0048) so an exact minimumWall round tube or fitting is not flagged. */
-const THIN_WALL_FACET_TOLERANCE = 0.005;
+/**
+ * How much thinner than typed a round wall of exactly the minimum may measure (mm). A round hole in a round body: both
+ * are polygons, each within ROUND_DEVIATION_TOLERANCE of its circle, and the hole is CUTTER_LATERAL_PADDING wider; measured
+ * up to 0.0059 at every diameter. Two shells of the same facets (a hollow ball, a tube of its own) are thinner by a share
+ * of the wall: 1 - cos(pi / 32) = 0.0048, on a ball 0.0058, beside the same padding.
+ */
+const THIN_WALL_ROUND_TOLERANCE = ROUND_DEVIATION_TOLERANCE + CUTTER_LATERAL_PADDING;
+const THIN_WALL_FACET_TOLERANCE = 0.006;
+function thinWallTolerance(minimumWall: number) {
+  return Math.max(THIN_WALL_ROUND_TOLERANCE, minimumWall * THIN_WALL_FACET_TOLERANCE + CUTTER_LATERAL_PADDING);
+}
+/** Float32 vertex rounding margin (mm), so a body at exactly PRINT_CHECK_TOUCH_MM still touches. */
 const TOUCH_TOLERANCE = 1e-5;
 const WALL_PARALLEL_COS = Math.cos((PRINT_CHECK_WALL_PARALLEL_DEGREES * Math.PI) / 180);
 
@@ -226,6 +236,7 @@ export function measureThinWalls(
   const thickness = new Float32Array(offsets[triangles]);
   const thinCount = new Uint32Array(triangles);
   const ray = new THREE.Ray();
+  const wallTolerance = thinWallTolerance(minimumWall);
 
   const castTriangles = (bvh: MeshBVH, triList: Int32Array | null) => {
     const count = triList ? triList.length : triangles;
@@ -249,7 +260,7 @@ export function measureThinWalls(
         if (hit.face.normal.dot(ray.direction) < WALL_PARALLEL_COS) return;
         const across = hit.distance + RAY_OFFSET;
         const coordMag = Math.max(Math.abs(ray.origin.x), Math.abs(ray.origin.y), Math.abs(ray.origin.z));
-        const tolerance = Math.max(THIN_WALL_TOLERANCE, minimumWall * THIN_WALL_FACET_TOLERANCE, coordMag * 2 ** -22);
+        const tolerance = Math.max(wallTolerance, coordMag * 2 ** -22);
         if (across >= minimumWall - tolerance) return;
         thickness[baseOffset + pieceIndex] = across;
         thinCount[tri] += 1;
@@ -507,8 +518,10 @@ export type PrintCheckPiece = {
   triangles: number;
   /** Its underside lies within PRINT_CHECK_TOUCH_MM of the plate (or below it). */
   onPlate: boolean;
-  /** It touches neither the plate nor a piece that stands on it, through any chain of pieces. */
+  /** It touches neither the plate nor a piece that stands on it, through any chain of pieces; or it lies below the plate. */
   floating: boolean;
+  /** It lies below the plate as a whole: no layer of it is printed. */
+  belowPlate?: boolean;
   /** From the plate (or its underside, if higher) to its top (mm). */
   heightMm: number;
   /** Its cross-section PRINT_CHECK_FOOTPRINT_HEIGHT_MM above the plate (mm²), for a piece on the plate; else null. */
@@ -860,7 +873,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         name = clearancePartName(name, number, partLabel);
       }
       const box = boxOf(piece);
-      const onPlate = box.min[1] <= PRINT_CHECK_TOUCH_MM + TOUCH_TOLERANCE;
+      const belowPlate = box.max[1] <= TOUCH_TOLERANCE;
+      const onPlate = !belowPlate && box.min[1] <= PRINT_CHECK_TOUCH_MM + TOUCH_TOLERANCE;
       const heightMm = Math.max(0, box.max[1] - Math.max(0, box.min[1]));
       // A piece lower than the first layer's middle is cut through its own middle: cut above it, it showed no footprint at all.
       const footprintAt = box.max[1] > Math.max(0, box.min[1]) ? Math.min(PRINT_CHECK_FOOTPRINT_HEIGHT_MM, (Math.max(0, box.min[1]) + box.max[1]) / 2) : PRINT_CHECK_FOOTPRINT_HEIGHT_MM;
@@ -872,7 +886,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         box,
         triangles: piece.numTri(),
         onPlate,
-        floating: false,
+        floating: belowPlate,
+        ...(belowPlate ? { belowPlate } : {}),
         heightMm,
         footprintMm2,
         smallContact: footprintMm2 !== null && printCheckSmallContact(footprintMm2, heightMm),
@@ -895,7 +910,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     };
     for (let i = 0; i < pieces.length; i += 1) {
       for (let j = i + 1; j < pieces.length; j += 1) {
-        if ((pieces[i].onPlate && pieces[j].onPlate) || find(i) === find(j)) continue;
+        if (pieces[i].belowPlate || pieces[j].belowPlate || (pieces[i].onPlate && pieces[j].onPlate) || find(i) === find(j)) continue;
         const boxMag = Math.max(
           Math.abs(pieces[i].box.min[0]), Math.abs(pieces[i].box.min[1]), Math.abs(pieces[i].box.min[2]),
           Math.abs(pieces[i].box.max[0]), Math.abs(pieces[i].box.max[1]), Math.abs(pieces[i].box.max[2]),

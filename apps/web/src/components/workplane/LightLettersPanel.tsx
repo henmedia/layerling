@@ -83,11 +83,34 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
     return { x, z: y };
   };
-  return handles.map((handle, index) => {
+  const dots = useRef<(SVGCircleElement | null)[]>([]);
+  const grab = (handle: Handle, index: number) => ({
+    onPointerDown: (event: React.PointerEvent<SVGCircleElement>) => {
+      event.preventDefault();
+      event.stopPropagation();
+      dots.current[index]?.focus();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setHeld({ index, x: handle.x, z: handle.z });
+    },
+    onPointerMove: (event: React.PointerEvent<SVGCircleElement>) => {
+      const to = held?.index === index ? place(event) : null;
+      if (to) setHeld({ index, ...to });
+    },
+    onPointerUp: () => {
+      if (held?.index === index && Math.hypot(held.x - handle.x, held.z - handle.z) > 0.3) onMove?.(index, held.x, held.z);
+      setHeld(null);
+    },
+    onPointerCancel: () => setHeld(null),
+    onDoubleClick: () => onRemove?.(index),
+  });
+  // A finger gets a wider zone around each dot (globals.css), below all the dots, so that none covers another one.
+  const reaches = handles.map((handle, index) => <circle key={`reach-${index}`} className="light-letters-reach" cx={handle.x} cy={handle.z} r={radius * 3} aria-hidden="true" {...grab(handle, index)} />);
+  return [...reaches, ...handles.map((handle, index) => {
     const at = held?.index === index ? held : handle;
     return (
       <circle
         key={index}
+        ref={(dot) => { dots.current[index] = dot; }}
         className={`light-letters-handle${held?.index === index ? " held" : ""}`}
         cx={at.x}
         cy={at.z}
@@ -96,23 +119,7 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
         tabIndex={0}
         aria-label={t(`lightLetters.place.${handle.kind}`)}
         data-testid={`light-letters-handle-${handle.kind}-${index}`}
-        onPointerDown={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          event.currentTarget.focus();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          setHeld({ index, x: handle.x, z: handle.z });
-        }}
-        onPointerMove={(event) => {
-          const to = held?.index === index ? place(event) : null;
-          if (to) setHeld({ index, ...to });
-        }}
-        onPointerUp={() => {
-          if (held?.index === index && Math.hypot(held.x - handle.x, held.z - handle.z) > 0.3) onMove?.(index, held.x, held.z);
-          setHeld(null);
-        }}
-        onPointerCancel={() => setHeld(null)}
-        onDoubleClick={() => onRemove?.(index)}
+        {...grab(handle, index)}
         onKeyDown={(event) => {
           if (event.ctrlKey || event.metaKey || event.altKey) return;
           const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
@@ -131,7 +138,7 @@ function PictureHandles({ handles, radius, onMove, onRemove }: { handles: readon
         <title>{t(`lightLetters.place.${handle.kind}`)}</title>
       </circle>
     );
-  });
+  })];
 }
 
 /** The sign seen from the front, lit: its walls, the light in its room, the LEDs of the strip, and red where the strip has no room. */

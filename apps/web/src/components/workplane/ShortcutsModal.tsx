@@ -152,6 +152,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { combos: ["Alt+Drag"], label: "shortcuts.duplicateDrag" },
       { combos: ["Alt"], label: "shortcuts.pauseObjectSnap" },
       { combos: ["Alt+Enter"], label: "shortcuts.sizeAroundCenter" },
+      { combos: ["Alt+Enter"], label: "shortcuts.textNewLine" },
       { combos: ["Shift+Enter"], label: "shortcuts.sizeProportional" },
       { combos: ["Shift", "Alt"], label: "shortcuts.resizeHandle" },
     ],

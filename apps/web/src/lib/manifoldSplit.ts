@@ -1698,7 +1698,10 @@ function tonguesGoingOn(runtime: ManifoldToplevel, plan: SplitConnectorPlan, fra
   const far = 2 * reach;
   const carried = unionOf(runtime, plan.tongues.flatMap((tongue, index) => tongue.segments.map((segment, part) => {
     const { start, end } = ends[index][part];
-    return tongueSolid(runtime, tongue, segment, plan.position, options, created, { start: start ? far : 0, end: end ? far : 0 });
+    // Across an inside corner a stretch goes on into the next one: no further than the tongue's closed end, so that the
+    // groove's end play stays there.
+    const onTo = (side: "start" | "end", from: number) => (tongue.closed?.side === side ? Math.min(far, Math.abs(tongue.closed.at - from)) : far);
+    return tongueSolid(runtime, tongue, segment, plan.position, options, created, { start: start ? onTo("start", segment[0]) : 0, end: end ? onTo("end", segment[1]) : 0 });
   })), created);
   const room = runtime.Manifold.union([taken, framedNegative]);
   created.push(room);

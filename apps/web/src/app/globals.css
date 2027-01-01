@@ -3611,7 +3611,7 @@ html[data-theme="dark"] .dashboard-description-hint {
    on the message keeps it there. The menus' own z-index counts inside the toolbar only, so the toolbar itself rises
    above the message while one of them is open. The pinned Shapes panel is no menu and stays where it is. The colour
    scheme and language menus too: a tool window (z-index 46, the print analysis) covered all but three languages (#2922). */
-.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
+.secondary-toolbar:has(.toolbar-section[data-collapsed][data-open], .toolbar-section[data-more-open], .visibility-dropdown, .shape-menu-dropdown:not(.shape-menu-under-inspector), .theme-dropdown-menu) {
   z-index: 51;
 }
 
@@ -6052,6 +6052,85 @@ html[data-theme="dark"] .toolbar-title-help .action-icon-button.active svg path 
   left: auto;
 }
 
+/* The arrow of the buttons taken out of a group (#3319): the same tab as a folded group's, at the lower edge of the group's
+   frame or of its opened box, without any width of its own. Its box opens beneath it. */
+.toolbar-section > .action-buttons {
+  position: relative;
+}
+
+.toolbar-more {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  z-index: 1;
+  width: 0;
+  height: 0;
+}
+
+/* Only the open one lies over the other groups: a shut arrow stood out through a folded group's opened box (70). */
+.toolbar-section[data-more-open] .toolbar-more {
+  z-index: 72;
+}
+
+.secondary-toolbar .toolbar-section .toolbar-more .toolbar-more-tab {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 30px;
+  min-width: 0;
+  height: 13px;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  filter: none;
+  cursor: pointer;
+  transform: translateX(-50%);
+}
+
+.toolbar-more-tab::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 11px;
+  content: "";
+  background-color: var(--group-color);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 11'%3E%3Cpath d='M5.5 3.5 9 7l3.5-3.5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  border-radius: 0 0 6px 6px;
+  transform: translateX(-50%);
+  transition: transform 0.15s ease;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-tab::before {
+  transform: translateX(-50%) scaleY(-1);
+}
+
+.toolbar-more-box {
+  display: none;
+}
+
+.toolbar-section[data-more-open] .toolbar-more-box {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  display: flex;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  min-height: calc(var(--editor-toolbar-tools-height) - 24px);
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 4px 6px;
+  background: color-mix(in srgb, var(--group-color) 7%, var(--toolbar-tile));
+  border: 2px solid var(--group-color);
+  border-radius: 11px;
+  box-shadow: 0 14px 34px rgba(66, 48, 29, 0.22);
+  transform: translateX(calc(-50% + var(--toolbar-more-shift, 0px)));
+}
+
 .toolbar-spacer {
   display: none;
 }
@@ -7485,7 +7564,7 @@ html[dir="rtl"] .export-format-slider[data-format="drawing"]::before {
 
 .top-action-body p {
   margin: 0;
-  color: #7c6751;
+  color: var(--window-note, #7c6751);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.35;
@@ -15370,7 +15449,7 @@ html[data-theme="dark"] .shape-inspector .name-tag-start .name-tag-start-button:
   flex: none;
   max-width: 45%;
   overflow: hidden;
-  color: #9a8874;
+  color: var(--muted-strong);
   font-size: 12px;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -19322,6 +19401,10 @@ html[data-theme="dark"] .workspace-modal-footer {
   background: #2a2015;
 }
 
+html[data-theme="dark"] .top-action-body {
+  --window-note: #c3ae97;
+}
+
 html[data-theme="dark"] .workspace-modal-header button,
 html[data-theme="dark"] .top-action-panel header button {
   color: #c3ae97;
@@ -22661,12 +22744,12 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
 
 .top-action-body .icon-tag-ok {
   color: #fff;
-  background: #d07210;
-  border-color: #b9620a;
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 .top-action-body .icon-tag-ok:hover:not(:disabled) {
-  background: #b9620a;
+  background: #9c4f04;
 }
 
 .top-action-body .icon-tag-ok:disabled {
@@ -22687,7 +22770,7 @@ html[data-theme="dark"] .icon-tag-width {
 
 html[data-theme="dark"] .top-action-body .icon-tag-ok {
   color: #fff;
-  background: #b9620a;
+  background: #b05a06;
   border-color: #d07210;
 }
 
@@ -23385,6 +23468,19 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   cursor: grabbing;
 }
 
+/* On a phone a dot is 11 px wide: a finger takes it from a wider ring around it. */
+.light-letters-reach {
+  display: none;
+  fill: transparent;
+  touch-action: none;
+}
+
+@media (pointer: coarse) {
+  .light-letters-reach {
+    display: inline;
+  }
+}
+
 .light-letters-places {
   display: flex;
   flex-wrap: wrap;
@@ -23425,6 +23521,13 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   color: #b02f17;
 }
 
+html[data-theme="dark"] .top-action-body .icon-tag-error,
+html[data-theme="dark"] .shape-inspector .icon-tag-card-error,
+html[data-theme="dark"] .qr-code-text small.qr-code-warning,
+html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
+  color: #ff9d85;
+}
+
 .light-letters-panel .light-letters-three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -23446,7 +23549,7 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
 }
 
 @media (min-height: 760px) {
-  .light-letters-panel .light-letters-preview {
+  .light-letters-panel:not([data-low]) .light-letters-preview {
     position: sticky;
     top: -14px;
     z-index: 2;

@@ -413,11 +413,39 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
 /** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
 const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickPlayBore", "brickWall"]);
 
-/** The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null. */
-const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "create_light_letters", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "drilling_jig", "texture_surface", "jigsaw_puzzle", "fit_piece"]);
+/**
+ * The actions that take a null as a field left out. Not every one does: layer_text takes the cable channel off by null,
+ * change_edge_treatment an end radius, and without ids the remove actions for points and guide lines remove them all.
+ */
+const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objects", "wrap_around_cylinder", "add_moulding", "break_bricks", "view_mode", "reference_image", "paint_object", "create_tool_insert", "create_light_letters", "make_mold", "make_adapter", "create_stepper_motor", "loft_sketches", "magnet_pocket", "drilling_jig", "texture_surface", "jigsaw_puzzle", "fit_piece",
+  "select_objects", "align_objects", "mate_faces", "perforate_face", "thread_insert", "stencil_bridges", "push_face", "layer_icon", "create_qr_code", "create_sbc_board", "create_fan", "create_linear_rail", "create_linear_carriage",
+  "create_folding_handle", "create_french_cleat", "create_energy_chain", "printer_play", "hull_objects", "make_cable_channel", "take_rotation_as_zero", "simplify_mesh", "split_objects", "hollow_object", "measure_section", "show_overhangs",
+  "estimate_print", "check_clearance", "check_print", "focus_mode", "show_workplane", "detail_level", "measurements", "measure_angle", "set_section_view", "build_plates", "saved_view", "import_file", "export_section_svg", "sketch_from_section",
+  "export_drawing", "export_mesh", "save_project"]);
 
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
+
+/** And of layer_icon: it takes the key ring, the text on the back or the inlay off, as layer_text does. */
+const MCP_NULL_ICON_FIELDS = new Set(["keyring", "back", "flush"]);
+
+/** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
+const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
+  flexi_joints: ["axis", "bend", "joints", "clearance", "swing", "size", "start", "end"],
+  cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge"],
+  push_face: ["inset", "radius", "depth", "separate"],
+  make_cable_channel: ["diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
+  hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],
+  offset_object: ["shrink", "asHole", "sideways"],
+  import_file: ["svgWidth", "svgHeight", "keepPagePosition", "keepFilePosition", "splitColourChanges"],
+  measure_section: ["axis", "offset", "snapRadius"],
+  list_edges: ["sharpAngle"],
+  support_rib: ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness", "point", "normal", "bundle"],
+  stencil_bridges: ["width", "count", "height"],
+  layer_icon: ["count"],
+  layer_text: ["gap"],
+};
+const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
 /**
  * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
@@ -439,10 +467,12 @@ function mcpColor(value: string) {
  */
 export function mcpShapeParams(action: string, given: Record<string, unknown>): Record<string, unknown> {
   const color = typeof given.color === "string" ? mcpColor(given.color) : given.color;
-  const params = color === given.color ? given : { ...given, color };
+  const coloured = color === given.color ? given : { ...given, color };
+  const blanks = (MCP_BLANK_LEFT_OUT[action] ?? []).filter((key) => isBlank(coloured[key]));
+  const params = blanks.length ? Object.fromEntries(Object.entries(coloured).filter(([key]) => !blanks.includes(key))) : coloured;
   if (!MCP_NULL_LEFT_OUT.has(action)) return params;
   const entries = Object.entries(params);
-  const kept = entries.filter(([key, value]) => value !== null || (action === "texture_surface" ? MCP_NULL_TEXTURE_FIELDS : MCP_NULL_FIELDS).has(key));
+  const kept = entries.filter(([key, value]) => value !== null || (action === "texture_surface" ? MCP_NULL_TEXTURE_FIELDS : action === "layer_icon" ? MCP_NULL_ICON_FIELDS : MCP_NULL_FIELDS).has(key));
   return kept.length === entries.length ? params : Object.fromEntries(kept);
 }
 
@@ -451,7 +481,7 @@ export function mcpShapeParams(action: string, given: Record<string, unknown>): 
  * instead of silently falling back to defaults or leaving an object unchanged. Null counts as left out, as some
  * assistants send it for every field they do not use.
  */
-function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
+export function mcpReadNumeric(value: unknown, allowNumericString: boolean): number | null {
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
   if (allowNumericString && typeof value === "string" && value.trim() !== "") {
     const parsed = Number(value);

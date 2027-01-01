@@ -112,6 +112,12 @@ K dispozici je jednořádkový rychlý start pro Windows a Mac, hotový Docker o
 
 Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
+### Moje vlastní kopie skončí s hlášením „JavaScript heap out of memory“. Co teď?
+
+Malému serveru na vašem počítači došla paměť, když připravoval layerling. Stávalo se to na počítačích s přibližně 8 GB paměti; novější verze jí potřebují mnohem méně. Zavřete okno „layerling server“ a spusťte layerling zástupcem „Start layerling“: nejdřív stáhne aktualizaci. Pokud jste si layerling stáhli jako soubor ZIP, stáhněte si aktuální. Než vaše kopie zase poběží, můžete používat layerling.com, které na vašem počítači žádný server nepotřebuje. Návrhy z vlastní kopie se tam neobjeví, protože je prohlížeč uchovává pro každou adresu zvlášť; ztracené nejsou.
+
+Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
+
 ### Které prohlížeče a tablety fungují?
 
 Chrome, Edge, Firefox a Safari, na počítači, tabletu nebo telefonu; 3D zobrazení potřebuje WebGL. Několik věcí umějí jen Chrome a Edge: zapisovat do vašich souborů a složek, složku pro zálohy a otevírání souborů .lyl dvojklikem. Na tabletu dělá prst to, co levé tlačítko myši. Brave umí také zapisovat do vašich souborů a do složky záloh, když otevřete `brave://flags`, nastavíte **File System Access API** na Enabled a Brave restartujete; ve výchozím stavu je to tam vypnuté. Na tabletu otevře dlouhé podržení nabídku pravého tlačítka včetně {{ui:contextMenu.selectMultiple}}, dva prsty přibližují a posouvají pohled a {{ui:camera.touchRotate}} s tlačítkem dotykových úchytů v liště pohledu brání nechtěnému posunutí; Apple Pencil nebo S Pen pracují přesněji než prst. Na iPadu nebo iPhonu nainstalujte layerling přes Sdílet → „Přidat na plochu“, aby sedmidenní pravidlo Safari nesmazalo vaše návrhy.
@@ -555,6 +561,14 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 Vezměte {{ui:shape.loft}} z knihovny tvarů (v {{ui:library.section.vessels}}). Nastavte oba obrysy na {{ui:loft.round}}, dejte spodku i horní straně vlastní šířku a délku (vaše dva průměry), nastavte výšku a {{ui:prop.loftWall}}, například 3 mm: těleso se stane trubicí otevřenou na obou koncích. {{ui:prop.loftTopWall}} dá horní straně vlastní stěnu, posun a náklon horní strany ji vychýlí na stranu, například pro nalévací hubici, a {{ui:prop.loftSegments}} určuje, jak kulatý tvar bude.
 
 Více: [Propojení profilů](chapter:threads-and-mechanics#propojeni-profilu)
+
+### Jak dostanu Voronoi vzor na libovolné těleso?
+
+Vyberte těleso, klikněte na {{ui:editor.tool.hollow}}, ponechte směr {{ui:shell.direction.inward}} a zapněte {{ui:shell.openWall}}: Voronoi buňky se vyříznou skrz celou stěnu. {{ui:shell.openWallCell}} a {{ui:shell.openWallWeb}} určují, jak jemný vzor bude. Pokud buňky nejdou vyříznout, třeba u malého nebo plochého tělesa, zmenšete je. {{ui:shape.vase}} a otevírací {{ui:shape.egg}} mají stejný přepínač ve vlastním nastavení.
+
+Má-li vzor ležet jen na povrchu, použijte {{ui:inspector.surfaceTexture}} se vzorem {{ui:surfaceTexture.cells}}. Pro plochou desku s buňkami použijte {{ui:shape.patties}} se vzorem {{ui:patties.pattern.cells}}; když je {{ui:prop.pattiesMode}} nastaveno na {{ui:patties.mode.pieces}} a tvar na {{ui:inspector.hole}}, po seskupení vyříznou buňky do jiného tělesa.
+
+Více: [Vytváření dutin](chapter:edges-and-hollowing#vytvareni-dutin)
 
 ### Jak dostanu Voronoi vzor na otevírací vejce?
 

@@ -12,7 +12,7 @@ import { composePreservingCavities } from "@/lib/manifoldSkin";
 import { unionSplitManifoldComponents } from "@/lib/manifoldSplit";
 import { sectionShellPositions } from "@/lib/sectionShell";
 import { normalizeShellFloor } from "@/lib/shellFloor";
-import { CANNOT_HOLLOW_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
+import { CANNOT_HOLLOW_MESSAGE, HOLLOW_TIME_UP_MESSAGE, shellOpenSides, TOO_THICK_MESSAGE } from "@/lib/shellLimits";
 import { shapeDepth, shapeHasExtrudeDeform, shapeHasShapeDeform, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { ShellEdges, ShellOpenings, ShellSide, WorkplaneShape } from "@/types/layerling";
 
@@ -303,7 +303,7 @@ export class KernelRefusals {
     const holder = shape.importedMesh ?? this;
     const kept = this.known.get(holder) ?? new Map<string, KernelRefusal[]>();
     if (kept.size >= MAX_REFUSALS_KEPT) kept.clear();
-    const cannot = message.includes(CANNOT_HOLLOW_MESSAGE), tooThick = message.includes(TOO_THICK_MESSAGE);
+    const cannot = message.includes(CANNOT_HOLLOW_MESSAGE), tooThick = message.includes(TOO_THICK_MESSAGE) || message.includes(HOLLOW_TIME_UP_MESSAGE);
     const key = this.keyOf(this.bodyKey(shape), openings, edges, beyond);
     const late = byLevels && timedOut({ message });
     const anyWall = !meshToo && (cannot ? !this.saidOfOneWall(shape) : late && (kept.get(key) ?? []).some((other) => timedOut(other) && other.from !== wall));
@@ -343,7 +343,7 @@ const KERNEL_GAVE_UP = [
 ];
 /** With `mesh` "too thick" counts too: on a mesh the kernel often manages a hair-thin wall and nothing more. The grid tells whether it is. */
 export function kernelGaveUpHollowing(error: unknown, mesh = false) {
-  return error instanceof Error && [...KERNEL_GAVE_UP, ...(mesh ? ["The walls cannot be this thick for this body"] : [])].some((text) => error.message.includes(text));
+  return error instanceof Error && [...KERNEL_GAVE_UP, ...(mesh ? ["The walls cannot be this thick for this body", HOLLOW_TIME_UP_MESSAGE] : [])].some((text) => error.message.includes(text));
 }
 
 /**
@@ -353,7 +353,7 @@ export function kernelGaveUpHollowing(error: unknown, mesh = false) {
 export function calledOffRefusalLasts(shape: WorkplaneShape, error: unknown): error is Error {
   if (!(error instanceof Error)) return false;
   if (error.message.includes(CANNOT_HOLLOW_MESSAGE)) return true;
-  return error.message.includes(TOO_THICK_MESSAGE) && !(shape.importedMesh && (shape.cadBrep || exactBehindMesh(shape)));
+  return [TOO_THICK_MESSAGE, HOLLOW_TIME_UP_MESSAGE].some((message) => error.message.includes(message)) && !(shape.importedMesh && (shape.cadBrep || exactBehindMesh(shape)));
 }
 
 /** The triangles of the body with walls `wall` thick, grown inward, and the sides asked for open, in world coordinates. */

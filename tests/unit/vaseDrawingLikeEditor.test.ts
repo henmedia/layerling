@@ -80,7 +80,7 @@ describe("the vase's body form is drawn left of the axis, as the sketch's revolv
     const { b, value, number } = board(profileEditor, drawnProfile);
     const svg = b.el.querySelector("svg")!;
     const hit = b.el.querySelectorAll(".vz-hit")[1];
-    pointer("pointerdown", hit);
+    pointer("pointerdown", hit, Number(hit.getAttribute("cx")), Number(hit.getAttribute("cy")));
     pointer("pointermove", svg, -100, Number(hit.getAttribute("cy")));
     pointer("pointerup", svg, -100, Number(hit.getAttribute("cy")));
     expect(value().diameter).toBeCloseTo(200, 6);
@@ -96,7 +96,7 @@ describe("the vase's body form is drawn left of the axis, as the sketch's revolv
     // The line's two ends come after the points; the first is its upper one.
     const ends = [...b.el.querySelectorAll(".vz-hit")].slice(-2);
     expect(Number(ends[0].getAttribute("cy"))).toBeGreaterThan(y);
-    pointer("pointerdown", ends[0]);
+    pointer("pointerdown", ends[0], Number(ends[0].getAttribute("cx")), Number(ends[0].getAttribute("cy")));
     pointer("pointermove", svg, x - 10, y + 10);
     pointer("pointerup", svg, x - 10, y + 10);
     expect(Number(number("vaseDraw.angle").value)).toBeCloseTo(45, 1);

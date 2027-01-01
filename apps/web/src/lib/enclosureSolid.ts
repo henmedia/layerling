@@ -112,6 +112,8 @@ export function enclosurePartSolid(cad: OcctKernel, part: CadModifierEnclosurePa
     case "tyre": solid = tyreSolid(cad, part.fields, part.glyphs, part.stretch); break;
     case "rim": solid = rimSolid(cad, part.fields, part.stretch); break;
   }
+  // tyreSolid has checked the tyre it gives back; each check takes seconds over a tread.
+  if (part.kind === "tyre" && !part.stretch) return solid;
   if (!cad.isValid(solid) || !(cad.getVolume(solid) > 0)) throw new Error(`The ${ENCLOSURE_PART_NAMES[part.kind]} is not a valid solid`);
   return solid;
 }

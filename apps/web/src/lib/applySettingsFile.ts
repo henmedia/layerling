@@ -19,6 +19,7 @@ import { replacePrinterPlays, setPrinterPlayFor } from "@/lib/printerPlay";
 import { writeRibbonFold } from "@/lib/ribbonFold";
 import { writeRibbonHidden } from "@/lib/ribbonHidden";
 import { writeViewBarHidden } from "@/lib/viewBarHidden";
+import { writeRibbonMore } from "@/lib/ribbonMore";
 import { writeRibbonOrder } from "@/lib/ribbonOrder";
 import { writeRibbonToolOrder } from "@/lib/ribbonToolOrder";
 import { buildSettingsFile, readBrowserSettings, type SettingsFile } from "@/lib/settingsFile";
@@ -52,6 +53,7 @@ export function applySettingsFile(file: SettingsFile) {
   // A file from before your own keys existed has none and leaves this browser's keys as they are.
   if (file.browser.customShortcuts) writeCustomShortcuts(file.browser.customShortcuts);
   if (file.browser.ribbonHidden) writeRibbonHidden(file.browser.ribbonHidden);
+  if (typeof file.browser.ribbonMore === "boolean") writeRibbonMore(file.browser.ribbonMore);
   if (file.browser.viewBarHidden) writeViewBarHidden(file.browser.viewBarHidden);
   if (file.browser.ribbonOrder) writeRibbonOrder(file.browser.ribbonOrder);
   if (file.browser.ribbonToolOrder) writeRibbonToolOrder(file.browser.ribbonToolOrder);
