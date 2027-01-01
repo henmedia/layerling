@@ -210,13 +210,15 @@ function wallBracketLayout(settings: LatticeTowerSettings, s: LatticeTowerSettin
   const bolts: LatticeTowerRod[] = [];
   if (s.towerBolt > 0) {
     const radius = s.towerBolt / 2;
-    const inner = half + thick / 2;
+    // When the wall strip overlaps or almost touches the rings in z, bolt holes must clear the rings, not only the arms.
+    const inner = half + (inside < ring + 0.05 ? ring : thick / 2);
     const need = radius + BOLT_SKIN;
     if ((end - inner) / 2 < need - EPS || height / 2 < need - EPS) warnings.push("noBolts");
     // As far out as the hole's own width allows, so that a screwdriver passes the rings.
     else for (const side of [-1, 1]) {
       const x = side * Math.max((inner + end) / 2, end - Math.max(s.towerBolt, need));
-      const [from, to] = [at(x, inside - 1), at(x, reach + 1)];
+      const back = inside >= ring + 0.05 ? inside - Math.min(1, inside - ring) : inside - 0.1;
+      const [from, to] = [at(x, back), at(x, reach + 1)];
       bolts.push({ from: { ...from, y: height / 2 }, to: { ...to, y: height / 2 }, radius });
     }
   }
