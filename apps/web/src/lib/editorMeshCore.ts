@@ -1893,8 +1893,12 @@ export function groupedContentMesh(
 // does not build it again (none of them is read while the mesh is built).
 const PLACEMENT_FIELDS = new Set(["id", "name", "nameTyped", "defaultNameOf", "color", "gridfinityLabelColor", "paint", "x", "z", "elevation", "rotation", "rotationX", "rotationZ",
   "breakawayBase", "stencilBridge", "supportRibFor", "moldOf", "locked", "shapeLocked", "hidden", "transparent", "finish", "multicolor", "multicolorFromPaint", "listFolder"]);
-const MAX_UNPLACED_MESHES = 24;
+// Gone through body after body, a design with one more than are kept finds none of them again: with 24 at most, every look at
+// the bounds of 40 bricks built all 40 anew. So the last 24 are kept however large, and more of them while they are small.
+const MAX_UNPLACED_MESHES = 400;
+const MAX_LARGE_UNPLACED_MESHES = 24;
 const MAX_UNPLACED_MESH_VERTICES = 1_500_000;
+const MAX_SMALL_UNPLACED_MESH_VERTICES = 600_000;
 const unplacedMeshCache: Array<{ shape: WorkplaneShape; mesh: MeshData; fontState: string; forView: boolean }> = [];
 
 /** Putting a group in a folder of the object list writes the name into its parts too, which leaves the body as it is. */
@@ -1958,7 +1962,9 @@ function cachedUnplacedMesh(shape: WorkplaneShape) {
   const forView = measuringForView();
   if (!forView && manifoldFaults() > 0 && !loadedManifoldRuntime()) return null;
   const fontState = unplacedFontState(shape);
-  const index = unplacedMeshCache.findIndex((entry) => (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
+  const { kind, width, height } = shape;
+  const index = unplacedMeshCache.findLastIndex((entry) => entry.shape.kind === kind && entry.shape.height === height && entry.shape.width === width
+    && (forView || !entry.forView) && entry.fontState === fontState && sameShapeApartFromPlacement(entry.shape, shape));
   if (index < 0) return null;
   const [entry] = unplacedMeshCache.splice(index, 1);
   unplacedMeshCache.push(entry);
@@ -1999,7 +2005,8 @@ function rememberUnplacedMesh(shape: WorkplaneShape, mesh: MeshData, forView: bo
   delete cachedShape.paint;
   unplacedMeshCache.push({ shape: cachedShape, mesh: { name: mesh.name, vertices: mesh.vertices, faces: mesh.faces.map(([a, b, c]) => [a, b, c]) }, fontState: unplacedFontState(shape), forView });
   let vertexCount = unplacedMeshCache.reduce((sum, entry) => sum + entry.mesh.vertices.length, 0);
-  while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES) {
+  while (unplacedMeshCache.length > MAX_UNPLACED_MESHES || vertexCount > MAX_UNPLACED_MESH_VERTICES
+    || (unplacedMeshCache.length > MAX_LARGE_UNPLACED_MESHES && vertexCount > MAX_SMALL_UNPLACED_MESH_VERTICES)) {
     vertexCount -= unplacedMeshCache.shift()!.mesh.vertices.length;
   }
 }
