@@ -1,5 +1,5 @@
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
-import { brickHasBore, brickSettings } from "@/lib/brick";
+import { brickHasBore, brickSettings, brickTubesAndPins } from "@/lib/brick";
 import { gridfinityLabelOutsideSlot, gridfinitySwapLabels } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
@@ -49,6 +49,9 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
   }
   if (shape.kind === "brick" && asked(params, ["brickPlayBore"]).length && !brickHasBore(brickSettings(shape))) {
     say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
+  }
+  if (shape.kind === "brick" && asked(params, ["brickPlayPins"]).length && !brickTubesAndPins(brickSettings(shape)).pins) {
+    say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
   }
   if (shape.kind === "latticeTower") {
     const { towerPart } = latticeTowerSettings(shape);

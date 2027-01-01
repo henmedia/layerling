@@ -35,6 +35,12 @@ describe("audit gp55-06: the bridge names settings of 2.0.0 that change nothing"
     expect(noteFor({ ...brick, brickWidth: 1 } as WorkplaneShape, { brickPlayBore: 0.1 })).toContain("brickPlayBore had no effect");
   });
 
+  it("names the fit of the pins on a brick without pins", () => {
+    const brick = shape("brick", { brickLength: 4, brickWidth: 1, brickPlates: 3, brickPlayPins: 0.1 } as Partial<WorkplaneShape>);
+    expect(noteFor(brick, { brickPlayPins: 0.1 })).toBeNull();
+    expect(noteFor({ ...brick, brickWidth: 2 } as WorkplaneShape, { brickPlayPins: 0.1 })).toContain("brickPlayPins had no effect");
+  });
+
   it("names a lattice tower's settings that belong to another part", () => {
     expect(noteFor(shape("latticeTower", { towerPart: "basePlate" } as Partial<WorkplaneShape>), { towerFaceTop: 12 })).toContain("towerFaceTop had no effect");
     expect(noteFor(shape("latticeTower", { towerPart: "section" } as Partial<WorkplaneShape>), { towerReach: 30, towerBracketHeight: 5 })).toContain("towerReach, towerBracketHeight had no effect");
