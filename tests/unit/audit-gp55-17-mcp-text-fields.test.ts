@@ -23,6 +23,14 @@ describe("layer_text with names", () => {
     expect((await tags({ names: ["Ann"] })).answer).not.toHaveProperty("note");
   });
 
+  it("counts only the names that are some before it says the list was cut", async () => {
+    const list = Array.from({ length: 101 }, (_, index) => (index < 2 ? " " : `Name ${index}`));
+    const { answer, asked } = await tags({ names: list });
+    expect(asked.names).toHaveLength(99);
+    expect(answer).not.toHaveProperty("note");
+    expect((await tags({ names: [...list, "Ann", "Bo"] })).asked.names).toHaveLength(100);
+  });
+
   it("refuses what is no name and no gap", async () => {
     await expect(tags({ names: ["Ann", { first: "Bo" }] })).rejects.toThrow("names[1] must be text");
     await expect(tags({ names: ["Ann"], gap: "wide" })).rejects.toThrow("gap must be a finite number");
