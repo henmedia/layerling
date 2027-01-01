@@ -310,6 +310,8 @@ const SHELL_CURVED_RETRY_BUDGET_MS = 10_000;
  * body. No later, as the two together took up to 4.7 times as long as the first, and the worker is stopped after 60 s.
  */
 const SHELL_CURVED_SECOND_WAY_MS = 12_000;
+/** The cavity shrunk sideways takes up to 40 s, and the worker is stopped after 60 s: it is not begun later than this. */
+const SHELL_SIDEWAYS_START_MS = 20_000;
 /** The thin wall tried after a refusal when those retries used up their time: only for bodies of few faces. */
 const PROBE_LATE_BUDGET_MS = 2_000;
 const PROBE_LATE_MAX_FACES = 48;
@@ -416,6 +418,8 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     let insideOut: ShapeHandle | null = null;
     let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
+    const started = performance.now();
+    const sidewaysUntil = started + SHELL_SIDEWAYS_START_MS;
     let sidewaysFailed = false;
     let cachedFreeWallPlan: SidewaysPlan | null | undefined;
     const getFreeWallPlan = () => (cachedFreeWallPlan === undefined
@@ -501,6 +505,10 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               ? joinType === JoinType.Intersection
               : tolerance === 1e-3;
           if (wall === thickness && !triedSideways && torn === null && beforeHangingPass) {
+            if (performance.now() > sidewaysUntil && getFreeWallPlan() !== null) {
+              triedRef.cut = true;
+              return null;
+            }
             const sideways = runSideways();
             if (sideways !== null) return sideways;
             if (sidewaysFailed) return null;
@@ -548,10 +556,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
             }];
           for (const build of builds) {
             if (triedRef.count > 0 && performance.now() > (triedRef.count === 1 ? secondWayUntil : deadline)) {
-              if (wall === thickness && !triedSideways && torn === null) {
+              if (wall === thickness && !triedSideways && torn === null && performance.now() <= sidewaysUntil) {
                 const sideways = runSideways();
                 if (sideways !== null) return sideways;
-                if (sidewaysFailed) return null;
               }
               triedRef.cut = true;
               return null;
@@ -617,7 +624,6 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
       const t = cad.surfaceType(face);
       return t === "torus" || t === "bspline" || t === "offset";
     });
-    const started = performance.now();
     const ownDeadline = faces.length > MESH_SHELL_MAX_FACES
       ? started + SHELL_RETRY_BUDGET_MS
       : hasSlowCurvedFace
@@ -737,7 +743,9 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     const inTime = performance.now() <= retryDeadline;
     // Ways left untried for want of time: the wall asked for may fit all the same.
     const cutShort = triedRef.cut === true;
-    if (sidewaysFailed) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    // The thin wall is not tried on a smooth loft: the kernel's coarse pass hangs on it, whatever the wall (#3296).
+    // Said as "cannot", also when the time was up: then the editor hollows its mesh instead.
+    if (sidewaysFailed || (cutShort && getFreeWallPlan() !== null)) throw new Error(CANNOT_HOLLOW_MESSAGE);
     if (!skipBevels && thickness > probe * 1.01 && (inTime || faces.length <= PROBE_LATE_MAX_FACES)) {
       const thin = inTime
         ? attempt(probe, retryDeadline, triedRef)
@@ -3087,7 +3095,9 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
           continue;
         }
         const t0 = performance.now();
-        const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+        const free = orNull(() => cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]));
+        // A face the kernel cannot copy may still be fitted.
+        if (free === null) return null;
         const elapsed = performance.now() - t0;
         owned.push(free);
         if (!(writtenOutGap(cad, face, free) <= WRITTEN_OUT_GAP) || elapsed > WRITTEN_OUT_FACE_BUDGET_MS) {
@@ -3590,16 +3600,19 @@ function freeWallFlatEndsPlan(
   const bounds = cad.getBoundingBox(solid, false);
   const plan = horizontalSidewaysPlan(cad, solid, bounds);
   if (!plan.flatBottom || !plan.flatTop || plan.hasTinyEndCap || plan.cuts.length > 0) return null;
-  // Require sloped free walls to span from bottom to top so a box with a single stretched horizontal edge fillet
-  // (e.g. cadShellStretchedRounding) is not misclassified as a full-height free-wall loft.
+  // The sloped free walls of a smooth loft reach from the bottom to the top, one each or, past a sketch close to an
+  // end, in two rings. Beside upright walls each has to: the roundings of a stretched box (e.g.
+  // cadShellStretchedRounding) reach over the whole height only together, and there this way takes long and fails.
   const spanY = Math.max(0, plan.top - plan.bottom);
   const endTol = Math.max(1e-2, spanY * 1e-2);
+  const besideUpright = faces.some((face) => standsUpright(cad, face));
   let slopedMinY = Infinity;
   let slopedMaxY = -Infinity;
   for (const face of slopedFreeWalls) {
     const fb = cad.getBoundingBox(face, { precise: false });
-    if (fb.ymin < slopedMinY) slopedMinY = fb.ymin;
-    if (fb.ymax > slopedMaxY) slopedMaxY = fb.ymax;
+    if (besideUpright && !(fb.ymin <= plan.bottom + endTol && fb.ymax >= plan.top - endTol)) return null;
+    slopedMinY = Math.min(slopedMinY, fb.ymin);
+    slopedMaxY = Math.max(slopedMaxY, fb.ymax);
   }
   if (!(slopedMinY <= plan.bottom + endTol && slopedMaxY >= plan.top - endTol)) return null;
   // Reject bodies with any nearly-horizontal interior planar step so `offsetSolidSideways` never leaves a step wall-less.
