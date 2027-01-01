@@ -4,6 +4,7 @@ import { gridfinityLabelOutsideSlot, gridfinitySwapLabels } from "@/lib/gridfini
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
+import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
 import { skadisDividerPlan } from "@/lib/skadisGeometry";
 import { channelDovetailPlan } from "@/lib/uChannelDovetail";
@@ -136,7 +137,7 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
       }
     }
     if (shape && (shape.kind === "gear" || shape.kind === "hirth" || shape.kind === "pulley" || shape.kind === "turningKnob")) {
-      const form = shape.boreForm ?? "round";
+      const form = normalizeShaftBoreForm(shape.boreForm);
       if (given(params.boreKeyWidth) && form !== "keyway") notes.push("boreKeyWidth had no effect: it only applies when boreForm is keyway.");
       if (given(params.boreTeeth) && form !== "spline") notes.push("boreTeeth had no effect: it only applies when boreForm is spline.");
       if (given(params.boreFlat) && form === "round") notes.push("boreFlat had no effect: it needs boreForm d, doubleD, spline or keyway.");
