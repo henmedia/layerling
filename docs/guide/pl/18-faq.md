@@ -428,7 +428,7 @@ Więcej: [Ustawienia kształtu](chapter:shapes#ustawienia-ksztaltu)
 
 ### Rozmiar mojej części zmienia się, gdy kręcę kółkiem myszy. Jak temu zapobiec?
 
-Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje.
+Po kliknięciu w pole liczbowe kółko myszy zmienia jego wartość, dopóki wskaźnik jest nad polem, a z [[Ctrl]] małymi krokami. Po wpisaniu kliknij puste miejsce, a pole przestanie reagować. Aby chronić rozmiar na stałe, zaznacz część i kliknij tarczę na górze ustawień ({{ui:contextMenu.lockShape}}) lub naciśnij [[Ctrl]]+[[Shift]]+[[L]]: część nadal można przesuwać, obracać i grupować, ale zachowuje swój rozmiar. To samo kliknięcie lub ten sam skrót ją odblokowuje. Przytrzymanie [[Ctrl]] (lub [[Cmd]] na Macu) podczas kręcenia kółkiem myszy nigdzie w edytorze nie powiększa strony przeglądarki; aby zmienić powiększenie samej strony, użyj [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] i [[Ctrl]]+[[0]].
 
 Więcej: [Zaznaczanie](chapter:select-and-arrange#selecting)
 

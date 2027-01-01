@@ -1,4 +1,5 @@
 import { LYL_MEDIA_TYPE } from "@/lib/lylConstants";
+import { compareNames } from "@/lib/nameOrder";
 import { SHARED_PROJECTS_ENDPOINT } from "@/lib/sharedProjectsEndpoint";
 
 /**
@@ -35,8 +36,8 @@ export async function listServerDesigns(path: string): Promise<ServerDesignFolde
   if (!payload?.enabled) return null;
   return {
     path: typeof payload.path === "string" ? payload.path : path,
-    folders: (payload.folders ?? []).map((folder) => folder.name).sort((a, b) => a.localeCompare(b)),
-    designs: (payload.projects ?? []).map(({ fileName, name, updatedAt }) => ({ fileName, name, updatedAt })).sort((a, b) => a.name.localeCompare(b.name)),
+    folders: (payload.folders ?? []).map((folder) => folder.name).sort(compareNames),
+    designs: (payload.projects ?? []).map(({ fileName, name, updatedAt }) => ({ fileName, name, updatedAt })).sort((a, b) => compareNames(a.name, b.name)),
   };
 }
 

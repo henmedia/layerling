@@ -428,7 +428,7 @@ Meer: [De instellingen van de vorm](chapter:shapes#de-instellingen-van-de-vorm)
 
 ### De grootte van mijn onderdeel verandert als ik aan het muiswiel draai. Hoe voorkom ik dat?
 
-Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer.
+Als je in een getalveld hebt geklikt, verandert het muiswiel het getal zolang de aanwijzer boven het veld staat, met [[Ctrl]] in kleine stappen. Klik na het typen op een lege plek, dan reageert het veld niet meer. Wil je de grootte blijvend beschermen, selecteer dan het onderdeel en klik op het schild bovenaan de instellingen ({{ui:contextMenu.lockShape}}) of druk op [[Ctrl]]+[[Shift]]+[[L]]: het onderdeel kan nog steeds worden verplaatst, gedraaid en gegroepeerd, maar houdt zijn grootte. Dezelfde klik of sneltoets ontgrendelt het weer. [[Ctrl]] (of [[Cmd]] op een Mac) met het muiswiel zoomt nergens in de editor op de browserpagina; gebruik [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] en [[Ctrl]]+[[0]] als je de pagina zelf wilt zoomen.
 
 Meer: [Selecteren](chapter:select-and-arrange#selecting)
 

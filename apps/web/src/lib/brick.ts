@@ -542,19 +542,28 @@ export function brickHollowGroups(settings: BrickSettings, m: BrickMeasures, cel
 }
 
 /**
+ * Which of the two stand in the part's hollow: tubes, where it is two studs or more each way, and thin pins, where a row
+ * is one stud wide. Each has a fit of its own; a window can have both (pins in its posts, tubes in its sill), a single stud has neither.
+ */
+export function brickTubesAndPins(settings: BrickSettings): { tubes: boolean; pins: boolean } {
+  const type = settings.brickType;
+  const none = { tubes: false, pins: false };
+  if (!brickTakesPins(type) || (type !== "undersideHole" && !settings.brickHollow)) return none;
+  // An inverted slope one stud wide stands on an edge and stays solid.
+  if (type === "invertedSlope" && settings.brickWidth === 1) return none;
+  const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings)).filter(({ top }) => top > 1e-6);
+  return { tubes: groups.some(({ cells }) => brickTubeSpots(settings, cells).length > 0), pins: groups.some(({ cells }) => brickPinSpots(cells).length > 0) };
+}
+
+/**
  * Whether the part has something underneath that grips the studs below, and so a use for a fit of its own there: tubes
  * or pins in its hollow, the holes in a figure's sole, or an adapter that cuts the holes or the hollow for them. A
  * single stud is held by the walls alone.
  */
 export function brickHasGrip(settings: BrickSettings): boolean {
-  const type = settings.brickType;
-  if (type === "studHoles" || brickIsFigure(type)) return true;
-  if (brickIsMotionPart(type) || type === "looseStuds") return false;
-  if (type !== "undersideHole" && !settings.brickHollow) return false;
-  // An inverted slope one stud wide stands on an edge and stays solid.
-  if (type === "invertedSlope" && settings.brickWidth === 1) return false;
-  const groups = brickHollowGroups(settings, brickMeasures(settings), brickCells(settings), brickBodyHeight(settings));
-  return groups.some(({ cells, top }) => top > 1e-6 && (brickTubeSpots(settings, cells).length > 0 || brickPinSpots(cells).length > 0));
+  if (settings.brickType === "studHoles" || brickIsFigure(settings.brickType)) return true;
+  const { tubes, pins } = brickTubesAndPins(settings);
+  return tubes || pins;
 }
 
 /**

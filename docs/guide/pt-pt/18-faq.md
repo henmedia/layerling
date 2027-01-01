@@ -428,7 +428,7 @@ Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settin
 
 ### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
 
-Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a. Manter [[Ctrl]] (ou [[Cmd]] no Mac) ao rodar a roda do rato não altera o zoom da página do navegador em nenhum ponto do editor; utilize [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] e [[Ctrl]]+[[0]] se quiser ampliar a página.
 
 Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
 

@@ -1,23 +1,35 @@
 import { wheelableField } from "@/lib/wheelAnyField";
 
 /**
- * Ctrl or Cmd and the wheel zoom the whole page in a browser, ribbon and panels with it. Over a working area the wheel
- * belongs to the drawing, but what lies on top of it (a measurement, a scrollbar, the sketch's own picture) hears the
- * wheel through React, whose listeners cannot refuse that zoom (Discussion #2837, BantamMaker). This one can: it takes
- * only the browser's zoom away and leaves the turn to whoever reads it.
+ * Ctrl or Cmd and the wheel (including a trackpad pinch, which arrives as a wheel event with ctrlKey) zoom the whole
+ * page in a browser, ribbon and panels with it. While the editor is open, that browser zoom is refused everywhere —
+ * over the working area, the ribbon, the panels and any window or dialog mounted as a portal on document.body
+ * (Discussion #2837, BantamMaker).
  *
- * The 3D view's canvas refuses it itself, and the number field that was clicked into reads the turn only while nobody
- * else has refused it, so both are left alone. A field that is merely under the pointer is held like the rest: the
- * measurements are fields too.
+ * Everything that reads Ctrl+wheel itself keeps working:
+ * - focused number fields (wheelAnyField, useWheelField, ShapeInspector) step in tenths: capture leaves them alone so
+ *   wheelAnyField still sees !event.defaultPrevented, and the bubble listener catches any focused number field that did
+ *   not handle the turn itself (e.g. data-wheel-step="off", non-numeric text, or a zero-turn pinch).
+ * - 3D view, sketch, previews and brush resize do not check event.defaultPrevented, so preventing browser zoom in
+ *   capture leaves them untouched.
+ * - Normal scrolling without Ctrl/Cmd and keyboard zoom (Ctrl +, Ctrl -, Ctrl 0) are untouched.
  */
-export function holdPageZoom(area: () => Element | null, win: Window = window): () => void {
-  const onWheel = (event: WheelEvent) => {
+export function holdPageZoom(win: Window = window): () => void {
+  const onWheelCapture = (event: WheelEvent) => {
     if (!event.ctrlKey && !event.metaKey) return;
-    const target = event.target as Element | null;
-    if (!target?.nodeName || target.nodeName === "CANVAS" || wheelableField(target)) return;
-    if (area()?.contains(target)) event.preventDefault();
+    if (wheelableField(event.target)) return;
+    event.preventDefault();
   };
-  // On the window and in the capture phase: a handler in between stops the event before it gets anywhere else.
-  win.addEventListener("wheel", onWheel, { capture: true, passive: false });
-  return () => win.removeEventListener("wheel", onWheel, { capture: true });
+  const onWheelBubble = (event: WheelEvent) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    if (!event.defaultPrevented) event.preventDefault();
+  };
+  // On the window and in the capture phase: a handler in between may stop propagation before the event bubbles back.
+  win.addEventListener("wheel", onWheelCapture, { capture: true, passive: false });
+  // Bubble fallback for focused number fields that did not step on their own.
+  win.addEventListener("wheel", onWheelBubble, { passive: false });
+  return () => {
+    win.removeEventListener("wheel", onWheelCapture, { capture: true });
+    win.removeEventListener("wheel", onWheelBubble);
+  };
 }

@@ -65,7 +65,7 @@ import { createRoundedBoxGeometry, DEFAULT_ROUNDED_BOX_QUALITY } from "@/lib/rou
 import { createCornerReliefBoxGeometry, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { boxFrameHeightFollowerPatch, shapeBoxFrame } from "@/lib/boxFrame";
 import { shapeCylinderSlice } from "@/lib/cylinderAngle";
-import { createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
+import { bentTubeSegmentAt, createBentTubeGeometry, createBentTubeSegmentGeometry } from "@/lib/bentTubeGeometry";
 import { tubeBellPlan } from "@/lib/tubeBell";
 import { createTubeBellCutGeometry, createTubeBellGeometry } from "@/lib/tubeBellMesh";
 import { createProfiledTubeGeometry, tubeProfilesOf, tubeUsesProfiledGeometry } from "@/lib/tubeProfile";
@@ -1157,6 +1157,10 @@ export function tapeShapeTopologyText(shape: WorkplaneShape): string {
     gridfinityType: shape.gridfinityType,
     gridfinityLip: shape.gridfinityLip,
     gridfinityMagnets: shape.gridfinityMagnets,
+    gridfinityMagnetDiameter: shape.gridfinityMagnetDiameter,
+    gridfinityMagnetHeight: shape.gridfinityMagnetHeight,
+    gridfinityMagnetGap: shape.gridfinityMagnetGap,
+    gridfinityMagnetShape: shape.gridfinityMagnetShape,
     gridfinityHalfGrid: shape.gridfinityHalfGrid,
     gridfinityLargePlate: shape.gridfinityLargePlate,
     gridfinitySwallowtail: shape.gridfinitySwallowtail,
@@ -2215,6 +2219,10 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     gridfinityType: shape.gridfinityType,
     gridfinityLip: shape.gridfinityLip,
     gridfinityMagnets: shape.gridfinityMagnets,
+    gridfinityMagnetDiameter: shape.gridfinityMagnetDiameter,
+    gridfinityMagnetHeight: shape.gridfinityMagnetHeight,
+    gridfinityMagnetGap: shape.gridfinityMagnetGap,
+    gridfinityMagnetShape: shape.gridfinityMagnetShape,
     gridfinityHalfGrid: shape.gridfinityHalfGrid,
     gridfinityLargePlate: shape.gridfinityLargePlate,
     gridfinitySwallowtail: shape.gridfinitySwallowtail,
@@ -4162,6 +4170,46 @@ export function syncCadFaceLayer(state: ThreeState | null, pick: CadFacePick | n
   state.needsRender = true;
 }
 
+/** What a bent tube is built from, as its geometry functions take it. */
+function bentTubeOptions(shape: WorkplaneShape) {
+  return {
+    width: shapeWidth(shape),
+    depth: shapeDepth(shape),
+    height: shape.height,
+    bentTubeProfile: shape.bentTubeProfile,
+    bentTubeInnerProfile: shape.bentTubeInnerProfile,
+    bentTubeSize: shape.bentTubeSize,
+    bentTubeProfileWidth: shape.bentTubeProfileWidth,
+    bentTubeWall: shape.bentTubeWall,
+    bentTubeQuality: shape.bentTubeQuality,
+    bentTubeSegments: shape.bentTubeSegments,
+    bentTubeLid: shape.bentTubeLid,
+    bellEnd: shape.bellEnd,
+    bellDepth: shape.bellDepth,
+    bellClearance: shape.bellClearance,
+    channelDovetail: shape.channelDovetail,
+    channelDovetailGap: shape.channelDovetailGap,
+    channelBranch: shape.channelBranch,
+    channelBranchLength: shape.channelBranchLength,
+    bellCut: shape.bellCut,
+  };
+}
+
+/** The segment of this bent tube that the spot, given in the scene, lies on. */
+export function bentTubeSegmentUnder(shape: WorkplaneShape, spot: THREE.Vector3) {
+  const place = new THREE.Matrix4().compose(
+    new THREE.Vector3(shape.x, (shape.elevation ?? 0) + shape.height / 2, shape.z),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(
+      THREE.MathUtils.degToRad(shape.rotationX ?? 0),
+      THREE.MathUtils.degToRad(shape.rotation),
+      THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
+    )),
+    new THREE.Vector3(mirrorSign(shape.mirrorX), mirrorSign(shape.mirrorY), mirrorSign(shape.mirrorZ)),
+  );
+  const local = spot.clone().applyMatrix4(place.invert());
+  return bentTubeSegmentAt(bentTubeOptions(shape), [local.x, local.y + shape.height / 2, local.z]);
+}
+
 /**
  * Lights up one segment of a bent tube: a slightly wider sleeve over that
  * piece of the tube, placed like the shape itself. Drawn again whenever the
@@ -4189,27 +4237,7 @@ export function syncBentTubeSegment(state: ThreeState | null, shape: WorkplaneSh
   }
   state.needsRender = true;
 
-  const geometry = createBentTubeSegmentGeometry({
-    width: shapeWidth(shape),
-    depth: shapeDepth(shape),
-    height: shape.height,
-    bentTubeProfile: shape.bentTubeProfile,
-    bentTubeInnerProfile: shape.bentTubeInnerProfile,
-    bentTubeSize: shape.bentTubeSize,
-    bentTubeProfileWidth: shape.bentTubeProfileWidth,
-    bentTubeWall: shape.bentTubeWall,
-    bentTubeQuality: shape.bentTubeQuality,
-    bentTubeSegments: shape.bentTubeSegments,
-    bentTubeLid: shape.bentTubeLid,
-    bellEnd: shape.bellEnd,
-    bellDepth: shape.bellDepth,
-    bellClearance: shape.bellClearance,
-    channelDovetail: shape.channelDovetail,
-    channelDovetailGap: shape.channelDovetailGap,
-    channelBranch: shape.channelBranch,
-    channelBranchLength: shape.channelBranchLength,
-    bellCut: shape.bellCut,
-  }, segment.index);
+  const geometry = createBentTubeSegmentGeometry(bentTubeOptions(shape), segment.index);
   if (!geometry) return;
 
   const mesh = new THREE.Mesh(
@@ -5217,6 +5245,10 @@ export function createShapeObject(
         gridfinityType: shape.gridfinityType,
         gridfinityLip: shape.gridfinityLip,
         gridfinityMagnets: shape.gridfinityMagnets,
+        gridfinityMagnetDiameter: shape.gridfinityMagnetDiameter,
+        gridfinityMagnetHeight: shape.gridfinityMagnetHeight,
+        gridfinityMagnetGap: shape.gridfinityMagnetGap,
+        gridfinityMagnetShape: shape.gridfinityMagnetShape,
         gridfinityHalfGrid: shape.gridfinityHalfGrid,
         gridfinityLargePlate: shape.gridfinityLargePlate,
         gridfinitySwallowtail: shape.gridfinitySwallowtail,

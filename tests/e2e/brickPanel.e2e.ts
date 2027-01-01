@@ -88,12 +88,14 @@ describe("the building brick in the settings panel", () => {
     const set = mount("brick", { brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
     expect(Number(field(set, "Fit (mm)").value)).toBe(0);
     // Each slider moves its own part: pins that followed the tubes stay as they were.
-    expect(Number(field(set, "Fit of the pins (mm)").value)).toBe(0.1);
     type(field(set, "Fit of the tubes (mm)"), "0.15");
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15, brickPlayPins: 0.1 });
-    type(field(set, "Fit of the pins (mm)"), "-0.05");
+    act(() => root?.unmount());
+    const narrow = mount("brick", { brickWidth: 1, brickPlay: 0, brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(Number(field(narrow, "Fit of the pins (mm)").value)).toBe(0.1);
+    type(field(narrow, "Fit of the pins (mm)"), "-0.05");
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.1, brickPlayPins: -0.05 });
-    act(() => own(set)!.click());
+    act(() => own(narrow)!.click());
     expect(patches.at(-1)).toHaveProperty("brickPlayUnder", undefined);
     expect(patches.at(-1)).toHaveProperty("brickPlayPins", undefined);
     act(() => root?.unmount());
@@ -116,10 +118,40 @@ describe("the building brick in the settings panel", () => {
     expect(patches.at(-1)).toMatchObject({ brickPlay: 0, brickPlayUnder: 0.15 });
   });
 
-  it("names only what a hole for the underside has: tubes and pins, or neither under a single stud", () => {
+  it("shows a fit underneath only for what stands under the brick (Discussion #1865)", () => {
+    const fits = (fields: Partial<WorkplaneShape>, id = "brick") => {
+      const { panel } = mount(id, { brickPlayUnder: 0.1, ...fields });
+      const shown = ["Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)"].map((name) => Boolean(rowNamed(panel, name)));
+      act(() => root?.unmount());
+      return shown;
+    };
+    expect(fits({ brickLength: 1, brickWidth: 1 })).toEqual([false, false, false]);
+    expect(fits({ brickLength: 2, brickWidth: 1 })).toEqual([false, true, false]);
+    expect(fits({ brickLength: 1, brickWidth: 4 })).toEqual([false, true, false]);
+    expect(fits({ brickLength: 2, brickWidth: 2 })).toEqual([true, false, true]);
+    // A corner has pins in thin arms and tubes in wide ones.
+    expect(fits({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 1 })).toEqual([false, true, false]);
+    expect(fits({ brickType: "corner", brickLength: 4, brickWidth: 4, brickArm: 2 })).toEqual([true, false, true]);
+    // An arch is hollow in its two posts only, each one stud wide; a window in its posts and in the sill between them.
+    expect(fits({ brickType: "arch", brickLength: 4, brickWidth: 2 })).toEqual([false, true, false]);
+    expect(fits({ brickType: "window", brickLength: 4, brickWidth: 2, brickPlates: 6 })).toEqual([true, true, true]);
+    expect(fits({ brickLength: 4, brickWidth: 1 }, "brick-undersideHole")).toEqual([false, true, false]);
+  });
+
+  it("keeps a slider under every switch for an own fit underneath, also on a movable figure", () => {
+    const patches: Partial<WorkplaneShape>[] = [];
+    const figure = mount("brick-movingFigure", { brickPlayUnder: 0.1 }, (patch) => patches.push(patch)).panel;
+    expect(figure.textContent).toContain("Own fit underneath");
+    expect(rowNamed(figure, "Fit of the tubes (mm)")).toBeUndefined();
+    expect(rowNamed(figure, "Fit of the pins (mm)")).toBeUndefined();
+    type(field(figure, "Fit underneath (mm)"), "0.2");
+    expect(patches.at(-1)).toMatchObject({ brickPlayUnder: 0.2 });
+  });
+
+  it("names only what a hole for the underside has: tubes, or neither under a single stud", () => {
     const wide = mount("brick-undersideHole", { brickLength: 4, brickWidth: 2 }).panel;
     expect(rowNamed(wide, "Fit of the tubes (mm)")).toBeDefined();
-    expect(rowNamed(wide, "Fit of the pins (mm)")).toBeDefined();
+    expect(rowNamed(wide, "Fit of the pins (mm)")).toBeUndefined();
     act(() => root?.unmount());
     const patches: Partial<WorkplaneShape>[] = [];
     const single = mount("brick-undersideHole", { brickLength: 1, brickWidth: 1 }, (patch) => patches.push(patch)).panel;
@@ -171,8 +203,9 @@ describe("the building brick in the settings panel", () => {
     };
     expect(order("brick")).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
     expect(order("brick", { brickScale: "free", brickPitch: 20 })).toEqual(["Fit (mm)", own, "Wall thickness (mm)"]);
-    expect(order("brick", { brickPlayUnder: 0, brickPlayPins: -0.1, brickWall: 1.45 })).toEqual(["Fit (mm)", own, "Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
-    expect(order("brick-undersideHole")).toEqual(["Fit of the tubes (mm)", "Fit of the pins (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
+    expect(order("brick", { brickPlayUnder: 0, brickPlayPins: -0.1, brickWall: 1.45 })).toEqual(["Fit (mm)", own, "Fit of the tubes (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
+    expect(order("brick-undersideHole")).toEqual(["Fit of the tubes (mm)", "Fit inside the tubes (mm)", "Wall thickness (mm)"]);
+    expect(order("brick", { brickWidth: 1, brickPlayUnder: 0 })).toEqual(["Fit (mm)", own, "Fit of the pins (mm)", "Wall thickness (mm)"]);
     // These have walls but nothing in the hollow that grips, so there is no switch the thickness could wait for.
     for (const [id, fields] of [["brick", { brickLength: 1, brickWidth: 1 }], ["brick-arch", {}], ["brick-door", {}], ["brick-undersideHole", { brickLength: 1, brickWidth: 1 }]] as const) {
       expect(order(id, fields), id).toEqual(["Fit (mm)", "Wall thickness (mm)"]);

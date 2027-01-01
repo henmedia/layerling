@@ -8,16 +8,18 @@ import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { Check, LoaderCircle, X } from "lucide-react";
 import { EdgeFeatureHistory, EdgeModifierSlider, type EdgeHistoryOption } from "@/components/workplane/EdgeModifierPanel";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
-import { t } from "@/lib/i18n";
+import { shownNumber, t } from "@/lib/i18n";
 import { settingHintProps } from "@/lib/settingHelpCard";
 import { fromPrinterPlay } from "@/lib/printerPlay";
 import { usePrinterPlay } from "@/lib/usePrinterPlay";
+import { GRIDFINITY_BASEPLATE_HEIGHT, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMagnetSizes } from "@/lib/gridfinityGeometry";
+import { CUSTOM_MAGNET_SIZE, MAGNET_POCKET_SHAPES, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, magnetHoleHintValues, magnetSizeFromId, magnetSizeId, magnetSizeName } from "@/lib/magnetPocket";
 import { formatLengthWithUnit } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
 import { shellStackRoom } from "@/lib/shellStackLimits";
 import { SHELL_STACK_GRIP_AT_MAX, SHELL_STACK_GRIP_HEIGHT_MAX, SHELL_STACK_GRIP_HEIGHT_MIN, SHELL_STACK_GRIP_SIDES, DEFAULT_SHELL_STACK_GRIP, DEFAULT_SHELL_STACK_GRIP_DEPTH, DEFAULT_SHELL_STACK_HEIGHT, SHELL_STACK_GRIP_DEPTH_MAX, SHELL_STACK_GRIP_DEPTH_MIN, SHELL_STACK_GRIP_MAX, SHELL_STACK_GRIP_MIN, SHELL_STACK_MAX_HEIGHT, SHELL_STACK_MIN_HEIGHT, SHELL_STACK_MIN_WALL, type ShellStackFoot } from "@/lib/shellStackLimits";
 import { ShellScoopsEditor, ShellWallsEditor, shellGridWalls } from "@/components/workplane/ShellWallsEditor";
-import { MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
+import { shellGridFloor, shellGridMagnetFields, shellGridMagnetHole, type ShellGridMagnet, MAX_SHELL_POCKETS, type ShellPocket, MAX_SHELL_SCOOP_RADIUS, MIN_SHELL_SCOOP_RADIUS, SHELL_SCOOP_RADIUS, MAX_SHELL_DIVIDERS, MAX_SHELL_DIVIDER_THICKNESS, MIN_SHELL_DIVIDER_HEIGHT, MIN_SHELL_DIVIDER_THICKNESS, SHELL_DIVIDER_THICKNESS, shellDrawerOffered, type ShellDividers } from "@/lib/shellGridLimits";
 import { DEFAULT_SHELL_SHELF_SPACING, DEFAULT_SHELL_SHELF_WIDTH, SHELL_SHELF_MAX_SPACING, SHELL_SHELF_MIN_SPACING, SHELL_SHELF_STEP, clampShellShelfCount, shellShelfEntry, shellShelfMaxCount, SHELL_SHELF_MAX_HEIGHT, SHELL_SHELF_MAX_WIDTH, SHELL_SHELF_MIN_HEIGHT, SHELL_SHELF_MIN_WIDTH, shellShelfDrop } from "@/lib/shellShelfLimits";
 import { DEFAULT_SHELL_OPEN_WALL, SHELL_OPEN_WALL_MAX_CELL, SHELL_OPEN_WALL_MAX_SEED, SHELL_OPEN_WALL_MAX_WEB, SHELL_OPEN_WALL_MIN_CELL, SHELL_OPEN_WALL_MIN_WEB, type ShellOpenWall } from "@/lib/shellOpenWall";
 import { MIN_SHELL_RAIL_SIZE, SHELL_RAIL_KINDS, SHELL_RAIL_SIZE, shellDrawerMouth, shellRailMaxSize, shellRailSeat, type ShellRailKind } from "@/lib/shellRailLimits";
@@ -59,6 +61,47 @@ function isFullHeight(value: number, cap: number, least: number) {
   return value >= cap - 0.1 && Math.abs(steps - Math.round(steps)) < 1e-6;
 }
 
+/** The magnet the floor's holes are for (Discussion #2987), with the sizes, limits and words of a Gridfinity baseplate's. */
+function ShellGridMagnetFields({ magnet, busy, workspace, onChange }: { magnet?: ShellGridMagnet; busy: boolean; workspace: WorkplaneWorkspaceSettings; onChange: (magnet: ShellGridMagnet) => void }) {
+  const hole = shellGridMagnetHole(magnet);
+  const tooWide = t("gridfinity.magnetTooWide", { widest: Math.round(hole.maxWidth * 100) / 100 });
+  const sizes = gridfinityMagnetSizes(shellGridMagnetFields(magnet));
+  const sizeId = magnetSizeId(hole);
+  return (<>
+    <label className="edge-modifier-field">
+      <span {...settingHintProps(t("magnetPocket.size"), t("magnetPocket.sizeHint"))}>{t("magnetPocket.size")}</span>
+      <select
+        aria-label={t("magnetPocket.size")}
+        data-testid="shell-grid-magnet-size"
+        value={sizes.some((size) => magnetSizeId(size) === sizeId) ? sizeId : CUSTOM_MAGNET_SIZE}
+        disabled={busy}
+        onChange={(event) => {
+          const picked = magnetSizeFromId(event.currentTarget.value);
+          if (picked) onChange(picked);
+        }}
+      >
+        {sizes.map((size) => <option key={magnetSizeId(size)} value={magnetSizeId(size)}>{t("magnetPocket.sizeOption", { size: shownNumber(magnetSizeName(size)) })}</option>)}
+        <option value={CUSTOM_MAGNET_SIZE}>{t("magnetPocket.custom")}</option>
+      </select>
+    </label>
+    <EdgeModifierSlider label={t("lid.magnetDiameter")} hint={tooWide} value={hole.diameter} min={MIN_MAGNET_POCKET_DIAMETER} max={MAX_MAGNET_POCKET_DIAMETER} step={0.5} workspace={workspace} length disabled={busy} onChange={(diameter) => onChange({ diameter })} />
+    {hole.tooWide ? <span className="shell-openings-summary">{tooWide}</span> : null}
+    <EdgeModifierSlider label={t("lid.magnetHeight")} hint={t("gridfinity.magnetHeightPlateHint", { extra: GRIDFINITY_MAGNET_EXTRA_DEPTH })} value={hole.height} min={MIN_MAGNET_POCKET_HEIGHT} max={MAX_MAGNET_POCKET_HEIGHT} step={0.5} workspace={workspace} length disabled={busy} onChange={(height) => onChange({ height })} />
+    <EdgeModifierSlider label={t("lid.magnetGap")} hint={t("magnetPocket.gapHint")} value={hole.gap} min={MIN_MAGNET_POCKET_GAP} max={MAX_MAGNET_POCKET_GAP} step={0.05} workspace={workspace} length narrow disabled={busy} onChange={(gap) => onChange({ gap })} />
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("magnetPocket.shape")} title={t("magnetPocket.shapeHint")}>
+      <span {...settingHintProps(t("magnetPocket.shape"), t("magnetPocket.shapeHint"))}>{t("magnetPocket.shape")}</span>
+      <div className="shell-opening-options">
+        {MAGNET_POCKET_SHAPES.map((shape) => (
+          // Each shape starts with the play that suits it, as in the Magnet pocket window.
+          <button key={shape} type="button" role="radio" aria-checked={hole.shape === shape} className={hole.shape === shape ? "active" : ""} disabled={busy} onClick={() => onChange({ shape, gap: undefined })}>
+            {t(shape === "hex" ? "holePattern.form.hexagon" : "holePattern.form.round")}
+          </button>
+        ))}
+      </div>
+    </div>
+  </>);
+}
+
 /**
  * Hollowing a body: one wall thickness, which side stays open, and which way the walls grow: inward, so the outside of
  * the body does not move, or outward round it, so the body becomes the cavity (Discussion #2753). What makes a box of it
@@ -87,6 +130,8 @@ export function ShellPanel({
   gridFit,
   gridMagnets,
   onGridMagnetsChange,
+  gridMagnet,
+  onGridMagnetChange,
   gridScrews,
   onGridScrewsChange,
   gridMax,
@@ -169,6 +214,9 @@ export function ShellPanel({
   /** Magnet holes under the sockets (Discussion #1693). */
   gridMagnets: boolean;
   onGridMagnetsChange: (magnets: boolean) => void;
+  /** The magnet those holes are for (Discussion #2987); left out for a 6 x 2. */
+  gridMagnet?: ShellGridMagnet;
+  onGridMagnetChange: (magnet: ShellGridMagnet) => void;
   gridScrews: boolean;
   onGridScrewsChange: (screws: boolean) => void;
   gridMax: number;
@@ -239,6 +287,12 @@ export function ShellPanel({
   onCancel: () => void;
 }) {
   useLanguage();
+  // Each hint says how thick the floor gets with its holes on, beside what else is on.
+  const gridFloorWith = (holes: { magnets?: boolean; screws?: boolean }) => Math.round(shellGridFloor({ magnets: gridMagnets, magnet: gridMagnet, screws: gridScrews, ...holes }) * 100) / 100;
+  const gridMagnetValues = magnetHoleHintValues(shellGridMagnetHole(gridMagnet));
+  const gridMagnetFloor = gridFloorWith({ magnets: true });
+  const gridMagnetsHint = t("shell.gridMagnetsHint", { ...gridMagnetValues, floor: gridMagnetFloor, under: Math.round((gridMagnetFloor - GRIDFINITY_BASEPLATE_HEIGHT - gridMagnetValues.depth) * 100) / 100 });
+  const gridScrewsHint = t("shell.gridScrewsHint", { floor: gridFloorWith({ screws: true }) });
   const [pocketPart, setPocketPart] = useState<string | null>(null);
   // Without a pocket the filling goes too; without anything else the dividers' settings are none.
   const removePockets = (left: ShellPocket[]) => {
@@ -661,14 +715,15 @@ export function ShellPanel({
             </label>
             <label className="edge-modifier-field offset-copy">
               <input type="checkbox" checked={gridMagnets} disabled={busy} data-testid="shell-grid-magnets" onChange={(event) => onGridMagnetsChange(event.target.checked)} />
-              <span {...settingHintProps(t("shell.gridMagnets"), t("shell.gridMagnetsHint"))}>{t("shell.gridMagnets")}</span>
+              <span {...settingHintProps(t("shell.gridMagnets"), gridMagnetsHint)}>{t("shell.gridMagnets")}</span>
             </label>
-            {gridMagnets ? <span className="shell-openings-summary">{t("shell.gridMagnetsHint")}</span> : null}
+            {gridMagnets ? <span className="shell-openings-summary">{gridMagnetsHint}</span> : null}
+            {gridMagnets ? <ShellGridMagnetFields magnet={gridMagnet} busy={busy} workspace={workspace} onChange={onGridMagnetChange} /> : null}
             <label className="edge-modifier-field offset-copy">
               <input type="checkbox" checked={gridScrews} disabled={busy} data-testid="shell-grid-screws" onChange={(event) => onGridScrewsChange(event.target.checked)} />
-              <span {...settingHintProps(t("shell.gridScrews"), t("shell.gridScrewsHint"))}>{t("shell.gridScrews")}</span>
+              <span {...settingHintProps(t("shell.gridScrews"), gridScrewsHint)}>{t("shell.gridScrews")}</span>
             </label>
-            {gridScrews ? <span className="shell-openings-summary">{t("shell.gridScrewsHint")}</span> : null}
+            {gridScrews ? <span className="shell-openings-summary">{gridScrewsHint}</span> : null}
           </>) : null}
           <span className="shell-openings-summary">{gridMax < 1 ? t("shell.gridNoCell") : t("shell.gridHint")}</span>
         </div>

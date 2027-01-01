@@ -435,7 +435,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   cookie_cutter: ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "mirror", "inner", "innerEdge"],
   push_face: ["inset", "radius", "depth", "separate"],
   make_cable_channel: ["diameter", "width", "minBend", "minWall", "upright", "level", "apply"],
-  hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],
+  hollow_object: ["gridCells", "stackGrip", "stackGripAt", "pocketFill", "dividerWalls", "scoops", "pockets", "stackGripSides", "outward", "keepOriginal", "stackHollow", "gridFit", "gridMagnets", "gridMagnetDiameter", "gridMagnetHeight", "gridMagnetGap", "gridMagnetShape", "gridScrews", "dividerInsert", "shelfSlope", "openWall", "openWallSupportFree"],
   offset_object: ["shrink", "asHole", "sideways"],
   import_file: ["svgWidth", "svgHeight", "keepPagePosition", "keepFilePosition", "splitColourChanges"],
   measure_section: ["axis", "offset", "snapRadius"],

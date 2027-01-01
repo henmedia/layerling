@@ -13,6 +13,7 @@
  */
 
 import { hollowCalledOff } from "@/lib/hollowCallOff";
+import { normalizeShellGridMagnet } from "@/lib/shellGridLimits";
 
 /** The settings of the Hollow panel that decide what the hollowed body looks like. */
 export type ShellPreviewSettings = {
@@ -28,6 +29,9 @@ export type ShellPreviewSettings = {
   gridCells?: number;
   gridFit?: boolean;
   gridMagnets?: boolean;
+  /** The magnet of the floor's holes (Discussion #2987); missing for a 6 x 2. */
+  gridMagnet?: unknown;
+  gridScrews?: boolean;
   gridColumns?: number;
   gridRows?: number;
   dividers?: unknown;
@@ -59,6 +63,8 @@ export function shellPreviewKey(fingerprint: string, settings: ShellPreviewSetti
     settings.gridCells ?? 0,
     settings.gridFit === true,
     settings.gridMagnets === true,
+    settings.gridMagnets === true ? normalizeShellGridMagnet(settings.gridMagnet) ?? null : null,
+    settings.gridScrews === true,
     settings.gridColumns ?? 0,
     settings.gridRows ?? 0,
     settings.dividers ?? null,

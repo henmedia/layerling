@@ -428,7 +428,7 @@ More: [The shape's settings](chapter:shapes#the-shape-s-settings)
 
 ### The size of my part changes when I turn the mouse wheel. How do I stop that?
 
-Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it.
+Once you have clicked into a number field, the mouse wheel changes its number while the pointer is over the field, with [[Ctrl]] in small steps. Click on empty space after typing, and the field no longer reacts. To protect the size for good, select the part and click the shield at the top of its settings ({{ui:contextMenu.lockShape}}) or press [[Ctrl]]+[[Shift]]+[[L]]: the part can still be moved, turned and grouped, but it keeps its size. The same click or key unlocks it. Holding [[Ctrl]] (or [[Cmd]] on a Mac) while turning the mouse wheel does not zoom the browser page anywhere in the editor; use [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] and [[Ctrl]]+[[0]] if you want to zoom the page itself.
 
 More: [Selecting](chapter:select-and-arrange#selecting)
 

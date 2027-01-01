@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { MAX_SHELL_DIVIDERS, MAX_SHELL_GRID_CELLS, normalizeShellDividers, shellDividerCount, normalizeShellGrid, SHELL_GRID_FLOOR, shellGridEstimate, shellGridFloor } from "@/lib/shellGridLimits";
+import { MAX_SHELL_DIVIDERS, MAX_SHELL_GRID_CELLS, normalizeShellDividers, shellDividerCount, normalizeShellGrid, SHELL_GRID_FLOOR, shellGridEstimate, shellGridFloor, shellGridToolSettings } from "@/lib/shellGridLimits";
 import { clampShellStackHeight } from "@/lib/shellStackLimits";
 import { shellGridCells } from "@/lib/cadShellGrid";
 
@@ -92,5 +93,36 @@ describe("what the Gridfinity floor, the dividers and the stacking of a hollow b
     expect(shellDividerCount({ x: 0, z: 0, manual: true, walls: [{ dir: "x", at: 20, from: 0, to: 60 }] })).toBe(1);
     // Scoops and pockets stay stored beside it, for when the dividers are fixed again.
     expect(normalizeShellDividers({ x: 1, z: 1, insert: true, scoops: [{ x: 10, z: 10, side: "front" }] })).toMatchObject({ insert: true, scoops: [{ x: 10, z: 10, side: "front" }] });
+  });
+
+  it("keeps the floor's own magnet only with magnets on, and only what differs from a 6 x 2 in a round hole (Discussion #2987)", () => {
+    expect(normalizeShellGrid({ cells: 2, magnets: true, magnet: { diameter: 5, height: 3, gap: 0, shape: "hex" } })).toEqual({ cells: 2, fit: false, magnets: true, magnet: { diameter: 5, height: 3, gap: 0, shape: "hex" } });
+    expect(normalizeShellGrid({ cells: 2, magnets: true, magnet: { diameter: 6, height: 2, gap: 0.25, shape: "round" } })).toEqual({ cells: 2, fit: false, magnets: true });
+    expect(normalizeShellGrid({ cells: 2, magnet: { diameter: 5 } })).toEqual({ cells: 2, fit: false });
+    expect(normalizeShellGrid({ cells: 2, magnets: true, magnet: { diameter: "5", height: Number.NaN } })).toEqual({ cells: 2, fit: false, magnets: true });
+    // Held to the Magnet pocket tool's limits.
+    expect(normalizeShellGrid({ cells: 2, magnets: true, magnet: { diameter: 99, height: 0, gap: 9 } })?.magnet).toEqual({ diameter: 30, height: 0.5, gap: 0.5 });
+  });
+
+  it("makes the floor as thick as the magnet's hole needs, and no thinner than the screws' sink does (Discussion #2987)", () => {
+    // 5 mm sockets, 1.2 mm closed, and the magnet's height with 0.4 mm over it.
+    expect(shellGridFloor({ magnets: true, magnet: { height: 3 } })).toBeCloseTo(9.6, 6);
+    expect(shellGridFloor({ magnets: true, magnet: { height: 1 } })).toBeCloseTo(7.6, 6);
+    expect(shellGridFloor({ magnets: true, screws: true, magnet: { height: 1 } })).toBeCloseTo(8.6, 6);
+    expect(shellGridFloor({ magnets: true, screws: true, magnet: { height: 3 } })).toBeCloseTo(9.6, 6);
+    expect(shellGridFloor({ screws: true, magnet: { height: 3 } })).toBeCloseTo(8.6, 6);
+  });
+
+  it("opens the Hollow panel again with the magnet the body was hollowed with (Discussion #2987)", () => {
+    const magnet = { diameter: 5, height: 3, gap: 0, shape: "hex" as const };
+    expect(shellGridToolSettings({ cells: 4, magnets: true, magnet })).toEqual({ gridCells: 4, gridFit: false, gridMagnets: true, gridMagnet: magnet, gridScrews: false });
+    expect(shellGridToolSettings({ cells: 2, fit: true, screws: true })).toEqual({ gridCells: 2, gridFit: true, gridMagnets: false, gridScrews: true });
+    // From the history and from the Hollow button alike.
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    expect(editor).toContain("shellGridToolSettings(feature.shellGrid)");
+    expect(editor).toContain("shellGridToolSettings(hollow.shellGrid)");
+    // And on to the hollowing, from the panel and from hollow_object.
+    expect(editor).toContain("fit: tool.gridFit, magnets: tool.gridMagnets, magnet: tool.gridMagnet, screws: tool.gridScrews");
+    expect(editor).toContain("magnet: { diameter: params.gridMagnetDiameter, height: params.gridMagnetHeight, gap: params.gridMagnetGap, shape: params.gridMagnetShape }");
   });
 });
