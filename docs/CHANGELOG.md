@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Light letters: open channels for an LED tube, and an LED tube holder (Discussion #3276; PR #3334 by @marcus040473):** **Build** in Light letters now offers an open channel that a bendy LED tube (neon flex) is pressed into, beside the box with a cover. The channel runs along the outline of a shape, the middle of the strokes of letters or an open line, is rounded for the tube's bend radius, and the window lists the pieces of tube to cut. Where the tube does not fit, the note names the height from which it does. The library has it as **LED tube holder** under Lettering & signs. The box can now also be made without a cover.
+
 - **Building bricks: only the fits a brick has (Discussion #1865, found by Elkniwt):** With **Own fit underneath** on, every brick showed **Fit of the tubes** and **Fit of the pins** together, though one of them changed nothing. Now a brick one stud wide shows only the pins, a wider one only the tubes and the holes inside them, and a window, which has both, shows both. A value that is hidden is kept for when the brick is resized. An AI that sets `brickPlayPins` on a brick without pins is told that it had no effect.
 
 - **Start page: numbers in names by their size:** Sorted by name, "Folder 2" now stands before "Folder 10", as in the file manager of your computer. This goes for folders and designs, in this browser and on a server, and for **Insert from the server**. Letters follow the language you have chosen.

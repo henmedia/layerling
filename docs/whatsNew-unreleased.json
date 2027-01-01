@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "LED tube holder: signs with neon flex",
+      "de": "LED-Schlauch-Halterung: Schilder mit Neon-Flex",
+      "da": "Holder til LED-slange: skilte med neonflex"
+    },
+    "body": {
+      "en": "Make a sign or a figure with a bendy LED tube, the kind sold as neon flex. The channel follows letters, the outline of a shape or an open line, and the tube is simply pressed in.\n\nType the size and bend radius of your tube: tight corners are rounded for it, and the window lists the pieces to cut. You find it in the library under Lettering & signs, and in Light letters under Build.",
+      "de": "Baue ein Schild oder eine Figur mit einem biegsamen LED-Schlauch, auch Neon-Flex genannt. Die Rinne folgt Buchstaben, dem Umriss einer Form oder einer offenen Linie, und der Schlauch wird einfach hineingedrückt.\n\nTrage Größe und Biegeradius deines Schlauchs ein: Enge Ecken werden dafür gerundet, und das Fenster listet die Stücke zum Zuschneiden auf. Du findest sie in der Bibliothek unter Schrift & Schilder und bei den Leuchtbuchstaben unter Bauart.",
+      "da": "Lav et skilt eller en figur med en bøjelig LED-slange, også kaldet neonflex. Rillen følger bogstaver, omridset af en form eller en åben linje, og slangen trykkes blot ned i den.\n\nIndtast slangens mål og bøjningsradius: skarpe hjørner rundes til den, og vinduet viser de stykker, der skal skæres til. Du finder den i biblioteket under Tekst og skilte og i lysbogstaver under Byggemåde."
+    },
+    "guide": {
+      "section": "tubeHolder"
+    }
+  },
+  {
+    "title": {
       "en": "Surface texture: tufted like a sofa",
       "de": "Oberfläche: Polsterung wie beim Sofa",
       "da": "Overfladestruktur: polstring som på en sofa"
