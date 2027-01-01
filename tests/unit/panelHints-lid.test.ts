@@ -363,6 +363,7 @@ describe("hover help cards in lid, shell, adapter, cable, magnet, thread, suppor
       ["solid", { ...ADAPTER_DEFAULTS, inside: "solid" }],
       ["wall", { ...ADAPTER_DEFAULTS, inside: "wall" }],
       ["openings", { ...ADAPTER_DEFAULTS, inside: "openings" }],
+      ["plug and sleeve", { ...ADAPTER_DEFAULTS, inside: "wall", joinA: "plug", joinB: "sleeve" }],
     ];
     const missing = states.flatMap(([name, settings]) =>
       findMissingHints("AdapterPanel", name, createElement(AdapterPanel, {

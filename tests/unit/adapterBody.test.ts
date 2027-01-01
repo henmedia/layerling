@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import { pairOutlines } from "@/lib/adapterBody";
-import { ADAPTER_DEFAULTS, ADAPTER_INSIDES, ADAPTER_LIMITS, ADAPTER_SIDES, adapterOptionsRefusal, normalizeAdapterOptions } from "@/lib/adapterOptions";
+import { ADAPTER_DEFAULTS, ADAPTER_INSIDES, ADAPTER_JOINS, ADAPTER_LIMITS, ADAPTER_SIDES, adapterOptionsRefusal, normalizeAdapterOptions } from "@/lib/adapterOptions";
 
 describe("Adapter: settings and the pairing of two outlines", () => {
   it("brings settings into range", () => {
     expect(normalizeAdapterOptions(null)).toEqual(ADAPTER_DEFAULTS);
     expect(normalizeAdapterOptions({ inside: "x", wall: -1, smooth: 400, reach: Number.NaN, keepSize: "yes", sideA: "up", sideB: "left" }))
-      .toEqual({ inside: "solid", wall: 0.4, smooth: 100, keepSize: false, reach: 0, sideA: "auto", sideB: "left" });
+      .toEqual({ ...ADAPTER_DEFAULTS, wall: 0.4, smooth: 100, sideB: "left" });
+    expect(normalizeAdapterOptions({ joinA: "plug", joinB: "screw", joinDepth: 500, joinGap: -1, joinWall: "3" }))
+      .toEqual({ ...ADAPTER_DEFAULTS, joinA: "plug", joinB: "none", joinDepth: 100, joinGap: 0 });
     expect(normalizeAdapterOptions({ keepSize: true }).keepSize).toBe(true);
     expect(normalizeAdapterOptions({ wall: 50, reach: 50 })).toMatchObject({ wall: 50, reach: 50 });
   });
 
   it("takes every setting up to its limits from an assistant and names what is out of range", () => {
     expect(adapterOptionsRefusal({})).toBeNull();
-    for (const key of ["wall", "smooth", "reach"] as const) {
+    for (const key of ["wall", "smooth", "reach", "joinDepth", "joinGap", "joinWall"] as const) {
       const { min, max } = ADAPTER_LIMITS[key];
       expect(adapterOptionsRefusal({ [key]: min })).toBeNull();
       expect(adapterOptionsRefusal({ [key]: max })).toBeNull();
@@ -25,14 +27,17 @@ describe("Adapter: settings and the pairing of two outlines", () => {
     expect(adapterOptionsRefusal({ inside: "hollow" })).toContain("inside");
     expect(adapterOptionsRefusal({ sideA: "auto", sideB: "back" })).toBeNull();
     expect(adapterOptionsRefusal({ sideB: "up" })).toContain("sideB");
+    expect(adapterOptionsRefusal({ joinA: "plug", joinB: "sleeve" })).toBeNull();
+    expect(adapterOptionsRefusal({ joinB: "screw" })).toContain("joinB");
   });
 
   it("tells an assistant the same settings and limits", () => {
     const properties = tools.find((tool: { name: string }) => tool.name === "layerling_make_adapter")!.inputSchema.properties as Record<string, { type?: string; enum?: string[]; minimum?: number; maximum?: number }>;
     expect(properties.inside.enum).toEqual(ADAPTER_INSIDES);
     expect(properties.keepSize.type).toBe("boolean");
+    for (const join of ["joinA", "joinB"]) expect(properties[join].enum).toEqual(ADAPTER_JOINS);
     for (const side of ["sideA", "sideB"]) expect(properties[side].enum).toEqual(["auto", ...ADAPTER_SIDES]);
-    for (const key of ["wall", "smooth", "reach"] as const) expect(properties[key]).toMatchObject({ minimum: ADAPTER_LIMITS[key].min, maximum: ADAPTER_LIMITS[key].max });
+    for (const key of ["wall", "smooth", "reach", "joinDepth", "joinGap", "joinWall"] as const) expect(properties[key]).toMatchObject({ minimum: ADAPTER_LIMITS[key].min, maximum: ADAPTER_LIMITS[key].max });
   });
 
   it("pairs a square with a circle corner by angle, and keeps every corner of both", () => {
