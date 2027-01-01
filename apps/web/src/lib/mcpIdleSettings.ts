@@ -1,5 +1,5 @@
 import { bentTubeSettings } from "@/lib/bentTubeGeometry";
-import { brickHasBore, brickSettings, brickTubesAndPins } from "@/lib/brick";
+import { brickHasBore, brickHasGrip, brickSettings, brickTubesAndPins } from "@/lib/brick";
 import { gridfinityLabelOutsideSlot, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMagnetHole, gridfinityPlan, gridfinitySwapLabels, type GridfinityMagnetHole } from "@/lib/gridfinityGeometry";
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
@@ -67,11 +67,22 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
       }
     }
   }
-  if (shape.kind === "brick" && asked(params, ["brickPlayBore"]).length && !brickHasBore(brickSettings(shape))) {
-    say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
-  }
-  if (shape.kind === "brick" && asked(params, ["brickPlayPins"]).length && !brickTubesAndPins(brickSettings(shape)).pins) {
-    say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
+  if (shape.kind === "brick") {
+    const settings = brickSettings(shape);
+    const has = brickTubesAndPins(settings);
+    if (asked(params, ["brickPlayBore"]).length && !brickHasBore(settings)) {
+      say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
+    }
+    if (asked(params, ["brickPlayPins"]).length && !has.pins) {
+      say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
+    }
+    if (asked(params, ["brickPlayUnder"]).length) {
+      if (!brickHasGrip(settings)) {
+        say(["brickPlayUnder"], "this brick has no tubes, pins or stud holes underneath to grip the brick below");
+      } else if (!has.tubes && has.pins && settings.brickPlayPins !== undefined) {
+        say(["brickPlayUnder"], "this brick has only thin pins underneath and brickPlayPins already sets their fit");
+      }
+    }
   }
   if (shape.kind === "latticeTower") {
     const { towerPart } = latticeTowerSettings(shape);
