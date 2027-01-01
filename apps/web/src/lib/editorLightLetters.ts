@@ -106,7 +106,9 @@ export function sameLightOutline(a: LightOutline, b: LightOutline | null): boole
         z += (cross * (az + bz)) / 3;
       });
     }
-    return [width, height, Math.abs(area), length, x / area, z / area];
+    // A line that crosses itself can enclose as much one way round as the other: there is no middle to divide out then.
+    const whole = Math.abs(area) > length * length * 1e-9 ? area : 1;
+    return [width, height, Math.abs(area), length, x / whole, z / whole];
   };
   const other = measured(b);
   return measured(a).every((value, at) => Math.abs(value - other[at]) <= 0.01 + Math.abs(value) * 1e-4);
