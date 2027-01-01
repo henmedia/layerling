@@ -51,6 +51,7 @@ import { weldFlatOnGrid } from "@/lib/gridWeld";
 import { LOOSE_PLASTER_NAME } from "@/lib/surfaceTextureLooseBricks";
 import { flatMeshSolid, hasFlatSolid } from "@/lib/cadPlanarMesh";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
+import { hasHeavyWall } from "@/lib/cadQuickVolume";
 import { poleFaceBudget, repairedPoleFacesBrep, type PoleFaceBudget } from "@/lib/stepPoleFaces";
 import { flushMove } from "@/lib/cadFlushParts";
 import { checkedFuse, checkedHoleCut, cutHoldsWhatItShould, joinHoldsAll, quickToShare, withoutOpenedMesh } from "@/lib/cadFuzzyCut";
@@ -640,7 +641,8 @@ const ELEMENTARY_SURFACES: ReadonlySet<string> = new Set(["plane", "cylinder", "
 
 /**
  * Whether the kernel takes long over the volume of a body: planes beside free-form faces, as in a plate with holes that was
- * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed.
+ * stretched unevenly (4 s for four holes). A body of free-form faces alone is measured faster than it is meshed, but for
+ * one with a wall written out after an offset (withoutStepOffsetGeometry), which writes its flat faces out as well.
  */
 function volumeTakesLong(solid: unknown): boolean {
   const body = kernelBodyOf(solid);
@@ -650,7 +652,7 @@ function volumeTakesLong(solid: unknown): boolean {
   try {
     faces = kernel.getSubShapes(id, "face");
     const kinds = new Set<string>(faces.map((face) => kernel.surfaceType(face)));
-    return kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind));
+    return (kinds.has("plane") && [...kinds].some((kind) => !ELEMENTARY_SURFACES.has(kind))) || hasHeavyWall(kernel, faces);
   } catch (error) {
     throwIfKernelBroken(error);
     return false;
