@@ -13,7 +13,7 @@ import { hasMovedFace, heldApart, heldByMesh, MESHES_CLEARLY_APART, meshesApart,
 import { cadTreatmentCrossesFaces } from "@/lib/cadCrossedFaces";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
 import { cadTreatmentFoldsSkin } from "@/lib/cadFoldedSkin";
-import { findTinyTangentEndFace, offsetAroundTinyEndFace, offsetSurfaceFolded, tinyTangentEndFaceIndices } from "@/lib/cadOffsetFold";
+import { findTinyTangentEndFace, hasNormalReversal, offsetAroundTinyEndFace, offsetSurfaceFolded, tinyTangentEndFaceIndices } from "@/lib/cadOffsetFold";
 import { findVanishingOutsideBevels, shellWithoutVanishingBevels } from "@/lib/cadShellBevel";
 import { cleanSection, mirroredSection, roundBody, sectionEdges } from "@/lib/cadRoundProfile";
 
@@ -411,7 +411,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     let insideOut: ShapeHandle | null = null;
     let torn: ShapeHandle | null = null;
     let lastError: unknown = null;
-    let sidewaysRefusedSharp = false;
+    let sidewaysFailed = false;
     let cachedFreeWallPlan: SidewaysPlan | null | undefined;
     const getFreeWallPlan = () => (cachedFreeWallPlan === undefined
       ? (cachedFreeWallPlan = freeWallFlatEndsPlan(cad, target, faces, shellOpenSides(openings)))
@@ -482,7 +482,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
         if (plan === null) return null;
         const sideways = shellBySidewaysCavity(cad, target, plan, thickness, shellOpenSides(openings), edges, getSolidVolume);
         if (sideways.kind === "ok") return sideways.shape;
-        if (sideways.kind === "refused_sharp") sidewaysRefusedSharp = true;
+        sidewaysFailed = true;
         return null;
       };
       for (const joinType of joinTypes) {
@@ -498,7 +498,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
           if (wall === thickness && !triedSideways && torn === null && beforeHangingPass) {
             const sideways = runSideways();
             if (sideways !== null) return sideways;
-            if (sidewaysRefusedSharp) return null;
+            if (sidewaysFailed) return null;
           }
           // With faces to open, the thick solid first; where it fails, the body's own cavity opened through those
           // faces (a rounding all round one, #2172), then the body grown over the open faces (a face with a pocket in
@@ -546,7 +546,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
               if (wall === thickness && !triedSideways && torn === null) {
                 const sideways = runSideways();
                 if (sideways !== null) return sideways;
-                if (sidewaysRefusedSharp) return null;
+                if (sidewaysFailed) return null;
               }
               triedRef.cut = true;
               return null;
@@ -730,7 +730,7 @@ function shellBody(cad: OcctKernel, solid: ShapeHandle, thickness: number, openi
     const inTime = performance.now() <= retryDeadline;
     // Ways left untried for want of time: the wall asked for may fit all the same.
     const cutShort = triedRef.cut === true;
-    if (sidewaysRefusedSharp) throw new Error(CANNOT_HOLLOW_MESSAGE);
+    if (sidewaysFailed) throw new Error(CANNOT_HOLLOW_MESSAGE);
     if (!skipBevels && thickness > probe * 1.01 && (inTime || faces.length <= PROBE_LATE_MAX_FACES)) {
       const thin = inTime
         ? attempt(probe, retryDeadline, triedRef)
@@ -2855,6 +2855,203 @@ function writtenOutGap(cad: OcctKernel, face: ShapeHandle, written: ShapeHandle)
   }
 }
 
+/** Grid samples per axis for bicubic B-spline interpolation of an offset face where generalTransform drifts or stalls. */
+const APPROX_OFFSET_GRID = 45;
+/** Single-face generalTransform time threshold before switching all offset faces to uniform grid interpolation. */
+const WRITTEN_OUT_FACE_BUDGET_MS = 20_000;
+
+function bsplineBasisRow(u: number, degree: number, fullKnots: readonly number[], nPoles: number): number[] {
+  const basis = new Array<number>(nPoles).fill(0);
+  if (u <= fullKnots[0]) {
+    basis[0] = 1;
+    return basis;
+  }
+  if (u >= fullKnots[fullKnots.length - 1]) {
+    basis[nPoles - 1] = 1;
+    return basis;
+  }
+  let span = degree;
+  while (span < nPoles - 1 && u >= fullKnots[span + 1]) span += 1;
+  basis[span] = 1;
+  for (let d = 1; d <= degree; d += 1) {
+    const saved = new Array<number>(d + 1).fill(0);
+    for (let r = 0; r < d; r += 1) {
+      const i = span - d + 1 + r;
+      const denom = fullKnots[i + d] - fullKnots[i];
+      const temp = denom > 0 ? basis[i] / denom : 0;
+      saved[r] += (fullKnots[i + d] - u) * temp;
+      saved[r + 1] += (u - fullKnots[i]) * temp;
+    }
+    for (let r = 0; r <= d; r += 1) {
+      const idx = span - d + r;
+      if (idx >= 0 && idx < nPoles) basis[idx] = saved[r];
+    }
+  }
+  return basis;
+}
+
+type CubicInterpTable = { inv: number[][]; normKnots: number[]; mults: number[] };
+let cachedCubicInterp: CubicInterpTable | null = null;
+
+/** Precomputed inverse collocation matrix for uniform not-a-knot clamped cubic B-spline interpolation on [0, 1]. */
+function cubicInterpTable(): CubicInterpTable {
+  if (cachedCubicInterp !== null) return cachedCubicInterp;
+  const n = APPROX_OFFSET_GRID;
+  const normKnots: number[] = [0];
+  for (let k = 2; k <= n - 3; k += 1) normKnots.push(k / (n - 1));
+  normKnots.push(1);
+  const mults = normKnots.map((_, i) => (i === 0 || i === normKnots.length - 1 ? 4 : 1));
+  const fullKnots: number[] = [];
+  normKnots.forEach((knot, i) => {
+    for (let r = 0; r < mults[i]; r += 1) fullKnots.push(knot);
+  });
+  const aug = Array.from({ length: n }, (_, k) => {
+    const row = bsplineBasisRow(k / (n - 1), 3, fullKnots, n);
+    const id = new Array<number>(n).fill(0);
+    id[k] = 1;
+    return [...row, ...id];
+  });
+  for (let col = 0; col < n; col += 1) {
+    let pivot = col;
+    for (let r = col + 1; r < n; r += 1) {
+      if (Math.abs(aug[r][col]) > Math.abs(aug[pivot][col])) pivot = r;
+    }
+    [aug[col], aug[pivot]] = [aug[pivot], aug[col]];
+    const diag = aug[col][col];
+    for (let c = col; c < 2 * n; c += 1) aug[col][c] /= diag;
+    for (let r = 0; r < n; r += 1) {
+      if (r === col) continue;
+      const factor = aug[r][col];
+      if (factor === 0) continue;
+      for (let c = col; c < 2 * n; c += 1) aug[r][c] -= factor * aug[col][c];
+    }
+  }
+  cachedCubicInterp = { inv: aug.map((row) => row.slice(n)), normKnots, mults };
+  return cachedCubicInterp;
+}
+
+/** Whether any offset face of `solid` reverses its surface normal across a concave evolute cusp. */
+function hasFoldedOffsetFace(cad: OcctKernel, solid: ShapeHandle): boolean {
+  const faces = cad.getSubShapes(solid, "face");
+  try {
+    return faces.some((face) => cad.surfaceType(face) === "offset" && hasNormalReversal(cad, face));
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return false;
+  } finally {
+    releaseAll(cad, faces);
+  }
+}
+
+/**
+ * Interpolates a single-wire Geom_OffsetSurface face onto an exact-knot bicubic B-spline surface over a uniform
+ * UV grid via `nurbsSurface`, trims it with the original outer wire, matches orientation, and verifies that
+ * midpoint samples between grid nodes lie within `WRITTEN_OUT_GAP` of the original offset surface.
+ */
+function approxOffsetFace(cad: OcctKernel, face: ShapeHandle): ShapeHandle | null {
+  if (cad.subShapeCount(face, "wire") !== 1) return null;
+  const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+  if (!(uMax > uMin && vMax > vMin)) return null;
+  const owned: ShapeHandle[] = [];
+  const own = (handle: ShapeHandle) => {
+    owned.push(handle);
+    return handle;
+  };
+  let result: ShapeHandle | null = null;
+  let handedOn = false;
+  try {
+    const n = APPROX_OFFSET_GRID;
+    const grid: Array<Array<{ x: number; y: number; z: number }>> = [];
+    for (let i = 0; i < n; i += 1) {
+      const u = uMin + ((uMax - uMin) * i) / (n - 1);
+      const row: Array<{ x: number; y: number; z: number }> = [];
+      for (let j = 0; j < n; j += 1) {
+        const v = vMin + ((vMax - vMin) * j) / (n - 1);
+        row.push(cad.pointOnSurface(face, u, v));
+      }
+      grid.push(row);
+    }
+    const { inv, normKnots, mults } = cubicInterpTable();
+    const mid: Array<Array<{ x: number; y: number; z: number }>> = Array.from({ length: n }, (_, i) => {
+      const rowInv = inv[i];
+      return Array.from({ length: n }, (_, j) => {
+        let x = 0;
+        let y = 0;
+        let z = 0;
+        for (let k = 0; k < n; k += 1) {
+          const w = rowInv[k];
+          const p = grid[k][j];
+          x += w * p.x;
+          y += w * p.y;
+          z += w * p.z;
+        }
+        return { x, y, z };
+      });
+    });
+    const poles: Array<Array<{ x: number; y: number; z: number }>> = Array.from({ length: n }, (_, i) => {
+      const midRow = mid[i];
+      return Array.from({ length: n }, (_, j) => {
+        const colInv = inv[j];
+        let x = 0;
+        let y = 0;
+        let z = 0;
+        for (let k = 0; k < n; k += 1) {
+          const w = colInv[k];
+          const p = midRow[k];
+          x += w * p.x;
+          y += w * p.y;
+          z += w * p.z;
+        }
+        return { x, y, z };
+      });
+    });
+    const knotsU = normKnots.map((t) => uMin + (uMax - uMin) * t);
+    const knotsV = normKnots.map((t) => vMin + (vMax - vMin) * t);
+    const surf = own(cad.nurbsSurface({
+      degreeU: 3,
+      degreeV: 3,
+      poles,
+      knotsU,
+      multiplicitiesU: mults,
+      knotsV,
+      multiplicitiesV: mults,
+    }));
+    // Verify 3D accuracy at midpoint UV parameters between interpolation nodes (same parameter domain [uMin,uMax]x[vMin,vMax]).
+    for (let a = 1; a <= 7; a += 1) {
+      const u = uMin + ((uMax - uMin) * (a - 0.5)) / 7;
+      for (let b = 1; b <= 7; b += 1) {
+        const v = vMin + ((vMax - vMin) * (b - 0.5)) / 7;
+        const pOrig = cad.pointOnSurface(face, u, v);
+        const pSurf = cad.pointOnSurface(surf, u, v);
+        if (!(Math.hypot(pOrig.x - pSurf.x, pOrig.y - pSurf.y, pOrig.z - pSurf.z) <= WRITTEN_OUT_GAP)) return null;
+      }
+    }
+    const wire = own(cad.outerWire(face));
+    const fixedWire = own(cad.fixWireOnFace(wire, surf, 1e-4));
+    const made = own(cad.makeFaceOnSurface(surf, fixedWire));
+    let fitted = cad.healFace(made, 1e-4);
+    result = fitted;
+    if (!shapeIsValid(cad, fitted)) return null;
+    const uMid = (uMin + uMax) / 2;
+    const vMid = (vMin + vMax) / 2;
+    const nOrig = cad.surfaceNormal(face, uMid, vMid);
+    const nNew = cad.surfaceNormal(fitted, uMid, vMid);
+    if (nOrig.x * nNew.x + nOrig.y * nNew.y + nOrig.z * nNew.z < 0) {
+      const rev = cad.reverseShape(fitted);
+      owned.push(fitted);
+      result = fitted = rev;
+    }
+    handedOn = true;
+    return fitted;
+  } catch (error) {
+    if (mustSurface(error)) throw error;
+    return null;
+  } finally {
+    releaseAll(cad, owned);
+    if (result !== null && !handedOn) releaseAll(cad, [result]);
+  }
+}
+
 /**
  * The same body with every face the kernel left as "that other one, moved" written out as a free surface of its own, or
  * null when it has none or the faces do not close again. Cutting a plane through such a moved face can keep the kernel
@@ -2864,7 +3061,7 @@ function writtenOutGap(cad: OcctKernel, face: ShapeHandle, written: ShapeHandle)
  * (volumeClearOf). Not where `grownFrom` closes to a tiny tangent
  * end, such as an oval head: written out, its crown comes out uneven there (#3175), and cutting it never hung.
  */
-function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null, grownFrom: ShapeHandle | null = null, meshedVolume: number | null = null): ShapeHandle | null {
+function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVolume: number | null = null, grownFrom: ShapeHandle | null = null, meshedVolume: number | null = null, preferGridFit = false): ShapeHandle | null {
   const faces = cad.getSubShapes(solid, "face");
   const owned: ShapeHandle[] = [...faces];
   let sewn: ShapeHandle | null = null;
@@ -2872,17 +3069,45 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
   try {
     const moved = faces.map((face) => cad.surfaceType(face) === "offset");
     if (!moved.includes(true) || (grownFrom !== null && closesToTinyEnd(cad, grownFrom))) return null;
-    const written: ShapeHandle[] = [];
-    let gap = 0;
-    for (const [index, face] of faces.entries()) {
-      const free = moved[index] ? cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]) : face;
-      written.push(free);
-      if (!moved[index]) continue;
-      owned.push(free);
-      gap = Math.max(gap, writtenOutGap(cad, face, free));
-      // Each such face takes the kernel up to a quarter of a minute: the others are not waited for.
-      if (!(gap <= WRITTEN_OUT_GAP)) return null;
-    }
+    // Never pass an evolute-folded offset surface into generalTransform: OCCT's NURBS converter stalls for minutes on it.
+    if (faces.some((face, index) => moved[index] && hasNormalReversal(cad, face))) return null;
+    // Never mix generalTransform and grid-fitted faces in one solid (mixed tolerances break half-space clipping).
+    const tryGeneralTransform = (): ShapeHandle[] | null => {
+      const list: ShapeHandle[] = [];
+      for (const [index, face] of faces.entries()) {
+        if (!moved[index]) {
+          list.push(face);
+          continue;
+        }
+        const t0 = performance.now();
+        const free = cad.generalTransform(face, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]);
+        const elapsed = performance.now() - t0;
+        owned.push(free);
+        if (!(writtenOutGap(cad, face, free) <= WRITTEN_OUT_GAP) || elapsed > WRITTEN_OUT_FACE_BUDGET_MS) {
+          return null;
+        }
+        list.push(free);
+      }
+      return list;
+    };
+    const tryGridFit = (): ShapeHandle[] | null => {
+      const list: ShapeHandle[] = [];
+      for (const [index, face] of faces.entries()) {
+        if (!moved[index]) {
+          list.push(face);
+          continue;
+        }
+        const free = approxOffsetFace(cad, face);
+        if (free === null) return null;
+        owned.push(free);
+        list.push(free);
+      }
+      return list;
+    };
+    const written = preferGridFit
+      ? (tryGridFit() ?? tryGeneralTransform())
+      : (tryGeneralTransform() ?? tryGridFit());
+    if (written === null) return null;
     sewn = cad.sewAndSolidify(written, 1e-4);
     if (!isClosedSolid(cad, sewn)) return null;
     // The faces were held against each other above, as a share of the whole body says little of one wall; the meshes only have
@@ -2928,6 +3153,13 @@ function clipHorizontalEnds(
       owned.push(hs);
       cur = cad.common(cur, hs);
       owned.push(cur);
+    }
+    if (!shapeIsValid(cad, cur) && !hasMovedFace(cad, cur)) {
+      const fixed = orNull(() => cad.fixShape(cur));
+      if (fixed !== null) {
+        owned.push(fixed);
+        if (shapeIsValid(cad, fixed)) cur = fixed;
+      }
     }
     owned.splice(owned.indexOf(cur), 1);
     return cur;
@@ -3007,6 +3239,7 @@ function offsetSolidSidewaysWithPlan(
   distance: number,
   shrink: boolean,
   edges: ShellEdges,
+  preferGridWriteOut = false,
 ) {
   const margin = distance * 2 + 1;
   const slack = Math.max(1e-3, distance * 1e-3);
@@ -3044,7 +3277,7 @@ function offsetSolidSidewaysWithPlan(
   const offsetToCut = (piece: ShapeHandle, pieceShrink: boolean, pieceEdges: ShellEdges) => {
     const { solid: moved, volume, meshed } = offsetSolidMeasured(cad, piece, distance, pieceShrink, pieceEdges);
     keep(moved);
-    const written = plan.hasTinyEndCap ? null : withOffsetFacesWrittenOut(cad, moved, volume, null, meshed);
+    const written = plan.hasTinyEndCap ? null : withOffsetFacesWrittenOut(cad, moved, volume, null, meshed, preferGridWriteOut);
     if (written === null) return moved;
     anyWrittenOut = true;
     return keep(written);
@@ -3124,7 +3357,7 @@ function offsetSolidSidewaysWithPlan(
     clampTop: boolean,
     top: number,
     targetEdges: ShellEdges,
-  ): { kind: "ok"; shape: ShapeHandle } | { kind: "vanished" } | { kind: "bad_open_end" } | { kind: "failed" } => {
+  ): { kind: "ok"; shape: ShapeHandle } | { kind: "vanished" } | { kind: "bad_open_end" } | { kind: "folded" } | { kind: "failed" } => {
     const local: ShapeHandle[] = [];
     const own = (handle: ShapeHandle) => {
       local.push(handle);
@@ -3139,10 +3372,14 @@ function offsetSolidSidewaysWithPlan(
       const around = own(cad.unifySameDomain(own(cad.cut(room, layerCopy))));
       anyWrittenOut = false;
       const grown = offsetEachSolid(around, false, targetEdges);
+      if (!anyWrittenOut && hasFoldedOffsetFace(cad, grown)) return { kind: "folded" };
       const taken = own(clipHorizontalEnds(cad, grown, clampBottom, bottom, clampTop, top));
       // What the grown surroundings leave of the room is the shrunk layer as well. Cut from the room, a written-out wall does
       // not have to be held against the layer's own wall close beside it, which took ten times as long on an oval head.
       rest = cad.cut(anyWrittenOut ? room : layerCopy, taken);
+      if (cad.subShapeCount(rest, "face") === 0) return { kind: "vanished" };
+      // Avoid calling getVolume on an invalid un-written Geom_OffsetSurface solid (can stall for over a minute).
+      if (!anyWrittenOut && !isClosedSolid(cad, rest)) return { kind: "failed" };
       const { volume: restVolume, base: layerVolume } = heldBeside(rest, layer);
       if (!(restVolume > 0)) return { kind: "vanished" };
       // On some lofts the kernel only parts the room and takes nothing away; what is left then holds more than the layer did.
@@ -3284,6 +3521,7 @@ function offsetSolidSidewaysWithPlan(
             attempt = shrinkLayerByAround(layer, clampBottom, bottom, clampTop, top, "sharp");
           }
           if (attempt.kind === "vanished") continue;
+          if (attempt.kind === "folded") throw new Error(CANNOT_OFFSET_MESSAGE);
           if (attempt.kind === "ok") {
             layers.push(attempt.shape);
           } else {
@@ -3335,16 +3573,28 @@ function freeWallFlatEndsPlan(
   openSides: readonly ShellSide[],
 ): SidewaysPlan | null {
   if (openSides.some((side) => side !== "top" && side !== "bottom")) return null;
-  const hasSlopedFreeWall = faces.some((face) => {
+  const slopedFreeWalls = faces.filter((face) => {
     const type = cad.surfaceType(face);
     return (type === "bspline" || type === "bezier" || type === "offset") && !isPlanarFace(cad, face) && !standsUpright(cad, face);
   });
-  if (!hasSlopedFreeWall) return null;
+  if (slopedFreeWalls.length === 0) return null;
   const bounds = cad.getBoundingBox(solid, false);
   const plan = horizontalSidewaysPlan(cad, solid, bounds);
   if (!plan.flatBottom || !plan.flatTop || plan.hasTinyEndCap || plan.cuts.length > 0) return null;
+  // Require sloped free walls to span from bottom to top so a box with a single stretched horizontal edge fillet
+  // (e.g. cadShellStretchedRounding) is not misclassified as a full-height free-wall loft.
+  const spanY = Math.max(0, plan.top - plan.bottom);
+  const endTol = Math.max(1e-2, spanY * 1e-2);
+  let slopedMinY = Infinity;
+  let slopedMaxY = -Infinity;
+  for (const face of slopedFreeWalls) {
+    const fb = cad.getBoundingBox(face, { precise: false });
+    if (fb.ymin < slopedMinY) slopedMinY = fb.ymin;
+    if (fb.ymax > slopedMaxY) slopedMaxY = fb.ymax;
+  }
+  if (!(slopedMinY <= plan.bottom + endTol && slopedMaxY >= plan.top - endTol)) return null;
   // Reject bodies with any nearly-horizontal interior planar step so `offsetSolidSideways` never leaves a step wall-less.
-  const flatTol = Math.max(1e-4, Math.max(0, plan.top - plan.bottom) * 1e-5);
+  const flatTol = Math.max(1e-4, spanY * 1e-5);
   for (const face of faces) {
     if (!isPlanarFace(cad, face)) continue;
     const center = cad.getSurfaceCenterOfMass(face);
@@ -3449,9 +3699,15 @@ function cavityWallMatches(
       if (positions[i] < ymin) ymin = positions[i];
       if (positions[i] > ymax) ymax = positions[i];
     }
-    const wantLow = low ?? plan.bottom;
-    const wantHigh = high ?? plan.top;
-    if (Math.abs(ymin - wantLow) > SIDEWAYS_CAVITY_CAP_TOL || Math.abs(ymax - wantHigh) > SIDEWAYS_CAVITY_CAP_TOL) {
+    // Closed ends must match floor/ceiling height within SIDEWAYS_CAVITY_CAP_TOL; open ends must reach at least
+    // to the outer face so `cut(solid, cavity)` punches cleanly through the opening.
+    const lowOk = low !== null
+      ? Math.abs(ymin - low) <= SIDEWAYS_CAVITY_CAP_TOL
+      : ymin <= plan.bottom + SIDEWAYS_CAVITY_CAP_TOL;
+    const highOk = high !== null
+      ? Math.abs(ymax - high) <= SIDEWAYS_CAVITY_CAP_TOL
+      : ymax >= plan.top - SIDEWAYS_CAVITY_CAP_TOL;
+    if (!lowOk || !highOk) {
       return false;
     }
     const span = ymax - ymin;
@@ -3521,7 +3777,7 @@ function shellBySidewaysCavity(
     const bounds = cad.getBoundingBox(solid, false);
     let slim: ShapeHandle;
     try {
-      slim = own(offsetSolidSidewaysWithPlan(cad, solid, bounds, plan, thickness, true, edges));
+      slim = own(offsetSolidSidewaysWithPlan(cad, solid, bounds, plan, thickness, true, edges, true));
     } catch (error) {
       if (mustSurface(error)) throw error;
       return { kind: edges === "sharp" ? "refused_sharp" : "failed" };
