@@ -67,6 +67,7 @@ import type { EditorHistoryEntry } from "@/lib/editorHistory";
 import { signatureFromSerialized } from "@/lib/resourceSignature";
 import { notesForHistoryIndex } from "@/lib/workplaneNotes";
 import { detectLanguage, getRequestedLanguage, loadAllSentences, numberLocale, setLanguage, t, tPlural, translate, type Language } from "@/lib/i18n";
+import { compareNames, comparePaths } from "@/lib/nameOrder";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { recoveredLylProjectNotice, shouldProbeLylRecovery } from "@/lib/lylRecoveryNotice";
 import { localizedError, localizedThrownError } from "@/lib/userErrors";
@@ -252,7 +253,7 @@ function cardMenuView(menu: HTMLElement) {
  * Designs on a server keep no creation date and go by their last change there.
  */
 function sortDesigns<T extends { name: string; updatedAt: number; createdAt?: number }>(designs: T[], mode: string): T[] {
-  if (mode === "name") return [...designs].sort((a, b) => a.name.localeCompare(b.name));
+  if (mode === "name") return [...designs].sort((a, b) => compareNames(a.name, b.name));
   if (mode === "created") return [...designs].sort((a, b) => (b.createdAt ?? b.updatedAt) - (a.createdAt ?? a.updatedAt));
   return [...designs].sort((a, b) => b.updatedAt - a.updatedAt);
 }
@@ -3550,14 +3551,15 @@ export default function Home() {
       ? localDesigns.filter((project) => designMatchesQuery({ name: project.name, description: searchDescriptions!.get(project.id) ?? "" }, normalizedQuery))
       : localDesigns.filter((project) => (project.folderId && folderIds!.has(project.folderId) ? project.folderId : null) === openFolderId);
     return sortDesigns(filtered, sortMode);
-  }, [designFolders, localDesigns, normalizedQuery, openFolderId, searchDescriptions, sortMode]);
+    // The language: names are sorted as it sorts them, here and in the lists below.
+  }, [designFolders, localDesigns, normalizedQuery, openFolderId, searchDescriptions, sortMode, language]);
 
   const visibleFolders = useMemo(() => {
     const matching = normalizedQuery
       ? designFolders.filter((folder) => nameMatchesQuery(folder.name, normalizedQuery))
       : childFolders(designFolders, openFolderId);
     return sortDesignFolders(matching, designFolders, localDesigns, sortMode);
-  }, [designFolders, localDesigns, normalizedQuery, openFolderId, sortMode]);
+  }, [designFolders, localDesigns, normalizedQuery, openFolderId, sortMode, language]);
 
   const createFolder = (name: string) => {
     // Where it was asked for, also when another folder is opened during the wait.
@@ -3651,7 +3653,7 @@ export default function Home() {
     const normalizedQuery = designQuery(query);
     const filtered = normalizedQuery ? sharedProjects.filter((project) => designMatchesQuery(project, normalizedQuery)) : sharedProjects;
     return sortDesigns(filtered, sortMode);
-  }, [query, sharedProjects, sortMode]);
+  }, [query, sharedProjects, sortMode, language]);
 
   const openEditor = (projectId: string | null, options: { allowMissingFromStorage?: boolean; keepQuery?: boolean } = {}) => {
     // Another design takes the place of the open one (a file dropped into the editor, opened by an AI or from the file
@@ -8031,7 +8033,10 @@ function Dashboard({
   const searchTerm = query.trim();
   const searchResults = sharedProjectsEnabled && searchTerm ? sharedSearch : null;
   const searchHits = searchResults ? searchResults.projects.length + searchResults.folders.length : 0;
-  const shownSharedProjects = searchResults ? searchResults.projects : sharedProjects;
+  const shownSharedProjects = useMemo(
+    () => (searchResults ? sortDesigns(searchResults.projects, sortMode) : sharedProjects),
+    [searchResults, sharedProjects, sortMode, language],
+  );
   const localCardBatch = useIncrementalCardCount(projects.length, `local|${openFolderId ?? ""}|${sortMode}|${query}`);
   const sharedCardBatch = useIncrementalCardCount(shownSharedProjects.length, `shared|${sharedPath}|${sortMode}|${query}`);
   const renderedProjects = localCardBatch.hasMore ? projects.slice(0, localCardBatch.visibleCount) : projects;
@@ -8058,11 +8063,11 @@ function Dashboard({
   };
   const favoriteBrowserProjects = useMemo(
     () => sortDesigns(localDesigns.filter((project) => isBrowserFavorite(designFavorites, project.id)), sortMode),
-    [localDesigns, designFavorites, sortMode],
+    [localDesigns, designFavorites, sortMode, language],
   );
   const favoriteSharedProjects = useMemo(
     () => sortDesigns(designFavorites.server.map((entry): SharedProject => ({ ...entry })), sortMode),
-    [designFavorites.server, sortMode],
+    [designFavorites.server, sortMode, language],
   );
   const projectPendingDelete = localDesigns.find((project) => project.id === projectPendingDeleteId) ?? null;
   const projectPendingHistoryCut = localDesigns.find((project) => project.id === projectPendingHistoryCutId) ?? null;
@@ -8287,7 +8292,8 @@ function Dashboard({
     ?? favoriteSharedProjects.find((project) => sharedProjectKey(project) === projectPendingMoveKey)
     ?? null;
   // The students' folder takes nothing (Discussion #2536), so it is no place to move a design to.
-  const moveTargetFolders = sharedFolders.filter((folder) => !inStudentsFolder(joinStorePath(sharedPath, folder.name)));
+  const moveTargetFolders = sharedFolders.filter((folder) => !inStudentsFolder(joinStorePath(sharedPath, folder.name)))
+    .sort((a, b) => compareNames(a.name, b.name));
   const folderPendingDelete = sharedFolders.find((folder) => folder.name === folderPendingDeleteName) ?? null;
   const folderPendingDeleteProjects = folderPendingDelete?.projects ?? 0;
   const folderPendingDeleteFolders = folderPendingDelete?.folders ?? 0;
@@ -9936,7 +9942,7 @@ function Dashboard({
                 </button>
               </header>
               <div className="store-move-targets">
-                {storeFolderMoveTargets(folderPendingMovePath, sharedAllFolders).map((target) => (
+                {storeFolderMoveTargets(folderPendingMovePath, [...sharedAllFolders].sort(comparePaths)).map((target) => (
                   <button
                     key={`move-folder-${target.path || "root"}`}
                     type="button"

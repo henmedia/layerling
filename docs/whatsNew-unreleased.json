@@ -76,6 +76,21 @@
   },
   {
     "title": {
+      "en": "Gridfinity: choose the magnet's size",
+      "de": "Gridfinity: Magnetgröße wählbar",
+      "da": "Gridfinity: vælg magnetens størrelse"
+    },
+    "body": {
+      "en": "Bins, baseplates and the Gridfinity floor of a hollowed box now take other magnets than 6 × 2 mm. With Magnet holes on, pick a common size or type your own, set the play round it, and choose round or six-sided holes, which leave room for glue in the corners. A hole is at most 7.6 mm wide in a bin and 8.3 mm in a baseplate (six-sided 6.6 and 7.2 mm).",
+      "de": "Behälter, Bodenplatten und der Gridfinity-Boden einer ausgehöhlten Kiste nehmen jetzt auch andere Magnete als 6 × 2 mm. Ist „Magnetlöcher“ eingeschaltet, wählst du eine gängige Größe oder trägst deine eigene ein, stellst das Spiel ein und nimmst runde oder sechseckige Löcher, die in den Ecken Platz für Kleber lassen. Ein Loch ist im Behälter höchstens 7,6 mm breit und in der Bodenplatte 8,3 mm (sechseckig 6,6 und 7,2 mm).",
+      "da": "Bakker, bundplader og Gridfinity-bunden i en udhulet kasse tager nu også andre magneter end 6 × 2 mm. Med Magnethuller vælger du en almindelig størrelse eller skriver din egen, indstiller spillerummet og vælger runde eller sekskantede huller, der giver plads til lim i hjørnerne. Et hul er højst 7,6 mm bredt i en bakke og 8,3 mm i en bundplade (sekskantet 6,6 og 7,2 mm)."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "Bent tube: click the piece you want to change",
       "de": "Gebogenes Rohr: das Teilstück einfach anklicken",
       "da": "Bøjet rør: klik på det stykke, du vil ændre"
@@ -267,6 +282,21 @@
     },
     "guide": {
       "chapter": "shapes"
+    }
+  },
+  {
+    "title": {
+      "en": "Ctrl and the wheel no longer zoom the page, and export names are suggested",
+      "de": "Strg und Mausrad zoomen die Seite nicht mehr, Exportnamen werden vorgeschlagen",
+      "da": "Ctrl og musehjulet zoomer ikke længere siden, og eksportnavne foreslås"
+    },
+    "body": {
+      "en": "Ctrl and the mouse wheel over the ribbon or a panel used to make everything larger or smaller by accident. In the editor that no longer happens. Ctrl with plus, minus and 0 still zooms the page if you want it.\n\nWhen you export, the File name field now suggests names you used before. Pick one and change it as you like.",
+      "de": "Strg und Mausrad über dem Menüband oder einem Panel haben versehentlich alles größer oder kleiner gemacht. Im Editor passiert das nicht mehr. Strg mit Plus, Minus und 0 zoomt die Seite weiterhin, wenn du es möchtest.\n\nBeim Exportieren schlägt das Feld für den Dateinamen jetzt früher benutzte Namen vor. Wähle einen und ändere ihn nach Belieben.",
+      "da": "Ctrl og musehjulet over båndet eller et panel gjorde ved et uheld alt større eller mindre. I editoren sker det ikke længere. Ctrl med plus, minus og 0 zoomer stadig siden, hvis du ønsker det.\n\nNår du eksporterer, foreslår feltet til filnavnet nu navne, du har brugt før. Vælg et, og ret det, som du vil."
+    },
+    "guide": {
+      "section": "exporting"
     }
   }
 ]

@@ -428,7 +428,7 @@ Pour en savoir plus : [Les paramètres de la forme](chapter:shapes#les-parametre
 
 ### La taille de ma pièce change quand je tourne la molette de la souris. Comment l'éviter ?
 
-Une fois que vous avez cliqué dans un champ numérique, la molette de la souris modifie sa valeur tant que le pointeur est sur le champ, par petits pas avec [[Ctrl]]. Cliquez dans un espace vide après la saisie, et le champ ne réagit plus. Pour protéger durablement la taille, sélectionnez la pièce et cliquez sur le bouclier en haut de ses réglages ({{ui:contextMenu.lockShape}}) ou appuyez sur [[Ctrl]]+[[Maj]]+[[L]] : la pièce peut toujours être déplacée, tournée et groupée, mais elle garde sa taille. Le même clic ou raccourci la déverrouille.
+Une fois que vous avez cliqué dans un champ numérique, la molette de la souris modifie sa valeur tant que le pointeur est sur le champ, par petits pas avec [[Ctrl]]. Cliquez dans un espace vide après la saisie, et le champ ne réagit plus. Pour protéger durablement la taille, sélectionnez la pièce et cliquez sur le bouclier en haut de ses réglages ({{ui:contextMenu.lockShape}}) ou appuyez sur [[Ctrl]]+[[Maj]]+[[L]] : la pièce peut toujours être déplacée, tournée et groupée, mais elle garde sa taille. Le même clic ou raccourci la déverrouille. [[Ctrl]] (ou [[Cmd]] sur Mac) avec la molette ne zoome jamais la page du navigateur dans l'éditeur ; utilisez [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] et [[Ctrl]]+[[0]] pour zoomer la page elle-même.
 
 Pour en savoir plus : [Sélection](chapter:select-and-arrange#selecting)
 

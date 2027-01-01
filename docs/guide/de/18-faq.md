@@ -428,7 +428,7 @@ Mehr dazu: [Die Einstellungen der Form](chapter:shapes#die-einstellungen-der-for
 
 ### Beim Drehen am Mausrad ändert sich die Größe meines Teils. Wie verhindere ich das?
 
-Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder.
+Hast du in ein Zahlenfeld geklickt, ändert das Mausrad die Zahl, solange der Mauszeiger über dem Feld steht, mit [[Strg]] in kleinen Schritten. Klicke nach dem Eintippen auf eine leere Stelle, dann reagiert das Feld nicht mehr. Soll die Größe dauerhaft geschützt sein, wähle das Teil aus und klicke auf den Schild oben in den Einstellungen ({{ui:contextMenu.lockShape}}) oder drücke [[Strg]]+[[Umschalt]]+[[L]]: Das Teil lässt sich weiter verschieben, drehen und gruppieren, behält aber seine Größe. Derselbe Klick oder dieselbe Taste entsperrt es wieder. [[Strg]] (auf dem Mac [[Cmd]]) mit dem Mausrad zoomt im Editor nirgends die Browserseite; für den Seitenzoom des Browsers nutze [[Strg]]+[[+]], [[Strg]]+[[−]] und [[Strg]]+[[0]].
 
 Mehr dazu: [Auswählen](chapter:select-and-arrange#auswaehlen)
 

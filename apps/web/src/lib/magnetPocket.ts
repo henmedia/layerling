@@ -1,6 +1,9 @@
 import { getLanguage, shownNumber, t } from "@/lib/i18n";
 import { formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
+import { MAGNET_POCKET_SIZES, MAGNET_POCKET_START_GAPS, MAGNET_POCKET_WALL, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, magnetPocketWidest, normalizeMagnetPocketShape, type MagnetPocketShape } from "@/lib/magnetPocketLimits";
 import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/layerling";
+
+export { MAGNET_POCKET_SHAPES, MAGNET_POCKET_SIZES, MAGNET_POCKET_START_GAPS, MAGNET_POCKET_WALL, MAX_MAGNET_POCKET_DIAMETER, MAX_MAGNET_POCKET_GAP, MAX_MAGNET_POCKET_HEIGHT, MIN_MAGNET_POCKET_DIAMETER, MIN_MAGNET_POCKET_GAP, MIN_MAGNET_POCKET_HEIGHT, magnetPocketWidest, normalizeMagnetPocketShape, type MagnetPocketShape } from "@/lib/magnetPocketLimits";
 
 /*
  * Pockets for round magnets (an idea from the Layerling user group): figure painters set small magnets into the joints
@@ -12,25 +15,8 @@ import type { MeasurementAccuracy, WorkplaneWorkspaceSettings } from "@/types/la
  * Two tools make them: the Magnet pocket tool on a spot of a face (with the same pocket in the part that meets it there,
  * see magnetPocketGeometry.ts), and the Split tool's magnets connector, one pocket either side of the cut
  * (splitConnectors.ts, manifoldSplit.ts). What is worked out here is plain arithmetic, the same on the page and in the
- * worker: the sizes offered, the limits and the pocket's measures.
+ * worker: the pocket's measures, with the sizes offered and the limits from magnetPocketLimits.ts.
  */
-
-/**
- * The pocket seen from above: round as the magnet, or six-sided (Discussion #2963), where the magnet touches the middle
- * of the six flat sides and the corners stay free for the glue, which then holds the magnet from the side as well.
- */
-export type MagnetPocketShape = "round" | "hex";
-export const MAGNET_POCKET_SHAPES: readonly MagnetPocketShape[] = ["round", "hex"];
-
-/** The shape a stored or given value names; anything else is round, as every pocket was before there was a choice. */
-export function normalizeMagnetPocketShape(value: unknown): MagnetPocketShape {
-  return typeof value === "string" && value.trim().toLowerCase() === "hex" ? "hex" : "round";
-}
-
-/** The width of a pocket at its widest: a round one's diameter, a six-sided one's width across the corners. */
-export function magnetPocketWidest(shape: MagnetPocketShape, width: number) {
-  return shape === "hex" ? width / Math.cos(Math.PI / 6) : width;
-}
 
 /**
  * The magnet, in mm: its `diameter` and `height`, the `gap` round it per side (below 0 the pocket is smaller than the
@@ -46,35 +32,11 @@ export type MagnetPocketSpec = {
   chamfer?: number;
 };
 
-/** Common round magnets, diameter by height in mm, from those in figures' joints to those in boxes and lids. */
-export const MAGNET_POCKET_SIZES: ReadonlyArray<{ diameter: number; height: number }> = [
-  { diameter: 2, height: 1 },
-  { diameter: 3, height: 1 },
-  { diameter: 3, height: 2 },
-  { diameter: 4, height: 2 },
-  { diameter: 5, height: 1 },
-  { diameter: 5, height: 2 },
-  { diameter: 5, height: 3 },
-  { diameter: 6, height: 2 },
-  { diameter: 6, height: 3 },
-  { diameter: 8, height: 2 },
-  { diameter: 8, height: 3 },
-  { diameter: 10, height: 2 },
-  { diameter: 10, height: 3 },
-  { diameter: 12, height: 3 },
-];
-
 /** The list's own entry for a size typed in. */
 export const CUSTOM_MAGNET_SIZE = "custom";
 
 /** 6 × 2 mm as the lid's magnets start (lidTool.ts), 0.1 mm round it, a glue well and a square edge. */
-export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: 0.1, well: true, chamfer: 0 };
-
-/**
- * The room each shape starts with, per side in mm: a round pocket has a little, so the magnet goes in and is glued; a
- * six-sided one is a press fit at the value that held best in the test prints (Discussion #2963).
- */
-export const MAGNET_POCKET_START_GAPS: Readonly<Record<MagnetPocketShape, number>> = { round: MAGNET_POCKET_DEFAULTS.gap, hex: -0.05 };
+export const MAGNET_POCKET_DEFAULTS: MagnetPocketSpec = { shape: "round", diameter: 6, height: 2, gap: MAGNET_POCKET_START_GAPS.round, well: true, chamfer: 0 };
 
 /**
  * The spec after a change in the window, and the room each shape was last given there: another shape takes its own room
@@ -85,13 +47,6 @@ export function changeMagnetPocketSpec(current: MagnetPocketSpec, next: MagnetPo
   return { spec: next, gaps: { ...gaps, [next.shape]: next.gap } };
 }
 
-export const MIN_MAGNET_POCKET_DIAMETER = 1;
-export const MAX_MAGNET_POCKET_DIAMETER = 30;
-export const MIN_MAGNET_POCKET_HEIGHT = 0.5;
-export const MAX_MAGNET_POCKET_HEIGHT = 10;
-/** Room per side; below 0 it is a press fit. A test print held a 5.9 mm magnet best at -0.05 mm, and at -0.1 mm it no longer went in by hand (Discussion #2963). */
-export const MIN_MAGNET_POCKET_GAP = -0.3;
-export const MAX_MAGNET_POCKET_GAP = 0.5;
 export const MAX_MAGNET_POCKET_CHAMFER = 1;
 /** The chamfer takes at most this share of the pocket's depth, so a straight wall stays to hold the magnet. */
 const MAGNET_CHAMFER_SHARE = 0.5;
@@ -107,8 +62,6 @@ const MAGNET_WELL_MIN = 1;
 export const MAGNET_WELL_DEPTH = 1;
 /** The ledge the magnet rests on round the well, at the least, in mm. */
 const MAGNET_WELL_LEDGE = 0.5;
-/** How much wall a pocket wants beside it, from its edge, in mm: two lines of a 0.4 mm nozzle and a little more. */
-export const MAGNET_POCKET_WALL = 1;
 /** The wall that stays at the face beside a chamfered opening, at the least, in mm: one line of a 0.4 mm nozzle. */
 export const MAGNET_MOUTH_WALL = 0.4;
 
@@ -173,6 +126,12 @@ export function magnetPocketMeasures(spec: MagnetPocketSpec): MagnetPocketMeasur
 export function magnetSizeName(spec: Pick<MagnetPocketSpec, "diameter" | "height">) {
   const short = (value: number) => String(Math.round(value * 100) / 100);
   return `${short(spec.diameter)} × ${short(spec.height)}`;
+}
+
+/** A magnet hole's measures as the hints under its switch name them, in mm. */
+export function magnetHoleHintValues(hole: Pick<MagnetPocketSpec, "diameter" | "height"> & { width: number; depth: number }) {
+  const short = (value: number) => Math.round(value * 100) / 100;
+  return { width: short(hole.width), depth: short(hole.depth), size: shownNumber(magnetSizeName(hole)) };
 }
 
 /** The id of a listed size ("6x2"), or CUSTOM_MAGNET_SIZE for any other. */

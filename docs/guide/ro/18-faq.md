@@ -428,7 +428,7 @@ Mai mult: [Setările formei](chapter:shapes#the-shape-s-settings)
 
 ### Dimensiunea piesei se schimbă când rotesc rotița mouse-ului. Cum împiedic asta?
 
-După ce ai făcut clic într-un câmp numeric, rotița mouse-ului îi schimbă valoarea cât timp cursorul este deasupra câmpului, cu [[Ctrl]] în pași mici. Fă clic pe un spațiu gol după ce ai tastat, iar câmpul nu mai reacționează. Pentru a proteja permanent dimensiunea, selectează piesa și fă clic pe scutul din partea de sus a setărilor ({{ui:contextMenu.lockShape}}) sau apasă [[Ctrl]]+[[Shift]]+[[L]]: piesa poate fi în continuare mutată, rotită și grupată, dar își păstrează dimensiunea. Același clic sau aceeași comandă rapidă o deblochează.
+După ce ai făcut clic într-un câmp numeric, rotița mouse-ului îi schimbă valoarea cât timp cursorul este deasupra câmpului, cu [[Ctrl]] în pași mici. Fă clic pe un spațiu gol după ce ai tastat, iar câmpul nu mai reacționează. Pentru a proteja permanent dimensiunea, selectează piesa și fă clic pe scutul din partea de sus a setărilor ({{ui:contextMenu.lockShape}}) sau apasă [[Ctrl]]+[[Shift]]+[[L]]: piesa poate fi în continuare mutată, rotită și grupată, dar își păstrează dimensiunea. Același clic sau aceeași comandă rapidă o deblochează. Menținerea tastei [[Ctrl]] (sau [[Cmd]] pe Mac) la rotirea rotiței mouse-ului nu mărește pagina browserului nicăieri în editor; folosește [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] și [[Ctrl]]+[[0]] dacă vrei să modifici zoomul paginii.
 
 Mai mult: [Selectarea](chapter:select-and-arrange#selecting)
 

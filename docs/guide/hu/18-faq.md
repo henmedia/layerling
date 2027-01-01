@@ -428,7 +428,7 @@ Bővebben: [Az alakzat beállításai](chapter:shapes#az-alakzat-beallitasai)
 
 ### Az egér görgőjének forgatásakor megváltozik az elem mérete. Hogyan akadályozhatom meg?
 
-Ha belekattintottál egy számmezőbe, az egér görgője módosítja a számot, amíg a mutató a mező felett van, a [[Ctrl]] billentyűvel kis lépésekben. A beírás után kattints egy üres helyre, és a mező többé nem reagál. A méret tartós védelméhez jelöld ki az elemet, és kattints a pajzsra a beállítások tetején ({{ui:contextMenu.lockShape}}), vagy nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt: az elem továbbra is mozgatható, forgatható és csoportosítható, de a mérete megmarad. Ugyanaz a kattintás vagy billentyűkombináció oldja fel.
+Ha belekattintottál egy számmezőbe, az egér görgője módosítja a számot, amíg a mutató a mező felett van, a [[Ctrl]] billentyűvel kis lépésekben. A beírás után kattints egy üres helyre, és a mező többé nem reagál. A méret tartós védelméhez jelöld ki az elemet, és kattints a pajzsra a beállítások tetején ({{ui:contextMenu.lockShape}}), vagy nyomd meg a [[Ctrl]]+[[Shift]]+[[L]] kombinációt: az elem továbbra is mozgatható, forgatható és csoportosítható, de a mérete megmarad. Ugyanaz a kattintás vagy billentyűkombináció oldja fel. A [[Ctrl]] (Macen a [[Cmd]]) és az egérgörgő a szerkesztőben sehol nem nagyítja a böngészőoldalt; magának az oldalnak a nagyításához használd a [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] és [[Ctrl]]+[[0]] billentyűket.
 
 Bővebben: [Kijelölés](chapter:select-and-arrange#selecting)
 

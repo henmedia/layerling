@@ -22,7 +22,7 @@ import { AttachmentsPanel } from "./AttachmentsPanel";
 import { ServerDesignPicker } from "./ServerDesignPicker";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, formatPrintEstimateFilament, formatPrintEstimateGrams, formatPrintEstimateVolume, formatPrintEstimateWeight, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
 import { type EditorHistoryExportLimit } from "@/lib/editorHistory";
-import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, suggestedExportName } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, readRecentExportNames, rememberExportName, suggestedExportName } from "@/lib/exportNames";
 import { EXPORT_FORMATS, readExportFormat, writeExportFormat, type ExportFormat } from "@/lib/exportFormat";
 import { DEFAULT_IMPORT_COLOR, readImportColor, readImportSvgSize, readKeepMeshPosition, readKeepSvgPage, setImportSvgSize, storeImportColor, storeKeepMeshPosition, storeKeepSvgPage } from "@/lib/importPreferences";
 import { lylFileAccessSupported } from "@/lib/lylFileAccess";
@@ -254,6 +254,11 @@ export function TopActionPanel({
     onlyBody ? { untitled: isUntitledName(projectName, t("dashboard.untitledDesign")) } : null,
   );
   const [exportName, setExportName] = useState(suggestedName);
+  const [recentExportNames, setRecentExportNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (panel === "export") setRecentExportNames(readRecentExportNames());
+  }, [panel]);
+  const recordExportName = (name: string) => setRecentExportNames(rememberExportName(name));
   const previousSuggestedNameRef = useRef(suggestedName);
   // Ready to type a new name when Export opens: the field takes the focus with the name selected, so typing replaces it
   // (Discussion #1507) - except on a touch screen, where focusing it would pop up the keyboard. The name is selected here
@@ -450,6 +455,7 @@ export function TopActionPanel({
   const sendsToHost = sendTarget !== null && writtenExtension !== null && hostAcceptsFile(sendTarget, `file.${writtenExtension}`);
   const runSelectedExport = (destination: ExportDestination = "download") => {
     if (drawingExporting || stepExporting || lylExporting || fileExporting) return;
+    recordExportName(exportName);
     // The fields as they stand go with the export, also for a design that has no place to keep them yet.
     if (exportFormat === "drawing") onExportDrawing(exportName, drawingFormat, destination, { ...drawingInfo, drawnBy }, printPaper);
     else if (exportFormat === "step") onExportStep(exportName, destination);
@@ -665,6 +671,7 @@ export function TopActionPanel({
                 ref={exportNameRef}
                 id="export-file-name"
                 className="export-file-input"
+                list={recentExportNames.length > 0 ? "export-file-name-suggestions" : undefined}
                 value={exportName}
                 maxLength={120}
                 spellCheck={false}
@@ -684,6 +691,11 @@ export function TopActionPanel({
               />
               <span>.{exportFormat === "drawing" ? drawingFormat : exportFormat}</span>
             </div>
+            {recentExportNames.length > 0 ? (
+              <datalist id="export-file-name-suggestions">
+                {recentExportNames.map((name) => <option key={name} value={name} />)}
+              </datalist>
+            ) : null}
           </section>
 
           <section className="export-setting-section">
@@ -1120,7 +1132,7 @@ export function TopActionPanel({
             ) : null}
             <div>
               {linkedSlicerFormat && linkedFileName ? (
-                <button className="export-shared-button" type="button" onClick={(event) => { if (!isRepeatedClick(event)) onExport(linkedSlicerFormat, exportName, true); }} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
+                <button className="export-shared-button" type="button" onClick={(event) => { if (!isRepeatedClick(event)) { recordExportName(exportName); onExport(linkedSlicerFormat, exportName, true); } }} disabled={shapeCount === 0 || stepExporting || lylExporting || drawingExporting || fileExporting}>
                   <span>{t("export.stlSaveAs")}</span>
                 </button>
               ) : null}
@@ -1134,7 +1146,7 @@ export function TopActionPanel({
                 <button
                   className="export-shared-button"
                   type="button"
-                  onClick={(event) => { if (!isRepeatedClick(event)) onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly); }}
+                  onClick={(event) => { if (!isRepeatedClick(event)) { recordExportName(exportName); onExportLyl(exportName, lylHistoryLimit, "shared", lylSelectedOnly); } }}
                   disabled={lylExporting || stepExporting || drawingExporting || fileExporting}
                 >
                   <CloudUpload />

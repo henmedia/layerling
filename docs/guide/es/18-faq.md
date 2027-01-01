@@ -428,7 +428,7 @@ Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-fo
 
 ### El tamaño de mi pieza cambia al girar la rueda del ratón. ¿Cómo lo evito?
 
-Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea.
+Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea. Mantener [[Ctrl]] (o [[Cmd]] en Mac) al girar la rueda del ratón no hace zoom en la página del navegador en ningún lugar del editor; usa [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] y [[Ctrl]]+[[0]] si quieres cambiar el zoom de la página.
 
 Más información: [Seleccionar](chapter:select-and-arrange#selecting)
 

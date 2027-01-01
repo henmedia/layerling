@@ -1,5 +1,4 @@
 "use client";
-import { holdPageZoom } from "@/lib/holdPageZoom";
 import { noteSpaceMouseViewCamera, spaceMouseReportRecording } from "@/lib/spaceMouseReport";
 import { readViewHabits, VIEW_HABITS_CHANGED_EVENT, VIEW_HABITS_STORAGE_KEY, viewHabitPatch } from "@/lib/viewHabits";
 import { emptySpaceSelectionAction, readPropertiesPinned, writePropertiesPinned, type EmptySpaceGesture } from "@/lib/propertiesPin";
@@ -3345,7 +3344,6 @@ export function WorkplaneViewport({
   useEffect(() => () => { sectionFineCleanupRef.current?.(); sectionFineCleanupRef.current = null; }, []);
   const hostRef = useRef<HTMLDivElement | null>(null);
   const workplaneWrapRef = useRef<HTMLElement | null>(null);
-  useEffect(() => holdPageZoom(() => workplaneWrapRef.current), []);
   // Ctrl+Shift+V pastes where the pointer stands over the view (Discussion #2203).
   useEffect(() => {
     const host = hostRef.current;

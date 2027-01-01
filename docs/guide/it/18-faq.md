@@ -428,7 +428,7 @@ Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazion
 
 ### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
 
-Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca. Tenere premuto [[Ctrl]] (o [[Cmd]] su Mac) mentre si gira la rotella non cambia lo zoom della pagina del browser in nessun punto dell'editor; usa [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] e [[Ctrl]]+[[0]] per lo zoom della pagina.
 
 Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
 

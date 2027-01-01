@@ -428,7 +428,7 @@ Lisätietoja: [Muodon asetukset](chapter:shapes#the-shape-s-settings)
 
 ### Osani koko muuttuu, kun pyöritän hiiren rullaa. Miten estän sen?
 
-Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen.
+Kun olet napsauttanut numerokenttää, hiiren rulla muuttaa sen lukua niin kauan kuin osoitin on kentän päällä, [[Ctrl]] pohjassa pienin askelin. Napsauta kirjoittamisen jälkeen tyhjää kohtaa, niin kenttä ei enää reagoi. Jos haluat suojata koon pysyvästi, valitse osa ja napsauta kilpeä asetusten yläreunassa ({{ui:contextMenu.lockShape}}) tai paina [[Ctrl]]+[[Shift]]+[[L]]: osaa voi yhä siirtää, kiertää ja ryhmitellä, mutta sen koko säilyy. Sama napsautus tai pikanäppäin avaa lukituksen. [[Ctrl]] (Macilla [[Cmd]]) ja hiiren rulla eivät zoomaa selainsivua missään editorin kohdassa; jos haluat zoomata itse sivua, käytä näppäimiä [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] ja [[Ctrl]]+[[0]].
 
 Lisätietoja: [Valitseminen](chapter:select-and-arrange#selecting)
 

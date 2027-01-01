@@ -22,6 +22,7 @@ export const directSettingKeys = ["sides", "sidesFollowSize", "steps", "text", "
 const gridfinityTopicPatterns = {
   compartments: /^gridfinity(Compartment|Divider)/,
   labels: /^gridfinity(Label|CompartmentLabels)/,
+  magnets: /^gridfinityMagnet/,
   openings: /^gridfinityOpen/,
   overhang: /^gridfinityOverhang/,
   baseplate: /^gridfinity(LargePlate|Swallowtail|Clip|Puzzle|Outline|Padding|HalfCells)/,
