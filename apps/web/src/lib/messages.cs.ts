@@ -6688,7 +6688,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "prop.textMissingChar": "Toto písmo nemá: {chars}. Místo toho stojí otazník.",
   "prop.textMissingChars": "Toto písmo nemá: {chars}. Na jejich místě stojí otazník.",
   "prop.text": "Text",
-  "prop.textNewLineHint": "Alt+Enter začne druhý řádek: otevře se s ním karta Textový blok.",
+  "prop.textNewLineHint": "{key} začne druhý řádek: otevře se s ním karta Textový blok.",
   "prop.textCurved": "Po oblouku",
   "prop.textPath": "Po vlastní křivce",
   "prop.textPathHint": "Text vede po čáře, kterou nakreslíte. Upravit křivku ji otevře v pohledu náčrtu s ostatními tělesy okolo.",

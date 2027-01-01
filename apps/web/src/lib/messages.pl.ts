@@ -6730,7 +6730,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "Ta czcionka nie ma: {chars}. Zamiast tego pojawia się znak zapytania.",
   "prop.textMissingChars": "Ta czcionka nie ma: {chars}. W ich miejscu pojawia się znak zapytania.",
   "prop.text": "Tekst",
-  "prop.textNewLineHint": "Alt+Enter zaczyna drugi wiersz: otwiera się z nim karta Blok tekstu.",
+  "prop.textNewLineHint": "{key} zaczyna drugi wiersz: otwiera się z nim karta Blok tekstu.",
   "prop.textCurved": "Na łuku",
   "prop.textPath": "Na własnej krzywej",
   "prop.textPathHint": "Tekst biegnie po linii, którą rysujesz. Edytuj krzywą otwiera ją w widoku szkicu, z pozostałymi bryłami dookoła.",

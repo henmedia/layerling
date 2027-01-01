@@ -6471,7 +6471,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Questo carattere non ha: {chars}. Al suo posto compare un punto interrogativo.",
   "prop.textMissingChars": "Questo carattere non ha: {chars}. Al loro posto compare un punto interrogativo.",
   "prop.text": "Testo",
-  "prop.textNewLineHint": "Alt+Enter inizia una seconda riga: si apre con essa la scheda Blocco di testo.",
+  "prop.textNewLineHint": "{key} inizia una seconda riga: si apre con essa la scheda Blocco di testo.",
   "prop.textCurved": "Su arco",
   "prop.textPath": "Su una curva propria",
   "prop.textPathHint": "Il testo segue una linea disegnata da te. Modifica curva la apre nella vista schizzo, con gli altri corpi intorno.",

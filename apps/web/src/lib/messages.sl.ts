@@ -4785,7 +4785,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "Ta pisava nima: {chars}. Namesto tega stoji vprašaj.",
   "prop.textMissingChars": "Ta pisava nima: {chars}. Namesto njih stoji vprašaj.",
   "prop.text": "Besedilo",
-  "prop.textNewLineHint": "Alt+Enter začne drugo vrstico: z njo se odpre kartica Blok besedila.",
+  "prop.textNewLineHint": "{key} začne drugo vrstico: z njo se odpre kartica Blok besedila.",
   "prop.textCurved": "Po loku",
   "prop.textPath": "Po lastni krivulji",
   "prop.textPathHint": "Besedilo sledi črti, ki jo narišeš. Uredi krivuljo jo odpre v pogledu skice, z drugimi telesi okoli nje.",

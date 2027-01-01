@@ -6809,7 +6809,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Denne skrifttype har ikke: {chars}. Et spørgsmålstegn står i stedet.",
   "prop.textMissingChars": "Denne skrifttype har ikke: {chars}. Et spørgsmålstegn står i deres sted.",
   "prop.text": "Tekst",
-  "prop.textNewLineHint": "Alt+Enter begynder en linje mere: kortet Tekstblok åbner med den.",
+  "prop.textNewLineHint": "{key} begynder en linje mere: kortet Tekstblok åbner med den.",
   "prop.textCurved": "På bue",
   "prop.textPath": "På din egen kurve",
   "prop.textPathHint": "Teksten følger en linje, du tegner. Redigér kurve åbner den i skitsevisningen med de andre legemer omkring.",

@@ -6370,7 +6370,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "이 글꼴에는 {chars} 문자가 없습니다. 대신 물음표가 표시됩니다.",
   "prop.textMissingChars": "이 글꼴에는 {chars} 문자가 없습니다. 대신 물음표가 표시됩니다.",
   "prop.text": "텍스트",
-  "prop.textNewLineHint": "Alt+Enter를 누르면 둘째 줄이 시작되고 텍스트 블록 카드가 열립니다.",
+  "prop.textNewLineHint": "{key}를 누르면 둘째 줄이 시작되고 텍스트 블록 카드가 열립니다.",
   "prop.textCurved": "원호 배치",
   "prop.textPath": "직접 그린 곡선 위에",
   "prop.textPathHint": "글자가 직접 그린 선을 따라갑니다. 곡선 편집을 누르면 주변의 다른 바디와 함께 스케치 보기에서 열립니다.",

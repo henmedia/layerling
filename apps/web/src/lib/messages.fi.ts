@@ -6370,7 +6370,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Tässä fontissa ei ole merkkiä: {chars}. Sen tilalla on kysymysmerkki.",
   "prop.textMissingChars": "Tässä fontissa ei ole merkkejä: {chars}. Niiden tilalla on kysymysmerkki.",
   "prop.text": "Teksti",
-  "prop.textNewLineHint": "Alt+Enter aloittaa toisen rivin: kortti Tekstilohko avautuu sen kanssa.",
+  "prop.textNewLineHint": "{key} aloittaa toisen rivin: kortti Tekstilohko avautuu sen kanssa.",
   "prop.textCurved": "Kaarella",
   "prop.textPath": "Omalla käyrällä",
   "prop.textPathHint": "Teksti seuraa piirtämääsi viivaa. Muokkaa käyrää avaa sen luonnosnäkymässä muiden kappaleiden keskellä.",

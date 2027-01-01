@@ -6387,7 +6387,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.textMissingChar": "Dit lettertype heeft geen: {chars}. Op die plek staat een vraagteken.",
   "prop.textMissingChars": "Dit lettertype heeft geen: {chars}. Op hun plek staat een vraagteken.",
   "prop.text": "Tekst",
-  "prop.textNewLineHint": "Alt+Enter begint een tweede regel: de kaart Tekstblok gaat ermee open.",
+  "prop.textNewLineHint": "{key} begint een tweede regel: de kaart Tekstblok gaat ermee open.",
   "prop.textCurved": "Op boog",
   "prop.textPath": "Op eigen curve",
   "prop.textPathHint": "De tekst volgt een lijn die je tekent. Curve bewerken opent die in de schetsweergave, met de andere lichamen eromheen.",

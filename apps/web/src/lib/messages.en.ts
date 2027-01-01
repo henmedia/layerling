@@ -6387,7 +6387,7 @@ export const MESSAGES_EN = {
   "prop.textMissingChar": "This font has no: {chars}. A question mark stands in its place.",
   "prop.textMissingChars": "This font has no: {chars}. A question mark stands in their place.",
   "prop.text": "Text",
-  "prop.textNewLineHint": "Alt+Enter starts a second line: the Text block card opens with it.",
+  "prop.textNewLineHint": "{key} starts a second line: the Text block card opens with it.",
   "prop.textCurved": "On arc",
   "prop.textPath": "On your own curve",
   "prop.textPathHint": "The text follows a line you draw. Edit curve opens it in the sketch view, with the other bodies around it.",

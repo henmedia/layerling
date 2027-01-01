@@ -6370,7 +6370,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "ฟอนต์นี้ไม่มี: {chars} จึงแสดงเครื่องหมายคำถามแทน",
   "prop.textMissingChars": "ฟอนต์นี้ไม่มี: {chars} จึงแสดงเครื่องหมายคำถามแทน",
   "prop.text": "ข้อความ",
-  "prop.textNewLineHint": "Alt+Enter เริ่มบรรทัดที่สอง โดยการ์ด บล็อกข้อความ จะเปิดขึ้นพร้อมบรรทัดนั้น",
+  "prop.textNewLineHint": "{key} เริ่มบรรทัดที่สอง โดยการ์ด บล็อกข้อความ จะเปิดขึ้นพร้อมบรรทัดนั้น",
   "prop.textCurved": "บนส่วนโค้ง",
   "prop.textPath": "บนเส้นโค้งของคุณเอง",
   "prop.textPathHint": "ข้อความจะวิ่งตามเส้นที่คุณวาด แก้ไขเส้นโค้งจะเปิดเส้นในมุมมองสเก็ตช์ พร้อมชิ้นงานอื่นรอบ ๆ",

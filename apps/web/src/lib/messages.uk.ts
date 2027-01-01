@@ -6935,7 +6935,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "У цьому шрифті немає: {chars}. Замість нього стоїть знак питання.",
   "prop.textMissingChars": "У цьому шрифті немає: {chars}. На їхньому місці стоїть знак питання.",
   "prop.text": "Текст",
-  "prop.textNewLineHint": "Alt+Enter починає другий рядок: з ним відкриється картка «Текстовий блок».",
+  "prop.textNewLineHint": "{key} починає другий рядок: з ним відкриється картка «Текстовий блок».",
   "prop.textCurved": "По дузі",
   "prop.textPath": "По власній кривій",
   "prop.textPathHint": "Текст іде вздовж лінії, яку ви малюєте. «Редагувати криву» відкриває її у вигляді ескізу, разом з іншими тілами навколо.",

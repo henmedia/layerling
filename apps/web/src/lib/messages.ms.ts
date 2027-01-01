@@ -6370,7 +6370,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Fon ini tiada: {chars}. Tanda soal diletakkan sebagai ganti.",
   "prop.textMissingChars": "Fon ini tiada: {chars}. Tanda soal diletakkan sebagai ganti.",
   "prop.text": "Teks",
-  "prop.textNewLineHint": "Alt+Enter memulakan baris kedua: kad Blok teks dibuka dengannya.",
+  "prop.textNewLineHint": "{key} memulakan baris kedua: kad Blok teks dibuka dengannya.",
   "prop.textCurved": "Pada lengkung",
   "prop.textPath": "Pada lengkung sendiri",
   "prop.textPathHint": "Teks mengikut garisan yang anda lukis. Edit lengkung membukanya dalam paparan lakaran, dengan jasad lain di sekelilingnya.",

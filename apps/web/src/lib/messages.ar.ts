@@ -7058,7 +7058,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "هذا الخط لا يحتوي على: {chars}. يظهر بدلاً منه علامة استفهام.",
   "prop.textMissingChars": "هذا الخط لا يحتوي على: {chars}. تظهر بدلاً منها علامة استفهام.",
   "prop.text": "النص",
-  "prop.textNewLineHint": "يبدأ Alt+Enter سطرًا ثانيًا: تُفتح به بطاقة كتلة نص.",
+  "prop.textNewLineHint": "يبدأ {key} سطرًا ثانيًا: تُفتح به بطاقة كتلة نص.",
   "prop.textCurved": "على قوس",
   "prop.textPath": "على منحنى خاص بك",
   "prop.textPathHint": "يتبع النص خطًا ترسمه بنفسك. يفتحه «تعديل المنحنى» في عرض الرسم التخطيطي مع الأجسام الأخرى من حوله.",

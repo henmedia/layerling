@@ -6370,7 +6370,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Denne skriften har ikke: {chars}. Et spørsmålstegn står i stedet.",
   "prop.textMissingChars": "Denne skriften har ikke: {chars}. Et spørsmålstegn står i deres sted.",
   "prop.text": "Tekst",
-  "prop.textNewLineHint": "Alt+Enter begynner en linje til: kortet Tekstblokk åpnes med den.",
+  "prop.textNewLineHint": "{key} begynner en linje til: kortet Tekstblokk åpnes med den.",
   "prop.textCurved": "På bue",
   "prop.textPath": "På din egen kurve",
   "prop.textPathHint": "Teksten følger en linje du tegner. Rediger kurve åpner den i skissevisningen med de andre legemene rundt.",

@@ -6376,7 +6376,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Ebben a betűtípusban nincs: {chars}. A helyén kérdőjel áll.",
   "prop.textMissingChars": "Ebben a betűtípusban nincs: {chars}. A helyükön kérdőjel áll.",
   "prop.text": "Szöveg",
-  "prop.textNewLineHint": "Az Alt+Enter második sort kezd: a(z) Szövegblokk kártya ezzel nyílik meg.",
+  "prop.textNewLineHint": "Az {key} második sort kezd: a(z) Szövegblokk kártya ezzel nyílik meg.",
   "prop.textCurved": "Íven",
   "prop.textPath": "Saját görbén",
   "prop.textPathHint": "A szöveg egy általad rajzolt vonalat követ. A Görbe szerkesztése a vázlatnézetben nyitja meg, körülötte a többi testtel.",

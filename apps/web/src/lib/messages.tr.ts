@@ -6370,7 +6370,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Bu yazı tipinde yok: {chars}. Yerinde soru işareti görünür.",
   "prop.textMissingChars": "Bu yazı tipinde yok: {chars}. Yerlerinde soru işareti görünür.",
   "prop.text": "Metin",
-  "prop.textNewLineHint": "Alt+Enter ikinci bir satır başlatır: Metin bloğu kartı bu satırla açılır.",
+  "prop.textNewLineHint": "{key} ikinci bir satır başlatır: Metin bloğu kartı bu satırla açılır.",
   "prop.textCurved": "Yay üzerinde",
   "prop.textPath": "Kendi eğrinizde",
   "prop.textPathHint": "Metin, çizdiğiniz bir çizgiyi izler. Eğriyi düzenle, çizgiyi çevresindeki diğer gövdelerle birlikte eskiz görünümünde açar.",

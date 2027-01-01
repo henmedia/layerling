@@ -6376,7 +6376,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Esta fonte não tem: {chars}. Um ponto de interrogação aparece no lugar.",
   "prop.textMissingChars": "Esta fonte não tem: {chars}. Um ponto de interrogação aparece no lugar deles.",
   "prop.text": "Texto",
-  "prop.textNewLineHint": "Alt+Enter começa uma segunda linha: o cartão Bloco de texto se abre com ela.",
+  "prop.textNewLineHint": "{key} começa uma segunda linha: o cartão Bloco de texto se abre com ela.",
   "prop.textCurved": "Em arco",
   "prop.textPath": "Na sua própria curva",
   "prop.textPathHint": "O texto segue uma linha que você desenha. Editar curva abre a linha na vista do esboço, com os outros corpos ao redor.",

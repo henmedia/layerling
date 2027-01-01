@@ -6947,7 +6947,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "В этом шрифте нет: {chars}. Вместо этого стоит вопросительный знак.",
   "prop.textMissingChars": "В этом шрифте нет: {chars}. На их месте стоит вопросительный знак.",
   "prop.text": "Текст",
-  "prop.textNewLineHint": "Alt+Enter начинает вторую строку: с ней откроется карточка «Текстовый блок».",
+  "prop.textNewLineHint": "{key} начинает вторую строку: с ней откроется карточка «Текстовый блок».",
   "prop.textCurved": "По дуге",
   "prop.textPath": "По своей кривой",
   "prop.textPathHint": "Текст идёт по линии, которую вы рисуете. «Изменить кривую» открывает её в виде эскиза вместе с остальными телами вокруг.",

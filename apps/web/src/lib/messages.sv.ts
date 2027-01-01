@@ -6478,7 +6478,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "Det här teckensnittet saknar: {chars}. Ett frågetecken visas i stället.",
   "prop.textMissingChars": "Det här teckensnittet saknar: {chars}. Ett frågetecken visas i deras ställe.",
   "prop.text": "Text",
-  "prop.textNewLineHint": "Alt+Enter börjar en rad till: kortet Textblock öppnas med den.",
+  "prop.textNewLineHint": "{key} börjar en rad till: kortet Textblock öppnas med den.",
   "prop.textCurved": "På båge",
   "prop.textPath": "På egen kurva",
   "prop.textPathHint": "Texten följer en linje som du ritar. Redigera kurva öppnar den i skissvyn med de andra kropparna runt omkring.",

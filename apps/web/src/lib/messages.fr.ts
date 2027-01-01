@@ -6385,7 +6385,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "Cette police n'a pas : {chars}. Un point d'interrogation apparaît à sa place.",
   "prop.textMissingChars": "Cette police n'a pas : {chars}. Un point d'interrogation apparaît à leur place.",
   "prop.text": "Texte",
-  "prop.textNewLineHint": "Alt+Enter commence une deuxième ligne : la carte Bloc de texte s'ouvre avec elle.",
+  "prop.textNewLineHint": "{key} commence une deuxième ligne : la carte Bloc de texte s'ouvre avec elle.",
   "prop.textCurved": "Sur l'arc",
   "prop.textPath": "Sur votre propre courbe",
   "prop.textPathHint": "Le texte suit une ligne que vous dessinez. « Modifier la courbe » l'ouvre dans la vue d'esquisse, avec les autres corps autour.",

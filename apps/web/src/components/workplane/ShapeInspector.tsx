@@ -13182,7 +13182,7 @@ export function ShapeInspector({
   const properties = onTextBlock
     ? ownProperties.map((property) => property.type === "text" && property.id === "text" ? {
         ...property,
-        hint: property.hint ?? t("prop.textNewLineHint"),
+        hint: property.hint ?? t("prop.textNewLineHint", { key: comboLabel("Alt+Enter") }),
         onNewLine: (before: string, after: string, inserted = "\n") => setTextNewLine({ shapeId: shape.id, value: `${before}${inserted}${after}`, cursor: before.length + inserted.length }),
       } : property)
     : ownProperties;

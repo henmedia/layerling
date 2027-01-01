@@ -6378,7 +6378,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "このフォントには {chars} がありません。代わりに「?」が表示されます。",
   "prop.textMissingChars": "このフォントには {chars} がありません。代わりに「?」が表示されます。",
   "prop.text": "テキスト",
-  "prop.textNewLineHint": "Alt+Enter で 2 行目を始めます。「テキストブロック」カードがその行とともに開きます。",
+  "prop.textNewLineHint": "{key} で 2 行目を始めます。「テキストブロック」カードがその行とともに開きます。",
   "prop.textCurved": "円弧にそわせる",
   "prop.textPath": "自分の曲線にそわせる",
   "prop.textPathHint": "文字が、自分で描いた線にそって並びます。「曲線を編集」を押すと、まわりのボディと一緒にスケッチ表示で開きます。",

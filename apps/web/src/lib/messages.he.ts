@@ -6575,7 +6575,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.textMissingChar": "לגופן הזה אין: {chars}. במקומו מופיע סימן שאלה.",
   "prop.textMissingChars": "לגופן הזה אין: {chars}. במקומם מופיע סימן שאלה.",
   "prop.text": "טקסט",
-  "prop.textNewLineHint": "Alt+Enter מתחיל שורה שנייה: הכרטיס בלוק טקסט נפתח איתה.",
+  "prop.textNewLineHint": "{key} מתחיל שורה שנייה: הכרטיס בלוק טקסט נפתח איתה.",
   "prop.textCurved": "על קשת",
   "prop.textPath": "על עקומה משלכם",
   "prop.textPathHint": "הטקסט עוקב אחרי קו שאתה מצייר. «עריכת עקומה» פותחת אותו בתצוגת הסקיצה, עם שאר הגופים מסביב.",

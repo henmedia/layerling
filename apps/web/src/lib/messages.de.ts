@@ -6386,7 +6386,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "prop.textMissingChar": "Diese Schrift hat nicht: {chars}. An dieser Stelle steht ein Fragezeichen.",
   "prop.textMissingChars": "Diese Schrift hat nicht: {chars}. An ihrer Stelle steht ein Fragezeichen.",
   "prop.text": "Text",
-  "prop.textNewLineHint": "Alt+Enter beginnt eine zweite Zeile: Die Karte Textblock öffnet sich damit.",
+  "prop.textNewLineHint": "{key} beginnt eine zweite Zeile: Die Karte Textblock öffnet sich damit.",
   "prop.textCurved": "Auf Kreisbogen",
   "prop.textPath": "Auf eigener Kurve",
   "prop.textPathHint": "Der Text folgt einer Linie, die du zeichnest. „Kurve bearbeiten“ öffnet sie in der Skizzenansicht, mit den anderen Körpern drumherum.",

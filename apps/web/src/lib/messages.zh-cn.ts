@@ -6338,7 +6338,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "prop.textMissingChar": "此字体不包含：{chars}。该位置会显示问号。",
   "prop.textMissingChars": "此字体不包含：{chars}。这些位置会显示问号。",
   "prop.text": "文本",
-  "prop.textNewLineHint": "Alt+Enter 开始第二行：“文本块”卡片会随之打开。",
+  "prop.textNewLineHint": "{key} 开始第二行：“文本块”卡片会随之打开。",
   "prop.textCurved": "沿圆弧",
   "prop.textPath": "沿自绘曲线",
   "prop.textPathHint": "文字沿着你绘制的线排列。“编辑曲线”会在草图视图中打开它，周围的其他实体也会显示。",
