@@ -65,6 +65,8 @@ function alreadySaid(finding, print) {
   switch (finding.kind) {
     case "openMesh": return same(print.openMeshes);
     case "floatsAbove": return same(print.floating);
+    // An object of several parts may have another one reaching into the plate: only the same depth is the same part.
+    case "inBed": return same(print.floating.filter((piece) => piece.belowPlate && Math.abs(piece.deepMm - finding.value) < 0.01));
     case "adhesion": return same(print.smallContact);
     case "thinWall": return same(print.thinWalls.places ?? []);
     // The print check names only the object with the steepest one: any other's is told apart.
@@ -116,7 +118,7 @@ export function finalCheckAnswer({ objects, chosen, expected, answers: { print, 
 
   if (print) {
     for (const mesh of print.openMeshes) problem("print", "openMesh", `${mesh.name} is not a closed body: ${mesh.openEdges} open and ${mesh.nonManifoldEdges} non-manifold edges`, [mesh.id]);
-    for (const piece of print.floating) problem("print", "floating", `${piece.name} floats ${mm(piece.aboveMm)} mm above the plate`, piece.ids);
+    for (const piece of print.floating) problem("print", "floating", piece.belowPlate ? `${piece.name} lies wholly below the plate, ${mm(piece.deepMm)} mm deep: it is not printed` : `${piece.name} floats ${mm(piece.aboveMm)} mm above the plate`, piece.ids);
     for (const piece of print.smallContact) problem("print", "smallContact", `${piece.name} stands on ${mm(piece.footprintMm2)} mm² at a height of ${mm(piece.heightMm)} mm: it may come loose`, piece.ids);
     const thinnestByObject = new Map();
     for (const place of print.thinWalls.places ?? []) {

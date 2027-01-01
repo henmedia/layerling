@@ -79,6 +79,18 @@ describe("the final check over MCP (Discussion #3126)", () => {
     expect(answer.toAsk.map(({ kind }) => kind)).toEqual(["overhang", "bridge", "overlap", "tightGap"]);
   });
 
+  it("says once that a part lies wholly below the plate, and keeps another part's depth", async () => {
+    const { answer } = await check([object("a")], {
+      check_print: print({ floating: [{ ids: ["a"], name: "Name a", aboveMm: 0, belowPlate: true, deepMm: 15 }] }),
+      check_clearance: clearance(["a"]),
+      check_layers: layers([15, 3].map((value) => ({ kind: "inBed", level: "problem", value, areaMm2: 5, ids: ["a"], name: "Name a" }))),
+    });
+    expect(answer.problems.map(({ text }) => text)).toEqual([
+      "Name a lies wholly below the plate, 15 mm deep: it is not printed",
+      "Name a is 3 mm deep in the plate; that part is not printed",
+    ]);
+  });
+
   it("says once what the print check and the layer check both found, and keeps it for another object", async () => {
     const found = (id: string) => ({ kind: "thinWall", level: "hint", value: 0.4, areaMm2: 5, ids: [id], name: `Name ${id}` });
     const { answer } = await check([object("a"), object("b")], {
