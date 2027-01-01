@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Ctrl and the wheel over a measurement no longer zoom the whole page (Discussion #2837, BantamMaker):** With the pointer on a measurement, a view scrollbar or something else lying on the drawing, Ctrl or Cmd and the mouse wheel zoomed the browser's whole page, ribbon and panels with it. Over the working area the browser's zoom is now refused. A number field you have clicked into still steps by a tenth with Ctrl.
+
 - **Shape catalogue as a PDF (Facebook group, David Guess):** Every shape of the library with every setting, what it starts at, how far it goes and what it does, on layerling.com as one PDF per language of the program, made again with each release. Linked at the top of the shape library, in the user guide and in the FAQ.
 
 - **Version numbers get shorter:** From 2.0 on a release has one number after the point: 2.0, 2.1, 2.2. A small one in between may still come as 2.0.1. Underneath it stays `v2.0.0` (the tag, the Docker image, `package.json`, the `.lyl` file), so every installed 1.x still sees the update.
