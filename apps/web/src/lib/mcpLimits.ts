@@ -56,3 +56,11 @@ export function mcpMeshNumbers(value: unknown, name: string): number[] {
   if (bad >= 0) throw new Error(`${name}[${bad}] is not a finite number; the mesh is damaged`);
   return value as number[];
 }
+
+/** A text field where a number is as good as its digits, such as a drawing number or a place card. Anything else is refused. */
+export function mcpTextField(value: unknown, name: string): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  if (typeof value !== "string") throw new Error(`${name} must be text`);
+  return value.trim() ? value : "";
+}

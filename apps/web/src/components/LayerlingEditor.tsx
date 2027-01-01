@@ -553,7 +553,8 @@ import { FOOTPRINT_CUT_HEIGHT, footprintCutOffset, projectSectionPoint, SECTION_
 import type { AlignAxis, AlignHandleStatus, AlignSpread, AlignTarget, EdgeTreatmentFeature, EdgeTreatmentHistoryEntry, GridSize, MeasurementAccuracy, ParametricSource, ProjectAsset, ProjectAttachment, ShapeAsset, ShapeCustomization, ShapeKind, SketchImage, SketchOperation, SketchPoint, SketchProfile, SketchRevolveSettings, SketchSegment, ShellEdges, ShellOpenings, ShellSide, SweepAnchor, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 import { type MeshData, type ShapeUpdatePatch, type ManifoldSolid, MIN_SHAPE_DIMENSION, resetManifoldRuntime, cleanModelDimension, getManifoldRuntime, meshForShape, clearUnplacedMeshCache, importedMeshDeformFrame, importedPieceMesh, forEachShapeWorldPoint, importedMeshWorldPositions, meshReachAlong, formatTriangleCount, boundsForShapes, boundsForShapesOfVertices, forEachFramingWorldPoint, boundsForCuboids, meshAabb, sameShapeApartFromPlacement } from "@/lib/editorMeshCore";
 import { withIdleSettingNote } from "@/lib/mcpIdleSettings";
-import { mcpCoordinate, mcpMeshNumbers, mcpReadSwitches, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
+import { mcpCoordinate, mcpMeshNumbers, mcpReadSwitches, mcpTextField, withMcpLimitNote, withMcpNotes } from "@/lib/mcpLimits";
+import { mcpHollowUsed } from "@/lib/mcpHollowUsed";
 import { checkShapeSettingWords } from "@/lib/mcpShapeSettingTable.mjs";
 import { cutResultAnswer, cutResultNotice, cutResultWarning, joinedCutNews, type CutResultNews } from "@/lib/cutResultNotice";
 import { buildExactCutOutReplacement, removeLoosePiecesAfterCut } from "@/lib/cutLooseRemoval";
@@ -27676,7 +27677,7 @@ export function LayerlingEditor({
           const notPossible = [...[keys, clips, labels].flatMap((made) => (made && !made.ok ? [made.message] : [])), ...(labels?.ok && labels.leftOut ? [labels.leftOut] : [])];
           return { object: mcpShapeSummary(committedShape), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
-        return { object: mcpShapeSummary(committedShape), ...(depthNotTaken ? { notPossible: [MCP_ROUND_DEPTH_NOT_TAKEN] } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
+        return withMcpLimitNote({ object: mcpShapeSummary(committedShape), ...(depthNotTaken ? { notPossible: [MCP_ROUND_DEPTH_NOT_TAKEN] } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, shape.kind === "slot" ? { slotEndRatio: shape.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "import_mesh") {
@@ -28740,7 +28741,7 @@ export function LayerlingEditor({
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
         const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
-        return { object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
+        return withMcpLimitNote({ object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "open_group") {
@@ -30174,14 +30175,15 @@ export function LayerlingEditor({
         if (projectInfoRef.current.projectId !== sourceProjectId || !liveTarget || bodyLocked(liveTarget) || projectShapesFingerprint([liveTarget]) !== sourceFingerprint) {
           throw new Error("The object changed while layering text; run the command again");
         }
-        const names = Array.isArray(params.names) ? mcpStringArray(params.names).map((name) => limitedText(name.trim())).filter((name) => name.trim()).slice(0, 100) : [];
+        const names = Array.isArray(params.names) ? params.names.map((name, index) => mcpTextField(name, `names[${index}]`)).map((name) => limitedText(name.trim())).filter((name) => name.trim()).slice(0, 100) : [];
         if (names.length) {
-          const gap = typeof params.gap === "number" && Number.isFinite(params.gap) ? Math.max(0, params.gap) : 5;
+          mcpCheckFiniteNumbers(params, ["gap"]);
+          const gap = Math.max(0, mcpNumber(params.gap, 5));
           // As the card's name list: each tag as wide as its name at the letter size, the rows laid out by the widest
           // and deepest (Antigravity round 37; it measured the first name only).
           const tags = nameTagsFor({ source, layers, keyring, keyring2, flush, back }, names, gap, { id: target.id, ids: [] }, target);
           commitShapes([...currentShapes().filter((shape) => shape.id !== target.id), ...tags], tags.map((tag) => tag.id), tPlural(tags.length, "status.mcpTextTagsMade", "status.mcpTextTagsMade"));
-          return { objects: tags.map(committedSummary) };
+          return withMcpNotes(withMcpLimitNote({ objects: tags.map(committedSummary) }, params, { gap }), (params.names as unknown[]).length > 100 ? "Only the first 100 names were used." : null);
         }
         const next = layeredTextShape(source, layers, wasText ? [] : stack.ids, target.id, target, stack.source.text, keyring, flush, back, keyring2);
         commitShapes(currentShapes().map((shape) => (shape.id === target.id ? next : shape)), next.id, tPlural(layers.length, "status.mcpTextLayered", "status.mcpTextLayered"));
@@ -33884,9 +33886,9 @@ export function LayerlingEditor({
         if (ids.length && chosen.length === 0) throw new Error("None of the ids is an object in this design");
         // drawingNumber, revision and drawnBy fill the title block for this drawing only; left out, the ones kept for the design go in.
         const given: Partial<DrawingInfo> = {};
-        if (params.drawingNumber !== undefined) given.number = mcpString(params.drawingNumber, "");
-        if (params.revision !== undefined) given.revision = mcpString(params.revision, "");
-        if (params.drawnBy !== undefined) given.drawnBy = mcpString(params.drawnBy, "");
+        if (params.drawingNumber !== undefined) given.number = mcpTextField(params.drawingNumber, "drawingNumber");
+        if (params.revision !== undefined) given.revision = mcpTextField(params.revision, "revision");
+        if (params.drawnBy !== undefined) given.drawnBy = mcpTextField(params.drawnBy, "drawnBy");
         // Dimensions picked by hand (forum, Lofo 628562): given, they replace the design's own for this drawing only.
         if (params.dimensions !== undefined) {
           if (!Array.isArray(params.dimensions)) throw new Error("dimensions must be an array");
@@ -34122,14 +34124,14 @@ export function LayerlingEditor({
         }
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
-        return {
+        return withMcpLimitNote({
           fileName: projectExportFileName(saveFields.projectName, "lyl"),
           bytes: bytes.length,
           objects: projectShapes.length,
           historySteps: exportedHistory.entries.length,
           historyView: Boolean(view),
           base64: btoa(binary),
-        };
+        }, params, { history: typeof historyLimit === "number" ? historyLimit : undefined });
       }
 
       if (command.action === "set_workplane") {
