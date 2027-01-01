@@ -13,6 +13,7 @@ import {
   threadWallBounds,
   type ThreadSettings,
 } from "@/lib/threadGeometry";
+import { POSITION_TYPED_LIMIT } from "@/lib/workplaneSettings";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
@@ -27,8 +28,8 @@ const isInternal = (settings: Pick<ThreadSettings, "role">) => settings.role ===
 const STEEP_LEAD = 1.5;
 const STEEP_AXIAL_CLEARANCE = 0.5;
 
-/** The longest and the shortest a counterpart gets, in mm: the range of the length field. */
-const MAX_LENGTH = 160;
+/** The longest and the shortest a counterpart gets, in mm: the typed range of the length field (safe for properties, MCP, and .lyl). */
+const MAX_LENGTH = POSITION_TYPED_LIMIT;
 const MIN_LENGTH = 1;
 
 const clampLength = (length: number) => Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, length));
