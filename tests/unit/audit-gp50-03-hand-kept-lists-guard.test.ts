@@ -80,6 +80,15 @@ function identifiersIn(code: string): Set<string> {
   return new Set(code.match(/\b[A-Za-z_][A-Za-z0-9_]*\b/g) ?? []);
 }
 
+/** Names read in a signature, with those of the wheel helper where the signature calls it. */
+function signatureFields(source: string, headerPattern: RegExp): Set<string> {
+  const fields = identifiersIn(extractFunctionBody(source, headerPattern));
+  if (fields.has("wheelSignatureFields")) {
+    for (const field of identifiersIn(extractFunctionBody(source, /function wheelSignatureFields\(/))) fields.add(field);
+  }
+  return fields;
+}
+
 function assertListCoverage(
   listName: string,
   requiredFields: Iterable<string>,
@@ -215,13 +224,13 @@ describe("Guard: shape settings present in every hand-kept list", () => {
   });
 
   it("checks every MCP setting in shapeGeometrySignature", () => {
-    const geomBody = extractFunctionBody(viewportTs, /export function shapeGeometrySignature\(/);
-    assertListCoverage("shapeGeometrySignature", mcpKeys, identifiersIn(geomBody), GEOMETRY_SIGNATURE_EXCEPTIONS);
+    const geomBody = signatureFields(viewportTs, /export function shapeGeometrySignature\(/);
+    assertListCoverage("shapeGeometrySignature", mcpKeys, geomBody, GEOMETRY_SIGNATURE_EXCEPTIONS);
   });
 
   it("checks every MCP setting in tapeShapeTopologyText", () => {
-    const tapeBody = extractFunctionBody(viewportTs, /export function tapeShapeTopologyText\(/);
-    assertListCoverage("tapeShapeTopologyText", mcpKeys, identifiersIn(tapeBody), TAPE_SIGNATURE_EXCEPTIONS);
+    const tapeBody = signatureFields(viewportTs, /export function tapeShapeTopologyText\(/);
+    assertListCoverage("tapeShapeTopologyText", mcpKeys, tapeBody, TAPE_SIGNATURE_EXCEPTIONS);
   });
 
   it("checks every Save-as-Default-eligible MCP setting in SHAPE_DEFAULT_FIELDS", () => {

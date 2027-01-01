@@ -547,7 +547,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
   return key.length > TAPE_TOPOLOGY_KEY_LONGEST ? shortTapeTopologyKey(key) : key;
 }
 
-/** The form of a body in full, before a long one is made short. */
+/** A tyre's or a rim's part of the signatures: every setting, the fonts for its writing, the kernel for tread, windows and holes. */
 function wheelSignatureFields(shape: WorkplaneShape) {
   return {
     wheelPreset: shape.wheelPreset,
@@ -613,6 +613,7 @@ function wheelSignatureFields(shape: WorkplaneShape) {
   };
 }
 
+/** The form of a body in full, before a long one is made short. */
 export function tapeShapeTopologyText(shape: WorkplaneShape): string {
   const positions = shape.importedMesh?.positions ?? [];
   const positionSample = positions.length > 0

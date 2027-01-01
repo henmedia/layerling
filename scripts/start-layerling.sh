@@ -80,7 +80,7 @@ elif [ -z "$LAYERLING_UPDATED" ] && [ -d .git ] && command -v git >/dev/null 2>&
     git checkout -- package-lock.json 2>/dev/null
     echo "Checking for updates..."
     before=$(git rev-parse HEAD)
-    oldver=$(node -p "require('./package.json').version" 2>/dev/null)
+    oldver=$(node -p "require('./apps/web/src/lib/shownVersion.mjs').shownVersion(require('./package.json').version)" 2>/dev/null)
     pulled=
     git pull --ff-only --quiet && pulled=1
     if [ -z "$pulled" ]; then
@@ -94,7 +94,7 @@ elif [ -z "$LAYERLING_UPDATED" ] && [ -d .git ] && command -v git >/dev/null 2>&
       # Say what the check found, so that a start without an update does not
       # look as if the check had been skipped.
       if [ "$before" != "$(git rev-parse HEAD)" ]; then
-        newver=$(node -p "require('./package.json').version" 2>/dev/null)
+        newver=$(node -p "require('./apps/web/src/lib/shownVersion.mjs').shownVersion(require('./package.json').version)" 2>/dev/null)
         echo "layerling was updated from $oldver to $newver. Installing dependencies..."
         if ! npm install --no-save; then
           echo "The dependencies for the new version could not be installed - check your internet connection," >&2

@@ -105,7 +105,7 @@ export function WhatsNewCard({ view, current, onClose }: { view: WhatsNewView; c
   const oldestShown = view.entries[view.entries.length - 1]?.version;
   const earlier = useMemo(() => (oldestShown ? whatsNewBefore(oldestShown, all) : []), [oldestShown, all]);
   const title = view.from
-    ? t("whatsNew.title", { from: view.from, to: current })
+    ? t("whatsNew.title", { from: shownVersion(view.from), to: shownVersion(current) })
     : t("whatsNew.titleRecent");
 
   return (
