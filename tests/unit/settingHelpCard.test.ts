@@ -202,6 +202,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "towerBolt",
   "towerBrace",
   "towerBracing",
+  "towerBracketHeight",
   "towerHeight",
   "towerLeg",
   "towerMargin",
@@ -211,6 +212,7 @@ export const SELF_EVIDENT_PROPERTIES = new Set([
   "towerPipeWall",
   "towerPlan",
   "towerPlate",
+  "towerReach",
   "towerScaleOwn",
   "towerTaper",
   // Panel scale dimensions and self-evident value/number fields

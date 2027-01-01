@@ -784,6 +784,8 @@ Untuk kereta api model, pilih {{ui:archPart.scale}} dahulu: semua ukuran menara 
 
 Untuk memasang bahagian dalam reka bentuk, jajarkan mengikut bahagian tengahnya dan angkat setiap satu sehingga tapaknya berdiri di atas hujung kaki di bawahnya. Pin kemudian berada di dalam lubang.
 
+{{ui:latticeTower.wallBracket}} di bawah {{ui:latticeTower.part}} memegang menara pada dinding. Dua gelangnya mengelilingi dua kaki, dan dua skru memegang jalurnya pada dinding. {{ui:latticeTower.reach}} diukur hingga ke tengah kaki. Ia dicetak secara baring. Tempatnya ialah di mana dua seksyen bertemu: masukkan gelang pada kaki dari atas, kemudian pasang seksyen seterusnya. Jumlah {{ui:latticeTower.end}} kedua-dua seksyen mesti lebih besar daripada {{ui:latticeTower.bracketHeight}}.
+
 ## Pengapit paip
 
 {{ui:shape.pipeClamp}} membalut paip atau rod dan diketatkan dengan skru serta nat. Anda menemuinya di bawah {{ui:library.section.connections}}. Ia terletak rata seperti dicetak, dengan paksi paip menegak dan skru mendatar.

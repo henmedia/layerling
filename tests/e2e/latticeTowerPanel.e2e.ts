@@ -67,7 +67,7 @@ describe("the lattice tower in the settings panel", () => {
   it("shows a section's rows, its choices and how high its bays come out", () => {
     const panel = mount();
     expect(names(panel)).toEqual(["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Pin thickness", "Pin length", "Play"]);
-    expect([...selectNamed(panel, "Part")!.options].map((option) => option.textContent)).toEqual(["Section", "Top section", "Base plate", "Top plate"]);
+    expect([...selectNamed(panel, "Part")!.options].map((option) => option.textContent)).toEqual(["Section", "Top section", "Base plate", "Top plate", "Wall bracket"]);
     expect([...selectNamed(panel, "Ground plan")!.options].map((option) => option.textContent)).toEqual(["Triangle, three legs", "Square, four legs"]);
     expect([...selectNamed(panel, "Bracing")!.options].map((option) => option.textContent)).toEqual(["Rungs and diagonals", "Crossed", "Zigzag"]);
     expect(hint(panel, "Bay height")).toBe("Bays: 4, each 27 mm high.");
@@ -77,6 +77,7 @@ describe("the lattice tower in the settings panel", () => {
     ["top", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Brace thickness", "Lattice height", "Bay height", "Bare leg ends", "Height of the leaning legs", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
     ["basePlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Bolt holes", "Pin thickness", "Pin length", "Play"]],
     ["topPlate", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Plate thickness", "Plate edge", "Pipe diameter", "Sleeve wall", "Sleeve length", "Pin thickness", "Pin length", "Play"]],
+    ["wallBracket", ["Own scale 1 :", "Leg spacing", "Leg thickness", "Least thickness", "Distance from the wall", "Bracket height", "Plate thickness", "Plate edge", "Bolt holes", "Play"]],
   ] as const)("shows the rows of the part %s", (towerPart, wanted) => {
     expect(names(mount({ towerPart }))).toEqual(wanted);
   });
@@ -89,6 +90,14 @@ describe("the lattice tower in the settings panel", () => {
     act(() => root?.unmount());
     container?.remove();
     expect(hint(mount({ towerPart: "basePlate", towerMargin: 2 }), "Bolt holes")).toBe("There is no room for the bolt holes: they need a wider plate edge.");
+    act(() => root?.unmount());
+    container?.remove();
+    expect(hint(mount({ towerPart: "wallBracket", towerBracketHeight: 3 }), "Bolt holes")).toBe("There is no room for the bolt holes: they need a wider plate edge or a higher bracket.");
+    act(() => root?.unmount());
+    container?.remove();
+    // The bracket has no pins, but its rings still have their play.
+    expect(names(mount({ towerPart: "wallBracket", towerPin: 0 }))).toContain("Play");
+    expect(selectNamed(container!, "Ground plan")).toBeUndefined();
     act(() => root?.unmount());
     container?.remove();
     const bare = names(mount({ towerPin: 0 }));

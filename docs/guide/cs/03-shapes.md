@@ -784,6 +784,8 @@ Pro modelovou železnici nejdřív zvolte {{ui:archPart.scale}}: všechny rozmě
 
 Chcete-li díly složit v návrhu, zarovnejte je podle středů a každý zvedněte tak, aby jeho pata stála na horním konci noh pod ním. Čepy pak stojí v otvorech.
 
+{{ui:latticeTower.wallBracket}} v nabídce {{ui:latticeTower.part}} drží stožár u zdi. Dva kroužky obepínají dvě nohy a dva šrouby drží lištu na zdi. {{ui:latticeTower.reach}} se měří ke středům nohou. Tiskne se naležato. Patří tam, kde se setkávají dva dílce: nasuňte kroužky shora na nohy a pak nasaďte další dílec. {{ui:latticeTower.end}} obou dílců dohromady musí být větší než {{ui:latticeTower.bracketHeight}}.
+
 ## Trubková objímka
 
 {{ui:shape.pipeClamp}} obepíná trubku nebo tyč a stahuje se šroubem a maticí. Najdete ji v {{ui:library.section.connections}}. Leží naplocho tak, jak se tiskne: osa trubky vede svisle a šroub vodorovně.

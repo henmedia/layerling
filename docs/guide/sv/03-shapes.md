@@ -784,6 +784,8 @@ För en modelljärnväg väljer du först {{ui:archPart.scale}}: alla mastens m�
 
 För att sätta ihop delarna i designen justerar du dem efter mitten och lyfter varje del tills dess fot står ovanpå benen under den. Då står tapparna i hålen.
 
+{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} håller masten mot en vägg. De två ringarna sitter runt två ben, och två skruvar håller listen på väggen. {{ui:latticeTower.reach}} mäts till benens mitt. Det skrivs ut liggande. Det hör hemma där två sektioner möts: trä ringarna över benen uppifrån och sätt sedan på nästa sektion. {{ui:latticeTower.end}} för båda sektionerna måste tillsammans vara större än {{ui:latticeTower.bracketHeight}}.
+
 ## Rörklämma
 
 {{ui:shape.pipeClamp}} omsluter ett rör eller en stång och dras åt med skruv och mutter. Du hittar den under {{ui:library.section.connections}}. Den ligger platt som den skrivs ut, med röret lodrätt och skruven vågrätt.

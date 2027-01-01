@@ -784,6 +784,8 @@ Do makiety kolejowej najpierw wybierz {{ui:archPart.scale}}: wszystkie wymiary m
 
 Aby złożyć części w projekcie, wyrównaj je do środków i podnieś każdą, aż jej spód stanie na górze nóg pod nią. Czopy są wtedy w otworach.
 
+{{ui:latticeTower.wallBracket}} w polu {{ui:latticeTower.part}} mocuje maszt do ściany. Dwa pierścienie obejmują dwie nogi, a dwie śruby trzymają listwę na ścianie. {{ui:latticeTower.reach}} mierzy się do środków nóg. Drukuje się go na leżąco. Jego miejsce jest tam, gdzie spotykają się dwa segmenty: nasuń pierścienie na nogi od góry, a potem załóż następny segment. {{ui:latticeTower.end}} obu segmentów razem musi być większe niż {{ui:latticeTower.bracketHeight}}.
+
 ## Obejma rurowa
 
 {{ui:shape.pipeClamp}} obejmuje rurę lub pręt i zaciska się śrubą z nakrętką. Znajdziesz ją w {{ui:library.section.connections}}. Leży płasko tak jak do druku: oś rury jest pionowa, a śruba pozioma.

@@ -784,6 +784,8 @@ Model demiryolu için önce {{ui:archPart.scale}} seçin: kulenin tüm ölçüle
 
 Parçaları tasarımda birleştirmek için onları ortalarına göre hizalayın ve her birini, tabanı alttaki ayakların üstüne oturana kadar yükseltin. Pimler o zaman deliklerin içinde durur.
 
+{{ui:latticeTower.part}} altındaki {{ui:latticeTower.wallBracket}}, kuleyi bir duvara tutturur. İki halkası iki ayağı sarar, iki vida da şeridi duvarda tutar. {{ui:latticeTower.reach}} ayakların ortasına kadar ölçülür. Yatık olarak basılır. Yeri iki bölümün birleştiği noktadır: halkaları ayaklara yukarıdan geçirin, sonra sonraki bölümü takın. İki bölümün {{ui:latticeTower.end}} değerlerinin toplamı {{ui:latticeTower.bracketHeight}} değerinden büyük olmalıdır.
+
 ## Boru kelepçesi
 
 {{ui:shape.pipeClamp}} bir boru veya çubuğu sarar ve vida ile somunla sıkılır. {{ui:library.section.connections}} bölümündedir. Yazdırıldığı gibi düz durur: boru ekseni dikey, vida yataydır.

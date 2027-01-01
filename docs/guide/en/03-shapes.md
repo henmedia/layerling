@@ -784,6 +784,8 @@ For a model railway, first choose the {{ui:archPart.scale}}: every measure of th
 
 To put the parts together in the design, align them by their middles and lift each one until its foot stands on the top of the legs under it. The pins then stand in the holes.
 
+{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holds the mast to a wall. Its two rings go round two legs, and two screws hold its strip to the wall. {{ui:latticeTower.reach}} is measured to the middles of the legs. It prints lying flat. It belongs where two sections meet: slip the rings over the legs from above, then put the next section on. {{ui:latticeTower.end}} of both sections together must be higher than {{ui:latticeTower.bracketHeight}}.
+
 ## Pipe clamp
 
 {{ui:shape.pipeClamp}} wraps round a pipe or rod and clamps tight with a screw and nut. You find it under {{ui:library.section.connections}}. It lies flat as it prints, with the pipe running straight up and the screw horizontal.

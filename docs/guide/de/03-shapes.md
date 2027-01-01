@@ -784,6 +784,8 @@ Für eine Modellbahn wählst du zuerst den {{ui:archPart.scale}}: Alle Maße des
 
 Um die Teile im Entwurf zusammenzusetzen, richte sie an ihren Mitten aus und hebe jedes Teil an, bis sein Fuß oben auf den Beinen darunter steht. Die Zapfen stehen dann in den Löchern.
 
+{{ui:latticeTower.wallBracket}} bei {{ui:latticeTower.part}} hält den Mast an einer Wand. Die zwei Ringe sitzen um zwei Beine, und zwei Schrauben halten die Leiste an der Wand. {{ui:latticeTower.reach}} wird bis zur Mitte der Beine gemessen. Gedruckt wird sie flach liegend. Sie gehört dorthin, wo zwei Mastschüsse zusammenkommen: Schiebe die Ringe von oben über die Beine und setze dann den nächsten Mastschuss auf. {{ui:latticeTower.end}} beider Mastschüsse zusammen muss größer sein als {{ui:latticeTower.bracketHeight}}.
+
 ## Rohrschelle
 
 {{ui:shape.pipeClamp}} umschließt ein Rohr oder eine Stange und wird mit Schraube und Mutter festgezogen. Du findest sie unter {{ui:library.section.connections}}. Sie liegt flach auf dem Druckbett, so wie sie gedruckt wird: das Rohr steht senkrecht, die Schraube liegt waagerecht.

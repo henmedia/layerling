@@ -784,6 +784,8 @@ Z 방향으로 층층이 쌓은 복사본(격자나 링 더미 등)은 표면 �
 
 디자인에서 부품을 조립하려면 가운데를 맞춰 정렬한 다음, 각 부품의 바닥이 아래 다리의 윗면에 닿을 때까지 들어 올리세요. 그러면 핀이 구멍 안에 들어갑니다.
 
+{{ui:latticeTower.part}}의 {{ui:latticeTower.wallBracket}}은 탑을 벽에 고정합니다. 고리 두 개가 다리 두 개를 감싸고, 나사 두 개가 띠판을 벽에 고정합니다. {{ui:latticeTower.reach}}는 다리 가운데까지 잽니다. 눕혀서 출력합니다. 두 구간이 만나는 곳에 끼웁니다. 고리를 위에서 다리에 끼운 다음 다음 구간을 올리세요. 두 구간의 {{ui:latticeTower.end}} 값을 합한 것이 {{ui:latticeTower.bracketHeight}}보다 커야 합니다.
+
 ## 파이프 클램프
 
 {{ui:shape.pipeClamp}}는 파이프나 봉을 감싸고 나사와 너트로 조이는 클램프입니다. {{ui:library.section.connections}}에 있습니다. 출력 방향 그대로 평평하게 놓이며 파이프 축은 수직, 나사 축은 수평입니다.

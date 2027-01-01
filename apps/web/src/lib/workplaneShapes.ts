@@ -1946,6 +1946,8 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.towerPin === b.towerPin &&
     a.towerPinLength === b.towerPinLength &&
     a.towerPlay === b.towerPlay &&
+    a.towerReach === b.towerReach &&
+    a.towerBracketHeight === b.towerBracketHeight &&
     a.towerScale === b.towerScale &&
     a.towerMinRod === b.towerMinRod &&
     a.panelScaleType === b.panelScaleType &&

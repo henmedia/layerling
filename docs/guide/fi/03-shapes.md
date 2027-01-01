@@ -784,6 +784,8 @@ Pienoisrautatietä varten valitse ensin {{ui:archPart.scale}}: kaikki maston mit
 
 Kun kokoat osat suunnitelmassa, tasaa ne keskikohtiensa mukaan ja nosta kutakin, kunnes sen alapää seisoo alla olevien jalkojen päällä. Tapit ovat silloin rei'issä.
 
+{{ui:latticeTower.wallBracket}} kohdassa {{ui:latticeTower.part}} kiinnittää maston seinään. Sen kaksi rengasta tulevat kahden jalan ympärille, ja kaksi ruuvia pitää listan seinässä. {{ui:latticeTower.reach}} mitataan jalkojen keskelle. Se tulostetaan makuullaan. Sen paikka on kahden masto-osan liitoskohdassa: pujota renkaat jalkoihin ylhäältä ja aseta sitten seuraava masto-osa. Molempien osien {{ui:latticeTower.end}} yhteensä on oltava suurempi kuin {{ui:latticeTower.bracketHeight}}.
+
 ## Putkikiinnike
 
 {{ui:shape.pipeClamp}} kiertyy putken tai tangon ympärille ja kiristetään ruuvilla ja mutterilla. Löydät sen kohdasta {{ui:library.section.connections}}. Se makaa tasaisesti tulostusasennossa putki pystysuorassa ja ruuvi vaakasuorassa.

@@ -1,9 +1,9 @@
 /** What latticeTower.ts allows and starts with, in a file of its own: the start page checks saved settings with it (workplaneSettings.ts) and needs nothing else of latticeTower.ts. */
 
-export type LatticeTowerPart = "section" | "top" | "basePlate" | "topPlate";
+export type LatticeTowerPart = "section" | "top" | "basePlate" | "topPlate" | "wallBracket";
 export type LatticeTowerPlan = "triangle" | "square";
 export type LatticeTowerBracing = "rungs" | "cross" | "zigzag";
-export const LATTICE_TOWER_PARTS: readonly LatticeTowerPart[] = ["section", "top", "basePlate", "topPlate"];
+export const LATTICE_TOWER_PARTS: readonly LatticeTowerPart[] = ["section", "top", "basePlate", "topPlate", "wallBracket"];
 export const LATTICE_TOWER_PLANS: readonly LatticeTowerPlan[] = ["triangle", "square"];
 export const LATTICE_TOWER_BRACINGS: readonly LatticeTowerBracing[] = ["rungs", "cross", "zigzag"];
 
@@ -28,6 +28,8 @@ export const LATTICE_TOWER_DEFAULTS = {
   towerPin: 2,
   towerPinLength: 6,
   towerPlay: 0.3,
+  towerReach: 40,
+  towerBracketHeight: 6,
   /** The model scale, the number behind "1:" (Discussion #3259): the measures above are a tenth of the real tower. The geometry never reads it. */
   towerScale: 10,
   /** Legs, braces, pins and plates are never built thinner than this; 0 builds them as thin as they are set. */
@@ -67,6 +69,8 @@ export const LATTICE_TOWER_LIMITS: Record<LatticeTowerNumberKey, { min: number; 
   towerPin: { min: 0, max: 80 },
   towerPinLength: { min: 0.05, max: 100 },
   towerPlay: { min: 0, max: 2 },
+  towerReach: { min: 0.1, max: 1000 },
+  towerBracketHeight: { min: 0.05, max: 200 },
   towerScale: { min: 1, max: 500 },
   towerMinRod: { min: 0, max: 10 },
 };

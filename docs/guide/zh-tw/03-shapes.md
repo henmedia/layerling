@@ -784,6 +784,8 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 
 要在設計中把部件組合起來，請按中心對齊，再把每個部件抬高，直到它的底部立在下面塔腿的頂端。這時插銷正好在孔裡。
 
+{{ui:latticeTower.part}} 中的 {{ui:latticeTower.wallBracket}} 把塔架固定在牆上。兩個圓環套住兩條塔腿，兩顆螺絲把板條固定在牆上。{{ui:latticeTower.reach}} 量到塔腿的中心。它平放列印。它裝在兩節標準節相接的地方：先從上方把圓環套到塔腿上，再裝上下一節。兩節的 {{ui:latticeTower.end}} 加起來必須大於 {{ui:latticeTower.bracketHeight}}。
+
 ## 管夾
 
 {{ui:shape.pipeClamp}}包住管子或圓桿，用螺絲與螺帽鎖緊，位於{{ui:library.section.connections}}中。它依列印方向平放，管軸垂直，螺絲水平。

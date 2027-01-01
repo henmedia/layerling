@@ -784,6 +784,8 @@ Til en modelljernbane velger du først {{ui:archPart.scale}}: alle målene på t
 
 For å sette delene sammen i designet justerer du dem etter midten og løfter hver del til foten står oppå beina under den. Da står tappene i hullene.
 
+{{ui:latticeTower.wallBracket}} under {{ui:latticeTower.part}} holder masten til en vegg. De to ringene sitter rundt to bein, og to skruer holder listen på veggen. {{ui:latticeTower.reach}} måles til midten av beina. Det skrives ut liggende flatt. Det hører hjemme der to seksjoner møtes: træ ringene ned over beina ovenfra, og sett så på neste seksjon. {{ui:latticeTower.end}} for begge seksjonene må til sammen være større enn {{ui:latticeTower.bracketHeight}}.
+
 ## Rørklemme
 
 {{ui:shape.pipeClamp}} omslutter et rør eller en stang og strammes med skrue og mutter. Du finner den under {{ui:library.section.connections}}. Den ligger flatt slik den printes, med røret loddrett og skruen vannrett.
