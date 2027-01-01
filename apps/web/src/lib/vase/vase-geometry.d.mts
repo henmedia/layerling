@@ -6,7 +6,7 @@ import type { VaseOwnPicture } from "./vase-own-picture.mjs";
 export type { VaseOwnPicture };
 
 export type VaseNumberKey =
-  | "height" | "diameter" | "ribCount" | "ribDepth" | "grooveWidth" | "twist" | "swayAngle" | "swayCount"
+  | "height" | "diameter" | "endTop" | "endTopWidth" | "endBottom" | "endBottomWidth" | "ribCount" | "ribDepth" | "grooveWidth" | "twist" | "swayAngle" | "swayCount"
   | "sectionZoneFrom" | "sectionZoneTo" | "sectionZoneFade"
   | "section2Sides" | "section2Round" | "section2Waves" | "section2WaveAmp" | "section2From" | "section2To"
   | "waveAmplitude" | "waveCount" | "zoneFrom" | "zoneTo" | "zoneFade" | "wall" | "bottom" | "rimEdgeSize" | "baseEdgeSize"
@@ -25,7 +25,7 @@ export type VaseNumberKey =
   | "leafSize" | "leafOverlap" | "leafTilt" | "leafCurve" | "leafAspect";
 
 export type VaseChoiceKey =
-  | "profile" | "purpose" | "ribShape" | "twistMode" | "twistAlong" | "material" | "sectionOutside"
+  | "profile" | "purpose" | "endForm" | "ribShape" | "twistMode" | "twistAlong" | "material" | "sectionOutside"
   | "section2" | "section2WaveStyle" | "body" | "innerShape" | "rimEdge" | "baseEdge"
   | "drainCenter" | "legMode" | "legShape" | "saucerMode" | "saucerRibs" | "saucerSpout" | "saucerGrip" | "saucerForm" | "saucerHold" | "wallMount" | "insertMode"
   | "lidMode" | "lidGrip" | "lidKnob" | "quality" | "cutout" | "cutoutEdge" | "watertight" | "printView" | "lamp" | "lampSocket" | "lampBulb" | "lampBaseShape" | "lampBaseLight" | "reinforce"
@@ -91,6 +91,10 @@ export const PICTURE_FITS: Readonly<Record<string, string>>;
 export const LEAF_SHAPES: Readonly<Record<string, string>>;
 export const LEAF_LAYOUTS: Readonly<Record<string, string>>;
 export const DRAW_PROFILE: ReadonlyArray<ReadonlyArray<number>>;
+/** How the ends of the body shape "schirmEnden" get narrower. */
+export const END_FORMS: Readonly<Record<string, string>>;
+/** The control points of the body shape these (complete) settings have: drawn, a preset's, or worked out from the ends' measures. */
+export function bodyProfilePoints(settings: VaseSettings): number[][];
 /** Whether an effect is one of the relief pattern families (vase-patterns.mjs). */
 export function isReliefPattern(effect: string): boolean;
 /** Whether a pattern family comes from a picture (its roundness, joints and band width do not apply). */

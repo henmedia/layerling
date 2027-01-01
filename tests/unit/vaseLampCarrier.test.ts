@@ -114,7 +114,7 @@ describe("what a vase is for", () => {
       expect(normalizeParams({ profile: name }).profile).toBe(name);
     }
     // 180 mm wide, 160 mm high: the wall may go out by as much as it rises.
-    for (const name of ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel"]) {
+    for (const name of ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "schirmEnden"]) {
       const radius = profileFunction(PROFILES[name].points);
       let steepest = 0;
       for (let k = 1; k <= 200; k += 1) steepest = Math.max(steepest, ((radius(k / 200) - radius((k - 1) / 200)) * 90) / (160 / 200));

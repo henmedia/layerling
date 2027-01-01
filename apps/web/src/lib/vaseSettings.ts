@@ -123,7 +123,7 @@ export function vaseSettingsEqual(a: unknown, b: unknown) {
 export const VASE_PURPOSE_PROFILES: Record<string, readonly string[]> = {
   vase: ["flasche", "bauchig", "schale", "fass", "zylinder", "trichter", "gezeichnet"],
   topf: ["topfKlassik", "topfKuebel", "topfSchale", "zylinder", "trichter", "gezeichnet"],
-  lampe: ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "zylinder", "gezeichnet"],
+  lampe: ["schirmKegel", "schirmGlocke", "schirmKuppel", "schirmLaterne", "schirmTrommel", "schirmEnden", "zylinder", "gezeichnet"],
 };
 
 /**

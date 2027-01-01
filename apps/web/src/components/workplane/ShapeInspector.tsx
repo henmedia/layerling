@@ -1107,9 +1107,10 @@ const VASE_CHOICES: Partial<Record<VaseChoiceKey, Record<string, MessageKey>>> =
   profile: {
     flasche: "vase.profileBottle", bauchig: "vase.profileBellied", schale: "vase.profileBowl", fass: "vase.profileBarrel", zylinder: "vase.profileCylinder", trichter: "vase.profileFunnel", gezeichnet: "vase.profileDrawn",
     topfKlassik: "vase.profilePotClassic", topfKuebel: "vase.profilePotTub", topfSchale: "vase.profilePotBowl",
-    schirmKegel: "vase.profileShadeCone", schirmGlocke: "vase.profileShadeBell", schirmKuppel: "vase.profileShadeDome", schirmLaterne: "vase.profileShadeLantern", schirmTrommel: "vase.profileShadeDrum",
+    schirmKegel: "vase.profileShadeCone", schirmGlocke: "vase.profileShadeBell", schirmKuppel: "vase.profileShadeDome", schirmLaterne: "vase.profileShadeLantern", schirmTrommel: "vase.profileShadeDrum", schirmEnden: "vase.profileShadeEnds",
   },
   purpose: { vase: "shape.vase", topf: "vase.purposePot", lampe: "prop.vaseLamp" },
+  endForm: { rund: "vase.endRound", gerade: "vase.endStraight" },
   section: { kreis: "vase.sectionCircle", vieleck: "vase.sectionPolygon", welle: "vase.sectionWave", gezeichnet: "vase.sectionDrawn" },
   sectionWaveStyle: { weich: "vase.waveSoft", spitz: "vase.wavePointed", bogen: "vase.waveArches", lamellen: "vase.waveFins" },
   body: { voll: "vase.bodySolid", hohl: "vase.bodyHollow" },
@@ -7145,7 +7146,18 @@ function getShapePropertiesWithAppLimits(
     // The body shapes of the use (the drawn one is always there).
     const profile = choice("profile", "prop.vaseProfile");
     const offered = VASE_PURPOSE_PROFILES[vase.purpose] ?? VASE_PURPOSE_PROFILES.vase;
-    properties.push(profile.type === "select" ? { ...profile, options: profile.options.filter((option) => offered.includes(option.value) || option.value === vase.profile) } : profile, choice("section", "prop.vaseSection"));
+    properties.push(profile.type === "select" ? { ...profile, options: profile.options.filter((option) => offered.includes(option.value) || option.value === vase.profile) } : profile);
+    // Straight with narrower ends (Discussion #3246): where each end begins, how wide it is, and its form.
+    if (vase.profile === "schirmEnden") {
+      const endStart = (key: "endTop" | "endBottom", label: MessageKey): ShapePropertyConfig => ({ ...range(key, label, 1, "vase.endStartHint"), max: Math.max(vase[key], Math.min(limits(key)[1], Math.round(shape.height))) });
+      const endWidth = (key: "endTopWidth" | "endBottomWidth", label: MessageKey): ShapePropertyConfig => ({ ...percent(key, label), hint: t("vase.endWidthHint") });
+      properties.push(endStart("endTop", "prop.vaseEndTop"));
+      if (vase.endTop > 0) properties.push(endWidth("endTopWidth", "prop.vaseEndTopWidth"));
+      properties.push(endStart("endBottom", "prop.vaseEndBottom"));
+      if (vase.endBottom > 0) properties.push(endWidth("endBottomWidth", "prop.vaseEndBottomWidth"));
+      if (vase.endTop > 0 || vase.endBottom > 0) properties.push(choice("endForm", "prop.vaseEndForm", "vase.endFormHint"));
+    }
+    properties.push(choice("section", "prop.vaseSection"));
     if (vase.section === "vieleck") properties.push(range("polySides", "prop.vaseSides", 1), percent("polyRound", "prop.vaseCornerRound"));
     if (vase.section === "welle") properties.push(range("sectionWaves", "prop.vaseWaves", 1), percent("sectionWaveAmp", "prop.vaseWaveDepth"), choice("sectionWaveStyle", "prop.vaseWaveStyle"));
     properties.push(choice("section2", "prop.vaseSection2", "vase.section2Hint"));
