@@ -220,6 +220,19 @@ Alege {{ui:shape.lightLetters}} în biblioteca de forme, scrie cuvintele în {{u
 
 Câteva sfaturi pentru montaj: o carcasă închisă la culoare sau neagră ține lumina înăuntru, iar cel mai tare luminează o bandă albă sub un capac alb. Pune banda înainte să apeși capacele la loc și încearc-o mai întâi. Folosește doar benzi de joasă tensiune (5, 12 sau 24 V), cu o sursă de alimentare potrivită, și nu aduce niciodată tensiunea de la rețea într-o carcasă printată. PLA se înmoaie la aproximativ 55 °C; pentru benzi puternice, o vitrină încălzită de soare sau pentru exterior, PETG sau ASA este alegerea mai bună.
 
+## Suport pentru tub LED
+
+{{ui:shape.tubeHolder}} deschide aceeași fereastră pentru o inscripție fără capace: un canal deschis în care se apasă un tub LED, cel flexibil din silicon vândut ca neon flex. La {{ui:lightLetters.form}} treci de la una la alta, așa că orice cuvânt se poate face în ambele feluri.
+
+Ia un corp plat, un SVG sau un text. Merge și o linie care nu e închisă: un SVG fără umplere sau o schiță în care {{ui:sketch.strokeOn}} e pornit. {{ui:lightLetters.way}} hotărăște dacă canalul urmează marginea formei sau mijlocul liniilor ei.
+
+- **{{ui:lightLetters.tubeSize}}** și **{{ui:lightLetters.proud}}:** un tub de 12 mm înălțime care iese 4 mm stă 8 mm în canalul lui.
+- **{{ui:lightLetters.bend}}** și **{{ui:lightLetters.corners}}:** un tub îndoit prea strâns se frânge și rămâne întunecat acolo. Canalul se rotunjește pentru el sau tubul se taie în colț. Unde nimic nu ajută, imaginea e roșie, iar nota de sub ea spune de la ce mărime încape tubul.
+- **{{ui:lightLetters.endRoom}}** și **{{ui:lightLetters.cutStep}}:** fereastra enumeră bucățile de tăiat, literă cu literă. Un tub nu are ramificații: unde se întâlnesc linii, o bucată trece mai departe, iar cealaltă se termină lângă ea.
+- **{{ui:lightLetters.tubeClearance}}** și **{{ui:lightLetters.grip}}:** tipărește întâi o bucată scurtă și încearc-o cu tubul tău; diferă cu câteva zecimi de milimetru.
+
+Fiecare bucată are nevoie de propriile fire. Ele ies prin găurile de la capete și se leagă în spatele inscripției. Cumpără întâi tubul: descrierea lui spune mărimea, raza de îndoire și unde se poate tăia.
+
 ## Text pe un arc de cerc
 
 Vrei ca scrisul să nu meargă drept, ci să urmeze marginea unei monede, a unui capac sau a unui inel? Pentru asta există setarea {{ui:prop.textCurved}}.

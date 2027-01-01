@@ -371,6 +371,10 @@
   "about": "Les pièces d'une enseigne lumineuse : pour chaque lettre, un boîtier avec de la place pour un ruban LED et un couvercle clair pour le devant.",
   "example": "Une enseigne OPEN pour la vitrine d'un café."
  },
+ "tubeHolder": {
+  "about": "Une rainure ouverte qui tient un tube LED souple en silicone, le néon flex : le long du contour d'un corps ou d'un SVG, d'une ligne ouverte ou dans les lettres d'un mot.",
+  "example": "Un chat lumineux pour le mur."
+ },
  "star": {
   "about": "Une étoile de 3 à 32 branches.",
   "example": "Une cime de sapin."

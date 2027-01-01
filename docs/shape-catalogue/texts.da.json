@@ -371,6 +371,10 @@
   "about": "Delene til et lysskilt: til hvert bogstav et kabinet med plads til et LED-bånd og et lyst låg til forsiden.",
   "example": "Et OPEN-skilt til vinduet i en café."
  },
+ "tubeHolder": {
+  "about": "En åben rende til en bøjelig LED-slange af silikone, også kaldet neonflex: langs omridset af en figur eller en SVG, langs en åben linje eller gennem bogstaverne i et ord.",
+  "example": "En lysende kat til væggen."
+ },
  "star": {
   "about": "En stjerne med 3 til 32 takker.",
   "example": "En topstjerne til juletræet."

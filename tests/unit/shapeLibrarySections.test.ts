@@ -111,8 +111,8 @@ describe("searching the shape library (#1170)", () => {
 
   it("finds a shape by its own words, not by the name of its section, and nothing for a word no shape has", async () => {
     await setLanguage("de", false);
-    // The German section "Gefäße, Rohre & Übergänge" holds the vase too; "rohr" finds the tubes, the cylinder and the pipe clamp (Rohrschelle) only.
-    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube", "pipeFitting", "pipeClamp"]);
+    // The German section "Gefäße, Rohre & Übergänge" holds the vase too; "rohr" finds the tubes, the cylinder, the pipe clamp (Rohrschelle) and the channel for a light tube only.
+    expect(found("rohr")).toEqual(["cylinder", "tube", "bentTube", "pipeFitting", "pipeClamp", "tubeHolder"]);
     await setLanguage("en", false);
     expect(search("xyzzy")).toEqual([]);
     expect(search("   ")).toHaveLength(sections.length);

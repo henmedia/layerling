@@ -371,6 +371,10 @@
   "about": "The parts of a glowing sign: for every letter a housing with room for an LED strip and a light cover.",
   "example": "An OPEN sign for a café window."
  },
+ "tubeHolder": {
+  "about": "An open channel that holds an LED tube, the bendy silicone kind sold as neon flex: along the outline of a body or an SVG, along an open line, or through the letters of a word.",
+  "example": "A glowing cat for the wall."
+ },
  "star": {
   "about": "A star with 3 to 32 points.",
   "example": "A tree topper."

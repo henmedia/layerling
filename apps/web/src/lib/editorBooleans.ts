@@ -6566,9 +6566,9 @@ function newPlainGroup(selection: WorkplaneShape[]): WorkplaneShape | null {
   return { ...group, multicolor: painted, ...(finish ? { finish } : {}) };
 }
 
-export function groupedShape(selection: WorkplaneShape[]): WorkplaneShape | null {
+export function groupedShape(selection: WorkplaneShape[], least = 2): WorkplaneShape | null {
   const groupable = selection.filter((shape) => !shape.locked);
-  if (groupable.length < 2) {
+  if (groupable.length < least) {
     return null;
   }
 

@@ -220,6 +220,19 @@ Místo textu můžete použít {{ui:lightLetters.source.outline}}: nejdřív vyb
 
 Pár tipů ke stavbě: tmavé nebo černé pouzdro udrží světlo uvnitř, nejjasněji svítí bílý pásek pod bílým krytem. Pásek vložte dřív, než kryty zatlačíte, a předtím ho vyzkoušejte. Používejte jen pásky na malé napětí (5, 12 nebo 24 V) s vhodným zdrojem; síťové napětí do vytištěného pouzdra nikdy nepatří. PLA měkne asi při 55 °C; pro výkonné pásky, teplou výlohu nebo venkovní použití je lepší volbou PETG nebo ASA.
 
+## Držák na LED trubici
+
+{{ui:shape.tubeHolder}} otevře stejné okno pro nápis bez krytů: otevřený žlábek, do kterého se zatlačí LED trubice, ohebná silikonová, prodávaná jako neon flex. V {{ui:lightLetters.form}} mezi nimi přepínáte, takže každé slovo jde vytvořit oběma způsoby.
+
+Vezměte ploché těleso, SVG nebo text. Funguje i čára, která není uzavřená: SVG bez výplně nebo skica se zapnutou volbou {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} určuje, zda žlábek vede po okraji tvaru, nebo středem jeho tahů.
+
+- **{{ui:lightLetters.tubeSize}}** a **{{ui:lightLetters.proud}}:** trubice vysoká 12 mm, která vyčnívá 4 mm, sedí ve žlábku 8 mm hluboko.
+- **{{ui:lightLetters.bend}}** a **{{ui:lightLetters.corners}}:** příliš ohnutá trubice se zlomí a v tom místě zůstane tmavá. Žlábek se pro ni zaoblí, nebo se trubice v rohu rozřízne. Kde nepomůže ani jedno, je obrázek červený a poznámka pod ním řekne, od jaké velikosti se trubice vejde.
+- **{{ui:lightLetters.endRoom}}** a **{{ui:lightLetters.cutStep}}:** okno vypíše kusy k nařezání, písmeno po písmenu. Trubice se nevětví: kde se tahy setkají, jeden kus prochází a druhý končí vedle něj.
+- **{{ui:lightLetters.tubeClearance}}** a **{{ui:lightLetters.grip}}:** nejdřív vytiskněte krátký kousek a vyzkoušejte ho se svou trubicí; liší se o pár desetin milimetru.
+
+Každý kus potřebuje vlastní dráty. Vycházejí otvory na koncích a spojí se za nápisem. Nejdřív kupte trubici: v popisu je její velikost, poloměr ohybu a kde se dá řezat.
+
 ## Text po kruhovém oblouku
 
 Pro nápis podél okraje mince, víčka nebo prstence zapněte {{ui:prop.textCurved}}.

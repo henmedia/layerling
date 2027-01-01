@@ -23437,6 +23437,25 @@ svg.outlining .tool-insert-pocket:not(.dropped) {
   stroke-linecap: round;
 }
 
+/* An LED tube in its channel, as wide as it is, glowing; red where it would kink. */
+.light-letters-channel {
+  fill: #2c3542;
+}
+
+.light-letters-tube,
+.light-letters-tight {
+  fill: none;
+  stroke: #ffd257;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 70, 0.9));
+}
+
+.light-letters-tight {
+  stroke: #e5484d;
+  stroke-linecap: round;
+  filter: none;
+}
+
 .light-letters-hole {
   fill: #1c2129;
   stroke: #ffffff;

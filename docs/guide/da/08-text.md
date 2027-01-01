@@ -220,6 +220,19 @@ I stedet for en tekst kan du bruge et {{ui:lightLetters.source.outline}}: vælg 
 
 Et par tips til at bygge det: et mørkt eller sort kabinet holder lyset inde, og et hvidt bånd under et hvidt låg lyser kraftigst. Læg båndet i, før du trykker lågene på, og prøv det først. Brug kun bånd til lavvolt (5, 12 eller 24 V) med en strømforsyning, der passer til dem, aldrig netspænding i et printet kabinet. PLA bliver blødt ved cirka 55 °C; til kraftige bånd, et varmt butiksvindue eller udendørs er PETG eller ASA det bedste valg.
 
+## Holder til LED-slange
+
+{{ui:shape.tubeHolder}} åbner det samme vindue til et skilt uden låg: en åben rende, som en LED-slange trykkes ned i, den bøjelige af silikone, der sælges som neonflex. Under {{ui:lightLetters.form}} skifter du mellem de to, så hvert ord kan laves på begge måder.
+
+Tag en flad figur, en SVG eller en tekst. En linje, der ikke er lukket, virker også: en SVG uden fyld eller en skitse, hvor {{ui:sketch.strokeOn}} er slået til. {{ui:lightLetters.way}} bestemmer, om renden følger formens kant eller midten af dens streger.
+
+- **{{ui:lightLetters.tubeSize}}** og **{{ui:lightLetters.proud}}:** en slange på 12 mm i højden, der stikker 4 mm ud, sidder 8 mm nede i sin rende.
+- **{{ui:lightLetters.bend}}** og **{{ui:lightLetters.corners}}:** en slange, der bøjes for snævert, knækker og bliver mørk der. Renden afrundes til den, eller slangen klippes i hjørnet. Hvor intet af det hjælper, er billedet rødt, og noten under det nævner den størrelse, slangen passer fra.
+- **{{ui:lightLetters.endRoom}}** og **{{ui:lightLetters.cutStep}}:** vinduet viser de stykker, du skal klippe, bogstav for bogstav. En slange har ingen grene: hvor streger mødes, løber det ene stykke igennem, og det andet ender ved siden af.
+- **{{ui:lightLetters.tubeClearance}}** og **{{ui:lightLetters.grip}}:** print først et kort stykke, og prøv det med din slange; de er et par tiendedele millimeter forskellige.
+
+Hvert stykke skal have sine egne ledninger. De går ud gennem hullerne i enderne og forbindes bag skiltet. Køb slangen først: beskrivelsen nævner størrelsen, bøjeradius og hvor den kan klippes.
+
 ## Tekst på en cirkelbue
 
 Skal bogstaverne ikke løbe lige, men følge kanten af en mønt, et låg eller en ring? Til det er der indstillingen {{ui:prop.textCurved}}.
