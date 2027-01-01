@@ -8981,6 +8981,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "Inspelat: i snitt {turn}°/s vridning och {move} mm/s förflyttning.",
   "workspace.spaceMouseReportSave": "Spara rapport",
   "workspace.spaceMouse3dx": "Via 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Stoppa lutningen högst upp och längst ner",
+  "workspace.spaceMouseStopAtTopHint": "Lutningen fortsätter över toppen; med ”Stoppa lutningen högst upp och längst ner” ikryssat slutar den rakt ovanifrån och rakt underifrån, som med musen.",
   "workspace.spaceMouse3dxHint": "Med 3DxWare, drivrutinen från 3Dconnexion, fungerar 3D-musen i alla webbläsare, även Firefox och Safari, och dess knappar kan köra kommandon i layerling. Knapparna ställs in i 3DxWares egna inställningar, under Layerling.",
   "workspace.spaceMouse3dxSearching": "Letar efter 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Ansluten till 3DxWare {version}. Knapparna ställs in i 3DxWares egna inställningar, under Layerling.",

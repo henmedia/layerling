@@ -58,7 +58,7 @@ export type NavlibCameraHost = {
  * and the directions ticked as reversed go the other way: shifting sideways and up or down on the screen, zooming
  * (forward and back), tilting and twisting.
  */
-export type NavlibMotion = { speed: number; invert: SpaceMouseInvert };
+export type NavlibMotion = { speed: number; invert: SpaceMouseInvert; /** A tilt ends at straight down and straight up, as with the mouse. */ stopAtTop?: boolean };
 
 /** Each part's factor: the speed, negative where it is reversed. */
 export function navlibMotionFactors(motion: NavlibMotion | null | undefined) {
@@ -136,12 +136,16 @@ function squareFace(rotation: THREE.Quaternion): NavlibViewFace | null {
  * The tilt is the signed angle `elevation` of the camera's back (the way it looks from) from straight up, in the
  * plane square to its level right: 0 looks straight down, a half turn straight up, and below 0 is upside down.
  * `scale` multiplies the tilt and the twist (the settings' speed, negative for a reversed direction).
+ *
+ * `side` is the way a twist goes round the vertical: 1 as in an upright view, -1 as in one upside down (see
+ * `createTwistSide`); without it the view's own. `stopAtTop` ends a tilt at straight down and straight up.
  */
 export function turntableTurn(
   before: THREE.Quaternion,
   sent: THREE.Quaternion,
   scale: { tilt: number; twist: number } = { tilt: 1, twist: 1 },
   from: THREE.Quaternion = before,
+  { side, stopAtTop = false }: { side?: 1 | -1; stopAtTop?: boolean } = {},
 ) {
   const turn = sent.w < 0 ? new THREE.Quaternion(-sent.x, -sent.y, -sent.z, -sent.w) : sent.clone();
   const half = Math.acos(Math.min(1, turn.w));
@@ -154,23 +158,23 @@ export function turntableTurn(
   level.normalize();
   const elevation = Math.atan2(back.dot(level.clone().cross(WORLD_UP)), back.y);
   // A pan or a zoom alone keeps the view exactly as it was, without the rounding of building it again.
-  if (axis.lengthSq() < 1e-24) return { orientation: before.clone(), upsideDown: elevation < 0 };
+  if (axis.lengthSq() < 1e-24) return { orientation: before.clone(), upsideDown: elevation < 0, elevation, twisted: false };
   // Measure tilt and twist in 3DxWare's own camera frame (`from`), then apply them to the page's (`before`).
   const refRight = from === before ? right : new THREE.Vector3(1, 0, 0).applyQuaternion(from);
   const refUp = new THREE.Vector3(0, 1, 0).applyQuaternion(from);
   const refBack = from === before ? back : new THREE.Vector3(0, 0, 1).applyQuaternion(from);
-  const flip = from === before ? (elevation < 0 ? -1 : 1) : (refUp.y < 0 ? -1 : 1);
   const upTurn = axis.dot(refUp);
   const rollTurn = axis.dot(refBack);
   // A twist about the world's vertical (3DxWare with horizon locked) keeps the camera's right level before and after.
-  // Otherwise use only the screen-up component so a roll about the line of sight does not spin the view; upside down
-  // the screen's up points the other way round the vertical, so it counts the other way.
+  // Otherwise use only the screen-up component so a roll about the line of sight does not spin the view.
   const afterRight = refRight.clone().applyQuaternion(sent);
   const levelTol = 0.01 * Math.hypot(upTurn, rollTurn);
   const worldTwist = Math.abs(refRight.y) <= levelTol && Math.abs(afterRight.y) <= levelTol;
-  const around = scale.twist * (worldTwist ? axis.dot(WORLD_UP) : flip * upTurn);
+  const capTwist = worldTwist ? axis.dot(WORLD_UP) * (refUp.y < 0 ? -1 : 1) : upTurn;
+  const around = scale.twist * (side ?? (elevation < 0 ? -1 : 1)) * capTwist;
   const tilt = scale.tilt * axis.dot(refRight);
   let next = elevation + tilt;
+  if (stopAtTop && elevation >= 0) next = Math.min(Math.PI - POLE_GAP, Math.max(POLE_GAP, next));
   next = Math.atan2(Math.sin(next), Math.cos(next));
   if (Math.abs(next) < POLE_GAP) next = tilt >= 0 ? POLE_GAP : -POLE_GAP;
   else if (Math.abs(next) > Math.PI - POLE_GAP) next = tilt >= 0 ? -(Math.PI - POLE_GAP) : Math.PI - POLE_GAP;
@@ -179,7 +183,41 @@ export function turntableTurn(
   const nextBack = WORLD_UP.clone().multiplyScalar(Math.cos(next)).addScaledVector(sideways, Math.sin(next));
   const nextUp = nextBack.clone().cross(nextRight);
   const orientation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(nextRight, nextUp, nextBack));
-  return { orientation, upsideDown: next < 0 };
+  return { orientation, upsideDown: next < 0, elevation: next, twisted: Math.abs(capTwist) > 0.1 * Math.abs(axis.dot(refRight)) };
+}
+
+/**
+ * Which way round the vertical a twist of the cap goes. Seen from the side, a view upside down needs the other way, so
+ * the model follows the cap on the screen. Changed right at the top, that turned a twist round in the middle of a
+ * movement and the plate spun back (#3225). So the way stays as it was while the view looks steeply down or up, and
+ * while the cap twists: over the top everything just goes on.
+ */
+export function createTwistSide() {
+  let side: 1 | -1 = 1;
+  let last: number | null = null;
+  const own = (elevation: number): 1 | -1 => (elevation < 0 ? -1 : 1);
+  const apart = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  return {
+    /** The way for a step from a view at this elevation. Moved by something else since the last step, it starts anew. */
+    at(elevation: number) {
+      if (last === null || apart(elevation, last) > 0.02) side = own(elevation);
+      return side;
+    },
+    /** The view after the step. */
+    moved(elevation: number, twisted: boolean) {
+      last = elevation;
+      if (!twisted && Math.abs(Math.sin(elevation)) > Math.SQRT1_2) side = own(elevation);
+    },
+  };
+}
+
+/** The tilt of a view as `turntableTurn` counts it. */
+function elevationOf(rotation: THREE.Quaternion) {
+  const right = new THREE.Vector3(1, 0, 0).applyQuaternion(rotation);
+  const level = new THREE.Vector3(right.x, 0, right.z);
+  if (level.lengthSq() < 1e-12) level.set(1, 0, 0);
+  const back = new THREE.Vector3(0, 0, 1).applyQuaternion(rotation);
+  return Math.atan2(back.dot(level.normalize().cross(WORLD_UP)), back.y);
 }
 
 /**
@@ -244,6 +282,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   // taken from its last one rather than from the page's.
   let readSinceStep = false;
   let lastSent: number[] | null = null;
+  const twistSide = createTwistSide();
   let readExtentsSinceStep = false;
   let lastSentHalfHeight: number | null = null;
 
@@ -391,7 +430,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
     const factors = navlibMotionFactors(host.motion?.());
     const panZoomScale = capMotion ? NAVLIB_PAN_ZOOM_SCALE : 1;
     const zoomScale = factors.zoom * panZoomScale;
-    const turned = host.locked?.() ? null : turntableTurn(before, sent, factors, refRotation);
+    const turned = host.locked?.() ? null : turntableTurn(before, sent, factors, refRotation, { side: twistSide.at(elevationOf(before)), stopAtTop: host.motion?.().stopAtTop });
+    if (turned) twistSide.moved(turned.elevation, turned.twisted);
     const orientation = turned ? turned.orientation : before.clone();
     const turn = orientation.clone().multiply(before.clone().invert());
     // The move goes the same way on the screen: to the right is to the right of the view as it is turned now. On the

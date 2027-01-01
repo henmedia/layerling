@@ -9463,6 +9463,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportDone": "Записано: у середньому обертання {turn}°/s і переміщення {move} mm/s.",
   "workspace.spaceMouseReportSave": "Зберегти звіт",
   "workspace.spaceMouse3dx": "Через 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Зупиняти нахил зверху і знизу",
+  "workspace.spaceMouseStopAtTopHint": "Нахил триває через найвищу точку; якщо позначено «Зупиняти нахил зверху і знизу», він закінчується рівно зверху і рівно знизу, як із мишею.",
   "workspace.spaceMouse3dxHint": "З 3DxWare, драйвером 3Dconnexion, 3D-миша працює в кожному браузері, також у Firefox і Safari, а її кнопки можуть виконувати команди layerling. Призначте кнопки у власних налаштуваннях 3DxWare, у розділі Layerling.",
   "workspace.spaceMouse3dxSearching": "Пошук 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Підключено до 3DxWare {version}. Призначте кнопки у власних налаштуваннях 3DxWare, у розділі Layerling.",

@@ -9100,6 +9100,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportDone": "Înregistrat: în medie {turn}°/s rotire și {move} mm/s mișcare.",
   "workspace.spaceMouseReportSave": "Salvează raportul",
   "workspace.spaceMouse3dx": "Prin 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Oprește înclinarea sus și jos",
+  "workspace.spaceMouseStopAtTopHint": "Înclinarea continuă peste punctul cel mai înalt; cu „Oprește înclinarea sus și jos” bifat, se oprește la verticală, de sus și de jos, ca la mouse.",
   "workspace.spaceMouse3dxHint": "Cu 3DxWare, driverul 3Dconnexion, mouse-ul 3D funcționează în orice browser, inclusiv Firefox și Safari, iar butoanele lui pot rula comenzi layerling. Butoanele se setează în setările 3DxWare, la Layerling.",
   "workspace.spaceMouse3dxSearching": "Se caută 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Conectat la 3DxWare {version}. Butoanele se setează în setările 3DxWare, la Layerling.",

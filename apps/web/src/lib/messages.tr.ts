@@ -8871,6 +8871,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "Kaydedildi: ortalama {turn}°/sn dönme ve {move} mm/sn hareket.",
   "workspace.spaceMouseReportSave": "Raporu kaydet",
   "workspace.spaceMouse3dx": "3DxWare üzerinden",
+  "workspace.spaceMouseStopAtTop": "Eğmeyi üstte ve altta durdur",
+  "workspace.spaceMouseStopAtTopHint": "Eğme en üst noktanın ötesine de devam eder; “Eğmeyi üstte ve altta durdur” işaretliyse fareyle olduğu gibi tam üstten ve tam alttan görünümde durur.",
   "workspace.spaceMouse3dxHint": "3Dconnexion'ın sürücüsü 3DxWare ile 3D fare, Firefox ve Safari dahil her tarayıcıda çalışır ve tuşları layerling komutlarını çalıştırabilir. Tuşları 3DxWare'in kendi ayarlarında, Layerling altında ayarlayın.",
   "workspace.spaceMouse3dxSearching": "3DxWare aranıyor…",
   "workspace.spaceMouse3dxConnected": "3DxWare {version} ile bağlantı kuruldu. Tuşları 3DxWare'in kendi ayarlarında, Layerling altında ayarlayın.",

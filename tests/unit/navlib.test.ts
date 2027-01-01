@@ -7,6 +7,7 @@ import { isNavlibViewCommand, navlibCommandFace, navlibViewCommands } from "@/li
 import { parseSpaceMouseDriverSettings } from "@/lib/spaceMouseConnection";
 import { SPACE_MOUSE_NO_INVERT } from "@/lib/spaceMouse";
 
+const WORLD_UP_AXIS = new THREE.Vector3(0, 1, 0);
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 /** A session wired to a list of sent messages, as the 3DxWare server would see them. */
@@ -276,6 +277,78 @@ describe("the 3D view's model", () => {
     const sent = camera.quaternion.clone().premultiply(twist);
     model.write("view.affine", new THREE.Matrix4().compose(camera.position.clone().applyQuaternion(twist), sent, new THREE.Vector3(1, 1, 1)).toArray());
     expect(camera.quaternion.angleTo(sent)).toBeCloseTo(0, 5);
+  });
+
+  describe("a twist across the top (#3225)", () => {
+    /** 3DxWare's own camera in Object Mode: tilted and twisted about its own axes, never read back. */
+    const driver = (stopAtTop = false) => {
+      const { model, camera, host } = cameraHost();
+      host.motion = () => ({ speed: 1, invert: SPACE_MOUSE_NO_INVERT, stopAtTop });
+      const rotation = new THREE.Quaternion();
+      model.read("view.affine");
+      model.write("motion", true);
+      const step = (tilt: number, twist: number) => {
+        const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(THREE.MathUtils.degToRad(tilt), THREE.MathUtils.degToRad(twist), 0));
+        rotation.multiply(turn);
+        model.write("view.affine", new THREE.Matrix4().compose(new THREE.Vector3(0, 0, 300).applyQuaternion(rotation), rotation, new THREE.Vector3(1, 1, 1)).toArray());
+      };
+      /** How far the plate turned on the screen in a step, by where the world's x axis points there. */
+      const spin = (run: () => void) => {
+        const angle = () => {
+          const x = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion.clone().invert());
+          return Math.atan2(x.y, x.x);
+        };
+        const before = angle();
+        run();
+        const turned = angle() - before;
+        return THREE.MathUtils.radToDeg(Math.atan2(Math.sin(turned), Math.cos(turned)));
+      };
+      return { camera, step, spin };
+    };
+
+    it("spins the plate the same way just before and just past straight down", () => {
+      const { camera, step, spin } = driver();
+      for (let i = 0; i < 17; i += 1) step(-5, 0);
+      const before = spin(() => step(0, 2));
+      for (let i = 0; i < 4; i += 1) step(-5, 0);
+      expect(camera.up.y).toBe(-1);
+      const past = spin(() => step(0, 2));
+      expect(Math.abs(before)).toBeGreaterThan(1);
+      expect(past).toBeCloseTo(before, 0);
+    });
+
+    it("never jumps or turns back while the cap tilts and twists on over the top", () => {
+      const { camera, step } = driver();
+      const spins: number[] = [];
+      let last = camera.quaternion.clone();
+      for (let i = 0; i < 120; i += 1) {
+        step(-1, 0.5);
+        spins.push(THREE.MathUtils.radToDeg(camera.quaternion.angleTo(last)));
+        last = camera.quaternion.clone();
+      }
+      expect(camera.up.y).toBe(-1);
+      expect(Math.max(...spins)).toBeLessThan(1.7);
+    });
+
+    it("follows the cap on the screen again once the view is seen from the side, upside down", () => {
+      const { camera, step } = driver();
+      for (let i = 0; i < 34; i += 1) step(-5, 0);
+      expect(camera.up.y).toBe(-1);
+      const up = new THREE.Vector3(0, 1, 0).applyQuaternion(camera.quaternion);
+      const wanted = camera.quaternion.clone().premultiply(new THREE.Quaternion().setFromAxisAngle(WORLD_UP_AXIS, -THREE.MathUtils.degToRad(5)));
+      expect(up.y).toBeLessThan(-0.9);
+      step(0, 5);
+      expect(THREE.MathUtils.radToDeg(camera.quaternion.angleTo(wanted))).toBeLessThan(0.5);
+    });
+
+    it("stops at straight down when the setting says so, and comes back at once", () => {
+      const { camera, step } = driver(true);
+      for (let i = 0; i < 30; i += 1) step(-5, 0);
+      expect(camera.up.y).toBe(1);
+      expect(camera.getWorldDirection(new THREE.Vector3()).y).toBeCloseTo(-1, 4);
+      step(5, 0);
+      expect(camera.getWorldDirection(new THREE.Vector3()).y).toBeCloseTo(-Math.cos(THREE.MathUtils.degToRad(5)), 3);
+    });
   });
 
   it("keeps the target inside the box it may be in when 3DxWare carries it along, so the zoom goes on", () => {

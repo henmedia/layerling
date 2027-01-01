@@ -8871,6 +8871,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "기록됨: 평균 회전 {turn}°/초, 이동 {move} mm/초.",
   "workspace.spaceMouseReportSave": "보고서 저장",
   "workspace.spaceMouse3dx": "3DxWare 사용",
+  "workspace.spaceMouseStopAtTop": "기울이기를 맨 위와 맨 아래에서 멈추기",
+  "workspace.spaceMouseStopAtTopHint": "기울이기는 맨 위를 넘어 계속됩니다. “기울이기를 맨 위와 맨 아래에서 멈추기”에 체크하면 마우스처럼 바로 위와 바로 아래에서 멈춥니다.",
   "workspace.spaceMouse3dxHint": "3Dconnexion의 드라이버인 3DxWare가 있으면 3D 마우스가 Firefox와 Safari를 포함한 모든 브라우저에서 작동하고, 버튼으로 layerling 명령을 실행할 수 있습니다. 버튼은 3DxWare 자체 설정의 Layerling 항목에서 지정합니다.",
   "workspace.spaceMouse3dxSearching": "3DxWare를 찾는 중…",
   "workspace.spaceMouse3dxConnected": "3DxWare {version}에 연결되었습니다. 버튼은 3DxWare 자체 설정의 Layerling 항목에서 지정합니다.",

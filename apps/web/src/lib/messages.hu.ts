@@ -8877,6 +8877,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "Felvéve: átlagosan {turn}°/s forgás és {move} mm/s mozgás.",
   "workspace.spaceMouseReportSave": "Jelentés mentése",
   "workspace.spaceMouse3dx": "3DxWare-en keresztül",
+  "workspace.spaceMouseStopAtTop": "A döntés megállítása felül és alul",
+  "workspace.spaceMouseStopAtTopHint": "A döntés a legmagasabb ponton túl is folytatódik; ha a(z) „A döntés megállítása felül és alul” be van jelölve, pontosan felülnézetben és alulnézetben megáll, mint az egérrel.",
   "workspace.spaceMouse3dxHint": "A 3DxWare-rel, a 3Dconnexion illesztőprogramjával a 3D egér minden böngészőben működik, a Firefoxban és a Safariban is, a gombjai pedig layerling-parancsokat futtathatnak. A gombokat a 3DxWare saját beállításaiban, a Layerling alatt lehet megadni.",
   "workspace.spaceMouse3dxSearching": "3DxWare keresése…",
   "workspace.spaceMouse3dxConnected": "Kapcsolódva: 3DxWare {version}. A gombokat a 3DxWare saját beállításaiban, a Layerling alatt lehet megadni.",

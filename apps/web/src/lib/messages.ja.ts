@@ -8879,6 +8879,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "記録しました：平均で回転 {turn}°/秒、移動 {move} mm/秒。",
   "workspace.spaceMouseReportSave": "レポートを保存",
   "workspace.spaceMouse3dx": "3DxWare経由",
+  "workspace.spaceMouseStopAtTop": "傾きを真上と真下で止める",
+  "workspace.spaceMouseStopAtTopHint": "傾きは真上をこえても続きます。「傾きを真上と真下で止める」にチェックを入れると、マウスと同じように真上と真下で止まります。",
   "workspace.spaceMouse3dxHint": "3Dconnexionのドライバー3DxWareがあれば、3DマウスはFirefoxやSafariも含め、どのブラウザーでも使えます。ボタンでlayerlingのコマンドも実行できます。ボタンの割り当ては3DxWare自身の設定のLayerlingで行います。",
   "workspace.spaceMouse3dxSearching": "3DxWareをさがしています…",
   "workspace.spaceMouse3dxConnected": "3DxWare {version}につながりました。ボタンの割り当ては3DxWare自身の設定のLayerlingで行います。",

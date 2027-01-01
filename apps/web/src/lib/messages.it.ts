@@ -8972,6 +8972,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "workspace.spaceMouseReportDone": "Registrato: in media {turn}°/s di rotazione e {move} mm/s di spostamento.",
   "workspace.spaceMouseReportSave": "Salva rapporto",
   "workspace.spaceMouse3dx": "Tramite 3DxWare",
+  "workspace.spaceMouseStopAtTop": "Ferma l'inclinazione in alto e in basso",
+  "workspace.spaceMouseStopAtTopHint": "L'inclinazione prosegue oltre il punto più alto; con «Ferma l'inclinazione in alto e in basso» spuntato finisce in verticale, dall'alto e dal basso, come con il mouse.",
   "workspace.spaceMouse3dxHint": "Con 3DxWare, il driver di 3Dconnexion, il mouse 3D funziona in ogni browser, anche in Firefox e Safari, e i suoi tasti possono eseguire i comandi di layerling. Assegna i tasti nelle impostazioni di 3DxWare, alla voce Layerling.",
   "workspace.spaceMouse3dxSearching": "Ricerca di 3DxWare…",
   "workspace.spaceMouse3dxConnected": "Collegato a 3DxWare {version}. Assegna i tasti nelle impostazioni di 3DxWare, alla voce Layerling.",

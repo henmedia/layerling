@@ -9085,6 +9085,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "workspace.spaceMouseReportDone": "הוקלט: בממוצע {turn}°/ש׳ סיבוב ו־{move} מ״מ/ש׳ תנועה.",
   "workspace.spaceMouseReportSave": "שמירת הדוח",
   "workspace.spaceMouse3dx": "דרך 3DxWare",
+  "workspace.spaceMouseStopAtTop": "עצירת ההטיה למעלה ולמטה",
+  "workspace.spaceMouseStopAtTopHint": "ההטיה ממשיכה מעבר לנקודה העליונה; כאשר «עצירת ההטיה למעלה ולמטה» מסומן, היא נעצרת בדיוק מלמעלה ובדיוק מלמטה, כמו עם העכבר.",
   "workspace.spaceMouse3dxHint": "עם 3DxWare, מנהל ההתקן של 3Dconnexion, עכבר התלת-ממד עובד בכל דפדפן, גם ב-Firefox וב-Safari, והכפתורים שלו יכולים להפעיל פקודות של layerling. את הכפתורים מגדירים בהגדרות של 3DxWare עצמו, תחת Layerling.",
   "workspace.spaceMouse3dxSearching": "מחפש את 3DxWare…",
   "workspace.spaceMouse3dxConnected": "מחובר ל-3DxWare {version}. את הכפתורים מגדירים בהגדרות של 3DxWare עצמו, תחת Layerling.",
