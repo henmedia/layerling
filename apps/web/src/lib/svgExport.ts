@@ -504,7 +504,8 @@ export function toSvgViewEdges(bodies: ReadonlyArray<SvgEdgeBody>, camera: [numb
     if (lines === "outline" && !(line.sides ?? [0, 0]).some((side) => side === null)) return;
     seen[line.source]?.push([line.a, line.b]);
   });
-  const chained = (segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>) => chainSegments(segments).map(withoutStraightPoints);
+  // Seen along a wall, its lower edge lies under its upper one: a plotter would draw there twice.
+  const chained = (segments: ReadonlyArray<readonly [DrawingPoint, DrawingPoint]>) => chainSegments(lines === "mesh" ? segments : overlapFreeSegments(segments)).map(withoutStraightPoints);
   const drawn = bodies
     .map((body, index) => ({ body, seen: chained(seen[index]!), behind: chained(behind[index]!) }))
     .filter((entry) => entry.seen.length > 0 || entry.behind.length > 0);
