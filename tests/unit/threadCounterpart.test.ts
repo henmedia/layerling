@@ -90,6 +90,16 @@ describe("what a caliper finds on a thread", () => {
     expect(extent(rod).most).toBeCloseTo(threadMeasuredDiameters(rod).outer, 2);
   });
 
+  it("counts the chamfer at the opening as it is cut, on a low hole and on a tapered one", () => {
+    for (const fields of [
+      { threadDiameter: 6, threadPitch: 1, threadChamfer: 2, height: 3 },
+      { threadDiameter: 13.716, threadPitch: 1.411, threadTaper: true, threadChamfer: 1, threadChamferBottom: 0.2, height: 15 },
+    ]) {
+      const hole = thread({ threadRole: "bore", ...fields });
+      expect(extent(hole).most).toBeCloseTo(threadMeasuredDiameters(hole).mouth!, 2);
+    }
+  });
+
   it("follows the diameter and says each width", () => {
     const hole = { ...thread({ threadRole: "bore" }), ...threadWithDiameter(thread({ threadRole: "bore" }), 97.5) } as WorkplaneShape;
     expect(threadMeasuredText(hole, DEFAULT_WORKPLANE_WORKSPACE)).toMatch(/^Measured in the hole: 97\.9 mm in the grooves, 96\.8\d* mm from tip to tip\. At the opening: 9\d\.\d+ mm\.$/);

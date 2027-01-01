@@ -109,11 +109,12 @@ type MeasureWorkspace = Pick<WorkplaneWorkspaceSettings, "units" | "scale" | "ac
 export function threadMeasuredDiameters(shape: WorkplaneShape): { outer: number; core: number; mouth?: number } {
   const settings = threadSettings(shape);
   const bounds = threadWallBounds(shape);
-  const chamfer = Math.max(settings.chamfer, settings.chamferLow);
+  // As threadBuildPlan cuts it: on a low part no deeper than this share of its height. A tapered hole is wide at its top.
+  const chamfer = Math.min(settings.taper ? settings.chamfer : Math.max(settings.chamfer, settings.chamferLow), bounds.height * 0.45);
   return {
     outer: bounds.major * 2,
     core: bounds.minor * 2,
-    ...(isInternal(settings) && !settings.taper && chamfer > 0.05 ? { mouth: (bounds.major + chamfer) * 2 } : {}),
+    ...(isInternal(settings) && chamfer > 0.05 ? { mouth: (bounds.major + chamfer) * 2 } : {}),
   };
 }
 
