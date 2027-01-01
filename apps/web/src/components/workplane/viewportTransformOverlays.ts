@@ -1317,9 +1317,11 @@ export function drawnShapesBounds(state: ThreeState, ids: string[]): THREE.Box3 
 const ALIGN_SPREAD_OFFSET = 26;
 /** A handle closer than this to the edge of the view counts as out of sight. */
 const ALIGN_VIEW_MARGIN = 10;
-/** Handles slid into view keep clear of the view cube and the object list's corner (left), the status message (top) and
- *  the switches of the align tool with the bar below them (bottom). */
-const ALIGN_SLIDE_INSET = { left: 108, narrowLeft: 20, top: 64, bottom: 124 };
+/** The view cube and the camera buttons cover the view up to here on the left; handles there count as out of sight too. */
+const ALIGN_LEFT_BAR = 118;
+/** Handles slid into view keep clear of the status message with the tool's explanation (top, four lines in German) and
+ *  of the switches of the align tool with the bar below them (bottom). */
+const ALIGN_SLIDE_INSET = { top: 132, lowTop: 64, bottom: 124 };
 
 export function syncAlignOverlay(
   state: ThreeState,
@@ -1441,8 +1443,9 @@ export function syncAlignOverlay(
     const projected = points.map(project);
     const baseScreen = bases.map(project);
     // Which way the axis runs on the screen, from a point a unit further along it.
-    const ahead = projected[1] ? project(points[1].clone().add(along)) : null;
-    const direction = ahead ? { x: ahead.x - projected[1]!.x, y: ahead.y - projected[1]!.y } : { x: 1, y: 0 };
+    const start = projected[1] ?? baseScreen[1];
+    const ahead = start ? project((projected[1] ? points : bases)[1].clone().add(along)) : null;
+    const direction = ahead && start ? { x: ahead.x - start.x, y: ahead.y - start.y } : { x: 1, y: 0 };
     if (projected.every(Boolean) && baseScreen.every(Boolean)) {
       // Zoomed far in on a tiny part, pull the whole line towards the box by one factor (Discussion #989).
       const shrink = alignHandleScreenShrink(projected[1]!, baseScreen[1]!);
@@ -1472,6 +1475,10 @@ export function syncAlignOverlay(
     if (!line) return null;
     const shift = { x: (projected[index]!.x - baseScreen[index]!.x) * shrink, y: (projected[index]!.y - baseScreen[index]!.y) * shrink };
     const beside = (point: { x: number; y: number }) => ({ x: point.x + shift.x, y: point.y + shift.y });
+    if (baseScreen.every(Boolean)) {
+      const dots = spreadAlignHandles(beside(baseScreen[0]!), beside(baseScreen[1]!), beside(baseScreen[2]!), direction);
+      return { dots, line: { from: dots[0], to: dots[2] }, outward: shift };
+    }
     return {
       dots: baseScreen.map((point) => (point ? beside(point) : null)) as AlignLineSide["dots"],
       line: { from: beside(line.from), to: beside(line.to) },
@@ -1479,11 +1486,13 @@ export function syncAlignOverlay(
     };
   };
   const covered = Math.max(0, state.coveredRight ?? 0);
-  const view: ScreenArea = { left: ALIGN_VIEW_MARGIN, top: ALIGN_VIEW_MARGIN, right: rect.width - covered - ALIGN_VIEW_MARGIN, bottom: rect.height - ALIGN_VIEW_MARGIN };
+  // On a narrow screen the strip beside the camera buttons would be a good part of the view.
+  const left = rect.width > 640 ? ALIGN_LEFT_BAR : ALIGN_VIEW_MARGIN;
+  const view: ScreenArea = { left, top: ALIGN_VIEW_MARGIN, right: rect.width - covered - ALIGN_VIEW_MARGIN, bottom: rect.height - ALIGN_VIEW_MARGIN };
   const slideArea: ScreenArea = {
-    // On a narrow screen the room beside the view cube would be a good part of the view.
-    left: rect.width > 640 ? ALIGN_SLIDE_INSET.left : ALIGN_SLIDE_INSET.narrowLeft,
-    top: ALIGN_SLIDE_INSET.top,
+    left: left + ALIGN_VIEW_MARGIN,
+    // A low view has no room to spare for a long status message.
+    top: rect.height > 500 ? ALIGN_SLIDE_INSET.top : ALIGN_SLIDE_INSET.lowTop,
     right: view.right - ALIGN_VIEW_MARGIN,
     bottom: rect.height - ALIGN_SLIDE_INSET.bottom,
   };

@@ -189,4 +189,19 @@ describe("the align overlay of a view zoomed in close (Discussion #3318)", () =>
     expect(distance(line[0], line[1])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
     expect(distance(line[1], line[2])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
   });
+
+  it("keeps the handles of a small box apart when only their places beside it lie behind the camera", () => {
+    const { sync } = overlayFor([0, 0, 0], [-10, 0, 0.5], { alignFrameInfo: { axes: world, bounds: { minX: -3.202, maxX: -3.152, minY: -0.05, maxY: 0.05, minZ: -0.05, maxZ: 0.05 } } });
+    for (const axis of axes) {
+      const line = sync().handles.filter((handle) => handle.axis === axis);
+      expect(distance(line[0], line[1])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
+      expect(distance(line[1], line[2])).toBeGreaterThan(MIN_ALIGN_HANDLE_GAP - 0.01);
+    }
+  });
+
+  it("takes no handle under the camera buttons on the left", () => {
+    for (const eye of [[-10, 30, 45], [-30, 25, 20], [10, 30, 30], [0, 12, 9]] as Array<[number, number, number]>) {
+      overlayFor(eye, [0, 8, 0]).sync().handles.forEach((handle) => expect(handle.x).toBeGreaterThanOrEqual(117.9));
+    }
+  });
 });
