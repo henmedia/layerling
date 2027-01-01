@@ -11164,7 +11164,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Putken ulkomuoto: pyöreä, neliö, kuusikulmainen, kahdeksankulmainen, litteä suorakulmio tai avoin U-kouru.",
   "prop.bentTubeInnerProfileHint": "Sisäaukon muoto; ilman aukkoa putki on umpinainen.",
   "prop.tubeBoreHoleHint": "Toiseen kappaleeseen ryhmitettäessä putken sisäosa leikkaa läpi myös siitä kappaleesta.",
-  "prop.bentTubeSegmentHint": "Valitsee, mitä taivutetun putken osuutta säädetään.",
+  "prop.bentTubeSegmentHint": "Valitsee, mitä taivutetun putken osuutta säädetään. Myös valitun putken osuuden napsautus valitsee sen.",
   "prop.threadRoleHint": "Vaihtaa ulkokierteisen pultin tai tangon, sisäkierteisen mutterin tai kierteitetyn reiän välillä.",
   "prop.threadProfileHint": "Kierteen muoto: kolmiokierre metrisille ja tuumakierteille, Whitworth G-putkikierteille; trapetsi- ja pyörökierre tulostuvat varmemmin.",
   "prop.threadHandHint": "Oikeakätinen kierre kiristyy myötäpäivään; vasenkätinen kierre kiristyy vastapäivään.",

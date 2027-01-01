@@ -11170,7 +11170,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "A cső külső alakja: kerek, négyzet, hatszög, nyolcszög, lapos téglalap vagy nyitott U-csatorna.",
   "prop.bentTubeInnerProfileHint": "A belső nyílás alakja; nélküle a cső tömör.",
   "prop.tubeBoreHoleHint": "Más testtel csoportosítva a cső belseje azon a testen is átvág.",
-  "prop.bentTubeSegmentHint": "Kiválasztja, melyik szakasz módosul a hajlított cső mentén.",
+  "prop.bentTubeSegmentHint": "Kiválasztja, melyik szakasz módosul a hajlított cső mentén. A kijelölt cső egy szakaszára kattintva is kiválaszthatod.",
   "prop.threadRoleHint": "Átvált a külső csavar vagy rúd, a belső anya és a menetes furat között.",
   "prop.threadProfileHint": "A menet alakja: élesmenet (V) metrikus és colos menetekhez, Whitworth G csőmenetekhez; a trapézmenet és a zsinórmenet megbízhatóbban nyomtatható.",
   "prop.threadHandHint": "A jobbmenet az óramutató járásával megegyező, a balmenet azzal ellentétes irányban szorul meg.",

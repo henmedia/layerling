@@ -11164,7 +11164,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Forma exterior do tubo: circular, quadrado, hexagonal, octogonal, retângulo plano ou calha em U aberta.",
   "prop.bentTubeInnerProfileHint": "Forma da abertura interior; sem abertura, o tubo é maciço.",
   "prop.tubeBoreHoleHint": "Ao agrupar com outro corpo, o interior do tubo também corta através desse corpo.",
-  "prop.bentTubeSegmentHint": "Seleciona qual o segmento ao longo do tubo curvado a ajustar.",
+  "prop.bentTubeSegmentHint": "Seleciona qual o segmento ao longo do tubo curvado a ajustar. Um clique num segmento do tubo selecionado também o escolhe.",
   "prop.threadRoleHint": "Alterna entre um parafuso ou haste exterior, uma porca interior ou um furo roscado.",
   "prop.threadProfileHint": "Forma da rosca: em V para roscas métricas e em polegadas, Whitworth para roscas de tubo G; trapezoidal e redonda imprimem-se com maior fiabilidade.",
   "prop.threadHandHint": "Roscas à direita apertam no sentido horário; roscas à esquerda apertam no sentido anti-horário.",

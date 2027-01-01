@@ -11454,7 +11454,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bentTubeProfileHint": "הצורה החיצונית של הצינור: עגול, מרובע, משושה, מתומן, מלבן שטוח או תעלת U פתוחה.",
   "prop.bentTubeInnerProfileHint": "צורת הפתח הפנימי; בלעדיו הצינור מלא.",
   "prop.tubeBoreHoleHint": "בקיבוץ עם גוף אחר, החלל הפנימי של הצינור חותך גם דרך אותו גוף.",
-  "prop.bentTubeSegmentHint": "בוחר איזה מקטע לאורך הצינור הכפוף לכוון.",
+  "prop.bentTubeSegmentHint": "בוחר איזה מקטע לאורך הצינור הכפוף לכוון. גם לחיצה על מקטע בצינור הנבחר בוחרת אותו.",
   "prop.threadRoleHint": "מחליף בין בורג או מוט עם תבריג חיצוני, אום פנימי או חור מתוברג.",
   "prop.threadProfileHint": "צורת ההברגה: V להברגות מטריות ואינצ׳יות, Whitworth להברגות צינור G; הברגה טרפזית ועגולה מודפסות בצורה אמינה יותר.",
   "prop.threadHandHint": "תבריג ימני מתהדק עם כיוון השעון; תבריג שמאלי מתהדק נגד כיוון השעון.",

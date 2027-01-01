@@ -11164,7 +11164,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "튜브의 바깥 모양입니다. 원형, 정사각형, 육각형, 팔각형, 직사각형 또는 열린 U 채널 중 선택합니다.",
   "prop.bentTubeInnerProfileHint": "안쪽 구멍의 모양입니다. 없음으로 두면 속이 찬 솔리드 튜브가 됩니다.",
   "prop.tubeBoreHoleHint": "다른 물체와 그룹화할 때 튜브의 내부 공간도 함께 그 물체를 관통해 잘라냅니다.",
-  "prop.bentTubeSegmentHint": "굽은 튜브를 따라 조정할 구간을 선택합니다.",
+  "prop.bentTubeSegmentHint": "굽은 튜브를 따라 조정할 구간을 선택합니다. 선택한 튜브의 구간을 클릭해도 선택됩니다.",
   "prop.threadRoleHint": "외부 볼트/막대(수나사), 내부 너트(암나사), 나사 구멍 사이를 전환합니다.",
   "prop.threadProfileHint": "나사산 모양입니다. 미터·인치 나사에는 V 나사, G 관용 나사에는 휘트워스를 쓰며, 사다리꼴 나사와 둥근 나사가 더 안정적으로 출력됩니다.",
   "prop.threadHandHint": "오른나사는 시계 방향으로 조여지고 왼나사는 반시계 방향으로 조여집니다.",

@@ -11199,7 +11199,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "prop.bentTubeProfileHint": "Buitenvorm van de buis: rond, vierkant, zes- of achthoekig, platte rechthoek of open U-goot.",
   "prop.bentTubeInnerProfileHint": "Vorm van de opening binnenin; zonder opening is de buis massief.",
   "prop.tubeBoreHoleHint": "Bij het groeperen met een ander lichaam snijdt de binnenkant van de buis ook door dat lichaam heen.",
-  "prop.bentTubeSegmentHint": "Kiest welk segment langs de gebogen buis wordt aangepast.",
+  "prop.bentTubeSegmentHint": "Kiest welk segment langs de gebogen buis wordt aangepast. Een klik op een segment van de geselecteerde buis kiest het ook.",
   "prop.threadRoleHint": "Schakelt tussen een uitwendige bout of stang, een inwendige moer of een schroefdraadgat.",
   "prop.threadProfileHint": "Vorm van de draad: V-draad voor metrische en inch-draden, Whitworth voor G-pijpdraad; trapeziumdraad en ronddraad printen betrouwbaarder.",
   "prop.threadHandHint": "Rechtse schroefdraad draait met de klok mee vast; linkse schroefdraad draait tegen de klok in vast.",

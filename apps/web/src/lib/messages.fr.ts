@@ -11192,7 +11192,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bentTubeProfileHint": "Forme extérieure du tube : rond, carré, hexagone, octogone, rectangle plat ou goulotte en U ouverte.",
   "prop.bentTubeInnerProfileHint": "Forme de l'ouverture intérieure ; sans ouverture, le tube est plein.",
   "prop.tubeBoreHoleHint": "Lors du regroupement avec un autre corps, l'intérieur du tube découpe aussi ce corps.",
-  "prop.bentTubeSegmentHint": "Sélectionne le tronçon à ajuster le long du tube coudé.",
+  "prop.bentTubeSegmentHint": "Sélectionne le tronçon à ajuster le long du tube coudé. Un clic sur un tronçon du tube sélectionné le choisit aussi.",
   "prop.threadRoleHint": "Bascule entre une vis ou tige filetée externe, un écrou interne ou un trou taraudé.",
   "prop.threadProfileHint": "Forme du filetage : en V pour les filetages métriques et en pouces, Whitworth pour les filetages gaz G ; trapézoïdal et rond s'impriment de manière plus fiable.",
   "prop.threadHandHint": "Les filetages à droite se serrent dans le sens horaire ; ceux à gauche dans le sens antihoraire.",

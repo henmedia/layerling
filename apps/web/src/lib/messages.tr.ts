@@ -11164,7 +11164,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "prop.bentTubeProfileHint": "Borunun dış biçimi: yuvarlak, kare, altıgen, sekizgen, düz dikdörtgen veya açık U kanal.",
   "prop.bentTubeInnerProfileHint": "İçerideki açıklığın biçimi; boşluk yoksa boru doludur.",
   "prop.tubeBoreHoleHint": "Başka bir gövdeyle gruplandığında borunun içi o gövdeyi de boydan boya keser.",
-  "prop.bentTubeSegmentHint": "Bükülmüş boru boyunca ayarlanacak bölümü seçer.",
+  "prop.bentTubeSegmentHint": "Bükülmüş boru boyunca ayarlanacak bölümü seçer. Seçili borunun bir bölümüne tıklamak da onu seçer.",
   "prop.threadRoleHint": "Dış dişli cıvata veya mil, iç dişli somun ya da dişli delik arasında geçiş yapar.",
   "prop.threadProfileHint": "Diş biçimi: metrik ve inç dişler için V diş, G boru dişleri için Whitworth; trapez ve yuvarlak daha güvenilir basılır.",
   "prop.threadHandHint": "Sağ diş saat yönünde sıkılır; sol diş saat yönünün tersine sıkılır.",

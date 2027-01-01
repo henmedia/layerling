@@ -12013,7 +12013,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "prop.bentTubeProfileHint": "Zunanja oblika cevi: okrogla, kvadratna, šesterokotna, osmerokotna, ploščat pravokotnik ali odprt U-kanal.",
   "prop.bentTubeInnerProfileHint": "Oblika notranje odprtine; brez nje je cev polna.",
   "prop.tubeBoreHoleHint": "Pri združevanju z drugim telesom notranjost cevi izreže luknjo tudi skozi tisto telo.",
-  "prop.bentTubeSegmentHint": "Izbere, kateri odsek vzdolž upognjene cevi se prilagaja.",
+  "prop.bentTubeSegmentHint": "Izbere, kateri odsek vzdolž upognjene cevi se prilagaja. Izbere ga tudi klik na odsek izbrane cevi.",
   "prop.threadRoleHint": "Preklaplja med zunanjim vijakom ali palico, notranjo matico in navojno izvrtino.",
   "prop.threadProfileHint": "Oblika navoja: V-navoj za metrične in colne navoje, Whitworth za cevne navoje G; trapezni in okrogli se tiskata zanesljiveje.",
   "prop.threadHandHint": "Desni navoj se zateguje v smeri urinega kazalca; levi navoj v nasprotni smeri.",
