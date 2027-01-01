@@ -76,6 +76,21 @@
   },
   {
     "title": {
+      "en": "Bent tube: click the piece you want to change",
+      "de": "Gebogenes Rohr: das Teilstück einfach anklicken",
+      "da": "Bøjet rør: klik på det stykke, du vil ændre"
+    },
+    "body": {
+      "en": "Click a segment of the selected tube and its settings are there: the segment lights up for a moment, and the panel scrolls to its length and bend. Dragging still moves the tube.\n\nThe segments now sit in the Properties card, next to the other settings of the tube's form.",
+      "de": "Klicke auf ein Teilstück des ausgewählten Rohrs, und seine Einstellungen sind da: Das Teilstück leuchtet kurz auf, und das Fenster blättert zu seiner Länge und Biegung. Ziehen verschiebt das Rohr wie bisher.\n\nDie Teilstücke stehen jetzt in der Karte „Eigenschaften“ bei den übrigen Einstellungen zur Form des Rohrs.",
+      "da": "Klik på et segment af det valgte rør, og dets indstillinger er der: segmentet lyser op et øjeblik, og panelet ruller til dets længde og bøjning. Når du trækker, flyttes røret som før.\n\nSegmenterne står nu i kortet Egenskaber sammen med de andre indstillinger for rørets form."
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "title": {
       "en": "Ribbon: buttons taken out stay at hand",
       "de": "Menüband: Herausgenommene Knöpfe bleiben zur Hand",
       "da": "Båndet: Knapper, der er taget ud, er stadig lige ved hånden"
