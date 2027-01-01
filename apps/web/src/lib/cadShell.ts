@@ -2800,14 +2800,14 @@ function withOffsetFacesWrittenOut(cad: OcctKernel, solid: ShapeHandle, knownVol
       owned.push(free);
       gap = Math.max(gap, writtenOutGap(cad, face, free));
       // Each such face takes the kernel up to a quarter of a minute: the others are not waited for.
-      if (gap > WRITTEN_OUT_GAP) return null;
+      if (!(gap <= WRITTEN_OUT_GAP)) return null;
     }
     sewn = cad.sewAndSolidify(written, 1e-4);
     if (!isClosedSolid(cad, sewn)) return null;
     // The faces were held against each other above, as a share of the whole body says little of one wall; the meshes only have
     // to show that none got lost. The kernel's own volume takes seconds over either body, and for some it never came.
     const apart = meshesApart(cad, solid, sewn, meshedVolume);
-    if (apart !== null && apart > MESHES_CLEARLY_APART) return null;
+    if (apart !== null && !(apart <= MESHES_CLEARLY_APART)) return null;
     if (apart === null) {
       const volume = knownVolume ?? cad.getVolume(solid);
       if (!(Math.abs(cad.getVolume(sewn) - volume) <= Math.abs(volume) * WRITTEN_OUT_VOLUME_SHARE)) return null;
@@ -2981,7 +2981,7 @@ function offsetSolidSidewaysWithPlan(
   // The shrunk layer, whole, where the kernel parted the room along the grown surroundings and left them in it.
   let partedLayer: ShapeHandle | null = null;
   /** The one piece of a parted room clear of the room's walls, where it lies the distance inside the body; else null. */
-  const layerLeftInRoom = (rest: ShapeHandle, layerVolume: number, clampBottom: boolean, bottom: number, clampTop: boolean, top: number): ShapeHandle | null => {
+  const layerLeftInRoom = (rest: ShapeHandle, layerVolume: number, layerBounds: BoundingBox, clampBottom: boolean, bottom: number, clampTop: boolean, top: number): ShapeHandle | null => {
     const pieces = cad.getSubShapes(rest, "solid");
     let kept: ShapeHandle | null = null;
     try {
@@ -3000,7 +3000,7 @@ function offsetSolidSidewaysWithPlan(
       if (!openEndsShrunk(piece, clampBottom, bottom, clampTop, top)) return null;
       // The kernel's box runs on past a cut free wall, so the sides are measured from slabs beside them, as extremeY does.
       const box = cad.getBoundingBox(piece, { precise: false });
-      const reach = { xmin: Math.min(box.xmin, bounds.xmin) - 1, xmax: Math.max(box.xmax, bounds.xmax) + 1, zmin: Math.min(box.zmin, bounds.zmin) - 1, zmax: Math.max(box.zmax, bounds.zmax) + 1 };
+      const reach = { xmin: Math.min(box.xmin, layerBounds.xmin) - 1, xmax: Math.max(box.xmax, layerBounds.xmax) + 1, zmin: Math.min(box.zmin, layerBounds.zmin) - 1, zmax: Math.max(box.zmax, layerBounds.zmax) + 1 };
       const gapTo = (from: { x: number; z: number }, to: { x: number; z: number }) => {
         const slabBeside = cad.makeBoxFromCorners({ x: from.x, y: box.ymin - 1, z: from.z }, { x: to.x, y: box.ymax + 1, z: to.z });
         try {
@@ -3010,10 +3010,10 @@ function offsetSolidSidewaysWithPlan(
         }
       };
       const wanted = distance - slack;
-      if (reach.xmin + gapTo({ x: reach.xmin - 1, z: reach.zmin }, { x: reach.xmin, z: reach.zmax }) - bounds.xmin < wanted) return null;
-      if (bounds.xmax - reach.xmax + gapTo({ x: reach.xmax, z: reach.zmin }, { x: reach.xmax + 1, z: reach.zmax }) < wanted) return null;
-      if (reach.zmin + gapTo({ x: reach.xmin, z: reach.zmin - 1 }, { x: reach.xmax, z: reach.zmin }) - bounds.zmin < wanted) return null;
-      if (bounds.zmax - reach.zmax + gapTo({ x: reach.xmin, z: reach.zmax }, { x: reach.xmax, z: reach.zmax + 1 }) < wanted) return null;
+      if (reach.xmin + gapTo({ x: reach.xmin - 1, z: reach.zmin }, { x: reach.xmin, z: reach.zmax }) - layerBounds.xmin < wanted) return null;
+      if (layerBounds.xmax - reach.xmax + gapTo({ x: reach.xmax, z: reach.zmin }, { x: reach.xmax + 1, z: reach.zmax }) < wanted) return null;
+      if (reach.zmin + gapTo({ x: reach.xmin, z: reach.zmin - 1 }, { x: reach.xmax, z: reach.zmin }) - layerBounds.zmin < wanted) return null;
+      if (layerBounds.zmax - reach.zmax + gapTo({ x: reach.xmin, z: reach.zmax }, { x: reach.xmax, z: reach.zmax + 1 }) < wanted) return null;
       kept = piece;
       return piece;
     } finally {
@@ -3056,7 +3056,7 @@ function offsetSolidSidewaysWithPlan(
         local.push(...faces);
         const onRoomWall = faces.some(liesOnRoomWall);
         if (onRoomWall && partedLayer === null && cad.subShapeCount(around, "solid") === 1) {
-          partedLayer = layerLeftInRoom(rest, layerVolume, clampBottom, bottom, clampTop, top);
+          partedLayer = layerLeftInRoom(rest, layerVolume, layer === solid ? bounds : cad.getBoundingBox(layerCopy, false), clampBottom, bottom, clampTop, top);
         }
         if (onRoomWall || restVolume >= layerVolume) return { kind: "failed" };
       }

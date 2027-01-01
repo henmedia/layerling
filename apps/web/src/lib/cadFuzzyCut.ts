@@ -92,7 +92,7 @@ function joinAddsLittleBelow(one: number, two: number) {
  * smaller surface.
  */
 function moreThanASkin(cad: OcctKernel, one: ShapeHandle, two: ShapeHandle, by: number) {
-  return 3 * by * Math.min(Math.abs(cad.getSurfaceArea(one)), Math.abs(cad.getSurfaceArea(two)));
+  return 3 * by * Math.min(pieceHeld(cad, one, () => 0).surface(), pieceHeld(cad, two, () => 0).surface());
 }
 
 /** Whether a join left the two bodies side by side although they overlap: its volume then counts the overlap twice. */
@@ -160,12 +160,24 @@ function boxesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, jo
 function meshesShowBoth(cad: OcctKernel, body: ShapeHandle, part: ShapeHandle, joined: ShapeHandle, isValid: Validity) {
   const [one, two, both] = [body, part, joined].map((shape) => heldByMesh(cad, shape));
   if (!one || !two || !both || !isValid(cad, joined)) return false;
+  const pieces = (shape: ShapeHandle) => cad.subShapeCount(shape, "solid");
   const box = cad.getBoundingBox(joined, { precise: false });
   if (![body, part].every((own) => reachesAsFar(box, cad.getBoundingBox(own, { precise: false })))) return false;
   try {
     const shared = sharedBy(cad, body, part);
     const unsure = one.slack + two.slack + both.slack;
-    if (Math.abs(one.volume + two.volume - shared - both.volume) > unsure) return false;
+    const skin = 3 * HOLE_CUT_FUZZY * Math.min(one.surface, two.surface);
+    // Two bodies only laid together hold what they share twice, and that can be less than a coarse mesh is off by.
+    if (shared > skin && pieces(joined) >= pieces(body) + pieces(part)) return false;
+    const missing = one.volume + two.volume - shared - both.volume;
+    if (Math.abs(missing) > unsure) return false;
+    if (Math.abs(missing) > skin) {
+      // The coarse meshes cannot tell: on thin walls they could be off by a fifth of the body.
+      const [oneFine, twoFine, bothFine] = [body, part, joined].map((shape) => heldByMesh(cad, shape, true));
+      if (!oneFine || !twoFine || !bothFine) return false;
+      const still = oneFine.volume + twoFine.volume - shared - bothFine.volume;
+      if (Math.abs(still) > skin + Math.min(oneFine.slack + twoFine.slack + bothFine.slack, Math.abs(still - missing))) return false;
+    }
     const [smaller, held] = one.volume < two.volume ? [body, one.volume] : [part, two.volume];
     return held - shared > 4 * unsure || sharedBy(cad, joined, smaller) >= held * (1 - SMALL_PART_SLACK);
   } catch (error) {
@@ -376,8 +388,7 @@ export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHan
     const after = cad.getBoundingBox(cut);
     if (after.xmin < before.xmin - slack || after.ymin < before.ymin - slack || after.zmin < before.zmin - slack) return false;
     if (after.xmax > before.xmax + slack || after.ymax > before.ymax + slack || after.zmax > before.zmax + slack) return false;
-    const { taken, unsure } = takenFrom(cad, cut, reference, merges);
-    return -taken <= volumeSlack + unsure && taken <= holeVolume + volumeSlack + unsure;
+    return tookWithin(cad, cut, reference, merges, (taken, unsure) => -taken <= volumeSlack + unsure && taken <= holeVolume + volumeSlack + unsure);
   } catch (error) {
     if (isMemoryFault(error)) throw error;
     return false;
@@ -427,6 +438,7 @@ export type CutMerges = {
   valid?: Map<ShapeHandle, boolean>;
   moved?: Map<ShapeHandle, boolean>;
   meshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
+  fineMeshes?: Map<ShapeHandle, ReturnType<typeof heldByMesh>>;
   /** Of the cuts of a body with a moved face: whether the hole took nothing (cutTookNothing). */
   untouched?: Map<ShapeHandle, boolean>;
 };
@@ -453,6 +465,7 @@ function askedOnce<Answer>(known: Map<ShapeHandle, Answer>, shape: ShapeHandle, 
 
 const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape));
 const knownMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.meshes ??= new Map(), shape, () => heldByMesh(cad, shape));
+const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.fineMeshes ??= new Map(), shape, () => heldByMesh(cad, shape, true));
 
 /**
  * The mesh of a body to measure its cuts by, where the body or the hole has a moved face: the kernel takes up to half a
@@ -470,6 +483,23 @@ function takenFrom(cad: OcctKernel, cut: ShapeHandle, { body, bodyVolume, meshed
   const left = meshed && knownMesh(cad, cut, merges);
   if (meshed && left) return { taken: meshed.volume - left.volume, unsure: meshed.slack + left.slack };
   return { taken: (meshed ? knownVolume(cad, body, merges) : bodyVolume) - knownVolume(cad, cut, merges), unsure: 0 };
+}
+
+/**
+ * Whether what a cut took `fits`, asked with what was measured and how much that may be off. By coarse meshes that can be a
+ * fifth of a body with thin walls, enough to hide a lost piece: what fits only by that is measured once more by fine ones,
+ * and may then be off by no more than the two reckonings differ. Where a fine mesh is not closed the kernel tells.
+ */
+function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, merges: CutMerges, fits: (taken: number, unsure: number) => boolean) {
+  const { taken, unsure } = takenFrom(cad, cut, reference, merges);
+  if (fits(taken, 0)) return true;
+  if (!unsure || !fits(taken, unsure)) return false;
+  const { body } = reference;
+  const before = knownFineMesh(cad, body, merges);
+  const left = before && knownFineMesh(cad, cut, merges);
+  if (!before || !left) return fits(knownVolume(cad, body, merges) - knownVolume(cad, cut, merges), 0);
+  const closer = before.volume - left.volume;
+  return fits(closer, Math.min(before.slack + left.slack, Math.abs(closer - taken)));
 }
 
 /** What a small piece holds and its surface: from a fine mesh where a face of it is a moved one, else from the kernel. */
@@ -732,8 +762,8 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, re
       copy = cad.copy(body);
       tool = nudged(cad, hole, by);
       cut = cad.cut(copy, tool);
-      const { taken } = takenFrom(cad, cut, { ...reference, body }, {});
-      if (Math.abs(taken - shared) > noise + CUT_VOLUME_SLACK * shared || !isValid(cad, cut)) return null;
+      const fits = (taken: number, unsure: number) => Math.abs(taken - shared) <= (meshed ? PART_CUT_SLACK * shared + unsure : noise + CUT_VOLUME_SLACK * shared);
+      if (!tookWithin(cad, cut, { ...reference, body }, {}, fits) || !isValid(cad, cut)) return null;
       // Too little for the volume of a large body to tell: then nothing of the body may be left where the hole is.
       if (shared < 4 * noise && sharedBy(cad, cut, tool) > shared / 10) return null;
       settled = settle(cut);
@@ -801,16 +831,21 @@ export function checkedHoleCut(
     (given) => cad.booleanOp(BooleanOp.Cut, [given], [hole], { fuzzyValue: HOLE_CUT_FUZZY * 10 }).result,
     (given) => {
       const cut = fuzzyCut(cad, given, hole);
+      // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group held
+      // nothing after it. What a body measured by its mesh lost is read off that body later on, so there a copy is repaired.
+      const copy = cachedRef?.meshed ? cad.copy(cut) : null;
       try {
-        return cad.fixShape(cut);
+        return cad.fixShape(copy ?? cut);
       } finally {
-        // The repair rewrites faces the cut shares with the body and with the cuts before: a torus of 395 mm³ in a group
-        // held nothing after it. What was measured before is asked again.
-        merges.volumes?.clear();
-        merges.valid?.clear();
-        merges.meshes?.clear();
-        merges.untouched?.clear();
-        letGo(cad, cut);
+        if (copy === null) {
+          // What was measured before is asked again.
+          merges.volumes?.clear();
+          merges.valid?.clear();
+          merges.meshes?.clear();
+          merges.fineMeshes?.clear();
+          merges.untouched?.clear();
+        }
+        letGo(cad, cut, copy);
       }
     },
   ];
@@ -881,15 +916,16 @@ export function checkedHoleCut(
       const { taken: took, unsure: byMesh } = takenFrom(cad, cut, cachedRef, merges);
       const shared = sharedBy(cad, fresh, hole);
       // Two per cent: with cones and cylinders the volume of the body differs by a tenth of a cubic millimetre between cuts.
-      const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * Math.abs(cad.getSurfaceArea(hole));
+      const slack = PART_CUT_SLACK * Math.max(took, shared) + HOLE_CUT_FUZZY * pieceHeld(cad, hole, () => 0).surface();
       // A large stretched body does not tell a small hole by its volume: then what is left in the hole's place does.
       const unsure = byMesh || 2 * volumeNoise(cad, body, bodyVolume);
-      const agrees = Math.abs(took - shared) <= slack + unsure;
+      const fits = (taken: number, off: number) => Math.abs(taken - shared) <= slack + (byMesh ? off : unsure);
+      const agrees = tookWithin(cad, cut, cachedRef, merges, fits);
       if (agrees && (shared > 4 * unsure || shared <= slack || sharedBy(cad, cut, hole) <= shared / 10)) return cut;
       other = nudgedHoleCut(cad, fresh, hole, cachedRef, isValid, settled).cut;
       if (other === null) return cut;
       // It may be what they share that came out wrong: a cut the changed hole bears out stays, and the edges it has.
-      const right = !agrees && Math.abs(takenFrom(cad, other, cachedRef, merges).taken - took) <= slack + unsure;
+      const right = !agrees && tookWithin(cad, other, cachedRef, merges, (taken, off) => Math.abs(taken - took) <= slack + (byMesh ? off : unsure));
       letGo(cad, right ? other : cut);
       return right ? cut : other;
     } catch (error) {
