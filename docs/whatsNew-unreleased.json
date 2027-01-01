@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Ribbon: buttons taken out stay at hand",
+      "de": "Menüband: Herausgenommene Knöpfe bleiben zur Hand",
+      "da": "Båndet: Knapper, der er taget ud, er stadig lige ved hånden"
+    },
+    "body": {
+      "en": "A group you took buttons out of now has a small arrow at its lower edge. Rest the mouse on it or tap it, and those buttons open below it, ready to use. In a folded group the arrow sits at the edge of the opened box. If you don't want it, switch it off under Settings > Ribbon.",
+      "de": "Eine Gruppe, aus der du Knöpfe genommen hast, hat jetzt unten einen kleinen Pfeil. Maus darauf oder antippen, und diese Knöpfe öffnen sich darunter und lassen sich gleich benutzen. In einer eingeklappten Gruppe sitzt der Pfeil am Rand des geöffneten Kastens. Magst du ihn nicht, schalte ihn unter Einstellungen > Menüband ab.",
+      "da": "En gruppe, du har taget knapper ud af, har nu en lille pil ved sin nederste kant. Hold musen over den, eller tryk på den, så åbner knapperne under den, klar til brug. I en foldet gruppe sidder pilen ved kanten af den åbnede boks. Vil du ikke have den, så slå den fra under Indstillinger > Bånd."
+    },
+    "guide": {
+      "chapter": "view"
+    }
+  },
+  {
+    "title": {
       "en": "Align: the dots stay in sight when you zoom in",
       "de": "Ausrichten: Die Punkte bleiben beim Heranzoomen im Bild",
       "da": "Justér: Punkterne bliver i billedet, når du zoomer ind"
