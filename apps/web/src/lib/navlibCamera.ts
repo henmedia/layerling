@@ -50,7 +50,7 @@ export type NavlibCameraHost = {
   changed(): void;
   /** 3DxWare's pivot marker: where, or null to hide it. */
   showPivot(position: THREE.Vector3 | null): void;
-  /** 3DxWare moves the view far too fast, as its flying modes do beside a small part. */
+  /** 3DxWare flies the camera (its modes other than Object Mode), or moves the view far too fast. */
   tooFast?(): void;
   /** 3DxWare starts or stops moving the view. */
   moving(active: boolean): void;
@@ -243,6 +243,8 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
   let lastSent: number[] | null = null;
   let lastSentTarget: THREE.Vector3 | null = null;
   const speedWatch = createDriverSpeedWatch();
+  // 3DxWare hid its pivot for the motion under way: its flying modes have none.
+  let pivotHidden = false;
   let readExtentsSinceStep = false;
   let lastSentHalfHeight: number | null = null;
 
@@ -364,7 +366,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         refRotation = prevRotation;
         const step = { position: sentPosition, rotation };
         if (camera instanceof THREE.PerspectiveCamera && sentTargetBefore
-          && speedWatch.step({ position: prevPosition, rotation: prevRotation }, step, sentTargetBefore, pivot, performance.now())) host.tooFast?.();
+          && speedWatch.step({ position: prevPosition, rotation: prevRotation }, step, sentTargetBefore, pivot, pivotHidden, performance.now())) host.tooFast?.();
       }
     }
     const sent = rotation.clone().multiply(refRotation.clone().invert());
@@ -486,6 +488,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
         }
         return true;
       case "pivot.visible":
+        if (inMotion) pivotHidden = value === false;
         host.showPivot(value === true ? (pivot ?? host.target()).clone() : null);
         return true;
       case "hit.lookfrom":
@@ -514,6 +517,7 @@ export function createNavlibCameraModel(host: NavlibCameraHost): NavlibModel {
           lastSent = null;
           lastSentHalfHeight = null;
           motionPivot = null;
+          pivotHidden = false;
         }
         if (inMotion && value !== true) motionEnded = performance.now();
         inMotion = value === true;

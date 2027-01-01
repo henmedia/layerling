@@ -6,7 +6,7 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
-- **3D mouse through 3DxWare: full speed again, and a hint when it is too fast (Issue #2257, Jeff-Haas, quadcom):** Moving and zooming with the cap go as far as 3DxWare says again, no longer a fifth of it. The much too large steps came from 3DxWare's navigation mode: in Object Mode, its default, they are the right size, while a flying mode sends the camera through the scene at a pace of its own. When 3DxWare moves the view that fast for a second, a notice names the setting to change; **Don't warn again** switches it off. The guide names Object Mode in every language.
+- **3D mouse through 3DxWare: full speed again, and a hint when it is too fast (Issue #2257, Jeff-Haas, quadcom):** Moving and zooming with the cap go as far as 3DxWare says again, no longer a fifth of it. The much too large steps came from 3DxWare's navigation mode: in Object Mode, its default, they are the right size, while a flying mode sends the camera through the scene at a pace of its own. When 3DxWare flies the camera, a notice names the setting to change after about half a second of moving; **Don't warn again** switches it off. The guide names Object Mode in every language.
 
 - **The strips only one nozzle reaches are shaded on the plate (Discussion #3280, bobrrr1967):** With a Bambu Lab H2D, H2D Pro, H2C or X2D chosen, the plate shows the strips at its sides that only the left or only the right nozzle reaches, with the words along them, as Bambu Studio does. The widths come from Bambu Studio's machine profiles. They go away with **Plate labels** and on a plate set to another size; only the view changes.
 

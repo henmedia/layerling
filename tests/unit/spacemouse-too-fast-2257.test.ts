@@ -86,6 +86,37 @@ describe("3DxWare moving the view too fast (#2257)", () => {
     expect(tooFast).not.toHaveBeenCalled();
   });
 
+  it("notices a flying mode by its hidden pivot within half a second, however far and slow it is", () => {
+    const { model, tooFast, start, move } = driver();
+    start();
+    model.write("pivot.visible", false);
+    move(20, 1);
+    expect(tooFast).not.toHaveBeenCalled();
+    move(15, 1, 0.5);
+    expect(tooFast).toHaveBeenCalled();
+  });
+
+  it("adds up short pushes of a flying mode, each a motion of its own", () => {
+    const { model, tooFast, start, move } = driver();
+    for (let push = 0; push < 5; push += 1) {
+      start();
+      model.write("pivot.visible", false);
+      move(12, 1);
+      model.write("pivot.visible", false);
+      model.write("motion", false);
+      now += 400;
+    }
+    expect(tooFast).toHaveBeenCalled();
+  });
+
+  it("leaves Object Mode alone when the user hid its pivot, as long as the view goes round the model", () => {
+    const { model, tooFast, start, move } = driver();
+    start();
+    model.write("pivot.visible", false);
+    move(180, 1, 1, "target");
+    expect(tooFast).not.toHaveBeenCalled();
+  });
+
   it("does not add up short pushes with pauses between them", () => {
     const { tooFast, start, move } = driver();
     start();
