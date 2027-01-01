@@ -2283,6 +2283,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "transform.resize": "调整大小",
   "transform.height": "高度",
   "transform.slope": "较低一端的高度",
+  "transform.tubeEnd": "此端的长度",
   "transform.narrow": "收窄端的宽度",
   "transform.cornerRadius": "拐角半径",
   "transform.endRadius": "顶边圆角",

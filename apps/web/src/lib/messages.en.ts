@@ -2327,6 +2327,7 @@ export const MESSAGES_EN = {
   "transform.resize": "Resize",
   "transform.height": "Height",
   "transform.slope": "Height of the lower end",
+  "transform.tubeEnd": "Length of this end",
   "transform.narrow": "Width of the narrow end",
   "transform.cornerRadius": "Corner radius",
   "transform.endRadius": "Top edge rounding",

@@ -2321,6 +2321,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "transform.resize": "Átméretezés",
   "transform.height": "Magasság",
   "transform.slope": "Az alacsonyabb vég magassága",
+  "transform.tubeEnd": "E vég hossza",
   "transform.narrow": "A szűkülő vég szélessége",
   "transform.cornerRadius": "Sarokkerekítés sugara",
   "transform.endRadius": "Felső él lekerekítése",

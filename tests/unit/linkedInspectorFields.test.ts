@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  linkedFieldsForHandle,
+  linkedFieldSelectors, linkedFieldsForHandle,
   linkedFieldsForMeasure,
   linkedFieldsForRotateHandle,
   linkedFieldsRule,
@@ -29,6 +29,10 @@ describe("linked inspector fields", () => {
     // The dots have the value they set (gp33-87); a handle nobody knows has none.
     expect(linkedFieldsForHandle("height", "slope-end", "height-top slope-end")).toEqual(["slopeEnd"]);
     expect(linkedFieldsForHandle("height", "other", "height-top slope-end")).toEqual([]);
+    // A bent tube's end: only the length of its own segment, never that of another one the panel shows (#2929).
+    expect(linkedFieldsForHandle("height", "tube-end", "height-top slope-end tube-end tube-segment-1")).toEqual(["bentTubeSegmentLength:1"]);
+    expect(linkedFieldSelectors("bentTubeSegmentLength:1")).toEqual(['.range-property[data-property="bentTubeSegmentLength"][data-target="segment 1"]']);
+    expect(linkedFieldsForHandle("height", "tube-branch", "height-top slope-end tube-end")).toEqual(["channelBranchLength"]);
     expect(linkedFieldsForHandle("lift", "lift", "height-lift")).toEqual(["positionZ"]);
     expect(linkedFieldsForHandle("rotate", "rotate-right", "screen-right axis-y")).toEqual(["rotateY"]);
     expect(linkedFieldsForHandle("slide", "slide-x", "axis-x")).toEqual(["positionX"]);
