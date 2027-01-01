@@ -476,6 +476,7 @@ import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugRepo
 import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
+import { holdPageZoom } from "@/lib/holdPageZoom";
 import { tightBendShown } from "@/lib/cadTightBends";
 import { angleAtVertex, angleBetweenFaces, anglesAgainstAxes, formatAxisAngles, formatFaceAngles, formatProtractorAngle } from "@/lib/protractor";
 import { joinWrapBounds, meshWrapBounds, type CylinderWrapBounds, type CylinderWrapError } from "@/lib/cylinderWrap";
@@ -4308,6 +4309,9 @@ export function LayerlingEditor({
   }, [workspaceSettings]);
   // Every number field without a wheel of its own takes the wheel once clicked into.
   useEffect(() => installWheelForNumberFields(window), []);
+  // Ctrl/Cmd + wheel (and trackpad pinch) never zoom the browser page while the editor is open (Discussion #2837).
+  // Installed after installWheelForNumberFields so focused number fields still step first in the bubble phase.
+  useEffect(() => (editorOpen ? holdPageZoom(window) : undefined), [editorOpen]);
   // Hover hints off (Discussion #2400): the browser's own title hints are taken away while the mouse is over them.
   // Or only over the 3D view and the sketch, with the ribbon's hints kept (Discussion #2459).
   useEffect(

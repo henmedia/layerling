@@ -428,7 +428,7 @@ Več: [Nastavitve oblike](chapter:shapes#nastavitve-oblike)
 
 ### Velikost mojega dela se spremeni, ko zavrtim kolesce miške. Kako to preprečim?
 
-Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene.
+Ko klikneš v številsko polje, kolesce miške spreminja število, dokler je kazalec nad poljem, s [[Ctrl]] v majhnih korakih. Po vnosu klikni prazno mesto in polje se ne odziva več. Za trajno zaščito velikosti izberi del in klikni ščit na vrhu nastavitev ({{ui:contextMenu.lockShape}}) ali pritisni [[Ctrl]]+[[Shift]]+[[L]]: del lahko še vedno premikaš, vrtiš in združuješ v skupine, velikost pa ohrani. Isti klik ali ista bližnjica ga odklene. Držanje tipke [[Ctrl]] (ali [[Cmd]] na Macu) med vrtenjem kolesca miške nikjer v urejevalniku ne poveča ali pomanjša strani brskalnika; za povečavo same strani uporabite [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] in [[Ctrl]]+[[0]].
 
 Več: [Izbiranje](chapter:select-and-arrange#selecting)
 

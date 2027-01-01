@@ -428,7 +428,7 @@ Saiba mais: [As configurações da forma](chapter:shapes#the-shape-s-settings)
 
 ### O tamanho da minha peça muda quando giro a roda do mouse. Como evito isso?
 
-Depois que você clica em um campo numérico, a roda do mouse muda o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique em um espaço vazio depois de digitar, e o campo não reage mais. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das configurações ({{ui:contextMenu.lockShape}}) ou pressione [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, girada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho a desbloqueia.
+Depois que você clica em um campo numérico, a roda do mouse muda o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clique em um espaço vazio depois de digitar, e o campo não reage mais. Para proteger o tamanho de forma permanente, selecione a peça e clique no escudo no topo das configurações ({{ui:contextMenu.lockShape}}) ou pressione [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, girada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho a desbloqueia. Segurar [[Ctrl]] (ou [[Cmd]] no Mac) ao girar a roda do mouse não altera o zoom da página do navegador em nenhum lugar do editor; use [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] e [[Ctrl]]+[[0]] se quiser dar zoom na página.
 
 Saiba mais: [Selecionando](chapter:select-and-arrange#selecting)
 

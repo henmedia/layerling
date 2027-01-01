@@ -428,7 +428,7 @@ Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
 
 ### Saiz bahagian saya berubah apabila saya memutar roda tetikus. Bagaimana saya menghalangnya?
 
-Selepas anda mengklik dalam medan nombor, roda tetikus mengubah nombornya selagi penuding berada di atas medan itu, dengan [[Ctrl]] dalam langkah kecil. Klik ruang kosong selepas menaip, dan medan itu tidak lagi bertindak balas. Untuk melindungi saiz secara kekal, pilih bahagian itu dan klik perisai di bahagian atas tetapannya ({{ui:contextMenu.lockShape}}) atau tekan [[Ctrl]]+[[Shift]]+[[L]]: bahagian itu masih boleh dialihkan, diputar dan dikumpulkan, tetapi saiznya kekal. Klik atau pintasan yang sama membuka kuncinya.
+Selepas anda mengklik dalam medan nombor, roda tetikus mengubah nombornya selagi penuding berada di atas medan itu, dengan [[Ctrl]] dalam langkah kecil. Klik ruang kosong selepas menaip, dan medan itu tidak lagi bertindak balas. Untuk melindungi saiz secara kekal, pilih bahagian itu dan klik perisai di bahagian atas tetapannya ({{ui:contextMenu.lockShape}}) atau tekan [[Ctrl]]+[[Shift]]+[[L]]: bahagian itu masih boleh dialihkan, diputar dan dikumpulkan, tetapi saiznya kekal. Klik atau pintasan yang sama membuka kuncinya. Menahan [[Ctrl]] (atau [[Cmd]] pada Mac) sambil memutar roda tetikus tidak mengezum halaman pelayar di mana-mana bahagian editor; gunakan [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] dan [[Ctrl]]+[[0]] jika anda mahu mengezum halaman itu sendiri.
 
 Lagi: [Memilih](chapter:select-and-arrange#selecting)
 

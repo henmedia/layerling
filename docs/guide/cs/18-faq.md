@@ -428,7 +428,7 @@ Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
 
 ### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
 
-Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete. [[Ctrl]] (na Macu [[Cmd]]) s kolečkem myši v editoru nikde nemění přiblížení stránky prohlížeče; pro přiblížení samotné stránky použijte [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] a [[Ctrl]]+[[0]].
 
 Více: [Výběr](chapter:select-and-arrange#selecting)
 

@@ -428,7 +428,7 @@ Mer: [Formens inställningar](chapter:shapes#formens-instaellningar)
 
 ### Storleken på min del ändras när jag rullar mushjulet. Hur hindrar jag det?
 
-När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den.
+När du har klickat i ett talfält ändrar mushjulet talet så länge pekaren är över fältet, med [[Ctrl]] i små steg. Klicka på en tom plats när du har skrivit, så reagerar fältet inte längre. Vill du skydda storleken varaktigt markerar du delen och klickar på skölden högst upp i inställningarna ({{ui:contextMenu.lockShape}}) eller trycker [[Ctrl]]+[[Skift]]+[[L]]: delen kan fortfarande flyttas, vridas och grupperas, men behåller sin storlek. Samma klick eller kortkommando låser upp den. Att hålla nere [[Ctrl]] (eller [[Cmd]] på Mac) medan du vrider mushjulet zoomar inte webbläsarsidan någonstans i redigeraren; använd [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] och [[Ctrl]]+[[0]] om du vill zooma själva sidan.
 
 Mer: [Markera](chapter:select-and-arrange#selecting)
 

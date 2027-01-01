@@ -428,7 +428,7 @@ Mere: [Formens indstillinger](chapter:shapes#formens-indstillinger)
 
 ### Størrelsen på min del ændrer sig, når jeg drejer musehjulet. Hvordan undgår jeg det?
 
-Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen.
+Når du har klikket i et talfelt, ændrer musehjulet tallet, så længe markøren er over feltet, med [[Ctrl]] i små trin. Klik på et tomt sted efter indtastningen, så reagerer feltet ikke længere. Vil du beskytte størrelsen varigt, så vælg delen og klik på skjoldet øverst i indstillingerne ({{ui:contextMenu.lockShape}}), eller tryk [[Ctrl]]+[[Shift]]+[[L]]: Delen kan stadig flyttes, drejes og grupperes, men beholder sin størrelse. Det samme klik eller den samme genvej låser den op igen. [[Ctrl]] (på Mac [[Cmd]]) sammen med musehjulet zoomer ingen steder i editoren på selve browsersiden; brug [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] og [[Ctrl]]+[[0]], hvis du vil zoome siden.
 
 Mere: [Valg](chapter:select-and-arrange#selecting)
 

@@ -428,7 +428,7 @@ Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
 
 ### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
 
-Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar. Düzenleyicinin hiçbir yerinde [[Ctrl]] (Mac'te [[Cmd]]) tuşunu basılı tutup fare tekerleğini çevirmek tarayıcı sayfasını yakınlaştırmaz; sayfanın kendisini yakınlaştırmak için [[Ctrl]]+[[+]], [[Ctrl]]+[[−]] ve [[Ctrl]]+[[0]] tuşlarını kullanın.
 
 Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
 
