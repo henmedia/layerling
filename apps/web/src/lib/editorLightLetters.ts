@@ -1,6 +1,7 @@
 import { cadShapeFromPrisms } from "@/lib/editorSketchCad";
 import { groupedShape } from "@/lib/editorBooleans";
 import { getManifoldRuntime, meshAabb } from "@/lib/editorMeshCore";
+import { lightLettersPlanOffThread } from "@/lib/geometryWorker";
 import { t } from "@/lib/i18n";
 import { isProgramLoadError } from "@/lib/programLoadError";
 import { clearanceMeshShape } from "@/lib/clearanceCheck";
@@ -9,7 +10,7 @@ import { currentLengthUnit, formatCurrentLengthWithUnit, leastLengthShown } from
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
 import { LIGHT_PART_NAMES, lightOutlineSize, MAX_LIGHT_OUTLINE_POINTS, normalizeLightLettersRecord, normalizeLightLettersSettings, normalizeLightOutline, type LightLettersRecord, type LightLettersSettings, type LightOutline, type LightRing } from "@/lib/lightLetters";
 import { simplifiedLine } from "@/lib/lightLettersPath";
-import { insideRings, lightLettersPlan, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
+import { insideRings, MAX_LIGHT_LETTER_PIECES, ringArea, type LightLayer, type LightLettersPlan, type LightPart } from "@/lib/lightLettersPlan";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { outlineSketchProfile } from "@/lib/sectionSketch";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -264,7 +265,28 @@ export type LightLettersOptions = {
   onProgress?: (done: number, total: number) => void;
   /** Given the plan the sign is built from: what the strip needs, and what found no room. */
   onPlan?: (plan: LightLettersPlan) => void;
+  /** A plan already worked out for these exact settings, outline and fonts, reused on OK instead of recomputing. */
+  plan?: LightLettersPlan | null;
 };
+
+function racePlanAbort(promise: Promise<LightLettersPlan>, signal?: AbortSignal): Promise<LightLettersPlan> {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(new DOMException("Aborted", "AbortError"));
+  return new Promise<LightLettersPlan>((resolve, reject) => {
+    const onAbort = () => reject(new DOMException("Aborted", "AbortError"));
+    signal.addEventListener("abort", onAbort, { once: true });
+    promise.then(
+      (value) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(value);
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
 
 /**
  * A glowing sign as a new shape standing on the middle of the plate: a housing and a cover for every letter, each a body
@@ -272,19 +294,26 @@ export type LightLettersOptions = {
  * two in their two colours, with the back as a body of its own. The bundle keeps the settings (`lightLetters`), so the
  * properties panel can open the window again and make the sign anew. Throws with a sentence when it cannot be made.
  */
-export async function lightLettersShape(input: LightLettersSettings, outline: LightOutline | null, { plateWidth, colors, signal, onProgress, onPlan }: LightLettersOptions = {}): Promise<WorkplaneShape> {
+export async function lightLettersShape(input: LightLettersSettings, outline: LightOutline | null, { plateWidth, colors, signal, onProgress, onPlan, plan: givenPlan }: LightLettersOptions = {}): Promise<WorkplaneShape> {
   const settings = normalizeLightLettersSettings(input);
   const stopped = () => {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
   };
-  await loadLightLetterFonts(settings);
-  stopped();
-  const runtime = await getManifoldRuntime();
-  stopped();
-  const plan = lightLettersPlan(runtime, settings, outline);
+  let plan: LightLettersPlan;
+  if (givenPlan) {
+    stopped();
+    plan = givenPlan;
+  } else {
+    await loadLightLetterFonts(settings);
+    stopped();
+    plan = await racePlanAbort(lightLettersPlanOffThread(settings, outline, signal), signal);
+    stopped();
+  }
   const problem = lightLettersProblemText(plan, settings);
   if (problem) throw new Error(problem);
   onPlan?.(plan);
+  const runtime = await getManifoldRuntime();
+  stopped();
   const poses = lightLetterPoses(plan, settings, plateWidth);
   const housing = colors?.housing ?? LIGHT_HOUSING_COLOR;
   const cover = colors?.cover ?? LIGHT_COVER_COLOR;
