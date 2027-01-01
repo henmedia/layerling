@@ -73,6 +73,7 @@ describe("audit gp35-49: makeLid with into ignores unrelated moves and hollow re
         lidDefaults: () => ({}),
         getPrinterPlay: () => 0.2,
         lidSlides: () => false,
+        lidIsBayonet: () => false,
         bodyLocked: () => false,
         bodyLockRefusalMessage: () => "locked",
         projectShapesFingerprint,
