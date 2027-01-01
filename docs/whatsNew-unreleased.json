@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Gridfinity: labels that stay put",
+      "de": "Gridfinity: Etiketten, die nicht verrutschen",
+      "da": "Gridfinity: etiketter, der bliver siddende"
+    },
+    "body": {
+      "en": "Do your swappable labels slide out of their slots? Switch on Label catch, and every slot gets a low ridge. A shelf's label drops in behind it, and in a wall's pocket or on a wedge the ridge presses the label against the lips. Too loose or too tight on your printer? Shelf ridge and Pocket ridge set how high they stand.\n\nThe ridge is part of the bin, so print the bin again. The labels do not change, and the ones you have already printed still fit.",
+      "de": "Rutschen deine austauschbaren Etiketten aus ihren Schlitzen? Schalte „Etikettenrastung“ ein, und jeder Schlitz bekommt einen niedrigen Steg. Auf einer Leiste rastet das Etikett dahinter ein, und in der Tasche einer Wand oder auf einem Keil drückt der Steg das Etikett gegen die Lippen. Zu locker oder zu fest bei deinem Drucker? „Steg der Leisten“ und „Steg der Taschen“ legen die Höhe fest.\n\nDer Steg gehört zum Behälter, also druck den Behälter neu. Die Etiketten ändern sich nicht, und schon gedruckte passen weiterhin.",
+      "da": "Glider dine udskiftelige etiketter ud af deres slidser? Slå „Etiketlås“ til, så får hver slids en lav ribbe. En listes etiket falder ned bag den, og i en vægs lomme eller på en kile presser ribben etiketten mod læberne. For løst eller for stramt på din printer? „Listernes ribbe“ og „Lommernes ribbe“ bestemmer højden.\n\nRibben er en del af bakken, så print bakken igen. Etiketterne er uændrede, og dem, du allerede har printet, passer stadig."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "Lithophane: your photo, lit from behind",
       "de": "Lithophanie: dein Foto im Gegenlicht",
       "da": "Litofani: dit foto med lys bagfra"

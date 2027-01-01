@@ -14,7 +14,7 @@ import { turningKnobFieldsOf, turningKnobPlan } from "@/lib/turningKnob";
 import { shelfConnectorFieldsOf, shelfConnectorPlan } from "@/lib/shelfConnector";
 import { pipeFittingFieldsOf, pipeFittingPlan } from "@/lib/pipeFittingPlan";
 import { tubeHasActiveBell } from "@/lib/tubeBell";
-import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS, GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS, GRIDFINITY_LABEL_WEDGE_PULL_KEYS, GRIDFINITY_OVERHANG_KEYS, GRIDFINITY_PADDING_KEYS, normalizeGridfinityOverhang, normalizeGridfinityLabelOutsideLength, normalizeGridfinityLabelOutsideWidth, normalizeGridfinityLabelCatchHeight, normalizeGridfinityLabelWedgeAngle, normalizeGridfinityLabelWedgePull, gridfinityCompartmentLabelsEqual, gridfinityCompartmentSplitsEqual, gridfinityDividerPositionsEqual, gridfinityFootprintPatch, gridfinityOpeningsEqual, gridfinityOutlinesEqual, gridfinityPuzzleFit, gridfinityStripsEqual, normalizeGridfinityPadding, normalizeGridfinityPuzzleSides, normalizeGridfinityStrip, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { MCP_SHAPE_SETTING_KEYS } from "@/lib/mcpShapeSettings";
 import { bentTubeSegmentsEqual, normalizeBentTubeInnerProfile } from "@/lib/bentTubeGeometry";
 import { vaseSettingsEqual } from "@/lib/vaseSettings";
@@ -1087,6 +1087,8 @@ export function canonicalizeShape(unrepaired: WorkplaneShape): WorkplaneShape {
     if (typeof next.gridfinityLabelWedgeAngle === "number") next.gridfinityLabelWedgeAngle = normalizeGridfinityLabelWedgeAngle(next.gridfinityLabelWedgeAngle);
     // A pull's height as the settings row stores it, none for 0 or anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_WEDGE_PULL_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelWedgePull(next[key]) || undefined;
+    // The label catch's ridges as the geometry reads them (Discussion #2509), undefined, for the default, for anything but a number.
+    for (const key of ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"] as const) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelCatchHeight(next[key]);
     // A wall label's own length and width as the geometry reads them (Discussion #2509), none for anything but a number.
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_LENGTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideLength(next[key]);
     for (const key of Object.values(GRIDFINITY_LABEL_OUTSIDE_WIDTH_KEYS)) if (next[key] !== undefined) next[key] = normalizeGridfinityLabelOutsideWidth(next[key]);
@@ -1673,6 +1675,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityLabelCorner === b.gridfinityLabelCorner &&
     a.gridfinityLabelCornerSize === b.gridfinityLabelCornerSize &&
     a.gridfinityLabelSwap === b.gridfinityLabelSwap &&
+    a.gridfinityLabelCatch === b.gridfinityLabelCatch &&
+    a.gridfinityLabelCatchShelf === b.gridfinityLabelCatchShelf &&
+    a.gridfinityLabelCatchWall === b.gridfinityLabelCatchWall &&
     a.gridfinityLabelOutsideBack === b.gridfinityLabelOutsideBack &&
     a.gridfinityLabelOutsideFront === b.gridfinityLabelOutsideFront &&
     a.gridfinityLabelOutsideLeft === b.gridfinityLabelOutsideLeft &&

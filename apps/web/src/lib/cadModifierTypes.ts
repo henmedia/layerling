@@ -548,6 +548,9 @@ export type CadModifierGridfinityPart = {
   gridfinityLabelCorner?: GridfinityLabelCorner;
   gridfinityLabelCornerSize?: number;
   gridfinityLabelSwap?: boolean;
+  gridfinityLabelCatch?: boolean;
+  gridfinityLabelCatchShelf?: number;
+  gridfinityLabelCatchWall?: number;
   gridfinityLabelOutsideBack?: GridfinityLabelOutside;
   gridfinityLabelOutsideFront?: GridfinityLabelOutside;
   gridfinityLabelOutsideLeft?: GridfinityLabelOutside;
