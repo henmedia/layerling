@@ -1,0 +1,79 @@
+{
+  "on": "Ein",
+  "off": "Aus",
+  "freeText": "Freier Text",
+  "typeRange": "(Eingabe von {low} bis {high})",
+  "typeUpTo": "(Eingabe bis {high})",
+  "typeDownTo": "(Eingabe ab {low})",
+  "above": "über {value}",
+  "andMore": "{list} und {count} weitere",
+  "condition": "{label}: {value}",
+  "or": "oder",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Ein Werkzeug für den gewählten Körper; es hat ein eigenes Fenster.",
+  "noteNameTag": "Name, Schichten und Schlüsselring stellst du in der Karte „{t:shape.nameTag}“ ein; die Buchstaben haben die Einstellungen von „{t:shape.text}“.",
+  "noteWormGearSet": "Setzt eine Schnecke und ihr Schneckenrad; beide haben die Einstellungen von „{t:shape.gear}“ mit der jeweiligen „{t:inspector.gearType}“.",
+  "noteGridfinity": "Fächer, Trennwände und ihre Beschriftungen haben eine eigene Karte.",
+  "noteBentTube": "Die Abschnitte (Längen und Biegewinkel) haben eine eigene Karte.",
+  "noteArchPart": "Stil und Modell wählst du in der Karte „{t:shape.archPart}“, die auch den Ausschnitt für eine Wand anlegt.",
+  "windowIconTag": "Entsteht in einem eigenen Fenster aus einer SVG-, PNG- oder JPG-Datei und wird dann in der Karte „{t:iconTag.title}“ angepasst.",
+  "windowQrCode": "Entsteht in einem eigenen Fenster aus einem Text.",
+  "windowLightLetters": "Entsteht in einem eigenen Fenster aus einem Text, einem flachen Körper oder einer SVG-Datei; „Text und Einstellungen ändern“ öffnet das Fenster wieder.",
+  "windowToolInsert": "Entsteht in einem eigenen Fenster aus einem Foto oder einer Zeichnung der Werkzeuge, auf einem Gridfinity- oder einfachen Kistenboden; „{t:toolInsert.edit}“ öffnet das Fenster wieder.",
+  "boardWithCamera": "{t:sbcBoard.board}: eine mit Kamera",
+  "upThroughLid": "Flachbandkabel, Stiftleiste oder Kameraobjektiv nach oben durch den Deckel: {on}",
+  "title": "Formen und Einstellungen",
+  "coverTitleStart": "Formen",
+  "coverTitleEnd": "und Einstellungen",
+  "coverText": "Die ganze Formenbibliothek mit jeder Einstellung: womit sie beginnt, wie weit sie reicht und was sie bewirkt.",
+  "version": "Version {version}",
+  "shapeCount": "{count} Formen",
+  "sectionCount": "{count} Abschnitte",
+  "howToTitle": "So liest du diesen Katalog",
+  "howToPage": "Lesehilfe",
+  "howToLead": "Jede Form der Bibliothek mit jeder Einstellung ihres Eigenschaftenfelds, mit den Namen, Bereichen, Auswahlen und Hinweisen, die das Programm selbst zeigt. Der Katalog wird aus dem Programm erzeugt und entspricht daher Version {version}.",
+  "howTo": [
+    [
+      "Bereich oder Auswahl",
+      "Bei einer Zahl ist das der Bereich des Schiebereglers; Längen sind in mm, Winkel in Grad. Ein Pluszeichen (+) bedeutet, dass du in das Feld auch einen größeren Wert tippen kannst, bis {maximum}; gilt beim Tippen eine andere Grenze, ist sie angegeben. Manche Grenzen hängen von der Größe der Form ab; angegeben sind sie für eine neue Form, wie sie aus der Bibliothek kommt."
+    ],
+    [
+      "Startwert",
+      "Der Wert, den eine neue Form hat. Deine eigenen gespeicherten Vorgaben können ihn ändern, ebenso das für deinen Drucker gemessene Spiel."
+    ],
+    [
+      "Angezeigt mit …",
+      "Diese Einstellungen erscheinen nur, wenn eine andere Einstellung den genannten Wert hat, etwa ein Schalter, der ein oder aus ist, oder eine Zahl über 0."
+    ],
+    [
+      "Körper oder Aussparung",
+      "Jede Form ist ein Körper oder eine Aussparung. Eine Aussparung entfernt Material aus den Körpern, mit denen sie gruppiert ist. Die Farbe wählst du über die Schaltfläche „{t:inspector.solid}“, und jede Form lässt sich durchsichtig darstellen."
+    ],
+    [
+      "Position und Drehung",
+      "Jede Form lässt sich verschieben und drehen, durch Ziehen an ihren Griffen oder durch Eintippen von Zahlen. Das wird nicht bei jeder Form wiederholt."
+    ],
+    [
+      "Eigene Einstellungen",
+      "Manche Formen haben eigene Felder, zum Beispiel die Schichten eines Namensschilds oder die Taschen einer Werkzeugeinlage. Einfache Formen haben außerdem den Schalter „{t:inspector.keepShapeZone}“, der sie zu einem Helfer macht: Was sie in einem anderen Körper abdecken, bleibt beim Skalieren oder Strecken dieses Körpers, wie es ist. Die Anleitung auf layerling.com erklärt sie."
+    ]
+  ],
+  "contents": "Inhalt",
+  "shapesOne": "1 Form",
+  "shapesMany": "{count} Formen",
+  "index": "Alphabetisches Verzeichnis",
+  "indexPage": "Verzeichnis",
+  "sectionNumber": "Abschnitt {number}",
+  "continued": "{name} (Fortsetzung)",
+  "forExample": "Zum Beispiel: {example}",
+  "sameAs": "Einstellungen wie bei {name} (Seite {page}).",
+  "notHere": "Hier nicht: {list}.",
+  "differentHere": "Hier anders:",
+  "hintAsFor": "Wie bei {name}, Seite {page}.",
+  "shownWith": "Angezeigt mit {condition}",
+  "choicesInAll": "({count} Auswahlmöglichkeiten insgesamt)",
+  "colSetting": "Einstellung",
+  "colStart": "Startwert",
+  "colValues": "Bereich oder Auswahl",
+  "colHint": "Was sie bewirkt"
+}

@@ -48,6 +48,9 @@ import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { ARCH_PART_DEFAULT_MODEL, ARCH_PART_LIBRARY_ENTRIES, archPartNaturalSize, createArchPartGeometry } from "@/lib/archPartShape";
 import { createPictureFrameGeometry, pictureFrameNaturalSize } from "@/lib/pictureFrameShape";
+import { createLithophaneGeometry, createLithophaneStandGeometry, LITHOPHANE_GLOW_ATTRIBUTE } from "@/lib/lithophane/geometry";
+import { lithophaneStartSize } from "@/lib/lithophane/settings";
+import { seen } from "@/lib/lithophane/thickness";
 import { createWindowFrameGeometry } from "@/lib/windowFrameGeometry";
 import { createVesaPlateGeometry } from "@/lib/vesaPlate";
 import { createPipeClampGeometry } from "@/lib/pipeClamp";
@@ -148,6 +151,8 @@ type Variant = {
   elevation: number;
   /** For a shape of several colours: where its picture in those goes too. The geometry then has a `color` per corner. */
   colorName?: string;
+  /** The grey picture shows how bright each corner's colour is too, for a shape that is known by its picture. */
+  pictured?: boolean;
 };
 
 /**
@@ -157,7 +162,7 @@ type Variant = {
  */
 const ONLY = (process.env.ICONS ?? "").split(",").map((word) => word.trim().toLowerCase()).filter(Boolean);
 
-function render({ name, build, height, lay, azimuth, elevation, colorName }: Variant) {
+function render({ name, build, height, lay, azimuth, elevation, colorName, pictured }: Variant) {
   if (ONLY.length && !ONLY.some((word) => (name.split("/").pop() ?? name).toLowerCase().includes(word))) return;
   {
     const project = makeProject((azimuth * Math.PI) / 180, (elevation * Math.PI) / 180, lay);
@@ -303,7 +308,8 @@ function render({ name, build, height, lay, azimuth, elevation, colorName }: Var
 
     writeFileSync(file, encodePng(small, SIZE));
     };
-    draw(name, null);
+    const grey = pictured && color ? new Float32BufferAttribute(Float32Array.from(color.array, (_, i) => color.getX(Math.floor(i / 3))), 3) : null;
+    draw(name, grey);
     if (colorName) draw(colorName, color);
   }
 }
@@ -1050,6 +1056,36 @@ describe("palette icon of the tool insert", () => {
   });
 });
 
+describe("palette icon of the light letters", () => {
+  it("renders the housing of an A, open at the front", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { CrossSection } = runtime;
+    const depth = 15;
+    const outline = new CrossSection([[[-23, -25], [-12, -25], [-8, -13], [8, -13], [12, -25], [23, -25], [6, 25], [-6, 25]]], "EvenOdd").subtract(new CrossSection([[[-4.6, -4], [4.6, -4], [0, 11]]], "EvenOdd"));
+    const housing = outline.extrude(depth).subtract(outline.offset(-1.7, "Round", 2, 48).extrude(depth).translate([0, 0, 2.5]));
+    const mesh = housing.getMesh();
+    const { BufferGeometry, Float32BufferAttribute } = await import("three");
+    const positions: number[] = [];
+    for (let index = 0; index < mesh.triVerts.length; index += 1) {
+      const at = mesh.triVerts[index] * mesh.numProp;
+      // The kernel's z is up; the picture's y is.
+      positions.push(mesh.vertProperties[at], mesh.vertProperties[at + 2], -mesh.vertProperties[at + 1]);
+    }
+    const geometry = new BufferGeometry();
+    geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+    geometry.computeVertexNormals();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/lightLetters.png",
+      height: depth,
+      lay: false,
+      azimuth: 22,
+      elevation: 58,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the torus", () => {
   it("renders a donut with a round profile, as the editor builds it", () => {
     // The old picture was SketchForge's flat ring with a square profile (reported by DrJones).
@@ -1424,6 +1460,30 @@ describe("palette icons of the Nordic Hook and the tools beside the shapes", () 
     });
   });
 
+  it("renders the drilling jig: a plate with three guide holes and its two stops, a drill in the middle one", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold, CrossSection } = runtime;
+    const [wide, deep, thick, wall, drop] = [34, 17, 6, 3, 5];
+    let body = Manifold.cube([wide, deep, thick], true).translate([0, 0, drop + thick / 2]);
+    // The stops hang over the left and the back edge of the workpiece, so the room under the plate shows in front.
+    body = body.add(Manifold.cube([wall, deep, drop + 1], true).translate([-(wide - wall) / 2, 0, (drop + 1) / 2]));
+    body = body.add(Manifold.cube([wide, wall, drop + 1], true).translate([0, (deep - wall) / 2, (drop + 1) / 2]));
+    for (const x of [-9, 1.5, 12]) body = body.subtract(Manifold.cylinder(thick + 2, 2.4, 2.4, 48).translate([x, 1, drop - 1]));
+    // The drill: a round core with two flutes cut out of it, twisted, on a point.
+    const flutes = CrossSection.circle(2.1, 48).subtract(CrossSection.circle(1.35, 32).translate([1.9, 0])).subtract(CrossSection.circle(1.35, 32).translate([-1.9, 0]));
+    const drill = flutes.extrude(17, 60, 540).add(Manifold.cylinder(6, 2.1, 2.1, 48).translate([0, 0, 17])).add(Manifold.cylinder(1.6, 0.1, 1.9, 48).translate([0, 0, -1.6]));
+    const geometry = await kernelGeometry(Manifold.union([body, drill.translate([1.5, 1, 9])]));
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/drillJig.png",
+      height: 32,
+      lay: false,
+      azimuth: 30,
+      elevation: 34,
+      build: () => geometry,
+    });
+  });
+
   it("renders the thread insert: a block with the insert's hole, the knurled insert above it", async () => {
     const runtime = await manifoldModule();
     runtime.setup();
@@ -1537,6 +1597,48 @@ describe("palette icon of the picture frame", () => {
       azimuth: 25,
       elevation: 18,
       build: () => flat,
+    });
+  });
+});
+
+describe("palette icons of the lithophane and its stand", () => {
+  it("renders the plate standing with its light on", () => {
+    // A thin relief that lets hardly any light through where it is thick: a flat picture with strong tones, not lines at every edge.
+    const lithophane = { thinnest: 0.8, thickest: 1, translucency: 10, borderThickness: 1, border: 4, detail: 0.5, sharpness: 0, contrast: 15 };
+    const size = lithophaneStartSize(lithophane);
+    const lit = createLithophaneGeometry({ lithophane, ...size }).toNonIndexed();
+    const glow = lit.getAttribute(LITHOPHANE_GLOW_ATTRIBUTE);
+    // How strongly 0.2 mm darken here is far too little to be seen: stretched to the whole range from the border's tone up.
+    let least = 1;
+    for (let i = 0; i < glow.count; i += 1) least = Math.min(least, seen(glow.getX(i)));
+    const colors = new Float32Array(glow.count * 3);
+    for (let i = 0; i < glow.count; i += 1) {
+      const tone = 0.16 + 0.84 * ((seen(glow.getX(i)) - least) / (1 - least));
+      colors.set([tone * 1.25, tone * 1.14, tone * 0.9], i * 3);
+    }
+    lit.setAttribute("color", new Float32BufferAttribute(colors, 3));
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/lithophane.png",
+      colorName: "apps/web/public/assets/editor/shape-icons-color/lithophane.png",
+      pictured: true,
+      height: size.height,
+      lay: false,
+      azimuth: 22,
+      elevation: 14,
+      build: () => lit,
+    });
+  });
+
+  it("renders the lamp base with its groove and pocket", () => {
+    const lithophaneStand = { form: "round" as const };
+    const geometry = createLithophaneStandGeometry({ width: 80, depth: 80, height: 24, lithophaneStand });
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/lithophaneStand.png",
+      height: 24,
+      lay: false,
+      azimuth: 25,
+      elevation: 38,
+      build: () => geometry.index ? geometry.toNonIndexed() : geometry,
     });
   });
 });

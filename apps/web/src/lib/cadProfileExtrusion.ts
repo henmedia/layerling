@@ -1225,6 +1225,8 @@ function bentTubeSweep(shape: WorkplaneShape, width: number, depth: number, desi
     ? { kind: "straight", frame: piece.frame, length: piece.length }
     : piece.kind === "revolved"
       ? { kind: "revolved", frame: piece.frame, length: piece.length, outer: piece.outer, ...(piece.inner ? { inner: piece.inner } : {}) }
+      : piece.kind === "faces"
+        ? { kind: "faces", frame: piece.frame, length: piece.length, faces: piece.faces }
       : { kind: "bend", frame: piece.frame, center: [...piece.center], axis: [...piece.axis], angle: piece.angle }));
   if (!path.length) return null;
   const length = settings.segments.reduce((total, segment) => total + segment.length + (Math.abs(segment.bendAngle) * Math.PI / 180) * segment.bendRadius, 0);
@@ -2916,7 +2918,7 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
   if (
     shape.kind !== "screwBoss" && shape.kind !== "snapFit" && shape.kind !== "latch" && shape.kind !== "rib" &&
     shape.kind !== "pipeClamp" && shape.kind !== "gratingPlatform" && shape.kind !== "entryStairs" && shape.kind !== "cagedLadder" &&
-    shape.kind !== "pictureFrame" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
+    shape.kind !== "pictureFrame" && shape.kind !== "lithophaneStand" && shape.kind !== "patties" && shape.kind !== "skadis" && shape.kind !== "archPart" && shape.kind !== "brick" && shape.kind !== "braille" && shape.kind !== "egg" && shape.kind !== "shapedCylinder" && shape.kind !== "turningKnob" && shape.kind !== "shelfConnector" && shape.kind !== "pipeFitting" && shape.kind !== "marbleTrack" && shape.kind !== "latticeTower" && shape.kind !== "panelScale"
   ) return null;
   if (shape.importedMesh || shape.groupedShapes?.length || shape.cadBrep || shape.imagePlate || shapeHasShapeDeform(shape)) return null;
   const width = shapeWidth(shape);
@@ -2930,6 +2932,8 @@ export function cadModifierEnclosureForShape(shape: WorkplaneShape, { forStep = 
     if (shape.pictureFrame?.edge && shape.pictureFrame.edge !== "plain") return null;
     return { kind: "pictureFrame", fields: { settings: shape.pictureFrame, width, depth, height }, transform };
   }
+  // A lithophane's stand; the lithophane itself is a photo's relief and stays a mesh.
+  if (shape.kind === "lithophaneStand") return { kind: "lithophaneStand", fields: { settings: shape.lithophaneStand, width, depth, height }, transform };
   if (shape.kind === "shapedCylinder") {
     const fields = Object.fromEntries(SHAPED_CYLINDER_KEYS.map((key) => [key, shape[key]])) as ShapedCylinderFields;
     return { kind: "shapedCylinder", fields: { ...fields, width: shape.width ?? shape.size, depth: shape.depth ?? shape.size, height: shape.height }, transform };

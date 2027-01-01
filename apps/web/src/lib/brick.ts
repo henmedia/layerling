@@ -191,6 +191,8 @@ export const BRICK_PIN_MAX_LENGTH = 4;
 export const BRICK_FIGURE_LENGTH = 2;
 export const BRICK_FIGURE_MIN_PLATES = 7;
 export const BRICK_FIGURE_MAX_PLATES = 15;
+/** How much wider the hole in a movable figure's head is, in mm across, for every whole size a figure is larger than normal. */
+export const BRICK_FIGURE_HEAD_PLAY = 0.1;
 
 /** What the height in plates may be for this type: the limits of every part, a figure's own narrower ones. */
 export function brickPlatesLimits(type: BrickType): { min: number; max: number } {
@@ -692,6 +694,7 @@ export function brickFigurePlan(settings: BrickSettings, m: BrickMeasures) {
  * two halves give way, and its bead, wider than the hole's throat, holds them. In the wider end of the hole the bead just
  * touches, so a head or an arm turns and stays where it is put; the play loosens or tightens that as it does the stud
  * holes. The body carries the head's peg; each arm lies on its outer side with its own peg up, and the body has the hole.
+ * On a figure larger than normal the head's hole is a little wider than the arms' (Discussion #3251).
  *
  * Every measure is in the kernel's frame (z up). Turned pieces of a hole start at z = 0 where the peg goes in.
  */
@@ -718,10 +721,16 @@ export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures)
   const throat = 1.7 * s + settings.brickPlay / 2;
   const seat = bead + settings.brickPlay / 2;
   const holeDepth = pegLength + room;
-  const hole: BrickFigureTurn = {
+  const holeWiderBy = (extra: number): BrickFigureTurn => ({
     x: 0,
-    points: [{ r: 0, z: -s }, { r: throat + 0.25 * s, z: -s }, { r: throat + 0.25 * s, z: 0 }, { r: throat, z: 0.25 * s }, { r: throat, z: 2.5 * s }, { r: seat, z: 2.5 * s + seat - throat }, { r: seat, z: holeDepth }, { r: 0, z: holeDepth }],
-  };
+    points: [
+      { r: 0, z: -s }, { r: throat + extra + 0.25 * s, z: -s }, { r: throat + extra + 0.25 * s, z: 0 }, { r: throat + extra, z: 0.25 * s },
+      { r: throat + extra, z: 2.5 * s }, { r: seat + extra, z: 2.5 * s + seat - throat }, { r: seat + extra, z: holeDepth }, { r: 0, z: holeDepth },
+    ],
+  });
+  const hole = holeWiderBy(0);
+  // The play is in mm and does not grow with the figure, but what the bead has to give way by does.
+  const headHole = holeWiderBy((BRICK_FIGURE_HEAD_PLAY * Math.max(0, s - 1)) / 2);
 
   // The head: the same ball, cut flat a little lower, so it stands on a ring wide enough to print on.
   const ball = 3.6 * s;
@@ -757,7 +766,7 @@ export function brickMovingFigurePlan(settings: BrickSettings, m: BrickMeasures)
   const headX = bodyX + bodyWidth / 2 + gap + ball;
   const firstArm = headX + ball + gap + arm.shoulder;
   return {
-    sole, peg, slot, pegLength, hole, holeDepth, room, body, head, arm,
+    sole, peg, slot, pegLength, hole, headHole, holeDepth, room, body, head, arm,
     /** Where each part stands: the middle of the body, the head and the two arms along x, and the arms' pegs along y. */
     at: { body: bodyX, head: headX, arms: [firstArm, firstArm + 2 * arm.shoulder + gap], armY: armDepth / 2 - arm.shoulder },
     box: { width, depth: Math.max(2 * sole.radius, armDepth), height: collar + pegLength },

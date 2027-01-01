@@ -434,7 +434,7 @@ function movingFigureParts(cad: OcctKernel, own: OwnShape, settings: BrickSettin
   const whole = cut(cad, own, fuse(cad, own, figureSole(cad, own, sole), [standing, own(cad.translate(peg, 0, 0, body.collar))]), [...armHoles, ...studHoles]);
 
   const nose = own(cad.translate(own(cad.makeSphere(head.nose.radius)), 0, -head.nose.y, head.nose.z));
-  const ball = cut(cad, own, fuse(cad, own, figureTurn(cad, own, head.turn), [nose]), [hole]);
+  const ball = cut(cad, own, fuse(cad, own, figureTurn(cad, own, head.turn), [nose]), [figureTurn(cad, own, plan.headHole)]);
 
   const outline = (inset: number, z: number) => {
     const { shoulder, hand } = brickFigureArmOutline(arm, inset);

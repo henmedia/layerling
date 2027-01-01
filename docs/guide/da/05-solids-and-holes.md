@@ -60,7 +60,7 @@ Når en gruppe gøres længere, bredere eller højere, strækkes dens dele med, 
 
 En plade med et hul 5 mm fra hvert hjørne og en slids i midten, gjort 40 mm længere, beholder altså sine huller runde og 5 mm fra hjørnerne og slidsen i midten. Der er ingen løser bag, og du skal ikke indstille noget del for del: den samme regel gælder for alle dele, så du ved på forhånd, hvad der sker. En drejet del tæller med den kasse, den fylder i gruppen, og forbliver drejet; en gruppe i gruppen tæller som én del. Når sådan en indre gruppe strækkes, fordi den når tværs over, gælder samme regel inde i den, så huller, der er grupperet sammen, også forbliver runde. Mens du trækker i et håndtag, strækkes gruppen som helhed; når du slipper, bygges den op igen, i samme fortryd-trin. Bliver gruppen mindre, end en del med sin afstand kræver, skrumper den del med som før, og en meddelelse siger det. En spejlet, tilspidset eller snoet gruppe og en med egne afrundinger, faser eller en overfladestruktur strækker altid alt. Vælger du indstillingen for en gruppe, der allerede er strakt, lægges dens dele ud igen med det samme.
 
-Gevind i en gruppe følger deres egen regel ved størrelsesændring, uanset om gruppen strækkes eller beholder sine dele. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser eller krymper i diameter med den, når begge retninger på tværs af aksen ændres ens. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Et gevind i en plade eller uden sådan en rund væg beholder sin størrelse, så skruen stadig passer.
+Gevind i en gruppe følger deres egen regel ved størrelsesændring, uanset om gruppen strækkes eller beholder sine dele. Et gevind på væggen af en rund krop, som en dåse eller et låg, vokser eller krymper i diameter med den, når begge retninger på tværs af aksen ændres ens. Stigningen forbliver den samme. Ændr størrelsen på begge halvdele (dåse og låg) ens, så de stadig passer sammen. Et gevind i en plade eller uden sådan en rund væg beholder sin størrelse, så skruen stadig passer. Et gevindhul, der er skåret direkte i en tynd rund ring uden sin egen boring, vokser også med ringen.
 
 ![En plade med et hul 5 mm fra hvert hjørne og en slids i midten, gjort 40 mm længere med "Bevar huller og små dele": hullerne er stadig runde og 5 mm fra hjørnerne, slidsen er stadig i midten.](shot:group-keep-parts)
 
@@ -91,6 +91,8 @@ Første klik viser den fælles del, før den anvendes: de valgte former bliver g
 ![En kugle på en stolpe på en plade, smeltet sammen: overgangene er bløde, pladens kanter forbliver skarpe.](shot:blend)
 
 {{ui:editor.tool.adapter}} forbinder to legemer med et tredje: vælg to med plads imellem, og et nyt legeme løber fra omridset af enden på det ene til omridset af enden på det andet. En rund tilslutning på en firkantet kanal, et tandhjul på en aksel, hvis tænder fortsætter ind i adapteren, en bøjning fra en top til en side. I modsætning til {{ui:editor.tool.hull}} lægger den sig ikke om de to: de forbliver, som de er, og adapteren er sit eget legeme. Vinduet finder de to ender, der vender mod hinanden, og viser adapteren, før du laver den; der kan også vælges en anden side for hvert legeme. Vil du vælge en side direkte på modellen, så tryk på {{ui:adapter.pick}} og klik på siden på et af de to legemer; en skrå eller rund flade tager den side, der ligger nærmest. Indvendigt er den fyldt, har en gennemgang med en væg ({{ui:adapter.inside.wall}}) eller en gennemgang fra åbningen i det ene legeme til åbningen i det andet ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} gør de lige vægge til kurver, og {{ui:adapter.reach}} lader adapteren begynde inde i legemerne, til runde ender eller så en senere gruppe forbinder dem godt. {{ui:adapter.keepSize}} fører adapteren langs en kurve og holder den lige så tyk i bøjningen som i enderne, til et rør eller en slange; uden det bliver et skråt eller bøjet stykke tyndere. Mellem to forskellige ender ændrer størrelsen sig så jævnt. Ligesom hylsteret er adapteren et net, så runde former får facetter.
+
+En ende kan også sættes på sit legeme, så adapteren kan tages af igen. Vælg for hvert legeme {{ui:adapter.join.plug}} eller {{ui:adapter.join.sleeve}}: tappen går ind i legemets åbning, muffen går uden om ydersiden, og begge følger omridset der, rundt eller ej. {{ui:adapter.joinDepth}} er 10 mm til at begynde med, {{ui:adapter.joinGap}} 0,2 mm på hver side eller din printers spillerum, når du har målt det med pasprøven. Legemet skal beholde sin bredde langs den dybde; vinduet siger til, hvor det ikke gør.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -241,6 +243,31 @@ Halvdelene er almindelige meshes: indstillinger som en cylinders sider eller en 
 En gruppe er undtagelsen: delt uden samlinger bliver den til to grupper. En del, som planet skærer, bliver skåret over og bliver til et mesh, alle andre dele følger uændret med til deres side, og et hul i gruppen, som planet skærer, kommer helt med i begge halvdele, så det forbliver det runde hul, det var. {{ui:editor.tool.ungroup}} giver delene i hver halvdel tilbage. Med samlinger skæres en gruppe som ét legeme, og det samme gælder et hylster, en fællesmængde, en overgang og en gruppe, der er spejlet eller deformeret eller har sine egne afrundinger, faser, struktur eller omvikling.
 
 Et importeret mesh skal have en lukket overflade for at blive delt, grupperet eller skåret. Har det åbninger, som øjnene på en figur der er ladt åbne, eller en revne i et scan, lukker layerling dem først med et fladt låg og siger hvor mange den lukkede. Den lukker små åbninger og flade åbninger af enhver størrelse; en stor åbning hvis kant bøjer, overlader den til dig, og beskeden siger det. Luk den i det program modellen kommer fra, eller med et mesh-reparationsværktøj, og importer den igen.
+
+## Puslespil
+
+{{ui:editor.tool.jigsaw}} i området {{ui:editor.section.splitShape}} skærer et fladt legeme i brikkerne til et puslespil. Legemet kan have et hvilket som helst omrids: en plade, et hjerte, et navneskilt, en tegning, du har importeret. Et billede, der er malet på det, med {{ui:referenceImage.paint}} på kortet til et referencebillede, og hævede eller graverede bogstaver bliver på brikkerne, og det gør huller i legemet også.
+
+![En blå plade med et hævet hjerte, skåret i puslespilsbrikker, med bakken ved siden af og snittene graveret i dens bund.](shot:jigsaw-puzzle)
+
+Vælg legemet (flere dele samles, huller i dem trækkes fra), og klik på {{ui:editor.tool.jigsaw}}. Hvide linjer på legemet viser, hvor det bliver skåret, og følger med, hver gang du ændrer en indstilling:
+
+- {{ui:jigsaw.columns}} og {{ui:jigsaw.rows}}: hvor mange brikker der bliver. Nedenunder står der, hvor stor hver af dem er. På et legeme, der ikke er et rektangel, ville nogle steder ved kanten blive for små til en brik for sig; de lægges sammen med en nabobrik, så et hjerte får et par brikker færre end en plade.
+- {{ui:jigsaw.play}}: mellemrummet rundt om hver brik, 0,2 mm fra start. Når du har målt din printers spillerum med pasprøven (i kapitlet om print), starter det med det.
+- {{ui:jigsaw.tabShape}} og {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} er den klassiske knop, {{ui:jigsaw.tabShape.wide}} er lavere og bredere, {{ui:jigsaw.tabShape.angular}} ligner en puslespilsmåtte til børn. Hvert hoved er bredere end sin hals, så brikkerne holder fast i hinanden. Ville en tap komme for tæt på kanten, et hul eller en anden tap, flytter den sig til side eller bliver automatisk mindre.
+- {{ui:jigsaw.irregular}}: ved 0 er alle snit lige, og brikkerne ligner hinanden; jo højere værdien er, desto tydeligere har hver brik kun én plads.
+- {{ui:jigsaw.another}} blander snittene på ny. Tallet under {{ui:jigsaw.seed}} giver det samme puslespil igen.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lader brikkerne ligge som i det færdige puslespil. Takket være mellemrummet kan du printe dem alle på én gang, som de ligger. {{ui:jigsaw.result.apart}} lægger brikkerne fra hinanden, og {{ui:jigsaw.spread}} bestemmer, hvor langt.
+- {{ui:jigsaw.numbers}} graverer et nummer i undersiden af hver brik. Det hjælper ved et puslespil uden billede.
+- {{ui:jigsaw.tray}} lægger en bakke med kant ved siden af. Med {{ui:jigsaw.trayLines}} kan man se, hvor hver brik skal ligge, og det er godt for små børn.
+
+{{ui:jigsaw.apply}} sætter brikkerne i legemets sted, samlet i et bundt. Med {{ui:editor.tool.ungroup}} kan du flytte enkelte brikker, og én fortryd giver legemet tilbage. Bakken er et selvstændigt legeme. Et legeme, der står op eller ligger drejet, skæres alligevel vinkelret på sin flade side.
+
+Er legemet eksakt, er hver brik også et eksakt CAD-legeme: den kommer med i en STEP-fil med plane og runde vægge og kan både rundes og fases. Brikkerne fra et importeret mesh, for eksempel en STL, forbliver meshes, og det gør en bakke med snittene til mere end 60 brikker i bunden også. Fra omkring 120 brikker tager det lidt tid at skære; 400 er det højeste antal.
+
+> **Tip:** Print først et lille puslespil på 2 × 2 brikker, og se, om spillerummet passer til din printer. Hænger brikkerne kun sammen forneden, er det første lag flydt ud: slå kompensationen for elefantfod til i din slicer. En plade på 3 til 4 mm ligger godt i hånden.
+
+> **Børn:** Små brikker er ikke noget for børn under 3 år, som kan komme til at sluge dem. Alt, der kan komme gennem paprøret fra en toiletrulle, er for småt til dem.
 
 ## Adskil dele
 

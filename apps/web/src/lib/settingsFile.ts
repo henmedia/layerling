@@ -6,6 +6,7 @@ import {
   START_WITH_CORNER_RULER_STORAGE_KEY,
   type StartCornerRulerPlace,
 } from "@/lib/cornerRulerStore";
+import { CORNER_RULER_COLOR_STORAGE_KEY, normalizeCornerRulerColor } from "@/lib/cornerRulerColor";
 import { CUSTOM_SHORTCUTS_STORAGE_KEY, normalizeCustomShortcuts, type CustomShortcuts } from "@/lib/customShortcuts";
 import { normalizeDesignView, START_VIEW_STORAGE_KEY, type DesignView } from "@/lib/designView";
 import {
@@ -80,7 +81,7 @@ export type BrowserSettings = {
   /** The favourites and their bar (Discussion #2327); read only from a file that has them. */
   favoriteTools?: FavoriteTools;
   /** Whether the view bar is shown and whether the measuring tools have a bar of their own (#2073). */
-  viewBars?: { viewBar: boolean; measureBar: boolean };
+  viewBars?: { viewBar: boolean; measureBar: boolean; memoryBar: boolean };
   /** "Ask before closing the tab" of this browser (Discussion #2450); only when it chose, read only from a file that has it. */
   confirmTabClose?: boolean;
   /** The presentation's own background (Discussion #3092), "" for the editor's; always written, read only from a file that has it. */
@@ -101,6 +102,8 @@ export type BrowserSettings = {
   browserBackLeaves?: boolean;
   /** Where the framing square of a new design starts (Discussion #1961); always written, read only from a file that has it. */
   startCornerRulerPlace?: StartCornerRulerPlace;
+  /** The framing square's own colour, "" for the theme's; always written, read only from a file that has it. */
+  cornerRulerColor?: string;
   /** Automatic backup timing (snapshotMinutes, reminderDays), never the folder handle; always written, read only from a file that has it. */
   fileBackupSettings?: FileBackupSettings;
   /** Saved default surface texture of this browser (Discussion #2676), or null when none is saved; always written, read only from a file that has it. */
@@ -222,6 +225,7 @@ export function readBrowserSettings(storage: Pick<Storage, "getItem"> | null): B
     startWithCornerRuler: readText(storage, START_WITH_CORNER_RULER_STORAGE_KEY) === "true",
     browserBackLeaves: readText(storage, BROWSER_BACK_LEAVES_STORAGE_KEY) !== "false",
     startCornerRulerPlace: readText(storage, START_CORNER_RULER_PLACE_STORAGE_KEY) === "plateCorner" ? "plateCorner" : "origin",
+    cornerRulerColor: normalizeCornerRulerColor(readText(storage, CORNER_RULER_COLOR_STORAGE_KEY)) ?? "",
     fileBackupSettings,
     surfaceTextureDefault: readStoredSurfaceTextureDefault(storage),
     presentationBackground: normalizePresentationBackground(readText(storage, PRESENTATION_BACKGROUND_STORAGE_KEY)) ?? "",
@@ -282,6 +286,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
     ? null
     : sanitizeStoredSurfaceTextureDefault(browser.surfaceTextureDefault);
   const presentationBackground = normalizePresentationBackground(browser.presentationBackground);
+  const cornerRulerColor = normalizeCornerRulerColor(browser.cornerRulerColor);
   const hasValidSurfaceTextureDefault = browser.surfaceTextureDefault === null || surfaceTextureDefault !== null;
   return {
     format: SETTINGS_FILE_FORMAT,
@@ -316,6 +321,7 @@ export function parseSettingsFile(text: string): SettingsFile | null {
       ...(browser.startCornerRulerPlace === "origin" || browser.startCornerRulerPlace === "plateCorner"
         ? { startCornerRulerPlace: browser.startCornerRulerPlace }
         : {}),
+      ...(cornerRulerColor === null ? {} : { cornerRulerColor }),
       ...(isValidFileBackupSettings(browser.fileBackupSettings)
         ? { fileBackupSettings: normalizeFileBackupSettings(browser.fileBackupSettings) }
         : {}),

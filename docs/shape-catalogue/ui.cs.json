@@ -1,0 +1,79 @@
+{
+ "on": "Zapnuto",
+ "off": "Vypnuto",
+ "freeText": "Volný text",
+ "typeRange": "(zadat lze {low} až {high})",
+ "typeUpTo": "(zadat lze až {high})",
+ "typeDownTo": "(zadat lze už od {low})",
+ "above": "nad {value}",
+ "andMore": "{list} a další ({count})",
+ "condition": "{label}: {value}",
+ "or": "nebo",
+ "conditions": "{outer}, {inner}",
+ "toolEntry": "Nástroj pro vybrané těleso; má vlastní okno.",
+ "noteNameTag": "Jméno, vrstvy a očko nastavíte na kartě „{t:shape.nameTag}“; písmena mají stejná nastavení jako „{t:shape.text}“.",
+ "noteWormGearSet": "Vloží šnek a šnekové kolo; každé z nich má nastavení tvaru „{t:shape.gear}“ s polem „{t:inspector.gearType}“.",
+ "noteGridfinity": "Přihrádky, přepážky a jejich štítky mají vlastní kartu.",
+ "noteBentTube": "Úseky (délky a úhly ohybu) mají vlastní kartu.",
+ "noteArchPart": "Styl a díl vyberete na kartě „{t:shape.archPart}“, která přidá i otvor do zdi.",
+ "windowIconTag": "Vzniká ze souboru SVG, PNG nebo JPG ve vlastním okně a potom se upraví na kartě „{t:iconTag.title}“.",
+ "windowQrCode": "Vzniká z textu ve vlastním okně.",
+ "windowLightLetters": "Vzniká z textu, plochého tělesa nebo souboru SVG ve vlastním okně; „Změnit text a nastavení“ okno znovu otevře.",
+ "windowToolInsert": "Vzniká ve vlastním okně z fotografie nebo výkresu nářadí, na základně Gridfinity nebo obyčejné krabičce; „{t:toolInsert.edit}“ okno znovu otevře.",
+ "boardWithCamera": "{t:sbcBoard.board}: model s kamerou",
+ "upThroughLid": "Ploché kabely, pinová lišta nebo objektiv kamery nahoru skrz víko: {on}",
+ "title": "Tvary a nastavení",
+ "coverTitleStart": "Tvary",
+ "coverTitleEnd": "a nastavení",
+ "coverText": "Celá knihovna tvarů se všemi nastaveními: na jaké hodnotě začínají, kam až sahají a co dělají.",
+ "version": "Verze {version}",
+ "shapeCount": "Tvary: {count}",
+ "sectionCount": "Sekce: {count}",
+ "howToTitle": "Jak tento katalog číst",
+ "howToPage": "Jak číst",
+ "howToLead": "Každý tvar z knihovny se všemi nastaveními z panelu vlastností, s názvy, rozsahy, volbami a nápovědami, které ukazuje sám program. Katalog se vytváří z programu, takže odpovídá verzi {version}.",
+ "howTo": [
+  [
+   "Rozsah nebo volby",
+   "U čísla je to rozsah posuvníku; délky jsou v mm, úhly ve stupních. Znak + znamená, že do pole můžete zadat větší hodnotu, až {maximum}; pokud pro zadávání platí jiná mez, je uvedena. Některé meze závisejí na velikosti tvaru; uvedeny jsou pro nový tvar tak, jak přichází z knihovny."
+  ],
+  [
+   "Začíná na",
+   "Hodnota, kterou má nový tvar. Mohou ji změnit vaše uložené výchozí hodnoty i vůle změřená pro vaši tiskárnu."
+  ],
+  [
+   "Zobrazí se při …",
+   "Tato nastavení se zobrazí jen tehdy, když má jiné nastavení uvedenou hodnotu, například zapnutý nebo vypnutý přepínač či číslo větší než 0."
+  ],
+  [
+   "Plné těleso nebo výřez",
+   "Každý tvar je buď plné těleso, nebo výřez. Výřez ubírá materiál z plných těles, se kterými je sloučen. Barva se vybírá tlačítkem „{t:inspector.solid}“ a každý tvar lze zprůhlednit."
+  ],
+  [
+   "Poloha a otočení",
+   "Každý tvar lze posouvat a otáčet, tažením za úchyty nebo zadáním čísel. U jednotlivých tvarů to neopakujeme."
+  ],
+  [
+   "Vlastní nastavení",
+   "Některé tvary mají vlastní panely, například vrstvy jmenovky nebo kapsy vložky na nářadí. Jednoduché tvary mají také přepínač „{t:inspector.keepShapeZone}“, který z nich udělá pomocný prvek: to, co v jiném tělese překrývají, zůstane beze změny, když se toto těleso zvětšuje nebo roztahuje. Vysvětluje to uživatelská příručka na layerling.com."
+  ]
+ ],
+ "contents": "Obsah",
+ "shapesOne": "1 tvar",
+ "shapesMany": "Tvary: {count}",
+ "index": "Abecední rejstřík",
+ "indexPage": "Rejstřík",
+ "sectionNumber": "Sekce {number}",
+ "continued": "{name} (pokračování)",
+ "forExample": "Například: {example}",
+ "sameAs": "Nastavení jako u: {name} (strana {page}).",
+ "notHere": "Zde chybí: {list}.",
+ "differentHere": "Zde jinak:",
+ "hintAsFor": "Jako u: {name}, strana {page}.",
+ "shownWith": "Zobrazí se při: {condition}",
+ "choicesInAll": "(celkový počet voleb: {count})",
+ "colSetting": "Nastavení",
+ "colStart": "Začíná na",
+ "colValues": "Rozsah nebo volby",
+ "colHint": "Co dělá"
+}

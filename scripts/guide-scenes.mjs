@@ -779,6 +779,22 @@ scenes["motor-shaft-bore"] = async (ctx) => {
   await ctx.shot("motor-shaft-bore");
 };
 
+scenes["pulley-belts-keyway"] = async (ctx) => {
+  await freshEditor(ctx);
+  // Side by side across the picture, without flanges, so the teeth of the three belts can be compared.
+  const keyway = { kind: "pulley", centerHoleSize: 10, boreForm: "keyway", pulleyHubHeight: 0, pulleyFlange: 0 };
+  await create(ctx, { ...keyway, x: -20, z: 36, pulleyGroove: "gt2", teeth: 50, color: ORANGE });
+  const middle = await create(ctx, { ...keyway, x: 6, z: 10, pulleyGroove: "htd5", teeth: 20, color: BLUE });
+  await create(ctx, { ...keyway, x: 32, z: -16, pulleyGroove: "t5", teeth: 20, color: ORANGE });
+  await select(ctx, [middle]);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await ctx.wait(1500);
+  // The keyway's own fields lie further down the property panel.
+  await ctx.evaluate(`(() => { const select = [...document.querySelectorAll("select")].find((s) => [...s.options].some((o) => o.textContent.includes("NEMA 17"))); select?.scrollIntoView({ block: "start" }); return true; })()`);
+  await quiet(ctx, 1500);
+  await ctx.shot("pulley-belts-keyway");
+};
+
 scenes["section-view"] = async (ctx) => {
   await freshEditor(ctx);
   // Right of the middle, where the tool window does not cover it.
@@ -867,6 +883,17 @@ scenes["qr-code"] = async (ctx) => {
   await ctx.evaluate(`(() => { const area = document.querySelector("textarea"); if (!area) return false; area.focus(); const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set; setter.call(area, "https://layerling.com"); area.dispatchEvent(new Event("input", { bubbles: true })); return true; })()`);
   await ctx.wait(2000);
   await ctx.shot("qr-code");
+};
+scenes["light-letters"] = async (ctx) => {
+  await freshEditor(ctx);
+  await ctx.clickSelector(".shape-menu-trigger");
+  await ctx.wait(1000);
+  await ctx.click(ctx.t("shape.lightLetters"));
+  await ctx.wait(3000);
+  // Down to the notes under the picture.
+  await ctx.evaluate(`document.querySelector(".light-letters-panel .top-action-body").scrollTop = 130; true`);
+  await ctx.wait(500);
+  await ctx.shot("light-letters");
 };
 // Chapter 10: the framing square placed beside a body, and the protractor measuring an angle on the plate.
 scenes["framing-square"] = async (ctx) => {
@@ -1075,6 +1102,21 @@ shapeScene("gridfinity", { kind: "gridfinity", color: BLUE });
 shapeScene("hinge", { kind: "hinge", color: BLUE });
 shapeScene("snap-fit", { kind: "snapFit", rotation: 90, color: ORANGE });
 
+scenes["jigsaw-puzzle"] = async (ctx) => {
+  await freshEditor(ctx);
+  const plate = await create(ctx, { kind: "roundedBox", x: -62, z: 0, width: 110, depth: 90, height: 3, color: BLUE });
+  await create(ctx, { kind: "heart", x: -62, z: 0, elevation: 2.5, width: 62, depth: 62, height: 2, rotation: 180, color: ORANGE });
+  const ids = (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id);
+  await ctx.mcp("jigsaw_puzzle", { ids: ids.length ? ids : [plate], columns: 4, rows: 3, tray: true });
+  await ctx.wait(6000);
+  await select(ctx, (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id));
+  await frameSelection(ctx);
+  await select(ctx, []);
+  await ctx.click(ctx.t("camera.zoomIn"));
+  await quiet(ctx);
+  await ctx.shot("jigsaw-puzzle");
+};
+
 scenes["flexi-joints"] = async (ctx) => {
   await freshEditor(ctx);
   const body = await create(ctx, { kind: "box", x: 0, z: 0, width: 110, depth: 22, height: 10, color: GREEN });
@@ -1195,9 +1237,14 @@ scenes["handles"] = async (ctx) => {
 
 scenes["tool-insert"] = async (ctx) => {
   await freshEditor(ctx);
+  // Two shapes selected: the window offers to take their outlines as the tools.
+  const { box, cylinder } = await sampleParts(ctx);
+  await select(ctx, [box, cylinder]);
   await ctx.clickSelector(".shape-menu-trigger");
   await ctx.wait(1000);
   await ctx.click(ctx.t("shape.toolInsert"));
+  // The window is loaded when it is first opened, which takes longer with several languages at once.
+  await until(ctx, `document.body.innerText.includes(${JSON.stringify(ctx.t("toolInsert.fromSelection"))})`, "The tool insert window");
   await ctx.wait(2000);
   await ctx.shot("tool-insert");
 };
@@ -1818,6 +1865,24 @@ scenes["magnet-pocket"] = async (ctx) => {
   await ctx.mouse(300, 700, "move");
   await ctx.wait(2500);
   await ctx.shot("magnet-pocket");
+};
+
+// A ring, clicked anywhere on top: the circle takes its middle and runs through the middle of its wall.
+scenes["several-holes"] = async (ctx) => {
+  await freshEditor(ctx);
+  const disc = await create(ctx, { kind: "cylinder", x: 0, z: 0, width: 80, depth: 80, height: 14, color: BLUE });
+  const bore = await create(ctx, { kind: "cylinder", x: 0, z: 0, elevation: -3, width: 44, depth: 44, height: 20, hole: true });
+  const ring = (await ctx.mcp("group_objects", { ids: [disc, bore] })).object.id;
+  await frameParts(ctx, [ring], [ring]);
+  await openFromLibrary(ctx, ctx.t("threadInsert.title"));
+  await until(ctx, `Boolean(document.querySelector(".thread-insert-panel"))`, "The thread insert window");
+  await pickAt(ctx, 480, 500);
+  await ctx.wait(1500);
+  await ctx.chooseOption(ctx.t("spots.arrangement.circle"));
+  await until(ctx, `Boolean(document.querySelector(".thread-insert-panel .primary:not(:disabled)"))`, "The spots of the circle");
+  await ctx.mouse(300, 720, "move");
+  await ctx.wait(2500);
+  await ctx.shot("several-holes");
 };
 
 // Chapter 6

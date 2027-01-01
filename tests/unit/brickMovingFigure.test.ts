@@ -117,6 +117,37 @@ describe("the figure whose head and arms move (Discussion #3085)", () => {
     expect(at(0.2).sole.hole - at(0).sole.hole).toBeCloseTo(0.1, 6);
   });
 
+  it("gives the head of a figure larger than normal a wider hole, and leaves the arms and the smaller figures as they are (Discussion #3251)", () => {
+    const wider = (fields: BrickFields) => {
+      const plan = planOf({ ...MOVING, ...fields });
+      expect(plan.headHole.points.map(({ z }) => z)).toEqual(plan.hole.points.map(({ z }) => z));
+      const by = plan.headHole.points.slice(1, -1).map(({ r }, index) => 2 * (r - plan.hole.points[index + 1].r));
+      for (const value of by) expect(value).toBeCloseTo(by[0], 6);
+      return by[0];
+    };
+    expect(wider({})).toBe(0);
+    expect(wider({ brickScale: "mini" })).toBe(0);
+    expect(wider({ brickScale: "large" })).toBeCloseTo(0.1, 6);
+    expect(wider({ brickScale: "large", brickPlay: 0.2 })).toBeCloseTo(0.1, 6);
+    // A free size takes the same way: none up to the normal distance between studs, and as much as large at twice that.
+    expect(wider({ brickScale: "free", brickPitch: 4 })).toBe(0);
+    expect(wider({ brickScale: "free", brickPitch: 8 })).toBe(0);
+    expect(wider({ brickScale: "free", brickPitch: 12 })).toBeCloseTo(0.05, 6);
+    expect(wider({ brickScale: "free", brickPitch: 16 })).toBeCloseTo(0.1, 6);
+  });
+
+  it("still holds the head of a larger figure, which turns without running into the body", () => {
+    for (const size of [{ brickScale: "large" }, { brickScale: "free", brickPitch: 160 }] as BrickFields[]) {
+      const { plan, body, head } = parts({ ...MOVING, ...size });
+      const scale = brickMeasures(brickSettings({ ...MOVING, ...size })).scale;
+      const top = head.translate([0, 0, plan.body.collar + plan.room]);
+      for (const turn of [0, 45, 90, 180]) expect(shared(body, top.rotate([0, 0, turn])), `turned ${turn}`).toBeLessThan(0.02 * scale ** 3);
+      expect(shared(body, top.translate([0, 0, 0.6 * scale]))).toBeGreaterThan(0.05 * scale ** 3);
+      const throat = Math.min(...plan.headHole.points.slice(1, -1).map(({ r }) => r));
+      expect(Math.max(...plan.peg.points.map(({ r }) => r)) - throat).toBeGreaterThan(0.04 * scale);
+    }
+  });
+
   it("leans out by no more than 45° but for bridges and small spots, so every part prints without supports", () => {
     for (const brickPlates of heights) {
       const mesh = brickManifold(runtime, { ...MOVING, brickPlates }).getMesh();

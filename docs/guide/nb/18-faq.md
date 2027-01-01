@@ -396,15 +396,21 @@ For at den andre halvdelen skal kunne gli inn: Som hull blir en {{ui:shape.dovet
 
 Mer: [Svalehale](chapter:threads-and-mechanics#svalehale)
 
+### Hvordan snur jeg svalehalene når jeg deler en del?
+
+I innstillingene for svalehalen, ikke med planet: med {{ui:split.connectors.dovetail}} valgt slår du av {{ui:split.dovetailAutoTurn}} og stiller inn {{ui:split.dovetailTurn}}. 0 legger tungene på langs, 90 på tvers, og en vinkel imellom dreier dem tilsvarende. {{ui:split.connectorCount}} bestemmer hvor mange tunger som står side om side. Det hjelper ikke å dreie hele designet, for den automatiske retningen følger snittflaten.
+
+Mer: [Deling](chapter:solids-and-holes#deling)
+
 ### Hvorfor beholder gjengen min samme størrelse når jeg gjør en gruppe større?
 
-En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren.
+En gjenge i en plate eller uten en rund vegg rundt seg beholder størrelsen sin, slik at skruen fortsatt passer. En gjenge på veggen til en rund kropp, som en boks eller et lokk, vokser i diameter med den når du gjør gruppen likt større i begge retningene på tvers av aksen. Stigningen forblir den samme. Endre størrelsen på begge halvdelene (boks og lokk) likt, slik at de fortsatt passer sammen. Vil du sette diameteren selv, åpne gruppen eller løs den opp, velg gjengen og skriv inn diameteren. Et gjenget hull som er skåret rett inn i en tynn, rund ring uten egen boring, vokser også med ringen.
 
 Mer: [Endre størrelse på en gruppe: beholde hull og små deler](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Hvorfor måler det gjengede hullet mitt mindre enn målet jeg skrev inn?
 
-Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin.
+Bredden som vises på et gjenget hull i visningen, tar med fasen ved åpningen, og den er bredere enn selve gjengen. Skriver du inn 97,5 mm der, blir en gjenge med stigning på 2 mm omtrent 95,3 mm, og stigningen endrer seg også litt. Skriv heller målet i {{ui:prop.diameter}} i egenskapspanelet, både for hullet og for bolten som hører til, og gi begge samme verdi i {{ui:prop.pitch}}. {{ui:prop.clearance}} legges da til hullet og gjør det bredere, aldri smalere. Målt mellom gjengetoppene er ethvert gjenget hull smalere enn diameteren sin. Er hullet smalere i den ene enden enn i den andre, er gjengen konisk, ofte fra en NPT-rørstørrelse der målene ble endret senere. Klikk på {{ui:inspector.threadMakeStraight}} i egenskapene, både for hullet og for bolten. {{ui:prop.clearance}} gjelder bare for {{ui:thread.bore}}: en {{ui:thread.rod}} brukt som hull har ingen klaring.
 
 Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-prin
 En sylinder har én diameter, så hvert håndtak endrer begge sider samtidig, enten {{ui:inspector.keepProportions}} er på eller av. For å få en oval velger du sylinderen og klikker på {{ui:inspector.makeEllipse}} i egenskapene: den blir formen {{ui:shape.ellipse}}, det samme legemet, der du så stiller inn lengde og bredde hver for seg. En sylinder med fas, avrunding eller vegg, én som er viklet, skåret til et stykke eller gruppert, eller én som allerede er gjort om til et nett, kan ikke gjøres om på denne måten; velg {{ui:shape.ellipse}} fra starten av for dem.
 
 Mer: [Innstillingene til formen](chapter:shapes#the-shape-s-settings)
+
+### Størrelsen på delen min endres når jeg ruller musehjulet. Hvordan hindrer jeg det?
+
+Når du har klikket i et tallfelt, endrer musehjulet tallet så lenge pekeren er over feltet, med [[Ctrl]] i små trinn. Klikk på et tomt sted etter at du har skrevet, så reagerer ikke feltet lenger. Vil du beskytte størrelsen varig, velger du delen og klikker på skjoldet øverst i innstillingene ({{ui:contextMenu.lockShape}}) eller trykker [[Ctrl]]+[[Shift]]+[[L]]: Delen kan fortsatt flyttes, dreies og grupperes, men beholder størrelsen. Samme klikk eller snarvei låser den opp igjen.
+
+Mer: [Velge](chapter:select-and-arrange#selecting)
 
 ### Hvorfor mislykkes gruppering, eller hvorfor har resultatet spalter?
 
@@ -570,6 +582,12 @@ Plasser teksten slik at den rekker like dypt inn i delen som den skal ligge innf
 
 Mer: [Skjære ut et legeme av et annet](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Finnes det en liste over alle former og innstillingene deres?
+
+Ja. [Formkatalogen (PDF)](https://layerling.com/downloads/layerling-shapes-nb.pdf) viser hver form i biblioteket med alle innstillinger: startverdi, hvor langt den rekker og hva den gjør. Den lages på nytt ved hver utgivelse.
+
+Mer: [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
+
 ### Hvordan feller jeg en logo inn i en del til en bestemt dybde?
 
 Plasser logoen, for eksempel en skisse eller en importert SVG, foran flaten den skal inn i, for eksempel over et lokk; de to trenger ikke å berøre hverandre. Velg først logoen, deretter delen, og klikk på {{ui:editor.tool.punch}}. Velg {{ui:punch.depthLimit}}, still inn {{ui:punch.depth}}, for eksempel 1 mm, og klikk på {{ui:punch.apply}}: Delen får en lomme med flat bunn i logoens form. Logoen blir stående der den er; slett eller skjul den hvis du ikke trenger den lenger. Skal et stykke i en annen farge ligge i lommen, setter du en {{ui:punch.clearance}} slik at det passer inn.
@@ -581,6 +599,12 @@ Mer: [Stanse et omriss gjennom et legeme](chapter:solids-and-holes#stanse-et-omr
 Tegn hvert tverrsnitt (spant) som sin egen skisse eller importer det som en SVG, hver med ett omriss. Stable dem liggende flatt, hvert i den høyden det hører hjemme langs skroget, velg alle sammen, opptil tolv, og klikk på {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} i innstillingene fører veggene i én kurve gjennom alle sammen. Drei deretter det ferdige legemet for å legge skroget ned. Vil du endre et tverrsnitt senere, åpner du legemet med {{ui:group.edit}}.
 
 Mer: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#skj-ring)
+
+### Hvordan gjør jeg et bilde om til et puslespill?
+
+Legg bildet som referansebilde over en flat plate, og klikk på {{ui:referenceImage.paint}} på kortet til bildet. Velg så platen og klikk på {{ui:editor.tool.jigsaw}}. Fargene blir værende på brikkene; eksporter som 3MF for flere farger.
+
+Mer: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puslespill)
 
 ### Kan jeg skrive ut formbiblioteket?
 
@@ -608,6 +632,12 @@ layerlings 3MF har ingen egne plater: Bambu Studio og OrcaSlicer leser bare plat
 
 Mer: [Eksportere](chapter:files-and-saving#exporting)
 
+### Kan jeg designe noe som er større enn platen på skriveren min?
+
+Ja: i {{ui:workspace.title}} under {{ui:workspace.workplane}} går listen {{ui:workspace.size}} opp til 2000 × 2000 mm, og i {{ui:workspace.width}} og {{ui:workspace.length}} kan du skrive inn opptil 5000 mm. Når du vil skrive ut, lager du først en kopi med {{ui:dashboard.openCopy}} i menyen til designet på startsiden, for de neste trinnene flytter delene fra hverandre. I kopien velger du skriveren din på samme sted under {{ui:workspace.printer}}: da er hver utskriftsplate like stor som platen på skriveren. Velg en del som er for stor, og del den med {{ui:split.modeFit}} i {{ui:editor.tool.split}}. Klikk deretter, uten at noe er valgt, på {{ui:editor.tool.buildPlates}} og i linjen på {{ui:plates.arrange}}; det som ikke får plass på en plate, blir stående, og [[D]] setter ned valgte deler som henger i luften.
+
+Mer: [Utskriftsplater](chapter:view-and-workplane#utskriftsplater)
+
 ### Hvordan kommer fargene mine over i sliceren?
 
 Eksporter 3MF. Hvert legeme beholder fargen sin, og et legeme som er malt i flere farger, har malingen på flatene sine. Bambu Studio og OrcaSlicer spør ved åpning hvordan fargene skal kobles til filamentene dine. Hvert legeme kommer inn på filamentet til fargen sin, noe du kan endre i sliceren; et legeme med flere farger har i tillegg flatene sine malt med filamentene sine, slik at OrcaSlicer og slicerne som bygger på den, også tar over disse fargene. Eksportvinduet lister opp fargene under {{ui:export.colors.title}}, nummerert i den rekkefølgen sliceren gjør dem til filament 1, 2, 3 …: hvis farger blir byttet om i utskriften, sjekk hvilket filament hvert nummer fikk. To farger som ser nesten like ut, blir likevel to filamenter; knappen {{ui:export.colors.merge}} slår dem sammen til én farge.
@@ -626,7 +656,7 @@ Mer: [Deling](chapter:solids-and-holes#deling)
 
 ### Delene mine passer ikke inn i hverandre. Hvor mye klaring trenger de?
 
-Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det.
+Vanligvis 0,2 til 0,4 mm, avhengig av skriveren. Pasningstesten måler det: skriv ut den lille platen med sju hull, finn det trangeste hullet pinnen fortsatt kan dreies i, og skriv inn den verdien som skriverens spillerom. Nye lokk, svalehaler og gjenger tar da utgangspunkt i det. Sitter delene allerede i hverandre i designet, klikker du på paret i listen til {{ui:editor.tool.clearance}} og så på {{ui:fitPiece.make}}: Bare stedet som må passe, kommer ut som to små stykker du skriver ut først.
 
 Mer: [Skriverens spillerom: pasningstesten](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ Mer: [Et lokk til et åpent legeme](chapter:edges-and-hollowing#et-lokk-til-et-a
 
 ### Hvorfor sier layerling at en del ikke får plass i skriveren?
 
-Delen stikker utenfor kanten av platen eller er høyere enn det skriveren du valgte kan skrive ut. Det er bare et tips og kan lukkes. Velg skriveren din i innstillingene, eller del opp en del som er for stor med {{ui:editor.tool.split}}.
+Delen stikker utenfor kanten av platen eller er høyere enn det skriveren du valgte kan skrive ut. Det er bare et tips og kan lukkes. Velg skriveren din i innstillingene, eller del opp en del som er for stor med {{ui:editor.tool.split}}. Vil du ikke se meldingen, klikk {{ui:status.bedOverhangOff}} i den.
 
 Mer: [Når noe ikke får plass](chapter:printing#when-something-does-not-fit)
 

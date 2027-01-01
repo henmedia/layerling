@@ -253,6 +253,11 @@ function validateSweepPath(path: CadModifierProfilePart["path"]) {
     } else if (piece.kind === "revolved") {
       if (!Number.isFinite(piece.length) || piece.length <= 0) throw new Error("A revolved sweep piece has no length");
       if (!Array.isArray(piece.outer) || piece.outer.length < 2) throw new Error("A revolved sweep piece has an invalid outer profile");
+    } else if (piece.kind === "faces") {
+      if (!Number.isFinite(piece.length) || piece.length <= 0) throw new Error("A faced sweep piece has no length");
+      if (!Array.isArray(piece.faces) || piece.faces.length < 3 || !piece.faces.every((face) => face.length >= 3 && face.every((point) => point.length === 3 && point.every(Number.isFinite)))) {
+        throw new Error("A faced sweep piece has an invalid face");
+      }
     } else if (piece.kind === "bend") {
       if (![...piece.center, ...piece.axis, piece.angle].every(Number.isFinite) || piece.angle <= 0 || piece.angle > TWO_PI) throw new Error("A sweep bend is invalid");
       if (Math.abs(Math.hypot(...piece.axis) - 1) > 1e-6) throw new Error("A sweep bend axis is not a unit vector");
@@ -277,7 +282,7 @@ function turned(v: V3, axis: V3, angle: number): V3 {
 function pieceEnds(piece: NonNullable<CadModifierProfilePart["path"]>[number]) {
   const start: V3 = [piece.frame[3], piece.frame[7], piece.frame[11]];
   const tangent: V3 = [piece.frame[1], piece.frame[5], piece.frame[9]];
-  if (piece.kind === "straight" || piece.kind === "revolved") {
+  if (piece.kind !== "bend") {
     return { start: { point: start, normal: tangent }, end: { point: [start[0] + tangent[0] * piece.length, start[1] + tangent[1] * piece.length, start[2] + tangent[2] * piece.length] as V3, normal: tangent } };
   }
   const offset = turned([start[0] - piece.center[0], start[1] - piece.center[1], start[2] - piece.center[2]], piece.axis, piece.angle);
@@ -350,6 +355,14 @@ function sweptSolid(cad: OcctKernel, face: ShapeHandle, profile: CadModifierProf
     }
     const kept: ShapeHandle[] = [];
     path.forEach((piece, index) => {
+      if (piece.kind === "faces") {
+        // Already without the section it goes on from: its flat faces are sewn on as they are.
+        piece.faces.forEach((corners) => {
+          const points = corners.map(([x, y, z]) => ({ x, y, z }));
+          kept.push(own(cad.makeFace(own(cad.makeWire(points.map((point, corner) => own(cad.makeLineEdge(point, points[(corner + 1) % points.length]))))))));
+        });
+        return;
+      }
       let solid: ShapeHandle;
       if (piece.kind === "revolved") {
         solid = makeRevolvedPiece(piece);

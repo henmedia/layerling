@@ -396,15 +396,21 @@ Diğer yarısı içine kayabilsin diye: {{ui:shape.dovetail}} delik olduğunda h
 
 Daha fazla bilgi: [Kırlangıç kuyruğu](chapter:threads-and-mechanics#k-rlang-c-kuyrugu)
 
+### Bir parçayı bölerken kırlangıç kuyruklarını nasıl döndürürüm?
+
+Düzlemle değil, kırlangıç kuyruğu ayarlarından: {{ui:split.connectors.dovetail}} seçiliyken {{ui:split.dovetailAutoTurn}} seçeneğini kapatın ve {{ui:split.dovetailTurn}} değerini ayarlayın. 0 dilleri uzunlamasına, 90 enine yerleştirir; aradaki bir açı da onları o kadar döndürür. {{ui:split.connectorCount}} yan yana kaç dil duracağını belirler. Tüm tasarımı döndürmek işe yaramaz, çünkü otomatik yön kesim yüzeyini izler.
+
+Daha fazlası: [Bölme](chapter:solids-and-holes#boelme)
+
 ### Bir grubu büyüttüğümde dişim neden aynı boyutta kalıyor?
 
-Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın.
+Bir plakadaki ya da etrafında yuvarlak bir duvar olmayan diş, vidanın uymaya devam etmesi için boyutunu korur. Kavanoz ya da kapak gibi yuvarlak bir gövdenin duvarındaki diş ise, grubu eksene dik iki yönde eşit büyüttüğünüzde gövdeyle birlikte çap olarak büyür. Adımı aynı kalır. İki yarıyı (kavanoz ve kapak) aynı şekilde boyutlandırın, böylece birbirine uymaya devam eder. Çapı kendiniz belirlemek isterseniz grubu açın veya grubu çözün, dişi seçin ve çapı yazın. Kendi deliği olmadan doğrudan ince yuvarlak bir halkaya açılmış dişli delik de halkayla birlikte büyür.
 
 Daha fazla bilgi: [Grubu yeniden boyutlandırma: delikleri ve küçük parçaları koruma](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Diş açılmış deliğim neden yazdığım ölçüden küçük çıkıyor?
 
-Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır.
+Görünümde diş açılmış deliğin üzerinde gösterilen genişlik, ağızdaki pahı da içerir ve pah dişin kendisinden daha geniştir. Oraya 97,5 mm yazarsanız adımı 2 mm olan bir diş yaklaşık 95,3 mm çıkar, adım da biraz değişir. Bunun yerine ölçüyü özellikler panelindeki {{ui:prop.diameter}} alanına, hem delik hem de ona uyan cıvata için yazın ve ikisine de {{ui:prop.pitch}} alanında aynı değeri verin. {{ui:prop.clearance}} değeri o zaman deliğe eklenir ve onu genişletir, asla daraltmaz. Diş uçları arasından ölçüldüğünde her diş açılmış delik kendi çapından dardır. Deliğin bir ucu diğerinden darsa diş koniktir; bu çoğu zaman, ölçüleri sonradan değiştirilen bir NPT boru boyutundan kalır. Özelliklerde {{ui:inspector.threadMakeStraight}} düğmesine hem delik hem de cıvata için tıklayın. {{ui:prop.clearance}} yalnızca {{ui:thread.bore}} için geçerlidir: delik olarak kullanılan {{ui:thread.rod}} boşluksuzdur.
 
 Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#
 Bir silindirin tek bir çapı vardır; bu nedenle {{ui:inspector.keepProportions}} açık veya kapalı olsun, her tutamaç iki tarafı birlikte değiştirir. Oval bir şekil için silindiri seçin ve özelliklerinde {{ui:inspector.makeEllipse}} düğmesine tıklayın: aynı gövde olan bir {{ui:shape.ellipse}} şekline dönüşür ve uzunluğu ile genişliğini tek tek ayarlayabilirsiniz. Pahlı, yuvarlatmalı veya duvarlı, sarılmış, dilimlenmiş ya da gruplanmış bir silindir veya zaten bir ağa dönüştürülmüş bir silindir bu şekilde değiştirilemez; bunlar için baştan {{ui:shape.ellipse}} kullanın.
 
 Daha fazla bilgi: [Şeklin ayarları](chapter:shapes#the-shape-s-settings)
+
+### Fare tekerleğini çevirdiğimde parçamın boyutu değişiyor. Bunu nasıl önlerim?
+
+Bir sayı alanına tıkladıktan sonra, imleç alanın üzerinde olduğu sürece fare tekerleği sayıyı değiştirir; [[Ctrl]] ile küçük adımlarla. Yazdıktan sonra boş bir yere tıklayın, alan artık tepki vermez. Boyutu kalıcı olarak korumak için parçayı seçin ve ayarların üstündeki kalkana ({{ui:contextMenu.lockShape}}) tıklayın ya da [[Ctrl]]+[[Shift]]+[[L]] tuşlarına basın: parça yine taşınabilir, döndürülebilir ve gruplanabilir, ama boyutunu korur. Aynı tıklama veya kısayol kilidi açar.
+
+Daha fazla bilgi: [Seçme](chapter:select-and-arrange#selecting)
 
 ### Gruplama neden başarısız oluyor veya sonuçta neden boşluklar var?
 
@@ -570,6 +582,12 @@ Yazıyı, gömülmesini istediğiniz derinlik kadar parçanın içine girecek ve
 
 Ayrıntılar: [Bir gövdeyi diğerinden kesip çıkarma](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Tüm şekillerin ve ayarlarının bir listesi var mı?
+
+Evet. [Şekil kataloğu (PDF)](https://layerling.com/downloads/layerling-shapes-tr.pdf) kitaplıktaki her şekli tüm ayarlarıyla listeler: başlangıç değeri, aralığı ve ne yaptığı. Her sürümde yeniden oluşturulur.
+
+Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
+
 ### Bir logoyu bir parçanın içine belirli bir derinliğe kadar nasıl gömerim?
 
 Logoyu — örneğin bir eskizi veya içe aktarılmış bir SVG'yi — içine gireceği yüzeyin önüne, örneğin bir kapağın üstüne yerleştirin; ikisinin birbirine dokunması gerekmez. Önce logoyu, sonra parçayı seçin ve {{ui:editor.tool.punch}} aracına tıklayın. {{ui:punch.depthLimit}} seçeneğini seçin, {{ui:punch.depth}} değerini örneğin 1 mm olarak ayarlayın ve {{ui:punch.apply}} düğmesine tıklayın: parçada logo biçiminde düz tabanlı bir cep oluşur. Logo yerinde kalır; artık ihtiyacınız yoksa silin veya gizleyin. Cebin içine ikinci bir renkte parça oturacaksa, yerine sığması için bir {{ui:punch.clearance}} ayarlayın.
@@ -581,6 +599,12 @@ Daha fazla bilgi: [Bir dış hattı gövdeden zımbalama](chapter:solids-and-hol
 Her kesiti (posta) ayrı bir eskiz olarak çizin veya her biri tek bir dış hatta sahip SVG olarak içe aktarın. Hepsini düz yatay biçimde, gövde boyunca ait oldukları yükseklikte üst üste dizin; en fazla on iki tanesini birden seçin ve {{ui:editor.tool.loftSketches}} aracına tıklayın. Ayarlardaki {{ui:inspector.loftSmooth}} duvarları tek bir eğri halinde hepsinin içinden geçirir. Ardından gövdeyi yatırmak için bitmiş gövdeyi döndürün. Daha sonra bir kesiti değiştirmek isterseniz gövdeyi {{ui:group.edit}} ile açın.
 
 Daha fazla bilgi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#kesisim)
+
+### Bir resmi nasıl yapboza dönüştürürüm?
+
+Resmi referans görseli olarak düz bir plakanın üzerine yerleştirin ve kartında {{ui:referenceImage.paint}} düğmesine tıklayın. Ardından plakayı seçip {{ui:editor.tool.jigsaw}} aracına tıklayın. Renkler parçaların üzerinde kalır; birden çok renk için 3MF olarak dışa aktarın.
+
+Daha fazla bilgi: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#yapboz)
 
 ### Şekil kütüphanesini yazdırabilir miyim?
 
@@ -608,6 +632,12 @@ layerling'in 3MF dosyası kendi plakalarını taşımaz: Bambu Studio ve OrcaSli
 
 Daha fazla bilgi: [Dışa aktarma](chapter:files-and-saving#exporting)
 
+### Yazıcımın tablasından daha büyük bir şey tasarlayabilir miyim?
+
+Evet: {{ui:workspace.title}} penceresinde, {{ui:workspace.workplane}} bölümündeki {{ui:workspace.size}} listesi 2000 × 2000 mm'ye kadar çıkar; {{ui:workspace.width}} ve {{ui:workspace.length}} alanlarına ise en fazla 5000 mm yazabilirsiniz. Yazdırmak için önce başlangıç sayfasında tasarımın menüsündeki {{ui:dashboard.openCopy}} ile bir kopya oluşturun, çünkü sonraki adımlar parçaları birbirinden ayırır. Kopyada aynı yerdeki {{ui:workspace.printer}} listesinden yazıcınızı seçin: her baskı tablası o zaman yazıcınızın tablası kadar olur. Çok büyük bir parçayı seçip {{ui:editor.tool.split}} aracındaki {{ui:split.modeFit}} seçeneğiyle bölün. Ardından hiçbir şey seçili değilken {{ui:editor.tool.buildPlates}} düğmesine, sonra çubuktaki {{ui:plates.arrange}} düğmesine tıklayın; bir tablaya sığmayan olduğu yerde kalır, [[D]] ise havada duran seçili parçaları aşağı indirir.
+
+Daha fazla bilgi: [Baskı tablaları](chapter:view-and-workplane#bask-tablalar)
+
 ### Renklerim dilimleyiciye nasıl aktarılır?
 
 3MF olarak dışa aktarın. Her gövde rengini korur ve birden fazla renkte boyanmış bir gövde boyayı yüzeylerinde taşır. Bambu Studio ve OrcaSlicer, açılışta renklerin filamentlerinize nasıl eşleneceğini sorar. Her gövde kendi rengindeki filamentle gelir ve bunu dilimleyicide değiştirebilirsiniz; birden fazla renge sahip bir gövdenin yüzeyleri de kendi filamentleriyle boyanmış olur, böylece OrcaSlicer ve onun üzerine kurulu dilimleyiciler bu renkleri de alır. Dışa aktarma penceresi renkleri {{ui:export.colors.title}} altında, dilimleyicinin onları 1, 2, 3 … filamentlerine atadığı sırayla listeler: baskıda renkler yer değiştirmiş çıkarsa her numaranın hangi filamenti aldığını kontrol edin. Birbirine neredeyse benzeyen iki renk yine de iki ayrı filament olur; {{ui:export.colors.merge}} bunları tek bir renk yapar.
@@ -626,7 +656,7 @@ Daha fazla bilgi: [Bölme](chapter:solids-and-holes#boelme)
 
 ### Parçalarım birbirine geçmiyor. Ne kadar boşluk payına ihtiyaçları var?
 
-Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar.
+Yazıcıya bağlı olarak genellikle 0,2 ila 0,4 mm. Uyum testi bunu ölçer: yedi delikli küçük plakayı yazdırın, pimin hâlâ içinde dönebildiği en sıkı deliği bulun ve bu değeri yazıcınızın boşluk payı olarak girin. Yeni kapaklar, kırlangıç kuyruğu geçmeler ve vidalı dişler bu değerden başlar. Parçalar tasarımınızda zaten iç içeyse {{ui:editor.tool.clearance}} listesinde çifti seçip {{ui:fitPiece.make}} düğmesine tıklayın: yalnızca uyması gereken yer, önce yazdıracağınız iki küçük parça olarak çıkar.
 
 Daha fazla bilgi: [Yazıcınızın boşluk payı: uyum testi](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ Ayrıntılar: [Açık bir gövde için kapak](chapter:edges-and-hollowing#ac-k-b
 
 ### layerling neden bir parçanın yazıcıya sığmadığını söylüyor?
 
-Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün.
+Parça, baskı tablasının kenarından dışarı taşıyor veya seçtiğiniz yazıcının basabileceğinden daha yüksektir. Bu yalnızca bir uyarıdır ve kapatılabilir. Ayarlardan yazıcınızı seçin veya çok büyük bir parçayı {{ui:editor.tool.split}} ile bölün. Mesajı istemiyorsanız içindeki {{ui:status.bedOverhangOff}} düğmesine tıklayın.
 
 Daha fazla bilgi: [Bir şey sığmadığında](chapter:printing#when-something-does-not-fit)
 

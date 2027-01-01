@@ -1,0 +1,610 @@
+{
+ "box": {
+  "about": "Um bloco retangular, o começo da maioria das peças. Também pode ser uma estrutura aberta de doze barras.",
+  "example": "Uma caixa de 60 × 40 × 25 mm para uma pequena placa de circuito."
+ },
+ "roundedBox": {
+  "about": "Uma caixa com as arestas já arredondadas.",
+  "example": "Uma bandeja de cantos suaves ou a carcaça de um controle remoto."
+ },
+ "cylinder": {
+  "about": "Uma coluna redonda, um disco ou um pino; com menos de 360°, uma fatia é recortada.",
+  "example": "Um espaçador de 20 mm para um eixo."
+ },
+ "shapedCylinder": {
+  "about": "Um cilindro cujo topo e base podem estufar para fora ou curvar para dentro, também em anel.",
+  "example": "Um prato raso ou um botão em forma de lente."
+ },
+ "slot": {
+  "about": "Uma barra com pontas em meia-lua, uma delas mais estreita se você quiser.",
+  "example": "Um rasgo comprido para um parafuso ajustável ou uma proteção de correia."
+ },
+ "ellipse": {
+  "about": "Uma coluna ou um disco oval.",
+  "example": "Um passa-cabos oval para uma escrivaninha."
+ },
+ "polygon": {
+  "about": "Um prisma com três ou mais lados.",
+  "example": "Um porta-lápis hexagonal."
+ },
+ "wedge": {
+  "about": "Um prisma em triângulo retângulo com uma face inclinada.",
+  "example": "Um calço de porta."
+ },
+ "cove": {
+  "about": "Uma tira curva côncava para um canto interno.",
+  "example": "Arredondar o canto onde duas paredes de uma caixa se encontram."
+ },
+ "profileBar": {
+  "about": "Uma viga com seção em I, T, U, L, trilho DIN ou perfil com canal, entre outras.",
+  "example": "Um pedaço de trilho DIN para projetar um clipe em volta dele."
+ },
+ "sphere": {
+  "about": "Uma bola.",
+  "example": "Um puxador ou uma bola para uma pista de bolinhas de gude."
+ },
+ "cone": {
+  "about": "Um cone, com topo plano se você der um a ele.",
+  "example": "Um espaçador em forma de funil ou uma árvore para uma maquete."
+ },
+ "curvedCone": {
+  "about": "Um cone cuja lateral curva para dentro como uma trombeta ou para fora como uma cúpula.",
+  "example": "A campana de uma pequena corneta."
+ },
+ "pyramid": {
+  "about": "Uma pirâmide com três ou mais lados.",
+  "example": "O telhado de uma torrezinha."
+ },
+ "trapezohedron": {
+  "about": "Um sólido com faces em forma de pipa, o dobro do número de lados.",
+  "example": "Um dado de dez faces."
+ },
+ "gemstone": {
+  "about": "Uma pedra lapidada com facetas.",
+  "example": "Uma joia para a coroa de um jogo de tabuleiro."
+ },
+ "roof": {
+  "about": "Um prisma de três lados apoiado em uma face plana, pronto para servir de telhado.",
+  "example": "O telhado de uma casinha de passarinho."
+ },
+ "round-roof": {
+  "about": "Meio cilindro deitado.",
+  "example": "A entrada de um túnel ou a tampa de uma caixa de correio."
+ },
+ "half-sphere": {
+  "about": "Uma cúpula de base plana.",
+  "example": "Um pezinho do tipo borracha ou a tampa de uma luminária."
+ },
+ "paraboloid": {
+  "about": "Uma cúpula que se estreita até uma ponta arredondada.",
+  "example": "O bico de um foguete."
+ },
+ "head": {
+  "about": "Uma cabeça ou um capacete liso, sem rosto, para trabalhar em cima.",
+  "example": "A base para um capacete de cosplay."
+ },
+ "egg": {
+  "about": "Um ovo inteiro, ou duas metades ocas que se fecham sobre uma surpresa.",
+  "example": "Um ovo de Páscoa de rosquear."
+ },
+ "torus": {
+  "about": "Um anel de seção redonda.",
+  "example": "A aparência de um O-ring ou um porta-guardanapo de argola."
+ },
+ "sector": {
+  "about": "Uma fatia de um disco.",
+  "example": "Uma guia em forma de fatia ou a base de um transferidor."
+ },
+ "arrow": {
+  "about": "Uma seta plana, reta ou curva.",
+  "example": "Uma indicação de direção em uma tampa."
+ },
+ "loft": {
+  "about": "Uma transição suave de um contorno para outro, maciça ou oca.",
+  "example": "Um adaptador de quadrado para redondo para a mangueira de um aspirador."
+ },
+ "tube": {
+  "about": "Um tubo reto ou uma luva, redondo ou com cantos.",
+  "example": "Uma luva de 25 mm em volta de uma haste."
+ },
+ "bentTube": {
+  "about": "Um tubo feito de trechos retos com curvas entre eles.",
+  "example": "Um gancho ou uma guia de cabos."
+ },
+ "pipeFitting": {
+  "about": "Cotovelo, luva, tê ou Y, com bocais fêmea ou macho nas pontas.",
+  "example": "Unir duas mangueiras de coleta de pó."
+ },
+ "vase": {
+  "about": "Um vaso com formato de corpo, padrão, fundo e pés próprios.",
+  "example": "Um vaso em espiral impresso no modo vaso."
+ },
+ "planter": {
+  "about": "O vaso configurado como vaso de planta.",
+  "example": "Um vaso com pratinho para o parapeito da janela."
+ },
+ "lampshade": {
+  "about": "O vaso configurado como cúpula de luminária.",
+  "example": "Uma cúpula com padrão para uma lâmpada LED."
+ },
+ "counterbore": {
+  "about": "Um furo com um rebaixo plano para a cabeça de um parafuso.",
+  "example": "Embutir em uma tampa um parafuso M4 de cabeça cilíndrica."
+ },
+ "countersink": {
+  "about": "Um furo com um rebaixo cônico para um parafuso de cabeça chata.",
+  "example": "Parafusar um suporte na parede com parafusos rentes."
+ },
+ "teardrop": {
+  "about": "Um furo horizontal com topo em bico, que imprime sem suportes.",
+  "example": "Um furo para uma haste através da lateral de uma peça."
+ },
+ "port": {
+  "about": "Um recorte para conectores USB, HDMI, DisplayPort ou de rede.",
+  "example": "A abertura USB-C de uma carcaça."
+ },
+ "keyhole": {
+  "about": "Um rasgo que pendura uma peça na cabeça de um parafuso.",
+  "example": "Pendurar uma prateleira em dois parafusos."
+ },
+ "threadInsert": {
+  "about": "Uma ferramenta que abre no corpo selecionado o furo para um inserto a quente. Ela não é colocada como forma.",
+  "example": "Insertos M3 para uma tampa que você abre com frequência."
+ },
+ "magnetPocket": {
+  "about": "Uma ferramenta que abre no corpo selecionado um alojamento para um ímã. Ela não é colocada como forma.",
+  "example": "Uma tampa magnética sem parafusos."
+ },
+ "drillJig": {
+  "about": "Uma ferramenta que faz uma placa com furos de guia a partir dos pontos ou furos do corpo selecionado. Ela não é colocada como forma.",
+  "example": "Fazer em uma tábua os furos para um suporte impresso."
+ },
+ "thread": {
+  "about": "Uma barra roscada, um parafuso, uma porca ou um furo roscado.",
+  "example": "Um manípulo M8 e o furo roscado correspondente."
+ },
+ "washer": {
+  "about": "Uma arruela conforme a ISO 7089.",
+  "example": "Uma arruela impressa para distribuir a carga de um parafuso."
+ },
+ "finishingWasher": {
+  "about": "Uma arruela em forma de copo para um parafuso de cabeça chata.",
+  "example": "Uma cabeça de parafuso bem-acabada em um painel aparente."
+ },
+ "turningKnob": {
+  "about": "Um manípulo para um parafuso, porca, inserto ou eixo comprado.",
+  "example": "Um manípulo borboleta para um parafuso M6."
+ },
+ "hinge": {
+  "about": "Uma dobradiça impressa já montada, ou em duas metades para desencaixar, encaixar sob pressão ou unir com um pino seu.",
+  "example": "A tampa de uma caixinha."
+ },
+ "foldingHandle": {
+  "about": "Uma alça de transporte que dobra rente, impressa já montada.",
+  "example": "A alça de uma maleta de ferramentas."
+ },
+ "dovetail": {
+  "about": "Um encaixe deslizante de macho e canal.",
+  "example": "Unir duas metades de uma peça comprida."
+ },
+ "pipeClamp": {
+  "about": "Uma abraçadeira que prende um tubo ou uma haste a uma superfície.",
+  "example": "Fixar um tubo de 22 mm na parede."
+ },
+ "screwBoss": {
+  "about": "Uma torre para um parafuso ou inserto a quente.",
+  "example": "As torres dos cantos dentro de uma carcaça."
+ },
+ "snapFit": {
+  "about": "Um gancho flexível e o seu engate.",
+  "example": "Uma tampa que fecha com um clique, sem parafusos."
+ },
+ "latch": {
+  "about": "Um clipe que encaixa em dois pinos, um na caixa e outro na tampa.",
+  "example": "Fechar uma caixa organizadora."
+ },
+ "rib": {
+  "about": "Uma nervura de reforço ou um reforço de canto.",
+  "example": "Reforçar o canto de um suporte de prateleira."
+ },
+ "panelScale": {
+  "about": "Marcações e números para o painel frontal de um aparelho eletrônico.",
+  "example": "A escala em volta de um potenciômetro."
+ },
+ "spring": {
+  "about": "Uma mola helicoidal ou plana.",
+  "example": "Uma mola de retorno para um botão impresso."
+ },
+ "gear": {
+  "about": "Engrenagens retas, helicoidais, cônicas, internas, sem-fim e catracas, além de cremalheiras.",
+  "example": "Duas engrenagens de módulo 2 para um pequeno acionamento por manivela."
+ },
+ "wormGearSet": {
+  "about": "Um sem-fim e a sua coroa como um par que combina.",
+  "example": "Um acionamento lento e autotravante para uma base giratória."
+ },
+ "hirth": {
+  "about": "Um disco dentado que trava com uma cópia invertida em ângulos fixos.",
+  "example": "Uma junta ajustável para um suporte de celular."
+ },
+ "pulley": {
+  "about": "Uma polia de correia dentada, GT2 de início; dá para escolher correias HTD, T5 e AT5, correias em V e cordas.",
+  "example": "A polia do motor de um plotter."
+ },
+ "ropePulley": {
+  "about": "Uma roldana para corda ou cordão, com alojamento de rolamento opcional.",
+  "example": "Uma roldana para o cordão de uma cortina."
+ },
+ "bearing": {
+  "about": "Uma bucha deslizante nos tamanhos dos rolamentos de esferas comuns: dois anéis sem esferas, impressos já montados, que giram um dentro do outro.",
+  "example": "Um 608 impresso para girar um carretel em uma haste de 8 mm."
+ },
+ "stepperMotor": {
+  "about": "Um motor NEMA 17 em tamanho real.",
+  "example": "Construir o suporte do motor de uma impressora."
+ },
+ "linearRail": {
+  "about": "Um trilho MGN9 ou MGN12 com o seu carro, em tamanho real.",
+  "example": "Planejar um pequeno eixo CNC."
+ },
+ "gridfinity": {
+  "about": "Caixas, placas de base e bandejas na grade Gridfinity de 42 mm.",
+  "example": "Uma gaveta de caixinhas para parafusos."
+ },
+ "toolInsert": {
+  "about": "Uma bandeja com cavidades contornando as suas ferramentas, sobre uma base Gridfinity ou uma base simples.",
+  "example": "Um organizador de gaveta para alicates e chaves de fenda."
+ },
+ "sbcBoard": {
+  "about": "Um computador de placa única em tamanho real.",
+  "example": "Projetar uma carcaça para Raspberry Pi."
+ },
+ "fan": {
+  "about": "Um ventilador axial ou uma turbina radial, com furos que podem atravessar uma parede.",
+  "example": "A abertura de um ventilador em uma carcaça."
+ },
+ "vesaPlate75": {
+  "about": "Uma placa de montagem VESA.",
+  "example": "Montar um mini PC atrás de um monitor."
+ },
+ "energyChain": {
+  "about": "Uma esteira porta-cabos impressa já montada, enrolada em espiral.",
+  "example": "Guiar os cabos de um cabeçote de impressão em movimento."
+ },
+ "marbleTrack": {
+  "about": "Uma peça de pista de bolinhas de gude.",
+  "example": "Uma curva para uma pista na mesa da cozinha."
+ },
+ "skadis": {
+  "about": "Uma placa com gancho para painéis perfurados com rasgos de 5 × 15 mm, com vários tipos de gancho.",
+  "example": "Um suporte de fone de ouvido em um painel perfurado."
+ },
+ "skadisBin": {
+  "about": "Uma caixa que se pendura no painel perfurado.",
+  "example": "Peças pequenas sempre à mão."
+ },
+ "skadisCup": {
+  "about": "Um copo redondo ou oval para o painel perfurado.",
+  "example": "Canetas e pincéis acima da escrivaninha."
+ },
+ "skadisBoard": {
+  "about": "Um painel perfurado seu, dividido para a mesa de impressão se preciso.",
+  "example": "Um pequeno painel de parede ao lado da impressora."
+ },
+ "skadisRail": {
+  "about": "Uma traseira com rasgos tipo fechadura que desliza sobre pinos de parede em uma grade de 25 mm.",
+  "example": "O seu próprio suporte em uma parede de pinos já existente."
+ },
+ "skadisRailPeg": {
+  "about": "Um pino de parede com furo para parafuso, para a Slot Back.",
+  "example": "Parafusar dois pinos em uma tábua."
+ },
+ "skadisOpenGrid": {
+  "about": "Uma placa de parede openGrid em uma grade de 28 mm.",
+  "example": "Uma parede modular acima de uma bancada."
+ },
+ "skadisOpenGridSnap": {
+  "about": "Um clipe que encaixa em uma célula openGrid e carrega o seu suporte.",
+  "example": "Um suporte de chaves de fenda no openGrid."
+ },
+ "skadisOpenGridConnector": {
+  "about": "Une duas placas openGrid borda a borda.",
+  "example": "Ampliar uma parede com uma segunda placa."
+ },
+ "skadisTClip": {
+  "about": "Um fecho de um quarto de volta para os rasgos do painel perfurado.",
+  "example": "Uma peça que sai com um giro."
+ },
+ "skadisTClipSeat": {
+  "about": "O alojamento na sua peça que recebe um T-Clip.",
+  "example": "A traseira de um suporte sob medida."
+ },
+ "skadisJoiner": {
+  "about": "Uma placa com pinos atrás da emenda de dois painéis.",
+  "example": "Dois painéis lado a lado como se fossem um só."
+ },
+ "skadisEdgeJoiner": {
+  "about": "Um clipe sobre a borda externa onde dois painéis se encontram, sem usar nenhum rasgo.",
+  "example": "Unir painéis sem perder rasgos."
+ },
+ "skadisSnapPeg": {
+  "about": "Um pino avulso que encaixa com um clique em um rasgo.",
+  "example": "Pendurar um chaveiro."
+ },
+ "frenchCleat": {
+  "about": "Duas réguas chanfradas: uma na parede, outra na peça.",
+  "example": "Uma prateleira que sai só de levantar."
+ },
+ "shelfConnector": {
+  "about": "Um conector em U que une tábuas em uma estante.",
+  "example": "Uma estante de cubos feita com tábuas cortadas."
+ },
+ "text": {
+  "about": "Letras 3D, retas, em arco ou ao longo de uma curva sua.",
+  "example": "Um nome em relevo em uma tampa."
+ },
+ "braille": {
+  "about": "Braille em inglês com pontos em relevo, por extenso ou com contrações.",
+  "example": "Uma etiqueta para uma caixa organizadora."
+ },
+ "nameTag": {
+  "about": "Uma etiqueta com um nome em camadas, com argola de chaveiro opcional.",
+  "example": "Uma etiqueta de nome em duas cores para a mochila da escola."
+ },
+ "iconTag": {
+  "about": "Uma etiqueta feita a partir de uma imagem ou símbolo, com argola de chaveiro opcional.",
+  "example": "Um chaveiro com a marca de uma patinha."
+ },
+ "qrCode": {
+  "about": "Um QR code como corpo imprimível.",
+  "example": "O acesso ao Wi-Fi para as visitas."
+ },
+ "lightLetters": {
+  "about": "As peças de um letreiro luminoso: para cada letra, uma caixa com espaço para uma fita de LED e uma tampa clara para a frente.",
+  "example": "Um letreiro OPEN para a vitrine de um café."
+ },
+ "star": {
+  "about": "Uma estrela de 3 a 32 pontas.",
+  "example": "Um enfeite para o topo da árvore de Natal."
+ },
+ "heart": {
+  "about": "Uma forma de coração.",
+  "example": "Uma etiqueta de presente."
+ },
+ "crescent": {
+  "about": "Uma lua crescente.",
+  "example": "A frente de uma luz noturna."
+ },
+ "knurl": {
+  "about": "Uma superfície de pega com pequenos sulcos.",
+  "example": "Um manípulo fácil de girar com as mãos molhadas."
+ },
+ "patties": {
+  "about": "Uma placa com um padrão repetido, também como estêncil ou carimbo.",
+  "example": "Uma ventilação em colmeia em uma tampa."
+ },
+ "pictureFrame": {
+  "about": "Um porta-retrato com moldura, espaço para vidro e fundo, e furos tipo fechadura para pendurar.",
+  "example": "Um porta-retrato para uma foto de 10 × 15 cm."
+ },
+ "lithophane": {
+  "about": "Uma foto como placa fina que mostra a imagem quando a luz a atravessa: plana, curva, como luminária redonda ou como lanterna de quatro lados.",
+  "example": "Uma foto da família como luz noturna."
+ },
+ "lithophaneStand": {
+  "about": "Uma barra com uma fenda para uma litofania plana, ou uma base redonda ou quadrada para uma luminária, com espaço para uma vela réchaud de LED ou um soquete E27 ou E14.",
+  "example": "Um suporte para uma placa com foto no parapeito da janela."
+ },
+ "ruler": {
+  "about": "Uma ferramenta de medição que nunca é exportada.",
+  "example": "Conferir uma distância na mesa."
+ },
+ "archPart-cottage": {
+  "about": "Janelas, portas e detalhes de um chalé inglês para modelismo.",
+  "example": "A fachada de um chalé na escala H0."
+ },
+ "archPart-brick": {
+  "about": "Peças para casas de tijolo e sobrados urbanos.",
+  "example": "Janelas para uma rua de cidade em miniatura."
+ },
+ "archPart-victorian": {
+  "about": "Peças para prédios vitorianos e de centros históricos.",
+  "example": "Uma fachada de loja para uma maquete ferroviária."
+ },
+ "archPart-industrial": {
+  "about": "Peças da era industrial.",
+  "example": "As janelas de uma pequena fábrica."
+ },
+ "archPart-western": {
+  "about": "Peças para uma cidade do Velho Oeste.",
+  "example": "A fachada de um saloon."
+ },
+ "archPart-gothic": {
+  "about": "Janelas, ornamentos e gárgulas góticos.",
+  "example": "Uma capela para um jogo de mesa."
+ },
+ "archPart-signs": {
+  "about": "Placas históricas.",
+  "example": "A placa de uma hospedaria sobre uma porta."
+ },
+ "archPart": {
+  "about": "Janelas, portas e caixilhos clássicos.",
+  "example": "Uma janela simples para qualquer casa."
+ },
+ "archPart-roof": {
+  "about": "Peças de telhado e chaminés.",
+  "example": "Dar acabamento a uma casa em miniatura."
+ },
+ "houseRoof": {
+  "about": "Um telhado com a inclinação escolhida sobre uma planta.",
+  "example": "O telhado de uma estação em miniatura."
+ },
+ "corrugatedSheet": {
+  "about": "Uma chapa ondulada.",
+  "example": "O telhado de um galpão em uma maquete."
+ },
+ "windowFrame": {
+  "about": "Um caixilho de janela com divisões.",
+  "example": "Um caixilho de reposição para uma maquete."
+ },
+ "cagedLadder": {
+  "about": "Uma escada com gaiola de proteção.",
+  "example": "Um detalhe para uma caixa-d'água elevada."
+ },
+ "entryStairs": {
+  "about": "Degraus de entrada com opções de corrimão.",
+  "example": "Os degraus na frente de uma casa."
+ },
+ "gratingPlatform": {
+  "about": "Uma plataforma de grade de piso.",
+  "example": "Uma passarela em uma maquete industrial."
+ },
+ "latticeTower": {
+  "about": "Uma torre ou um mastro treliçado.",
+  "example": "Um mastro de rádio para uma maquete."
+ },
+ "brick-plate": {
+  "about": "Uma placa fina com pinos que encaixa nos sistemas de blocos comuns.",
+  "example": "Uma placa 2 × 4 que está faltando."
+ },
+ "brick-tile": {
+  "about": "Uma placa com o topo liso.",
+  "example": "Um piso em um modelo de blocos."
+ },
+ "brick-jumper": {
+  "about": "Uma placa com um único pino no meio.",
+  "example": "Deslocar uma peça em meio pino."
+ },
+ "brick-corner": {
+  "about": "Uma placa em L.",
+  "example": "Amarrar duas paredes."
+ },
+ "brick-baseplate": {
+  "about": "Uma base grande para construir em cima.",
+  "example": "O terreno de um pequeno modelo."
+ },
+ "brick": {
+  "about": "Um bloco do sistema de pinos comum, em qualquer tamanho.",
+  "example": "Um bloco com o seu nome."
+ },
+ "brick-slope": {
+  "about": "Uma inclinação de 45° para telhados.",
+  "example": "Um telhado inclinado."
+ },
+ "brick-slopeFlat": {
+  "about": "Uma inclinação suave.",
+  "example": "Um telhado pouco inclinado ou uma rampa."
+ },
+ "brick-slopeSteep": {
+  "about": "Uma inclinação acentuada.",
+  "example": "A torre pontiaguda de uma igreja."
+ },
+ "brick-slopeInverted": {
+  "about": "Uma inclinação que se alarga para cima.",
+  "example": "O balanço de uma janela saliente."
+ },
+ "brick-ridge": {
+  "about": "O bloco que fecha o topo de um telhado.",
+  "example": "A cumeeira de um telhado."
+ },
+ "brick-round": {
+  "about": "Um bloco redondo.",
+  "example": "Uma coluna ou uma chaminé."
+ },
+ "brick-roundPlate": {
+  "about": "Uma placa redonda.",
+  "example": "Uma lâmpada ou um detalhe de botão."
+ },
+ "brick-cone": {
+  "about": "Um bloco cônico.",
+  "example": "O topo de uma torre."
+ },
+ "brick-arch": {
+  "about": "Um arco.",
+  "example": "Um portal."
+ },
+ "brick-steps": {
+  "about": "Degraus em forma de bloco.",
+  "example": "Uma escada até uma porta."
+ },
+ "brick-gutter": {
+  "about": "Um bloco com calha.",
+  "example": "O detalhe do escoamento de água em um telhado."
+ },
+ "brick-figure": {
+  "about": "Uma pequena figura que fica em pé sobre os pinos.",
+  "example": "Uma pessoa para o modelo."
+ },
+ "brick-movingFigure": {
+  "about": "Uma figura com cabeça que gira e braços que balançam.",
+  "example": "Uma figura que acena."
+ },
+ "brick-pinHole": {
+  "about": "Um bloco com furos nas laterais para pinos e eixos.",
+  "example": "Uma junta giratória."
+ },
+ "brick-large": {
+  "about": "O bloco em tamanho dobrado para mãos pequenas.",
+  "example": "Blocos de montar para crianças pequenas."
+ },
+ "brick-mini": {
+  "about": "O bloco em meio tamanho.",
+  "example": "Um modelo minúsculo de mesa."
+ },
+ "brick-window": {
+  "about": "Um caixilho de janela que se encaixa em uma parede de blocos.",
+  "example": "Uma janela em uma casa."
+ },
+ "brick-windowWide": {
+  "about": "Um caixilho de janela mais largo.",
+  "example": "A vitrine de uma loja."
+ },
+ "brick-door": {
+  "about": "Um batente de porta para paredes de blocos.",
+  "example": "A porta da frente."
+ },
+ "brick-fence": {
+  "about": "Uma cerca sobre pinos.",
+  "example": "A cerca de um jardim."
+ },
+ "brick-gear": {
+  "about": "Uma engrenagem de 16 dentes que gira em um eixo seu.",
+  "example": "Um trem de engrenagens simples."
+ },
+ "brick-gearMedium": {
+  "about": "Uma engrenagem de 24 dentes.",
+  "example": "Um estágio de uma relação de transmissão."
+ },
+ "brick-gearLarge": {
+  "about": "Uma engrenagem de 40 dentes.",
+  "example": "Uma transmissão final lenta."
+ },
+ "brick-wheel": {
+  "about": "Uma roda para modelos de blocos.",
+  "example": "Um carrinho."
+ },
+ "brick-axleHole": {
+  "about": "Uma placa com um furo vertical para um eixo.",
+  "example": "O mancal de uma base giratória."
+ },
+ "brick-hinge": {
+  "about": "Uma placa com dobradiça.",
+  "example": "Uma tampa ou uma rampa que abre."
+ },
+ "brick-hingeWide": {
+  "about": "Uma placa com dobradiça mais larga.",
+  "example": "Uma aba grande."
+ },
+ "brick-studHoles": {
+  "about": "Furos que recebem pinos, recortados na sua própria forma.",
+  "example": "Fazer uma figura encaixar nos blocos."
+ },
+ "brick-undersideHole": {
+  "about": "A parte de baixo oca, recortada na sua própria forma.",
+  "example": "Transformar qualquer volume em um bloco de montar."
+ },
+ "brick-looseStuds": {
+  "about": "Pinos soltos, para agrupar em uma forma.",
+  "example": "Pinos no topo de uma peça esculpida."
+ }
+}

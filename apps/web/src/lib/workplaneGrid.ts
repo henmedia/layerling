@@ -345,12 +345,17 @@ export function shadowBlurRadius(softness: number) {
 /** The colours of the axis arrows, as in Bambu Studio and OrcaSlicer: X red, Y green, Z blue. */
 export const AXIS_ARROW_COLORS = { x: "#e5484d", y: "#3fae5a", z: "#3b82f6" } as const;
 
+/** Screen pixels: the grid's lines are 1 wide, the line width does not scale with the zoom. */
+export const SKETCH_ZERO_LINE_WIDTH = 2.75;
+
 /**
  * A zero line of the sketch's grid in its axis arrow's colour, as on the 3D workplane: the line across the sheet is the
- * X axis, the one up the sheet the Y axis. None for any other line, nor with "Axis arrows" off: the stylesheet colours it.
+ * X axis, the one up the sheet the Y axis. Drawn wider than the stylesheet's centre lines, so red and green still stand
+ * out between the grid's dark lines when zoomed in (#3269). None for any other line, nor with "Axis arrows" off: the
+ * stylesheet colours it.
  */
 export function sketchZeroLineStyle(coordinate: number, axis: "x" | "y", showAxes: boolean) {
-  return showAxes && Math.abs(coordinate) < 0.0001 ? { stroke: AXIS_ARROW_COLORS[axis] } : undefined;
+  return showAxes && Math.abs(coordinate) < 0.0001 ? { stroke: AXIS_ARROW_COLORS[axis], strokeWidth: SKETCH_ZERO_LINE_WIDTH } : undefined;
 }
 
 /**

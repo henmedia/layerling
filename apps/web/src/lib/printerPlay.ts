@@ -74,6 +74,8 @@ export type PrinterPlaySettingId =
   | "clearance.threshold"
   | "hinge.clearance"
   | "flexi.clearance"
+  | "jigsaw.play"
+  | "adapter.joinGap"
   | "gear.backlash"
   | "gridfinity.swallowtailClearance"
   | "port.clearance"
@@ -94,7 +96,9 @@ export type PrinterPlaySettingId =
   | "shell.clearance"
   | "pipeFitting.clearance"
   | "bellEnd.clearance"
-  | "latticeTower.play";
+  | "channelDovetail.gap"
+  | "latticeTower.play"
+  | "lightLetters.clearance";
 
 /** Where a shape keeps the setting (`key`) and what the inspector calls its row (`property`). */
 type PrinterPlayShapeField = { kind: ShapeKind; key: keyof ShapeCustomization; property: string };
@@ -142,6 +146,10 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "hinge.clearance", takes: null },
   // The flexi tool's joints are printed in place too, for the same reason: they keep their 0.4.
   { id: "flexi.clearance", takes: null },
+  // The pieces of a jigsaw puzzle: a tab in a socket, side by side on the plate, the gap between two walls that stand.
+  { id: "jigsaw.play", takes: "perSide" },
+  // An adapter's plug in the opening of a body, or its sleeve over the outside: a printed part pushed on and pulled off again.
+  { id: "adapter.joinGap", takes: "perSide" },
   // The play of two meshing gears, along the pitch circle and half taken off each: not a pin in a hole.
   { id: "gear.backlash", takes: null },
   // The Gridfinity keys click in under a lip and hold the plates together: a press fit.
@@ -182,8 +190,12 @@ export const PRINTER_PLAY_SETTINGS: readonly PrinterPlaySetting[] = [
   { id: "pipeFitting.clearance", takes: "perSide", shape: { kind: "pipeFitting", key: "pipeFittingClearance", property: "pipeFittingClearance" } },
   // Bell end on Tube and Bent Tube (Discussion #3229): same push-fit per-side socket clearance as pipeFitting.clearance.
   { id: "bellEnd.clearance", takes: "perSide" },
+  // The dovetail that joins two U channels: a joint that is to hold by itself, not one that is to slide with play.
+  { id: "channelDovetail.gap", takes: null },
   // Lattice tower (Discussion #3211): printed pins on one part going into printed holes under the next, room across the diameter (twice the per-side play).
   { id: "latticeTower.play", takes: "total", shape: { kind: "latticeTower", key: "towerPlay", property: "towerPlay" } },
+  // Light letters: the lip of a cover, or its plate, in the wall of its housing, printed apart. Small ribs on it do the holding, so the room is a plain fit.
+  { id: "lightLetters.clearance", takes: "perSide" },
 ];
 
 function settingOf(id: PrinterPlaySettingId) {

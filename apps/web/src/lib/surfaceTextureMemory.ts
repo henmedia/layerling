@@ -103,7 +103,8 @@ function parseSavedSurfaceTextureDefault(raw: string | null): SurfaceTextureSett
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     const pattern = (parsed as { pattern?: unknown }).pattern;
     if (typeof pattern !== "string" || !(SURFACE_TEXTURE_PATTERNS as readonly string[]).includes(pattern)) return null;
-    return portableSurfaceTexture(parsed as Partial<SurfaceTextureSettings>);
+    // The default is for new textures: saved before roofPerCourse was there, it lays a cone's roof as a new one.
+    return portableSurfaceTexture({ roofPerCourse: true, ...(parsed as Partial<SurfaceTextureSettings>) });
   } catch {
     return null;
   }

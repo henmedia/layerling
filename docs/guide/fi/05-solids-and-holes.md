@@ -60,7 +60,7 @@ Kun ryhmästä tehdään pidempi, leveämpi tai korkeampi, sen osat venyvät muk
 
 Kun siis levystä, jossa on reikä 5 mm päässä jokaisesta kulmasta ja ura keskellä, tehdään 40 mm pidempi, reiät pysyvät pyöreinä ja 5 mm päässä kulmista, ja ura pysyy keskellä. Taustalla ei ole monimutkaista ratkaisijaa eikä mitään osakohtaisia asetuksia: sama sääntö koskee kaikkia osia, joten tiedät etukäteen, mitä tapahtuu. Käännetyn osan kohdalla lasketaan sen ryhmässä viemä suorakaide, ja osa pysyy käännettynä; ryhmän sisällä oleva ryhmä lasketaan yhdeksi osaksi. Kun tällainen sisempi ryhmä venyy, koska se ulottuu koko matkan läpi, sama sääntö pätee myös sen sisällä, joten yhdessä ryhmitetyt reiätkin pysyvät pyöreinä. Kun vedät kahvasta, ryhmä venyy kokonaisuutena; kun päästät irti, se rakennetaan uudelleen samassa kumousaskeleessa. Jos ryhmää pienennetään pienemmäksi kuin osa etäisyyksineen vaatisi, kyseinen osa kutistuu ryhmän mukana kuten ennenkin, ja tästä näytetään ilmoitus. Peilattu, kavennettu tai kierretty ryhmä sekä ryhmä, jolla on omat pyöristykset, viisteet tai pintakuviointi, venyttää aina kaikkea. Jos valitset asetuksen jo venytetylle ryhmälle, sen osat asetellaan heti uudelleen.
 
-Ryhmän kierteet noudattavat kokoa muutettaessa omaa sääntöään riippumatta siitä, venyykö ryhmä vai säilyttääkö se osansa. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa tai pienenee halkaisijaltaan kappaleen mukana, kun molemmat akselin poikittaissuunnat muuttuvat yhtä paljon. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Levyssä oleva kierre tai kierre ilman tällaista pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen.
+Ryhmän kierteet noudattavat kokoa muutettaessa omaa sääntöään riippumatta siitä, venyykö ryhmä vai säilyttääkö se osansa. Pyöreän kappaleen, kuten purkin tai kannen, seinämällä oleva kierre kasvaa tai pienenee halkaisijaltaan kappaleen mukana, kun molemmat akselin poikittaissuunnat muuttuvat yhtä paljon. Sen nousu pysyy samana. Muuta molempien puoliskojen (purkin ja kannen) kokoa samalla tavalla, jotta ne sopivat yhä yhteen. Levyssä oleva kierre tai kierre ilman tällaista pyöreää seinämää säilyttää kokonsa, jotta ruuvi sopii edelleen. Myös ohueen pyöreään renkaaseen suoraan leikattu kierteitetty reikä, jolla ei ole omaa porausta, kasvaa renkaan mukana.
 
 ![Levy, jossa on reikä 5 mm päässä jokaisesta kulmasta ja ura keskellä, pidennettynä 40 mm asetuksella ”Säilytä reiät ja pienet osat”: reiät ovat yhä pyöreitä ja 5 mm päässä kulmista, ja ura on edelleen keskellä.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Työkalu {{ui:editor.tool.hull}} kietoo valitut muodot yhdeksi kuperaksi kappale
 ![Pallo tolpan päässä levyllä, yhteen sulautettuna: siirtymät ovat pehmeitä, levyn reunat pysyvät terävinä.](shot:blend)
 
 {{ui:editor.tool.adapter}} yhdistää kaksi kappaletta kolmannella: valitse kaksi, joiden välissä on tilaa, ja uusi kappale kulkee toisen pään ääriviivasta toisen pään ääriviivaan. Pyöreä liitäntä kulmikkaaseen kanavaan, hammaspyörä akseliin niin, että hampaat jatkuvat sovittimeen, mutka yläpinnasta kylkeen. Toisin kuin {{ui:editor.tool.hull}}, se ei kääri kappaleita: ne pysyvät ennallaan, ja sovitin on oma kappaleensa. Ikkuna löytää toisiaan kohti olevat päät ja näyttää sovittimen ennen kuin teet sen; kummallekin kappaleelle voi valita myös toisen puolen. Jos haluat valita puolen suoraan mallista, paina {{ui:adapter.pick}} ja napsauta sitä puolta kummassa tahansa kappaleessa; vino tai pyöreä pinta ottaa sitä lähimmän puolen. Sisältä se on täytetty, siinä on seinämällinen läpivienti ({{ui:adapter.inside.wall}}) tai läpivienti yhden kappaleen aukosta toisen aukkoon ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} tekee suorista seinämistä kaaria, ja {{ui:adapter.reach}} antaa sovittimen alkaa kappaleiden sisältä, pyöreitä päitä varten tai jotta myöhempi ryhmä yhdistää ne kunnolla. {{ui:adapter.keepSize}} vie sovittimen kaarta pitkin ja pitää sen mutkassa yhtä paksuna kuin päistään, putkea tai letkua varten; ilman sitä vino tai taipuva osuus ohenee. Kahden erilaisen pään välillä koko muuttuu silloin tasaisesti. Kuten kupera verho, sovitin on verkko, joten pyöreissä muodoissa näkyy tahkoja.
+
+Pää voi myös työntyä kappaleeseensa, jolloin sovittimen saa taas irti. Valitse kummallekin kappaleelle {{ui:adapter.join.plug}} tai {{ui:adapter.join.sleeve}}: tappi menee kappaleen aukkoon, holkki sen ulkopinnan päälle, ja molemmat seuraavat siinä olevaa ääriviivaa, oli se pyöreä tai ei. {{ui:adapter.joinDepth}} on aluksi 10 mm ja {{ui:adapter.joinGap}} 0,2 mm kummallakin puolella, tai tulostimesi väljyys, kun olet mitannut sen sovitustestillä. Kappaleen leveyden on pysyttävä samana koko syvyydellä; ikkuna kertoo, jos se ei pysy.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Puoliskot ovat tavallisia verkkoja: asetukset, kuten sylinterin tahkomäärä ta
 Ryhmä on poikkeus: ilman liittimiä jaettuna siitä tulee kaksi ryhmää. Osa, jonka läpi taso kulkee, leikataan ja siitä tulee verkko, kaikki muut osat siirtyvät omalle puolelleen sellaisinaan, ja ryhmän reikä, jonka läpi taso kulkee, menee kokonaisena molempiin puoliskoihin, joten se pysyy entisenä pyöreänä reikänään. {{ui:editor.tool.ungroup}} palauttaa kummankin puoliskon osat. Liittimien kanssa ryhmä leikataan yhtenä kappaleena, ja samoin tehdään kuperalle verholle, leikkaukselle, loftille sekä ryhmälle, joka on peilattu, muovattu tai jolla on omat pyöristykset, viisteet tai pintakuviointi, tai joka on kierretty sylinterin ympärille.
 
 Tuotu verkko tarvitsee suljetun pinnan, jotta sen voi jakaa, ryhmitellä tai leikata. Jos siinä on aukkoja – kuten hahmon auki jääneet silmät tai skannauksen halkeama – layerling sulkee ne ensin tasaisella kannella ja kertoo, kuinka monta se sulki. Se sulkee pienet aukot ja kaikenkokoiset tasaiset aukot; suuri aukko, jonka reuna kaareutuu, jää sinun hoidettavaksesi, ja ilmoitus kertoo sen. Sulje se ohjelmassa, josta malli on peräisin, tai verkkojen korjaustyökalulla ja tuo malli uudelleen.
+
+## Palapeli
+
+Työkalu {{ui:editor.tool.jigsaw}} alueella {{ui:editor.section.splitShape}} leikkaa litteän kappaleen palapelin paloiksi. Kappaleen ääriviiva voi olla millainen tahansa: levy, sydän, nimikyltti, tuotu piirros. Kappaleeseen maalattu kuva, jonka saat viitekuvan kortin toiminnolla {{ui:referenceImage.paint}}, sekä koholla olevat ja kaiverretut kirjaimet säilyvät paloissa, ja samoin säilyvät kappaleen reiät.
+
+![Sininen levy, jossa on koholla oleva sydän, palapelin paloiksi leikattuna, ja sen vieressä kehys, jonka pohjaan leikkaukset on kaiverrettu.](shot:jigsaw-puzzle)
+
+Valitse kappale (useampi osa yhdistetään ja niiden joukossa olevat reiät leikataan pois) ja napsauta {{ui:editor.tool.jigsaw}}. Valkoiset viivat kappaleessa näyttävät, mistä se leikataan, ja muuttuvat jokaisen asetuksen mukana:
+
+- {{ui:jigsaw.columns}} ja {{ui:jigsaw.rows}}: montako palaa tulee. Alapuolella ikkuna kertoo, kuinka suuri kukin pala on. Jos kappale ei ole suorakulmio, jotkin kohdat reunassa jäisivät liian pieniksi omaksi palakseen; ne liitetään naapuripalaan, joten sydämeen tulee muutama pala vähemmän kuin levyyn.
+- {{ui:jigsaw.play}}: rako jokaisen palan ympärillä, aluksi 0,2 mm. Jos olet jo mitannut tulostimesi välyksen sovitustestillä (tulostamista käsittelevässä luvussa), arvo alkaa siitä.
+- {{ui:jigsaw.tabShape}} ja {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} on perinteinen nuppi, {{ui:jigsaw.tabShape.wide}} on matalampi ja leveämpi, {{ui:jigsaw.tabShape.angular}} näyttää lasten palapelimatolta. Jokaisen ulokkeen pää on kaulaa leveämpi, joten palat pysyvät kiinni toisissaan. Jos uloke tulisi liian lähelle reunaa, reikää tai toista uloketta, se siirtyy sivummalle tai pienenee itsestään.
+- {{ui:jigsaw.irregular}}: arvolla 0 kaikki leikkaukset ovat suoria ja palat muistuttavat toisiaan; mitä suurempi arvo on, sitä selvemmin jokaisella palalla on vain yksi paikka.
+- {{ui:jigsaw.another}} sekoittaa leikkaukset uudelleen. Kohdan {{ui:jigsaw.seed}} luvulla saat saman palapelin takaisin.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} jättää palat niin kuin ne ovat valmiissa palapelissä. Niiden välissä olevan raon ansiosta voit tulostaa kaikki kerralla sellaisinaan. {{ui:jigsaw.result.apart}} asettaa palat irti toisistaan, ja {{ui:jigsaw.spread}} määrää, kuinka kauas.
+- {{ui:jigsaw.numbers}} kaivertaa numeron jokaisen palan alapintaan, mistä on apua, kun palapelissä ei ole kuvaa.
+- {{ui:jigsaw.tray}} lisää palapelin viereen pohjallisen kehyksen. Kun {{ui:jigsaw.trayLines}} on käytössä, pohjasta näkee, mihin kukin pala kuuluu; siitä on apua pienille lapsille.
+
+Painike {{ui:jigsaw.apply}} asettaa palat kappaleen tilalle nippuna. Toiminnolla {{ui:editor.tool.ungroup}} pääset siirtämään yksittäisiä paloja, ja yksi Kumoa-askel tuo kappaleen takaisin. Kehys on oma kappaleensa. Pystyssä oleva tai käännetty kappalekin leikataan kohtisuoraan litteää puoltaan vasten.
+
+Jos kappale on tarkka, jokainen palakin on tarkka CAD-kappale: se siirtyy STEP-tiedostoon tasaisine ja kaarevine seinämineen, ja siihen voi tehdä pyöristyksiä ja viisteitä. Tuodun verkon, kuten STL-tiedoston, palat pysyvät verkkoina, ja niin pysyy myös kehys, jonka pohjassa on yli 60 palan leikkaukset. Noin 120 palasta alkaen leikkaaminen kestää hetken; 400 on enimmäismäärä.
+
+> **Vinkki:** Tulosta ensin pieni 2 × 2 palan palapeli ja katso, sopiiko väljyys tulostimellesi. Jos palat ovat kiinni toisissaan vain alareunasta, ensimmäinen kerros on levinnyt: ota viipalointiohjelmassa käyttöön elefantinjalan kompensointi. 3–4 mm paksu levy tuntuu hyvältä kädessä.
+
+> **Lapset:** Pienet palat eivät sovi alle 3-vuotiaille, sillä he voivat niellä ne. Kaikki, mikä mahtuu vessapaperirullan pahvihylsyn läpi, on heille liian pientä.
 
 ## Osien erottaminen
 

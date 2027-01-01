@@ -396,15 +396,21 @@ Para que a outra metade deslize para dentro: como forma de corte, uma {{ui:shape
 
 Mais informações: [Cauda de andorinha](chapter:threads-and-mechanics#cauda-de-andorinha)
 
+### Como rodo as caudas de andorinha ao dividir uma peça?
+
+Nas definições da cauda de andorinha, não com o plano: com {{ui:split.connectors.dovetail}} escolhido, desative {{ui:split.dovetailAutoTurn}} e ajuste {{ui:split.dovetailTurn}}. 0 coloca as linguetas ao comprido, 90 na transversal, e um ângulo intermédio roda-as nessa medida. {{ui:split.connectorCount}} define quantas linguetas ficam lado a lado. Rodar o projeto inteiro não ajuda, porque a direção automática segue a face de corte.
+
+Mais: [Dividir](chapter:solids-and-holes#dividir)
+
 ### Porque é que a minha rosca mantém o mesmo tamanho quando aumento um grupo?
 
-Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro.
+Uma rosca numa placa ou sem uma parede redonda à volta mantém o tamanho para que o parafuso continue a servir. Uma rosca na parede de um corpo redondo, como um frasco ou uma tampa, cresce de diâmetro com ele quando aumentas o grupo por igual em ambas as direções transversais ao eixo. O passo mantém-se igual. Redimensiona ambas as metades (frasco e tampa) por igual para continuarem a encaixar. Para definir o diâmetro por ti próprio, abre o grupo ou desagrupa-o, seleciona a rosca e escreve o diâmetro. Um furo roscado cortado diretamente num anel redondo e fino, sem furo próprio, também cresce com o anel.
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Porque é que o meu furo roscado mede menos do que o tamanho que escrevi?
 
-A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro.
+A largura mostrada na vista num furo roscado inclui o chanfro da boca, que é mais largo do que a própria rosca. Se escreveres aí 97,5 mm, uma rosca com passo de 2 mm fica com cerca de 95,3 mm, e o passo também muda um pouco. Em vez disso, escreve a medida em {{ui:prop.diameter}} no painel de propriedades, para o furo e para o parafuso correspondente, e dá a ambos o mesmo valor em {{ui:prop.pitch}}. O valor de {{ui:prop.clearance}} é então somado ao furo e torna-o mais largo, nunca mais estreito. Medido entre as pontas da rosca, qualquer furo roscado é mais estreito do que o seu diâmetro. Se o furo for mais estreito numa ponta do que na outra, a rosca é cónica, muitas vezes por vir de um tamanho de tubo NPT cujas medidas foram alteradas depois. Clica em {{ui:inspector.threadMakeStraight}} nas propriedades, no furo e no parafuso. {{ui:prop.clearance}} só conta para {{ui:thread.bore}}: um {{ui:thread.rod}} usado como furo não tem folga.
 
 Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#th
 Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo tempo, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, seleciona o cilindro e clica em {{ui:inspector.makeEllipse}} nas propriedades: passa a ser uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura ajustas depois em separado. Um cilindro com chanfro, arredondamento ou parede, envolvido, fatiado ou agrupado, ou já transformado numa malha, não pode ser mudado assim; nesses casos, usa a {{ui:shape.ellipse}} desde o início.
 
 Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
+
+### O tamanho da minha peça muda quando rodo a roda do rato. Como evito isso?
+
+Depois de clicar num campo numérico, a roda do rato altera o número enquanto o ponteiro estiver sobre o campo, com [[Ctrl]] em passos pequenos. Clica num espaço vazio depois de escrever e o campo deixa de reagir. Para proteger o tamanho de forma permanente, seleciona a peça e clica no escudo no topo das definições ({{ui:contextMenu.lockShape}}) ou prime [[Ctrl]]+[[Shift]]+[[L]]: a peça ainda pode ser movida, rodada e agrupada, mas mantém o tamanho. O mesmo clique ou atalho desbloqueia-a.
+
+Mais informações: [Selecionar](chapter:select-and-arrange#selecting)
 
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
@@ -570,6 +582,12 @@ Posiciona o texto de modo que entre na peça tão fundo quanto queres embuti-lo,
 
 Mais informações: [Cortar um corpo noutro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Há uma lista de todas as formas e respetivas definições?
+
+Sim. O [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-pt-pt.pdf) lista cada forma da biblioteca com todas as definições: o valor inicial, até onde vai e o que faz. É gerado de novo em cada versão.
+
+Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
+
 ### Como rebaixo um logótipo numa peça até uma profundidade definida?
 
 Posiciona o logótipo, por exemplo um esboço ou um SVG importado, à frente da face onde deve entrar, por cima de uma tampa por exemplo; os dois não precisam de se tocar. Seleciona primeiro o logótipo, depois a peça e clica em {{ui:editor.tool.punch}}. Escolhe {{ui:punch.depthLimit}}, define {{ui:punch.depth}}, por exemplo 1 mm, e clica em {{ui:punch.apply}}: a peça ganha uma cavidade de fundo plano com a forma do logótipo. O logótipo mantém-se onde está; apaga-o ou oculta-o se já não precisares dele. Se uma peça de uma segunda cor tiver de ficar na cavidade, define uma {{ui:punch.clearance}} para que encaixe.
@@ -581,6 +599,12 @@ Mais informações: [Perfurar um contorno através de um corpo](chapter:solids-a
 Desenha cada secção transversal (caverna) como um esboço próprio ou importa-a como SVG, cada uma com um contorno. Empilha-as deitadas na horizontal, cada uma à altura em que fica ao longo do casco, seleciona todas, até doze, e clica em {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nas definições conduz as paredes numa só curva através de todas elas. Depois roda o corpo terminado para deitar o casco. Se mais tarde quiseres alterar uma secção transversal, abre o corpo com {{ui:group.edit}}.
 
 Mais informações: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersecao)
+
+### Como transformo uma imagem num puzzle?
+
+Põe a imagem como imagem de referência sobre uma placa plana e clica em {{ui:referenceImage.paint}} no cartão dela. Depois seleciona a placa e clica em {{ui:editor.tool.jigsaw}}. As cores ficam nas peças; para várias cores, exporta como 3MF.
+
+Mais informações: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Posso imprimir a biblioteca de formas?
 
@@ -608,6 +632,12 @@ O 3MF do layerling não traz placas próprias: o Bambu Studio e o OrcaSlicer só
 
 Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
+### Posso criar algo maior do que a base da minha impressora?
+
+Sim: em {{ui:workspace.title}}, em {{ui:workspace.workplane}}, a lista {{ui:workspace.size}} vai até 2000 × 2000 mm, e em {{ui:workspace.width}} e {{ui:workspace.length}} podes escrever até 5000 mm. Para imprimir, faz primeiro uma cópia com {{ui:dashboard.openCopy}} no menu do projeto na página inicial, porque os passos seguintes afastam as peças umas das outras. Na cópia, escolhe a tua impressora no mesmo sítio, em {{ui:workspace.printer}}: cada base de impressão fica então com o tamanho da base dela. Seleciona uma peça demasiado grande e corta-a com {{ui:split.modeFit}} em {{ui:editor.tool.split}}. Depois, sem nada selecionado, clica em {{ui:editor.tool.buildPlates}} e, na barra, em {{ui:plates.arrange}}; o que não cabe numa base fica onde está, e [[D]] pousa as peças selecionadas que ficaram no ar.
+
+Mais informações: [Bases de impressão](chapter:view-and-workplane#bases-de-impressao)
+
 ### Como passam as minhas cores para o fatiador?
 
 Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. Cada sólido chega com o filamento da sua cor, que podes alterar no fatiador; um sólido de várias cores tem também as faces pintadas com os seus filamentos, pelo que o OrcaSlicer e os fatiadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o fatiador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
@@ -626,7 +656,7 @@ Mais informações: [Dividir](chapter:solids-and-holes#dividir)
 
 ### As minhas peças não encaixam umas nas outras. De quanta folga precisam?
 
-Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele.
+Normalmente 0,2 a 0,4 mm, conforme a impressora. O teste de encaixe mede-a: imprime a pequena placa com sete furos, encontra o furo mais apertado em que o pino ainda roda e introduz esse valor como folga da tua impressora. As novas tampas, os encaixes em cauda de andorinha e as roscas passam então a partir dele. Se as peças já estão uma dentro da outra no teu projeto, escolhe o par na lista de {{ui:editor.tool.clearance}} e clica em {{ui:fitPiece.make}}: só sai o sítio que tem de encaixar, como duas peças pequenas para imprimires primeiro.
 
 Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ Mais informações: [Uma tampa para um corpo aberto](chapter:edges-and-hollowing
 
 ### Porque é que o layerling diz que uma peça não cabe na impressora?
 
-A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}.
+A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}. Se não quiseres o aviso, clica em {{ui:status.bedOverhangOff}} nele.
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
 

@@ -396,15 +396,21 @@ Para que la otra mitad entre deslizándose: como orificio, una {{ui:shape.doveta
 
 Más información: [Cola de milano](chapter:threads-and-mechanics#cola-de-milano)
 
+### ¿Cómo giro las colas de milano al dividir una pieza?
+
+En los ajustes de la cola de milano, no con el plano: con {{ui:split.connectors.dovetail}} elegido, desactiva {{ui:split.dovetailAutoTurn}} y ajusta {{ui:split.dovetailTurn}}. 0 coloca las lengüetas a lo largo, 90 a lo ancho, y un ángulo intermedio las gira esa cantidad. {{ui:split.connectorCount}} indica cuántas lengüetas van una al lado de otra. Girar todo el diseño no sirve, porque la dirección automática sigue la cara de corte.
+
+Más: [Dividir](chapter:solids-and-holes#dividir)
+
 ### ¿Por qué mi rosca mantiene el mismo tamaño cuando hago un grupo más grande?
 
-Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro.
+Una rosca en una placa o sin una pared redonda alrededor mantiene su tamaño para que el tornillo siga entrando. Una rosca en la pared de un cuerpo redondo, como un tarro o una tapa, crece de diámetro con él cuando agrandas el grupo por igual en ambas direcciones perpendiculares a su eje. Su paso sigue igual. Cambia el tamaño de ambas mitades (tarro y tapa) por igual para que sigan encajando. Si quieres elegir el diámetro tú mismo, abre el grupo o desagrúpalo, selecciona la rosca y escribe el diámetro. Un orificio roscado cortado directamente en un anillo redondo y fino, sin taladro propio, también crece con el anillo.
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
 ### ¿Por qué mi orificio roscado mide menos de lo que escribí?
 
-El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro.
+El ancho que se muestra en la vista sobre un orificio roscado incluye el chaflán de la boca, que es más ancho que la propia rosca. Si escribes ahí 97,5 mm, una rosca con un paso de 2 mm queda en unos 95,3 mm, y el paso también cambia un poco. Escribe la medida en {{ui:prop.diameter}}, en el panel de propiedades, tanto para el orificio como para el tornillo que le corresponde, y pon en ambos el mismo valor en {{ui:prop.pitch}}. El valor de {{ui:prop.clearance}} se suma entonces al orificio y lo hace más ancho, nunca más estrecho. Medido entre las puntas de la rosca, todo orificio roscado es más estrecho que su diámetro. Si el orificio es más estrecho en un extremo que en el otro, la rosca es cónica, a menudo porque viene de un tamaño de tubo NPT cuyas medidas se cambiaron después. Haz clic en {{ui:inspector.threadMakeStraight}} en las propiedades, tanto para el orificio como para el tornillo. {{ui:prop.clearance}} solo cuenta para {{ui:thread.bore}}: una {{ui:thread.rod}} usada como orificio no tiene holgura.
 
 Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
 
@@ -413,6 +419,12 @@ Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#ros
 Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, uno envuelto, en porción o agrupado, o uno ya convertido en malla, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
 
 Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
+
+### El tamaño de mi pieza cambia al girar la rueda del ratón. ¿Cómo lo evito?
+
+Después de hacer clic en un campo numérico, la rueda del ratón cambia su número mientras el puntero está sobre el campo, con [[Ctrl]] en pasos pequeños. Haz clic en un espacio vacío después de escribir y el campo dejará de reaccionar. Para proteger el tamaño de forma permanente, selecciona la pieza y haz clic en el escudo en la parte superior de sus ajustes ({{ui:contextMenu.lockShape}}) o pulsa [[Ctrl]]+[[Mayús]]+[[L]]: la pieza se puede seguir moviendo, girando y agrupando, pero conserva su tamaño. El mismo clic o atajo la desbloquea.
+
+Más información: [Seleccionar](chapter:select-and-arrange#selecting)
 
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
@@ -570,6 +582,12 @@ Coloca el texto de modo que entre en la pieza tanto como quieras que quede embut
 
 Más información: [Recortar un cuerpo de otro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### ¿Hay una lista de todas las formas y sus ajustes?
+
+Sí. El [catálogo de formas (PDF)](https://layerling.com/downloads/layerling-shapes-es.pdf) recoge cada forma de la biblioteca con todos sus ajustes: su valor inicial, hasta dónde llega y qué hace. Se vuelve a generar con cada versión.
+
+Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
+
 ### ¿Cómo rebajo un logotipo hasta una profundidad determinada en una pieza?
 
 Coloca el logotipo, por ejemplo un boceto o un SVG importado, delante de la cara en la que debe entrar, sobre una tapa por ejemplo; no hace falta que se toquen. Selecciona primero el logotipo, luego la pieza y haz clic en {{ui:editor.tool.punch}}. Elige {{ui:punch.depthLimit}}, ajusta {{ui:punch.depth}}, por ejemplo 1 mm, y haz clic en {{ui:punch.apply}}: la pieza recibe una cavidad de fondo plano con la forma del logotipo. El logotipo se queda donde está; bórralo u ocúltalo si ya no lo necesitas. Si una pieza de otro color va a ir dentro de la cavidad, ajusta una {{ui:punch.clearance}} para que encaje.
@@ -581,6 +599,12 @@ Más información: [Troquelar un contorno a través de un cuerpo](chapter:solids
 Dibuja cada sección transversal (cuaderna) como un boceto propio o impórtala como SVG, cada una con un contorno. Apílalas tumbadas en plano, cada una a la altura que le corresponde a lo largo del casco, selecciona todas, hasta doce, y haz clic en {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} en los ajustes guía las paredes en una sola curva a través de todas ellas. Después gira el cuerpo terminado para tumbar el casco. Si más adelante quieres cambiar una sección transversal, abre el cuerpo con {{ui:group.edit}}.
 
 Más información: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#interseccion)
+
+### ¿Cómo convierto una imagen en un puzle?
+
+Coloca la imagen como imagen de referencia sobre una placa plana y haz clic en {{ui:referenceImage.paint}} en su tarjeta. Después selecciona la placa y haz clic en {{ui:editor.tool.jigsaw}}. Los colores se quedan en las piezas; para varios colores, exporta como 3MF.
+
+Más información: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzle)
 
 ### ¿Puedo imprimir la biblioteca de formas?
 
@@ -608,6 +632,12 @@ El 3MF de layerling no lleva placas propias: Bambu Studio y OrcaSlicer solo leen
 
 Más información: [Exportar](chapter:files-and-saving#exportar)
 
+### ¿Puedo diseñar algo más grande que la cama de mi impresora?
+
+Sí: en {{ui:workspace.title}}, en {{ui:workspace.workplane}}, la lista {{ui:workspace.size}} llega hasta 2000 × 2000 mm, y en {{ui:workspace.width}} y {{ui:workspace.length}} puedes poner hasta 5000 mm. Para imprimirlo, haz primero una copia con {{ui:dashboard.openCopy}} en el menú del diseño en la página de inicio, porque los pasos siguientes separan las piezas. En la copia elige tu impresora en el mismo sitio, en {{ui:workspace.printer}}: cada placa de impresión tiene entonces el tamaño de su cama. Selecciona la pieza que sea demasiado grande y córtala con {{ui:split.modeFit}} en {{ui:editor.tool.split}}. Después, sin nada seleccionado, haz clic en {{ui:editor.tool.buildPlates}} y, en la barra, en {{ui:plates.arrange}}; lo que no cabe en una placa se queda donde está, y [[D]] baja las piezas seleccionadas que quedan en el aire.
+
+Más información: [Placas de impresión](chapter:view-and-workplane#placas-de-impresion)
+
 ### ¿Cómo llegan mis colores al laminador?
 
 Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Cada cuerpo llega con el filamento de su color, que puedes cambiar en el laminador; un cuerpo de varios colores tiene además sus caras pintadas con sus filamentos, de modo que OrcaSlicer y los laminadores basados en él también toman esos colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
@@ -626,7 +656,7 @@ Más información: [Dividir](chapter:solids-and-holes#dividir)
 
 ### Mis piezas no encajan entre sí. ¿Cuánta holgura necesitan?
 
-Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él.
+Normalmente de 0,2 a 0,4 mm, según la impresora. La prueba de ajuste la mide: imprime la placa pequeña con siete orificios, busca el orificio más estrecho en el que la espiga todavía gira e introduce ese valor como holgura de tu impresora. A partir de entonces, las nuevas tapas, colas de milano y roscas parten de él. Si las piezas ya encajan una en otra en tu diseño, elige el par en la lista de {{ui:editor.tool.clearance}} y haz clic en {{ui:fitPiece.make}}: solo sale la zona que tiene que encajar, como dos piezas pequeñas para imprimir primero.
 
 Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:printing#la-holgura-de-tu-impresora-la-prueba-de-ajuste)
 
@@ -669,7 +699,7 @@ Más información: [Una tapa para un cuerpo abierto](chapter:edges-and-hollowing
 
 ### ¿Por qué dice layerling que una pieza no cabe en la impresora?
 
-La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.
+La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}. Si no quieres el aviso, pulsa {{ui:status.bedOverhangOff}} en él.
 
 Más información: [Cuando algo no cabe](chapter:printing#cuando-algo-no-cabe)
 

@@ -117,7 +117,7 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["de"],
     reason: "German spells out 'fünf' as a word",
   },
-  "04-select-and-arrange.md#19:12": {
+  "04-select-and-arrange.md#21:12": {
     langs: ["ar", "cs", "fr", "hu", "it", "nl", "pl", "ru", "sl", "zh-cn", "zh-tw"],
     reason: "Tooltip example gives only the first '(5 mm)' example, omitting '(12 mm)'",
   },
@@ -125,11 +125,11 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["cs"],
     reason: "States that the button shows the tag count without quoting 'Make 12 name tags'",
   },
-  "08-text.md#16:6": {
+  "08-text.md#17:6": {
     langs: ["cs", "ru", "uk"],
     reason: "Written as compound word ('six-dot' / шеститочечные / šestibodové)",
   },
-  "08-text.md#16:8": {
+  "08-text.md#17:8": {
     langs: ["cs", "ru", "uk"],
     reason: "Written as compound word ('eight-dot' / восьмиточечные / osmibodové)",
   },

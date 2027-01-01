@@ -1,0 +1,610 @@
+{
+ "box": {
+  "about": "직육면체 블록으로, 대부분의 부품이 여기서 시작됩니다. 막대 12개로 이루어진 속이 열린 틀로도 만들 수 있습니다.",
+  "example": "작은 회로 기판용 60 × 40 × 25 mm 케이스."
+ },
+ "roundedBox": {
+  "about": "처음부터 모서리가 둥근 상자입니다.",
+  "example": "모서리가 부드러운 트레이나 리모컨 외장."
+ },
+ "cylinder": {
+  "about": "둥근 기둥, 원반 또는 핀입니다. 360°보다 작게 설정하면 한 조각이 잘려 나갑니다.",
+  "example": "축에 끼우는 20 mm 스페이서."
+ },
+ "shapedCylinder": {
+  "about": "위아래 면을 볼록하거나 오목하게 만들 수 있는 원기둥이며, 고리 모양도 가능합니다.",
+  "example": "얕은 접시나 렌즈 모양 버튼."
+ },
+ "slot": {
+  "about": "양끝이 반원인 막대로, 원하면 한쪽 끝을 더 좁게 할 수 있습니다.",
+  "example": "위치 조절용 나사의 긴 구멍이나 벨트 커버."
+ },
+ "ellipse": {
+  "about": "타원형 기둥 또는 원반입니다.",
+  "example": "책상용 타원형 케이블 구멍 마개."
+ },
+ "polygon": {
+  "about": "변이 세 개 이상인 각기둥입니다.",
+  "example": "육각형 연필꽂이."
+ },
+ "wedge": {
+  "about": "경사면이 있는 직각삼각기둥입니다.",
+  "example": "문 받침."
+ },
+ "cove": {
+  "about": "안쪽 구석에 대는 오목하게 휜 띠입니다.",
+  "example": "상자의 두 벽이 만나는 구석을 둥글게 만들기."
+ },
+ "profileBar": {
+  "about": "I, T, U, L, DIN 레일, 홈이 있는 압출재 같은 단면을 가진 빔입니다.",
+  "example": "DIN 레일 한 토막을 두고 그에 맞는 클립 설계하기."
+ },
+ "sphere": {
+  "about": "공 모양입니다.",
+  "example": "손잡이, 또는 구슬 트랙용 구슬."
+ },
+ "cone": {
+  "about": "원뿔이며, 원하면 윗부분을 평평하게 할 수 있습니다.",
+  "example": "깔때기 모양 스페이서나 모형용 나무."
+ },
+ "curvedCone": {
+  "about": "옆면이 나팔처럼 안으로 휘거나 돔처럼 바깥으로 휘는 원뿔입니다.",
+  "example": "작은 나팔의 벨."
+ },
+ "pyramid": {
+  "about": "변이 세 개 이상인 각뿔입니다.",
+  "example": "작은 탑의 지붕."
+ },
+ "trapezohedron": {
+  "about": "연 모양 면이 변의 수의 두 배만큼 있는 입체입니다.",
+  "example": "십면체 주사위."
+ },
+ "gemstone": {
+  "about": "면이 깎인 보석 모양입니다.",
+  "example": "보드게임 왕관에 박는 보석."
+ },
+ "roof": {
+  "about": "평평한 면을 바닥으로 눕힌 삼각기둥으로, 바로 지붕으로 쓸 수 있습니다.",
+  "example": "새집의 지붕."
+ },
+ "round-roof": {
+  "about": "눕혀 놓은 반원기둥입니다.",
+  "example": "터널 입구나 우편함 뚜껑."
+ },
+ "half-sphere": {
+  "about": "바닥이 평평한 돔입니다.",
+  "example": "고무발 모양이나 램프 캡."
+ },
+ "paraboloid": {
+  "about": "둥근 끝으로 좁아지는 돔입니다.",
+  "example": "로켓의 노즈콘."
+ },
+ "head": {
+  "about": "얼굴이 없는 매끈한 머리 또는 헬멧의 바탕 형태입니다.",
+  "example": "코스프레 헬멧의 바탕."
+ },
+ "egg": {
+  "about": "통째인 달걀, 또는 깜짝 선물을 담아 닫는 속 빈 두 반쪽입니다.",
+  "example": "돌려서 잠그는 부활절 달걀."
+ },
+ "torus": {
+  "about": "단면이 둥근 고리입니다.",
+  "example": "O-ring 모양 장식이나 냅킨 링."
+ },
+ "sector": {
+  "about": "원반의 한 조각입니다.",
+  "example": "부채꼴 가이드나 각도기의 바탕."
+ },
+ "arrow": {
+  "about": "곧거나 휜 납작한 화살표입니다.",
+  "example": "뚜껑에 붙이는 방향 표시."
+ },
+ "loft": {
+  "about": "한 윤곽에서 다른 윤곽으로 부드럽게 이어지는 형태로, 속이 차거나 비어 있게 만듭니다.",
+  "example": "청소기 호스용 사각-원형 어댑터."
+ },
+ "tube": {
+  "about": "둥글거나 각진 곧은 관 또는 슬리브입니다.",
+  "example": "막대를 감싸는 25 mm 슬리브."
+ },
+ "bentTube": {
+  "about": "직선 구간 사이를 굽힘으로 이은 파이프입니다.",
+  "example": "고리나 케이블 가이드."
+ },
+ "pipeFitting": {
+  "about": "엘보, 커플러, 티 또는 와이 연결관으로, 끝은 소켓이나 삽입구입니다.",
+  "example": "집진 호스 두 개 연결하기."
+ },
+ "vase": {
+  "about": "몸체 모양, 무늬, 바닥, 다리를 따로 정할 수 있는 꽃병입니다.",
+  "example": "꽃병 모드로 출력하는 나선 꽃병."
+ },
+ "planter": {
+  "about": "화분으로 설정한 꽃병입니다.",
+  "example": "창가에 두는 받침 있는 화분."
+ },
+ "lampshade": {
+  "about": "전등갓으로 설정한 꽃병입니다.",
+  "example": "LED 전구용 무늬 전등갓."
+ },
+ "counterbore": {
+  "about": "나사 머리가 들어갈 평평한 자리가 있는 구멍입니다.",
+  "example": "뚜껑에 M4 렌치 볼트 머리 묻기."
+ },
+ "countersink": {
+  "about": "접시머리 나사를 위한 원뿔형 자리가 있는 구멍입니다.",
+  "example": "나사가 튀어나오지 않게 브래킷을 벽에 고정하기."
+ },
+ "teardrop": {
+  "about": "윗부분이 뾰족해 서포트 없이 출력되는 수평 구멍입니다.",
+  "example": "부품 옆면을 지나는 봉 구멍."
+ },
+ "port": {
+  "about": "USB, HDMI, DisplayPort 또는 네트워크 단자용 개구부입니다.",
+  "example": "케이스의 USB-C 구멍."
+ },
+ "keyhole": {
+  "about": "부품을 나사 머리에 거는 긴 구멍입니다.",
+  "example": "선반을 나사 두 개에 걸기."
+ },
+ "threadInsert": {
+  "about": "선택한 바디에 열삽입 인서트용 구멍을 뚫는 도구입니다. 도형으로 배치되지는 않습니다.",
+  "example": "자주 여는 뚜껑용 M3 인서트."
+ },
+ "magnetPocket": {
+  "about": "선택한 바디에 자석 자리를 파는 도구입니다. 도형으로 배치되지는 않습니다.",
+  "example": "나사 없는 자석 덮개."
+ },
+ "drillJig": {
+  "about": "선택한 바디의 위치나 구멍으로 가이드 구멍이 있는 판을 만드는 도구입니다. 도형으로 배치되지는 않습니다.",
+  "example": "출력한 브래킷을 달 구멍을 판자에 뚫기."
+ },
+ "thread": {
+  "about": "나사봉, 나사, 너트 또는 탭 구멍입니다.",
+  "example": "M8 노브와 그에 맞는 탭 구멍."
+ },
+ "washer": {
+  "about": "ISO 7089 규격의 와셔입니다.",
+  "example": "나사의 하중을 분산하는 출력 와셔."
+ },
+ "finishingWasher": {
+  "about": "접시머리 나사 밑에 대는 컵 모양 와셔입니다.",
+  "example": "보이는 패널의 깔끔한 나사 머리."
+ },
+ "turningKnob": {
+  "about": "시판 나사, 너트, 인서트, 샤프트에 씌우는 그립입니다.",
+  "example": "M6 볼트용 날개 노브."
+ },
+ "hinge": {
+  "about": "조립된 채 출력되거나, 들어 빼거나 딸깍 끼우거나 직접 만든 핀으로 잇는 두 쪽짜리 경첩입니다.",
+  "example": "작은 상자의 뚜껑."
+ },
+ "foldingHandle": {
+  "about": "평평하게 접히는 운반용 손잡이로, 조립된 채 출력됩니다.",
+  "example": "공구 케이스의 손잡이."
+ },
+ "dovetail": {
+  "about": "장부와 홈으로 이루어진 미끄럼 결합부입니다.",
+  "example": "긴 부품의 두 반쪽 잇기."
+ },
+ "pipeClamp": {
+  "about": "파이프나 봉을 면에 고정하는 클램프입니다.",
+  "example": "22 mm 파이프를 벽에 고정하기."
+ },
+ "screwBoss": {
+  "about": "나사나 열삽입 인서트를 받는 기둥입니다.",
+  "example": "케이스 안쪽 모서리의 기둥."
+ },
+ "snapFit": {
+  "about": "탄성 있는 걸쇠 갈고리와 걸림턱입니다.",
+  "example": "나사 없이 딸깍 닫히는 뚜껑."
+ },
+ "latch": {
+  "about": "상자와 뚜껑에 하나씩 있는 핀 두 개에 걸리는 클립입니다.",
+  "example": "수납 상자 잠그기."
+ },
+ "rib": {
+  "about": "보강 리브 또는 거싯입니다.",
+  "example": "선반 브래킷의 모서리 보강."
+ },
+ "panelScale": {
+  "about": "전자 기기 전면 패널용 눈금과 숫자입니다.",
+  "example": "가변저항 둘레의 눈금."
+ },
+ "spring": {
+  "about": "코일 스프링 또는 판형 스프링입니다.",
+  "example": "출력한 버튼의 복귀 스프링."
+ },
+ "gear": {
+  "about": "평기어, 헬리컬, 베벨, 링, 웜, 래칫 기어와 랙입니다.",
+  "example": "작은 크랭크 구동용 모듈 2 기어 두 개."
+ },
+ "wormGearSet": {
+  "about": "서로 맞는 한 쌍의 웜과 웜 휠입니다.",
+  "example": "느리고 스스로 잠기는 턴테이블 구동부."
+ },
+ "hirth": {
+  "about": "뒤집은 복제본과 정해진 각도에서 맞물리는 톱니 원반입니다.",
+  "example": "휴대폰 거치대의 각도 조절 관절."
+ },
+ "pulley": {
+  "about": "타이밍 벨트 풀리로 기본은 GT2이며, HTD, T5, AT5 벨트, V벨트, 로프도 고를 수 있습니다.",
+  "example": "플로터의 모터 풀리."
+ },
+ "ropePulley": {
+  "about": "로프나 끈용 도르래 바퀴로, 베어링 자리를 선택할 수 있습니다.",
+  "example": "커튼 끈용 도르래."
+ },
+ "bearing": {
+  "about": "흔한 볼 베어링 규격의 미끄럼 베어링입니다. 볼 없이 조립된 채 출력되는 두 고리가 서로 안에서 돕니다.",
+  "example": "8 mm 봉에서 스풀을 돌리는 출력 608 베어링."
+ },
+ "stepperMotor": {
+  "about": "실제 치수의 NEMA 17 모터입니다.",
+  "example": "프린터의 모터 마운트 만들기."
+ },
+ "linearRail": {
+  "about": "캐리지가 포함된 실제 치수의 MGN9 또는 MGN12 레일입니다.",
+  "example": "소형 CNC 축 배치하기."
+ },
+ "gridfinity": {
+  "about": "42 mm Gridfinity 격자에 맞는 수납함, 베이스판, 트레이입니다.",
+  "example": "나사 수납함을 채운 서랍."
+ },
+ "toolInsert": {
+  "about": "공구 윤곽대로 홈을 판 트레이로, Gridfinity 또는 일반 상자 바닥을 씁니다.",
+  "example": "펜치와 드라이버용 서랍 정리판."
+ },
+ "sbcBoard": {
+  "about": "실제 치수의 싱글 보드 컴퓨터입니다.",
+  "example": "Raspberry Pi 케이스 설계하기."
+ },
+ "fan": {
+  "about": "축류 팬 또는 블로워로, 구멍이 벽을 관통하도록 뻗을 수 있습니다.",
+  "example": "케이스의 팬 개구부."
+ },
+ "vesaPlate75": {
+  "about": "VESA 마운트 플레이트입니다.",
+  "example": "모니터 뒤에 미니 PC 달기."
+ },
+ "energyChain": {
+  "about": "조립된 채 나선형으로 감겨 출력되는 케이블 체인입니다.",
+  "example": "움직이는 프린트 헤드의 케이블 안내."
+ },
+ "marbleTrack": {
+  "about": "구슬 트랙의 한 조각입니다.",
+  "example": "식탁 위 트랙의 커브."
+ },
+ "skadis": {
+  "about": "5 × 15 mm 슬롯 타공판용 후크 플레이트로, 여러 후크 모양이 있습니다.",
+  "example": "타공판의 헤드폰 걸이."
+ },
+ "skadisBin": {
+  "about": "타공판에 거는 상자입니다.",
+  "example": "손 닿는 곳에 두는 작은 부품."
+ },
+ "skadisCup": {
+  "about": "타공판용 원형 또는 타원형 컵입니다.",
+  "example": "책상 위의 펜과 붓."
+ },
+ "skadisBoard": {
+  "about": "직접 만드는 타공판으로, 필요하면 프린트 베드에 맞게 나뉩니다.",
+  "example": "프린터 옆의 작은 벽 패널."
+ },
+ "skadisRail": {
+  "about": "25 mm 격자의 벽 핀에 끼워 미는 열쇠 구멍 슬롯이 있는 뒤판입니다.",
+  "example": "기존 핀 벽에 거는 나만의 거치대."
+ },
+ "skadisRailPeg": {
+  "about": "Slot Back용 나사 구멍이 있는 벽 핀입니다.",
+  "example": "판자에 핀 두 개를 나사로 고정하기."
+ },
+ "skadisOpenGrid": {
+  "about": "28 mm 격자의 openGrid 벽 타일입니다.",
+  "example": "작업대 위의 모듈식 벽."
+ },
+ "skadisOpenGridSnap": {
+  "about": "openGrid 칸에 딸깍 끼워 거치대를 받치는 클립입니다.",
+  "example": "openGrid의 드라이버 거치대."
+ },
+ "skadisOpenGridConnector": {
+  "about": "openGrid 판 두 개를 가장자리끼리 잇습니다.",
+  "example": "두 번째 타일로 벽 넓히기."
+ },
+ "skadisTClip": {
+  "about": "타공판 슬롯용 1/4 회전 고정구입니다.",
+  "example": "돌리면 바로 빠지는 부품."
+ },
+ "skadisTClipSeat": {
+  "about": "부품에 만들어 T-Clip을 받는 소켓입니다.",
+  "example": "맞춤 거치대의 뒷면."
+ },
+ "skadisJoiner": {
+  "about": "두 판의 이음매 뒤에 대는 핀 플레이트입니다.",
+  "example": "나란히 놓은 두 판을 하나처럼."
+ },
+ "skadisEdgeJoiner": {
+  "about": "슬롯을 쓰지 않고 두 판이 만나는 바깥 가장자리를 무는 클립입니다.",
+  "example": "슬롯을 잃지 않고 판 잇기."
+ },
+ "skadisSnapPeg": {
+  "about": "슬롯에 딸깍 끼우는 핀 하나입니다.",
+  "example": "열쇠고리 걸기."
+ },
+ "frenchCleat": {
+  "about": "비스듬한 레일 두 개로, 하나는 벽에, 하나는 부품에 답니다.",
+  "example": "그대로 들어 올리면 빠지는 선반."
+ },
+ "shelfConnector": {
+  "about": "판재를 이어 선반장을 만드는 U자 채널 브래킷입니다.",
+  "example": "재단한 판재로 만든 큐브 선반."
+ },
+ "text": {
+  "about": "직선, 호, 또는 직접 그린 곡선을 따라 놓는 3D 글자입니다.",
+  "example": "뚜껑에 돋운 이름."
+ },
+ "braille": {
+  "about": "영어 점자를 돋은 점으로 만들며, 철자 그대로 또는 약자로 적습니다.",
+  "example": "수납 상자의 라벨."
+ },
+ "nameTag": {
+  "about": "여러 층으로 된 이름 태그로, 열쇠고리를 선택해 달 수 있습니다.",
+  "example": "책가방에 다는 두 가지 색 이름표."
+ },
+ "iconTag": {
+  "about": "그림이나 기호로 만든 태그로, 열쇠고리를 선택해 달 수 있습니다.",
+  "example": "발바닥 무늬 열쇠고리."
+ },
+ "qrCode": {
+  "about": "출력할 수 있는 바디로 만든 QR 코드입니다.",
+  "example": "손님용 Wi-Fi 접속 정보."
+ },
+ "lightLetters": {
+  "about": "빛나는 간판의 부품을 만듭니다. 글자마다 LED 스트립이 들어가는 케이스와 앞면에 끼우는 빛이 비치는 커버가 생깁니다.",
+  "example": "카페 창문에 거는 OPEN 간판."
+ },
+ "star": {
+  "about": "꼭짓점이 3~32개인 별입니다.",
+  "example": "트리 꼭대기 장식."
+ },
+ "heart": {
+  "about": "하트 모양입니다.",
+  "example": "선물 태그."
+ },
+ "crescent": {
+  "about": "초승달입니다.",
+  "example": "수면등 앞판."
+ },
+ "knurl": {
+  "about": "작은 골이 촘촘히 난 미끄럼 방지 면입니다.",
+  "example": "젖은 손으로도 돌리기 쉬운 노브."
+ },
+ "patties": {
+  "about": "반복 무늬가 있는 판으로, 스텐실이나 도장으로도 씁니다.",
+  "example": "뚜껑의 벌집 통풍구."
+ },
+ "pictureFrame": {
+  "about": "몰딩, 유리와 뒷판 자리, 걸이용 열쇠 구멍이 있는 액자입니다.",
+  "example": "10 × 15 cm 사진용 액자."
+ },
+ "lithophane": {
+  "about": "빛을 비추면 사진이 나타나는 얇은 판입니다. 평면, 곡면, 원형 램프 또는 네 면으로 된 랜턴으로 만들 수 있습니다.",
+  "example": "가족사진으로 만든 취침등."
+ },
+ "lithophaneStand": {
+  "about": "평면 리소페인을 꽂는 슬롯이 있는 바, 또는 램프용 원형이나 사각 받침대입니다. 받침대에는 LED 티라이트나 E27, E14 소켓이 들어갈 자리가 있습니다.",
+  "example": "창턱에 두는 사진 판의 받침대."
+ },
+ "ruler": {
+  "about": "절대 내보내지지 않는 측정 도구입니다.",
+  "example": "빌드 플레이트 위의 거리 확인."
+ },
+ "archPart-cottage": {
+  "about": "모형 제작용 영국 시골집의 창, 문, 장식입니다.",
+  "example": "H0 축척 시골집의 정면."
+ },
+ "archPart-brick": {
+  "about": "벽돌집과 도시 주택용 부품입니다.",
+  "example": "모형 마을 거리의 창문."
+ },
+ "archPart-victorian": {
+  "about": "빅토리아풍과 구시가지 건물용 부품입니다.",
+  "example": "철도 모형의 가게 정면."
+ },
+ "archPart-industrial": {
+  "about": "산업 시대의 부품입니다.",
+  "example": "작은 공장의 창문."
+ },
+ "archPart-western": {
+  "about": "서부 개척 시대 마을용 부품입니다.",
+  "example": "술집(살롱) 정면."
+ },
+ "archPart-gothic": {
+  "about": "고딕 창, 장식, 가고일입니다.",
+  "example": "테이블탑 게임용 예배당."
+ },
+ "archPart-signs": {
+  "about": "옛 간판입니다.",
+  "example": "문 위의 여관 간판."
+ },
+ "archPart": {
+  "about": "고전적인 창, 문, 틀입니다.",
+  "example": "어느 집에나 어울리는 단순한 창."
+ },
+ "archPart-roof": {
+  "about": "지붕 부품과 굴뚝입니다.",
+  "example": "모형 집 마무리하기."
+ },
+ "houseRoof": {
+  "about": "평면도 위에 원하는 경사로 올린 지붕입니다.",
+  "example": "모형 기차역의 지붕."
+ },
+ "corrugatedSheet": {
+  "about": "골판입니다.",
+  "example": "모형 디오라마의 창고 지붕."
+ },
+ "windowFrame": {
+  "about": "창살이 있는 창틀입니다.",
+  "example": "모형의 교체용 창틀."
+ },
+ "cagedLadder": {
+  "about": "안전 케이지가 있는 사다리입니다.",
+  "example": "급수탑의 디테일."
+ },
+ "entryStairs": {
+  "about": "난간을 선택할 수 있는 출입 계단입니다.",
+  "example": "집 앞 계단."
+ },
+ "gratingPlatform": {
+  "about": "그레이팅 플랫폼입니다.",
+  "example": "산업 시설 모형의 통로."
+ },
+ "latticeTower": {
+  "about": "격자 철탑 또는 마스트입니다.",
+  "example": "디오라마의 무선 송신탑."
+ },
+ "brick-plate": {
+  "about": "흔한 블록 규격에 맞는 얇은 돌기 플레이트입니다.",
+  "example": "잃어버린 2 × 4 플레이트."
+ },
+ "brick-tile": {
+  "about": "윗면이 매끈한 플레이트입니다.",
+  "example": "블록 모형의 바닥."
+ },
+ "brick-jumper": {
+  "about": "가운데에 돌기가 하나 있는 플레이트입니다.",
+  "example": "부품을 돌기 반 칸 옮기기."
+ },
+ "brick-corner": {
+  "about": "L자 모양 플레이트입니다.",
+  "example": "두 벽을 서로 묶기."
+ },
+ "brick-baseplate": {
+  "about": "그 위에 조립하는 큰 바탕판입니다.",
+  "example": "작은 모형의 바닥."
+ },
+ "brick": {
+  "about": "흔한 돌기 규격의 블록으로, 크기는 자유입니다.",
+  "example": "내 이름이 들어간 블록."
+ },
+ "brick-slope": {
+  "about": "45° 지붕 경사 블록입니다.",
+  "example": "박공지붕."
+ },
+ "brick-slopeFlat": {
+  "about": "완만한 경사 블록입니다.",
+  "example": "완만한 지붕이나 경사로."
+ },
+ "brick-slopeSteep": {
+  "about": "가파른 경사 블록입니다.",
+  "example": "교회 첨탑."
+ },
+ "brick-slopeInverted": {
+  "about": "위로 갈수록 넓어지는 경사 블록입니다.",
+  "example": "돌출창의 내밀린 부분."
+ },
+ "brick-ridge": {
+  "about": "지붕 꼭대기를 덮는 블록입니다.",
+  "example": "지붕 용마루."
+ },
+ "brick-round": {
+  "about": "원형 블록입니다.",
+  "example": "기둥이나 굴뚝."
+ },
+ "brick-roundPlate": {
+  "about": "원형 플레이트입니다.",
+  "example": "램프나 버튼 장식."
+ },
+ "brick-cone": {
+  "about": "원뿔 블록입니다.",
+  "example": "탑 꼭대기."
+ },
+ "brick-arch": {
+  "about": "아치입니다.",
+  "example": "출입문."
+ },
+ "brick-steps": {
+  "about": "블록 형태의 계단입니다.",
+  "example": "문으로 올라가는 계단."
+ },
+ "brick-gutter": {
+  "about": "빗물받이가 있는 블록입니다.",
+  "example": "지붕의 배수 장식."
+ },
+ "brick-figure": {
+  "about": "돌기 위에 세우는 작은 인형입니다.",
+  "example": "모형에 세울 사람."
+ },
+ "brick-movingFigure": {
+  "about": "머리가 돌아가고 팔이 흔들리는 인형입니다.",
+  "example": "손을 흔드는 인형."
+ },
+ "brick-pinHole": {
+  "about": "핀과 축을 끼우는 구멍이 옆면에 뚫린 블록입니다.",
+  "example": "회전 관절."
+ },
+ "brick-large": {
+  "about": "작은 손을 위한 두 배 크기 블록입니다.",
+  "example": "유아용 조립 블록."
+ },
+ "brick-mini": {
+  "about": "절반 크기 블록입니다.",
+  "example": "책상 위의 아주 작은 모형."
+ },
+ "brick-window": {
+  "about": "블록 벽에 끼워 쌓는 창틀입니다.",
+  "example": "집의 창문."
+ },
+ "brick-windowWide": {
+  "about": "더 넓은 창틀입니다.",
+  "example": "가게 진열창."
+ },
+ "brick-door": {
+  "about": "블록 벽용 문틀입니다.",
+  "example": "현관문."
+ },
+ "brick-fence": {
+  "about": "돌기에 끼우는 울타리입니다.",
+  "example": "정원 울타리."
+ },
+ "brick-gear": {
+  "about": "직접 마련한 축에서 도는 이 16개짜리 기어입니다.",
+  "example": "간단한 기어열."
+ },
+ "brick-gearMedium": {
+  "about": "이 24개짜리 기어입니다.",
+  "example": "기어비의 한 단계."
+ },
+ "brick-gearLarge": {
+  "about": "이 40개짜리 기어입니다.",
+  "example": "느린 최종 구동부."
+ },
+ "brick-wheel": {
+  "about": "블록 모형용 바퀴입니다.",
+  "example": "작은 자동차."
+ },
+ "brick-axleHole": {
+  "about": "축을 꽂는 수직 구멍이 있는 플레이트입니다.",
+  "example": "턴테이블의 축받이."
+ },
+ "brick-hinge": {
+  "about": "경첩 플레이트입니다.",
+  "example": "열리는 뚜껑이나 경사로."
+ },
+ "brick-hingeWide": {
+  "about": "더 넓은 경첩 플레이트입니다.",
+  "example": "큰 덮개판."
+ },
+ "brick-studHoles": {
+  "about": "돌기를 받는 구멍을 내 도형에서 파냅니다.",
+  "example": "인형이 블록 위에 자리 잡게 만들기."
+ },
+ "brick-undersideHole": {
+  "about": "속이 빈 밑면을 내 도형에 파냅니다.",
+  "example": "어떤 덩어리든 블록으로 만들기."
+ },
+ "brick-looseStuds": {
+  "about": "도형에 그룹으로 붙이는 낱개 돌기입니다.",
+  "example": "조형한 부품 위의 돌기."
+ }
+}

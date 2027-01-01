@@ -13,8 +13,11 @@ const WAITING_FOR_AN_EXACT_BODY: ReadonlySet<ShapeKind> = new Set<ShapeKind>([
   // None now: picture frame, model house parts, patties and the SKÅDIS hook got theirs from their module's author (19.12.2026).
 ]);
 
-/** Shapes that are no body to export: the ruler measures, a scribble and a sketch are drawn freely. */
-const NO_EXACT_BODY_BY_NATURE: ReadonlySet<ShapeKind> = new Set<ShapeKind>(["ruler", "scribble", "sketch"]);
+/**
+ * Shapes that are no body to export: the ruler measures, a scribble and a sketch are drawn freely. And a lithophane:
+ * it is a photo's relief of a hundred thousand points, a mesh by nature (its stand and its frame are exact).
+ */
+const NO_EXACT_BODY_BY_NATURE: ReadonlySet<ShapeKind> = new Set<ShapeKind>(["ruler", "scribble", "sketch", "lithophane"]);
 
 /**
  * Shapes the STEP export builds by a way of their own, before it asks for their source: a hinge as its two parts

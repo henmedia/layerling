@@ -21,16 +21,17 @@ function body(start: string, end: string) {
 }
 
 describe("the thread insert and magnet pocket tools for several spots", () => {
-  it("stay open on the new group after a hole or a pocket is made, counting them, with no spot picked", () => {
+  it("stay open on the new group after holes or pockets are made, counting every one, with no spot picked", () => {
     const next = body("const nextThreadInsertSpot = useCallback(", "}, []);");
     expect(next).toContain("threadInsertTrianglesRef.current = null;");
-    expect(next).toContain("setThreadInsertTool({ kind: tool.kind, sourceId: bodyId, face: null, busy: false, made: (tool.made ?? 0) + 1 });");
+    expect(next).toContain("setThreadInsertTool({ kind: tool.kind, sourceId: bodyId, face: null, busy: false, made: (tool.made ?? 0) + holes });");
     const magnet = body("const applyMagnetPocket = useCallback(", "}, [magnetPocketSpec,");
     const insert = body("const applyThreadInsert = useCallback(", "}, [threadInsertTool, threadInsertSizeSpec,");
-    for (const apply of [magnet, insert]) {
+    // One step may make several, in a row or in a circle (Discussion #3241).
+    for (const [apply, next] of [[magnet, "nextThreadInsertSpot(tool, group.id, spots.length);"], [insert, "nextThreadInsertSpot(tool, group.id, holes.length);"]]) {
       // Each one is still a step of its own: the tool moves on before the step is committed, never closes on success.
-      expect(apply).toContain("nextThreadInsertSpot(tool, group.id);");
-      expect(apply.indexOf("nextThreadInsertSpot(tool, group.id);")).toBeLessThan(apply.indexOf("commitShapes("));
+      expect(apply).toContain(next);
+      expect(apply.indexOf(next)).toBeLessThan(apply.indexOf("commitShapes("));
       expect(apply).not.toContain("closeThreadInsert();");
     }
   });

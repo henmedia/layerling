@@ -396,15 +396,21 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[燕尾](chapter:threads-and-mechanics#dovetail)
 
+### 分割零件时怎样改变燕尾榫的方向？
+
+在燕尾榫设置里改，而不是转动平面：选择{{ui:split.connectors.dovetail}}后，关闭{{ui:split.dovetailAutoTurn}}，再设置{{ui:split.dovetailTurn}}。0 让榫舌沿长度方向，90 沿横向，中间的角度则转动相应的量。{{ui:split.connectorCount}}决定并排放几条榫舌。旋转整个设计没有用，因为自动方向跟随切割面。
+
+更多：[分割](chapter:solids-and-holes#splitting)
+
 ### 为什么把群组调大时，我的螺纹尺寸保持不变？
 
-位于平板中或周围没有圆壁的螺纹会保持原尺寸，让螺丝依然合适。贴在圆形物体（例如罐子或盖子）壁面上的螺纹，当你把群组在垂直于轴线的两个方向等比例调大时，直径会随它一起变大。螺距保持不变。把两半（罐子和盖子）按同样方式调整大小，它们就能继续旋合。如果想自己设定直径，请打开群组或取消编组，选中螺纹后输入直径。
+位于平板中或周围没有圆壁的螺纹会保持原尺寸，让螺丝依然合适。贴在圆形物体（例如罐子或盖子）壁面上的螺纹，当你把群组在垂直于轴线的两个方向等比例调大时，直径会随它一起变大。螺距保持不变。把两半（罐子和盖子）按同样方式调整大小，它们就能继续旋合。如果想自己设定直径，请打开群组或取消编组，选中螺纹后输入直径。直接切在薄圆环上、没有单独内孔的螺纹孔，也会随圆环一起变大。
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### 为什么我的螺纹孔量出来比输入的尺寸小？
 
-视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。
+视图中螺纹孔上显示的宽度包含孔口的倒角，而倒角比螺纹本身更宽。如果在那里输入 97.5 mm，螺距为 2 mm 的螺纹实际约为 95.3 mm，螺距也会略有变化。请改为在属性面板的{{ui:prop.diameter}}中输入尺寸，孔和与之配合的螺栓都要输入，并让两者的{{ui:prop.pitch}}相同。这样{{ui:prop.clearance}}会加到孔上，使孔变宽，绝不会变窄。如果在螺纹牙尖之间测量，任何螺纹孔都比它的直径窄。如果孔的一端比另一端窄，说明螺纹是锥形的，通常是选过 NPT 管尺寸、之后又改了尺寸而留下的。请在属性中点击{{ui:inspector.threadMakeStraight}}，孔和螺栓都要改。{{ui:prop.clearance}}只对{{ui:thread.bore}}有效：用作孔的{{ui:thread.rod}}没有间隙。
 
 更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，经过包裹、切块或分组的圆柱，以及已经转为网格的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
 
 更多：[形状的设置](chapter:shapes#the-shape-s-settings)
+
+### 转动鼠标滚轮时，零件的尺寸会改变。如何避免？
+
+点击数字框后，只要指针停在该框上，鼠标滚轮就会改变其中的数字；按住 [[Ctrl]] 时步进更小。输入后点击空白处，该框就不再响应。若要长期保护尺寸，请选中零件并点击设置顶部的盾牌图标（{{ui:contextMenu.lockShape}}），或按 [[Ctrl]]+[[Shift]]+[[L]]：零件仍可移动、旋转和分组，但尺寸保持不变。再次点击或按同一快捷键即可解锁。
+
+更多：[选择](chapter:select-and-arrange#selecting)
 
 ### 为什么分组失败？为什么结果有缝隙？
 
@@ -570,6 +582,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[从一个实体中挖出另一个实体](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### 有没有列出全部形状及其设置的清单？
+
+有。[形状目录（PDF）](https://layerling.com/downloads/layerling-shapes-zh-cn.pdf)列出了形状库中的每个形状及其全部设置：初始值、取值范围和作用。它会在每次发布时重新生成。
+
+更多：[全部形状一览](chapter:shapes#all-shapes-at-a-glance)
+
 ### 如何在零件上将徽标凹陷到指定深度？
 
 将徽标（例如草图或导入的 SVG）放在要切入的面前面，比如盖子上方；两者不必接触。先选中徽标，再选中零件，点击 {{ui:editor.tool.punch}}。选择 {{ui:punch.depthLimit}}，设置 {{ui:punch.depth}}（例如 1 毫米），然后点击 {{ui:punch.apply}}：零件上就会出现一个徽标形状的平底凹槽。徽标留在原处；不再需要时可以删除或隐藏。如果凹槽里要嵌入第二种颜色的嵌件，请设置 {{ui:punch.clearance}} 以便装入。
@@ -581,6 +599,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 将每个横截面（肋骨）分别绘制成独立草图或作为 SVG 导入，每个包含一个轮廓。将它们平放堆叠，每个放在沿船体对应的高度上，全部选中（最多十二个），然后点击 {{ui:editor.tool.loftSketches}}。设置中的 {{ui:inspector.loftSmooth}} 会让侧壁以一条平滑曲线穿过所有截面。完成后旋转实体，将船体放平。以后若要修改某个横截面，请用 {{ui:group.edit}} 打开该实体。
 
 更多：[{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersection)
+
+### 怎样把一张图片做成拼图？
+
+把图片作为参考图片放在一块平板上方，点击其卡片上的 {{ui:referenceImage.paint}}。然后选中平板，点击 {{ui:editor.tool.jigsaw}}。颜色会留在拼图块上；需要多种颜色时，请导出为 3MF。
+
+更多：[{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#jigsaw-puzzle)
 
 ### 可以打印形状库吗？
 
@@ -608,6 +632,12 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 更多：[导出](chapter:files-and-saving#exporting)
 
+### 我能设计比打印机热床更大的东西吗？
+
+可以。在{{ui:workspace.title}}的{{ui:workspace.workplane}}中，{{ui:workspace.size}}列表最大可选 2000 × 2000 毫米，{{ui:workspace.width}}和{{ui:workspace.length}}各可输入最多 5000 毫米。要打印时，请先在开始页面该设计的菜单中用{{ui:dashboard.openCopy}}建立副本，因为接下来的步骤会把零件彼此移开。在副本中，于同一位置的{{ui:workspace.printer}}里选择你的打印机：每个打印板就会与它的热床一样大。零件太大时，选中它，用{{ui:editor.tool.split}}中的{{ui:split.modeFit}}切开。然后在不选中任何东西的情况下，点击{{ui:editor.tool.buildPlates}}，再点击栏中的{{ui:plates.arrange}}；打印板放不下的会留在原处，悬在空中的零件选中后按 [[D]] 即可落下。
+
+更多：[打印板](chapter:view-and-workplane#build-plates)
+
 ### 怎样把我的颜色带进切片软件？
 
 导出 3MF。每个实体都保留自己的颜色，涂了多种颜色的实体，其面上带有上色信息。Bambu Studio 和 OrcaSlicer 在打开时会询问这些颜色如何对应到你的耗材。每个实体都以其颜色对应的耗材导入，你可以在切片软件中更改；有多种颜色的实体还会用对应的耗材为其面涂色，这样 OrcaSlicer 以及基于它的切片软件也能带上这些颜色。导出窗口在 {{ui:export.colors.title}} 下列出各颜色，编号顺序就是切片软件把它们设为耗材 1、2、3 … 的顺序：如果打印出来颜色对调了，请检查每个编号对应的耗材。两种几乎一样的颜色仍会成为两种耗材；{{ui:export.colors.merge}} 会把它们合并为一种。
@@ -626,7 +656,7 @@ layerling 的 3MF 不带自己的盘：Bambu Studio 和 OrcaSlicer 只会连同�
 
 ### 我的零件装不到一起。需要多大间隙？
 
-通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。
+通常是 0.2 到 0.4 mm，取决于打印机。配合测试可以测出它：打印带七个孔的小板，找出销子还能在其中转动的最紧的孔，把这个值填为你的打印机间隙。之后新建的盖子、燕尾榫和螺纹都会以它为起点。如果零件在设计中已经套在一起，请在 {{ui:editor.tool.clearance}} 的列表中选中这一对，再点击 {{ui:fitPiece.make}}：只会切出需要配合的部位，成为两个可以先打印的小零件。
 
 更多：[打印机间隙：配合测试](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ layerling 不模拟运动、关节或流动，但您可以逐个位置检查零�
 
 ### 为什么 layerling 说某个部件放不进打印机？
 
-该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。
+该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。如果不想看到该提示，请点击其中的 {{ui:status.bedOverhangOff}}。
 
 更多：[部件放不下时](chapter:printing#when-something-does-not-fit)
 

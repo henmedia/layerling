@@ -415,7 +415,7 @@ function polygonRound(radius: number, sides = 192, cx = 0, cy = 0, hole = false)
 
 describe("a screw lid (Discussion #1393)", () => {
   it("is a fifth kind of lid, taken in any case, and the push-in lid stays the one to begin with", () => {
-    expect(LID_TYPES).toEqual(["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "slide", "slideOver"]);
+    expect(LID_TYPES).toEqual(["plug", "cap", "both", "flat", "screw", "screwIn", "bayonet", "bayonetIn", "slide", "slideOver"]);
     expect(normalizeLidOptions({ type: " Screw " }).type).toBe("screw");
     expect(normalizeLidOptions().type).toBe("plug");
   });
@@ -824,6 +824,27 @@ describe("a screw lid or a bayonet lid on a rim that is rounded or chamfered (Di
     expect(bayonetPlan(roundedRim(fillet(3), () => 0, 30, 4), bayonet(), 50, 41.5, 49.83)).toEqual({ error: { code: "bayonetRimRound", height: 8 } });
     expect("error" in bayonetPlan(roundedRim(() => 0, () => 0, 30, 4), bayonet(), 50, 41.5, 49.83)).toBe(false);
     expect(bayonetPlan(roundedRim((z) => -Math.max(0, (z - 47) / 3)), bayonet(), 50, 0, 49.7)).toEqual({ error: { code: "bayonetNotRound" } });
+  });
+});
+
+describe("a bayonet lid inside the opening (Discussion #3267)", () => {
+  it("is a kind beside the bayonet cap, takes its lugs, and nothing that only a cap or a pushed-in lid takes", () => {
+    const inside = normalizeLidOptions({ type: "BayonetIn", bayonetLugs: 4, bayonetTurn: 90 });
+    expect(inside).toMatchObject({ type: "bayonetIn", bayonetLugs: 4, bayonetTurn: 90, bayonetDepth: 8 });
+    expect([lidTakesExtras, lidTakesMagnets, lidHandleFits, lidTetherFits, lidFlipTopFits, lidFlushBaseFits, lidOpenThroughFits].map((fits) => fits(inside))).toEqual(Array(7).fill(false));
+  });
+
+  it("says what is wrong in the opening's and the plug's words, not the cap's", () => {
+    const said = [
+      lidErrorMessage({ code: "bayonetInNotRound" }), lidErrorMessage({ code: "bayonetInNoRoom" }), lidErrorMessage({ code: "bayonetInShallow", height: 8 }),
+      lidErrorMessage({ code: "bayonetInShort", depth: 4.2 }), lidErrorMessage({ code: "bayonetInRimRound", height: 8 }),
+    ];
+    for (const text of said) {
+      expect(text).toMatch(/opening|plug/);
+      expect(text).not.toMatch(/\bcap\b|\{/);
+    }
+    expect(said[2]).toContain("8 mm");
+    expect(said[3]).toContain("4.2 mm");
   });
 });
 

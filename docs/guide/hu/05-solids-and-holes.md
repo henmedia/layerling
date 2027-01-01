@@ -60,7 +60,7 @@ Ha egy csoportot hosszabbra, szélesebbre vagy magasabbra veszel, a részei vele
 
 Egy lap, amelyben minden saroktól 5 mm-re van egy lyuk és középen egy horony, 40 mm-rel meghosszabbítva tehát kerek lyukakat tart meg a sarkoktól 5 mm-re, és a horony középen marad. Nincs mögötte kényszermegoldó, és semmit sem kell részenként beállítani: minden részre ugyanaz a szabály érvényes, így előre tudod, mi fog történni. Egy elforgatott rész azzal a dobozzal számít, amelyet a csoportban elfoglal, és elforgatva marad; a csoporton belüli csoport egy résznek számít. Ha egy ilyen belső csoport azért nyúlik meg, mert átér az egészen, benne ugyanez a szabály érvényes, így az együtt csoportosított furatok is kerekek maradnak. Amíg egy fogantyút húzol, a csoport egészében nyúlik; amikor elengeded, újraépül, ugyanabban a visszavonási lépésben. Ha a csoport kisebb lesz annál, amire egy résznek a távolságával együtt szüksége van, az a rész a korábbiakhoz hasonlóan vele együtt zsugorodik, és egy üzenet szól róla. A tükrözött, elvékonyított vagy csavart csoport, valamint a saját lekerekítéssel, élletöréssel vagy textúrával rendelkező csoport mindig mindent megnyújt. Ha egy már megnyújtott csoporthoz választod ezt a beállítást, a részei azonnal újra elrendeződnek.
 
-Az átméretezett csoportban lévő menetek saját szabályt követnek, akár nyúlik a csoport, akár megtartja az elemeit. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő vagy csökken a testtel, ha a tengelyre merőleges mindkét irány egyformán változik. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Egy lapban vagy ilyen kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen.
+Az átméretezett csoportban lévő menetek saját szabályt követnek, akár nyúlik a csoport, akár megtartja az elemeit. Egy kerek test, például tégely vagy fedél falán ülő menet átmérője együtt nő vagy csökken a testtel, ha a tengelyre merőleges mindkét irány egyformán változik. A menetemelkedés változatlan marad. Méretezd át mindkét felet (a tégelyt és a fedelet) egyformán, hogy továbbra is illeszkedjenek. Egy lapban vagy ilyen kerek fal nélkül álló menet megtartja a méretét, hogy a csavar továbbra is illeszkedjen. A vékony kerek gyűrűbe közvetlenül, saját furat nélkül vágott menetes furat is együtt nő a gyűrűvel.
 
 ![Egy lap, amelyben minden saroktól 5 mm-re van egy lyuk és középen egy horony, a „Lyukak és kis részek megtartása” beállítással 40 mm-rel meghosszabbítva: a lyukak még mindig kerekek és 5 mm-re vannak a sarkoktól, a horony még mindig középen van.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ A(z) {{ui:editor.tool.blend}} lágyan egymásba folyatja a kijelölt alakzatokat
 ![Gömb egy oszlopon, lapon állva, összeolvasztva: az átmenetek lágyak, a lap élei élesek maradnak.](shot:blend)
 
 Az {{ui:editor.tool.adapter}} két testet köt össze egy harmadikkal: jelölj ki kettőt, amelyek között van hely, és egy új test fut az egyik végének körvonalától a másik végének körvonaláig. Kerek csonk szögletes csatornára, fogaskerék tengelyre, amelynek fogai az adapterben folytatódnak, ív egy felső laptól egy oldalig. A(z) {{ui:editor.tool.hull}} eszköztől eltérően nem burkolja be a kettőt: változatlanok maradnak, és az adapter önálló test. Az ablak megkeresi az egymás felé néző két véget, és megmutatja az adaptert, mielőtt létrehoznád; testenként másik oldal is választható. Ha közvetlenül a modellen választanál oldalt, nyomd meg a(z) {{ui:adapter.pick}} gombot, és kattints az oldalra bármelyik testen; a ferde vagy kerek felület a hozzá legközelebbi oldalt veszi. Belül kitöltött, falas átjárója van ({{ui:adapter.inside.wall}}), vagy az egyik test nyílásától a másik nyílásáig vezető átjárója ({{ui:adapter.inside.openings}}). A(z) {{ui:adapter.smooth}} az egyenes falakból íveket csinál, a(z) {{ui:adapter.reach}} pedig a testek belsejében kezdi az adaptert, kerekített végeknél, vagy hogy egy későbbi csoport jól összekösse őket. A(z) {{ui:adapter.keepSize}} egy íven vezeti az adaptert, és a kanyarban ugyanolyan vastagon tartja, mint a végein, csőhöz vagy tömlőhöz; enélkül a ferde vagy hajlított szakasz elvékonyodik. Két különböző vég között a méret ilyenkor egyenletesen változik. A burokhoz hasonlóan az adapter is háló, ezért a kerek formákon lapok látszanak.
+
+Az adapter vége rá is tolható a testére, így az adapter újra levehető. Válaszd minden testnél ezt: {{ui:adapter.join.plug}} vagy {{ui:adapter.join.sleeve}}. A csap a test nyílásába megy, a hüvely a külsejére, és mindkettő az ottani körvonalat követi, akár kerek, akár nem. {{ui:adapter.joinDepth}}: kezdetben 10 mm, {{ui:adapter.joinGap}}: oldalanként 0,2 mm, vagy a nyomtatód játéka, ha már megmérted az illesztési próbával. A testnek ezen a mélységen végig meg kell tartania a szélességét; az ablak szól, ahol nem így van.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ A felek egyszerű hálók: az olyan beállítások, mint egy henger oldalszáma 
 A csoport kivétel: csatlakozók nélkül kettévágva két csoport lesz belőle. Az a rész, amelyen a sík áthalad, kettévágódik és hálóvá válik, a többi változatlanul a maga oldalára kerül, a csoportnak az a furata pedig, amelyen a sík áthalad, egészben mindkét félbe bekerül, így ugyanaz a kerek furat marad. A(z) {{ui:editor.tool.ungroup}} visszaadja mindkét fél részeit. Csatlakozókkal a csoport egyetlen testként vágódik el, ahogy a burok, a metszet, az átmenet és az olyan csoport is, amely tükrözött vagy deformált, illetve saját lekerekítése, letörése, textúrája vagy feltekerése van.
 
 Egy importált hálónak zárt felület kell ahhoz, hogy kettévágható, csoportosítható vagy kivágható legyen. Ha nyílások vannak rajta, például egy figura nyitva hagyott szemei vagy egy szkennelés repedése, a layerling előbb sík fedéllel lezárja őket, és megmondja, hányat zárt le. A kis nyílásokat és a bármekkora sík nyílásokat lezárja; egy nagy, hajló peremű nyílást rád hagy, és az üzenet ezt jelzi. Zárd le abban a programban, amelyből a modell származik, vagy egy hálójavító eszközzel, és importáld újra.
+
+## Kirakó
+
+A {{ui:editor.section.splitShape}} területen lévő {{ui:editor.tool.jigsaw}} egy lapos testet vág kirakódarabokra. A test körvonala bármilyen lehet: egy lap, egy szív, egy névtábla, egy importált rajz. A rá festett kép, amelyet egy mintakép kártyáján a {{ui:referenceImage.paint}} gombbal viszel fel, valamint a kiemelkedő és a bevésett betűk a darabokon maradnak, és megmaradnak a test lyukai is.
+
+![Kirakódarabokra vágott kék lap kiemelkedő szívvel, mellette a tálcája, az aljába vésett vágásokkal.](shot:jigsaw-puzzle)
+
+Jelöld ki a testet (több rész egyesül, a bennük lévő lyukak kivonódnak), és kattints a {{ui:editor.tool.jigsaw}} gombra. A testen fehér vonalak mutatják, hol lesz elvágva, és minden beállítást követnek:
+
+- {{ui:jigsaw.columns}} és {{ui:jigsaw.rows}}: hány darab legyen. Alatta az ablak kiírja, mekkora egy-egy darab. Ha a test nem téglalap, a szélén néhány hely túl kicsi lenne önálló darabnak; ezek a szomszédjukhoz kerülnek, így egy szív néhány darabbal kevesebből áll, mint egy lap.
+- {{ui:jigsaw.play}}: a rés minden darab körül, kezdetben 0,2 mm. Ha a nyomtatód hézagát megmérted az illesztési próbával (a nyomtatásról szóló fejezetben), ebből indul.
+- {{ui:jigsaw.tabShape}} és {{ui:jigsaw.tabSize}}: a {{ui:jigsaw.tabShape.round}} a klasszikus gömbölyű fül, a {{ui:jigsaw.tabShape.wide}} laposabb és szélesebb, a {{ui:jigsaw.tabShape.angular}} olyan, mint egy gyerekszobai puzzle-szőnyeg. Minden fül feje szélesebb a nyakánál, ezért a darabok egymásba kapaszkodnak. Ha egy fül túl közel kerülne a szélhez, egy lyukhoz vagy egy másik fülhöz, félrehúzódik, vagy magától kisebb lesz.
+- {{ui:jigsaw.irregular}}: 0-nál minden vágás egyenes, és a darabok hasonlítanak egymásra; minél nagyobb az érték, annál egyértelműbb, hogy minden darabnak csak egy helye van.
+- A {{ui:jigsaw.another}} újrakeveri a vágásokat. A {{ui:jigsaw.seed}} alatti szám ugyanazt a kirakót hozza vissza.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} a darabok úgy maradnak, ahogy a kész kirakóban fekszenek; a köztük lévő résnek köszönhetően így egyszerre kinyomtathatod mindet. {{ui:jigsaw.result.apart}} minden darab magában fekszik, és {{ui:jigsaw.spread}} adja meg, milyen messze egymástól.
+- A {{ui:jigsaw.numbers}} minden darab aljába számot vés, ami sokat segít, ha a kirakón nincs kép.
+- A {{ui:jigsaw.tray}} peremes tálcát tesz a kirakó mellé. A {{ui:jigsaw.trayLines}} bekapcsolásával a tálca alján látszik, melyik darab hová kerül; ez a kisgyerekeknek nagy segítség.
+
+A {{ui:jigsaw.apply}} a test helyére teszi a darabokat, egy kötegben. A {{ui:editor.tool.ungroup}} után egyenként is mozgathatod őket, és egyetlen visszavonás visszahozza a testet. A tálca önálló test. Az álló vagy elforgatva fekvő testet is a lapos oldalára merőlegesen vágja el.
+
+Ha a test pontos, minden darab is pontos CAD-test: sík és íves falakkal kerül a STEP-fájlba, és lekerekíthető, letörhető. Egy importált háló, például egy STL darabjai hálók maradnak, ahogy az a tálca is, amelynek az alján 60-nál több darab vágásai vannak. Nagyjából 120 darabtól a vágás eltart egy ideig; legfeljebb 400 darab lehet.
+
+> **Tipp:** Előbb nyomtass ki egy kis, 2 × 2 darabos kirakót, és nézd meg, illik-e a hézag a nyomtatódhoz. Ha a darabok csak alul ragadnak össze, az első réteg szétterült: kapcsold be a szeletelődben az elefántláb-kompenzációt. A 3–4 mm vastag lap kellemesen fekszik a kézben.
+
+> **Gyerekek:** A kis darabok nem valók 3 év alatti gyerekeknek, mert lenyelhetik őket. Ami átfér egy vécépapír-guriga papírhengerén, az túl kicsi nekik.
 
 ## Részek szétválasztása
 

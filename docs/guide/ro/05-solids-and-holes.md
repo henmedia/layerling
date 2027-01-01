@@ -60,7 +60,7 @@ Când un grup este făcut mai lung, mai lat sau mai înalt, părțile lui se în
 
 Astfel, o placă cu o gaură la 5 mm de fiecare colț și un canal la mijloc, mărită cu 40 mm în lungime, își păstrează găurile rotunde și la 5 mm de colțuri, iar canalul rămâne la mijloc. În spate nu există niciun solver și nimic de configurat parte cu parte: aceeași regulă este valabilă pentru fiecare parte, deci poți ști dinainte ce se va întâmpla. O parte rotită se ia în calcul cu cutia pe care o ocupă în grup și rămâne rotită; un grup din interiorul grupului se ia în calcul ca o singură parte. Când un astfel de grup interior se întinde, pentru că se întinde pe tot grupul, aceeași regulă este valabilă înăuntrul lui, deci și găurile grupate împreună rămân rotunde. Cât timp tragi de un mâner, grupul se întinde ca întreg; când dai drumul, este reconstruit, în același pas de anulare. Dacă este făcut mai mic decât are nevoie o parte cu distanța ei, acea parte se micșorează odată cu grupul, ca înainte, iar un mesaj te anunță. Un grup oglindit, conic sau răsucit, și unul cu rotunjiri, teșituri sau o textură proprie, își întinde întotdeauna toate părțile. Dacă setarea este aleasă pentru un grup care este deja întins, ea își reașază imediat părțile.
 
-Filetele dintr-un grup redimensionat urmează o regulă proprie, fie că grupul se întinde, fie că își păstrează piesele. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește sau scade în diametru odată cu corpul atunci când ambele direcții transversale pe axă se schimbă la fel. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Un filet într-o placă sau fără un astfel de perete rotund își păstrează mărimea, ca șurubul să se potrivească în continuare.
+Filetele dintr-un grup redimensionat urmează o regulă proprie, fie că grupul se întinde, fie că își păstrează piesele. Un filet aflat pe peretele unui corp rotund, cum ar fi un borcan sau un capac, crește sau scade în diametru odată cu corpul atunci când ambele direcții transversale pe axă se schimbă la fel. Pasul rămâne același. Redimensionează ambele jumătăți (borcanul și capacul) la fel, ca să se potrivească în continuare. Un filet într-o placă sau fără un astfel de perete rotund își păstrează mărimea, ca șurubul să se potrivească în continuare. O gaură filetată tăiată direct într-un inel rotund și subțire, fără alezaj propriu, crește și ea odată cu inelul.
 
 ![O placă cu o gaură la 5 mm de fiecare colț și un canal la mijloc, mărită cu 40 mm în lungime cu Păstrează găurile și piesele mici: găurile sunt încă rotunde și la 5 mm de colțuri, canalul este încă la mijloc.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Uneori piesele trebuie doar să rămână împreună, fără să devină una sin
 ![O bilă pe un stâlp pe o placă, contopite: trecerile sunt line, muchiile plăcii rămân ascuțite.](shot:blend)
 
 {{ui:editor.tool.adapter}} unește două corpuri printr-un al treilea: selectează două cu loc între ele, iar un corp nou merge de la conturul capătului unuia la conturul capătului celuilalt. Un racord rotund pe un canal pătrat, o roată dințată pe un arbore ai cărei dinți continuă în adaptor, un cot de la o față de sus la o latură. Spre deosebire de {{ui:editor.tool.hull}}, nu le învelește: ele rămân cum sunt, iar adaptorul este un corp separat. Fereastra găsește cele două capete aflate față în față și arată adaptorul înainte să-l creezi; pentru fiecare corp se poate alege și altă parte. Ca să alegi o parte direct pe model, apasă {{ui:adapter.pick}} și fă clic pe acea parte a unuia dintre cele două corpuri; o față înclinată sau rotundă ia partea cea mai apropiată. În interior este umplut, are o trecere cu perete ({{ui:adapter.inside.wall}}) sau o trecere de la deschiderea unui corp la deschiderea celuilalt ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} transformă pereții drepți în curbe, iar {{ui:adapter.reach}} lasă adaptorul să înceapă în interiorul corpurilor, pentru capete rotunjite sau pentru ca un grup ulterior să le unească bine. {{ui:adapter.keepSize}} duce adaptorul de-a lungul unei curbe și îl păstrează la fel de gros în cot ca la capete, pentru o țeavă sau un furtun; fără aceasta, o porțiune înclinată sau curbată devine mai subțire. Între două capete diferite, mărimea se schimbă atunci uniform. Ca și învelișul convex, adaptorul este o plasă, deci formele rotunde au fațete.
+
+Un capăt se poate și împinge pe corpul lui, astfel încât adaptorul să se poată scoate din nou. Alege pentru fiecare corp {{ui:adapter.join.plug}} sau {{ui:adapter.join.sleeve}}: cepul intră în deschiderea corpului, manșonul trece peste exteriorul lui, iar amândouă urmează conturul de acolo, rotund sau nu. {{ui:adapter.joinDepth}} este la început 10 mm, {{ui:adapter.joinGap}} 0,2 mm pe fiecare parte, sau jocul imprimantei tale după ce l-ai măsurat cu testul de potrivire. Corpul trebuie să își păstreze lățimea pe această adâncime; fereastra îți spune unde nu este așa.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Jumătățile sunt plase simple: setări precum laturile unui cilindru sau liter
 Un grup este excepția: divizat fără conectori, devine două grupuri. O parte pe care o intersectează planul este tăiată și devine plasă, fiecare altă parte merge pe latura ei așa cum este, iar o gaură a grupului pe care o intersectează planul intră întreagă în ambele jumătăți, așa că rămâne gaura rotundă care era. {{ui:editor.tool.ungroup}} redă părțile fiecărei jumătăți. Cu conectori, un grup este tăiat ca un singur corp, la fel ca o anvelopă, o intersecție, un loft și un grup care este oglindit, deformat sau are rotunjiri, teșituri, o textură ori o înfășurare proprie.
 
 O plasă importată are nevoie de o suprafață închisă pentru a fi divizată, grupată sau tăiată. Dacă are deschideri, cum ar fi ochii unei figurine lăsați deschiși sau o fisură dintr-o scanare, layerling le închide mai întâi cu un capac plat și spune câte a închis. Închide deschiderile mici și pe cele plate de orice mărime; o deschidere mare al cărei contur se curbează îți este lăsată ție, iar mesajul spune asta. Închide-o în programul din care provine modelul sau cu o unealtă de reparare a plaselor și importă din nou.
+
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} din zona {{ui:editor.section.splitShape}} taie un corp plat în piesele unui puzzle. Corpul poate avea orice contur: o placă, o inimă, o plăcuță cu nume, un desen importat de tine. O imagine pictată pe el, cu {{ui:referenceImage.paint}} de pe cardul unei imagini de referință, și literele în relief sau gravate rămân pe piese, la fel și găurile din corp.
+
+![O placă albastră cu o inimă în relief, tăiată în piese de puzzle, iar lângă ea tava cu tăieturile desenate pe fund.](shot:jigsaw-puzzle)
+
+Selectează corpul (mai multe corpuri sunt unite, găurile dintre ele sunt tăiate) și fă clic pe {{ui:editor.tool.jigsaw}}. Liniile albe de pe corp arată pe unde va fi tăiat și se schimbă cu fiecare setare:
+
+- {{ui:jigsaw.columns}} și {{ui:jigsaw.rows}}: câte piese sunt. Dedesubt, fereastra spune cât de mare este fiecare. La un corp care nu este dreptunghi, unele locuri de la margine ar fi prea mici pentru o piesă proprie; ele sunt unite cu o piesă vecină, așa că o inimă are câteva piese mai puțin decât o placă.
+- {{ui:jigsaw.play}}: spațiul din jurul fiecărei piese, 0,2 mm la început. După ce ai măsurat jocul imprimantei tale cu testul de potrivire (în capitolul despre printare), pornește de la acesta.
+- {{ui:jigsaw.tabShape}} și {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} are capul clasic, {{ui:jigsaw.tabShape.wide}} este mai joasă și mai largă, {{ui:jigsaw.tabShape.angular}} arată ca la un covoraș puzzle pentru copii. Fiecare cap este mai lat decât gâtul lui, așa că piesele se țin una de alta. Unde o îmbinare ar ajunge prea aproape de margine, de o gaură sau de altă îmbinare, se dă la o parte sau se micșorează singură.
+- {{ui:jigsaw.irregular}}: la 0, toate tăieturile sunt drepte și piesele seamănă între ele; cu cât valoarea e mai mare, cu atât e mai clar că fiecare piesă are un singur loc.
+- {{ui:jigsaw.another}} desenează tăieturile din nou. Cu numărul de la {{ui:jigsaw.seed}} revine același puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} lasă piesele ca în puzzle-ul terminat. Datorită spațiului dintre ele, le poți printa așa pe toate deodată. {{ui:jigsaw.result.apart}} așază fiecare piesă la distanță de celelalte, iar {{ui:jigsaw.spread}} spune cât de departe.
+- {{ui:jigsaw.numbers}} gravează un număr dedesubtul fiecărei piese, ceea ce ajută la un puzzle fără imagine.
+- {{ui:jigsaw.tray}} adaugă lângă puzzle o tavă cu margine. Cu {{ui:jigsaw.trayLines}}, fundul ei arată unde vine fiecare piesă, ceea ce îi ajută pe cei mici.
+
+{{ui:jigsaw.apply}} pune piesele în locul corpului, într-un pachet; cu {{ui:editor.tool.ungroup}} poți muta piesele una câte una, iar o singură anulare aduce corpul înapoi. Tava este un corp separat. Un corp care stă în picioare sau este rotit este tăiat tot perpendicular pe fața lui plată.
+
+Dacă corpul este exact, și fiecare piesă este un corp CAD exact: ajunge într-un fișier STEP cu pereți plani și curbi și acceptă rotunjiri și teșituri. Piesele unei plase importate, de exemplu dintr-un STL, rămân plase, la fel și o tavă care are pe fund tăieturile a peste 60 de piese. De la aproximativ 120 de piese, tăierea durează ceva timp; maximul este 400.
+
+> **Sfat:** Printează mai întâi un puzzle mic, de 2 × 2 piese, și vezi dacă jocul se potrivește imprimantei tale. Dacă piesele se lipesc doar jos, primul strat s-a întins: activează în slicer compensarea pentru „picior de elefant”. O placă groasă de 3–4 mm stă bine în mână.
+
+> **Copii:** Piesele mici nu sunt pentru copii sub 3 ani, care le-ar putea înghiți. Tot ce trece prin tubul de carton al unui sul de hârtie igienică este prea mic pentru ei.
 
 ## Separarea pieselor
 

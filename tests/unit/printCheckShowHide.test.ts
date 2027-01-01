@@ -12,7 +12,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 (globalThis as { ResizeObserver?: unknown }).ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} };
 
-const seen = vi.hoisted(() => ({ view: null as unknown, tools: null as unknown, result: null as unknown }));
+const seen = vi.hoisted(() => ({ view: null as unknown, tools: null as unknown, result: null as unknown, source: [] as string[] }));
 type ViewProps = {
   shapes: WorkplaneShape[]; selectedIds: string[]; showOverhangs: boolean;
   printCheckView: { thin: readonly number[] | null; focus: object | null; request: number } | null;
@@ -22,7 +22,7 @@ const view = () => seen.view as ViewProps;
 const tools = () => seen.tools as { onPrintCheck: () => void; onToggleOverhangs: () => void };
 vi.mock("@/components/workplane/SecondaryToolbar", async (original) => ({ ...(await original<object>()), SecondaryToolbar: (props: unknown) => { seen.tools = props; return null; } }));
 vi.mock("@/components/WorkplaneViewport", async (original) => ({ ...(await original<object>()), WorkplaneViewport: (props: unknown) => { seen.view = props; return null; } }));
-vi.mock("@/lib/geometryWorker", async (original) => ({ ...(await original<object>()), checkPrintOffThread: async () => seen.result }));
+vi.mock("@/lib/geometryWorker", async (original) => ({ ...(await original<object>()), checkPrintOffThread: async (source: { id: string }[]) => { seen.source = source.map(({ id }) => id); return seen.result; } }));
 
 const box = { min: [0, 0, 0] as [number, number, number], max: [10, 10, 10] as [number, number, number] };
 const piece = (id: string, patch: Partial<PrintCheckPiece>): PrintCheckPiece => ({
@@ -181,5 +181,22 @@ describe("the print check's Show and Hide in the editor", () => {
     expect(labels()[3]).toBe("Show");
     await escape();
     expect(view().showOverhangs).toBe(false);
+  });
+
+  it("checks a selection with the loose holes round it, and says when one of them moved (PR #3187)", async () => {
+    await open();
+    await act(async () => view().onUpdateShape("lid", { hole: true }));
+    await act(async () => view().onSelectShape("tray"));
+    await settle();
+    await openCheck();
+    expect(seen.source).toEqual(["tray", "lid"]);
+    expect(container.querySelector(".clearance-stale")).toBeNull();
+    // Another body is none of the selection's business, a loose hole is.
+    await act(async () => view().onUpdateShape("ball", { x: 90 }));
+    await settle();
+    expect(container.querySelector(".clearance-stale")).toBeNull();
+    await act(async () => view().onUpdateShape("lid", { x: 5 }));
+    await settle();
+    expect(container.querySelector(".clearance-stale")).not.toBeNull();
   });
 });

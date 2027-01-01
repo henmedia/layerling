@@ -532,6 +532,15 @@ export function pulleyFromSize(
     const outside = (size.width as number) - 2 * rim;
     const belt = PULLEY_BELTS[measures.groove];
     teeth = normalizePulleyTeeth((Math.PI * (outside + belt.drop)) / belt.pitch, measures.groove);
+    if (belt.chordal) {
+      // HTD 8M's chordal addition at 28-33 teeth shifts those outside diameters; pick the closest tooth count.
+      let bestError = Math.abs(pulleyOutsideDiameter(teeth, measures.groove) - outside);
+      for (const delta of [-1, 1]) {
+        const candidate = normalizePulleyTeeth(teeth + delta, measures.groove);
+        const error = Math.abs(pulleyOutsideDiameter(candidate, measures.groove) - outside);
+        if (error < bestError) { bestError = error; teeth = candidate; }
+      }
+    }
   }
   let beltWidth = measures.beltWidth;
   if (Number.isFinite(size.height) && Math.abs((size.height as number) - measures.height) > 1e-6) {

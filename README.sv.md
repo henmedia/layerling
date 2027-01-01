@@ -51,19 +51,21 @@ Du kan också **köra det själv**: installera det som en app (då startar det u
 - **Klart att använda** – över hundra former och verktyg, alla i dina mått:
   - **Förvaring:** Gridfinity-lådor och bottenplattor, krokar, lådor och muggar för hålskivor med avlånga hål, openGrid, French cleat, verktygsinsatser från ett foto.
   - **Kapslingar och elektronik:** Raspberry Pi och andra kort, öppningar för USB-, HDMI- och nätverksuttag, fläktar, stegmotorer, skruvtorn, snäpplås, lock, hålmönster.
-  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
-  - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pepparkaksformar och gjutformar.
+  - **Mekanik:** gängor, skruvar och muttrar, kugghjul, remskivor, lager, fjädrar, gångjärn, kabelkedjor, balkar och spårprofiler.
+  - **Lek och pyssel:** byggklossar som passar dem du redan har, med figurer, kulbanor, flexifigurer, pussel, pepparkaksformar och gjutformar.
   - **Modellbygge:** dörrar, fönster, tak, trappor och tegelmurar.
   - **Dekoration och skyltar:** vaser, lampskärmar, tavelramar, ädelstenar, ytstrukturer, namnskyltar, QR-koder, punktskrift.
 - **Börja med enkla former** – dra former till byggplattan, gör dem till hål, gruppera, rikta in, fäst mot andra delar, Alt-dra för en kopia. Skriv in exakta mått och positioner när du behöver dem, lägg arbetsytan på valfri yta, sätt ner former på lutande ytor. Mappar håller ordning i en lång objektlista.
 - **Finputsa kanterna** – fasa eller runda av valfri kant, runda den konkavt eller med två olika mått, lägg en profillist längs den och ändra eller ta bort den senare. Geometrin förblir exakt.
 - **Rita och forma** – skisser med exakta längder och vinklar, extruderade, roterade, svepta eller loftade till kroppar; ett foto spårat till linjer. Gröp ur en kropp till en jämn vägg, dela eller sträck den vid ett plan, förskjut, stansa, hölje, smält ihop, adapter, snitt.
-- **Delar som passar ihop** – gängor (metriska, UNC/UNF/UNEF/8-UN, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2/HTD/T5/AT5-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut.
+- **Delar som passar ihop** – gängor (metriska, UNC/UNF/UNEF/8-UN, G och NPT), skruvar, muttrar och gängade hål, hål för värmeinsatser och magneter, lock som snäpper, låser fast eller tätar med en packning, gångjärn och kabelkedjor som skrivs ut färdiga, kugghjul (inklusive snäckskruvar och globoidsnäckhjul), GT2/HTD/T5/AT5-, V-spår- och linskivor (med valfria tryckringar eller kullagersäten) samt en kontroll av spelrum innan du skriver ut, med en liten provbit att skriva ut först.
 - **Skriv ut med bra resultat** – fler än 230 skrivarplattor, flera plattor per design, markerade överhäng, en utskriftskontroll som hittar tunna väggar och svävande delar, stödribbor och färgmålning för flerfärgsutskrifter.
-- **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF. Spara ett varv av din modell som video eller animerad GIF att visa upp.
+- **Filer in, filer ut** – importera STL, OBJ, 3MF, STEP, SVG och DXF, och gör ett nedladdat nät till en exakt kropp. Exportera STL, 3MF och OBJ med färger, STEP, SVG, DXF och en ritning i skala 1:1 som PDF. Spara ett varv av din modell som video eller animerad GIF att visa upp, om du vill med delarna isärdragna.
 - **Ditt sätt att arbeta** – 28 språk, millimeter eller tum, musknappar som i din slicer, 3D-mus, surfplatta och penna, kommandosökning (Ctrl+K), egna tangenter och eget verktygsfält samt ett enkelt läge för lektioner.
 
 **[Allt layerling kan göra](https://layerling.com/guide/sv/features.html)** – den fullständiga listan, med alla alternativ, i användarhandboken.
+
+**[Alla former och deras inställningar (PDF)](https://layerling.com/downloads/layerling-shapes-sv.pdf)** – varje form i biblioteket med varje inställning, dess område och vad den gör.
 
 > **En AI kan bygga tillsammans med dig.** layerling skickar med en MCP-server: Claude, Codex, Antigravity och andra AI-klienter ser din öppna
 > redigerare och bygger i den medan du tittar på – lägger till former, ändrar mått, rundar kanter, läser av scenen. Det körs på en kopia

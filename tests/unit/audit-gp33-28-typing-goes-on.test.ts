@@ -110,6 +110,6 @@ describe("gp33-28: a press beside a field in the view goes on with the typing", 
     const cards = source("ViewportOverlays.tsx").split(/className="note-card(?= point-card|")/).slice(1);
     expect(cards.length).toBeGreaterThanOrEqual(2);
     for (const card of cards) expect(card.slice(0, card.indexOf(">\n"))).toContain("onMouseDown={keepTypingOnPress}");
-    expect(source("TransformOverlay.tsx")).toMatch(/className="rotation-edit"[^>]*?[\s\S]{0,260}onMouseDown=\{keepTypingOnPress\}/);
+    expect(source("TransformOverlay.tsx")).toMatch(/className=\{`rotation-edit [^>]*?[\s\S]{0,360}onMouseDown=\{keepTypingOnPress\}/);
   });
 });

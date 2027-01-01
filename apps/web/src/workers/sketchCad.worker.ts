@@ -16,6 +16,7 @@ import { buildSweptSketchSolid } from "@/lib/cadSketchSweep";
 import { buildSketchLoftSolid } from "@/lib/cadSketchLoft";
 import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
 import { cableTagSolid } from "@/lib/tagCableOffset";
+import { buildPrismStackSolid } from "@/lib/cadPrismStack";
 import { buildMessage } from "@/lib/buildStamp";
 import { meshTreatedBody } from "@/lib/cadMeshAccuracy";
 import { fromBrepSafe } from "@/lib/cadBrepSafety";
@@ -99,7 +100,9 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
       return;
     }
     let result: ShapeHandle;
-    if (request.loft) {
+    if (request.prisms) {
+      result = buildPrismStackSolid(cad, request.prisms, request.volume);
+    } else if (request.loft) {
       result = buildSketchLoftSolid(cad, request.loft.sections, request.loft.smooth);
     } else if (request.revolve) {
       result = buildRevolvedSketchSolid(cad, request.profile, request.revolve.startAngle, request.revolve.sweepAngle);
@@ -119,12 +122,12 @@ async function handleRequest(event: MessageEvent<SketchCadBuildRequest>) {
       const pulledUp = (height: number) => buildExtrudedSketchSolid(cad!, regions, height);
       result = request.cable ? cableTagSolid(cad, pulledUp, request.cable.cut, request.cable.bounds) : pulledUp(request.height);
     }
-    if (request.topChamfer && !request.revolve && !request.sweep && !request.loft) {
+    if (request.topChamfer && !request.revolve && !request.sweep && !request.loft && !request.prisms) {
       const chamfered = chamferTopEdges(cad, result, request.height, request.topChamfer);
       if (!chamfered) throw new Error(SKETCH_EDGE_FAILED);
       result = chamfered;
     }
-    const deflection = request.revolve ? sketchRevolveCadDeflection(request.profile, request.revolve.smoothness) : sketchCadDeflection(request.profile);
+    const deflection = request.deflection ?? (request.revolve ? sketchRevolveCadDeflection(request.profile, request.revolve.smoothness) : sketchCadDeflection(request.profile));
     // Written before the meshing: the kernel keeps the triangles on the shape and would write them into the stored
     // text too (a circle extruded: 965 bytes bare, 22 880 with its mesh), and a body stored with them can restore as
     // "not valid" for a later treatment (#215).

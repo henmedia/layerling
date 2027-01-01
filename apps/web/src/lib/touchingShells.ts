@@ -20,6 +20,12 @@ export function drawnMeshVolume({ vertices, faces }: Pick<MeshData, "vertices" |
   return sum / 6;
 }
 
+/** How much of its volume (part of the whole) a body may lose on its way through the kernel: rounding stays far below it. */
+const VOLUME_LOSS = 1e-4;
+
+/** Whether two volumes are the same but for that. */
+export const sameVolume = (one: number, other: number) => Math.abs(one - other) <= Math.max(0.001, Math.abs(other) * VOLUME_LOSS);
+
 /** How far off (mm) a corner of a drawn face may lie; the angle of a face at an edge is as sure as this is small beside its height. */
 const POINT_NOISE = 1e-4;
 /**

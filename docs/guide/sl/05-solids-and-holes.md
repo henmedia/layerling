@@ -60,7 +60,7 @@ Ko skupino podaljšaš, razširiš ali zvišaš, se njeni deli raztegnejo z njo,
 
 Plošča z luknjo 5 mm od vsakega vogala in utorom na sredini, podaljšana za 40 mm, tako obdrži luknje okrogle in 5 mm od vogalov ter utor na sredini. Za tem ni nobenega reševalnika omejitev in ničesar ti ni treba nastavljati del za delom: za vse dele velja isto pravilo, zato vnaprej veš, kaj se bo zgodilo. Zavrten del šteje s kvadrom, ki ga zavzema v skupini, in ostane zavrten; skupina v skupini šteje kot en del. Kadar se taka notranja skupina raztegne, ker sega čez celoto, v njej velja isto pravilo, zato tudi skupaj združene izvrtine ostanejo okrogle. Medtem ko vlečeš ročaj, se skupina raztegne kot celota; ko spustiš, se znova sestavi, v istem koraku razveljavitve. Če skupino zmanjšaš pod to, kar del s svojo razdaljo potrebuje, se ta del kot doslej skrči z njo in sporočilo te na to opozori. Zrcaljena, zožena ali zasukana skupina in skupina z lastnimi zaokrožitvami, posnetji ali teksturo vedno raztegne vse. Če nastavitev izbereš za skupino, ki je že raztegnjena, se njeni deli takoj znova razporedijo.
 
-Navoji v skupini pri spremembi velikosti sledijo svojemu pravilu, ne glede na to, ali se skupina raztegne ali ohrani svoje dele. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča ali zmanjša skupaj z njim, kadar se obe smeri prečno na os spremenita enako. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Navoj v plošči ali brez takšne okrogle stene ohrani svojo velikost, da se vijak še vedno prilega.
+Navoji v skupini pri spremembi velikosti sledijo svojemu pravilu, ne glede na to, ali se skupina raztegne ali ohrani svoje dele. Navoj na steni okroglega telesa, na primer posode ali pokrova, se po premeru poveča ali zmanjša skupaj z njim, kadar se obe smeri prečno na os spremenita enako. Njegov korak ostane enak. Obe polovici (posodo in pokrov) povečaj ali zmanjšaj enako, da se bosta še naprej prilegali. Navoj v plošči ali brez takšne okrogle stene ohrani svojo velikost, da se vijak še vedno prilega. Z obročem raste tudi navojna luknja, ki je brez lastne izvrtine izrezana neposredno v tanek okrogel obroč.
 
 ![Plošča z luknjo 5 mm od vsakega vogala in utorom na sredini, z izbiro »Ohrani luknje in majhne dele« podaljšana za 40 mm: luknje so še vedno okrogle in 5 mm od vogalov, utor je še vedno na sredini.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Včasih naj deli samo ostanejo skupaj, ne da bi postali eno – na primer bel lo
 ![Krogla na stebričku na plošči, zlite skupaj: prehodi so mehki, robovi plošče ostanejo ostri.](shot:blend)
 
 {{ui:editor.tool.adapter}} poveže dve telesi s tretjim: izberi dve s prostorom med njima in novo telo teče od obrisa konca enega do obrisa konca drugega. Okrogel priključek na kvadraten kanal, zobnik na gred, katerega zobje se nadaljujejo v adapter, lok od zgornje ploskve do strani. Drugače kot {{ui:editor.tool.hull}} teles ne ovije: ostaneta, kot sta, adapter pa je samostojno telo. Okno najde konca, ki sta obrnjena drug proti drugemu, in pokaže adapter, preden ga ustvariš; za vsako telo lahko izbereš tudi drugo stran. Če želiš stran izbrati kar na modelu, pritisni {{ui:adapter.pick}} in jo klikni na enem od obeh teles; poševna ali okrogla ploskev vzame stran, ki ji je najbližja. Znotraj je zapolnjen, ima prehod s steno ({{ui:adapter.inside.wall}}) ali prehod od odprtine enega telesa do odprtine drugega ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} ravne stene spremeni v krivulje, {{ui:adapter.reach}} pa pusti adapterju, da se začne znotraj teles, pri zaobljenih koncih ali da ju poznejša skupina dobro poveže. {{ui:adapter.keepSize}} vodi adapter po krivulji in ga v zavoju ohrani enako debelega kot na koncih, za cev ali gibko cev; brez tega se poševen ali ukrivljen del stanjša. Med dvema različnima koncema se velikost takrat spreminja enakomerno. Tako kot ovojnica je adapter mreža, zato imajo okrogle oblike vidne ploskvice.
+
+Konec se lahko na svoje telo tudi natakne, tako da se adapter da spet sneti. Za vsako telo izberi {{ui:adapter.join.plug}} ali {{ui:adapter.join.sleeve}}: čep gre v odprtino telesa, objemka čez njegovo zunanjo stran, oba pa sledita tamkajšnjemu obrisu, okroglemu ali ne. {{ui:adapter.joinDepth}} je na začetku 10 mm, {{ui:adapter.joinGap}} 0,2 mm na vsaki strani ali zračnost tvojega tiskalnika, ko jo izmeriš s preizkusom prileganja. Telo mora po tej globini ohraniti svojo širino; okno pove, kjer je ne.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Polovici sta preprosti mreži: nastavitve, kot je število stranic valja ali čr
 Skupina je izjema: razdeljena brez spojnikov postane dve skupini. Del, ki ga ravnina preseka, se prereže in postane mreža, vsak drug gre nespremenjen na svojo stran, izvrtina skupine, ki jo ravnina preseka, pa gre cela v obe polovici in tako ostane enaka okrogla izvrtina. {{ui:editor.tool.ungroup}} vrne dele vsake polovice. S spojniki se skupina reže kot eno telo, prav tako ovojnica, presek, prehod in skupina, ki je prezrcaljena ali preoblikovana ali ima lastne zaokrožitve, posnetja, teksturo ali ovoj.
 
 Uvožena mreža potrebuje zaprto površino, da jo je mogoče razrezati, združiti v skupino ali izrezati. Če ima odprtine, na primer odprte oči figure ali razpoko v skenu, jih layerling najprej zapre z ravnim pokrovom in pove, koliko jih je zaprl. Zapre majhne odprtine in ravne odprtine katere koli velikosti; veliko odprtino, katere rob se krivi, prepusti tebi, in sporočilo to pove. Zapri jo v programu, iz katerega je model, ali z orodjem za popravilo mrež in ga znova uvozi.
+
+## Sestavljanka
+
+{{ui:editor.tool.jigsaw}} v področju {{ui:editor.section.splitShape}} razreže ploščato telo na koščke sestavljanke. Telo ima lahko kakršen koli obris: plošča, srce, napis z imenom, uvožena risba. Slika, ki je naslikana na njem, na primer z ukazom {{ui:referenceImage.paint}} na kartici referenčne slike, ter izbočene ali vgravirane črke ostanejo na koščkih, prav tako luknje v telesu.
+
+![Modra plošča z izbočenim srcem, razrezana na koščke sestavljanke, ob njej pa okvir z rezi, zarisanimi na dnu.](shot:jigsaw-puzzle)
+
+Izberi telo (več delov se združi, luknje med njimi se odštejejo) in klikni {{ui:editor.tool.jigsaw}}. Bele črte na telesu kažejo, kje se bo rezalo, in sledijo vsaki nastavitvi:
+
+- {{ui:jigsaw.columns}} in {{ui:jigsaw.rows}}: koliko bo koščkov. Pod tem okno pove, kako velik je vsak. Pri telesu, ki ni pravokotnik, bi bila nekatera mesta ob robu premajhna za svoj košček; zato se pridružijo sosednjemu in srce dobi nekaj koščkov manj kot plošča.
+- {{ui:jigsaw.play}}: reža okoli vsakega koščka, na začetku 0,2 mm. Ko s preizkusom ujemanja izmeriš zračnost svojega tiskalnika (v poglavju o tiskanju), se vrednost začne z njo.
+- {{ui:jigsaw.tabShape}} in {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} imajo klasično glavico, {{ui:jigsaw.tabShape.wide}} so nižji in širši, {{ui:jigsaw.tabShape.angular}} so kot pri otroški talni sestavljanki iz pene. Vsaka glavica je širša od svojega vratu, zato se koščki držijo drug drugega. Kjer bi jeziček prišel preblizu robu, luknji ali drugemu jezičku, se sam umakne vstran ali zmanjša.
+- {{ui:jigsaw.irregular}}: pri 0 so vsi rezi ravni in koščki so si podobni; višja ko je vrednost, bolj jasno je, da ima vsak košček samo eno mesto.
+- {{ui:jigsaw.another}} reze premeša na novo. Številka pod {{ui:jigsaw.seed}} spet vrne isto sestavljanko.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} pusti koščke ležati kot v zloženi sestavljanki. Zaradi reže med njimi jih lahko tako natisneš vse naenkrat. {{ui:jigsaw.result.apart}} položi vsak košček zase, {{ui:jigsaw.spread}} pa pove, kako daleč.
+- {{ui:jigsaw.numbers}}: v spodnjo stran vsakega koščka se vgravira številka, kar pomaga pri sestavljanki brez slike.
+- {{ui:jigsaw.tray}}: ob sestavljanki nastane okvir, v katerega jo zložiš. Če vklopiš {{ui:jigsaw.trayLines}}, se v njem vidi, kam sodi kateri košček, kar je dobro za majhne otroke.
+
+{{ui:jigsaw.apply}} postavi koščke na mesto telesa kot sveženj. {{ui:editor.tool.ungroup}} ti omogoči, da premikaš posamezne koščke, en Razveljavi pa vrne telo. Okvir je samostojno telo. Tudi telo, ki stoji ali leži zasukano, se reže pravokotno na svojo ploščato stran.
+
+Če je telo natančno, je tudi vsak košček natančno telo CAD: v datoteko STEP gre z ravnimi in okroglimi stenami, robove pa mu lahko zaobliš ali posnameš. Koščki uvožene mreže, na primer iz datoteke STL, ostanejo mreže, prav tako okvir, ki ima na dnu reze več kot 60 koščkov. Od približno 120 koščkov naprej rezanje traja nekaj časa; največ jih je lahko 400.
+
+> **Namig:** Najprej natisni majhno sestavljanko iz 2 × 2 koščkov in poglej, ali zračnost ustreza tvojemu tiskalniku. Če se koščki držijo skupaj samo spodaj, se je razlezla prva plast: v rezalniku vklopi kompenzacijo slonje noge. Plošča, debela od 3 do 4 mm, dobro leži v roki.
+
+> **Otroci:** Majhni koščki niso za otroke, mlajše od 3 let, ker bi jih lahko pogoltnili. Kar gre skozi kartonski tulec toaletnega papirja, je zanje premajhno.
 
 ## Ločevanje delov
 

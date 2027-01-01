@@ -60,7 +60,7 @@ When a group is made longer, wider or taller, its parts stretch with it as if th
 
 So a plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer, keeps its holes round and 5 mm from the corners, and the slot in the middle. There is no solver behind it and nothing to set up part by part: the same rule holds for every part, so you can tell beforehand what will happen. A turned part counts with the box it takes up in the group and stays turned; a group inside the group counts as one part. When such a group inside stretches, because it reaches across, the same rule holds within it, so holes grouped together stay round too. While you drag a handle, the group stretches as a whole; when you let go, it is built again, in the same undo step. Made smaller than a part needs with its distance, that part shrinks with the group as before, and a message says so. A mirrored, tapered or twisted group, and one with fillets, chamfers or a texture of its own, always stretches everything. Chosen for a group that is stretched already, the setting lays its parts out again at once.
 
-Threads in a resized group follow their own rule, whether the group stretches or keeps its parts. A thread on the wall of a round body, such as a jar or lid, grows or shrinks in diameter with that body when both directions across the axis change equally. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. A thread in a plate or without such a round wall keeps its size so the screw still fits.
+Threads in a resized group follow their own rule, whether the group stretches or keeps its parts. A thread on the wall of a round body, such as a jar or lid, grows or shrinks in diameter with that body when both directions across the axis change equally. Its pitch stays the same. Resize both halves (jar and lid) alike so they still fit together. A thread in a plate or without such a round wall keeps its size so the screw still fits. A threaded hole cut straight into a thin round ring, without a bore of its own, grows with the ring too.
 
 ![A plate with a hole 5 mm in from each corner and a slot in the middle, made 40 mm longer with Keep holes and small parts: the holes are still round and 5 mm from the corners, the slot is still in the middle.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Sometimes parts should only stay together without becoming one - a white logo on
 ![A ball on a post on a plate, blended: the transitions are smooth, the edges of the plate stay sharp.](shot:blend)
 
 {{ui:editor.tool.adapter}} joins two bodies with a third one: select two, with room between them, and a new body runs from the outline of the end of the one to the outline of the end of the other. A round port onto a square duct, a gear onto a shaft with its teeth running on into the adapter, a bend from a top to a side. Unlike {{ui:editor.tool.hull}} it does not wrap the two: they stay as they are, and the adapter is a body of its own. The window finds the two ends that face one another, and shows the adapter before you make it; another side can be picked for each body. To pick a side on the model itself, press {{ui:adapter.pick}} and click on that side of either body; a slanted or round face takes the side nearest to it. Inside it is filled, has a passage with a wall ({{ui:adapter.inside.wall}}), or a passage from the opening of the one body to the opening of the other ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} turns the straight walls into curves, and {{ui:adapter.reach}} lets the adapter begin inside the bodies, for rounded ends or so that a later group joins them well. {{ui:adapter.keepSize}} leads the adapter along a curve and keeps it as thick in the bend as at its ends, for a pipe or a hose; without it, a slanted or bent stretch gets thinner. Between two different ends the size then changes evenly. Like the hull, the adapter is a mesh, so round shapes show facets.
+
+An end can also push on to its body, so that the adapter comes off again. Choose {{ui:adapter.join.plug}} or {{ui:adapter.join.sleeve}} for each body: the plug goes into the opening of the body, the sleeve over its outside, and both follow the outline there, round or not. {{ui:adapter.joinDepth}} is 10 mm to begin with, {{ui:adapter.joinGap}} 0.2 mm on each side, or your printer's play once you have measured it with the fit test. The body has to keep its width along that depth; the window says so where it does not.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ The halves are plain meshes: settings such as a cylinder's sides or a text's let
 A group is the exception: split without connectors, it becomes two groups. A part the plane crosses is cut and becomes a mesh, every other part goes to its side as it is, and a hole of the group that the plane crosses goes whole into both halves, so it stays the round hole it was. {{ui:editor.tool.ungroup}} gives the parts of each half back. With connectors a group is cut as one body, and so are a hull, an intersection, a loft and a group that is mirrored, deformed or has fillets, chamfers, a texture or a wrap of its own.
 
 An imported mesh needs a closed surface to be split, grouped or cut. If it has openings, such as the eyes of a figure left open or a crack in a scan, layerling closes them with a flat cap first and says how many it closed. It closes small openings and flat ones of any size; a large opening whose rim bends is left to you, and the message says so. Close it in the program the model comes from, or with a mesh repair tool, and import it again.
+
+## Jigsaw puzzle
+
+{{ui:editor.tool.jigsaw}} in the {{ui:editor.section.splitShape}} area cuts a flat body into the pieces of a jigsaw puzzle. The body can have any outline: a plate, a heart, a name sign, a drawing you imported. A picture painted on it, with {{ui:referenceImage.paint}} on the card of a reference image, and raised or engraved letters stay on the pieces, and so do holes in the body.
+
+![A blue plate with a raised heart, cut into puzzle pieces, and its tray beside it with the cuts drawn into the floor.](shot:jigsaw-puzzle)
+
+Select the body (several parts are joined, holes among them cut away) and click {{ui:editor.tool.jigsaw}}. White lines on the body show where it will be cut and follow every setting:
+
+- {{ui:jigsaw.columns}} and {{ui:jigsaw.rows}}: how many pieces there are. Below it the window says how large each one is. On a body that is not a rectangle, some places at the edge would be too small for a piece of their own; they are joined to a neighbour, so a heart gets a few pieces fewer than a plate.
+- {{ui:jigsaw.play}}: the gap all round every piece, 0.2 mm to begin with. Once you have measured your printer's play with the fit test (in the chapter on printing), it starts from that.
+- {{ui:jigsaw.tabShape}} and {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} is the classic knob, {{ui:jigsaw.tabShape.wide}} is lower and broader, {{ui:jigsaw.tabShape.angular}} looks like a children's puzzle mat. Every head is wider than its neck, so the pieces hold in one another. Where a tab would come too close to the edge, a hole or another tab, it moves aside or is made smaller by itself.
+- {{ui:jigsaw.irregular}}: at 0 all cuts run straight and the pieces look alike; the higher it is, the more clearly every piece has only one place.
+- {{ui:jigsaw.another}} mixes the cuts anew. The number under {{ui:jigsaw.seed}} brings the same puzzle back.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} leaves the pieces as they lie in the finished puzzle. The gap between them lets you print them all at once like that. {{ui:jigsaw.result.apart}} lays every piece on its own, {{ui:jigsaw.spread}} says how far.
+- {{ui:jigsaw.numbers}} engraves a number in the underside of every piece, which helps with a puzzle without a picture.
+- {{ui:jigsaw.tray}} adds a tray with a rim beside the puzzle. With {{ui:jigsaw.trayLines}} its floor shows where each piece goes, which is good for small children.
+
+{{ui:jigsaw.apply}} puts the pieces in place of the body, as a bundle; {{ui:editor.tool.ungroup}} lets you move single pieces, and one Undo brings the body back. The tray is a body of its own. A body that stands or lies turned is cut square to its flat side all the same.
+
+Where the body is an exact one, every piece is an exact CAD body too: it goes into a STEP file with flat and round walls and takes fillets and chamfers. The pieces of an imported mesh, such as an STL, stay meshes, and so does a tray with the cuts of more than 60 pieces in its floor. From about 120 pieces on, cutting takes a while; 400 is the most.
+
+> **Tip:** Print a small puzzle of 2 × 2 pieces first and see whether the play suits your printer. If the pieces only stick together at the bottom, the first layer has spread: switch on the elephant foot compensation in your slicer. A plate 3 to 4 mm thick feels good in the hand.
+
+> **Children:** Small pieces are nothing for children under 3, who could swallow them. What fits through the cardboard tube of a toilet roll is too small for them.
 
 ## Separating parts
 

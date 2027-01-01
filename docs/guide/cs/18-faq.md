@@ -396,15 +396,21 @@ Aby do něj zapadla druhá polovina: jako výřez je {{ui:shape.dovetail}} na ka
 
 Více: [Rybinový spoj](chapter:threads-and-mechanics#rybinovy-spoj)
 
+### Jak při dělení otočím rybinové spoje?
+
+V nastavení rybiny, ne pomocí roviny: při volbě {{ui:split.connectors.dovetail}} vypněte {{ui:split.dovetailAutoTurn}} a nastavte {{ui:split.dovetailTurn}}. Hodnota 0 vede pera podélně, 90 napříč a úhel mezi nimi je o tolik otočí. {{ui:split.connectorCount}} určuje, kolik per stojí vedle sebe. Otočení celého návrhu nepomůže, protože automatický směr se řídí plochou řezu.
+
+Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
+
 ### Proč můj závit zůstává stejně velký, když zvětším skupinu?
 
-Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr.
+Závit v desce nebo bez kulaté stěny kolem sebe si zachová velikost, aby šroub dál seděl. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste v průměru spolu s ním, když skupinu zvětšíte stejně v obou směrech napříč osou. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Chcete-li průměr nastavit ručně, otevřete skupinu nebo ji zrušte, vyberte závit a zadejte průměr. S prstencem roste i závitový otvor vyříznutý přímo do tenkého kulatého prstence bez vlastního vrtání.
 
 Více: [Změna velikosti sloučení: výřezy a malé díly zůstanou](chapter:solids-and-holes#zmena-velikosti-slouceni-vyrezy-a-male-dily-zustanou)
 
 ### Proč má můj závitový otvor menší rozměr, než jaký jsem zadal?
 
-Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr.
+Šířka zobrazená u závitového otvoru v pohledu zahrnuje zkosení u ústí, které je širší než samotný závit. Když tam zadáte 97,5 mm, vyjde závit se stoupáním 2 mm asi na 95,3 mm a trochu se změní i stoupání. Zadejte rozměr raději do pole {{ui:prop.diameter}} v panelu vlastností, u otvoru i u příslušného šroubu, a v poli {{ui:prop.pitch}} nastavte u obou stejnou hodnotu. Hodnota {{ui:prop.clearance}} se pak k otvoru přičte a rozšíří ho, nikdy ho nezmenší. Při měření přes hroty závitu je každý závitový otvor užší než jeho průměr. Je-li otvor na jednom konci užší než na druhém, je závit kuželový, často ještě z velikosti trubky NPT, jejíž rozměry se později změnily. Klikněte ve vlastnostech na {{ui:inspector.threadMakeStraight}}, u otvoru i u šroubu. Hodnota {{ui:prop.clearance}} platí jen pro typ {{ui:thread.bore}}: {{ui:thread.rod}} použitá jako otvor nemá žádnou vůli.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
@@ -413,6 +419,12 @@ Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 Válec má jen jeden průměr, takže každé táhlo mění obě strany zároveň, ať je {{ui:inspector.keepProportions}} zapnuté, nebo ne. Pro ovál vyberte válec a ve vlastnostech klikněte na {{ui:inspector.makeEllipse}}: stane se z něj {{ui:shape.ellipse}}, stejné těleso, jehož délku a šířku pak nastavíte zvlášť. Válec se zkosením, zaoblením nebo stěnou, obtočený, zkrácený na dílek či sloučený, ani válec již převedený na síť takto změnit nelze; pro ně rovnou použijte {{ui:shape.ellipse}}.
 
 Více: [Nastavení tvaru](chapter:shapes#nastaveni-tvaru)
+
+### Při otáčení kolečkem myši se mění velikost dílu. Jak tomu zabráním?
+
+Jakmile kliknete do číselného pole, kolečko myši mění jeho hodnotu, dokud je ukazatel nad polem, s [[Ctrl]] po malých krocích. Po zadání klikněte na prázdné místo a pole už nereaguje. Chcete-li velikost chránit trvale, vyberte díl a klikněte na štít nahoře v nastavení ({{ui:contextMenu.lockShape}}) nebo stiskněte [[Ctrl]]+[[Shift]]+[[L]]: díl lze dál přesouvat, otáčet a slučovat, ale velikost si zachová. Stejným kliknutím nebo zkratkou ho odemknete.
+
+Více: [Výběr](chapter:select-and-arrange#selecting)
 
 ### Proč se sloučení nezdaří, nebo proč má výsledek mezery?
 
@@ -570,6 +582,12 @@ Umístěte text tak, aby zasahoval do dílu tak hluboko, jak má být zapuštěn
 
 Více: [Vyříznutí jednoho tělesa z druhého](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Existuje seznam všech tvarů a jejich nastavení?
+
+Ano. [Katalog tvarů (PDF)](https://layerling.com/downloads/layerling-shapes-cs.pdf) uvádí každý tvar z knihovny se všemi nastaveními: výchozí hodnotu, rozsah a účinek. Vytváří se znovu při každém vydání.
+
+Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-pohled)
+
 ### Jak zapustím logo do dílu do zvolené hloubky?
 
 Umístěte logo, například náčrt nebo importované SVG, před plochu, do které má přijít, třeba nad víko; obě části se nemusí dotýkat. Vyberte nejprve logo, potom díl a klikněte na {{ui:editor.tool.punch}}. Zvolte {{ui:punch.depthLimit}}, nastavte {{ui:punch.depth}}, například 1 mm, a klikněte na {{ui:punch.apply}}: díl dostane kapsu s rovným dnem ve tvaru loga. Logo zůstane na svém místě; smažte ho nebo skryjte, pokud ho už nepotřebujete. Má-li v kapse ležet díl v druhé barvě, nastavte {{ui:punch.clearance}}, aby se dovnitř vešel.
@@ -581,6 +599,12 @@ Více: [Proražení obrysu tělesem](chapter:solids-and-holes#prorazeni-obrysu-t
 Nakreslete každý příčný řez jako samostatný náčrt nebo ho importujte jako SVG, každý s jedním obrysem. Naskládejte je naležato, každý ve výšce, kam podél trupu patří, vyberte všechny, až dvanáct, a klikněte na {{ui:editor.tool.loftSketches}}. Volba {{ui:inspector.loftSmooth}} v nastavení povede stěny jednou křivkou skrz všechny řezy. Hotové těleso pak otočte, abyste trup položili. Pokud budete chtít některý řez později upravit, otevřete těleso pomocí {{ui:group.edit}}.
 
 Více: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#prunik)
+
+### Jak udělám z obrázku puzzle?
+
+Položte obrázek jako referenční obrázek přes plochou desku a na jeho kartě klikněte na {{ui:referenceImage.paint}}. Pak vyberte desku a klikněte na {{ui:editor.tool.jigsaw}}. Barvy na dílcích zůstanou; pro více barev exportujte jako 3MF.
+
+Více: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Mohu si knihovnu tvarů vytisknout?
 
@@ -608,6 +632,12 @@ Více: [Export](chapter:files-and-saving#export)
 
 Více: [Export](chapter:files-and-saving#export)
 
+### Mohu navrhnout něco většího, než je podložka mé tiskárny?
+
+Ano: v okně {{ui:workspace.title}} v části {{ui:workspace.workplane}} sahá seznam {{ui:workspace.size}} až do 2000 × 2000 mm a do polí {{ui:workspace.width}} a {{ui:workspace.length}} můžete zadat až 5000 mm. Pro tisk si nejdřív vytvořte kopii pomocí {{ui:dashboard.openCopy}} v nabídce návrhu na úvodní stránce, protože další kroky díly od sebe rozestaví. V kopii vyberte na stejném místě v poli {{ui:workspace.printer}} svou tiskárnu: každá tisková podložka pak má velikost její podložky. Díl, který je na ni příliš velký, vyberte a rozřízněte pomocí {{ui:split.modeFit}} v nástroji {{ui:editor.tool.split}}. Potom bez jakéhokoli výběru klikněte na {{ui:editor.tool.buildPlates}} a v liště na {{ui:plates.arrange}}; co se na podložku nevejde, zůstane na místě, a [[D]] položí vybrané díly, které visí ve vzduchu.
+
+Více: [Tiskové podložky](chapter:view-and-workplane#tiskove-podlozky)
+
 ### Jak dostanu své barvy do sliceru?
 
 Exportujte 3MF. Každé těleso si ponechá barvu a těleso pomalované více barvami nese malbu na svých plochách. Bambu Studio a OrcaSlicer se při otevření zeptají, jak barvy přiřadit k vašim filamentům. Každé těleso přijde s filamentem své barvy, který ve sliceru můžete změnit; těleso s více barvami má navíc plochy pomalované jejich filamenty, takže tyto barvy převezmou i OrcaSlicer a slicery na něm postavené. Okno exportu ukazuje barvy pod {{ui:export.colors.title}}, očíslované v pořadí, v jakém z nich slicer udělá filamenty 1, 2, 3 …: pokud výtisk vyjde s prohozenými barvami, zkontrolujte, jaký filament dostalo které číslo. Dvě skoro stejné barvy jsou přesto dva filamenty; {{ui:export.colors.merge}} z nich udělá jednu.
@@ -626,7 +656,7 @@ Více: [Rozdělení](chapter:solids-and-holes#rozdeleni)
 
 ### Moje díly do sebe nepasují. Jak velkou vůli potřebují?
 
-Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí.
+Obvykle 0,2 až 0,4 mm, podle tiskárny. Změří ji test vůle: vytiskněte malou destičku se sedmi otvory, najděte nejtěsnější otvor, ve kterém se kolík ještě otáčí, a tuto hodnotu zadejte jako vůli své tiskárny. Nová víčka, rybinové spoje a závity z ní pak vycházejí. Pokud díly v návrhu už do sebe zapadají, klikněte na dvojici v seznamu {{ui:editor.tool.clearance}} a pak na {{ui:fitPiece.make}}: vznikne jen místo, které musí pasovat, jako dva malé kusy, které vytisknete nejdřív.
 
 Více: [Vůle vaší tiskárny: test vůle](chapter:printing#vule-vasi-tiskarny-test-vule)
 
@@ -669,7 +699,7 @@ Více: [Víko pro otevřené těleso](chapter:edges-and-hollowing#viko-pro-otevr
 
 ### Proč layerling hlásí, že se díl nevejde do tiskárny?
 
-Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}.
+Díl přesahuje okraj podložky nebo je vyšší, než dokáže zvolená tiskárna vytisknout. Je to jen upozornění a lze ho zavřít. Vyberte v nastavení svou tiskárnu, nebo příliš velký díl rozřízněte pomocí {{ui:editor.tool.split}}. Pokud zprávu nechcete, klikněte v ní na {{ui:status.bedOverhangOff}}.
 
 Více: [Když se díl nevejde](chapter:printing#kdyz-se-dil-nevejde)
 

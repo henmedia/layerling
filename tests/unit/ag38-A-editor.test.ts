@@ -49,6 +49,7 @@ describe("Antigravity round 38, fork A: editor", () => {
     expect(callback("applyFlexiTool")).toMatch(/\}, targets, stillWanted, abort\.signal\)\.then\(\(result\) => \{\s*(?:if \(droppedUnderHistory\([^)]*\)\) return;\s*)?if \(!stillWanted\(\)\) return;/);
     expect(editor).toContain("if (!lidToolOpen) lidApplyRunRef.current += 1;");
     expect(editor).toContain("if (!flexiToolOpen) flexiApplyRunRef.current += 1;");
+    expect(editor).toContain("if (!jigsawToolOpen) jigsawApplyRunRef.current += 1;");
     expect(callback("makeLid")).toContain("const changed = () => !stillWanted() ||");
     expect(callback("changeLid")).toMatch(/if \(!stillWanted\(\)\) return \{ ok: false as const/);
     expect(callback("changeLid")).toContain("projectInfoRef.current.projectId !== sourceProjectId");

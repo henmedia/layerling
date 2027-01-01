@@ -154,7 +154,7 @@ describe("a lid in the clearance check", () => {
   it("says when the fit was not checked", async () => {
     const { box, lid } = await withLid({ type: "plug" });
     const as = (options: Partial<LidOptions>) => ({ ...lid, lidFor: { ...lid.lidFor!, options: { ...lid.lidFor!.options, ...options } } });
-    for (const options of [{ type: "screw" }, { type: "bayonet" }, { type: "slide" }, { hinge: true }, { latches: 1 }, { split: "each" }] as Partial<LidOptions>[]) {
+    for (const options of [{ type: "screw" }, { type: "bayonet" }, { type: "bayonetIn" }, { type: "slide" }, { hinge: true }, { latches: 1 }, { split: "each" }] as Partial<LidOptions>[]) {
       expect(await fit([box, as(options)])).toMatchObject([{ unchecked: "kind", gapMm: null }]);
     }
     expect(await fit([box, { ...lid, width: 40 }])).toMatchObject([{ unchecked: "changed" }]);
@@ -188,6 +188,9 @@ describe("a lid in the clearance check", () => {
     expect(lidMates([other], design)).toEqual([]);
     expect(lidMates(design, design)).toEqual([]);
     expect(lidMates([lid], [{ ...box, hidden: true }, lid])).toEqual([]);
+    // A loose hole through the box that is not checked itself is cut out of it as well: it takes the wall beside the lid's rim away.
+    const bore = { ...box, id: "bore", kind: "box", groupedShapes: undefined, groupOperation: undefined, importedMesh: undefined, hole: true, width: box.width + 2, depth: box.depth + 2 } as WorkplaneShape;
+    expect((await checkClearance([lid], { lidMates: [box], looseHoles: [{ ...bore, elevation: 10 }] })).lids[0].gapMm).toBeNull();
     const result = await checkClearance([lid], { lidMates: [box] });
     expect(result.parts).toHaveLength(1);
     expect(result.lids).toMatchObject([{ body: "box", tight: true }]);

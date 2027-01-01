@@ -396,15 +396,21 @@ Perché l'altra metà possa scorrervi dentro: come foro, una {{ui:shape.dovetail
 
 Per saperne di più: [Coda di rondine](chapter:threads-and-mechanics#coda-di-rondine)
 
+### Come giro le code di rondine quando divido un pezzo?
+
+Nelle impostazioni della coda di rondine, non con il piano: con {{ui:split.connectors.dovetail}} scelto, disattiva {{ui:split.dovetailAutoTurn}} e imposta {{ui:split.dovetailTurn}}. 0 dispone le linguette per il lungo, 90 di traverso, e un angolo intermedio le ruota di altrettanto. {{ui:split.connectorCount}} indica quante linguette stanno affiancate. Ruotare l’intero progetto non serve, perché la direzione automatica segue la faccia di taglio.
+
+Approfondisci: [Dividere](chapter:solids-and-holes#dividere)
+
 ### Perché la mia filettatura resta della stessa misura quando ingrandisco un gruppo?
 
-Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro.
+Una filettatura in una piastra o senza una parete tonda attorno mantiene la sua misura così la vite entra ancora. Una filettatura sulla parete di un corpo tondo, come un barattolo o un coperchio, cresce di diametro insieme al corpo quando ingrandisci il gruppo allo stesso modo in entrambe le direzioni trasversali all'asse. Il passo resta uguale. Ridimensiona entrambe le metà (barattolo e coperchio) allo stesso modo perché continuino a combaciare. Se vuoi impostare il diametro da solo, apri il gruppo o separalo, seleziona la filettatura e digita il diametro. Anche un foro filettato tagliato direttamente in un anello tondo e sottile, senza un foro proprio, cresce con l'anello.
 
 Per saperne di più: [Ridimensionare un gruppo: mantenere fori e parti piccole](chapter:solids-and-holes#ridimensionare-un-gruppo-mantenere-fori-e-parti-piccole)
 
 ### Perché il mio foro filettato misura meno di quanto ho digitato?
 
-La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro.
+La larghezza mostrata nella vista su un foro filettato comprende lo smusso dell'imbocco, che è più largo della filettatura stessa. Se lì digiti 97,5 mm, una filettatura con passo di 2 mm risulta di circa 95,3 mm, e anche il passo cambia un po'. Digita invece la misura in {{ui:prop.diameter}} nel pannello delle proprietà, per il foro e per la vite corrispondente, e dai a entrambi lo stesso valore in {{ui:prop.pitch}}. Il valore di {{ui:prop.clearance}} si aggiunge allora al foro e lo rende più largo, mai più stretto. Misurato tra le punte della filettatura, ogni foro filettato è più stretto del suo diametro. Se il foro è più stretto a un'estremità che all'altra, la filettatura è conica, spesso perché deriva da una misura per tubi NPT modificata in seguito. Fai clic su {{ui:inspector.threadMakeStraight}} nelle proprietà, per il foro e per la vite. {{ui:prop.clearance}} vale solo per {{ui:thread.bore}}: una {{ui:thread.rod}} usata come foro non ha gioco.
 
 Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
 
@@ -413,6 +419,12 @@ Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanic
 Un cilindro ha un solo diametro, quindi ogni maniglia cambia entrambi i lati insieme, che {{ui:inspector.keepProportions}} sia attivo o no. Per un ovale seleziona il cilindro e fai clic su {{ui:inspector.makeEllipse}} nelle sue proprietà: diventa un'{{ui:shape.ellipse}}, lo stesso corpo, di cui poi imposti lunghezza e larghezza separatamente. Un cilindro con smusso, raccordo o parete, uno avvolto, tagliato a fetta o raggruppato, oppure uno già trasformato in mesh, non si può cambiare così; in quel caso prendi subito l'{{ui:shape.ellipse}}.
 
 Per saperne di più: [Le impostazioni della forma](chapter:shapes#le-impostazioni-della-forma)
+
+### La dimensione della mia parte cambia quando giro la rotella del mouse. Come lo evito?
+
+Dopo aver fatto clic in un campo numerico, la rotella del mouse ne cambia il numero finché il puntatore è sopra il campo, con [[Ctrl]] a piccoli passi. Fai clic su uno spazio vuoto dopo aver digitato e il campo non reagisce più. Per proteggere la dimensione in modo permanente, seleziona la parte e fai clic sullo scudo in alto nelle impostazioni ({{ui:contextMenu.lockShape}}) o premi [[Ctrl]]+[[Maiusc]]+[[L]]: la parte si può ancora spostare, ruotare e raggruppare, ma mantiene la sua dimensione. Lo stesso clic o la stessa scorciatoia la sblocca.
+
+Per saperne di più: [Selezionare](chapter:select-and-arrange#selecting)
 
 ### Perché il raggruppamento non riesce, o perché il risultato ha delle aperture?
 
@@ -570,6 +582,12 @@ Posiziona il testo in modo che entri nel pezzo fin dove vuoi incassarlo, con la 
 
 Per saperne di più: [Ritagliare un corpo da un altro](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### C’è un elenco di tutte le forme e delle loro impostazioni?
+
+Sì. Il [catalogo delle forme (PDF)](https://layerling.com/downloads/layerling-shapes-it.pdf) elenca ogni forma della libreria con tutte le impostazioni: valore iniziale, limiti ed effetto. Viene rigenerato a ogni versione.
+
+Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
+
 ### Come incasso un logo in un pezzo fino a una profondità precisa?
 
 Posiziona il logo, per esempio uno schizzo o un SVG importato, davanti alla faccia in cui deve entrare, per esempio sopra un coperchio; i due non devono toccarsi. Seleziona prima il logo, poi il pezzo e fai clic su {{ui:editor.tool.punch}}. Scegli {{ui:punch.depthLimit}}, imposta {{ui:punch.depth}}, per esempio 1 mm, e fai clic su {{ui:punch.apply}}: il pezzo riceve una tasca a fondo piano a forma di logo. Il logo resta dov'è; eliminalo o nascondilo se non ti serve più. Se nella tasca deve entrare un pezzo di un secondo colore, imposta un {{ui:punch.clearance}} in modo che entri.
@@ -581,6 +599,12 @@ Per saperne di più: [Punzonare un contorno attraverso un corpo](chapter:solids-
 Disegna ogni sezione (ordinata) come schizzo a sé oppure importala come SVG, ciascuna con un solo contorno. Impilale in piano, ognuna all'altezza a cui si trova lungo lo scafo, selezionale tutte, fino a dodici, e fai clic su {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} nelle impostazioni guida le pareti in un'unica curva attraverso tutte le sezioni. Poi ruota il corpo finito per stendere lo scafo. Se in seguito vuoi modificare una sezione, apri il corpo con {{ui:group.edit}}.
 
 Per saperne di più: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#intersezione)
+
+### Come trasformo un'immagine in un puzzle?
+
+Metti l'immagine come immagine di riferimento sopra una piastra piatta e fai clic su {{ui:referenceImage.paint}} nella sua scheda. Poi seleziona la piastra e fai clic su {{ui:editor.tool.jigsaw}}. I colori restano sui pezzi; per più colori esporta in 3MF.
+
+Per saperne di più: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Posso stampare la libreria di forme?
 
@@ -608,6 +632,12 @@ Il 3MF di layerling non contiene piatti propri: Bambu Studio e OrcaSlicer leggon
 
 Per saperne di più: [Esportare](chapter:files-and-saving#esportare)
 
+### Posso progettare qualcosa di più grande del piatto della mia stampante?
+
+Sì: in {{ui:workspace.title}}, sotto {{ui:workspace.workplane}}, l'elenco {{ui:workspace.size}} arriva a 2000 × 2000 mm, e in {{ui:workspace.width}} e {{ui:workspace.length}} puoi inserire fino a 5000 mm. Per stampare, crea prima una copia con {{ui:dashboard.openCopy}} nel menu del progetto nella pagina iniziale, perché i passi seguenti allontanano i pezzi tra loro. Nella copia scegli la tua stampante nello stesso punto, sotto {{ui:workspace.printer}}: ogni piatto di stampa ha allora la misura del suo. Seleziona un pezzo troppo grande e taglialo con {{ui:split.modeFit}} in {{ui:editor.tool.split}}. Poi, senza nulla di selezionato, fai clic su {{ui:editor.tool.buildPlates}} e, nella barra, su {{ui:plates.arrange}}; ciò che non entra in un piatto resta dov'è, e [[D]] appoggia i pezzi selezionati rimasti in aria.
+
+Per saperne di più: [Piatti di stampa](chapter:view-and-workplane#piatti-di-stampa)
+
 ### Come arrivano i miei colori nello slicer?
 
 Esporta in 3MF. Ogni corpo mantiene il suo colore, e un corpo dipinto in più colori porta la pittura sulle sue facce. All’apertura, Bambu Studio e OrcaSlicer chiedono come abbinare i colori ai tuoi filamenti. Ogni corpo arriva con il filamento del suo colore, che puoi cambiare nello slicer; un corpo di più colori ha anche le facce dipinte con i loro filamenti, così anche OrcaSlicer e gli slicer basati su di esso riprendono quei colori. La finestra di esportazione elenca i colori in {{ui:export.colors.title}}, numerati nell'ordine in cui lo slicer li trasforma nei filamenti 1, 2, 3 …: se nella stampa i colori escono scambiati, controlla quale filamento ha avuto ogni numero. Due colori quasi uguali diventano comunque due filamenti; {{ui:export.colors.merge}} li unisce in uno.
@@ -626,7 +656,7 @@ Per saperne di più: [Dividere](chapter:solids-and-holes#dividere)
 
 ### Le mie parti non si incastrano. Quanto gioco serve?
 
-Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore.
+Di solito da 0,2 a 0,4 mm, a seconda della stampante. La prova di accoppiamento lo misura: stampa la piccola piastra con sette fori, trova il foro più stretto in cui il perno gira ancora e inserisci quel valore come gioco della tua stampante. I nuovi coperchi, le code di rondine e le filettature partono poi da quel valore. Se nel progetto le parti sono già una dentro l'altra, scegli la coppia nell'elenco di {{ui:editor.tool.clearance}} e fai clic su {{ui:fitPiece.make}}: viene ritagliato solo il punto che deve combaciare, come due piccoli pezzi da stampare prima.
 
 Per saperne di più: [Il gioco della tua stampante: la prova di accoppiamento](chapter:printing#il-gioco-della-tua-stampante-la-prova-di-accoppiamento)
 
@@ -669,7 +699,7 @@ Per saperne di più: [Un coperchio per un corpo aperto](chapter:edges-and-hollow
 
 ### Perché layerling dice che un pezzo non entra nella stampante?
 
-Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}.
+Il pezzo sporge dal bordo del piatto o è più alto di quanto possa costruire la stampante che hai scelto. È solo un suggerimento e si può chiudere. Scegli la tua stampante nelle impostazioni, oppure taglia un pezzo troppo grande con {{ui:editor.tool.split}}. Se non vuoi il messaggio, clicca su {{ui:status.bedOverhangOff}} al suo interno.
 
 Per saperne di più: [Se qualcosa non entra](chapter:printing#se-qualcosa-non-entra)
 

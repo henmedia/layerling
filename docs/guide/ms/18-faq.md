@@ -396,15 +396,21 @@ Supaya separuh yang satu lagi dapat meluncur masuk: sebagai lubang, {{ui:shape.d
 
 Lagi: [Ekor merpati](chapter:threads-and-mechanics#ekor-merpati)
 
+### Bagaimana saya memusingkan sambungan ekor merpati semasa membelah bahagian?
+
+Dalam tetapan ekor merpati, bukan dengan satah: dengan {{ui:split.connectors.dovetail}} dipilih, matikan {{ui:split.dovetailAutoTurn}} dan tetapkan {{ui:split.dovetailTurn}}. 0 meletakkan lidah memanjang, 90 melintang, dan sudut di antaranya memusingkannya sebanyak itu. {{ui:split.connectorCount}} menentukan berapa banyak lidah bersebelahan. Memusingkan seluruh reka bentuk tidak membantu, kerana arah automatik mengikut muka potongan.
+
+Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
+
 ### Mengapa benang saya kekal sama saiz apabila saya membesarkan kumpulan?
 
-Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya.
+Benang pada plat atau tanpa dinding bulat di sekelilingnya mengekalkan saiznya supaya skru masih muat. Benang pada dinding badan bulat, seperti balang atau penutup, membesar diameternya bersama badan itu apabila anda membesarkan kumpulan secara sama rata pada kedua-dua arah melintang paksinya. Picnya kekal sama. Ubah saiz kedua-dua bahagian (balang dan penutup) dengan cara yang sama supaya ia masih muat bersama. Untuk menetapkan diameter sendiri, buka kumpulan atau nyahkumpulkannya, pilih benang dan taip diameternya. Lubang berulir yang dipotong terus pada gelang bulat yang nipis, tanpa lubang gerek sendiri, turut membesar bersama gelang itu.
 
 Lagi: [Mengubah saiz kumpulan: mengekalkan lubang dan bahagian kecil](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
 ### Mengapa lubang berulir saya lebih kecil daripada saiz yang saya taip?
 
-Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya.
+Lebar yang ditunjukkan pada lubang berulir dalam paparan termasuk serongan di mulutnya, yang lebih lebar daripada ulir itu sendiri. Jika anda menaip 97.5 mm di situ, ulir dengan pic 2 mm menjadi kira-kira 95.3 mm, dan picnya juga berubah sedikit. Sebaliknya, taip saiz itu dalam {{ui:prop.diameter}} pada panel sifat, untuk lubang dan untuk bolt yang sepadan, dan berikan nilai {{ui:prop.pitch}} yang sama kepada kedua-duanya. Nilai {{ui:prop.clearance}} kemudian ditambah pada lubang dan menjadikannya lebih lebar, tidak sekali-kali lebih sempit. Jika diukur antara hujung-hujung ulir, setiap lubang berulir lebih sempit daripada diameternya. Jika lubang lebih sempit di satu hujung berbanding hujung yang lain, ulirnya tirus, selalunya kekal daripada saiz paip NPT yang ukurannya diubah kemudian. Klik {{ui:inspector.threadMakeStraight}} dalam sifat, untuk lubang dan untuk bolt. {{ui:prop.clearance}} hanya dikira bagi {{ui:thread.bore}}: {{ui:thread.rod}} yang dijadikan lubang tiada kelonggaran.
 
 Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
 
@@ -413,6 +419,12 @@ Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-pr
 Silinder mempunyai satu diameter, jadi setiap pemegang mengubah kedua-dua sisi bersama-sama, sama ada {{ui:inspector.keepProportions}} dihidupkan atau dimatikan. Untuk bentuk bujur, pilih silinder dan klik {{ui:inspector.makeEllipse}} dalam sifatnya: ia menjadi {{ui:shape.ellipse}}, badan yang sama, yang panjang dan lebarnya kemudian boleh anda tetapkan satu demi satu. Silinder yang mempunyai chamfer, fillet atau dinding, yang dibalut, dihiris atau dikumpulkan, atau yang telah ditukar menjadi jejaring, tidak boleh diubah dengan cara ini; gunakan {{ui:shape.ellipse}} dari awal untuk keadaan tersebut.
 
 Lagi: [Tetapan bentuk](chapter:shapes#the-shape-s-settings)
+
+### Saiz bahagian saya berubah apabila saya memutar roda tetikus. Bagaimana saya menghalangnya?
+
+Selepas anda mengklik dalam medan nombor, roda tetikus mengubah nombornya selagi penuding berada di atas medan itu, dengan [[Ctrl]] dalam langkah kecil. Klik ruang kosong selepas menaip, dan medan itu tidak lagi bertindak balas. Untuk melindungi saiz secara kekal, pilih bahagian itu dan klik perisai di bahagian atas tetapannya ({{ui:contextMenu.lockShape}}) atau tekan [[Ctrl]]+[[Shift]]+[[L]]: bahagian itu masih boleh dialihkan, diputar dan dikumpulkan, tetapi saiznya kekal. Klik atau pintasan yang sama membuka kuncinya.
+
+Lagi: [Memilih](chapter:select-and-arrange#selecting)
 
 ### Mengapa pengumpulan gagal, atau mengapa hasilnya mempunyai celah?
 
@@ -570,6 +582,12 @@ Letakkan teks supaya ia masuk ke dalam bahagian itu sedalam yang anda mahu, deng
 
 Lagi: [Memotong satu jasad keluar daripada jasad lain](chapter:solids-and-holes#cutting-one-body-out-of-another)
 
+### Adakah senarai semua bentuk dan tetapannya?
+
+Ya. [Katalog bentuk (PDF)](https://layerling.com/downloads/layerling-shapes-ms.pdf) menyenaraikan setiap bentuk dalam pustaka dengan semua tetapan: nilai permulaan, julat dan fungsinya. Ia dibuat semula pada setiap keluaran.
+
+Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
+
 ### Bagaimanakah cara saya membenamkan logo ke dalam bahagian hingga kedalaman tertentu?
 
 Letakkan logo, misalnya lakaran atau SVG yang diimport, di hadapan permukaan tempat ia hendak masuk, contohnya di atas penutup; kedua-duanya tidak perlu bersentuhan. Pilih logo dahulu, kemudian bahagian itu, dan klik {{ui:editor.tool.punch}}. Pilih {{ui:punch.depthLimit}}, tetapkan {{ui:punch.depth}}, contohnya 1 mm, dan klik {{ui:punch.apply}}: bahagian itu mendapat poket berdasar rata berbentuk logo. Logo kekal di tempatnya; padam atau sembunyikannya jika anda tidak memerlukannya lagi. Jika kepingan warna kedua perlu diletakkan di dalam poket itu, tetapkan {{ui:punch.clearance}} supaya ia muat.
@@ -581,6 +599,12 @@ Lagi: [Menebuk garis luar menembusi jasad](chapter:solids-and-holes#menebuk-gari
 Lukis setiap keratan rentas sebagai lakarannya sendiri atau import sebagai SVG, masing-masing dengan satu garis luar. Susun secara mendatar, setiap satu pada ketinggian tempatnya di sepanjang badan kapal, pilih semuanya, sehingga dua belas, dan klik {{ui:editor.tool.loftSketches}}. {{ui:inspector.loftSmooth}} dalam tetapan memandu dinding dalam satu lengkungan melalui semuanya. Kemudian putar jasad yang siap untuk membaringkan badan kapal itu. Jika anda mahu mengubah keratan rentas kemudian, buka jasad itu dengan {{ui:group.edit}}.
 
 Lagi: [{{ui:editor.tool.loftSketches}}](chapter:solids-and-holes#persilangan)
+
+### Bagaimana saya menukar gambar menjadi puzzle?
+
+Letakkan gambar sebagai gambar rujukan di atas plat rata dan klik {{ui:referenceImage.paint}} pada kadnya. Kemudian pilih plat itu dan klik {{ui:editor.tool.jigsaw}}. Warna kekal pada kepingan; untuk beberapa warna, eksport sebagai 3MF.
+
+Lagi: [{{ui:editor.tool.jigsaw}}](chapter:solids-and-holes#puzzle)
 
 ### Bolehkah saya mencetak pustaka bentuk?
 
@@ -608,6 +632,12 @@ Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
 Lagi: [Mengeksport](chapter:files-and-saving#exporting)
 
+### Bolehkah saya mereka bentuk sesuatu yang lebih besar daripada plat pencetak saya?
+
+Ya: dalam {{ui:workspace.title}} di bawah {{ui:workspace.workplane}}, senarai {{ui:workspace.size}} mencapai 2000 × 2000 mm, dan {{ui:workspace.width}} serta {{ui:workspace.length}} masing-masing menerima sehingga 5000 mm. Untuk mencetak, buat salinan dahulu dengan {{ui:dashboard.openCopy}} dalam menu reka bentuk di halaman mula, kerana langkah seterusnya menjauhkan bahagian-bahagian itu antara satu sama lain. Dalam salinan itu, pilih pencetak anda di tempat yang sama di bawah {{ui:workspace.printer}}: setiap plat binaan kemudian sama besar dengan plat pencetak anda. Pilih bahagian yang terlalu besar dan potong dengan {{ui:split.modeFit}} dalam {{ui:editor.tool.split}}. Kemudian, tanpa memilih apa-apa, klik {{ui:editor.tool.buildPlates}} dan pada bar klik {{ui:plates.arrange}}; apa yang tidak muat pada satu plat kekal di tempatnya, dan [[D]] menurunkan bahagian terpilih yang tergantung di udara.
+
+Lagi: [Plat binaan](chapter:view-and-workplane#plat-binaan)
+
 ### Bagaimanakah warna saya masuk ke dalam slicer?
 
 Eksport 3MF. Setiap badan mengekalkan warnanya, dan badan yang dicat dengan beberapa warna membawa cat itu pada mukanya. Bambu Studio dan OrcaSlicer akan bertanya semasa dibuka tentang cara warna dipetakan kepada filamen anda. Setiap badan masuk pada filamen warnanya, yang boleh anda tukar dalam slicer; badan berbilang warna juga mempunyai muka yang dicat dengan filamen masing-masing, jadi OrcaSlicer dan slicer yang dibina berasaskannya turut mengambil warna tersebut. Tetingkap eksport menyenaraikan warna di bawah {{ui:export.colors.title}}, bernombor mengikut susunan slicer menjadikannya filamen 1, 2, 3 …: jika warna tertukar dalam cetakan, semak filamen mana yang diterima oleh setiap nombor. Dua warna yang kelihatan hampir serupa masih menjadi dua filamen; {{ui:export.colors.merge}} menjadikannya satu.
@@ -626,7 +656,7 @@ Lagi: [Pembelahan](chapter:solids-and-holes#pembelahan)
 
 ### Bahagian saya tidak muat antara satu sama lain. Berapakah kelegaan yang diperlukan?
 
-Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya.
+Biasanya 0.2 hingga 0.4 mm, bergantung pada pencetak. Ujian padanan mengukurnya: cetak plat kecil dengan tujuh lubang, cari lubang paling ketat yang masih membolehkan pin berpusing di dalamnya, dan masukkan nilai itu sebagai kelonggaran pencetak anda. Penutup, sambungan dovetail dan ulir baharu kemudian akan bermula daripadanya. Jika bahagian itu sudah masuk ke dalam satu sama lain dalam reka bentuk anda, pilih pasangan itu dalam senarai {{ui:editor.tool.clearance}} dan klik {{ui:fitPiece.make}}: hanya tempat yang perlu padan dipotong keluar sebagai dua kepingan kecil untuk dicetak dahulu.
 
 Lagi: [Kelonggaran pencetak anda: ujian padanan](chapter:printing#your-printer-s-play-the-fit-test)
 
@@ -669,7 +699,7 @@ Lagi: [Penutup untuk jasad terbuka](chapter:edges-and-hollowing#penutup-untuk-ja
 
 ### Mengapa layerling menyatakan sesuatu bahagian tidak muat pada pencetak?
 
-Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}.
+Bahagian itu terkeluar melepasi tepi Platform atau lebih tinggi daripada kemampuan binaan pencetak yang anda pilih. Ini hanyalah petunjuk dan boleh ditutup. Pilih pencetak anda dalam tetapan, atau potong bahagian yang terlalu besar dengan {{ui:editor.tool.split}}. Jika anda tidak mahu mesej itu, klik {{ui:status.bedOverhangOff}} di dalamnya.
 
 Lagi: [Apabila sesuatu tidak muat](chapter:printing#when-something-does-not-fit)
 

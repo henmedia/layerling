@@ -21,6 +21,12 @@
  * - "lasso" is a shape drawn on the screen: the surface inside it that the eye saw, not the back of
  *   the body behind it. The magnetic lasso makes one too: its outline is laid along the body's edges
  *   and the borders of its paint as the view shows them (paintMagnet.ts), then it is a lasso like any.
+ * - "smooth" paints nothing of its own either: the borders between the colours laid so far, where they run in steps
+ *   or waves, are made smooth lines (paintSmooth.ts, Discussion #3232). All of them, or with a `path` only those
+ *   within half the `diameter` of it: where the tool's brush went.
+ *
+ * With the tool's mirror on, a stroke made in the view is laid on the other side of the body too, across the middle of
+ * its box along its own axes (paintMirror.ts). The mirrored strokes are strokes like any: nothing tells them apart later.
  *
  * - "faces" is not made in the view: it is the paint of a 3MF from a slicer (Bambu Studio, OrcaSlicer,
  *   PrusaSlicer), read on import (slicerPaint.ts). The import splits the painted triangles the way the slicer did, so
@@ -35,12 +41,16 @@
 import { normalizeHexColor } from "@/lib/coloredImport";
 import { groupShowsPartColors } from "@/lib/groupColors";
 import { isNonSolidShape } from "@/lib/workplaneShapes";
+import { PAINT_SMOOTH_DEFAULT_ANGLE, PAINT_SMOOTH_DEFAULT_STRENGTH, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH } from "@/lib/paintSmooth";
 import { PAINT_MAX_FACE_COUNT, PAINT_MAX_STROKES } from "@/lib/slicerPaint";
 import type { WorkplaneShape } from "@/types/layerling";
 
-export type PaintMode = "fill" | "circle" | "brush" | "height" | "lasso" | "gaps" | "faces";
+export type PaintMode = "fill" | "circle" | "brush" | "height" | "lasso" | "gaps" | "faces" | "smooth";
 /** What the panel offers: the stroke kinds made in the view, and the magnetic lasso, which makes lasso strokes. */
 export type PaintToolMode = Exclude<PaintMode, "gaps" | "faces"> | "magnet";
+/** The body's own axes a stroke can be mirrored across: its width, its height and its depth. */
+export type PaintMirrorAxis = "x" | "y" | "z";
+export const PAINT_MIRROR_AXES: readonly PaintMirrorAxis[] = ["x", "y", "z"];
 export type PaintVec3 = [number, number, number];
 
 /**
@@ -64,14 +74,29 @@ export type PaintStroke = {
   band?: number;
   /** gaps: patches of one colour smaller than this many mm² take the colour round them. */
   area?: number;
-  /** fill: how sharp an edge, in degrees between the faces, stops the fill. */
+  /**
+   * fill: how sharp an edge, in degrees between the faces, stops the fill. smooth: a corner of a border that turns by
+   * this many degrees or more stays a corner, and a border along an edge of the body that sharp stays on it.
+   */
   angle?: number;
-  /** circle: how wide the patch is, in mm; brush: how wide the line is where no pen pressure says otherwise. */
+  /** smooth: steps and waves of a border up to about this long, in mm, are evened out. */
+  strength?: number;
+  /**
+   * smooth, once it was taken over to a body built anew from one that had been resized or turned since (a fillet, a
+   * hollow, a group built again): what takes the body's frame at `size` to the frame the borders are smoothed in, the
+   * nine numbers of a matrix row by row. Its lengths stay those of the stroke as it was made, and the borders are
+   * smoothed as they were then, also on a body made longer one way alone. Left out, the frames are one.
+   */
+  metric?: number[];
+  /**
+   * circle: how wide the patch is, in mm; brush: how wide the line is where no pen pressure says otherwise; smooth
+   * with a path: how wide the brush was.
+   */
   diameter?: number;
   /**
    * brush: the points the line runs through on the surface, in order. lasso drawn over several bodies at once: a point on
    * each of the body's surfaces that the others left in sight; the surfaces with none are not painted. Left out, no other
-   * body hid any.
+   * body hid any. smooth: where the brush went; left out, every border of the body is smoothed.
    */
   path?: PaintVec3[];
   /** brush and lasso: the surface's outward normal at each point of `path`, of length 1. */
@@ -122,6 +147,14 @@ export type PaintToolSettings = {
   band: number;
   /** Fill gaps: patches smaller than this many mm² go. */
   gapArea: number;
+  /** smooth: steps and waves of a border up to about this long, in mm, are evened out. */
+  smoothStrength: number;
+  /** smooth: corners of a border and edges of the body at least this sharp, in degrees, stay. */
+  smoothAngle: number;
+  /** The body's own axes the strokes are mirrored across, each on or off. */
+  mirrorX: boolean;
+  mirrorY: boolean;
+  mirrorZ: boolean;
 };
 
 export const PAINT_DEFAULT_ANGLE = 30;
@@ -146,6 +179,7 @@ export const PAINT_DEFAULT_SMOOTH = 40;
 export const PAINT_MIN_PRESSURE_SHARE = 0.2;
 /** A lasso is kept with this many points at most; a longer one is thinned out evenly. */
 export const PAINT_MAX_OUTLINE_POINTS = 400;
+export { PAINT_SMOOTH_DEFAULT_ANGLE, PAINT_SMOOTH_DEFAULT_STRENGTH, PAINT_SMOOTH_MAX_ANGLE, PAINT_SMOOTH_MAX_STRENGTH, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MIN_STRENGTH };
 /** The colour a first stroke starts with when the design offers nothing else: a red that stands out on the default blue. */
 export const PAINT_DEFAULT_COLOR = "#e03131";
 
@@ -160,17 +194,28 @@ export const DEFAULT_PAINT_TOOL: PaintToolSettings = {
   ball: false,
   band: PAINT_DEFAULT_BAND,
   gapArea: PAINT_DEFAULT_GAP_AREA,
+  smoothStrength: PAINT_SMOOTH_DEFAULT_STRENGTH,
+  smoothAngle: PAINT_SMOOTH_DEFAULT_ANGLE,
+  mirrorX: false,
+  mirrorY: false,
+  mirrorZ: false,
 };
 
-const TOOL_MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet"];
-const STROKE_MODES: readonly PaintMode[] = ["fill", "circle", "brush", "height", "lasso", "gaps", "faces"];
+const TOOL_MODES: readonly PaintToolMode[] = ["fill", "circle", "brush", "height", "lasso", "magnet", "smooth"];
+const STROKE_MODES: readonly PaintMode[] = ["fill", "circle", "brush", "height", "lasso", "gaps", "faces", "smooth"];
+
+/** The axes the tool mirrors across, as a list. */
+export function paintMirrorAxes(settings: Pick<PaintToolSettings, "mirrorX" | "mirrorY" | "mirrorZ">): PaintMirrorAxis[] {
+  return PAINT_MIRROR_AXES.filter((axis) => (axis === "x" ? settings.mirrorX : axis === "y" ? settings.mirrorY : settings.mirrorZ));
+}
 
 /**
  * Whether a stroke's edge runs through the faces, so the geometry kernel cuts it into the mesh: a circle, a brush line, a
- * band and a lasso. A fill and faces read from a file paint whole faces, and gaps paints nothing of its own.
+ * band and a lasso. A fill and faces read from a file paint whole faces, gaps paints nothing of its own, and smooth
+ * lays its lines into the mesh without the kernel.
  */
 export function paintStrokeCuts(stroke: Pick<PaintStroke, "mode">) {
-  return stroke.mode !== "fill" && stroke.mode !== "gaps" && stroke.mode !== "faces";
+  return stroke.mode !== "fill" && stroke.mode !== "gaps" && stroke.mode !== "faces" && stroke.mode !== "smooth";
 }
 
 /**
@@ -213,6 +258,11 @@ export function normalizePaintTool(settings: Partial<PaintToolSettings>): PaintT
     ball: settings.ball === true,
     band: clamp(finite(settings.band) ? settings.band : PAINT_DEFAULT_BAND, PAINT_MIN_BAND, PAINT_MAX_BAND),
     gapArea: clamp(finite(settings.gapArea) ? settings.gapArea : PAINT_DEFAULT_GAP_AREA, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA),
+    smoothStrength: clamp(finite(settings.smoothStrength) ? settings.smoothStrength : PAINT_SMOOTH_DEFAULT_STRENGTH, PAINT_SMOOTH_MIN_STRENGTH, PAINT_SMOOTH_MAX_STRENGTH),
+    smoothAngle: clamp(finite(settings.smoothAngle) ? settings.smoothAngle : PAINT_SMOOTH_DEFAULT_ANGLE, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MAX_ANGLE),
+    mirrorX: settings.mirrorX === true,
+    mirrorY: settings.mirrorY === true,
+    mirrorZ: settings.mirrorZ === true,
   };
 }
 
@@ -256,6 +306,15 @@ export function thinnedOutline(points: ReadonlyArray<[number, number]>, limit = 
  * A stroke as it is kept, or null when it cannot be one: read from a saved design or from an MCP call,
  * so everything is checked. Numbers are rounded to what a print can show, which keeps the file short.
  */
+/** A smoothing stroke's metric as it is kept: nine numbers of a matrix that can be turned back, null for none or for one that changes nothing. */
+function smoothMetric(value: unknown): number[] | null {
+  if (!Array.isArray(value) || value.length !== 9 || !value.every(finite)) return null;
+  const m = (value as number[]).map((entry) => Number(entry.toFixed(6)));
+  const determinant = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[1] * (m[3] * m[8] - m[5] * m[6]) + m[2] * (m[3] * m[7] - m[4] * m[6]);
+  if (!(Math.abs(determinant) > 1e-9)) return null;
+  return m.every((entry, index) => Math.abs(entry - (index % 4 === 0 ? 1 : 0)) < 1e-6) ? null : m;
+}
+
 export function normalizePaintStroke(value: unknown): PaintStroke | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
@@ -281,6 +340,24 @@ export function normalizePaintStroke(value: unknown): PaintStroke | null {
     // It paints nothing itself, so it has no colour.
     delete stroke.color;
     stroke.area = round(clamp(finite(raw.area) ? raw.area : PAINT_DEFAULT_GAP_AREA, PAINT_MIN_GAP_AREA, PAINT_MAX_GAP_AREA), 3);
+    return stroke;
+  }
+  if (mode === "smooth") {
+    // Nor does this one.
+    delete stroke.color;
+    stroke.strength = round(clamp(finite(raw.strength) ? raw.strength : PAINT_SMOOTH_DEFAULT_STRENGTH, PAINT_SMOOTH_MIN_STRENGTH, PAINT_SMOOTH_MAX_STRENGTH), 3);
+    stroke.angle = round(clamp(finite(raw.angle) ? raw.angle : PAINT_SMOOTH_DEFAULT_ANGLE, PAINT_SMOOTH_MIN_ANGLE, PAINT_SMOOTH_MAX_ANGLE), 2);
+    // Where the brush went; a path with no point that can be one is none, and the stroke would smooth everything: it is no stroke.
+    if (raw.path !== undefined && raw.path !== null) {
+      const points = (Array.isArray(raw.path) ? raw.path : []).map(vec3).filter((point): point is PaintVec3 => point !== null);
+      if (!points.length) return null;
+      const kept = thinnedOutline(points.map((_, index) => [index, 0] as [number, number]), PAINT_MAX_PATH_POINTS).map(([index]) => points[index]);
+      if (kept[kept.length - 1] !== points[points.length - 1]) kept[kept.length - 1] = points[points.length - 1];
+      stroke.path = kept.map((entry) => roundVec(entry));
+      stroke.diameter = round(clamp(finite(raw.diameter) ? raw.diameter : PAINT_DEFAULT_DIAMETER, PAINT_MIN_DIAMETER, PAINT_MAX_DIAMETER));
+    }
+    const metric = smoothMetric(raw.metric);
+    if (metric) stroke.metric = metric;
     return stroke;
   }
   if (mode === "fill" || mode === "circle" || mode === "height") {

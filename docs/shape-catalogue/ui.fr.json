@@ -1,0 +1,79 @@
+{
+  "on": "Activé",
+  "off": "Désactivé",
+  "freeText": "Texte libre",
+  "typeRange": "(saisie de {low} à {high})",
+  "typeUpTo": "(saisie jusqu'à {high})",
+  "typeDownTo": "(saisie à partir de {low})",
+  "above": "au-dessus de {value}",
+  "andMore": "{list} et {count} de plus",
+  "condition": "{label} : {value}",
+  "or": "ou",
+  "conditions": "{outer}, {inner}",
+  "toolEntry": "Un outil pour le corps sélectionné ; il a sa propre fenêtre.",
+  "noteNameTag": "Le nom, les couches et le porte-clés se règlent dans la carte « {t:shape.nameTag} » ; les lettres ont les réglages de « {t:shape.text} ».",
+  "noteWormGearSet": "Place une vis sans fin et sa roue ; chacune a les réglages de « {t:shape.gear} », avec son réglage « {t:inspector.gearType} ».",
+  "noteGridfinity": "Les compartiments, les séparations et leurs étiquettes ont leur propre carte.",
+  "noteBentTube": "Les segments (longueurs et angles de pliage) ont leur propre carte.",
+  "noteArchPart": "Le style et le modèle se choisissent dans la carte « {t:shape.archPart} », qui ajoute aussi la découpe dans un mur.",
+  "windowIconTag": "Créé à partir d'un fichier SVG, PNG ou JPG dans sa propre fenêtre, puis ajusté dans la carte « {t:iconTag.title} ».",
+  "windowQrCode": "Créé à partir d'un texte dans sa propre fenêtre.",
+  "windowLightLetters": "Créées à partir d'un texte, d'un corps plat ou d'un fichier SVG dans leur propre fenêtre ; « Modifier le texte et les réglages » rouvre la fenêtre.",
+  "windowToolInsert": "Créé à partir d'une photo ou d'un dessin des outils dans sa propre fenêtre, sur une base Gridfinity ou une simple boîte ; « {t:toolInsert.edit} » rouvre la fenêtre.",
+  "boardWithCamera": "{t:sbcBoard.board} : un modèle avec caméra",
+  "upThroughLid": "Nappes, connecteur ou objectif de caméra à travers le couvercle : {on}",
+  "title": "Formes et réglages",
+  "coverTitleStart": "Formes",
+  "coverTitleEnd": "et réglages",
+  "coverText": "Toute la bibliothèque de formes avec chaque réglage : sa valeur de départ, jusqu'où il va et ce qu'il fait.",
+  "version": "Version {version}",
+  "shapeCount": "{count} formes",
+  "sectionCount": "{count} sections",
+  "howToTitle": "Comment lire ce catalogue",
+  "howToPage": "Mode de lecture",
+  "howToLead": "Chaque forme de la bibliothèque avec chaque réglage de son panneau de propriétés, avec les noms, les plages, les choix et les conseils que le programme affiche lui-même. Ce catalogue est généré à partir du programme et correspond donc à la version {version}.",
+  "howTo": [
+    [
+      "Plage ou choix",
+      "Pour un nombre, c'est ce que propose le curseur ; les longueurs sont en mm, les angles en degrés. Un signe + signifie que vous pouvez saisir une valeur plus grande dans le champ, jusqu'à {maximum} ; quand la saisie va jusqu'à une autre limite, celle-ci est indiquée. Certaines limites dépendent de la taille de la forme ; elles sont données pour une forme neuve, telle qu'elle sort de la bibliothèque."
+    ],
+    [
+      "Valeur de départ",
+      "La valeur d'une nouvelle forme. Vos propres valeurs par défaut enregistrées peuvent la changer, tout comme le jeu mesuré pour votre imprimante."
+    ],
+    [
+      "Affiché avec …",
+      "Ces réglages n'apparaissent que si un autre réglage a la valeur indiquée, par exemple un interrupteur activé ou désactivé, ou un nombre supérieur à 0."
+    ],
+    [
+      "Solide ou trou",
+      "Chaque forme est un solide ou un trou. Un trou retire de la matière aux solides avec lesquels il est groupé. La couleur se choisit avec le bouton « {t:inspector.solid} », et toute forme peut être rendue transparente."
+    ],
+    [
+      "Position et rotation",
+      "Chaque forme peut être déplacée et tournée, en tirant ses poignées ou en saisissant des nombres. Ces réglages ne sont pas répétés pour chaque forme."
+    ],
+    [
+      "Réglages propres",
+      "Certaines formes ont leurs propres panneaux, par exemple les couches d'un badge ou les logements d'un range-outils. Les formes simples ont aussi l'interrupteur « {t:inspector.keepShapeZone} », qui en fait une aide : ce qu'elles recouvrent dans un autre corps reste tel quel quand ce corps est mis à l'échelle ou étiré. Le guide d'utilisation sur layerling.com les explique."
+    ]
+  ],
+  "contents": "Sommaire",
+  "shapesOne": "1 forme",
+  "shapesMany": "{count} formes",
+  "index": "Index alphabétique",
+  "indexPage": "Index",
+  "sectionNumber": "Section {number}",
+  "continued": "{name} (suite)",
+  "forExample": "Par exemple : {example}",
+  "sameAs": "Mêmes réglages que pour {name} (page {page}).",
+  "notHere": "Absent ici : {list}.",
+  "differentHere": "Différent ici :",
+  "hintAsFor": "Comme pour {name}, page {page}.",
+  "shownWith": "Affiché avec {condition}",
+  "choicesInAll": "({count} choix au total)",
+  "colSetting": "Réglage",
+  "colStart": "Départ",
+  "colValues": "Plage ou choix",
+  "colHint": "Effet"
+}

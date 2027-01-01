@@ -60,7 +60,7 @@ Když sloučení prodloužíte, rozšíříte nebo zvýšíte, jeho díly se roz
 
 Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm, si tedy zachová kulaté otvory 5 mm od rohů a drážku uprostřed. Nestojí za tím žádný řešič vazeb a nic nenastavujete díl po dílu: pro všechny díly platí stejné pravidlo, takže předem víte, co se stane. Otočený díl se počítá podle kvádru, který ve sloučení zabírá, a zůstane otočený; sloučení uvnitř sloučení se počítá jako jeden díl. Když se taková vnitřní skupina natáhne, protože sahá napříč, platí uvnitř ní stejné pravidlo, takže i sloučené otvory zůstanou kulaté. Zatímco táhnete úchytem, sloučení se roztahuje jako celek; jakmile pustíte, sestaví se znovu, v tomtéž kroku zpět. Zmenšíte-li sloučení pod to, co díl se svou vzdáleností potřebuje, zmenší se tento díl s ním jako dřív a zpráva vás na to upozorní. Zrcadlené, zúžené nebo zkroucené sloučení a sloučení s vlastním zaoblením, zkosením nebo texturou roztáhne vždy vše. Zvolíte-li toto nastavení u sloučení, které už je roztažené, jeho díly se hned rozmístí znovu.
 
-Závity ve skupině se při změně velikosti řídí vlastním pravidlem, ať se skupina roztahuje, nebo zachovává své díly. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste či se zmenšuje v průměru spolu s ním, když se oba směry napříč osou mění stejně. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Závit v desce nebo bez takové kulaté stěny si zachová velikost, aby šroub dál seděl.
+Závity ve skupině se při změně velikosti řídí vlastním pravidlem, ať se skupina roztahuje, nebo zachovává své díly. Závit na stěně kulatého tělesa, například dózy nebo víčka, roste či se zmenšuje v průměru spolu s ním, když se oba směry napříč osou mění stejně. Jeho stoupání zůstává stejné. Změňte velikost obou polovin (dózy i víčka) stejně, aby k sobě dál pasovaly. Závit v desce nebo bez takové kulaté stěny si zachová velikost, aby šroub dál seděl. S prstencem roste i závitový otvor vyříznutý přímo do tenkého kulatého prstence bez vlastního vrtání.
 
 ![Deska s otvorem 5 mm od každého rohu a drážkou uprostřed, prodloužená o 40 mm s volbou „Zachovat výřezy a malé díly“: otvory jsou stále kulaté a 5 mm od rohů, drážka je stále uprostřed.](shot:group-keep-parts)
 
@@ -89,6 +89,8 @@ Někdy mají díly jen držet pohromadě, aniž by se spojila jejich geometrie. 
 ![Koule na sloupku na desce, slité dohromady: přechody jsou plynulé, hrany desky zůstávají ostré.](shot:blend)
 
 {{ui:editor.tool.adapter}} spojí dvě tělesa třetím: vyberte dvě s mezerou mezi nimi a nové těleso povede od obrysu konce jednoho k obrysu konce druhého. Kulatá přípojka na hranatý kanál, ozubené kolo na hřídel, jehož zuby pokračují do adaptéru, oblouk z horní strany do boku. Na rozdíl od nástroje {{ui:editor.tool.hull}} obě tělesa neobaluje: zůstanou, jak jsou, a adaptér je samostatné těleso. Okno najde dva konce, které jsou k sobě obrácené, a ukáže adaptér dřív, než ho vytvoříte; pro každé těleso lze zvolit i jinou stranu. Chcete-li vybrat stranu přímo na modelu, stiskněte {{ui:adapter.pick}} a klikněte na ni na jednom z obou těles; šikmá nebo oblá plocha vezme stranu, která je jí nejblíž. Uvnitř je vyplněný, má průchod se stěnou ({{ui:adapter.inside.wall}}), nebo průchod od otvoru jednoho tělesa k otvoru druhého ({{ui:adapter.inside.openings}}). {{ui:adapter.smooth}} změní rovné stěny v křivky a {{ui:adapter.reach}} nechá adaptér začít uvnitř těles, u zaoblených konců nebo aby je pozdější sloučení dobře spojilo. {{ui:adapter.keepSize}} vede adaptér po křivce a v ohybu ho drží stejně tlustý jako na koncích, pro trubku nebo hadici; bez toho se šikmý nebo ohnutý úsek ztenčí. Mezi dvěma různými konci se velikost pak mění rovnoměrně. Stejně jako obal je adaptér síť, takže kulaté tvary mají fasety.
+
+Konec se může na své těleso také nasunout, takže adaptér jde zase sejmout. Pro každé těleso zvolte {{ui:adapter.join.plug}} nebo {{ui:adapter.join.sleeve}}: čep vstupuje do otvoru tělesa, objímka jde přes jeho vnější stranu a oba sledují tamní obrys, ať je kulatý, nebo ne. {{ui:adapter.joinDepth}} je na začátku 10 mm, {{ui:adapter.joinGap}} 0,2 mm na každé straně, nebo vůle vaší tiskárny, jakmile ji změříte zkouškou lícování. Těleso musí po této hloubce držet svou šířku; kde ji nedrží, okno to řekne.
 
 ![{{ui:editor.tool.adapter}}](shot:tool-adapter)
 
@@ -239,6 +241,31 @@ Poloviny jsou běžné polygonové sítě. Parametry původního tvaru, napřík
 Skupina je výjimka: rozdělená bez spojovacích prvků se z ní stanou dvě skupiny. Díl, kterým prochází rovina, se rozřízne a stane se sítí, každý jiný přejde na svou stranu beze změny a otvor skupiny, kterým rovina prochází, přejde celý do obou polovin, takže zůstane kulatým otvorem, jakým byl. {{ui:editor.tool.ungroup}} vrátí díly každé poloviny. Se spojovacími prvky se skupina řeže jako jedno těleso, stejně jako obal, průnik, přechod a skupina, která je zrcadlená, zdeformovaná nebo má vlastní zaoblení, zkosení, texturu či ovinutí.
 
 Importovaná síť potřebuje k rozdělení, sloučení nebo řezání uzavřený povrch. Pokud má otvory, například neuzavřené oči figurky nebo prasklinu ze skenu, layerling je nejdříve uzavře plochou záplatou a oznámí, kolik jich uzavřel. Uzavře malé otvory a rovinné otvory libovolné velikosti; velký otvor se zvlněným okrajem nechá na vás a zpráva to sdělí. Uzavřete jej v programu, ze kterého model pochází, nebo v nástroji pro opravu sítí, a importujte jej znovu.
+
+## Puzzle
+
+{{ui:editor.tool.jigsaw}} v části {{ui:editor.section.splitShape}} rozřeže ploché těleso na dílky puzzle. Těleso může mít jakýkoli obrys: deska, srdce, jmenovka, importovaná kresba. Obrázek namalovaný na tělese, třeba pomocí {{ui:referenceImage.paint}} na kartě referenčního obrázku, i vystouplá nebo vyrytá písmena na dílcích zůstanou, a stejně tak otvory v tělese.
+
+![Modrá deska s vystouplým srdcem rozřezaná na dílky puzzle a vedle ní rámeček s řezy vyznačenými na dně.](shot:jigsaw-puzzle)
+
+Vyberte těleso (víc dílů se sloučí, výřezy mezi nimi se odečtou) a klikněte na {{ui:editor.tool.jigsaw}}. Bílé čáry na tělese ukazují, kudy se bude řezat, a řídí se každým nastavením:
+
+- {{ui:jigsaw.columns}} a {{ui:jigsaw.rows}}: kolik dílků bude. Okno pod tím ukazuje, jak je každý velký. U tělesa, které není obdélník, by některá místa na okraji byla na vlastní dílek příliš malá; připojí se proto k sousednímu, takže srdce má o pár dílků méně než deska.
+- {{ui:jigsaw.play}}: mezera kolem každého dílku, na začátku 0,2 mm. Jakmile testem vůle změříte vůli své tiskárny (v kapitole o tisku), začíná hodnota s ní.
+- {{ui:jigsaw.tabShape}} a {{ui:jigsaw.tabSize}}: {{ui:jigsaw.tabShape.round}} mají klasickou hlavičku, {{ui:jigsaw.tabShape.wide}} jsou nižší a širší, {{ui:jigsaw.tabShape.angular}} vypadají jako dětské pěnové puzzle. Hlavička je vždy širší než krček, takže dílky drží v sobě. Kde by se výstupek dostal příliš blízko k okraji, otvoru nebo jinému výstupku, sám uhne stranou nebo se zmenší.
+- {{ui:jigsaw.irregular}}: při 0 vedou všechny řezy rovně a dílky si jsou podobné; čím vyšší hodnota, tím jasnější je, že každý dílek patří jen na jedno místo.
+- {{ui:jigsaw.another}} řezy zamíchá nanovo. Číslo v poli {{ui:jigsaw.seed}} vrátí zase totéž puzzle.
+- {{ui:jigsaw.result}}: {{ui:jigsaw.result.place}} nechá dílky ležet jako v hotovém puzzle. Díky mezeře mezi nimi je tak můžete vytisknout všechny najednou. {{ui:jigsaw.result.apart}} položí každý dílek zvlášť a {{ui:jigsaw.spread}} určuje, jak daleko.
+- {{ui:jigsaw.numbers}}: do spodní strany každého dílku se vyryje číslo, což pomůže u puzzle bez obrázku.
+- {{ui:jigsaw.tray}}: vedle puzzle přibude rámeček, do kterého patří. Když zapnete {{ui:jigsaw.trayLines}}, je na jeho dně vidět, kam který dílek přijde, a to se hodí pro malé děti.
+
+{{ui:jigsaw.apply}} dá dílky na místo tělesa jako seskupení. {{ui:editor.tool.ungroup}} vám dovolí hýbat jednotlivými dílky a jedno Zpět vrátí původní těleso. Rámeček je samostatné těleso. I těleso, které stojí nebo leží natočené, se řeže kolmo ke své ploché straně.
+
+Je-li těleso přesné, je i každý dílek přesné CAD těleso: do souboru STEP se uloží s rovnými a oblými stěnami a dá se zaoblit i zkosit. Dílky importované sítě, třeba z STL, zůstanou sítěmi, a stejně tak rámeček, na jehož dně jsou řezy více než 60 dílků. Zhruba od 120 dílků trvá řezání chvíli; víc než 400 jich být nemůže.
+
+> **Tip:** Nejdřív vytiskněte malé puzzle z 2 × 2 dílků a podívejte se, jestli vůle vaší tiskárně sedí. Jsou-li dílky slepené jen dole, první vrstva se rozlila do stran: zapněte ve sliceru kompenzaci sloní nohy. Deska tlustá 3 až 4 mm se dobře drží v ruce.
+
+> **Děti:** Malé dílky nepatří do rukou dětem do 3 let, mohly by je spolknout. Co projde papírovou ruličkou od toaletního papíru, je pro ně příliš malé.
 
 ## Oddělení částí
 
