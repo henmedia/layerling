@@ -87,6 +87,7 @@ The moulding is a body of its own, so it can have its own colour. Group it with 
 - **Corners** between straight edges are mitred. The moulding also follows arcs of a circle, such as the rim of a cylinder or the corners of a rounded plate. It ends square where the picked edges end, as a skirting board does at a door.
 - {{ui:moulding.sketch}} takes the outer outline of a sketch in your design. Draw it with the wall on the left and the edge at the top; it is stretched to the size you set.
 - **Under a sloping roof** the top of the moulding goes on in the slope of the roof, so it runs from the eave up the gable and over the ridge without a gap. Where profiles cannot meet, such as where an arc bends away from a straight edge, layerling says so and the moulding ends there in separate runs.
+- {{ui:moulding.profile.gutter}} hangs a gutter under a roof. If no edges are picked yet, choosing it picks the level edges at the foot of the roof for you. The gutter stays level whatever the pitch and is closed at its ends. {{ui:moulding.pipe}} adds pipes down to the ground, each a body of its own. layerling measures how far back the wall stands. Where there is no wall the pipe is left out, so group a separate roof with its walls first. One undo takes the gutter and its pipes away again. {{ui:moulding.pipeBrackets}}: two small brackets that hold a pipe to the wall. They are part of the pipe, and a short pipe gets one or none.
 
 ## Hollowing bodies
 

@@ -87,6 +87,7 @@ Het lijstwerk is een eigen lichaam en kan dus een eigen kleur krijgen. Groepeer 
 - **Hoeken** tussen rechte randen komen in verstek. Het lijstwerk volgt ook cirkelbogen, zoals de rand van een cilinder of de hoeken van een afgeronde plaat. Waar de gekozen randen ophouden, eindigt het recht, zoals een plint bij een deur.
 - {{ui:moulding.sketch}} neemt de buitenste omtrek van een schets in je ontwerp. Teken hem met de muur links en de rand bovenaan; hij wordt uitgerekt tot de maat die je instelt.
 - **Onder een schuin dak** loopt de bovenkant van het lijstwerk door in de helling van het dak. Zo gaat het zonder gat van de goot langs de topgevel omhoog en over de nok. Waar profielen niet op elkaar aan kunnen sluiten, zoals waar een boog wegbuigt van een rechte rand, meldt layerling dat en eindigt het lijstwerk daar in losse stukken.
+- {{ui:moulding.profile.gutter}} hangt een goot onder een dak. Zijn er nog geen randen gekozen, dan kiest layerling daarbij de vlakke randen aan de voet van het dak voor je. De goot blijft bij elke helling vlak en is aan de einden dicht. {{ui:moulding.pipe}} zet pijpen tot op de grond, elk als eigen lichaam. layerling meet hoe ver de muur naar achteren staat. Zonder muur valt de pijp weg, dus groepeer een los dak eerst met zijn muren. Eén keer ongedaan maken haalt de goot met zijn pijpen weer weg. {{ui:moulding.pipeBrackets}}: twee kleine beugels die een pijp aan de muur houden. Ze horen bij de pijp; een korte pijp krijgt er één of geen.
 
 ## Lichamen uithollen
 

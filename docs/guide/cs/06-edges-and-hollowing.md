@@ -87,6 +87,7 @@ Lišta je samostatné těleso, takže může mít vlastní barvu. Když chcete j
 - **Rohy** mezi rovnými hranami se spojují na pokos. Lišta sleduje i kruhové oblouky, například okraj válce nebo rohy zaoblené desky. Tam, kde vybrané hrany končí, končí kolmým řezem, stejně jako soklová lišta u dveří.
 - {{ui:moulding.sketch}} převezme vnější obrys náčrtu z vašeho návrhu. Nakreslete jej se stěnou vlevo a hranou nahoře; roztáhne se na nastavenou velikost.
 - **Pod šikmou střechou** pokračuje vršek lišty ve sklonu střechy, takže vede od okapu nahoru po štítu a přes hřeben bez mezery. Tam, kde se profily nemohou potkat, například kde se oblouk odklání od rovné hrany, vám to layerling oznámí a lišta tam končí samostatnými úseky.
+- {{ui:moulding.profile.gutter}} zavěsí okap pod střechu. Pokud ještě nejsou vybrané hrany, layerling za vás vybere vodorovné hrany u paty střechy. Okap zůstává vodorovný při každém sklonu a na koncích je uzavřený. {{ui:moulding.pipe}} přidá svody až na zem, každý jako samostatné těleso. layerling změří, jak daleko je stěna vzadu. Bez stěny se svod vynechá, samostatnou střechu proto nejdřív slučte s jejími stěnami. Jediný krok zpět odebere okap i se svody. {{ui:moulding.pipeBrackets}}: dva malé držáky, které drží svod u stěny. Patří ke svodu a krátký svod dostane jeden nebo žádný.
 
 ## Vytváření dutin
 

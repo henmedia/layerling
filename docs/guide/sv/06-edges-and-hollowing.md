@@ -87,6 +87,7 @@ Listen är en egen kropp och kan därför ha en egen färg. Gruppera den med vä
 - **Hörn** mellan raka kanter geras. Listen följer också cirkelbågar, till exempel kanten på en cylinder eller hörnen på en rundad platta. Den slutar rakt där de valda kanterna slutar, som en golvsockel vid en dörr.
 - {{ui:moulding.sketch}} tar den yttre konturen av en skiss i din design. Rita den med väggen till vänster och kanten överst; den sträcks till den storlek du ställt in.
 - **Under ett sluttande tak** fortsätter listens överdel i takets lutning, så att den går från takfoten upp längs gaveln och över nocken utan glipa. Där profilerna inte kan mötas, till exempel när en båge viker av från en rak kant, säger layerling till och listen slutar där i separata delar.
+- {{ui:moulding.profile.gutter}} hänger en takränna under ett tak. Är inga kanter valda än väljer layerling de vågräta kanterna vid takets fot åt dig. Rännan är vågrät vid alla lutningar och stängd i ändarna. {{ui:moulding.pipe}} sätter rör ner till marken, vart och ett som en egen kropp. layerling mäter hur långt in väggen står. Utan vägg utelämnas röret, så gruppera först ett löst tak med väggarna. Ett enda ångra tar bort rännan och dess rör igen. {{ui:moulding.pipeBrackets}}: två små fästen som håller ett rör mot väggen. De hör till röret, och ett kort rör får ett eller inget.
 
 ## Gröpa ur kroppar
 

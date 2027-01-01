@@ -87,6 +87,7 @@ Listen er et legeme for sig selv, så den kan have sin egen farve. Gruppér den 
 - **Hjørner** mellem lige kanter samles i gering. Listen følger også cirkelbuer, såsom randen på en cylinder eller hjørnerne på en afrundet plade. Den ender lige afskåret, hvor de valgte kanter slutter, ligesom en fodliste ved en dør.
 - {{ui:moulding.sketch}} bruger den ydre kontur af en skitse i dit design. Tegn den med væggen til venstre og kanten øverst; den strækkes til den størrelse, du indstiller.
 - **Under et skråt tag** fortsætter toppen af listen i tagets hældning, så den løber fra tagfoden op ad gavlen og over rygningen uden mellemrum. Hvor profiler ikke kan mødes, for eksempel hvor en bue drejer væk fra en lige kant, siger layerling til, og listen ender dér i separate forløb.
+- {{ui:moulding.profile.gutter}} hænger en tagrende under et tag. Er der endnu ikke valgt kanter, vælger layerling de vandrette kanter ved tagets fod for dig. Renden er vandret ved enhver hældning og lukket i enderne. {{ui:moulding.pipe}} sætter rør ned til jorden, hvert som sit eget legeme. layerling måler, hvor langt væggen står tilbage. Uden væg udelades røret, så gruppér først et løst tag med dets vægge. Ét fortryd fjerner renden og dens rør igen. {{ui:moulding.pipeBrackets}}: to små beslag, der holder et rør til væggen. De hører til røret, og et kort rør får ét eller intet.
 
 ## Udhuling af former
 

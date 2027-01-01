@@ -3470,6 +3470,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Hull: "editor.tool.hull",
   Blend: "editor.tool.blend",
   Moulding: "editor.tool.moulding",
+  "Roof gutter": "moulding.profile.gutter",
+  Downpipe: "moulding.pipe",
   "Sketch extrusion": "shape.sketchExtrusion",
   "Sketch revolve": "shape.sketchRevolve",
   Cube: "shape.box",

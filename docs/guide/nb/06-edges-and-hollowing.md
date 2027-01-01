@@ -87,6 +87,7 @@ Listen er et eget legeme, så den kan ha sin egen farge. Grupper den med veggen 
 - **Hjørner** mellom rette kanter gjæres. Listen følger også sirkelbuer, for eksempel randen på en sylinder eller hjørnene på en avrundet plate. Den ender rett avkuttet der de valgte kantene slutter, slik en fotlist gjør ved en dør.
 - {{ui:moulding.sketch}} bruker ytterkonturen til en skisse i designet ditt. Tegn den med veggen til venstre og kanten øverst; den strekkes til størrelsen du angir.
 - **Under et skrått tak** fortsetter toppen av listen i takets helning, slik at den løper fra takfoten opp gavlen og over mønet uten glipper. Der profilene ikke kan møtes, for eksempel der en bue bøyer bort fra en rett kant, sier layerling fra, og listen ender der i separate løp.
+- {{ui:moulding.profile.gutter}} henger en takrenne under et tak. Er ingen kanter valgt ennå, velger layerling de vannrette kantene ved foten av taket for deg. Rennen er vannrett uansett helning og lukket i endene. {{ui:moulding.pipe}} setter rør ned til bakken, hvert som sin egen kropp. layerling måler hvor langt tilbake veggen står. Uten vegg utelates røret, så grupper først et løst tak med veggene. Én angring fjerner rennen og rørene igjen. {{ui:moulding.pipeBrackets}}: to små fester som holder et rør til veggen. De hører til røret, og et kort rør får ett eller ingen.
 
 ## Hule ut legemer
 

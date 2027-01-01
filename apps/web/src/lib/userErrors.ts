@@ -150,6 +150,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /outward fillet or chamfer cannot be built/i, key: "edge.outwardFailed" },
   // A moulding along edges (Discussion #3106, cadMoulding.ts); the edge panel says the same (cadModifierRuntime).
   { pattern: /moulding goes along straight edges and arcs/i, key: "moulding.errorCurve" },
+  { pattern: /gutter hangs along level edges where a roof ends/i, key: "moulding.errorGutterEdge" },
   { pattern: /moulding is too large for the picked edges/i, key: "moulding.errorTooLarge" },
   { pattern: /moulding cannot be built along these edges/i, key: "moulding.errorFailed" },
   { pattern: /sketch has no closed outline to use as a profile/i, key: "moulding.errorNoOutline" },
