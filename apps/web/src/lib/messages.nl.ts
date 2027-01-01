@@ -1152,7 +1152,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "lid.bayonetTurn": "Draaihoek (0 = automatisch)",
   "lid.bayonetTurnHint": "Tot 90°, een kwartslag: twee nokken laten daar ruimte voor. Meer nokken, of een kleine vorm, laten minder ruimte voor de sleuven en de aanslagen ertussen; een draaihoek die niet past, wordt dan aangepast tot wat past, en de statusbalk meldt dat.",
   "lid.bayonetAxialGap": "Speling in de hoogte",
-  "lid.bayonetAxialGapHint": "Verticale speling in de bajonetgleuf zodat de nokken soepel opzij schuiven bij het draaien van de dop.",
+  "lid.bayonetAxialGapHint": "Verticale speling in de bajonetgleuf zodat de nokken soepel opzij schuiven bij het draaien van het deksel.",
   "lid.bayonetDetent": "Hoogte van de klikrib",
   "lid.bayonetDetentHint": "Een ribje achter elke vergrendelde nok, waar die met een klik overheen schiet, zodat het deksel niet vanzelf terugdraait; 0 voor geen, minder als het te zwaar draait.",
   "lid.bayonetHint": "{count} nokken buiten aan de bovenkant van de vorm, afgestemd op de diameter, en voor elk een L-vormige sleuf binnen in de rand van het deksel. Druk het deksel erover en draai het {turn}° met de klok mee tot het klikt. Nokken en sleuven lopen onderaan 45° schuin, dus beide printen zonder support.",

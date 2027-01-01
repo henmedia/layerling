@@ -1608,7 +1608,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.lidTether": "O legătură cu o curea de {length} stă lângă dop: fixează inelul ei mai mare pe dop, sub guler, iar pe cel mai mic pe corp, sub dop.",
   "status.lidFlipTop": "Dopul este un capac rabatabil: o deschidere de {opening} lățime, închisă de o clapă pe o bandă-balama.",
   "status.lidGrip": "Adâncituri pentru degete în jurul capacului ({count}), late de {width} și adânci de {depth}.",
-  "status.lidRimRounded": "Marginea este rotunjită sau teșită pe {depth} în jos: dopul trece peste ea până la peretele drept de dedesubt.",
+  "status.lidRimRounded": "Marginea este rotunjită sau teșită pe {depth} în jos: capacul trece peste ea până la peretele drept de dedesubt.",
   "editor.tool.intersectPreview": "Arată partea comună",
   "status.intersectPreviewOn": "Se arată ce au în comun formele selectate. Mută o formă ca să vezi cum se schimbă; fă din nou clic pe {tool} ca să aplici, Esc închide previzualizarea.",
   "status.intersectPreviewOff": "Previzualizarea s-a închis: au rămas mai puțin de două forme care să aibă ceva în comun",

@@ -1004,7 +1004,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.bayonetTurn": "Kot zasuka (0 = samodejno)",
   "lid.bayonetTurnHint": "Do 90°, četrt obrata: dva zatiča pustita prostor zanj. Več zatičev ali majhno telo pusti manj prostora za utore in prislone med njimi; kot, ki ne gre okoli telesa, se tedaj prilagodi tistemu, kar gre, in vrstica stanja to pove.",
   "lid.bayonetAxialGap": "Reža po višini",
-  "lid.bayonetAxialGapHint": "Navpična zračnost v bajonetnem utoru, da zatiči pri obračanju pokrovčka gladko drsijo v stran.",
+  "lid.bayonetAxialGapHint": "Navpična zračnost v bajonetnem utoru, da zatiči pri obračanju pokrova gladko drsijo v stran.",
   "lid.bayonetDetent": "Višina zaskočke",
   "lid.bayonetDetentHint": "Majhno rebro za vsakim zaklenjenim zatičem, čez katerega ta zaskoči, da se pokrov ne zavrti nazaj sam od sebe; 0 za nobenega, manj, če se vrti pretrdo.",
   "lid.bayonetHint": "Zatiči ({count}) zunaj na vrhu telesa, po meri njegovega premera, in za vsakega utor v obliki črke L v robu pokrova. Natakni pokrov in ga zasukaj za {turn}° v smeri urinega kazalca, da zaskoči. Zatiči in utori so spodaj nagnjeni za 45°, zato se oba natisneta brez podpor.",

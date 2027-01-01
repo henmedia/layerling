@@ -1145,7 +1145,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "lid.bayonetTurn": "Angolo di rotazione (0 = automatico)",
   "lid.bayonetTurnHint": "Fino a 90°, un quarto di giro: due nottolini lasciano spazio per farlo. Più nottolini, o un corpo piccolo, lasciano meno spazio alle scanalature e ai fermi tra di esse; un angolo che non ci sta viene allora adattato a ciò che ci sta, e la barra di stato lo dice.",
   "lid.bayonetAxialGap": "Gioco in altezza",
-  "lid.bayonetAxialGapHint": "Gioco verticale nella scanalatura a baionetta, così le alette scorrono bene quando ruoti il tappo.",
+  "lid.bayonetAxialGapHint": "Gioco verticale nella scanalatura a baionetta, così le alette scorrono bene quando ruoti il coperchio.",
   "lid.bayonetDetent": "Altezza dello scatto",
   "lid.bayonetDetentHint": "Una piccola nervatura dietro ogni nottolino bloccato, che questo supera con uno scatto, così il coperchio non torna indietro da solo; 0 per nessuna, meno se gira troppo duro.",
   "lid.bayonetHint": "{count} nottolini all'esterno della parte superiore del corpo, in misura del suo diametro, e per ciascuno una scanalatura a L dentro il bordo del coperchio. Spingi il coperchio sopra e giralo di {turn}° in senso orario finché scatta. Nottolini e scanalature sono inclinati di 45° sotto, quindi entrambi si stampano senza supporti.",

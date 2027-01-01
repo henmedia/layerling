@@ -1143,7 +1143,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.bayonetTurn": "Kąt obrotu (0 = automatycznie)",
   "lid.bayonetTurnHint": "Do 90°, ćwierć obrotu: dwa występy zostawiają na to miejsce. Więcej występów albo mała bryła zostawiają mniej miejsca na rowki i ograniczniki między nimi; kąt, który się nie mieści, jest wtedy dopasowywany do tego, co się mieści, a pasek stanu o tym mówi.",
   "lid.bayonetAxialGap": "Szczelina w pionie",
-  "lid.bayonetAxialGapHint": "Pionowy luz w rowku bagnetowym, aby występy płynnie przesuwały się w bok podczas obracania nakrętki.",
+  "lid.bayonetAxialGapHint": "Pionowy luz w rowku bagnetowym, aby występy płynnie przesuwały się w bok podczas obracania pokrywki.",
   "lid.bayonetDetent": "Wysokość zapadki",
   "lid.bayonetDetentHint": "Małe żeberko za każdym zablokowanym występem, przez które przeskakuje on z kliknięciem, żeby pokrywka nie obróciła się sama z powrotem. 0 to brak żeberka. Zmniejsz, jeśli obraca się za ciężko.",
   "lid.bayonetHint": "{count} występy na zewnątrz u góry bryły, dopasowane do jej średnicy, i dla każdego rowek w kształcie litery L wewnątrz obrzeża pokrywki. Nasuń pokrywkę i obróć ją o {turn}° zgodnie z ruchem wskazówek zegara, aż kliknie. Występy i rowki są od spodu pochylone pod kątem 45°, więc obie części drukują się bez podpór.",

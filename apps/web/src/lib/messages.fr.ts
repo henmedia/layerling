@@ -1145,7 +1145,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "lid.bayonetTurn": "Angle de rotation (0 = automatique)",
   "lid.bayonetTurnHint": "Jusqu'à 90°, un quart de tour : deux ergots laissent la place pour cela. Plus d'ergots, ou un petit corps, laissent moins de place aux rainures et aux butées entre elles ; un angle qui ne tient pas est alors ajusté à ce qui tient, et la barre d'état le signale.",
   "lid.bayonetAxialGap": "Jeu en hauteur",
-  "lid.bayonetAxialGapHint": "Jeu vertical dans la rainure à baïonnette afin que les ergots glissent librement en tournant le capuchon.",
+  "lid.bayonetAxialGapHint": "Jeu vertical dans la rainure à baïonnette afin que les ergots glissent librement en tournant le couvercle.",
   "lid.bayonetDetent": "Hauteur du cran",
   "lid.bayonetDetentHint": "Une petite nervure derrière chaque ergot verrouillé, qu'il franchit avec un clic, pour que le couvercle ne tourne pas en arrière tout seul ; 0 pour aucune, moins s'il tourne trop dur.",
   "lid.bayonetHint": "{count} ergots à l'extérieur du haut du corps, à la mesure de son diamètre, et pour chacun une rainure en L à l'intérieur du rebord du couvercle. Enfoncez le couvercle par-dessus et tournez-le de {turn}° dans le sens des aiguilles d'une montre jusqu'au clic. Ergots et rainures sont inclinés à 45° en dessous, les deux s'impriment donc sans support.",
