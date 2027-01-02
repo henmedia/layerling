@@ -1313,7 +1313,13 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const gaps = tools.grown(tools.grown(tools.minus(tools.grown(letter.room, -Math.max(FLOOR_EDGE, settings.grip > 0 ? press + 0.3 : 0)), tools.from(bars, "NonZero")), -THIN / 2), THIN / 2);
     // A cable hole at the edge of a gap opens into it: no sliver stays between the two, nor a point where they meet.
     const open = tools.union([gaps, ...cableRings[index].map((ring) => tools.from([ring]))]);
-    const through = tools.tidy(tools.grown(tools.grown(tools.grown(open, THIN / 2), -THIN), THIN / 2), 0.005);
+    let through = tools.tidy(tools.grown(tools.grown(tools.grown(open, THIN / 2), -THIN), THIN / 2), 0.005);
+    if (!through.isEmpty()) {
+      // Where two channels merge into a wider room, a bar across one line can miss both walls and stay floating inside the gap.
+      const walls = tools.minus(letter.region, letter.room);
+      const detached = tools.pieces(tools.minus(letter.region, through)).filter((piece) => tools.common(piece, walls).isEmpty());
+      if (detached.length) through = tools.tidy(tools.union([through, ...detached.map((piece) => tools.grown(piece, 0.05))]), 0.005);
+    }
     return through.isEmpty() ? [] : [cut(tools.rings(through), -1, floor + 0.5)];
   };
   /** Small ribs on the walls of a channel, which press on the tube and keep it in. */
