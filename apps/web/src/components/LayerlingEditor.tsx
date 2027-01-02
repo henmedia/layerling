@@ -31472,7 +31472,7 @@ export function LayerlingEditor({
         if (!targets.length) throw new Error("Pass the ids of the objects to make a cookie cutter from");
         mcpCheckFiniteNumbers(params, ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "stampClearance", "stampThickness", "stampRelief", "stampPocketFit"], { allowNumericString: true });
         const { mirror, inner, innerEdge, stamp, stampHandle } = mcpReadSwitches(params, ["mirror", "inner", "innerEdge", "stamp", "stampHandle"]);
-        const stampPattern = params.stampPattern === undefined ? undefined : String(params.stampPattern);
+        const stampPattern = params.stampPattern === undefined || params.stampPattern === null ? undefined : String(params.stampPattern);
         if (stampPattern !== undefined && stampPattern !== "lines" && stampPattern !== "filled") {
           throw new Error('stampPattern must be "lines" or "filled"');
         }
