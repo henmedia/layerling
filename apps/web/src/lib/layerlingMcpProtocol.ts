@@ -488,6 +488,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
     "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins", "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
   ],
   align_objects: ["middleOnSide", "anchorId"],
+  build_plates: ["others"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
