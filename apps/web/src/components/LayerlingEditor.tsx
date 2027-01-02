@@ -30299,9 +30299,10 @@ export function LayerlingEditor({
         if (params.anchorId !== undefined && params.anchorId !== null && typeof params.anchorId !== "string") {
           throw new Error('align_objects anchorId must be an object id or "plate"');
         }
-        if (params.middleOnSide !== undefined && params.middleOnSide !== null && typeof params.middleOnSide !== "boolean") {
-          throw new Error("align_objects middleOnSide must be true or false");
+        if (typeof params.anchorId === "string" && params.anchorId !== "plate" && !selectedForAlign.some((shape) => shape.id === params.anchorId)) {
+          throw new Error('align_objects anchorId must be one of the objects being aligned or "plate"');
         }
+        const { middleOnSide: middleOnSideParam } = mcpReadSwitches(params, ["middleOnSide"]);
         if (params.gap !== undefined && params.gap !== null && !(typeof params.gap === "number" && Number.isFinite(params.gap) && params.gap >= 0)) {
           throw new Error("align_objects gap must be a length of 0 mm or more");
         }
@@ -30358,7 +30359,7 @@ export function LayerlingEditor({
           };
         }
         if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size, spread or baseline");
-        const middleOnSide = params.middleOnSide === true && target !== "center";
+        const middleOnSide = middleOnSideParam === true && target !== "center";
         const { nextShapes, moved } = alignedShapesForSelection(currentShapes(), validIds, selectedForAlign, anchorId, axis, target, alignAxesForWorkplane(placementWorkplaneRef.current), middleOnSide);
         if (moved === 0) {
           setSelectedIds(validIds);
