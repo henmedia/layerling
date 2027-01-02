@@ -14,6 +14,8 @@ import { wheelableField } from "@/lib/wheelAnyField";
  *   capture leaves them untouched.
  * - Normal scrolling without Ctrl/Cmd and keyboard zoom (Ctrl +, Ctrl -, Ctrl 0) are untouched.
  */
+const SAFARI_GESTURES = ["gesturestart", "gesturechange", "gestureend"] as const;
+
 export function holdPageZoom(win: Window = window): () => void {
   const onWheelCapture = (event: WheelEvent) => {
     if (!event.ctrlKey && !event.metaKey) return;
@@ -24,12 +26,18 @@ export function holdPageZoom(win: Window = window): () => void {
     if (!event.ctrlKey && !event.metaKey) return;
     if (!event.defaultPrevented) event.preventDefault();
   };
+  // Safari on macOS/iPadOS emits gesture* events instead of ctrl+wheel for trackpad/touch pinch.
+  const onGesture = (event: Event) => {
+    if (event.cancelable) event.preventDefault();
+  };
   // On the window and in the capture phase: a handler in between may stop propagation before the event bubbles back.
   win.addEventListener("wheel", onWheelCapture, { capture: true, passive: false });
   // Bubble fallback for focused number fields that did not step on their own.
   win.addEventListener("wheel", onWheelBubble, { passive: false });
+  for (const name of SAFARI_GESTURES) win.addEventListener(name, onGesture, { capture: true, passive: false });
   return () => {
     win.removeEventListener("wheel", onWheelCapture, { capture: true });
     win.removeEventListener("wheel", onWheelBubble);
+    for (const name of SAFARI_GESTURES) win.removeEventListener(name, onGesture, { capture: true });
   };
 }

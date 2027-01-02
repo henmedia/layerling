@@ -43,6 +43,7 @@ import { viewFaceForKey } from "@/lib/viewCubeDrag";
 import { ZOOM_STEP_IN, ZOOM_STEP_OUT } from "@/lib/workplaneSettings";
 import { timedCameraDamping } from "@/lib/cameraInertia";
 import { onTheWorkplane, suppressHoverHints } from "@/lib/hoverHints";
+import { holdPageZoom } from "@/lib/holdPageZoom";
 
 /**
  * A second view of the design in a window of its own: the same scene, seen through a camera of
@@ -130,6 +131,8 @@ export function SecondViewWindow({ popup, showHoverHints = true, hoverHintsOffOn
     () => (!container || showHoverHints ? undefined : suppressHoverHints(container.ownerDocument, hoverHintsOffOnWorkplaneOnly ? onTheWorkplane : undefined)),
     [container, showHoverHints, hoverHintsOffOnWorkplaneOnly],
   );
+  // Ctrl/Cmd + wheel (and trackpad pinch) never zoom the second view popup page either (Discussion #2837).
+  useEffect(() => (container ? holdPageZoom(popup) : undefined), [container, popup]);
   const getRig = useCallback(() => rigRef.current, []);
   const [orthographic, setOrthographic] = useState(false);
   // Shown or hidden in each window on its own: the plate is the 3D view's, so while this view draws

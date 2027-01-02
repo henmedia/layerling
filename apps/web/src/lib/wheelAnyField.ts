@@ -42,6 +42,7 @@ export function steppedFieldText(text: string, notches: number, step: number, ke
 export function wheelableField(target: EventTarget | null): HTMLInputElement | null {
   if (!(target instanceof HTMLInputElement) || target.disabled || target.readOnly) return null;
   if (target.ownerDocument.activeElement !== target) return null;
+  if (target.dataset.wheelStep === "off") return null;
   if (target.dataset.wheelStep !== undefined) return target;
   if (target.type === "number") return target;
   return target.type === "text" && (target.inputMode === "decimal" || target.inputMode === "numeric") ? target : null;
