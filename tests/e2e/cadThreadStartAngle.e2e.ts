@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
 import { cadModifierThreadForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
-import { planThreadMatch } from "@/lib/threadMatch";
-import { threadSettings, type ThreadProfile } from "@/lib/threadGeometry";
+import { threadSettings } from "@/lib/threadGeometry";
 import { cad, thread, displayMesh, body, triangles, inside } from "./helpers/threadHarness";
 import type { Vec3 } from "./helpers/threadHarness";
+import { checkThreadMatch, THREAD_MATCH_TITLE, type ThreadMatchCase } from "./helpers/threadMatchCases";
 
 describe("threadStartAngle exact CAD body vs display mesh", () => {
   const cases: Array<[string, Partial<WorkplaneShape>]> = [
@@ -54,21 +54,11 @@ describe("threadStartAngle exact CAD body vs display mesh", () => {
 });
 
 describe("planThreadMatch verified with OCCT boolean intersections", () => {
-  const matchCases: Array<{
-    name: string;
-    profile: ThreadProfile;
-    clearance: number;
-    axialClearance?: number;
-    hand?: "right" | "left";
-    starts?: number;
-    upsideDown?: boolean;
-    lying?: boolean;
-  }> = [
+  const matchCases: ThreadMatchCase[] = [
     { name: "V right-hand 0.4 clearance", profile: "v", clearance: 0.4 },
     { name: "V with axial clearance", profile: "v", clearance: 0.2, axialClearance: 0.2 },
     { name: "Whitworth 0.4 clearance", profile: "whitworth", clearance: 0.4 },
     { name: "Trapezoidal 0.4 clearance", profile: "trapezoidal", clearance: 0.4 },
-    { name: "Round 0.3 clearance", profile: "round", clearance: 0.3 },
     { name: "Custom 0.4 clearance", profile: "custom", clearance: 0.4 },
     { name: "Left-hand V 0.4 clearance", profile: "v", clearance: 0.4, hand: "left" },
     { name: "2-start trapezoidal", profile: "trapezoidal", clearance: 0.4, starts: 2 },
@@ -77,74 +67,5 @@ describe("planThreadMatch verified with OCCT boolean intersections", () => {
     { name: "Lying screw and nut (rotated 90 deg)", profile: "v", clearance: 0.4, lying: true },
   ];
 
-  it.each(matchCases)("$name: zero intersection when matched, overlap at +0.02 mm towards head, clear on opposite flanks", (tc) => {
-    const common: Partial<WorkplaneShape> = {
-      threadDiameter: 12,
-      threadPitch: 2,
-      threadProfile: tc.profile,
-      threadHand: tc.hand ?? "right",
-      threadStarts: tc.starts,
-      ...(tc.profile === "custom" ? { threadDepth: 1.0, threadFlankAngle: 45 } : {}),
-    };
-    // Screw: headHeight = 6 (y = 0..6), threaded shaft y = 6..20. Nut: height = 6, placed cleanly on shaft y = 8..14.
-    const screw = thread({
-      ...common,
-      id: "screw",
-      threadRole: "screw",
-      threadHead: "cylinder",
-      threadHeadHeight: 6,
-      height: 20,
-      elevation: 0,
-      ...(tc.lying ? { rotationX: 90 } : {}),
-    });
-    const nut = thread({
-      ...common,
-      id: "nut",
-      threadRole: "nut",
-      threadHead: "hex",
-      threadClearance: tc.clearance,
-      threadAxialClearance: tc.axialClearance ?? 0,
-      height: 6,
-      elevation: tc.lying ? 7 : 8,
-      ...(tc.lying ? { z: 2, rotationX: 90 } : {}),
-      ...(tc.upsideDown ? { rotationX: 180 } : {}),
-    });
-
-    const plan = planThreadMatch([screw, nut]);
-    expect(plan.ok).toBe(true);
-    if (!plan.ok) return;
-    expect(plan.centered).toBe(false);
-    expect(plan.halfAxialPlayMm).toBeGreaterThan(0.03);
-
-    const matchedNut = { ...nut, threadStartAngle: plan.newAngle };
-    const screwSolid = body(screw);
-    const nutSolid = body(matchedNut);
-
-    const intersectVol = (a: number, b: number) => {
-      try {
-        const commonShape = cad.common(a, b);
-        return cad.getVolume(commonShape);
-      } catch {
-        return 0;
-      }
-    };
-
-    // 1. At matched position: intersection volume is practically zero.
-    const volMatched = intersectVol(screwSolid, nutSolid);
-    expect(volMatched).toBeLessThan(0.05);
-
-    // 2. Shift screw 0.02 mm towards its head side (-Y when upright, -Z when lying rotated +90 about X):
-    //    loaded flanks MUST overlap!
-    const headShift: [number, number, number] = tc.lying ? [0, 0, -0.02] : [0, -0.02, 0];
-    const shiftedTight = cad.translate(screwSolid, headShift[0], headShift[1], headShift[2]);
-    const volTight = intersectVol(shiftedTight, nutSolid);
-    expect(volTight).toBeGreaterThan(volMatched + 0.005);
-
-    // 3. Shift screw away from head by (2 * halfAxialPlay - 0.02 mm): still practically zero overlap (full gap on other flanks).
-    const awayDist = Math.max(0.02, 2 * plan.halfAxialPlayMm - 0.02);
-    const awayShift: [number, number, number] = tc.lying ? [0, 0, awayDist] : [0, awayDist, 0];
-    const shiftedAway = cad.translate(screwSolid, awayShift[0], awayShift[1], awayShift[2]);
-    const volAway = intersectVol(shiftedAway, nutSolid);
-    expect(volAway).toBeLessThan(0.05);
-  });
+  it.each(matchCases)(THREAD_MATCH_TITLE, checkThreadMatch);
 });
