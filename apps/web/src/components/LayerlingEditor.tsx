@@ -37274,8 +37274,8 @@ export function LayerlingEditor({
       if (editorEditKeysHeld()) return;
 
       // A slider in a tool window keeps no Escape of its own: the cascade below closes the window (Antigravity, round 20).
-      // Nor does a checkbox or an option button there (round 21); a button was never held here.
-      const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && ["range", "checkbox", "radio"].includes(event.target.type);
+      // Nor does a checkbox, option button, colour swatch or input button there (rounds 21, 57).
+      const escapeOnSlider = event.key === "Escape" && event.target instanceof HTMLInputElement && ["range", "checkbox", "radio", "color", "button"].includes(event.target.type);
       if (isTypingTarget(event.target) && !escapeOnSlider) {
         // T on a tick or slider of the Split window still toggles the see-through view (Discussion #2653, Antigravity round 1).
         if (splitSession && !splitSession.busy && isNonTextControl(event.target) && key === "t" && !shortcut && !event.altKey && !event.shiftKey && !event.repeat) {
