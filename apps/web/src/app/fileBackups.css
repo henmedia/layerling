@@ -250,8 +250,8 @@ html[data-theme="dark"] .browser-backup-note.urgent > svg {
 
 .your-backup-actions .your-backup-now {
   color: #ffffff;
-  background: var(--primary);
-  border-color: var(--primary);
+  background: #b05a06;
+  border-color: #9c4f04;
 }
 
 /* The Backups page in the settings. */

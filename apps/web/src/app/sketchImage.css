@@ -316,7 +316,7 @@ html[data-theme="dark"] .sketch-image-range-row span {
   grid-template-columns: 82px minmax(0, 1fr);
   align-items: center;
   gap: 9px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 14px;
   font-weight: 650;
 }

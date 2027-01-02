@@ -1912,6 +1912,16 @@ body:has(.install-app-hint-floating:not(.tablet-hint)) .install-app-hint.install
   outline: 0;
 }
 
+.command-palette-search input:focus-visible {
+  outline: 2px solid #b05a06;
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+html[data-theme="dark"] .command-palette-search input:focus-visible {
+  outline-color: var(--primary);
+}
+
 .command-palette-search input::placeholder {
   color: var(--muted-strong);
   font-weight: 500;
@@ -4500,6 +4510,32 @@ html[data-theme="dark"] .edge-modifier-field.tool-roles .cut-out-parts-more {
 .lid-change-rooms:disabled {
   opacity: 0.55;
   cursor: default;
+}
+
+html[data-theme="dark"] .box-actions-card {
+  color: var(--foreground);
+  background: var(--tile);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .box-actions-card > span {
+  color: var(--muted-strong);
+}
+
+html[data-theme="dark"] .box-actions-buttons button,
+html[data-theme="dark"] .tool-next-step button,
+html[data-theme="dark"] .lid-change-rooms {
+  color: var(--foreground);
+  background: var(--panel);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .box-actions-buttons button:hover:not(:disabled),
+html[data-theme="dark"] .tool-next-step button:hover:not(:disabled),
+html[data-theme="dark"] .lid-change-rooms:hover:not(:disabled) {
+  color: #ffb866;
+  background: var(--tile-hover);
+  border-color: var(--primary);
 }
 
 /* The step after a tool, above its Cancel and Apply: a button as wide as the panel. */
@@ -9257,7 +9293,7 @@ html[data-theme="dark"] .sketch-stroke-note {
 .sketch-corner-unit {
   font-size: 11px;
   font-weight: 600;
-  color: #907d6a;
+  color: var(--muted-strong);
 }
 
 .sketch-corner-submit,
@@ -13977,7 +14013,7 @@ html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-
 .text-property {
   display: grid;
   gap: 8px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
@@ -13990,7 +14026,7 @@ html[data-simple-mode="on"]:not([data-simple-mode-enlarge="off"]) .mesh-compare-
   grid-template-columns: fit-content(55%) minmax(0, 1fr);
   align-items: center;
   gap: 10px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
@@ -15282,7 +15318,7 @@ html[data-theme="dark"] .name-tag-color-pick {
   grid-template-columns: 92px repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 6px;
-  color: #867563;
+  color: var(--muted-strong);
   font-size: 15px;
   font-weight: 650;
 }
