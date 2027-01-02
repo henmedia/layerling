@@ -2315,6 +2315,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "transform.resize": "Ubah saiz",
   "transform.height": "Tinggi",
   "transform.slope": "Tinggi hujung bawah",
+  "transform.tubeEnd": "Panjang hujung ini",
   "transform.narrow": "Lebar hujung sempit",
   "transform.cornerRadius": "Jejari bucu",
   "transform.endRadius": "Pembundaran tepi atas",
