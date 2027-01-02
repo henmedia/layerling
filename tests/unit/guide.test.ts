@@ -30,13 +30,52 @@ vi.setConfig({ testTimeout: 30_000 });
 const root = join(__dirname, "..", "..");
 const LANGUAGES = ["de", "en", "nl", "ru", "cs"] as const;
 
-async function contextFor(language: (typeof LANGUAGES)[number]) {
+type TestLanguage = (typeof LANGUAGES)[number];
+
+const chaptersCache = new Map<TestLanguage, ReturnType<typeof readChapters>>();
+function chaptersFor(language: TestLanguage) {
+  let pending = chaptersCache.get(language);
+  if (!pending) {
+    pending = readChapters(language);
+    chaptersCache.set(language, pending);
+  }
+  return pending;
+}
+
+const messagesCache = new Map<TestLanguage, ReturnType<typeof loadMessages>>();
+function messagesFor(language: TestLanguage) {
+  let pending = messagesCache.get(language);
+  if (!pending) {
+    pending = loadMessages(language);
+    messagesCache.set(language, pending);
+  }
+  return pending;
+}
+
+let sharedResourcesPromise: Promise<{
+  values: Awaited<ReturnType<typeof loadValues>>;
+  toolIcons: Awaited<ReturnType<typeof readToolIcons>>;
+  icons: Awaited<ReturnType<typeof readGuideIcons>>;
+}> | null = null;
+function sharedResources() {
+  if (!sharedResourcesPromise) {
+    sharedResourcesPromise = Promise.all([
+      loadValues(),
+      readToolIcons(),
+      chaptersFor("en").then((chapters) => readGuideIcons(chapters.map((chapter: { body: string }) => chapter.body))),
+    ]).then(([values, toolIcons, icons]) => ({ values, toolIcons, icons }));
+  }
+  return sharedResourcesPromise;
+}
+
+async function contextFor(language: TestLanguage) {
+  const [messages, shared] = await Promise.all([messagesFor(language), sharedResources()]);
   return {
     language,
-    messages: await loadMessages(language),
-    values: await loadValues(),
-    toolIcons: await readToolIcons(),
-    icons: await readGuideIcons((await readChapters("en")).map((chapter) => chapter.body)),
+    messages,
+    values: shared.values,
+    toolIcons: shared.toolIcons,
+    icons: shared.icons,
     imageSize: () => null,
     references: { uiKeys: new Set<string>(), shots: new Set<string>(), chapters: new Set<string>() },
   };
@@ -73,7 +112,7 @@ describe("guide markdown", () => {
 
   it("never writes a {count} placeholder into a built guide page", async () => {
     for (const language of LANGUAGES) {
-      for (const chapter of await readChapters(language)) {
+      for (const chapter of await chaptersFor(language)) {
         const html = renderInline(chapter.body.replace(/^#.*$/gm, ""), await contextFor(language));
         expect(html, `${language}/${chapter.file}`).not.toContain("{count}");
       }
@@ -248,7 +287,7 @@ describe("the donation link in a chapter", () => {
 
 describe("guide content", () => {
   it("has the same chapters in every language", async () => {
-    const [de, en, nl, ru] = await Promise.all(LANGUAGES.map((language) => readChapters(language)));
+    const [de, en, nl, ru] = await Promise.all(LANGUAGES.map((language) => chaptersFor(language)));
     expect(de.length).toBeGreaterThan(10);
     expect(en.map((chapter: { number: string }) => chapter.number)).toEqual(de.map((chapter: { number: string }) => chapter.number));
     expect(nl.map((chapter: { number: string }) => chapter.number)).toEqual(en.map((chapter: { number: string }) => chapter.number));
@@ -261,7 +300,7 @@ describe("guide content", () => {
 
   it("uses only interface names, chapters and pictures that exist", async () => {
     for (const language of LANGUAGES) {
-      const chapters = await readChapters(language);
+      const chapters = await chaptersFor(language);
       const slugs = new Set(chapters.map((chapter: { slug: string }) => chapter.slug));
       for (const chapter of chapters) {
         const context = await contextFor(language);
@@ -298,9 +337,9 @@ describe("guide content", () => {
       for (const name of a) if (b.has(name)) common += 1;
       return common / (a.size + b.size - common);
     };
-    const english = await readChapters("en");
+    const english = await chaptersFor("en");
     for (const language of LANGUAGES.filter((code) => code !== "en")) {
-      const other = await readChapters(language);
+      const other = await chaptersFor(language);
       for (const chapter of english) {
         const mine = other.find((entry: { number: string }) => entry.number === chapter.number);
         expect(mine, `${language}: chapter ${chapter.number}`).toBeDefined();
@@ -318,9 +357,9 @@ describe("guide content", () => {
   });
 
   it("shows the same pictures in every language", async () => {
-    const shots = async (language: (typeof LANGUAGES)[number]) => {
+    const shots = async (language: TestLanguage) => {
       const names = new Set<string>();
-      for (const chapter of await readChapters(language)) {
+      for (const chapter of await chaptersFor(language)) {
         for (const match of chapter.body.matchAll(/\((?:shot|still):([\w-]+)\)/g)) names.add(match[1]);
       }
       return [...names].sort();
@@ -333,7 +372,7 @@ describe("guide content", () => {
   it("has a scene for every picture", async () => {
     const scenes = readFileSync(join(root, "scripts", "guide-scenes.mjs"), "utf8");
     const taken = new Set([...scenes.matchAll(/(?:ctx\.shot|shapeScene|libraryTileScene)\("([\w-]+)"/g)].map((match) => match[1]).concat(Object.keys(toolScenes), Object.keys(settingScenes), Object.keys(guideFeatureScenes)));
-    for (const chapter of await readChapters("de")) {
+    for (const chapter of await chaptersFor("de")) {
       for (const match of chapter.body.matchAll(/\(shot:([\w-]+)\)/g)) {
         expect(taken.has(match[1]), `no scene takes the picture ${match[1]}`).toBe(true);
       }
@@ -342,7 +381,7 @@ describe("guide content", () => {
 
   it("names every MCP tool in the AI chapter, in every language", async () => {
     for (const language of LANGUAGES) {
-      const chapter = (await readChapters(language)).find((entry: { slug: string }) => entry.slug === GUIDE_CHAPTERS.ai.en);
+      const chapter = (await chaptersFor(language)).find((entry: { slug: string }) => entry.slug === GUIDE_CHAPTERS.ai.en);
       expect(chapter, language).toBeDefined();
       for (const tool of tools) expect(chapter.body, `${language}: ${tool.name}`).toContain(`\`${tool.name}\``);
     }
@@ -366,7 +405,7 @@ describe("guide content", () => {
 
   it("has a chapter behind every question mark in the program", async () => {
     for (const language of LANGUAGES) {
-      const slugs = new Set((await readChapters(language)).map((chapter: { slug: string }) => chapter.slug));
+      const slugs = new Set((await chaptersFor(language)).map((chapter: { slug: string }) => chapter.slug));
       for (const [name, files] of Object.entries(GUIDE_CHAPTERS) as Array<[string, Partial<Record<string, string>>]>) {
         // A chapter the language has not written yet shows the English one.
         if (!(language in files)) continue;
@@ -415,13 +454,20 @@ describe("guide content", () => {
   });
 
   it("has a heading behind every question mark that jumps into a chapter", () => {
+    const idsCache = new Map<string, string[]>();
     for (const language of LANGUAGES) {
       const directory = join(root, "docs", "guide", language);
+      const entries = readdirSync(directory);
       for (const [name, section] of Object.entries(GUIDE_SECTIONS)) {
         if (!(language in GUIDE_CHAPTERS[section.chapter])) continue;
-        const file = readdirSync(directory).find((entry) => entry.endsWith(`-${(GUIDE_CHAPTERS[section.chapter] as Record<string, string>)[language]}.md`));
+        const file = entries.find((entry) => entry.endsWith(`-${(GUIDE_CHAPTERS[section.chapter] as Record<string, string>)[language]}.md`));
         expect(file, `${language}: ${name}`).toBeTruthy();
-        const ids = readFileSync(join(directory, file!), "utf8").split(/\r?\n/).filter((line) => /^#{2,3} /.test(line)).map((line) => slugify(line.replace(/^#{2,3} /, "").trim()));
+        const fullPath = join(directory, file!);
+        let ids = idsCache.get(fullPath);
+        if (!ids) {
+          ids = readFileSync(fullPath, "utf8").split(/\r?\n/).filter((line) => /^#{2,3} /.test(line)).map((line) => slugify(line.replace(/^#{2,3} /, "").trim()));
+          idsCache.set(fullPath, ids);
+        }
         expect(ids, `${language}: ${name}`).toContain(section[language]);
       }
     }
