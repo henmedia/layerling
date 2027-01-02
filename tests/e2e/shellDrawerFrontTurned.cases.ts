@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of shellDrawerFrontTurned.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 8, 10, 12]);
 import { createDrawerFrontHarness, drawerBench, type DrawerFrontRow as Row } from "./helpers/drawerFrontHarness";
 
 describe("a drawer on rails ends its front below what the lid latches and swings over, turned and wall-filled (PR #2985)", () => {

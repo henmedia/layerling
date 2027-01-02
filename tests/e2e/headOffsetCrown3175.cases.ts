@@ -1,4 +1,7 @@
-import { beforeAll, describe, it } from "vitest";
+// The tests of headOffsetCrown3175.part1.e2e.ts to part2.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2]);
 import type { OcctKernel } from "occt-wasm";
 import { HEAD_CROWN_CASES, initHeadCrownKernel, verifyHeadOffsets } from "./helpers/headCrown3175Harness";
 
