@@ -4205,7 +4205,6 @@ export function LayerlingEditor({
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
-    duringDrag?: boolean;
     clearSketchDraftUpTo?: number;
   }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
@@ -7243,7 +7242,6 @@ export function LayerlingEditor({
         placementWorkplane: placementWorkplaneRef.current,
         sketchPlacementWorkplane: placementWorkplaneRef.current,
         ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
-        ...(projectInteractionActiveRef.current ? { duringDrag: true } : {}),
         ...(clearSketchDraftUpTo !== null ? { clearSketchDraftUpTo } : {}),
       });
       if (typeof sentRevision === "number" && sentRevision > 0) {
@@ -7685,6 +7683,7 @@ export function LayerlingEditor({
       interactionHistoryTimerRef.current = window.setTimeout(() => {
         interactionHistoryTimerRef.current = null;
         finalizeInteractionHistory();
+        notifyUnsavedSyncReadyRef.current();
       }, 0);
       wakeInteractionWaiters();
     },
@@ -37064,7 +37063,12 @@ export function LayerlingEditor({
         || splitSessionBusyRef.current,
       openGroup: openGroupsRef.current.length > 0,
       sketchOpen: sketchActiveRef.current,
-      pendingSync: Boolean(pendingProjectShapesRef.current || projectSyncTimerRef.current !== null || owedToPageRef.current),
+      pendingSync: Boolean(
+        pendingProjectShapesRef.current
+        || projectSyncTimerRef.current !== null
+        || owedToPageRef.current
+        || interactionHistoryTimerRef.current !== null,
+      ),
       editorVisible: editorOpenRef.current,
     });
     return () => {

@@ -191,16 +191,18 @@ export function inactiveOvertakenUnsavedIds(params: {
   activeProjectId: string | null;
   unsaved: ReadonlyMap<string, number>;
   cachedRevisions: Readonly<Record<string, { revision: number } | undefined>>;
+  storedRevisions?: ReadonlyMap<string, number>;
   isDeleted: (id: string) => boolean;
 }): string[] {
-  const { listed, activeProjectId, unsaved, cachedRevisions, isDeleted } = params;
+  const { listed, activeProjectId, unsaved, cachedRevisions, storedRevisions, isDeleted } = params;
   if (unsaved.size === 0) return [];
   const overtaken: string[] = [];
   for (const project of listed) {
     if (project.id === activeProjectId || !unsaved.has(project.id) || isDeleted(project.id)) continue;
     const cached = cachedRevisions[project.id];
     if (!cached) continue;
-    if ((project.revision ?? 0) > cached.revision) overtaken.push(project.id);
+    const baseRevision = storedRevisions?.get(project.id) ?? cached.revision;
+    if ((project.revision ?? 0) > baseRevision) overtaken.push(project.id);
   }
   return overtaken;
 }

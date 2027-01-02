@@ -1098,23 +1098,29 @@ async function loadProjectPackage(projectId: string): Promise<Uint8Array | null>
 /** What a save did besides saving: the stored copy keeps a part of the history only, because the whole one was too big (#475). */
 /** `skipped`: not written, because a newer state of the same design was already waiting to be saved. */
 /** `overtaken`: refused at first, and once there was room another tab had stored a newer state: that one stands there, this one does not. */
-type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true; overtaken?: true };
+type ProjectShapesSaveResult = { historyTrimmed?: { kept: number; total: number }; skipped?: true; overtaken?: true; overtakenInFlight?: true };
 
 async function saveProjectShapes(
   projectId: string,
   entry: ProjectShapeCacheEntry,
   context: ProjectShapeSaveContext,
-  options?: { superseded?: () => boolean; deleted?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void },
+  options?: { superseded?: () => boolean; deleted?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void; guardRevision?: number },
 ): Promise<ProjectShapesSaveResult> {
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
   const superseded = options?.superseded;
   const deleted = options?.deleted;
   let refused = false;
-  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes, deleted).catch((error: unknown) => {
-    refused = true;
-    throw error;
-  });
+  let overtakenInTx = false;
+  const write = async (bytes: Uint8Array) => {
+    try {
+      const outcome = await writeProjectPackage(projectId, entry.revision, bytes, deleted, options?.guardRevision);
+      if (outcome === "overtaken") overtakenInTx = true;
+    } catch (error: unknown) {
+      refused = true;
+      throw error;
+    }
+  };
   const saved: ProjectShapesSaveResult = await saveWithLessHistoryIfNeeded(
     entry.history,
     entry.historyIndex,
@@ -1129,7 +1135,12 @@ async function saveProjectShapes(
         ),
     superseded,
   );
-  return refused && !saved.skipped && await newerProjectShapesStored(projectId, entry.revision).catch(() => false) ? { ...saved, overtaken: true } : saved;
+  if (overtakenInTx && !saved.skipped && (options?.guardRevision !== undefined || refused)) {
+    return { ...saved, overtaken: true, overtakenInFlight: true };
+  }
+  return refused && !saved.skipped && await newerProjectShapesStored(projectId, entry.revision).catch(() => false)
+    ? { ...saved, overtaken: true, overtakenInFlight: true }
+    : saved;
 }
 
 /** Whether the browser's storage holds a newer state of the design than this one. */
@@ -1156,18 +1167,27 @@ async function writeProjectPackage(
   revision: number,
   lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>,
   deleted?: () => boolean,
-): Promise<void> {
+  guardRevision?: number,
+): Promise<"wrote" | "overtaken" | "deleted"> {
   const isDeleted = () => Boolean(deleted?.()) || isDesignDeleted(undefined, readDeletedDesignMarks())(projectId);
-  if (isDeleted()) return;
+  if (isDeleted()) return "deleted";
+  const checkRevision = guardRevision !== undefined ? Math.min(revision, guardRevision) : revision;
   const database = await openProjectShapesDb();
-  let wrote = false;
+  let outcome: "wrote" | "overtaken" | "deleted" = "deleted";
   // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
-  return closingOnFailure(database, new Promise<void>((resolve, reject) => {
+  return closingOnFailure(database, new Promise<"wrote" | "overtaken" | "deleted">((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
     const store = transaction.objectStore(PROJECT_SHAPES_STORE_NAME);
-    findNewerRevision(store, projectId, revision, (newer) => {
-      if (newer || isDeleted()) return;
-      wrote = true;
+    findNewerRevision(store, projectId, checkRevision, (newer) => {
+      if (isDeleted()) {
+        outcome = "deleted";
+        return;
+      }
+      if (newer) {
+        outcome = "overtaken";
+        return;
+      }
+      outcome = "wrote";
       store.put({
         id: projectId,
         revision,
@@ -1178,9 +1198,9 @@ async function writeProjectPackage(
       transaction.abort();
     });
     transaction.oncomplete = () => {
-      if (wrote) seenStoredDesigns.add(projectId);
+      if (outcome === "wrote") seenStoredDesigns.add(projectId);
       database.close();
-      resolve();
+      resolve(outcome);
     };
     transaction.onerror = () => {
       database.close();
@@ -1214,6 +1234,7 @@ function saveProjectShapesWhenIdle(
   immediate = false,
   retryQuota = true,
   deleted?: () => boolean,
+  guardRevision?: number,
 ): Promise<ProjectShapesSaveResult | void> {
   // Saves of one project run one after another. Each change queues one, so a
   // run of quick changes would otherwise be written once per change, and a
@@ -1231,7 +1252,12 @@ function saveProjectShapesWhenIdle(
       // Past the longest wait it is written whatever comes in while it is packed, or a dense design worked on without a
       // pause would be packed over and over and never kept.
       const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
-      const saveOptions = { ...(overdue ? {} : { superseded }), ...(deleted ? { deleted: isDeleted } : {}), retryQuota };
+      const saveOptions = {
+        ...(overdue ? {} : { superseded }),
+        ...(deleted ? { deleted: isDeleted } : {}),
+        retryQuota,
+        ...(guardRevision !== undefined ? { guardRevision } : {}),
+      };
       void saveProjectShapes(projectId, entry, context, saveOptions).then((result) => {
         if (!result?.skipped) written();
         resolve(result);
@@ -2381,8 +2407,7 @@ export default function Home() {
     const here = heldDesignState(entry);
     if (mayBeOnlyHere && cached && cached !== entry) {
       if (unsavedProjectsRef.current.has(project.id)) {
-        const committed = lastCommittedUnsavedRef.current.get(project.id) ?? cached;
-        rescueUnsavedDesignRef.current(project, committed, entry);
+        rescueUnsavedDesignRef.current(project, cached, entry);
       } else {
         await keepOnlyHere(project, here);
       }
@@ -2739,10 +2764,12 @@ export default function Home() {
   const unsavedProjectsRef = useRef(new Map<string, number>());
   /** Revisions already known to be overtaken in IndexedDB by another tab, so retries do not keep repacking them. */
   const overtakenUnsavedRef = useRef(new Map<string, number>());
-  /** Latest non-drag committed snapshot per design until its save settles, so a mid-drag flush is never rescued as a copy. */
-  const lastCommittedUnsavedRef = useRef(new Map<string, ProjectShapeCacheEntry>());
-  /** Revisions that came only from a mid-drag flush with no prior committed unsaved snapshot. */
-  const midDragOnlyRevisionRef = useRef(new Map<string, number>());
+  /** Last stored IndexedDB revision this tab synced with or wrote for each design, used to guard unsaved edits against overwriting another tab. */
+  const lastStoredRevisionRef = useRef(new Map<string, number>());
+  /** Last revision whose IndexedDB write transaction completed in this tab (even if a follow-up check threw transiently). */
+  const lastWrittenRevisionRef = useRef(new Map<string, number>());
+  /** Newer stored revision written by another tab while this tab holds unsaved changes: prevents this tab from overwriting the original design. */
+  const otherTabSavedRevisionRef = useRef(new Map<string, number>());
   /** Guarantees at most one rescued copy per lost unsaved revision across Strict Mode, retries and repeated syncs. */
   const [unsavedRescueTracker] = useState(createUnsavedRescueTracker);
   /** Forward ref to rescueUnsavedDesign so earlier callbacks and effects can invoke it without ordering cycles. */
@@ -2750,8 +2777,10 @@ export default function Home() {
     source: DashboardProject,
     unsavedEntry: ProjectShapeCacheEntry,
     incoming: ProjectShapeCacheEntry,
-    options?: { replaceActive?: { projectId: string; entry: ProjectShapeCacheEntry; loadedRevision: number }; dropFromCache?: boolean },
+    options?: { replaceActive?: { projectId: string; entry: ProjectShapeCacheEntry; loadedRevision: number; force?: boolean }; dropFromCache?: boolean },
   ) => DashboardProject | null>(() => null);
+  /** Forward ref to rescue an inactive unsaved design overtaken by another tab. */
+  const rescueInactiveOvertakenRef = useRef<(projectId: string) => void>(() => undefined);
   /** Start-page writes that claimed a revision via `claimStoredWriteRevision` and have not finished storing yet. */
   const claimedWritesRef = useRef(new Map<string, number>());
   /** Pending editor saves skipped because a start-page write claimed a higher revision; re-queued if that write fails. */
@@ -2770,11 +2799,17 @@ export default function Home() {
     if (!held || !unsavedProjectsRef.current.has(projectId)) return undefined;
     return await newerProjectShapesStored(projectId, held.revision).catch(() => false) ? undefined : held;
   }, []);
-  const clearUnsavedProject = useCallback((projectId: string, revision: number) => {
+  const noteStoredRevision = useCallback((projectId: string, revision: number) => {
+    if (revision > (lastStoredRevisionRef.current.get(projectId) ?? 0)) {
+      lastStoredRevisionRef.current.set(projectId, revision);
+    }
+  }, []);
+  const clearUnsavedProject = useCallback((projectId: string, revision: number, storedRevision = revision) => {
     if ((overtakenUnsavedRef.current.get(projectId) ?? 0) <= revision) overtakenUnsavedRef.current.delete(projectId);
-    if ((midDragOnlyRevisionRef.current.get(projectId) ?? 0) <= revision) midDragOnlyRevisionRef.current.delete(projectId);
-    const committed = lastCommittedUnsavedRef.current.get(projectId);
-    if (committed && committed.revision <= revision) lastCommittedUnsavedRef.current.delete(projectId);
+    if (storedRevision > 0) noteStoredRevision(projectId, storedRevision);
+    if ((otherTabSavedRevisionRef.current.get(projectId) ?? 0) <= storedRevision) {
+      otherTabSavedRevisionRef.current.delete(projectId);
+    }
     const pendingDraftClear = pendingSketchDraftClearRef.current.get(projectId);
     if (pendingDraftClear && pendingDraftClear.revision <= revision) {
       pendingSketchDraftClearRef.current.delete(projectId);
@@ -2790,7 +2825,7 @@ export default function Home() {
         return next;
       });
     }
-  }, []);
+  }, [noteStoredRevision]);
   /**
    * The error with what the browser says about its storage and whether a tiny write gets through (#1639), for the
    * note, the console and the bug report. A failing design fails at every change, so the storage is asked once a
@@ -3027,6 +3062,9 @@ export default function Home() {
     } catch {
       projectsJsonRef.current = "[]";
     }
+    storedProjects.forEach((project) => {
+      if (project.revision) noteStoredRevision(project.id, project.revision);
+    });
     setProjects(storedProjects);
     // A backup the page did not live to finish says where it stopped (#887).
     const interruptedBackup = takeInterruptedBackup();
@@ -3358,8 +3396,9 @@ export default function Home() {
           deletedProjectIdsRef.current.add(id);
           unsavedProjectsRef.current.delete(id);
           overtakenUnsavedRef.current.delete(id);
-          lastCommittedUnsavedRef.current.delete(id);
-          midDragOnlyRevisionRef.current.delete(id);
+          lastStoredRevisionRef.current.delete(id);
+          lastWrittenRevisionRef.current.delete(id);
+          otherTabSavedRevisionRef.current.delete(id);
           unsavedRescueTracker.forget(id);
           claimSupersededRef.current.delete(id);
           pendingSketchDraftClearRef.current.delete(id);
@@ -3390,23 +3429,35 @@ export default function Home() {
           return changed ? updated : current;
         });
       }
+      // Record any newer saved revision written by another tab while this tab holds unsaved changes,
+      // so deferred finishes (sketch/group/drag/CAD) never overwrite the other tab's saved work.
+      for (const project of listed) {
+        if (deleted(project.id)) continue;
+        const otherRev = project.revision ?? 0;
+        if (unsavedProjectsRef.current.has(project.id)) {
+          const knownRev = lastStoredRevisionRef.current.get(project.id)
+            ?? projectsRef.current.find((candidate) => candidate.id === project.id)?.revision
+            ?? 0;
+          if (otherRev > knownRev) {
+            otherTabSavedRevisionRef.current.set(
+              project.id,
+              Math.max(otherTabSavedRevisionRef.current.get(project.id) ?? 0, otherRev),
+            );
+          }
+        } else if (!(project.id in projectShapeSaveQueuesRef.current) && !projectShapesByIdRef.current[project.id] && otherRev > 0) {
+          noteStoredRevision(project.id, otherRev);
+        }
+      }
       setProjects(joined);
       for (const overtakenId of inactiveOvertakenUnsavedIds({
         listed: next,
         activeProjectId: activeProjectIdRef.current,
         unsaved: unsavedProjectsRef.current,
         cachedRevisions: projectShapesByIdRef.current,
+        storedRevisions: lastStoredRevisionRef.current,
         isDeleted: deleted,
       })) {
-        void Promise.all([loadProjectShapes(overtakenId), loadEditorHistory()]).then(([record]) => {
-          if (!record || activeProjectIdRef.current === overtakenId || isDesignDeleted(deletedProjectIdsRef.current)(overtakenId)) return;
-          if (!unsavedProjectsRef.current.has(overtakenId)) return;
-          const held = lastCommittedUnsavedRef.current.get(overtakenId) ?? projectShapesByIdRef.current[overtakenId];
-          const currentCard = projectsRef.current.find((project) => project.id === overtakenId);
-          if (!held || !currentCard || record.revision <= held.revision) return;
-          const read = projectShapeCacheEntry(Math.max(record.revision, 1), record.shapes ?? [], record.history, record.historyIndex, record.assets, record.attachments);
-          rescueUnsavedDesignRef.current(currentCard, held, read, { dropFromCache: true });
-        }).catch(() => undefined);
+        rescueInactiveOvertakenRef.current(overtakenId);
       }
       if (next.some((project) => !project.thumbnailUrl)) {
         void loadDesignThumbnails().then((thumbnails) => {
@@ -3477,7 +3528,8 @@ export default function Home() {
     const activeProject = projects.find((project) => project.id === activeProjectId);
     if (!activeProject) return;
     const cached = projectShapesById[activeProjectId];
-    if (cached && cached.revision >= (activeProject.revision ?? 0)) return;
+    const otherTabPendingRev = otherTabSavedRevisionRef.current.get(activeProjectId) ?? 0;
+    if (cached && cached.revision >= (activeProject.revision ?? 0) && otherTabPendingRev === 0) return;
     // Its shapes are still being brought into form (a very old design): this runs again when they are there, and no
     // opening mark is set that nothing would take away.
     if (legacyShapesAwaitedRef.current && legacyShapesPendingRef.current[activeProjectId]) return;
@@ -3569,12 +3621,15 @@ export default function Home() {
         readShapeEntriesRef.current.add(entry);
         keptOnlyHereRef.current.delete(activeProjectId);
         const existingNow = projectShapesByIdRef.current[activeProjectId];
+        const otherTabPending = otherTabSavedRevisionRef.current.get(activeProjectId) ?? 0;
+        const baseStored = lastStoredRevisionRef.current.get(activeProjectId) ?? 0;
+        const forcedOtherTabTakeover = Boolean(otherTabPending > 0 && read && loadedRevision > baseStored);
         const replacesUnsaved = Boolean(
           existingNow
           && read
           && unsavedProjectsRef.current.has(activeProjectId)
           && !serverParts.waiting()
-          && reconcileLoadedProjectShapeCacheEntry(existingNow, entry, loadedRevision) === entry,
+          && (forcedOtherTabTakeover || reconcileLoadedProjectShapeCacheEntry(existingNow, entry, loadedRevision) === entry),
         );
         if (replacesUnsaved) {
           const holdNow = unsavedSyncGuardRef.current?.();
@@ -3582,11 +3637,13 @@ export default function Home() {
             deferredUnsavedTakeoverRef.current = true;
             return;
           }
-          const unsavedCandidate = lastCommittedUnsavedRef.current.get(activeProjectId) ?? existingNow!;
-          rescueUnsavedDesignRef.current(activeProject, unsavedCandidate, entry, {
-            replaceActive: { projectId: activeProjectId, entry, loadedRevision },
+          rescueUnsavedDesignRef.current(activeProject, existingNow!, entry, {
+            replaceActive: { projectId: activeProjectId, entry, loadedRevision, force: forcedOtherTabTakeover },
           });
         } else {
+          if (loadedRevision > 0 && !unsavedProjectsRef.current.has(activeProjectId)) {
+            noteStoredRevision(activeProjectId, loadedRevision);
+          }
           setProjectShapesById((current) => {
             // IndexedDB reads are asynchronous. A local edit/import can update the live
             // cache while this older read is still in flight; never let that stale read
@@ -3955,6 +4012,12 @@ export default function Home() {
     releaseIdleProjectShapes();
     // What packing the last design kept ready is of no use to the next one.
     lylProjectModuleLoaded?.forgetProjectPackingCaches();
+    // If an earlier deferred unsaved takeover belongs to a design that is no longer active, rescue it now.
+    for (const overtakenId of [...otherTabSavedRevisionRef.current.keys()]) {
+      if (overtakenId !== activeProjectId && unsavedProjectsRef.current.has(overtakenId)) {
+        rescueInactiveOvertakenRef.current(overtakenId);
+      }
+    }
   }, [activeProjectId, releaseIdleProjectShapes]);
 
   /** With no design open and none being saved, what packing kept ready for the next save has nobody to serve. */
@@ -3965,16 +4028,23 @@ export default function Home() {
   /** Stores a state of a design behind the saves of it under way. `again`: one the browser refused before (`storeUnsavedAgain`). */
   const queueProjectSave = useCallback((projectId: string, entry: ProjectShapeCacheEntry, saveContext: ProjectShapeSaveContext, { immediate = false, again = false } = {}) => {
     const revision = entry.revision;
+    const wasUnsavedAtQueue = unsavedProjectsRef.current.has(projectId);
     const isServerDesign = () => projectsRef.current.some((project) => project.id === projectId && project.sharedProject);
     const isDeleted = () => isDesignDeleted(deletedProjectIdsRef.current)(projectId);
     const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
     const queuedSave = previousSave.catch(() => undefined).then(async () => {
       if (isDeleted()) return { skipped: true as const };
-      // Already overtaken in IndexedDB by another tab: do not repack a large design only for writeProjectPackage to ignore it.
-      if (again && (await newerProjectShapesStored(projectId, revision).catch(() => false))) {
+      const nowUnsaved = wasUnsavedAtQueue || unsavedProjectsRef.current.has(projectId);
+      const writtenSelf = again && lastWrittenRevisionRef.current.get(projectId) === revision ? revision : 0;
+      const guardRevision = nowUnsaved ? Math.max(lastStoredRevisionRef.current.get(projectId) ?? 0, writtenSelf) : undefined;
+      if (nowUnsaved && otherTabSavedRevisionRef.current.has(projectId)) {
         return { overtaken: true as const };
       }
-      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate, !again, isDeleted);
+      // Already overtaken in IndexedDB by another tab: do not repack a large design only for writeProjectPackage to ignore it.
+      if ((again || nowUnsaved) && (await newerProjectShapesStored(projectId, guardRevision ?? revision).catch(() => false))) {
+        return { overtaken: true as const };
+      }
+      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate, !again, isDeleted, guardRevision);
       if (result?.skipped) {
         if (!isDeleted() && claimedWritesRef.current.has(projectId)) {
           const prev = claimSupersededRef.current.get(projectId);
@@ -3982,6 +4052,8 @@ export default function Home() {
         }
         return result;
       }
+      if (result?.overtaken) return result;
+      lastWrittenRevisionRef.current.set(projectId, Math.max(lastWrittenRevisionRef.current.get(projectId) ?? 0, revision));
       // Time has passed since it was refused: where a newer state of another tab stands by now, nothing was written.
       if (!again) return result;
       const newer = await newerProjectShapesStored(projectId, revision).catch(() => "error" as const);
@@ -3996,10 +4068,29 @@ export default function Home() {
       .then((result) => {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
         if (result?.skipped || isDeleted()) return;
-        if (result?.overtaken && (again || isServerDesign())) {
-          if (!("overtakenUnknown" in result && result.overtakenUnknown)) overtakenUnsavedRef.current.set(projectId, revision);
+        const unsavedNow = wasUnsavedAtQueue || unsavedProjectsRef.current.has(projectId);
+        if (result?.overtaken && (again || unsavedNow || isServerDesign())) {
+          const unknown = "overtakenUnknown" in result && result.overtakenUnknown;
+          if (!unknown) overtakenUnsavedRef.current.set(projectId, revision);
           // Not stored after all. Where the newer one was not taken over yet (and this entry is still held), this page alone has it.
-          if (!tookNewer() && Boolean(projectShapesByIdRef.current[projectId])) unsavedProjectsRef.current.set(projectId, revision);
+          if (!tookNewer() && Boolean(projectShapesByIdRef.current[projectId])) {
+            unsavedProjectsRef.current.set(projectId, Math.max(unsavedProjectsRef.current.get(projectId) ?? 0, revision));
+          }
+          const inFlight = "overtakenInFlight" in result && result.overtakenInFlight;
+          if (!unknown && (!again || inFlight) && unsavedProjectsRef.current.has(projectId)) {
+            otherTabSavedRevisionRef.current.set(projectId, Math.max(otherTabSavedRevisionRef.current.get(projectId) ?? 0, 1));
+            if (projectId === activeProjectIdRef.current) {
+              const hold = unsavedSyncGuardRef.current?.();
+              if (hold && shouldDeferUnsavedTakeover(hold)) {
+                deferredUnsavedTakeoverRef.current = true;
+              } else {
+                deferredUnsavedTakeoverRef.current = false;
+                setUnsavedTakeoverTick((count) => count + 1);
+              }
+            } else {
+              rescueInactiveOvertakenRef.current(projectId);
+            }
+          }
           return;
         }
         serverPartsOf(projectId).stored(revision);
@@ -4091,30 +4182,42 @@ export default function Home() {
 
   /**
    * Preserves an unsaved state of this tab as its own local design before another tab's newer state replaces it.
-   * Only creates a copy when the unsaved state is committed (not mid-drag), content-wise different from the incoming
-   * state, and has not already been rescued for this revision. If storage is still full, the copy itself stays unsaved
-   * in memory and is persisted by `storeUnsavedAgain` once room frees up.
+   * Only creates a copy when the unsaved state differs content-wise from the incoming state and has not already been
+   * rescued for this revision. If storage is still full, the copy itself stays unsaved in memory and is persisted by
+   * `storeUnsavedAgain` once room frees up.
    */
   const rescueUnsavedDesign = useCallback((
     source: DashboardProject,
     unsavedEntry: ProjectShapeCacheEntry,
     incoming: ProjectShapeCacheEntry,
-    options: { replaceActive?: { projectId: string; entry: ProjectShapeCacheEntry; loadedRevision: number }; dropFromCache?: boolean } = {},
+    options: { replaceActive?: { projectId: string; entry: ProjectShapeCacheEntry; loadedRevision: number; force?: boolean }; dropFromCache?: boolean } = {},
   ): DashboardProject | null => {
     const projectId = source.id;
     if (isDesignDeleted(deletedProjectIdsRef.current)(projectId)) return null;
+    const clearRev = Math.max(incoming.revision, unsavedEntry.revision);
+    const replaceEntry = (existing: ProjectShapeCacheEntry | undefined, active: NonNullable<typeof options.replaceActive>) => (
+      active.force ? active.entry : reconcileLoadedProjectShapeCacheEntry(existing, active.entry, active.loadedRevision)
+    );
     const applyWithoutCopy = () => {
-      clearUnsavedProject(projectId, incoming.revision);
+      otherTabSavedRevisionRef.current.delete(projectId);
+      clearUnsavedProject(projectId, clearRev, incoming.revision);
+      updateProjectsNow((list) =>
+        list.map((project) =>
+          project.id === projectId
+            ? { ...project, shapes: incoming.shapes.length, revision: Math.max(project.revision ?? 0, incoming.revision) }
+            : project,
+        ),
+      false);
       if (options.replaceActive) {
-        const { projectId: activeId, entry, loadedRevision } = options.replaceActive;
-        const reconciled = reconcileLoadedProjectShapeCacheEntry(projectShapesByIdRef.current[activeId], entry, loadedRevision);
-        if (reconciled !== projectShapesByIdRef.current[activeId]) {
-          projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [activeId]: reconciled };
+        const active = options.replaceActive;
+        const reconciled = replaceEntry(projectShapesByIdRef.current[active.projectId], active);
+        if (reconciled !== projectShapesByIdRef.current[active.projectId]) {
+          projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [active.projectId]: reconciled };
         }
         setProjectShapesById((current) => {
-          const existing = current[activeId];
-          const nextEntry = reconcileLoadedProjectShapeCacheEntry(existing, entry, loadedRevision);
-          return nextEntry === existing ? current : { ...current, [activeId]: nextEntry };
+          const existing = current[active.projectId];
+          const nextEntry = replaceEntry(existing, active);
+          return nextEntry === existing ? current : { ...current, [active.projectId]: nextEntry };
         });
       } else if (options.dropFromCache) {
         if (projectId in projectShapesByIdRef.current) {
@@ -4132,9 +4235,6 @@ export default function Home() {
       return null;
     };
 
-    if (midDragOnlyRevisionRef.current.get(projectId) === unsavedEntry.revision) {
-      return applyWithoutCopy();
-    }
     const unsavedState = heldDesignState(unsavedEntry);
     const incomingState = heldDesignState(incoming);
     if (!unsavedStateDiffers(unsavedState, incomingState)) {
@@ -4182,8 +4282,8 @@ export default function Home() {
       detail: "",
     };
     unsavedProjectsRef.current.set(copyId, now);
-    lastCommittedUnsavedRef.current.set(copyId, copyEntry);
-    clearUnsavedProject(projectId, incoming.revision);
+    otherTabSavedRevisionRef.current.delete(projectId);
+    clearUnsavedProject(projectId, clearRev, incoming.revision);
     setUnsavedDesignsById((current) => {
       const next = { ...current, [copyId]: inheritedFailure };
       delete next[projectId];
@@ -4200,8 +4300,8 @@ export default function Home() {
     }, false);
     const nextCache = { ...projectShapesByIdRef.current, [copyId]: copyEntry };
     if (options.replaceActive) {
-      const { projectId: activeId, entry, loadedRevision } = options.replaceActive;
-      nextCache[activeId] = reconcileLoadedProjectShapeCacheEntry(nextCache[activeId], entry, loadedRevision);
+      const active = options.replaceActive;
+      nextCache[active.projectId] = replaceEntry(nextCache[active.projectId], active);
     } else if (options.dropFromCache) {
       delete nextCache[projectId];
     }
@@ -4209,8 +4309,8 @@ export default function Home() {
     setProjectShapesById((current) => {
       const next = { ...current, [copyId]: copyEntry };
       if (options.replaceActive) {
-        const { projectId: activeId, entry, loadedRevision } = options.replaceActive;
-        next[activeId] = reconcileLoadedProjectShapeCacheEntry(current[activeId], entry, loadedRevision);
+        const active = options.replaceActive;
+        next[active.projectId] = replaceEntry(current[active.projectId], active);
       } else if (options.dropFromCache) {
         delete next[projectId];
       }
@@ -4234,6 +4334,19 @@ export default function Home() {
   }, [clearUnsavedProject, queueProjectSave, unsavedRescueTracker, updateProjectSnapshot]);
   rescueUnsavedDesignRef.current = rescueUnsavedDesign;
 
+  rescueInactiveOvertakenRef.current = (overtakenId: string) => {
+    void Promise.all([loadProjectShapes(overtakenId), loadEditorHistory()]).then(([record]) => {
+      if (!record || activeProjectIdRef.current === overtakenId || isDesignDeleted(deletedProjectIdsRef.current)(overtakenId)) return;
+      if (!unsavedProjectsRef.current.has(overtakenId)) return;
+      const held = projectShapesByIdRef.current[overtakenId];
+      const currentCard = projectsRef.current.find((project) => project.id === overtakenId);
+      const baseRev = lastStoredRevisionRef.current.get(overtakenId) ?? held?.revision ?? 0;
+      if (!held || !currentCard || record.revision <= baseRev) return;
+      const read = projectShapeCacheEntry(Math.max(record.revision, 1), record.shapes ?? [], record.history, record.historyIndex, record.assets, record.attachments);
+      rescueUnsavedDesignRef.current(currentCard, held, read, { dropFromCache: true });
+    }).catch(() => undefined);
+  };
+
   const updateProjectShapes = useCallback((snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -4249,7 +4362,6 @@ export default function Home() {
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
-    duringDrag?: boolean;
     clearSketchDraftUpTo?: number;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
@@ -4271,14 +4383,6 @@ export default function Home() {
     // Wake any older queued save still waiting in inputPause/rIC so it skips immediately instead of blocking this one.
     wakeWaitingProjectSaves(snapshot.projectId);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
-    if (snapshot.duringDrag) {
-      if (!lastCommittedUnsavedRef.current.has(snapshot.projectId)) {
-        midDragOnlyRevisionRef.current.set(snapshot.projectId, revision);
-      }
-    } else {
-      midDragOnlyRevisionRef.current.delete(snapshot.projectId);
-      lastCommittedUnsavedRef.current.set(snapshot.projectId, entry);
-    }
     const isServerDesign = () => projectsRef.current.some((project) => project.id === snapshot.projectId && project.sharedProject);
     if (editorHistoryLoaded) {
       const bodies = bodiesFingerprint(snapshot.shapes);
@@ -4291,6 +4395,26 @@ export default function Home() {
         const same = before && before.bodies === bodies && sameNotes(before.parts.notes, parts.notes) && sameFiles(before.parts.attachments, parts.attachments);
         handedOnRef.current.set(entry, same ? before : { bodies, parts, stored: false });
       }
+    }
+    // Another tab already saved a newer version of this design while this tab held unsaved edits (e.g. deferred during
+    // an open sketch/group/drag/CAD build): keep the finished state in memory to rescue as a copy, and never overwrite
+    // the original design in IndexedDB.
+    if (unsavedProjectsRef.current.has(snapshot.projectId) && otherTabSavedRevisionRef.current.has(snapshot.projectId)) {
+      projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [snapshot.projectId]: entry };
+      unsavedProjectsRef.current.set(snapshot.projectId, revision);
+      setProjectShapesById((current) => ({ ...current, [snapshot.projectId]: entry }));
+      if (snapshot.projectId === activeProjectIdRef.current) {
+        const hold = unsavedSyncGuardRef.current?.();
+        if (hold && shouldDeferUnsavedTakeover(hold)) {
+          deferredUnsavedTakeoverRef.current = true;
+        } else {
+          deferredUnsavedTakeoverRef.current = false;
+          setUnsavedTakeoverTick((count) => count + 1);
+        }
+      } else {
+        rescueInactiveOvertakenRef.current(snapshot.projectId);
+      }
+      return undefined;
     }
     setProjectShapesById((current) => {
       const existing = current[snapshot.projectId];
@@ -4333,6 +4457,7 @@ export default function Home() {
         || projectId in projectShapeSaveQueuesRef.current
         || claimedWritesRef.current.has(projectId)
         || overtakenUnsavedRef.current.get(projectId) === entry.revision
+        || otherTabSavedRevisionRef.current.has(projectId)
         || failure?.writeRefused
         || kind === "tooLarge"
         || kind === "partTooLarge"
@@ -4909,8 +5034,9 @@ export default function Home() {
       deletedProjectIdsRef.current.add(projectId);
       unsavedProjectsRef.current.delete(projectId);
       overtakenUnsavedRef.current.delete(projectId);
-      lastCommittedUnsavedRef.current.delete(projectId);
-      midDragOnlyRevisionRef.current.delete(projectId);
+      lastStoredRevisionRef.current.delete(projectId);
+      lastWrittenRevisionRef.current.delete(projectId);
+      otherTabSavedRevisionRef.current.delete(projectId);
       unsavedRescueTracker.forget(projectId);
       claimSupersededRef.current.delete(projectId);
       pendingSketchDraftClearRef.current.delete(projectId);
@@ -7384,10 +7510,11 @@ export default function Home() {
       // As it is now: where the browser did not store the newest state, that one and not the older copy.
       const unsavedHere = await unsavedEntryOf(projectId);
       if (!unsavedHere && unsavedProjectsRef.current.has(projectId)) {
-        const held = lastCommittedUnsavedRef.current.get(projectId) ?? projectShapesByIdRef.current[projectId];
+        const held = projectShapesByIdRef.current[projectId];
         if (held) {
           const [fullRecord] = await Promise.all([loadProjectShapes(projectId), loadEditorHistory()]);
-          if (fullRecord && fullRecord.revision > held.revision) {
+          const baseRev = lastStoredRevisionRef.current.get(projectId) ?? held.revision;
+          if (fullRecord && fullRecord.revision > baseRev) {
             const read = projectShapeCacheEntry(Math.max(fullRecord.revision, 1), fullRecord.shapes ?? [], fullRecord.history, fullRecord.historyIndex, fullRecord.assets, fullRecord.attachments);
             rescueUnsavedDesignRef.current(project, held, read);
           }

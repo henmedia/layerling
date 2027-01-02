@@ -427,7 +427,7 @@ describe("Audit gp57-46: two-tab unsaved rescue and start-page unsaved badge", (
     expect(storedList().length).toBe(countBeforeDelete - 1);
   });
 
-  it("defers takeover during active drag / CAD build / open group / open sketch and never copies mid-drag flushes", async () => {
+  it("defers takeover during active drag / CAD build / open group / open sketch and rescues the final settled state", async () => {
     window.localStorage.setItem("layerling.projects", JSON.stringify([makeCard("p1", "Part")]));
     seen.stored.set("p1", await makeRecord("p1", OLD, 20));
     window.history.replaceState(null, "", "/?editor=1&project=p1");
@@ -437,7 +437,7 @@ describe("Audit gp57-46: two-tab unsaved rescue and start-page unsaved badge", (
     await act(async () => root!.render(createElement(Home)));
     await until(() => editor()?.projectId === "p1", "editor p1");
 
-    // Committed unsaved edit (width 77) followed by a mid-drag flush (width 81, duringDrag: true).
+    // Unsaved edit (width 77) followed by a live drag flush (width 81).
     seen.refuses = true;
     await act(async () => {
       editor().onProjectShapesChange({
@@ -472,7 +472,6 @@ describe("Audit gp57-46: two-tab unsaved rescue and start-page unsaved badge", (
         snapGrid: DEFAULT_SNAP_GRID,
         placementElevation: 0,
         immediate: true,
-        duringDrag: true,
       });
     });
 
@@ -482,10 +481,26 @@ describe("Audit gp57-46: two-tab unsaved rescue and start-page unsaved badge", (
     expect(storedList()).toHaveLength(1);
     expect(editor().initialShapes[0]?.width).not.toBe(30);
 
-    // Drag finishes without committing -> guard clears -> takeover runs and rescues clean width 77 (NOT mid-drag 81!).
+    // Drag cancelled with Esc (editor restores 77 before clearing hold) -> takeover runs and rescues 77.
     seen.hold = { dragging: false, cadBusy: false, openGroup: false, sketchOpen: false, pendingSync: false, editorVisible: true };
     seen.refuses = false;
-    await act(async () => editor().onUnsavedSyncReady?.());
+    await act(async () => {
+      editor().onProjectShapesChange({
+        projectId: "p1",
+        shapes: [box(77)],
+        history: [editorHistoryEntry([box(77)], [])],
+        historyIndex: 0,
+        assets: [],
+        attachments: [],
+        projectName: "Part",
+        projectCreatedAt: 1_700_000_000_000,
+        workspace: DEFAULT_WORKPLANE_WORKSPACE,
+        snapGrid: DEFAULT_SNAP_GRID,
+        placementElevation: 0,
+        immediate: true,
+      });
+      editor().onUnsavedSyncReady?.();
+    });
     const copy = await until(() => storedList().find((project) => project.id !== "p1"), "deferred rescue copy");
     await until(() => seen.stored.has(copy.id), "deferred copy stored");
     expect(await widths(seen.stored.get(copy.id)!.lylPackage)).toEqual([77]);
