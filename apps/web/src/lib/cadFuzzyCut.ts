@@ -1,6 +1,6 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
-import { hasMovedFace, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
+import { hasMovedFace, hasTurnedCurve, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
 import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 
 /**
@@ -491,7 +491,7 @@ function askedOnce<Answer>(known: Map<ShapeHandle, Answer>, shape: ShapeHandle, 
 
 /** The precise box of a body, asked once for all the cuts of a group: on a free wall written out after an offset it takes the kernel seconds. */
 export const knownBox = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.boxes ??= new Map(), shape, () => cad.getBoundingBox(shape));
-const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape));
+const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape) || hasTurnedCurve(cad, shape));
 const knownHeavy = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.heavy ??= new Map(), shape, () => writtenOutWall(cad, shape));
 const knownMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.meshes ??= new Map(), shape, () => heldByMesh(cad, shape));
 const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.fineMeshes ??= new Map(), shape, () => heldByMesh(cad, shape, true));
@@ -499,6 +499,7 @@ const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) =
 /**
  * The mesh of a body to measure its cuts by, where the body or the hole has a moved face, or one written out with all the
  * others: the kernel takes up to half a minute for each volume over one, and can be wrong by the whole body (after #3296).
+ * A free curve turned about an axis counts as moved: cut near the axis, its volume takes the kernel up to eight seconds.
  * Null for all others.
  */
 export function measuredByMesh(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
@@ -534,9 +535,13 @@ function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, 
   return fits(closer, Math.min(before.slack + left.slack, Math.abs(closer - taken)));
 }
 
-/** What a small piece holds and its surface: from a fine mesh where a face of it is a moved one, else from the kernel. */
+/**
+ * What a small piece holds and its surface: from a fine mesh where a face of it is a moved one or a turned free curve, else
+ * from the kernel. Over a piece of a sketched dome that took the kernel ten seconds for each and came out a third too small,
+ * so a right cut looked wrong and one hole took two minutes.
+ */
 function pieceHeld(cad: OcctKernel, piece: ShapeHandle, volumeOf = () => Math.abs(cad.getVolume(piece))): { volume: number; surface: () => number } {
-  const meshed = hasMovedFace(cad, piece) ? heldByMesh(cad, piece, true) : null;
+  const meshed = hasMovedFace(cad, piece) || hasTurnedCurve(cad, piece) ? heldByMesh(cad, piece, true) : null;
   return meshed ? { volume: meshed.volume, surface: () => meshed.surface } : { volume: volumeOf(), surface: () => Math.abs(cad.getSurfaceArea(piece)) };
 }
 
