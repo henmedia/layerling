@@ -1,7 +1,10 @@
+// The tests of gp33-131-stores-no-stand-in.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 4, 8, 13]);
 import { cylinderWrappedShapes, separateShapeParts, trianglesToWrap } from "@/components/LayerlingEditor";
 import { coloredGroupAsPaintedBody, readyForGroupColors, withGroupColorsAsPaint } from "@/components/workplane/groupColorsAsPaint";
 import { getPartColoredMeshGeometry, selectionFrameForShapes, turnCentreForFrame } from "@/components/workplane/viewportShapeObjects";
