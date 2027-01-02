@@ -87,6 +87,7 @@ Die Zierleiste ist ein eigener Körper und kann deshalb eine eigene Farbe haben.
 - **Ecken** zwischen geraden Kanten laufen auf Gehrung. Die Leiste folgt auch Kreisbögen, etwa dem Rand eines Zylinders oder den Ecken einer abgerundeten Platte. Wo die gewählten Kanten enden, endet sie gerade, wie eine Sockelleiste an einer Tür.
 - {{ui:moulding.sketch}} nimmt den äußeren Umriss einer Skizze in deinem Entwurf. Zeichne ihn mit der Wand links und der Kante oben; er wird auf das eingestellte Maß gestreckt.
 - **Unter einem schrägen Dach** läuft die Oberseite der Leiste in der Neigung des Dachs weiter. So geht sie ohne Lücke von der Traufe den Giebel hinauf und über den First. Wo sich Profile nicht treffen können, etwa wo ein Bogen von einer geraden Kante wegführt, sagt layerling es, und die Leiste endet dort in getrennten Stücken.
+- {{ui:moulding.profile.gutter}} hängt eine Rinne unter ein Dach. Sind noch keine Kanten gewählt, wählt layerling dabei die waagerechten Kanten am Fuß des Dachs für dich. Die Rinne bleibt bei jeder Neigung waagerecht und ist an den Enden geschlossen. {{ui:moulding.pipe}} setzt Rohre bis zum Boden, jedes als eigenen Körper. layerling misst, wie weit die Wand zurücksteht. Ohne Wand fällt das Rohr weg, gruppiere ein einzelnes Dach also zuerst mit seinen Wänden. Einmal Rückgängig entfernt die Rinne samt Rohren wieder. {{ui:moulding.pipeBrackets}}: zwei kleine Halter, die ein Rohr an der Wand halten. Sie gehören zum Rohr, ein kurzes Rohr bekommt einen oder keinen.
 
 ## Körper aushöhlen
 

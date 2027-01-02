@@ -308,6 +308,7 @@ import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
 import { numberedOnLooseParts } from "@/lib/cadFlushParts";
 import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { GUTTER_PARAMS, gutterFromParams, normalizeGutter } from "@/lib/gutter";
 import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
 import { MOULDING_PROFILES, type MouldingProfile } from "@/lib/mouldingProfile";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
@@ -909,6 +910,10 @@ type EdgeModifierSession = {
   flushParts?: boolean;
   // A moulding along the edges (Discussion #3106): a body of its own, the picked one stays as it is.
   moulding?: MouldingSettings;
+  // A roof gutter (Discussion #3130): the edges it goes along by itself, its downpipes beside `preview`, and how many found no wall.
+  eaveEdgeIds?: number[];
+  gutterPipes?: WorkplaneShape[];
+  missingPipes?: number;
   quality: CadModifierQuality;
   tangentChain: boolean;
   // Off: every edge shows through the body. On: only the ones facing the camera.
@@ -944,11 +949,24 @@ function wheelCompanionShape(shape: WorkplaneShape): WorkplaneShape | null {
 }
 
 /** The moulding the CAD worker built along edges of `source`, as an exact body in its colour (Discussion #3106). */
-function mouldingShape(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, id: string): WorkplaneShape | null {
+function mouldingShape(source: WorkplaneShape, made: Pick<Extract<CadModifierWorkerResponse, { type: "preview" }>, "positions" | "normals" | "indices" | "brep" | "displayEdges" | "deflection">, id: string, name = "Moulding"): WorkplaneShape | null {
   const positions = Array.from(made.indices, (vertex) => [0, 1, 2].map((axis) => made.positions[vertex * 3 + axis])).flat();
-  const mesh = splitShapeFromWorldPositions(source, positions, id, "Moulding");
+  const mesh = splitShapeFromWorldPositions(source, positions, id, name);
   const exact = mesh && shapeFromCadMesh(mesh, made.positions, made.normals, made.indices, made.brep, made.deflection);
   return exact ? canonicalizeShape({ ...exact, cadDisplayEdges: cadDisplayEdgesForShape(exact, made.displayEdges), cadDisplayEdgesVersion: 2 as const }) : null;
+}
+
+/** What the worker built for a moulding: one body, or a roof gutter and each of its downpipes (Discussion #3130). Empty when a mesh came out empty. */
+function mouldingShapes(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, settings: MouldingSettings | undefined, newId: (index: number) => string): WorkplaneShape[] {
+  const gutter = settings?.profile === "gutter";
+  const shapes = (gutter && made.components ? made.components : [made]).map((part, index) => mouldingShape(source, { ...part, deflection: made.deflection }, newId(index), gutter ? (index ? "Downpipe" : "Roof gutter") : undefined));
+  return shapes.every((shape) => shape !== null) ? shapes : [];
+}
+
+/** A roof's eaves among the edges that can be picked now. */
+function pickableEaves(edges: CadModifierEdge[], eaves: number[] | undefined, sharpAngle: number) {
+  const found = new Set(eaves);
+  return edges.filter((edge) => found.has(edge.id) && selectableCadModifierEdge(edge, sharpAngle)).map(({ id }) => id);
 }
 
 function mouldingOpenCornersNotice(count: number) {
@@ -5477,6 +5495,7 @@ export function LayerlingEditor({
           // Judged here and not on the ref: the answer can come before the session is drawn.
           const { edgeIds: presetEdgeIds, values: presetValues } = cadModifierPresetValues(preset, current.kind, existingEdgeIds);
           const sharpAngle = sharpAngleForEdges(message.edges, presetEdgeIds, gesenkteSchwelle ?? current.sharpAngle);
+          const pickedEdgeIds = current.moulding?.profile === "gutter" ? pickableEaves(message.edges, message.eaveEdgeIds, sharpAngle) : presetEdgeIds;
           return {
             ...current,
             edges: message.edges,
@@ -5488,9 +5507,10 @@ export function LayerlingEditor({
               ? { facePickDisabledReason: t("edge.pickFaceDisabledFaceted") }
               : {}),
             sharpAngle,
-            selectedEdgeIds: presetEdgeIds,
+            eaveEdgeIds: message.eaveEdgeIds,
+            selectedEdgeIds: pickedEdgeIds,
             ...(presetValues ?? {}),
-            busy: presetEdgeIds.length > 0,
+            busy: pickedEdgeIds.length > 0,
             prepared: true,
             preview: null,
             componentPreviews: [],
@@ -5518,7 +5538,8 @@ export function LayerlingEditor({
         const sourceParts = cadModifierSourcePartsRef.current.length ? cadModifierSourcePartsRef.current : (base ? [base] : []);
         const laysMoulding = edgeModifierRef.current?.kind === "moulding";
         const rawPreview = base && !laysMoulding ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
-        const preview = base && laysMoulding ? mouldingShape(base, message, "moulding-preview") : rawPreview ? {
+        const [laidMoulding = null, ...gutterPipes] = base && laysMoulding ? mouldingShapes(base, message, edgeModifierRef.current?.moulding, (index) => `moulding-preview${index || ""}`) : [];
+        const preview = laysMoulding ? laidMoulding : rawPreview ? {
           ...rawPreview,
           cadDisplayEdges: cadDisplayEdgesForShape(rawPreview, message.displayEdges),
           cadDisplayEdgesVersion: 2 as const,
@@ -5536,6 +5557,8 @@ export function LayerlingEditor({
             ...current,
             selectedEdgeIds,
             preview,
+            gutterPipes,
+            missingPipes: message.missingPipes,
             componentPreviews,
             // A size set since is asked for in a moment: until its own answer is here there is nothing to apply.
             busy: !cadPreviewStillWanted(asked, current),
@@ -5551,6 +5574,7 @@ export function LayerlingEditor({
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
         else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
         else if (preview && message.openCorners) setNotice(mouldingOpenCornersNotice(message.openCorners), true);
+        else if (preview && message.missingPipes) setNotice(t("status.gutterNoWall", { count: message.missingPipes }), true);
         else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t(laysMoulding ? "status.mouldingPreviewReady" : "status.edgePreviewReady"));
         return;
       }
@@ -6530,7 +6554,7 @@ export function LayerlingEditor({
         : stencilBridgePreview?.bridges.length
         ? [...shapes, ...stencilBridgePreview.bridges]
         : edgeModifier?.preview && edgeModifier.kind === "moulding"
-        ? [...shapes, edgeModifier.preview]
+        ? [...shapes, edgeModifier.preview, ...(edgeModifier.gutterPipes ?? [])]
         : edgeModifier?.preview && cadModifierBaseShapeRef.current
         ? shapes.map((shape) => shape.id === cadModifierBaseShapeRef.current?.id ? edgeModifier.preview as WorkplaneShape : shape)
         : shellPreviewShape
@@ -13275,6 +13299,7 @@ export function LayerlingEditor({
       suppressTreatmentDetailEdges: appliedEdgeTreatmentCount > 0,
       ...(meshPart ? {} : { faceMesh: true }),
       ...(startOptions?.looseParts ? { looseParts: true } : {}),
+      ...(moulding ? { eaves: true } : {}),
     }, parts.flatMap((part) => part.positions && part.indices ? [part.positions.buffer, part.indices.buffer] : []));
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
@@ -13324,7 +13349,7 @@ export function LayerlingEditor({
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
   // tessellation, for picking), and only an exact body will do: no part goes as a mesh, and no
   // exact part has a mesh to fall back on.
-  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; looseParts?: boolean; signal?: AbortSignal } = {}) => {
+  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; looseParts?: boolean; eaves?: boolean; signal?: AbortSignal } = {}) => {
     if (options.signal?.aborted) throw new HollowCalledOff();
     if (bodyLocked(shape)) {
       throw new Error("Select one unlocked object for edge treatment");
@@ -13450,6 +13475,7 @@ export function LayerlingEditor({
       ...(options.faceMesh ? { faceMesh: true } : {}),
       ...(options.exact ? { exact: true } : {}),
       ...(options.looseParts ? { looseParts: true } : {}),
+      ...(options.eaves ? { eaves: true } : {}),
     }, transfer, options.exact ? MAKE_EXACT_TIMEOUT_MS : prepareTimeoutMs, options.signal);
     if (response.type !== "ready") {
       throw new Error("The CAD worker did not return an edge list");
@@ -13640,13 +13666,17 @@ export function LayerlingEditor({
   }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
   /** add_moulding (Discussion #3106): a moulding along edges of `shape`, laid into the design as a body of its own. */
   const addMouldingForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
-    mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch"], "profile");
-    mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle"]);
+    mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch", "gutter"], "profile");
+    mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle", "wall", "pipeDiameter"]);
     if (typeof params.sharpAngle === "number" && (params.sharpAngle < 1 || params.sharpAngle > CAD_MODIFIER_MAX_SHARP_ANGLE)) {
       throw new Error(`sharpAngle must be from 1 to ${CAD_MODIFIER_MAX_SHARP_ANGLE} degrees`);
     }
     validateMouldingParams(params);
-    mcpValidateEdgeIds(params.edgeIds);
+    const eaves = params.edgeIds === "eaves";
+    if (!eaves) mcpValidateEdgeIds(params.edgeIds);
+    const gutter = params.profile === "gutter" ? gutterFromParams(params) : undefined;
+    const gutterOnly = gutter ? undefined : GUTTER_PARAMS.find((key) => params[key] !== undefined && params[key] !== null);
+    if (gutterOnly) throw new Error(`${gutterOnly} goes with profile "gutter" only`);
     if (params.sketchId !== undefined && params.sketchId !== null && (typeof params.sketchId !== "string" || !params.sketchId.trim())) {
       throw new Error("sketchId must be the id of a sketch body");
     }
@@ -13654,33 +13684,38 @@ export function LayerlingEditor({
     if (sketchId && params.profile !== undefined && params.profile !== null && params.profile !== "sketch") {
       throw new Error(`profile "${params.profile}" cannot be combined with sketchId; leave profile out or pass profile: "sketch"`);
     }
-    const settings = normalizeMouldingSettings({ ...params, sketchId, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
+    const settings = normalizeMouldingSettings({ ...params, sketchId, gutter, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
     const { profile: mouldingProfile } = mouldingRequest(settings, shapesRef.current);
     invalidateCadModifierSession();
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
-    const { response } = await prepareCadModifierForMcp(shape, sharpAngle);
-    const { selectedEdgeIds } = mcpPickedEdgeIds(params, response.edges, sharpAngle);
+    const { response } = await prepareCadModifierForMcp(shape, sharpAngle, { eaves });
+    const selectedEdgeIds = eaves ? pickableEaves(response.edges, response.eaveEdgeIds, sharpAngle) : mcpPickedEdgeIds(params, response.edges, sharpAngle).selectedEdgeIds;
+    if (!selectedEdgeIds.length) throw new Error("This body has no level edge at the foot of a roof; name the edges with edgeIds");
     const made = await postCadModifierRequestAsync({
       type: "preview", kind: "moulding", edgeIds: selectedEdgeIds, amount: Math.min(settings.width, settings.height),
       quality: "standard", chamferAngle: 45, moulding: settings, mouldingProfile, sessionId: response.requestId,
     }, [], 60000);
-    const moulding = made.type === "preview" ? mouldingShape(shape, made, createLocalId("moulding")) : null;
+    const [moulding, ...pipes] = made.type === "preview" ? mouldingShapes(shape, made, settings, () => createLocalId("moulding")) : [];
     if (made.type !== "preview" || !moulding) throw new Error("The CAD worker did not return a moulding");
     const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
     if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       throw new Error("The target object or project changed while the moulding was made; try again");
     }
-    commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
+    commitShapes([...shapesRef.current, moulding, ...pipes], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
+    const warnings = [...(made.openCorners ? [mouldingOpenCornersNotice(made.openCorners)] : []), ...(made.missingPipes ? [t("status.gutterNoWall", { count: made.missingPipes })] : [])];
     return {
       object: mcpShapeSummary(moulding),
       edgeIds: selectedEdgeIds,
       profile: settings.profile,
-      width: settings.width,
-      height: settings.height,
-      ...(made.openCorners ? { openCorners: made.openCorners, warning: mouldingOpenCornersNotice(made.openCorners) } : {}),
+      ...(settings.profile === "gutter" && settings.gutter
+        ? { ...settings.gutter, ...(settings.gutter.shape === "round" ? { height: settings.gutter.width / 2 } : {}), downpipes: pipes.map(mcpShapeSummary) }
+        : { width: settings.width, height: settings.height }),
+      ...(made.openCorners ? { openCorners: made.openCorners } : {}),
+      ...(made.missingPipes ? { missingPipes: made.missingPipes } : {}),
+      ...(warnings.length ? { warning: warnings.join(" ") } : {}),
     };
   }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
   const applyCadModifierForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
@@ -18081,9 +18116,10 @@ export function LayerlingEditor({
     }
     if (edgeModifier.kind === "moulding") {
       const moulding = { ...edgeModifier.preview, id: createLocalId("moulding") };
+      const pipes = (edgeModifier.gutterPipes ?? []).map((pipe) => ({ ...pipe, id: createLocalId("moulding") }));
       const count = edgeModifier.selectedEdgeIds.length;
       invalidateCadModifierSession();
-      commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(count, "status.mouldingOne", "status.mouldingMany"));
+      commitShapes([...shapesRef.current, moulding, ...pipes], moulding.id, tPlural(count, "status.mouldingOne", "status.mouldingMany"));
       return;
     }
     const feature = {
@@ -18260,10 +18296,17 @@ export function LayerlingEditor({
     const moulding = { ...current.moulding, ...patch };
     moulding.width = clampMouldingSize(moulding.width);
     moulding.height = clampMouldingSize(moulding.height);
+    if (moulding.profile === "gutter") moulding.gutter = normalizeGutter(moulding.gutter);
+    // Choosing the gutter picks the foot of the roof, unless edges were picked by hand before.
+    const eaves = patch.profile === "gutter" && current.selectedEdgeIds.length === 0 ? pickableEaves(current.edges, current.eaveEdgeIds, current.sharpAngle) : [];
     // The same value again changes nothing and asks for no preview (#204).
-    if (JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
+    if (!eaves.length && JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
     writeMouldingSettings(moulding);
-    setEdgeModifier((latest) => latest ? { ...latest, moulding, amount: Math.min(moulding.width, moulding.height), preview: null, busy: latest.selectedEdgeIds.length > 0, error: null } : latest);
+    setEdgeModifier((latest) => {
+      if (!latest) return latest;
+      const selectedEdgeIds = eaves.length ? eaves : latest.selectedEdgeIds;
+      return { ...latest, moulding, selectedEdgeIds, ...(eaves.length ? { quickKeys: undefined } : {}), amount: Math.min(moulding.width, moulding.height), preview: null, missingPipes: undefined, busy: selectedEdgeIds.length > 0, error: null };
+    });
   }, []);
 
   // Esc while the edge tool still waits for its walls: as with the open tool below, the selection stays.
@@ -40226,7 +40269,7 @@ export function LayerlingEditor({
           reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
           historyOptions={selectedEdgeHistoryOptions}
           mouldingFields={edgeModifier.moulding ? (
-            <MouldingFields settings={edgeModifier.moulding} sketches={mouldingSketches(shapes)} workspace={workspaceSettings} disabled={!edgeModifier.prepared} onChange={changeMoulding} />
+            <MouldingFields settings={edgeModifier.moulding} sketches={mouldingSketches(shapes)} workspace={workspaceSettings} disabled={!edgeModifier.prepared} missingPipes={edgeModifier.preview ? edgeModifier.missingPipes : undefined} onChange={changeMoulding} />
           ) : undefined}
           selectedCount={edgeModifier.selectedEdgeIds.length}
           availableCount={modifierAvailableEdgeIds.length}

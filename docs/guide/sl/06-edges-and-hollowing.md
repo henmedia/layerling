@@ -87,6 +87,7 @@ Letev je samostojno telo, zato ima lahko svojo barvo. Združi jo s steno v skupi
 - **Vogali** med ravnimi robovi so spojeni zajeralno. Letev sledi tudi krožnim lokom, na primer robu valja ali vogalom zaobljene plošče. Kjer se izbrani robovi končajo, se konča ravno, kot talna letev pri vratih.
 - {{ui:moulding.sketch}} vzame zunanji obris skice v tvojem projektu. Nariši ga s steno na levi in robom na vrhu; raztegne se na nastavljeno velikost.
 - **Pod poševno streho** se vrh letve nadaljuje v naklonu strehe, zato teče od kapi po čelni steni navzgor in čez sleme brez vrzeli. Kjer se profili ne morejo stikati, na primer ko se lok odmakne od ravnega roba, layerling to sporoči in letev se tam konča v ločenih delih.
+- {{ui:moulding.profile.gutter}} obesi žleb pod streho. Če robovi še niso izbrani, layerling namesto tebe izbere vodoravne robove ob vznožju strehe. Žleb ostane vodoraven pri vsakem naklonu in je na koncih zaprt. {{ui:moulding.pipe}} doda cevi do tal, vsako kot samostojno telo. layerling izmeri, kako daleč zadaj je stena. Brez stene se cev izpusti, zato ločeno streho najprej združi v skupino s stenami. Ena razveljavitev odstrani žleb in njegove cevi. {{ui:moulding.pipeBrackets}}: dva majhna nosilca, ki držita cev ob steni. Sta del cevi, kratka cev pa dobi enega ali nobenega.
 
 ## Izdolbljenje teles
 

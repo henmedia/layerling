@@ -87,6 +87,7 @@ A díszléc önálló test, ezért saját színe lehet. Csoportosítsd a fallal,
 - **Az egyenes élek közötti sarkok** gérbe vágva találkoznak. A léc a köríveket is követi, például egy henger peremét vagy egy lekerekített lap sarkait. Ott, ahol a kiválasztott élek véget érnek, egyenesre vágva végződik, mint a szegőléc az ajtónál.
 - A {{ui:moulding.sketch}} egy vázlat külső körvonalát veszi át a tervedből. Úgy rajzold meg, hogy a fal balra, az él felül legyen; a beállított méretre nyúlik.
 - **Ferde tető alatt** a léc teteje a tető lejtésében folytatódik, így az eresztől az oromfalon fel és a gerincen át hézag nélkül fut. Ahol a profilok nem tudnak találkozni, például ahol egy ív elkanyarodik egy egyenes éltől, a layerling jelzi, és a léc ott külön szakaszokban végződik.
+- {{ui:moulding.profile.gutter}} ereszcsatornát függeszt a tető alá. Ha még nincs kijelölt él, a layerling kijelöli a tető alján lévő vízszintes éleket. A csatorna bármilyen hajlásszögnél vízszintes marad, a végei zártak. {{ui:moulding.pipe}} a talajig érő csöveket ad hozzá, mindegyiket önálló testként. A layerling megméri, milyen messze van hátrébb a fal. Fal nélkül a cső kimarad, ezért a különálló tetőt előbb csoportosítsa a falaival. Egyetlen visszavonás eltávolítja a csatornát és a csöveit. {{ui:moulding.pipeBrackets}}: két kis tartó, amely a falhoz fogja a csövet. A cső részei, és egy rövid cső egyet kap vagy egyet sem.
 
 ## Testek kiüregelése
 

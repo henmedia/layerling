@@ -87,6 +87,7 @@ Kumai ialah jasad tersendiri, jadi ia boleh mempunyai warnanya sendiri. Kumpulka
 - **Bucu** antara tepi lurus dipotong serong (mitre). Kumai juga mengikut lengkok bulatan, seperti bibir silinder atau bucu plat yang dibulatkan. Ia berakhir dengan potongan tegak di tempat tepi yang dipilih berakhir, seperti papan skirting di pintu.
 - {{ui:moulding.sketch}} mengambil garis luar sebuah lakaran dalam reka bentuk anda. Lukis dengan dinding di sebelah kiri dan tepi di bahagian atas; ia diregangkan kepada saiz yang anda tetapkan.
 - **Di bawah bumbung condong** bahagian atas kumai diteruskan mengikut kecerunan bumbung, jadi ia berjalan dari cucur atap naik ke tebar layar dan melepasi perabung tanpa celah. Di tempat profil tidak dapat bertemu, contohnya apabila lengkok membelok menjauhi tepi lurus, layerling memaklumkannya dan kumai berakhir di situ dalam laluan berasingan.
+- {{ui:moulding.profile.gutter}} menggantung talang di bawah bumbung. Jika belum ada tepi yang dipilih, layerling memilih tepi mendatar di kaki bumbung untuk anda. Talang kekal mendatar pada sebarang kecerunan dan tertutup di hujungnya. {{ui:moulding.pipe}} menambah paip hingga ke tanah, setiap satu jasad tersendiri. layerling mengukur sejauh mana dinding ke belakang. Tanpa dinding, paip ditinggalkan, jadi kumpulkan bumbung yang berasingan dengan dindingnya dahulu. Satu buat asal membuang talang dan paipnya. {{ui:moulding.pipeBrackets}}: dua pendakap kecil yang memegang paip pada dinding. Ia sebahagian daripada paip, dan paip yang pendek mendapat satu atau tiada.
 
 ## Mengosongkan badan
 

@@ -87,6 +87,7 @@ Lista on oma kappaleensa, joten sillä voi olla oma värinsä. Ryhmitä se sein�
 - **Kulmat** suorien särmien välillä jiirataan. Lista seuraa myös ympyränkaaria, kuten lieriön reunaa tai pyöristetyn levyn kulmia. Se päättyy suoraan katkaistuna sinne, missä valitut särmät loppuvat, kuten jalkalista oven kohdalla.
 - {{ui:moulding.sketch}} käyttää mallissasi olevan luonnoksen ulkoääriviivaa. Piirrä se niin, että seinä on vasemmalla ja särmä ylhäällä; se venytetään asettamaasi kokoon.
 - **Vinon katon alla** listan yläpinta jatkuu katon kaltevuudessa, joten lista kulkee räystäältä päätyä ylös ja harjan yli ilman rakoa. Kun profiilit eivät voi kohdata, esimerkiksi kun kaari kääntyy pois suorasta särmästä, layerling ilmoittaa siitä ja lista päättyy siinä erillisiin osiin.
+- {{ui:moulding.profile.gutter}} ripustaa kourun katon alle. Jos särmiä ei ole vielä valittu, layerling valitsee puolestasi vaakasuorat särmät katon alareunasta. Kouru pysyy vaakasuorassa millä tahansa kaltevuudella, ja sen päät ovat kiinni. {{ui:moulding.pipe}} lisää maahan ulottuvat putket, kunkin omana kappaleenaan. layerling mittaa, kuinka kaukana takana seinä on. Ilman seinää putki jätetään pois, joten ryhmitä erillinen katto ensin seiniensä kanssa. Yksi kumoaminen poistaa kourun putkineen. {{ui:moulding.pipeBrackets}}: kaksi pientä kiinnikettä, jotka pitävät syöksytorven seinässä. Ne kuuluvat syöksytorveen, ja lyhyt torvi saa yhden tai ei yhtään.
 
 ## Kappaleiden kovertaminen ontoksi
 

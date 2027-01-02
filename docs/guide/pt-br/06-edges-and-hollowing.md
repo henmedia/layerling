@@ -87,6 +87,7 @@ A moldura é um corpo próprio, por isso pode ter a sua cor. Agrupe-a com a pare
 - **Os cantos** entre arestas retas são unidos em meia-esquadria. A moldura também segue arcos de círculo, como a borda de um cilindro ou os cantos de uma placa arredondada. Ela termina em corte reto onde as arestas escolhidas acabam, como um rodapé em uma porta.
 - {{ui:moulding.sketch}} usa o contorno externo de um esboço do seu projeto. Desenhe-o com a parede à esquerda e a aresta no topo; ele é esticado até o tamanho definido.
 - **Sob um telhado inclinado**, a parte de cima da moldura continua na inclinação do telhado, assim ela sobe do beiral pela empena e passa pela cumeeira sem falhas. Onde os perfis não podem se encontrar, como quando um arco se afasta de uma aresta reta, o layerling avisa e a moldura termina ali em trechos separados.
+- {{ui:moulding.profile.gutter}} pendura uma calha sob um telhado. Se ainda não houver arestas escolhidas, o layerling escolhe para você as arestas horizontais ao pé do telhado. A calha fica nivelada com qualquer inclinação e é fechada nas pontas. {{ui:moulding.pipe}} acrescenta tubos até o chão, cada um um corpo próprio. O layerling mede a que distância está a parede. Sem parede o tubo é omitido, então agrupe antes um telhado separado com suas paredes. Desfazer uma vez remove a calha e os tubos. {{ui:moulding.pipeBrackets}}: dois pequenos suportes que prendem um tubo à parede. Eles fazem parte do tubo, e um tubo curto recebe um ou nenhum.
 
 ## Vazando corpos
 

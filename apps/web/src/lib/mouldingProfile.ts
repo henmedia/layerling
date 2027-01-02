@@ -16,7 +16,7 @@ export const MOULDING_PROFILES = ["quarterRound", "cove", "ogee", "skirting", "b
 export type MouldingProfileId = (typeof MOULDING_PROFILES)[number];
 
 /** What the worker needs for a moulding besides the picked edges. */
-export type CadMouldingRequest = { profile: MouldingProfile; otherFace: boolean };
+export type CadMouldingRequest = { profile: MouldingProfile; otherFace: boolean; level?: boolean; trim?: number };
 
 export const MOULDING_NO_OUTLINE_MESSAGE = "This sketch has no closed outline to use as a profile";
 

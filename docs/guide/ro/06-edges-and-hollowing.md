@@ -87,6 +87,7 @@ Bagheta este un corp separat, așa că poate avea propria culoare. Grupeaz-o cu 
 - **Colțurile** dintre muchiile drepte sunt îmbinate la 45 de grade. Bagheta urmează și arcele de cerc, cum sunt marginea unui cilindru sau colțurile unei plăci rotunjite. Se termină drept acolo unde se termină muchiile alese, ca o plintă lângă o ușă.
 - {{ui:moulding.sketch}} preia conturul exterior al unei schițe din proiectul tău. Desenează-l cu peretele în stânga și muchia sus; este întins la mărimea setată.
 - **Sub un acoperiș înclinat** partea de sus a baghetei continuă în panta acoperișului, așa că urcă de la streașină pe fronton și trece peste coamă fără gol. Unde profilele nu se pot întâlni, de exemplu când un arc se depărtează de o muchie dreaptă, layerling te anunță, iar bagheta se termină acolo în tronsoane separate.
+- {{ui:moulding.profile.gutter}} atârnă un jgheab sub un acoperiș. Dacă nu sunt alese încă muchii, layerling alege pentru tine muchiile orizontale de la baza acoperișului. Jgheabul rămâne orizontal la orice pantă și este închis la capete. {{ui:moulding.pipe}} adaugă burlane până la sol, fiecare un corp separat. layerling măsoară cât de retras este peretele. Fără perete burlanul este omis, așa că grupează mai întâi un acoperiș separat cu pereții lui. O singură anulare elimină jgheabul și burlanele. {{ui:moulding.pipeBrackets}}: două suporturi mici care țin un burlan de perete. Fac parte din burlan, iar un burlan scurt primește unul sau niciunul.
 
 ## Scobirea corpurilor
 

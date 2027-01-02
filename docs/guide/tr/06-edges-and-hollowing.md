@@ -87,6 +87,7 @@ Süs çıtası ayrı bir gövdedir, bu yüzden kendi rengi olabilir. Tek parça 
 - Düz kenarlar arasındaki **köşeler** gönyeli birleştirilir. Çıta, silindirin ağzı veya köşeleri yuvarlatılmış bir plakanın köşeleri gibi daire yaylarını da izler. Seçilen kenarların bittiği yerde, kapıdaki süpürgelik gibi düz kesilerek biter.
 - {{ui:moulding.sketch}}, tasarımınızdaki bir eskizin dış hattını alır. Duvar solda, kenar üstte olacak şekilde çizin; ayarladığınız boyuta esnetilir.
 - **Eğimli bir çatının altında** çıtanın üstü çatı eğiminde devam eder, böylece saçaktan kalkan duvar boyunca yukarı çıkar ve mahyayı boşluksuz geçer. Profillerin buluşamadığı yerde, örneğin bir yay düz bir kenardan uzaklaştığında, layerling bunu bildirir ve çıta orada ayrı parçalar olarak biter.
+- {{ui:moulding.profile.gutter}} çatının altına bir oluk asar. Henüz kenar seçilmemişse layerling çatının dibindeki yatay kenarları sizin için seçer. Oluk her eğimde yatay kalır ve uçları kapalıdır. {{ui:moulding.pipe}} zemine kadar inen borular ekler, her biri ayrı bir gövdedir. layerling duvarın ne kadar geride olduğunu ölçer. Duvar yoksa boru atlanır, bu yüzden ayrı bir çatıyı önce duvarlarıyla gruplayın. Tek bir geri alma oluğu ve borularını kaldırır. {{ui:moulding.pipeBrackets}}: boruyu duvara tutan iki küçük bağlantı. Bunlar borunun parçasıdır; kısa bir boruya bir tane konur ya da hiç konmaz.
 
 ## Gövdelerin içini boşaltma
 

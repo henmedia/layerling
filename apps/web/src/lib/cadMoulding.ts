@@ -5,6 +5,7 @@ import { mouldingArc, mouldingProfilePoints, type CadMouldingRequest, type Mould
 
 export const MOULDING_CURVE_MESSAGE = "A moulding goes along straight edges and arcs of a circle; one of the picked edges is another curve";
 export const MOULDING_TOO_LARGE_MESSAGE = "The moulding is too large for the picked edges: its corners would run into each other";
+export const GUTTER_EDGE_MESSAGE = "A roof gutter hangs along level edges where a roof ends; one of the picked edges is none";
 export const MOULDING_FAILED_MESSAGE = "The moulding cannot be built along these edges";
 
 /** Two edges bend by less than this (the cosine) where they carry on smoothly. */
@@ -13,6 +14,8 @@ const SMOOTH = Math.cos(1e-3);
 const LONGEST_MITRE = 6;
 /** The least sine of the angle between the two faces at which the profile follows the other one; flatter it would be stretched too far. */
 const FLATTEST_EDGE = 0.3;
+/** A face that looks up less than this (the height of its normal) is no roof but a wall or the underside of one. */
+const LEAST_ROOF = 0.15;
 /** How far two profiles may miss each other in the plane of their mitre, mm. */
 const MITRE_GAP = 2e-3;
 
@@ -29,13 +32,13 @@ const unit = (a: Vec3): Vec3 => scaled(a, 1 / (Math.hypot(a.x, a.y, a.z) || 1));
  * other face: the top of a moulding under a sloping roof goes on in the roof's slope. That is also what makes corners
  * meet: two edges at a corner share a face, and a point as far from both walls and from that face is one point.
  */
-type Frame = { point: Vec3; out: Vec3; away: Vec3 };
+export type Frame = { point: Vec3; out: Vec3; away: Vec3 };
 /** The profile in the plane where two runs meet, as `out` and `away` of a frame, and that plane's normal, pointing into the run. */
 type Mitre = { out: Vec3; away: Vec3; normal: Vec3 };
 /** `along` leads from this end into the edge. */
-type End = Frame & { along: Vec3; joined: Run | null; mitre: Mitre | null };
+export type End = Frame & { along: Vec3; joined: Run | null; mitre: Mitre | null };
 /** `leans`: the profile does not stand square, here or in a run joined to this one. */
-type Run = { ends: [End, End]; round: { centre: Vec3; axis: Vec3; angle: number } | null; closed: boolean; leans: boolean };
+export type Run = { ends: [End, End]; round: { centre: Vec3; axis: Vec3; angle: number } | null; closed: boolean; leans: boolean };
 
 /** An edge to lay the moulding along, with the faces that meet there. */
 export type MouldingEdge = { edge: ShapeHandle; faces: ShapeHandle[] };
@@ -129,7 +132,28 @@ function normalAt(cad: OcctKernel, face: ShapeHandle, point: Vec3, fallback?: Ve
   return { x: 0, y: 0, z: 0 };
 }
 
-function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: PickedEdges, otherFace: boolean, own: OwnShape): Run {
+/**
+ * How a gutter would hang at an edge (Discussion #3130): `out` leads away from the roof, level, and `uphill` tells whether
+ * the roof rises from the edge, 0 on a flat one. Null where no roof ends: the edge is not level, no face beside it looks
+ * up, or a wall goes on above it.
+ */
+export function roofEdge(cad: OcctKernel, faces: ShapeHandle[], point: Vec3, tangent: Vec3, hair: number, own: OwnShape): { out: Vec3; uphill: number; roof: Vec3 } | null {
+  if (faces.length !== 2 || Math.abs(tangent.y) > 1e-5) return null;
+  const normals = faces.map((face) => normalAt(cad, face, point));
+  const top = normals[0].y >= normals[1].y ? 0 : 1, roof = normals[top], under = normals[1 - top];
+  if (roof.y < LEAST_ROOF || under.y > LEAST_ROOF) return null;
+  // Which way the roof lies, felt a hair beside the edge.
+  const way = unit(cross(roof, tangent));
+  const [there, back] = [hair, -hair].map((step) => {
+    const spot = add(point, way, step);
+    return cad.distanceBetween(faces[top], own(cad.makeVertex(spot.x, spot.y, spot.z)));
+  });
+  const onto = there <= back ? way : scaled(way, -1);
+  if (dot(onto, under) > -1e-6) return null;
+  return { out: unit({ x: -onto.x, y: 0, z: -onto.z }), uphill: onto.y, roof };
+}
+
+function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: PickedEdges, otherFace: boolean, level: boolean, own: OwnShape): Run {
   const curve = cad.curveData(edge);
   const { first, last } = cad.curveParameters(edge);
   const at = (share: number) => {
@@ -154,13 +178,27 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: Picked
     })()
   );
   if (!straight && curve.kind !== "circle") throw new Error(MOULDING_CURVE_MESSAGE);
+  const round = (ends: Run["ends"], leans: boolean): Run => {
+    if (straight || curve.kind !== "circle") return { ends, round: null, closed: false, leans };
+    const axis = unit(cross(add(start.point, curve.center, -1), start.tangent));
+    const closed = distance(start.point, finish.point) < 1e-6 * Math.max(1, curve.radius);
+    return { ends, round: { centre: curve.center, axis, angle: closed ? 2 * Math.PI : length / curve.radius }, closed, leans };
+  };
+  const hair = Math.min(1e-2, length / 100, curve.kind === "circle" ? curve.radius / 100 : Infinity);
+  if (level) {
+    const roof = [start, finish].every(({ tangent }) => Math.abs(tangent.y) < 1e-5) ? roofEdge(cad, faces, middle.point, middle.tangent, hair, own) : null;
+    if (!roof) throw new Error(GUTTER_EDGE_MESSAGE);
+    const sideOf = (tangent: Vec3) => unit(cross({ x: 0, y: 1, z: 0 }, tangent));
+    const sign = Math.sign(dot(sideOf(middle.tangent), roof.out));
+    const end = ({ point, tangent }: typeof start, along: 1 | -1): End => ({ point, out: scaled(sideOf(tangent), sign), away: { x: 0, y: -1, z: 0 }, along: scaled(tangent, along), joined: null, mitre: null });
+    return round([end(start, 1), end(finish, -1)], false);
+  }
   const [wall, other] = wallFirst(cad, faces, picked.get(edge), middle.point, otherFace);
   const frameAt = ({ point, tangent }: { point: Vec3; tangent: Vec3 }, fallback?: Vec3): Frame => {
     const out = normalAt(cad, wall, point, fallback);
     return { point, out, away: unit(cross(out, tangent)) };
   };
   // Which of the two ways along the wall leads onto it, felt a hair beside the middle of the edge.
-  const hair = Math.min(1e-2, length / 100, curve.kind === "circle" ? curve.radius / 100 : Infinity);
   const sideways = frameAt(middle).away;
   const [there, back] = [hair, -hair].map((step) => {
     const spot = add(middle.point, sideways, step);
@@ -177,10 +215,7 @@ function runAlong(cad: OcctKernel, { edge, faces }: MouldingEdge, picked: Picked
   };
   const end = (spot: typeof start, sign: 1 | -1, fallback: Vec3): End => ({ ...leaning(frameAt(spot, fallback), fallback), along: scaled(spot.tangent, sign), joined: null, mitre: null });
   const ends: Run["ends"] = [end(start, 1, at(0.01).point), end(finish, -1, at(0.99).point)];
-  if (straight || curve.kind !== "circle") return { ends, round: null, closed: false, leans };
-  const axis = unit(cross(add(start.point, curve.center, -1), start.tangent));
-  const closed = distance(start.point, finish.point) < 1e-6 * Math.max(1, curve.radius);
-  return { ends, round: { centre: curve.center, axis, angle: closed ? 2 * Math.PI : length / curve.radius }, closed, leans };
+  return round(ends, leans);
 }
 
 const placed = (frame: Frame, [p, q]: MouldingPoint) => add(add(frame.point, frame.out, p), frame.away, q);
@@ -612,21 +647,48 @@ function joinedParts(cad: OcctKernel, runs: Run[], parts: ShapeHandle[], volumes
   return anyOverlap ? { body: fuseParts(cad, compSolids, own), validated: false } : { body: own(cad.makeCompound(compSolids)), validated: allSewnValidated };
 }
 
+const turned = (v: Vec3, axis: Vec3, angle: number): Vec3 => add(add(scaled(v, Math.cos(angle)), cross(axis, v), Math.sin(angle)), axis, dot(axis, v) * (1 - Math.cos(angle)));
+
+/** The place `way` mm along a run from one of its ends. */
+export function alongRun(run: Run, from: 0 | 1, way: number): End {
+  const end = run.ends[from];
+  if (!run.round) return { ...end, point: add(end.point, end.along, way) };
+  const { centre, axis } = run.round;
+  const arm = add(end.point, centre, -1), angle = ((from === 0 ? 1 : -1) * way) / Math.hypot(arm.x, arm.y, arm.z);
+  return { ...end, point: add(centre, turned(arm, axis, angle)), out: turned(end.out, axis, angle), away: turned(end.away, axis, angle), along: turned(end.along, axis, angle) };
+}
+export const runLength = ({ ends: [start, finish], round }: Run) => (round ? round.angle * distance(start.point, round.centre) : distance(start.point, finish.point));
+
+/** Takes `trim` mm off every end that no other run goes on from. */
+function trimmedRuns(runs: Run[], trim: number) {
+  for (const run of runs) {
+    const loose = ([0, 1] as const).filter((from) => !run.closed && !run.ends[from].joined);
+    const length = runLength(run);
+    if (length - loose.length * trim < 1e-3) throw new Error(MOULDING_TOO_LARGE_MESSAGE);
+    const moved = loose.map((from) => alongRun(run, from, trim));
+    loose.forEach((from, index) => { run.ends[from] = moved[index]; });
+    if (run.round && loose.length) run.round = { ...run.round, angle: (run.round.angle * (length - loose.length * trim)) / length };
+  }
+}
+
 /**
  * A moulding along the picked edges (Discussion #3106): the profile drawn along each straight edge and turned round each
  * arc, mitred where two of them meet, as an exact body of its own; `openCorners` counts the corners where the profiles
- * do not meet and the runs end square instead.
+ * do not meet and the runs end square instead. `level` keeps the profile upright under any roof, as a gutter hangs
+ * (Discussion #3130), and `trim` shortens the loose ends.
  */
-export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile, otherFace }: CadMouldingRequest): { solid: ShapeHandle; openCorners: number } {
+export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile, otherFace, level = false, trim = 0 }: CadMouldingRequest): { solid: ShapeHandle; openCorners: number; runs: Run[] } {
   if (edges.length === 0) throw new Error(MOULDING_FAILED_MESSAGE);
   let openCorners = 0;
+  let runs: Run[] = [];
   const solid = withSolidHandles(cad, (own) => {
     const points = mouldingProfilePoints(profile);
     const moments = profileMoments(profile);
     const profileKey = JSON.stringify(profile);
     const picked = pickedTogether(cad, edges);
-    const runs = edges.map((edge) => runAlong(cad, edge, picked, otherFace, own));
+    runs = edges.map((edge) => runAlong(cad, edge, picked, otherFace, level, own));
     openCorners = joinRuns(runs, points);
+    if (trim) trimmedRuns(runs, trim);
     const built = runs.map((run) => cachedRunSolid(cad, run, profile, profileKey, points, moments, own));
     const parts = built.map((entry) => entry.solid);
     const volumes = built.map((entry) => entry.volume);
@@ -644,5 +706,5 @@ export function mouldingSolid(cad: OcctKernel, edges: MouldingEdge[], { profile,
     if (solids.length === 0 || (!validated && (!cad.isValid(body) || !(cad.getVolume(body) > 0)))) throw new Error(MOULDING_FAILED_MESSAGE);
     return solids.length === 1 ? solids[0] : own(cad.makeCompound(solids));
   });
-  return { solid, openCorners };
+  return { solid, openCorners, runs };
 }

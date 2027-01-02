@@ -1,15 +1,18 @@
+import { gutterProfiles, normalizeGutter, type GutterSettings } from "@/lib/gutter";
 import { MOULDING_PROFILES, mouldingProfile, mouldingProfileFromSketch, type CadMouldingRequest, type MouldingProfileId } from "@/lib/mouldingProfile";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /** What the moulding panel is set to (Discussion #3106). `sketchId`: a sketch body of the design whose outline is the profile. */
 export type MouldingSettings = {
-  profile: MouldingProfileId | "sketch";
+  profile: MouldingProfileId | "sketch" | "gutter";
   sketchId: string | null;
   /** How far it stands out of the wall and how high it is, mm. */
   width: number;
   height: number;
   /** On the other of the two faces that meet at the edge. */
   otherFace: boolean;
+  /** The roof gutter (Discussion #3130), with sizes of its own, from the first time it is chosen. */
+  gutter?: GutterSettings;
 };
 
 /** The sizes a moulding takes, mm. */
@@ -41,13 +44,14 @@ export function normalizeMouldingSettings(value: unknown, smallest = 40): Mouldi
     const number = stored[key];
     return clampMouldingSize(typeof number === "number" && Number.isFinite(number) ? number : fallback);
   };
-  const known = stored.profile === "sketch" || (MOULDING_PROFILES as readonly unknown[]).includes(stored.profile);
+  const known = stored.profile === "sketch" || stored.profile === "gutter" || (MOULDING_PROFILES as readonly unknown[]).includes(stored.profile);
   return {
     profile: known ? (stored.profile as MouldingSettings["profile"]) : "ogee",
     sketchId: typeof stored.sketchId === "string" ? stored.sketchId : null,
     width: size("width", width),
     height: size("height", (width * 4) / 3),
     otherFace: stored.otherFace === true,
+    ...(stored.profile === "gutter" || stored.gutter ? { gutter: normalizeGutter(stored.gutter) } : {}),
   };
 }
 
@@ -78,6 +82,7 @@ export function mouldingSketches(shapes: readonly WorkplaneShape[]) {
 /** What the worker is asked for; throws where the sketch is missing or has no closed outline. */
 export function mouldingRequest(settings: MouldingSettings, shapes: readonly WorkplaneShape[]): CadMouldingRequest {
   const { profile, width, height, otherFace } = settings;
+  if (profile === "gutter") return { profile: gutterProfiles(normalizeGutter(settings.gutter)).outer, otherFace: false };
   if (profile !== "sketch") return { profile: mouldingProfile(profile, width, height), otherFace };
   const sketch = shapes.find((shape) => shape.id === settings.sketchId)?.sketchProfile;
   if (!sketch) throw new Error(MOULDING_NO_SKETCH_MESSAGE);
