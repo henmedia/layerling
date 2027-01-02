@@ -24274,8 +24274,8 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
 
 .plate-bar-chip.active {
   color: #fff;
-  background: #bf6508;
-  border-color: #bf6508;
+  background: #b05a06;
+  border-color: #b05a06;
 }
 
 .plate-bar-chip.is-hidden {
@@ -24331,18 +24331,30 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
   font: inherit;
 }
 
-/* Beside the docked properties the bar stays clear of them, so its last buttons are in reach; the chips scroll. */
-@media (min-width: 1200px) {
-  .workplane-stage:has(> .shape-inspector) .plate-bar {
-    left: calc(50% - 125px);
-    max-width: calc(100% - 420px);
+/* Beside the docked properties the bar stays clear of them, so its last buttons and the inspector's snap dock stay in reach; the chips scroll. */
+@media (min-width: 701px) {
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar {
+    left: calc(50% - 126px);
+    max-width: calc(100% - 404px);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1199px) {
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar-text span {
+    display: none;
+  }
+
+  .workplane-stage:has(> .shape-inspector:not(.floating):not(.minimized)) .plate-bar-tools {
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: thin;
   }
 }
 
 .plate-bar-per-row {
   flex: 0 0 auto;
   height: 32px;
-  max-width: 130px;
+  max-width: 210px;
   padding: 0 6px;
   color: inherit;
   background: transparent;
