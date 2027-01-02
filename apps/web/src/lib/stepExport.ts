@@ -2840,6 +2840,43 @@ export function sanitizeStepPartName(name: string): string {
   return name.replace(/[\r\n\t]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").trim();
 }
 
+function encodeStepEscapedRuns(inner: string, escapeAscii: boolean): string {
+  let out = "";
+  let mode: "" | "x2" | "x4" = "";
+  for (const ch of inner) {
+    const cp = ch.codePointAt(0)!;
+    if (cp >= 0x20 && cp <= 0x7e) {
+      if (mode) {
+        out += "\\X0\\";
+        mode = "";
+      }
+      out += escapeAscii && (ch === "'" || ch === "\\") ? (ch === "'" ? "''" : "\\\\") : ch;
+    } else if (cp >= 0x80 && cp <= 0xffff) {
+      if (mode === "x4") {
+        out += "\\X0\\";
+        mode = "";
+      }
+      if (mode !== "x2") {
+        out += "\\X2\\";
+        mode = "x2";
+      }
+      out += cp.toString(16).toUpperCase().padStart(4, "0");
+    } else if (cp > 0xffff) {
+      if (mode === "x2") {
+        out += "\\X0\\";
+        mode = "";
+      }
+      if (mode !== "x4") {
+        out += "\\X4\\";
+        mode = "x4";
+      }
+      out += cp.toString(16).toUpperCase().padStart(8, "0");
+    }
+  }
+  if (mode) out += "\\X0\\";
+  return out;
+}
+
 /**
  * ISO 10303-21 section 7.3.3.1 restricts STEP Part 21 string literals to printable 7-bit ASCII (0x20..0x7E).
  * OCCT writes UTF-8 bytes verbatim into single-quoted literals; encode non-ASCII runs as \X2\...\X0\ (BMP)
@@ -2849,42 +2886,36 @@ export function encodeStepNonAsciiStrings(step: string): string {
   if (/^[\n\r\x20-\x7e]*$/.test(step)) return step;
   return step.replace(/\/\*[\s\S]*?\*\/|'(?:''|[^'])*'/g, (token) => {
     if (token.startsWith("/*") || /^[\x20-\x7e]*$/.test(token)) return token;
-    const inner = token.slice(1, -1);
-    let out = "'";
-    let mode: "" | "x2" | "x4" = "";
-    for (const ch of inner) {
-      const cp = ch.codePointAt(0)!;
-      if (cp >= 0x20 && cp <= 0x7e) {
-        if (mode) {
-          out += "\\X0\\";
-          mode = "";
-        }
-        out += ch;
-      } else if (cp >= 0x80 && cp <= 0xffff) {
-        if (mode === "x4") {
-          out += "\\X0\\";
-          mode = "";
-        }
-        if (mode !== "x2") {
-          out += "\\X2\\";
-          mode = "x2";
-        }
-        out += cp.toString(16).toUpperCase().padStart(4, "0");
-      } else if (cp > 0xffff) {
-        if (mode === "x2") {
-          out += "\\X0\\";
-          mode = "";
-        }
-        if (mode !== "x4") {
-          out += "\\X4\\";
-          mode = "x4";
-        }
-        out += cp.toString(16).toUpperCase().padStart(8, "0");
-      }
-    }
-    if (mode) out += "\\X0\\";
-    return `${out}'`;
+    return `'${encodeStepEscapedRuns(token.slice(1, -1), false)}'`;
   });
+}
+
+/**
+ * Replaces non-ASCII part names with short ASCII placeholders before handing them to OCCT's STEP writer, then
+ * restores them as ISO 10303-21 \X2\/\X4\ escapes afterwards. OCCT's StepWriter wraps long string literals at
+ * ~71 bytes; raw multi-byte UTF-8 sequences that cross that column boundary get split by a newline and decoded as
+ * U+FFFD before JS ever sees the text.
+ */
+function prepareStepPartNames(list: readonly { name: string }[]) {
+  const hasNonAscii = list.some((part) => /[^\x20-\x7e]/.test(part.name));
+  if (!hasNonAscii) return { names: list.map((part) => part.name), restore: (step: string) => step };
+  let prefix = "LYLSTEPN";
+  while (list.some((part) => part.name.includes(prefix))) prefix += "X";
+  const encoded = new Map<string, string>();
+  const names = list.map((part, index) => {
+    if (!/[^\x20-\x7e]/.test(part.name)) return part.name;
+    const placeholder = `${prefix}${index}Z`;
+    encoded.set(placeholder, encodeStepEscapedRuns(part.name, true));
+    return placeholder;
+  });
+  const tokenPattern = new RegExp(`${prefix}\\d+Z`, "g");
+  const restore = (step: string) => step.replace(/\/\*[\s\S]*?\*\/|'(?:''|[^'])*'/g, (token) => {
+    if (token.startsWith("/*")) return token;
+    const flat = token.includes("\n") || token.includes("\r") ? token.replace(/\r?\n/g, "") : token;
+    if (!flat.includes(prefix)) return token;
+    return flat.replace(tokenPattern, (match) => encoded.get(match) ?? match);
+  });
+  return { names, restore };
 }
 
 /**
@@ -3084,9 +3115,10 @@ export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<Step
     // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
     const write = (list: typeof parts) => {
       const kernel = activeBrep.getKernel();
-      const doc = kernel.createXCAFDocument(list.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+      const { names, restore } = prepareStepPartNames(list);
+      const doc = kernel.createXCAFDocument(list.map((part, index) => ({ shape: part.shape.wrapped, name: names[index], color: stepColorForKernel(part.color) })));
       try {
-        return kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+        return restore(kernel.writeXCAFToSTEP(doc, { unit: "MM" }));
       } finally {
         tidyUp(() => doc.delete());
       }
