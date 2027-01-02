@@ -175,13 +175,13 @@ async function callTool(name, args) {
     case "layerling_shape_settings":
       return lookupShapeSettings(lookupSettingSchema, creatableShapeKinds, args?.kinds ?? args?.kind, args?.topics);
     case "layerling_create_shape":
-      return bridgeCommand("create_shape", flatSettings(name, args, args?.kind ?? "box"));
+      return bridgeCommand("create_shape", flatSettings(name, args, args?.kind ?? "box"), 60000);
     case "layerling_import_mesh":
       return bridgeCommand("import_mesh", args, 60000);
     case "layerling_update_object":
-      return bridgeCommand("update_object", flatSettings(name, args, await kindForUnknownSettings(name, args)));
+      return bridgeCommand("update_object", flatSettings(name, args, await kindForUnknownSettings(name, args)), 120000);
     case "layerling_align_objects":
-      return bridgeCommand("align_objects", args);
+      return bridgeCommand("align_objects", args, 30000);
     case "layerling_scale_objects":
       return bridgeCommand("scale_objects", args, 30000);
     case "layerling_lay_flat":
@@ -249,7 +249,7 @@ async function callTool(name, args) {
     case "layerling_separate_parts":
       return bridgeCommand("separate_parts", args, 60000);
     case "layerling_split_objects":
-      return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true ? 240000 : 90000);
+      return bridgeCommand("split_objects", args, args?.pieces > 2 || args?.byColor === true || args?.fitPrinter === true ? 240000 : 90000);
     case "layerling_wrap_around_cylinder":
       return bridgeCommand("wrap_around_cylinder", args, 120000);
     case "layerling_take_rotation_as_zero":
