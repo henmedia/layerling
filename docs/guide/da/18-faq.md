@@ -751,6 +751,12 @@ Et vandret hul skal bygge bro foroven, og dér hænger filamentet ned. Et hul me
 
 Læs mere: [Dråbehul](chapter:threads-and-mechanics#drabehul)
 
+### Hvordan gør jeg en tynd stift eller et skruehul stærkere?
+
+En tynd stift knækker ofte af der, hvor den møder delen, fordi slicerens vægge slutter der, og kun udfyldningen fortsætter. Meget smalle slidser inde i delen hjælper: sliceren lægger ekstra vægge omkring dem, og udefra ses intet. Til en stift tilføjer du to {{ui:shape.box}}-former med en tykkelse på 0,3 mm, krydser dem i midten af stiften og lader dem række cirka 10 mm op i stiften og lige så langt ned i delen. Gør begge til huller og gruppér dem med stiften og delen. Omkring et skruehul sætter du et {{ui:shape.tube}} med en væg på 0,3 mm, gør det til et hul og grupperer det også. Lad der være cirka 0,8 mm materiale mellem en slids og ydersiden eller skruehullet, det svarer til to linjer fra en 0,4 mm dyse. Slidserne skal forblive lukkede indeni: lad dem slutte mindst 1 mm før hver flade, for et rør, der går helt igennem, skærer en løs bøsning ud af delen. Hvor bred en slids skal være, afhænger af sliceren og dysen, så kig først på lagvisningen. Hvis der ikke dukker ekstra vægge op der, gør slidserne lidt bredere.
+
+Mere: [Gruppering](chapter:solids-and-holes#gruppering)
+
 ### Hvorfor advarer støbeformsværktøjet om underskæringer, og hvad kan jeg gøre?
 
 En underskæring er et sted, hvor modellen er bredere over skillelinjen end under den, så en stiv støbning ikke kan komme ud af en stiv form. {{ui:editor.tool.mold}} farver underskæringer røde på modellen, og {{ui:mold.direction.auto}} vælger den åbningsretning med mindst underskæring (du kan også vippe frit med {{ui:mold.direction.free}}). Hvis en {{ui:mold.kind.twoPart}} stadig låser, så flyt {{ui:mold.parting}} til det bredeste sted, drej modellen, skift til {{ui:mold.pieces.four}} ved fordybninger hele vejen rundt, eller vælg en fleksibel silikoneform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).

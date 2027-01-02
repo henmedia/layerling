@@ -751,6 +751,12 @@ Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descu
 
 Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
 
+### ¿Cómo hago más resistente un pasador fino o un agujero para tornillo?
+
+Un pasador fino suele romperse justo donde se une con la pieza, porque las paredes del slicer terminan ahí y solo continúa el relleno. Unas ranuras muy estrechas en el interior de la pieza ayudan: el slicer coloca paredes adicionales a su alrededor y desde fuera no se ve nada. Para un pasador, añade dos formas {{ui:shape.box}} de 0,3 mm de grosor, crúzalas en el centro del pasador y deja que se extiendan unos 10 mm hacia arriba dentro del pasador y lo mismo hacia abajo dentro de la pieza. Convierte ambas en orificios y agrúpalas con el pasador y la pieza. Para un agujero de tornillo, coloca un {{ui:shape.tube}} con una pared de 0,3 mm a su alrededor, conviértelo en orificio y agrúpalo también. Deja unos 0,8 mm de material entre una ranura y el exterior o el agujero del tornillo, que son dos líneas de una boquilla de 0,4 mm. Las ranuras deben permanecer cerradas por dentro: termínalas al menos 1 mm antes de cada cara, porque un tubo que atraviese la pieza de lado a lado corta un casquillo suelto. El ancho que necesita una ranura depende del slicer y de la boquilla, así que revisa primero la vista previa de capas. Si no aparecen paredes adicionales allí, haz las ranuras un poco más anchas.
+
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
+
 ### ¿Por qué la herramienta de moldes avisa de contrasalidas y qué puedo hacer?
 
 Una contrasalida es una zona donde el modelo es más ancho por encima de la línea de partición que por debajo, por lo que una pieza rígida no puede salir de un molde rígido. {{ui:editor.tool.mold}} pinta las contrasalidas en rojo sobre el modelo y {{ui:mold.direction.auto}} elige la dirección de apertura con menor contrasalida (también puedes inclinarla libremente con {{ui:mold.direction.free}}). Si un {{ui:mold.kind.twoPart}} sigue bloqueándose, mueve {{ui:mold.parting}} a la zona más ancha, gira el modelo, cambia a {{ui:mold.pieces.four}} si hay entrantes en todos los lados, o elige un molde flexible de silicona ({{ui:mold.kind.box}} o {{ui:mold.kind.skin}}).

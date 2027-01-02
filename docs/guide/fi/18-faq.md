@@ -751,6 +751,12 @@ Vaakasuorassa oleva reikä joudutaan silloittamaan yläreunastaan, jolloin filam
 
 Lisätietoja: [Pisaranmuotoinen reikä](chapter:threads-and-mechanics#teardrop-hole)
 
+### Miten teen ohuesta tapista tai ruuvinreiästä kestävämmän?
+
+Ohut tappi katkeaa usein kohdasta, jossa se liittyy kappaleeseen, koska viipalointiohjelman seinämät päättyvät siihen ja vain täyttö jatkuu. Hyvin kapeat raot kappaleen sisällä auttavat: viipalointiohjelma tekee niiden ympärille ylimääräisiä seinämiä, eikä ulkopuolelta näy mitään. Tappia varten lisää kaksi 0,3 mm paksua {{ui:shape.box}}-muotoa, risti ne tapin keskellä ja anna niiden ulottua noin 10 mm ylös tappiin ja yhtä pitkälle alas kappaleeseen. Muuta molemmat rei'iksi ja ryhmitä ne tapin ja kappaleen kanssa. Ruuvinreiän ympärille aseta {{ui:shape.tube}}, jonka seinämä on 0,3 mm, muuta se reiäksi ja ryhmitä sekin. Jätä raon ja ulkopinnan tai ruuvinreiän väliin noin 0,8 mm materiaalia, mikä vastaa kahta 0,4 mm:n suuttimen linjaa. Rakojen on pysyttävä sisällä suljettuina: päätä ne vähintään 1 mm ennen jokaista pintaa, koska läpi asti ulottuva putki leikkaa kappaleesta irti irrallisen holkin. Raon tarvittava leveys riippuu viipalointiohjelmasta ja suuttimesta, joten katso ensin kerrosesikatselua. Jos siellä ei näy ylimääräisiä seinämiä, levennä rakoja hieman.
+
+Lisätietoja: [Ryhmittely](chapter:solids-and-holes#ryhmittely)
+
 ### Miksi muottityökalu varoittaa päästöesteistä, ja mitä voin tehdä?
 
 Päästöeste (undercut) on kohta, jossa malli on jakolinjan yläpuolella leveämpi kuin alapuolella, jolloin jäykkä valu ei irtoa jäykästä muotista. {{ui:editor.tool.mold}} värjää päästöesteet punaisiksi ja {{ui:mold.direction.auto}} valitsee avautumissuunnan, jossa niitä on vähiten (voit myös kallistaa vapaasti asetuksella {{ui:mold.direction.free}}). Jos {{ui:mold.kind.twoPart}} jää silti kiinni, siirrä {{ui:mold.parting}} leveimpään kohtaan, käännä mallia, vaihda joka puolelta syvennetyille muodoille {{ui:mold.pieces.four}} tai valitse joustava silikonimuotti ({{ui:mold.kind.box}} tai {{ui:mold.kind.skin}}).

@@ -751,6 +751,12 @@ Un foro orizzontale va coperto a ponte in alto, e lì il filamento cede. Un foro
 
 Per saperne di più: [Foro teardrop](chapter:threads-and-mechanics#foro-teardrop)
 
+### Come rendo più robusto un perno sottile o un foro per vite?
+
+Un perno sottile si spezza spesso nel punto in cui incontra il pezzo, perché le pareti dello slicer finiscono lì e prosegue solo il riempimento. Delle fessure molto strette all'interno del pezzo aiutano: lo slicer crea pareti extra attorno a esse e dall'esterno non si vede nulla. Per un perno, aggiungi due forme {{ui:shape.box}} spesse 0,3 mm, incrociale al centro del perno e falle entrare per circa 10 mm verso l'alto nel perno e altrettanto verso il basso nel pezzo. Rendile entrambe fori e raggruppale con il perno e il pezzo. Attorno a un foro per vite, posiziona un {{ui:shape.tube}} con parete di 0,3 mm, rendilo un foro e raggruppalo. Lascia circa 0,8 mm di materiale tra una fessura e l'esterno o il foro per vite, ovvero due linee di un ugello da 0,4 mm. Le fessure devono rimanere chiuse all'interno: falle terminare almeno 1 mm prima di ogni faccia, perché un tubo che passa da parte a parte ritaglia una bussola staccata dal pezzo. Quanto deve essere larga una fessura dipende dallo slicer e dall'ugello, quindi controlla prima l'anteprima degli strati. Se lì non compaiono pareti extra, allarga un po' le fessure.
+
+Per saperne di più: [Raggruppare](chapter:solids-and-holes#raggruppare)
+
 ### Perché lo strumento stampi segnala sottosquadri e cosa posso fare?
 
 Un sottosquadro è un punto in cui il modello è più largo sopra la linea di divisione che sotto, impedendo a un getto rigido di uscire da uno stampo rigido. {{ui:editor.tool.mold}} colora di rosso i sottosquadri e {{ui:mold.direction.auto}} sceglie la direzione di apertura con meno sottosquadri (puoi anche inclinarla liberamente con {{ui:mold.direction.free}}). Se un {{ui:mold.kind.twoPart}} resta comunque bloccato, sposta {{ui:mold.parting}} sul punto più largo, ruota il modello, passa a {{ui:mold.pieces.four}} per rientranze su tutti i lati oppure scegli uno stampo flessibile in silicone ({{ui:mold.kind.box}} o {{ui:mold.kind.skin}}).

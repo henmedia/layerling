@@ -751,6 +751,12 @@ Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um 
 
 Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
+### Como torno um pino fino ou um furo de parafuso mais resistente?
+
+Um pino fino parte-se muitas vezes no ponto onde se une à peça, porque as paredes do slicer terminam aí e apenas o enchimento continua. Ranhuras muito estreitas no interior da peça ajudam: o slicer coloca paredes extra à sua volta e por fora não se vê nada. Para um pino, adiciona duas formas {{ui:shape.box}} com 0,3 mm de espessura, cruza-as no centro do pino e deixa-as entrar cerca de 10 mm para cima no pino e o mesmo para baixo na peça. Muda ambas para forma de corte e agrupa-as com o pino e a peça. Para um furo de parafuso, coloca um {{ui:shape.tube}} com parede de 0,3 mm à sua volta, muda-o para forma de corte e agrupa-o também. Deixa cerca de 0,8 mm de material entre uma ranhura e o exterior ou o furo do parafuso, o que corresponde a duas linhas de um bico de 0,4 mm. As ranhuras têm de permanecer fechadas no interior: termina-as pelo menos 1 mm antes de cada face, pois um tubo que atravesse de lado a lado recorta uma bucha solta da peça. A largura necessária para uma ranhura depende do slicer e do bico, por isso vê primeiro a pré-visualização de camadas. Se não aparecerem paredes extra aí, alarga um pouco as ranhuras.
+
+Mais informações: [Agrupamento](chapter:solids-and-holes#grouping)
+
 ### Porque é que a ferramenta de moldes avisa sobre reentrâncias (undercuts) e o que posso fazer?
 
 Uma reentrância é um local onde o modelo é mais largo acima da linha de partição do que abaixo, impedindo que uma peça rígida saia de um molde rígido. {{ui:editor.tool.mold}} pinta as reentrâncias a vermelho no modelo e {{ui:mold.direction.auto}} escolhe a direção de abertura com menos reentrâncias (também pode inclinar livremente com {{ui:mold.direction.free}}). Se um {{ui:mold.kind.twoPart}} continuar preso, mova {{ui:mold.parting}} para a linha mais larga, rode o modelo, mude para {{ui:mold.pieces.four}} para cavidades em todos os lados ou escolha um molde flexível de silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).

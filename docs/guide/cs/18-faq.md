@@ -751,6 +751,12 @@ Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor 
 
 Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 
+### Jak zpevnit tenký kolík nebo otvor pro šroub?
+
+Tenký kolík se často ulomí v místě, kde navazuje na díl, protože tam končí stěny sliceru a pokračuje jen výplň. Pomohou velmi úzké štěrbiny uvnitř dílu: slicer kolem nich položí další stěny a zvenku není nic vidět. Pro kolík přidejte dva tvary {{ui:shape.box}} o tloušťce 0,3 mm, překřižte je uprostřed kolíku a nechte je zasahovat asi 10 mm nahoru do kolíku a stejně daleko dolů do dílu. Oba přepněte na výřez a slučte je s kolíkem a dílem. Kolem otvoru pro šroub umístěte {{ui:shape.tube}} se stěnou 0,3 mm, přepněte jej na výřez a také slučte. Mezi štěrbinou a vnějším povrchem nebo otvorem pro šroub nechte asi 0,8 mm materiálu, tedy dvě čáry trysky 0,4 mm. Štěrbiny musí zůstat uvnitř uzavřené: ukončete je alespoň 1 mm před každou plochou, protože trubka procházející skrz naskrz vyřízne z dílu volné pouzdro. Jak široká štěrbina musí být, záleží na sliceru a trysce, proto se nejprve podívejte na náhled vrstev. Pokud se tam žádné další stěny neobjeví, udělejte štěrbiny o něco širší.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
 ### Proč nástroj pro formy varuje před podřezáním a co s tím?
 
 Podřezání vzniká tam, kde je model nad dělicí rovinou širší než pod ní, takže tuhý odlitek nejde z pevné formy vyjmout. {{ui:editor.tool.mold}} označí podřezání červeně a {{ui:mold.direction.auto}} vybere směr otevírání s nejmenším podřezáním (případně lze směr naklonit přes {{ui:mold.direction.free}}). Pokud {{ui:mold.kind.twoPart}} stále drží, posuňte {{ui:mold.parting}} do nejširšího místa, pootočte model, přepněte na {{ui:mold.pieces.four}} při vybráních ze všech stran, nebo zvolte pružnou silikonovou formu ({{ui:mold.kind.box}} či {{ui:mold.kind.skin}}).

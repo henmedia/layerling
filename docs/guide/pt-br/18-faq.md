@@ -751,6 +751,12 @@ Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um 
 
 Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
+### Como deixo um pino fino ou um furo de parafuso mais resistente?
+
+Um pino fino costuma quebrar onde encontra a peça, porque as paredes do slicer terminam ali e só o preenchimento continua. Ranhuras bem estreitas por dentro da peça ajudam: o slicer cria paredes extras ao redor delas e por fora nada aparece. Para um pino, adicione duas formas {{ui:shape.box}} de 0,3 mm de espessura, cruze-as no meio do pino e deixe que avancem cerca de 10 mm para cima dentro do pino e a mesma distância para baixo dentro da peça. Transforme ambas em buracos e agrupe-as com o pino e a peça. Para um furo de parafuso, coloque um {{ui:shape.tube}} com parede de 0,3 mm ao redor dele, transforme-o em buraco e agrupe também. Deixe cerca de 0,8 mm de material entre uma ranhura e o lado externo ou o furo do parafuso, o que equivale a duas linhas de um bico de 0,4 mm. As ranhuras precisam ficar fechadas por dentro: termine-as pelo menos 1 mm antes de cada face, porque um tubo que atravessa tudo recorta uma bucha solta da peça. A largura necessária da ranhura depende do slicer e do bico, portanto olhe primeiro a prévia de camadas. Se não aparecerem paredes extras ali, deixe as ranhuras um pouco mais largas.
+
+Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
 ### Por que a ferramenta de moldes avisa sobre reentrâncias (undercuts) e o que fazer?
 
 Uma reentrância é um ponto onde o modelo é mais largo acima da linha de partição do que abaixo, impedindo que uma peça rígida saia de um molde rígido. {{ui:editor.tool.mold}} pinta as reentrâncias em vermelho no modelo e {{ui:mold.direction.auto}} escolhe a direção de abertura com menos reentrâncias (também é possível inclinar livremente com {{ui:mold.direction.free}}). Se um {{ui:mold.kind.twoPart}} ainda travar, mova {{ui:mold.parting}} para a linha mais larga, gire o modelo, mude para {{ui:mold.pieces.four}} em cavidades de todos os lados ou escolha um molde flexível de silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).

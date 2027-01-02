@@ -751,6 +751,12 @@ O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, 
 
 Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
 
+### Cum fac mai rezistent un știft subțire sau o gaură pentru șurub?
+
+Un știft subțire se rupe adesea acolo unde întâlnește piesa, deoarece pereții slicerului se opresc acolo și continuă doar umplerea. Fantele foarte înguste în interiorul piesei ajută: slicerul așază pereți suplimentari în jurul lor, iar din exterior nu se vede nimic. Pentru un știft, adaugă două forme {{ui:shape.box}} groase de 0,3 mm, încrucișează-le în mijlocul știftului și lasă-le să intre aproximativ 10 mm în sus în știft și la fel de mult în jos în piesă. Transformă-le pe amândouă în găuri și grupează-le cu știftul și piesa. Pentru o gaură de șurub, pune în jurul ei un {{ui:shape.tube}} cu peretele de 0,3 mm, transformă-l în gaură și grupează-l și pe acesta. Lasă aproximativ 0,8 mm de material între o fantă și exterior sau gaura de șurub, adică două linii ale unei duze de 0,4 mm. Fantele trebuie să rămână închise la interior: oprește-le cu cel puțin 1 mm înainte de fiecare față, deoarece un tub care trece dintr-o parte în alta decupează o bucșă liberă din piesă. Cât de lată trebuie să fie o fantă depinde de slicer și de duză, așa că verifică mai întâi previzualizarea straturilor. Dacă nu apar pereți suplimentari acolo, lărgește puțin fantele.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#gruparea)
+
 ### De ce avertizează unealta de matrițe despre decupări inverse (undercuts) și ce pot face?
 
 O decupare inversă este un loc unde modelul este mai lat deasupra liniei de separație decât dedesubt, astfel că o piesă rigidă nu poate ieși dintr-o matriță rigidă. {{ui:editor.tool.mold}} colorează aceste zone cu roșu pe model și {{ui:mold.direction.auto}} alege direcția de deschidere cu cele mai puține blocaje (poți înclina și liber cu {{ui:mold.direction.free}}). Dacă un {{ui:mold.kind.twoPart}} tot se blochează, mută {{ui:mold.parting}} în zona cea mai lată, rotește modelul, treci la {{ui:mold.pieces.four}} pentru adâncituri pe toate laturile sau alege o matriță flexibilă din silicon ({{ui:mold.kind.box}} sau {{ui:mold.kind.skin}}).

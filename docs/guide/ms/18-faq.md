@@ -751,6 +751,12 @@ Lubang yang terletak mendatar perlu dijambatani di bahagian atasnya, dan filamen
 
 Lagi: [Lubang titisan](chapter:threads-and-mechanics#teardrop-hole)
 
+### Bagaimanakah saya menjadikan pin nipis atau lubang skru lebih kuat?
+
+Pin yang nipis sering patah di tempat ia bertemu dengan bahagian utama, kerana dinding slicer berakhir di situ dan hanya isian dalaman yang bersambung. Slot yang sangat sempit di dalam bahagian membantu: slicer meletakkan dinding tambahan di sekelilingnya, dan dari luar tiada apa yang kelihatan. Untuk pin, tambah dua bentuk {{ui:shape.box}} setebal 0.3 mm, silangkan kedua-duanya di tengah pin dan biarkan ia masuk kira-kira 10 mm ke atas ke dalam pin dan sama jauh ke bawah ke dalam bahagian. Jadikan kedua-duanya lubang dan kumpulkan bersama pin dan bahagian itu. Untuk lubang skru, letakkan {{ui:shape.tube}} dengan dinding 0.3 mm di sekelilingnya, jadikan ia lubang dan kumpulkan juga. Tinggalkan kira-kira 0.8 mm bahan antara slot dengan bahagian luar atau lubang skru, iaitu dua garisan bagi muncung 0.4 mm. Slot mesti kekal tertutup di dalam: tamatkannya sekurang-kurangnya 1 mm sebelum setiap permukaan, kerana tiub yang menembusi terus akan memotong sarung yang terpisah daripada bahagian. Berapa lebar slot yang diperlukan bergantung pada slicer dan muncung, jadi lihat pratonton lapisan dahulu. Jika tiada dinding tambahan kelihatan di situ, lebarkan sedikit slot tersebut.
+
+Lagi: [Pengumpulan](chapter:solids-and-holes#grouping)
+
 ### Mengapakah alat acuan memberi amaran tentang potongan bawah (undercut), dan apakah yang boleh saya lakukan?
 
 Potongan bawah ialah bahagian di mana model induk lebih lebar di atas garis pemisah berbanding di bawahnya, menyebabkan tuangan tegar tidak dapat keluar dari acuan tegar. {{ui:editor.tool.mold}} mewarnakan potongan bawah dengan warna merah dan {{ui:mold.direction.auto}} memilih arah bukaan dengan potongan bawah paling sedikit (anda juga boleh menyengetkan secara bebas dengan {{ui:mold.direction.free}}). Jika {{ui:mold.kind.twoPart}} masih tersangkut, alihkan {{ui:mold.parting}} ke garis paling lebar, putar model, tukar kepada {{ui:mold.pieces.four}} bagi lekukan di semua sisi, atau pilih acuan silikon fleksibel ({{ui:mold.kind.box}} atau {{ui:mold.kind.skin}}).

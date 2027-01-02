@@ -751,6 +751,12 @@ Un trou couché doit être ponté en haut, et le filament s'y affaisse. Un trou 
 
 En savoir plus : [Goutte d'eau](chapter:threads-and-mechanics#goutte-d-eau)
 
+### Comment rendre une tige fine ou un trou de vis plus solide ?
+
+Une tige fine se casse souvent à l'endroit où elle rejoint la pièce, car les parois du slicer s'y arrêtent et seul le remplissage continue. De très fines fentes à l'intérieur de la pièce aident : le slicer ajoute des parois supplémentaires autour d'elles, et rien ne se voit de l'extérieur. Pour une tige, ajoutez deux formes {{ui:shape.box}} de 0,3 mm d'épaisseur, croisez-les au centre de la tige et faites-les monter d'environ 10 mm dans la tige et descendre d'autant dans la pièce. Passez les deux en trou et groupez-les avec la tige et la pièce. Pour un trou de vis, placez autour un {{ui:shape.tube}} avec une paroi de 0,3 mm, passez-le en trou et groupez-le également. Laissez environ 0,8 mm de matière entre une fente et l'extérieur ou le trou de vis, soit deux lignes d'une buse de 0,4 mm. Les fentes doivent rester fermées à l'intérieur : arrêtez-les au moins 1 mm avant chaque face, car un tube qui traverse de part en part découpe un manchon détaché de la pièce. La largeur nécessaire pour une fente dépend du slicer et de la buse, regardez donc d'abord l'aperçu des couches. Si aucune paroi supplémentaire n'y apparaît, élargissez un peu les fentes.
+
+Pour en savoir plus : [Regroupement](chapter:solids-and-holes#regroupement)
+
 ### Pourquoi l'outil de moule signale-t-il des contre-dépouilles, et que faire ?
 
 Une contre-dépouille est un endroit où le modèle est plus large au-dessus du plan de joint qu'en dessous, empêchant un tirage rigide de sortir d'un moule rigide. {{ui:editor.tool.mold}} colore les contre-dépouilles en rouge et {{ui:mold.direction.auto}} choisit le sens d'ouverture qui en comporte le moins (vous pouvez aussi incliner librement avec {{ui:mold.direction.free}}). Si un {{ui:mold.kind.twoPart}} reste bloqué, déplacez {{ui:mold.parting}} sur la ligne la plus large, tournez le modèle, passez à {{ui:mold.pieces.four}} pour des creux sur tous les côtés, ou choisissez un moule souple en silicone ({{ui:mold.kind.box}} ou {{ui:mold.kind.skin}}).

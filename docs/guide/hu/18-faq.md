@@ -751,6 +751,12 @@ A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felü
 
 Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
 
+### Hogyan tehetek erősebbé egy vékony csapot vagy csavarlyukat?
+
+Egy vékony csap gyakran ott törik le, ahol az alkatrésszel találkozik, mert a szeletelő falai ott véget érnek, és csak a kitöltés folytatódik. Az alkatrész belsejében lévő nagyon keskeny rések segítenek: a szeletelő plusz falakat tesz köréjük, kívülről pedig semmi sem látszik. Csap esetén adj hozzá két 0,3 mm vastag {{ui:shape.box}} alakzatot, keresztezd őket a csap közepén, és engedd őket körülbelül 10 mm-re felfelé a csapba és ugyanennyire lefelé az alkatrészbe. Tedd mindkettőt lyukká, és csoportosítsd őket a csappal és az alkatrésszel. Csavarlyuk köré tegyél egy 0,3 mm falvastagságú {{ui:shape.tube}} alakzatot, tedd lyukká, és csoportosítsd ezt is. Hagyj körülbelül 0,8 mm anyagot a rés és a külső felület vagy a csavarlyuk között, ez egy 0,4 mm-es fúvóka két vonala. A réseknek belül zárva kell maradniuk: minden felület előtt legalább 1 mm-rel érjenek véget, mert egy teljesen átmenő cső laza hüvelyt vág ki az alkatrészből. Az, hogy milyen szélesnek kell lennie egy résnek, a szeletelőtől és a fúvókától függ, ezért előbb nézd meg a réteg-előnézetet. Ha ott nem jelennek meg plusz falak, tedd a réseket egy kicsit szélesebbre.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
 ### Miért figyelmeztet az öntőforma-eszköz alámetszésekre, és mit tehetek?
 
 Alámetszés ott keletkezik, ahol a minta az osztóvonal felett szélesebb, mint alatta, így a merev öntvény nem jön ki a merev formából. A {{ui:editor.tool.mold}} pirossal jelöli az alámetszéseket, a {{ui:mold.direction.auto}} pedig a legkevesebb alámetszéssel járó nyitási irányt választja ({{ui:mold.direction.free}} móddal szabadon is dönthető). Ha a {{ui:mold.kind.twoPart}} így is beszorul, told a {{ui:mold.parting}} vonalat a legszélesebb részre, forgasd el a mintát, minden oldalról bemélyedő formánál válts {{ui:mold.pieces.four}} módra, vagy válassz rugalmas szilikonformát ({{ui:mold.kind.box}} vagy {{ui:mold.kind.skin}}).
