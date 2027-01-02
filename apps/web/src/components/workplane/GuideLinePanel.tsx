@@ -5,6 +5,7 @@ import { Check, X } from "lucide-react";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
 import { GUIDE_LINE_EDGES, MAX_GUIDE_LINE_OFFSET, type GuideLineEdge } from "@/lib/guideLines";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t } from "@/lib/i18n";
 import { displayToMillimeters, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput } from "@/lib/measurementUnits";
 import { useLanguage } from "@/lib/useLanguage";
@@ -135,11 +136,14 @@ export function GuideLinePanel({
                 if (mm !== null) onChange({ offset: mm });
               }}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter" && canApply && offsetMm !== null) {
                   event.preventDefault();
                   onApply(offsetMm);
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   onCancel();
                 }
               }}

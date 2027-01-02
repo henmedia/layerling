@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { workspaceWithSavedDefault } from "@/lib/workplaneSettings";
 import {
   MAX_WORKSPACE_PROFILE_NAME,
@@ -125,8 +126,15 @@ export function WorkspaceProfiles({
             onChange={(event) => setNaming(event.target.value)}
             onKeyDown={(event) => {
               event.stopPropagation();
-              if (event.key === "Enter") save();
-              else if (event.key === "Escape") setNaming(null);
+              if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+              if (event.key === "Enter") {
+                event.preventDefault();
+                save();
+              } else if (event.key === "Escape") {
+                event.preventDefault();
+                markEscapeHandled(event.nativeEvent);
+                setNaming(null);
+              }
             }}
           />
           <button type="button" className="make-default-button" disabled={!normalizeWorkspaceProfileName(naming)} onClick={save}>{replaces ? t("profiles.replace") : t("common.save")}</button>

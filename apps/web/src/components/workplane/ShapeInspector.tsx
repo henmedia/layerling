@@ -13873,11 +13873,14 @@ export function ShapeInspector({
               onChange={(event) => setNameDraft({ shapeId: shape.id, value: event.target.value })}
               onBlur={commitName}
               onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                 if (event.key === "Enter") {
                   event.preventDefault();
                   commitName();
                 } else if (event.key === "Escape") {
                   event.preventDefault();
+                  event.stopPropagation();
+                  markEscapeHandled(event.nativeEvent);
                   setNameDraft(null);
                 }
               }}
@@ -17544,11 +17547,14 @@ function ReferenceImageCard({ shapeId, controls, workspace, locked, onInteractio
                   data-testid="reference-image-distance"
                   onChange={(event) => setDistance(event.currentTarget.value)}
                   onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
                     if (event.key === "Enter") {
                       event.preventDefault();
                       apply();
                     } else if (event.key === "Escape") {
                       event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
                       controls.onCancelCalibration();
                     }
                   }}
@@ -20370,11 +20376,13 @@ function HexColorField({ color, placeholder, disabled, onCommit, onInteractionAc
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
+        if (event.nativeEvent.isComposing || event.keyCode === 229) return;
         if (event.key === "Enter") {
           event.preventDefault();
           commit();
         } else if (event.key === "Escape") {
           event.preventDefault();
+          markEscapeHandled(event.nativeEvent);
           editingTargetRef.current = null;
           setTyped(null);
           event.currentTarget.blur();

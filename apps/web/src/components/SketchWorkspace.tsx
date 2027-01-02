@@ -5868,7 +5868,18 @@ function SketchImageInspector({
                   value={calibrateDraft}
                   onFocus={(event) => selectWholeValue(event.currentTarget)}
                   onChange={(event) => setCalibrateDraft(event.currentTarget.value)}
-                  onKeyDown={(event) => { if (event.key === "Enter") applyCalibration(); if (event.key === "Escape") onCalibrate({ type: "cancel" }); }}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      applyCalibration();
+                    } else if (event.key === "Escape") {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      markEscapeHandled(event.nativeEvent);
+                      onCalibrate({ type: "cancel" });
+                    }
+                  }}
                 />
                 <span>{currentLengthUnitLabel()}</span>
               </div>
