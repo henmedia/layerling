@@ -378,6 +378,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "מדריך מהיר",
   "dashboard.facebookGroup": "קבוצת פייסבוק",
   "dashboard.logosLink": "הורדת לוגואים, באנרים ותגים",
+  "dashboard.pdfsLink": "הורדת מדריכי PDF ודפי עזר להדפסה",
   "whatsNew.excerpt": "זה רק קטע. גרסה יכולה לכלול עוד שינויים קטנים ותיקוני באגים.",
   "whatsNew.releaseNotes": "כל השינויים מופיעים בהערות הגרסה ב-GitHub.",
   "palette.open": "חיפוש פקודות (Ctrl+K)",

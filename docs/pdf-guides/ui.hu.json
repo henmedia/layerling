@@ -1,0 +1,117 @@
+{
+  "or": "vagy",
+  "continued": "{name} (folytatás)",
+  "version": "{version} verzió",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Nyomtatható PDF útmutatók és puskák",
+    "metaDescription": "Minden PDF közvetlenül a layerlingből készül magyarul. Mentsd el offline, nyomtasd ki a 2 oldalas puskákat az asztalodra, vagy oszd ki az órán.",
+    "claim": "Ingyenes 3D CAD a böngészőben — fiók és felhő nélkül",
+    "h1": "Nyomtatható PDF útmutatók és puskák",
+    "intro": "Minden PDF közvetlenül a layerlingből készül magyarul. Mentsd el offline, nyomtasd ki a 2 oldalas puskákat az asztalodra, vagy oszd ki az órán.",
+    "download": "PDF letöltése",
+    "openEditor": "layerling megnyitása",
+    "badgeAllLangs": "28 nyelv",
+    "cards": {
+      "shapes": {
+        "title": "Alakzatkatalógus",
+        "meta": "~125 oldal · Teljes referencia",
+        "desc": "A könyvtár minden alakzata ikonnal, alapértékekkel, tartományokkal és tippekkel."
+      },
+      "tools": {
+        "title": "Eszközök, beállítások és gyorsbillentyűk",
+        "meta": "~22 oldal · Teljes referencia",
+        "desc": "Mind a kilenc beállítási terület, közös tulajdonságok, eszközök és gyorsbillentyűk."
+      },
+      "cheatsheet": {
+        "title": "Gyorsbillentyű- és egérpuska",
+        "meta": "2 oldal · Asztali kártya",
+        "desc": "A legfontosabb gyorsbillentyűk, görgőtrükkök és vázlatbillentyűk egy kétoldalas lapon."
+      },
+      "3dprint": {
+        "title": "3D nyomtatás és illesztések",
+        "meta": "2 oldal · Gyakorlati útmutató",
+        "desc": "Beépített hézagok menetekhez, zsanérokhoz, fecskefarkakhoz, csapágyakhoz és mágnesekhez."
+      },
+      "sketch": {
+        "title": "Vázlat mód gyorsútmutató",
+        "meta": "2–3 oldal · 2D-ből 3D",
+        "desc": "Rajzeszközök, Bézier-fogantyúk, segédvonalak, mintakép, SVG import és gyorsbillentyűk."
+      },
+      "quickstart": {
+        "title": "Gyors kezdés és iskolai útmutató",
+        "meta": "2 oldal · Első darab 10 perc alatt",
+        "desc": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód."
+      },
+      "hardware": {
+        "title": "Kötőelem- és szabványtáblázat",
+        "meta": "3–4 oldal · Tolómérő mellé",
+        "desc": "Beépített méretek: DIN csavarok és alátétek, hőre olvasztható betétek, csapágyak, NEMA-17, csatlakozók és Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Gyorsbillentyű- és egérpuska",
+    "subtitle": "A legfontosabb gyorsbillentyűk, görgőtrükkök és vázlatbillentyűk egy kétoldalas lapon.",
+    "badge": "Asztali kártya",
+    "mouseTitle": "Egér, görgő és számmezők"
+  },
+  "3dprint": {
+    "title": "3D nyomtatás és illesztések",
+    "subtitle": "Beépített hézagok menetekhez, zsanérokhoz, fecskefarkakhoz, csapágyakhoz és mágnesekhez.",
+    "badge": "Gyakorlati útmutató",
+    "clearancesTitle": "Beépített hézagok és tűrések",
+    "colPart": "Funkció / elem",
+    "colDefault": "Alapérték",
+    "colRange": "Tartomány / szabály",
+    "colTip": "Mikor állítsd",
+    "rulesTitle": "Gyakorlati FDM nyomtatási szabályok",
+    "checksTitle": "Beépített ellenőrző eszközök"
+  },
+  "sketch": {
+    "title": "Vázlat mód gyorsútmutató",
+    "subtitle": "Rajzeszközök, Bézier-fogantyúk, segédvonalak, mintakép, SVG import és gyorsbillentyűk.",
+    "badge": "2D → 3D",
+    "workflowTitle": "2D vázlatból 3D test",
+    "toolsTitle": "Vázlateszközök",
+    "shortcutsTitle": "Fontos vázlat gyorsbillentyűk",
+    "colTool": "Eszköz",
+    "colDesc": "Mire való",
+    "colKeys": "Billentyűk",
+    "colAction": "Művelet"
+  },
+  "quickstart": {
+    "title": "Gyors kezdés és iskolai útmutató",
+    "subtitle": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód.",
+    "badge": "Első darab 10 perc alatt",
+    "stepsTitle": "Első alkatrész 6 lépésben",
+    "classroomTitle": "Hasznos iskoláknak és kezdőknek",
+    "keysTitle": "A 12 legfontosabb gyorsbillentyű",
+    "colKeys": "Billentyűk",
+    "colAction": "Művelet"
+  },
+  "hardware": {
+    "title": "Kötőelem- és szabványtáblázat",
+    "subtitle": "Beépített méretek: DIN csavarok és alátétek, hőre olvasztható betétek, csapágyak, NEMA-17, csatlakozók és Gridfinity.",
+    "badge": "Tolómérő mellé",
+    "screwsTitle": "Metrikus csavarfuratok (DIN 912 / 7991) és ISO 7089 alátétek",
+    "colSize": "Méret",
+    "colClearance": "Átmenő Ø",
+    "colCbHead": "Süllyesztés Ø × mély.",
+    "colCsHead": "Kúpos Ø (90°)",
+    "colWasher": "Alátét külső × vast.",
+    "insertsTitle": "Hőre olvasztható menetbetétek",
+    "colInsertHole": "Furat Ø",
+    "colInsertDepth": "Min. mélység",
+    "colInsertWall": "Min. fal",
+    "bearingsTitle": "Szabványos csapágyak és NEMA-17 léptetőmotorok",
+    "colName": "Típus",
+    "colDims": "Méretek (mm)",
+    "colNotes": "Megjegyzések",
+    "portsTitle": "Csatlakozó- és gombkivágások",
+    "colPort": "Port",
+    "colPortSize": "Kivágás Sz × M (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Moduláris rendszerek (Gridfinity és NEMA-17)"
+  }
+}

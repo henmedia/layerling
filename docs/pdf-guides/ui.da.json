@@ -1,0 +1,117 @@
+{
+  "or": "eller",
+  "continued": "{name} (fortsat)",
+  "version": "Version {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Utskrivbare PDF-vejledninger & oversigter",
+    "metaDescription": "Hver PDF genereres direkte fra layerling på dit sprog. Gem offline, udskriv 2-siders kort til skrivebordet eller del dem ud i undervisningen.",
+    "claim": "Gratis 3D-CAD i browseren — ingen konto, ingen sky",
+    "h1": "Utskrivbare PDF-vejledninger & oversigter",
+    "intro": "Hver PDF genereres direkte fra layerling på dit sprog. Gem offline, udskriv 2-siders kort til skrivebordet eller del dem ud i undervisningen.",
+    "download": "Download PDF",
+    "openEditor": "Åbn layerling",
+    "badgeAllLangs": "28 sprog",
+    "cards": {
+      "shapes": {
+        "title": "Formkatalog",
+        "meta": "~125 sider · Fuld reference",
+        "desc": "Hver form i biblioteket med ikon, standardværdier, områder og tips."
+      },
+      "tools": {
+        "title": "Værktøjer, indstillinger & genveje",
+        "meta": "~22 sider · Fuld reference",
+        "desc": "Alle ni indstillingsområder, fælles egenskaber, værktøjer og genveje."
+      },
+      "cheatsheet": {
+        "title": "Genvejs- & muse-oversigt",
+        "meta": "2 sider · Skrivebordskort",
+        "desc": "De vigtigste tastaturgenveje, musehjulstricks og skitsegenveje på ét dobbeltsidet ark."
+      },
+      "3dprint": {
+        "title": "3D-print & spillerumsguide",
+        "meta": "2 sider · Praktisk guide",
+        "desc": "Indbyggede spillerum til gevind, hængsler, svalehaler, lejer og magneter."
+      },
+      "sketch": {
+        "title": "Hurtigguide til skitsetilstand",
+        "meta": "2–3 sider · 2D til 3D",
+        "desc": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje."
+      },
+      "quickstart": {
+        "title": "Hurtigstart & klasseværelsesguide",
+        "meta": "2 sider · Første del på 10 min",
+        "desc": "Trin for trin for begyndere og skoler: grundformer, huller, gruppér, justér, STL/3MF og Enkel tilstand."
+      },
+      "hardware": {
+        "title": "Normdele & målreference",
+        "meta": "3–4 sider · Til skydelæren",
+        "desc": "Indbyggede mål: DIN-skruer og skiver, gevindindsatser, lejer, NEMA-17, porte og Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Genvejs- & muse-oversigt",
+    "subtitle": "De vigtigste tastaturgenveje, musehjulstricks og skitsegenveje på ét dobbeltsidet ark.",
+    "badge": "Skrivebordskort",
+    "mouseTitle": "Mus, musehjul & talfelter"
+  },
+  "3dprint": {
+    "title": "3D-print & spillerumsguide",
+    "subtitle": "Indbyggede spillerum til gevind, hængsler, svalehaler, lejer og magneter.",
+    "badge": "Praktisk guide",
+    "clearancesTitle": "Indbyggede spillerum & tolerancer",
+    "colPart": "Funktion / del",
+    "colDefault": "Standard",
+    "colRange": "Område / regel",
+    "colTip": "Hvornår justere",
+    "rulesTitle": "Praktiske regler til FDM-print",
+    "checksTitle": "Indbyggede kontrolværktøjer"
+  },
+  "sketch": {
+    "title": "Hurtigguide til skitsetilstand",
+    "subtitle": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Fra 2D-skitse til 3D-emne",
+    "toolsTitle": "Skitseværktøjer",
+    "shortcutsTitle": "Vigtige skitsegenveje",
+    "colTool": "Værktøj",
+    "colDesc": "Hvad det gør",
+    "colKeys": "Taster",
+    "colAction": "Handling"
+  },
+  "quickstart": {
+    "title": "Hurtigstart & klasseværelsesguide",
+    "subtitle": "Trin for trin for begyndere og skoler: grundformer, huller, gruppér, justér, STL/3MF og Enkel tilstand.",
+    "badge": "Første del på 10 min",
+    "stepsTitle": "Første del i 6 trin",
+    "classroomTitle": "Godt at vide for skoler & begyndere",
+    "keysTitle": "De 12 vigtigste startgenveje",
+    "colKeys": "Taster",
+    "colAction": "Handling"
+  },
+  "hardware": {
+    "title": "Normdele & målreference",
+    "subtitle": "Indbyggede mål: DIN-skruer og skiver, gevindindsatser, lejer, NEMA-17, porte og Gridfinity.",
+    "badge": "Til skydelæren",
+    "screwsTitle": "Metriske skruehuller (DIN 912 / 7991) & skiver ISO 7089",
+    "colSize": "Størrelse",
+    "colClearance": "Gennemgang Ø",
+    "colCbHead": "Undersænkning Ø × dybde",
+    "colCsHead": "Forsænkning Ø (90°)",
+    "colWasher": "Skive udv. × tykk.",
+    "insertsTitle": "Smelte-gevindindsatser",
+    "colInsertHole": "Hul Ø",
+    "colInsertDepth": "Min. dybde",
+    "colInsertWall": "Min. væg",
+    "bearingsTitle": "Standardlejer & NEMA-17 stepmotorer",
+    "colName": "Type",
+    "colDims": "Mål (mm)",
+    "colNotes": "Noter",
+    "portsTitle": "Udskæringer til stik & knapper",
+    "colPort": "Port",
+    "colPortSize": "Udskæring B × H (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modulære systemer (Gridfinity & NEMA-17)"
+  }
+}

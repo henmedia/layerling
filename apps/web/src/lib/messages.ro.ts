@@ -363,6 +363,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "Ghid rapid",
   "dashboard.facebookGroup": "Grup Facebook",
   "dashboard.logosLink": "Descarcă logouri, bannere și insigne",
+  "dashboard.pdfsLink": "Descarcă ghiduri PDF și fișe de referință",
   "whatsNew.excerpt": "Acesta este doar un fragment. O lansare poate conține mai multe modificări mai mici și remedieri de erori.",
   "whatsNew.releaseNotes": "Toate modificările se găsesc în notele de lansare de pe GitHub.",
   "palette.open": "Caută comenzi (Ctrl+K)",

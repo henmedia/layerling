@@ -1,0 +1,165 @@
+{
+  "or": "or",
+  "continued": "{name} (continued)",
+  "version": "Version {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling PDFs & Printable Guides",
+    "metaDescription": "Download printable PDF reference guides and cheat sheets for layerling in 28 languages: shapes, tools, shortcuts, 3D printing tolerances, sketch mode, quick start and hardware standards.",
+    "claim": "Free 3D CAD in your browser — no account, no cloud",
+    "h1": "Printable PDF Guides & Cheat Sheets",
+    "intro": "Every PDF is generated directly from layerling’s live code in your language. Save them for offline use, print the 2-page cheat sheets for your desk, or hand them out in classrooms and workshops.",
+    "download": "Download PDF",
+    "openEditor": "Open layerling",
+    "badgeAllLangs": "28 languages",
+    "cards": {
+      "shapes": {
+        "title": "Shape Catalogue",
+        "meta": "~125 pages · Complete reference",
+        "desc": "Every library shape with icon, defaults, value ranges, choices and hints — straight from the Properties panel."
+      },
+      "tools": {
+        "title": "Tools, Settings & Shortcuts",
+        "meta": "~22 pages · Complete reference",
+        "desc": "All nine sections of Workspace settings, common property cards, 3D/view/sketch tools and every keyboard shortcut."
+      },
+      "cheatsheet": {
+        "title": "Shortcuts & Mouse Cheat Sheet",
+        "meta": "2 pages · Desk card",
+        "desc": "The essential keyboard shortcuts, mouse-wheel tricks and sketch keys on one double-sided sheet to keep beside your keyboard."
+      },
+      "3dprint": {
+        "title": "3D Printing & Clearances Guide",
+        "meta": "2 pages · Practice guide",
+        "desc": "Built-in clearances for threads, hinges, dovetails, bearings and magnets, plus overhangs, teardrop holes and Print Check."
+      },
+      "sketch": {
+        "title": "Sketch Mode Quick Guide",
+        "meta": "2–3 pages · 2D to 3D",
+        "desc": "Drawing tools, Bezier handles, construction lines, reference images, SVG import, Extrude / Revolve / Sweep and sketch shortcuts."
+      },
+      "quickstart": {
+        "title": "Quick Start & Classroom Guide",
+        "meta": "2 pages · First part in 10 minutes",
+        "desc": "Step-by-step introduction for beginners, schools and workshops: basic shapes, holes, grouping, aligning, STL/3MF export and Simple Mode."
+      },
+      "hardware": {
+        "title": "Hardware & Standards Reference",
+        "meta": "3–4 pages · Caliper companion",
+        "desc": "Built-in standard dimensions straight from the code: DIN screws & washers, heat-set inserts, bearings, NEMA-17 steppers, ports and Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Shortcuts & Mouse Cheat Sheet",
+    "subtitle": "The essential 3D editor, mouse-wheel and sketch shortcuts on one double-sided sheet.",
+    "badge": "Desk card",
+    "mouseTitle": "Mouse, wheel & number fields",
+    "mouseRows": [
+      ["Drag + Shift", "Move along one axis (X or Y) · Resize keeping proportions · Snap rotation to 11.25° / 45°"],
+      ["Drag + Alt", "Drag a copy · Resize around the centre · Pause snapping once dragging"],
+      ["J + Drag / Arrows", "Move along the shape’s own tilted axes instead of the grid"],
+      ["Wheel in number field", "Step by field increment (Shift coarser · Ctrl 0.1× · Alt 0.01×)"],
+      ["Formulas in number field", "Type arithmetic like (40+2)/2, percentages like 50%, or units like 5/8 in"],
+      ["Shift+Enter / Alt+Enter", "Scale all axes proportionally / grow around the centre when typing a size"]
+    ]
+  },
+  "3dprint": {
+    "title": "3D Printing & Clearances Guide",
+    "subtitle": "Layerling’s built-in clearances, overhang rules and pre-print checks for parts that fit right off the bed.",
+    "badge": "3D printing",
+    "clearancesTitle": "Built-in clearances & tolerances",
+    "colPart": "Feature / part",
+    "colDefault": "Default",
+    "colRange": "Range / rule",
+    "colTip": "Why & when to adjust",
+    "clearanceTips": {
+      "thread": "XY clearance between male and female printed threads. Lower to 0.25 mm for a tight fit, raise to 0.5 mm on older printers.",
+      "hinge": "Gap around print-in-place hinge pins. 0.4 mm breaks free cleanly on most FDM printers.",
+      "bearing": "Radial clearance between print-in-place bearing rings. Increase slightly if rings fuse on first print.",
+      "dovetail": "Added on every side when a Dovetail is turned into a Hole so the sliding counterpart fits.",
+      "gridfinity": "Standard 0.25 mm bin clearance on the 42 mm grid; wall defaults to 0.95 mm (2 perimeters at 0.4 mm nozzle).",
+      "magnet": "Pocket adds 0.2 mm extra depth plus a 1 mm glue well at the bottom; adjust gap for press-fit vs. glued magnets.",
+      "overhang": "Faces steeper than this angle from vertical are highlighted in Print Check and Overhangs."
+    },
+    "rulesTitle": "Practical design rules for FDM printing",
+    "rules": [
+      ["Horizontal holes: use Teardrop", "A round horizontal hole sags at the top crown. Use the Teardrop hole shape (45° roof) so screws fit without supports."],
+      ["Lay flat & Drop to workplane", "Press D to drop floating parts onto the plate, or use Lay flat on face to put the largest flat side down for bed adhesion."],
+      ["Tilted parts: Support rib", "Printing at 45° often needs no full supports, only stability. Use Support rib to add a thin break-away fin under the edge."],
+      ["Check before slicing", "Run Check clearance for moving assemblies, Print check for thin walls / overhangs / gaps, and Print analysis to inspect layers."]
+    ],
+    "checksTitle": "Built-in print check tools"
+  },
+  "sketch": {
+    "title": "Sketch Mode Quick Guide",
+    "subtitle": "Draw exact 2D profiles, trace images or import SVGs, then turn them into 3D solids.",
+    "badge": "2D to 3D",
+    "workflowTitle": "From 2D sketch to 3D body",
+    "workflow": [
+      ["1. Start a sketch", "Choose Extrude sketch (pull straight up), Revolve sketch (spin around an axis for bowls/vases) or Sweep sketch (follow a path). You can also click Sketch from face on any flat 3D face."],
+      ["2. Draw & refine", "Use Line, Arc, Bezier Curve, Smooth Curve or ready-made Sketch shapes. Toggle Construction line (6) for dashed guides, or Line from the middle (7) for symmetric layouts."],
+      ["3. Trace or import", "Use Add Image to place a reference photo underneath (and scale it to a known length), or Import SVG to bring in vector outlines at 1:1 size."],
+      ["4. Build & edit anytime", "Click Finish sketch to create the 3D body. Double-click the body later (or click Edit sketch) to adjust the 2D profile non-destructively."]
+    ],
+    "toolsTitle": "Sketch tools",
+    "shortcutsTitle": "Essential sketch shortcuts",
+    "colTool": "Tool",
+    "colDesc": "What it does",
+    "colKeys": "Keys",
+    "colAction": "Action"
+  },
+  "quickstart": {
+    "title": "Quick Start & Classroom Guide",
+    "subtitle": "Your first 3D-printable part in 10 minutes — free, in the browser, no account and no cloud.",
+    "badge": "Beginners & schools",
+    "stepsTitle": "First part in 6 steps",
+    "steps": [
+      ["1. Place a base shape", "Drag a Box or Cylinder from the Shape library onto the build plate. Drag the white corner handles or type exact millimetres directly into the size boxes."],
+      ["2. Cut a hole", "Add a second shape (e.g. a Cylinder), press H to turn it into a Hole, and move it where the opening should be."],
+      ["3. Align accurately", "Select both shapes (Shift+Click or drag a box), press L for Align, and click the centre dots so the hole sits dead-centre."],
+      ["4. Group into one solid", "With both selected, press Ctrl+G (Group). The hole cuts cleanly out of the solid. Double-click the group later if you want to adjust it."],
+      ["5. Round edges or add text", "Press B for Fillet or Shift+B for Chamfer to soften sharp edges, or add Text from the library and cut or emboss it onto a face."],
+      ["6. Export for 3D printing", "Press Ctrl+E (Export), choose STL or 3MF, and open the file in your slicer (PrusaSlicer, OrcaSlicer, Bambu Studio, Cura)."]
+    ],
+    "classroomTitle": "Good to know for classrooms & beginners",
+    "classroom": [
+      ["No login, no tracking, works offline", "Designs stay locally in your browser (or as .lyl files on a USB stick / school drive). Nothing is uploaded to a cloud."],
+      ["Simple Mode for younger students", "Switch on Simple Mode in Settings → Appearance for a shorter shape list, larger buttons and a clean start page without external links."],
+      ["Every number field calculates", "Type (40+2)/2, 50% or 5/8 in right into any dimension field. Press Ctrl+Z anytime to undo, or open History to step back."],
+      ["Built-in safety nets", "Automatic backups save snapshots while working; Print check warns about floating parts, thin walls and steep overhangs before printing."]
+    ],
+    "keysTitle": "Top 12 starter shortcuts",
+    "colKeys": "Keys",
+    "colAction": "Action"
+  },
+  "hardware": {
+    "title": "Hardware & Standards Reference",
+    "subtitle": "Built-in metric screws, washers, heat-set inserts, bearings, ports, steppers and Gridfinity dimensions — read straight from layerling.",
+    "badge": "Standards",
+    "screwsTitle": "Metric screw holes (DIN 912 / DIN 7991) & ISO 7089 washers",
+    "colSize": "Size",
+    "colClearance": "Through Ø",
+    "colCbHead": "Counterbore Ø × depth",
+    "colCsHead": "Countersink Ø (90°)",
+    "colWasher": "Washer OD × thick",
+    "insertsTitle": "Heat-set thread inserts",
+    "colInsertHole": "Hole Ø",
+    "colInsertDepth": "Min. depth",
+    "colInsertWall": "Min. wall",
+    "bearingsTitle": "Standard bearings & NEMA-17 steppers",
+    "colName": "Type",
+    "colDims": "Dimensions (mm)",
+    "colNotes": "Notes",
+    "portsTitle": "Connector & button port cutouts",
+    "colPort": "Port",
+    "colPortSize": "Cutout W × H (mm)",
+    "colPortProfile": "Profile",
+    "systemsTitle": "Modular grid standards (Gridfinity & Skadis)",
+    "systemsRows": [
+      ["Gridfinity base grid", "42 × 42 mm · 1U height = 7 mm", "0.25 mm bin clearance · 0.95 mm default wall · 1.2 mm floor"],
+      ["Gridfinity magnets", "Ø 6 × 2 mm (13 mm from corner)", "Optional magnet holes in baseplates and bins"],
+      ["NEMA-17 faceplate", "42.3 × 42.3 mm · 31 mm bolt pattern (M3)", "22 mm pilot boss · 5 mm D-shaft · body lengths 20 / 34 / 40 / 48 / 60 mm"]
+    ]
+  }
+}

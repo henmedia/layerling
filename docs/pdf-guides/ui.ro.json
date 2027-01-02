@@ -1,0 +1,117 @@
+{
+  "or": "sau",
+  "continued": "{name} (continuare)",
+  "version": "Versiunea {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Ghiduri PDF și fișe de referință tipăribile",
+    "metaDescription": "Fiecare PDF este generat direct din layerling în limba ta. Salvează-le offline, tipărește fișele față-verso pentru birou sau împarte-le la cursuri.",
+    "claim": "CAD 3D gratuit în browser — fără cont, fără cloud",
+    "h1": "Ghiduri PDF și fișe de referință tipăribile",
+    "intro": "Fiecare PDF este generat direct din layerling în limba ta. Salvează-le offline, tipărește fișele față-verso pentru birou sau împarte-le la cursuri.",
+    "download": "Descarcă PDF",
+    "openEditor": "Deschide layerling",
+    "badgeAllLangs": "28 de limbi",
+    "cards": {
+      "shapes": {
+        "title": "Catalogul formelor",
+        "meta": "~125 pagini · Referință completă",
+        "desc": "Fiecare formă din bibliotecă cu pictogramă, valori implicite, intervale și sfaturi."
+      },
+      "tools": {
+        "title": "Instrumente, setări și scurtături",
+        "meta": "~22 pagini · Referință completă",
+        "desc": "Toate cele nouă secțiuni de setări, proprietăți comune, instrumente și scurtături."
+      },
+      "cheatsheet": {
+        "title": "Fișă rapidă scurtături & mouse",
+        "meta": "2 pagini · Fișă de birou",
+        "desc": "Scurtăturile esențiale, trucurile rotiței și tastele de schiță pe o singură foaie față-verso."
+      },
+      "3dprint": {
+        "title": "Ghid printare 3D și toleranțe",
+        "meta": "2 pagini · Ghid practic",
+        "desc": "Jocuri integrate pentru filete, balamale, cozi de rândunică, rulmenți și magneți."
+      },
+      "sketch": {
+        "title": "Ghid rapid modul schiță",
+        "meta": "2–3 pagini · 2D la 3D",
+        "desc": "Instrumente de desen, curbe Bézier, linii ajutătoare, imagine de fundal, import SVG și scurtături."
+      },
+      "quickstart": {
+        "title": "Start rapid și ghid școlar",
+        "meta": "2 pagini · Prima piesă în 10 min",
+        "desc": "Pas cu pas pentru începători și școli: forme de bază, decupări, grupare, aliniere, STL/3MF și Mod simplu."
+      },
+      "hardware": {
+        "title": "Referință organe de asamblare & norme",
+        "meta": "3–4 pagini · Pentru șubler",
+        "desc": "Dimensiuni integrate: șuruburi DIN și șaibe, inserții filetate, rulmenți, NEMA-17, porturi și Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Fișă rapidă scurtături & mouse",
+    "subtitle": "Scurtăturile esențiale, trucurile rotiței și tastele de schiță pe o singură foaie față-verso.",
+    "badge": "Fișă de birou",
+    "mouseTitle": "Mouse, rotiță și câmpuri numerice"
+  },
+  "3dprint": {
+    "title": "Ghid printare 3D și toleranțe",
+    "subtitle": "Jocuri integrate pentru filete, balamale, cozi de rândunică, rulmenți și magneți.",
+    "badge": "Ghid practic",
+    "clearancesTitle": "Jocuri și toleranțe integrate",
+    "colPart": "Funcție / piesă",
+    "colDefault": "Implicit",
+    "colRange": "Interval / regulă",
+    "colTip": "Când ajustezi",
+    "rulesTitle": "Reguli practice pentru printare FDM",
+    "checksTitle": "Instrumente de verificare integrate"
+  },
+  "sketch": {
+    "title": "Ghid rapid modul schiță",
+    "subtitle": "Instrumente de desen, curbe Bézier, linii ajutătoare, imagine de fundal, import SVG și scurtături.",
+    "badge": "2D → 3D",
+    "workflowTitle": "De la schiță 2D la corp 3D",
+    "toolsTitle": "Instrumente de schiță",
+    "shortcutsTitle": "Scurtături esențiale de schiță",
+    "colTool": "Instrument",
+    "colDesc": "Ce face",
+    "colKeys": "Taste",
+    "colAction": "Acțiune"
+  },
+  "quickstart": {
+    "title": "Start rapid și ghid școlar",
+    "subtitle": "Pas cu pas pentru începători și școli: forme de bază, decupări, grupare, aliniere, STL/3MF și Mod simplu.",
+    "badge": "Prima piesă în 10 min",
+    "stepsTitle": "Prima piesă în 6 pași",
+    "classroomTitle": "Util pentru școli și începători",
+    "keysTitle": "Top 12 scurtături de start",
+    "colKeys": "Taste",
+    "colAction": "Acțiune"
+  },
+  "hardware": {
+    "title": "Referință organe de asamblare & norme",
+    "subtitle": "Dimensiuni integrate: șuruburi DIN și șaibe, inserții filetate, rulmenți, NEMA-17, porturi și Gridfinity.",
+    "badge": "Pentru șubler",
+    "screwsTitle": "Găuri metrice (DIN 912 / 7991) și șaibe ISO 7089",
+    "colSize": "Mărime",
+    "colClearance": "Trecere Ø",
+    "colCbHead": "Lăcaș Ø × adânc.",
+    "colCsHead": "Înecat Ø (90°)",
+    "colWasher": "Șaibă ext. × gros.",
+    "insertsTitle": "Inserții filetate termice",
+    "colInsertHole": "Gaură Ø",
+    "colInsertDepth": "Adânc. min.",
+    "colInsertWall": "Perete min.",
+    "bearingsTitle": "Rulmenți standard și motoare NEMA-17",
+    "colName": "Tip",
+    "colDims": "Dimensiuni (mm)",
+    "colNotes": "Note",
+    "portsTitle": "Decupaje conectori și butoane",
+    "colPort": "Port",
+    "colPortSize": "Decupaj L × Î (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Sisteme modulare (Gridfinity și NEMA-17)"
+  }
+}

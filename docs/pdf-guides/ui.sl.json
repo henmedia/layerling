@@ -1,0 +1,117 @@
+{
+  "or": "ali",
+  "continued": "{name} (nadaljevanje)",
+  "version": "Različica {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Natisljivi priročniki PDF in plonklistki",
+    "metaDescription": "Vsak PDF nastane neposredno iz programa layerling v vašem jeziku. Shranite jih za delo brez povezave, natisnite dvostranske liste za mizo ali jih razdelite v razredu.",
+    "claim": "Brezplačen 3D CAD v brskalniku — brez računa, brez oblaka",
+    "h1": "Natisljivi priročniki PDF in plonklistki",
+    "intro": "Vsak PDF nastane neposredno iz programa layerling v vašem jeziku. Shranite jih za delo brez povezave, natisnite dvostranske liste za mizo ali jih razdelite v razredu.",
+    "download": "Prenesi PDF",
+    "openEditor": "Odpri layerling",
+    "badgeAllLangs": "28 jezikov",
+    "cards": {
+      "shapes": {
+        "title": "Katalog oblik",
+        "meta": "~125 strani · Celoten pregled",
+        "desc": "Vsaka oblika knjižnice z ikono, privzetimi vrednostmi, obsegi in nasveti."
+      },
+      "tools": {
+        "title": "Orodja, nastavitve in bližnjice",
+        "meta": "~22 strani · Celoten pregled",
+        "desc": "Vseh devet razdelkov nastavitev, skupne lastnosti, orodja in vse bližnjice."
+      },
+      "cheatsheet": {
+        "title": "Plonklistek bližnjic in miške",
+        "meta": "2 strani · Namizni list",
+        "desc": "Najpomembnejše bližnjice, triki koleščka in tipke skice na enem dvostranskem listu."
+      },
+      "3dprint": {
+        "title": "Vodnik za 3D-tisk in zračnosti",
+        "meta": "2 strani · Praktični vodnik",
+        "desc": "Vgrajene zračnosti za navoje, tečaje, lastovičje repe, ležaje in magnete."
+      },
+      "sketch": {
+        "title": "Hitri vodnik načina skice",
+        "meta": "2–3 strani · 2D v 3D",
+        "desc": "Orodja za risanje, Bézierjeve ročice, pomožne črte, predloga, uvoz SVG in bližnjice."
+      },
+      "quickstart": {
+        "title": "Hitri začetek in šolski vodnik",
+        "meta": "2 strani · Prvi kos v 10 min",
+        "desc": "Korak za korakom za začetnike in šole: osnovne oblike, luknje, združevanje, poravnava, STL/3MF in Preprosti način."
+      },
+      "hardware": {
+        "title": "Standardni deli in mere",
+        "meta": "3–4 strani · Ob kljunastem merilu",
+        "desc": "Vgrajene mere: vijaki DIN in podložke, talilni vložki, ležaji, NEMA-17, priključki in Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Plonklistek bližnjic in miške",
+    "subtitle": "Najpomembnejše bližnjice, triki koleščka in tipke skice na enem dvostranskem listu.",
+    "badge": "Namizni list",
+    "mouseTitle": "Miška, kolešček in številska polja"
+  },
+  "3dprint": {
+    "title": "Vodnik za 3D-tisk in zračnosti",
+    "subtitle": "Vgrajene zračnosti za navoje, tečaje, lastovičje repe, ležaje in magnete.",
+    "badge": "Praktični vodnik",
+    "clearancesTitle": "Vgrajene zračnosti in tolerance",
+    "colPart": "Funkcija / del",
+    "colDefault": "Privzeto",
+    "colRange": "Obseg / pravilo",
+    "colTip": "Kdaj prilagoditi",
+    "rulesTitle": "Praktična pravila za FDM-tisk",
+    "checksTitle": "Vgrajena orodja za preverjanje"
+  },
+  "sketch": {
+    "title": "Hitri vodnik načina skice",
+    "subtitle": "Orodja za risanje, Bézierjeve ročice, pomožne črte, predloga, uvoz SVG in bližnjice.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Od 2D-skice do 3D-telesa",
+    "toolsTitle": "Orodja za skico",
+    "shortcutsTitle": "Pomembne bližnjice skice",
+    "colTool": "Orodje",
+    "colDesc": "Kaj počne",
+    "colKeys": "Tipke",
+    "colAction": "Dejanje"
+  },
+  "quickstart": {
+    "title": "Hitri začetek in šolski vodnik",
+    "subtitle": "Korak za korakom za začetnike in šole: osnovne oblike, luknje, združevanje, poravnava, STL/3MF in Preprosti način.",
+    "badge": "Prvi kos v 10 min",
+    "stepsTitle": "Prvi kos v 6 korakih",
+    "classroomTitle": "Koristno za šole in začetnike",
+    "keysTitle": "12 glavnih začetnih bližnjic",
+    "colKeys": "Tipke",
+    "colAction": "Dejanje"
+  },
+  "hardware": {
+    "title": "Standardni deli in mere",
+    "subtitle": "Vgrajene mere: vijaki DIN in podložke, talilni vložki, ležaji, NEMA-17, priključki in Gridfinity.",
+    "badge": "Ob kljunastem merilu",
+    "screwsTitle": "Metrične luknje (DIN 912 / 7991) in podložke ISO 7089",
+    "colSize": "Velikost",
+    "colClearance": "Prehod Ø",
+    "colCbHead": "Ugrez Ø × glob.",
+    "colCsHead": "Stožčasti Ø (90°)",
+    "colWasher": "Podložka zun. × deb.",
+    "insertsTitle": "Talilni navojni vložki",
+    "colInsertHole": "Luknja Ø",
+    "colInsertDepth": "Min. glob.",
+    "colInsertWall": "Min. stena",
+    "bearingsTitle": "Standardni ležaji in motorji NEMA-17",
+    "colName": "Tip",
+    "colDims": "Mere (mm)",
+    "colNotes": "Opombe",
+    "portsTitle": "Izrezi za priključke in tipke",
+    "colPort": "Priključek",
+    "colPortSize": "Izrez Š × V (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modularni sistemi (Gridfinity in NEMA-17)"
+  }
+}

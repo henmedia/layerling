@@ -1,0 +1,117 @@
+{
+  "or": "ou",
+  "continued": "{name} (cont.)",
+  "version": "Versão {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Guias PDF e folhas de referência para imprimir",
+    "metaDescription": "Cada PDF é gerado diretamente a partir do layerling no seu idioma. Guarde offline, imprima as folhas frente e verso para a secretária ou distribua em aulas.",
+    "claim": "CAD 3D gratuito no navegador — sem conta, sem nuvem",
+    "h1": "Guias PDF e folhas de referência para imprimir",
+    "intro": "Cada PDF é gerado diretamente a partir do layerling no seu idioma. Guarde offline, imprima as folhas frente e verso para a secretária ou distribua em aulas.",
+    "download": "Transferir PDF",
+    "openEditor": "Abrir layerling",
+    "badgeAllLangs": "28 idiomas",
+    "cards": {
+      "shapes": {
+        "title": "Catálogo de formas",
+        "meta": "~125 páginas · Referência completa",
+        "desc": "Cada forma da biblioteca com ícone, valores iniciais, intervalos e sugestões."
+      },
+      "tools": {
+        "title": "Ferramentas, definições e atalhos",
+        "meta": "~22 páginas · Referência completa",
+        "desc": "Todas as nove secções de definições, propriedades comuns, ferramentas e atalhos."
+      },
+      "cheatsheet": {
+        "title": "Folha rápida de atalhos e rato",
+        "meta": "2 páginas · Cartão de secretária",
+        "desc": "Os atalhos essenciais, truques da roda do rato e teclas de esboço numa folha frente e verso."
+      },
+      "3dprint": {
+        "title": "Guia de impressão 3D e folgas",
+        "meta": "2 páginas · Guia prático",
+        "desc": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímanes."
+      },
+      "sketch": {
+        "title": "Guia rápido do modo esboço",
+        "meta": "2–3 páginas · 2D para 3D",
+        "desc": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem modelo, SVG e atalhos."
+      },
+      "quickstart": {
+        "title": "Início rápido e sala de aula",
+        "meta": "2 páginas · Primeira peça em 10 min",
+        "desc": "Passo a passo para principiantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples."
+      },
+      "hardware": {
+        "title": "Referência de ferragens e normas",
+        "meta": "3–4 páginas · Para paquímetro",
+        "desc": "Medidas integradas: parafusos DIN e anilhas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Folha rápida de atalhos e rato",
+    "subtitle": "Os atalhos essenciais, truques da roda do rato e teclas de esboço numa folha frente e verso.",
+    "badge": "Cartão de secretária",
+    "mouseTitle": "Rato, roda e campos numéricos"
+  },
+  "3dprint": {
+    "title": "Guia de impressão 3D e folgas",
+    "subtitle": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímanes.",
+    "badge": "Guia prático",
+    "clearancesTitle": "Folgas e tolerâncias integradas",
+    "colPart": "Função / peça",
+    "colDefault": "Inicial",
+    "colRange": "Intervalo / regra",
+    "colTip": "Quando ajustar",
+    "rulesTitle": "Regras práticas para impressão FDM",
+    "checksTitle": "Ferramentas de verificação"
+  },
+  "sketch": {
+    "title": "Guia rápido do modo esboço",
+    "subtitle": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem modelo, SVG e atalhos.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Do esboço 2D ao sólido 3D",
+    "toolsTitle": "Ferramentas de esboço",
+    "shortcutsTitle": "Atalhos essenciais de esboço",
+    "colTool": "Ferramenta",
+    "colDesc": "O que faz",
+    "colKeys": "Teclas",
+    "colAction": "Ação"
+  },
+  "quickstart": {
+    "title": "Início rápido e sala de aula",
+    "subtitle": "Passo a passo para principiantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples.",
+    "badge": "Primeira peça em 10 min",
+    "stepsTitle": "Primeira peça em 6 passos",
+    "classroomTitle": "Útil para escolas e principiantes",
+    "keysTitle": "Os 12 atalhos essenciais",
+    "colKeys": "Teclas",
+    "colAction": "Ação"
+  },
+  "hardware": {
+    "title": "Referência de ferragens e normas",
+    "subtitle": "Medidas integradas: parafusos DIN e anilhas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity.",
+    "badge": "Para paquímetro",
+    "screwsTitle": "Furos métricos (DIN 912 / 7991) e anilhas ISO 7089",
+    "colSize": "Medida",
+    "colClearance": "Passagem Ø",
+    "colCbHead": "Rebaixo Ø × prof.",
+    "colCsHead": "Escareado Ø (90°)",
+    "colWasher": "Anilha ext. × esp.",
+    "insertsTitle": "Insertos roscados térmicos",
+    "colInsertHole": "Furo Ø",
+    "colInsertDepth": "Prof. mín.",
+    "colInsertWall": "Parede mín.",
+    "bearingsTitle": "Rolamentos padrão e motores NEMA-17",
+    "colName": "Tipo",
+    "colDims": "Dimensões (mm)",
+    "colNotes": "Notas",
+    "portsTitle": "Recortes de conectores e botões",
+    "colPort": "Porta",
+    "colPortSize": "Recorte L × A (mm)",
+    "colPortProfile": "Perfil",
+    "systemsTitle": "Sistemas modulares (Gridfinity e NEMA-17)"
+  }
+}

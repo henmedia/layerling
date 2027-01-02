@@ -1,0 +1,117 @@
+{
+  "or": "nebo",
+  "continued": "{name} (pokračování)",
+  "version": "Verze {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Tisknutelné PDF příručky a taháky",
+    "metaDescription": "Každé PDF vzniká přímo z programu layerling v češtině. Uložte si je offline, vytiskněte 2stránkové taháky na stůl nebo je rozdejte ve škole.",
+    "claim": "Bezplatný 3D CAD v prohlížeči — bez účtu, bez cloudu",
+    "h1": "Tisknutelné PDF příručky a taháky",
+    "intro": "Každé PDF vzniká přímo z programu layerling v češtině. Uložte si je offline, vytiskněte 2stránkové taháky na stůl nebo je rozdejte ve škole.",
+    "download": "Stáhnout PDF",
+    "openEditor": "Otevřít layerling",
+    "badgeAllLangs": "28 jazyků",
+    "cards": {
+      "shapes": {
+        "title": "Katalog tvarů",
+        "meta": "~125 stran · Kompletní přehled",
+        "desc": "Každý tvar knihovny s ikonou, výchozími hodnotami, rozsahy a tipy."
+      },
+      "tools": {
+        "title": "Nástroje, nastavení a zkratky",
+        "meta": "~22 stran · Kompletní přehled",
+        "desc": "Všech devět sekcí nastavení, společné vlastnosti, nástroje a všechny zkratky."
+      },
+      "cheatsheet": {
+        "title": "Tahák zkratek a myši",
+        "meta": "2 strany · Karta na stůl",
+        "desc": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy skici na jednom oboustranném listu."
+      },
+      "3dprint": {
+        "title": "Průvodce 3D tiskem a vůlemi",
+        "meta": "2 strany · Praktický průvodce",
+        "desc": "Vestavěné vůle pro závity, panty, rybiny, ložiska a magnety plus převisy a kontrola tisku."
+      },
+      "sketch": {
+        "title": "Rychlý průvodce režimem skici",
+        "meta": "2–3 strany · 2D do 3D",
+        "desc": "Kreslicí nástroje, Bézierovy křivky, pomocné čáry, předloha, import SVG a zkratky."
+      },
+      "quickstart": {
+        "title": "Rychlý start a školní průvodce",
+        "meta": "2 strany · První díl za 10 min",
+        "desc": "Krok za krokem pro začátečníky a školy: základní tvary, otvory, seskupení, zarovnání, STL/3MF a Jednoduchý režim."
+      },
+      "hardware": {
+        "title": "Přehled spojovacího materiálu a norem",
+        "meta": "3–4 strany · K posuvce",
+        "desc": "Vestavěné rozměry: šrouby DIN a podložky, tavné vložky, ložiska, NEMA-17, konektory a Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Tahák zkratek a myši",
+    "subtitle": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy skici na jednom oboustranném listu.",
+    "badge": "Karta na stůl",
+    "mouseTitle": "Myš, kolečko a číselná pole"
+  },
+  "3dprint": {
+    "title": "Průvodce 3D tiskem a vůlemi",
+    "subtitle": "Vestavěné vůle pro závity, panty, rybiny, ložiska a magnety plus převisy a kontrola tisku.",
+    "badge": "Praktický průvodce",
+    "clearancesTitle": "Vestavěné vůle a tolerance",
+    "colPart": "Funkce / díl",
+    "colDefault": "Výchozí",
+    "colRange": "Rozsah / pravidlo",
+    "colTip": "Kdy upravit",
+    "rulesTitle": "Praktická pravidla pro FDM tisk",
+    "checksTitle": "Vestavěné kontrolní nástroje"
+  },
+  "sketch": {
+    "title": "Rychlý průvodce režimem skici",
+    "subtitle": "Kreslicí nástroje, Bézierovy křivky, pomocné čáry, předloha, import SVG a zkratky.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Od 2D skici k 3D tělesu",
+    "toolsTitle": "Nástroje skici",
+    "shortcutsTitle": "Důležité zkratky skici",
+    "colTool": "Nástroj",
+    "colDesc": "Co dělá",
+    "colKeys": "Klávesy",
+    "colAction": "Akce"
+  },
+  "quickstart": {
+    "title": "Rychlý start a školní průvodce",
+    "subtitle": "Krok za krokem pro začátečníky a školy: základní tvary, otvory, seskupení, zarovnání, STL/3MF a Jednoduchý režim.",
+    "badge": "První díl za 10 min",
+    "stepsTitle": "První díl v 6 krocích",
+    "classroomTitle": "Užitečné pro školy a začátečníky",
+    "keysTitle": "12 hlavních zkratek",
+    "colKeys": "Klávesy",
+    "colAction": "Akce"
+  },
+  "hardware": {
+    "title": "Přehled spojovacího materiálu a norem",
+    "subtitle": "Vestavěné rozměry: šrouby DIN a podložky, tavné vložky, ložiska, NEMA-17, konektory a Gridfinity.",
+    "badge": "K posuvce",
+    "screwsTitle": "Metrické otvory (DIN 912 / 7991) a podložky ISO 7089",
+    "colSize": "Velikost",
+    "colClearance": "Průchozí Ø",
+    "colCbHead": "Zahloubení Ø × hl.",
+    "colCsHead": "Zápustná Ø (90°)",
+    "colWasher": "Podložka vnější × tl.",
+    "insertsTitle": "Tavné závitové vložky",
+    "colInsertHole": "Otvor Ø",
+    "colInsertDepth": "Min. hloubka",
+    "colInsertWall": "Min. stěna",
+    "bearingsTitle": "Standardní ložiska a motory NEMA-17",
+    "colName": "Typ",
+    "colDims": "Rozměry (mm)",
+    "colNotes": "Poznámky",
+    "portsTitle": "Výřezy konektorů a tlačítek",
+    "colPort": "Port",
+    "colPortSize": "Výřez Š × V (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modulární systémy (Gridfinity a NEMA-17)"
+  }
+}

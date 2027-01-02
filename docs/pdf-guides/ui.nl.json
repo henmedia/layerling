@@ -1,0 +1,117 @@
+{
+  "or": "of",
+  "continued": "{name} (vervolg)",
+  "version": "Versie {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Printbare PDF-gidsen & spiekbriefjes",
+    "metaDescription": "Elke PDF wordt rechtstreeks uit layerling in jouw taal gegenereerd. Bewaar ze offline, print de 2-pagina-spiekbriefjes voor naast je toetsenbord of deel ze uit op school.",
+    "claim": "Gratis 3D-CAD in je browser — zonder account, zonder cloud",
+    "h1": "Printbare PDF-gidsen & spiekbriefjes",
+    "intro": "Elke PDF wordt rechtstreeks uit layerling in jouw taal gegenereerd. Bewaar ze offline, print de 2-pagina-spiekbriefjes voor naast je toetsenbord of deel ze uit op school.",
+    "download": "PDF downloaden",
+    "openEditor": "layerling openen",
+    "badgeAllLangs": "28 talen",
+    "cards": {
+      "shapes": {
+        "title": "Vormencatalogus",
+        "meta": "~125 pagina’s · Volledige referentie",
+        "desc": "Elke vorm uit de bibliotheek met pictogram, standaardwaarden, bereiken en tips."
+      },
+      "tools": {
+        "title": "Gereedschappen, instellingen & sneltoetsen",
+        "meta": "~22 pagina’s · Volledige referentie",
+        "desc": "Alle negen secties van de instellingen, algemene eigenschappen, gereedschappen en sneltoetsen."
+      },
+      "cheatsheet": {
+        "title": "Sneltoetsen- & muis-spiekbriefje",
+        "meta": "2 pagina’s · Bureaukaart",
+        "desc": "De belangrijkste sneltoetsen, muiswiel-trucs en schetstoetsen op één dubbelzijdig blad."
+      },
+      "3dprint": {
+        "title": "3D-print- & speling-gids",
+        "meta": "2 pagina’s · Praktijkgids",
+        "desc": "Ingebouwde spelingen voor schroefdraad, scharnieren, zwaluwstaarten, lagers en magneten."
+      },
+      "sketch": {
+        "title": "Schetsmodus-snelgids",
+        "meta": "2–3 pagina’s · 2D naar 3D",
+        "desc": "Tekengereedschap, Bézier-handgrepen, hulplijnen, voorbeeldafbeelding, SVG-import en sneltoetsen."
+      },
+      "quickstart": {
+        "title": "Snelstart & klaslokaalgids",
+        "meta": "2 pagina’s · Eerste onderdeel in 10 min",
+        "desc": "Stap-voor-stap start voor beginners en scholen: vormen, gaten, groeperen, uitlijnen, STL/3MF en Eenvoudige modus."
+      },
+      "hardware": {
+        "title": "Normdelen- & matenreferentie",
+        "meta": "3–4 pagina’s · Voor de schuifmaat",
+        "desc": "Ingebouwde maten: DIN-schroeven en ringen, smeltmoeren, lagers, NEMA-17, poorten en Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Sneltoetsen- & muis-spiekbriefje",
+    "subtitle": "De belangrijkste sneltoetsen, muiswiel-trucs en schetstoetsen op één dubbelzijdig blad.",
+    "badge": "Bureaukaart",
+    "mouseTitle": "Muis, muiswiel & getalvelden"
+  },
+  "3dprint": {
+    "title": "3D-print- & speling-gids",
+    "subtitle": "Ingebouwde spelingen voor schroefdraad, scharnieren, zwaluwstaarten, lagers en magneten.",
+    "badge": "Praktijkgids",
+    "clearancesTitle": "Ingebouwde spelingen & toleranties",
+    "colPart": "Onderdeel",
+    "colDefault": "Standaard",
+    "colRange": "Bereik / regel",
+    "colTip": "Toelichting",
+    "rulesTitle": "Praktijkregels voor FDM-printen",
+    "checksTitle": "Ingebouwde printcontroles"
+  },
+  "sketch": {
+    "title": "Schetsmodus-snelgids",
+    "subtitle": "Tekengereedschap, Bézier-handgrepen, hulplijnen, voorbeeldafbeelding, SVG-import en sneltoetsen.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Van 2D-schets naar 3D-lichaam",
+    "toolsTitle": "Schetsgereedschap",
+    "shortcutsTitle": "Belangrijke schetssneltoetsen",
+    "colTool": "Gereedschap",
+    "colDesc": "Wat het doet",
+    "colKeys": "Toetsen",
+    "colAction": "Actie"
+  },
+  "quickstart": {
+    "title": "Snelstart & klaslokaalgids",
+    "subtitle": "Stap-voor-stap start voor beginners en scholen: vormen, gaten, groeperen, uitlijnen, STL/3MF en Eenvoudige modus.",
+    "badge": "Eerste onderdeel in 10 min",
+    "stepsTitle": "Eerste onderdeel in 6 stappen",
+    "classroomTitle": "Handig voor school & beginners",
+    "keysTitle": "Top 12 startsneltoetsen",
+    "colKeys": "Toetsen",
+    "colAction": "Actie"
+  },
+  "hardware": {
+    "title": "Normdelen- & matenreferentie",
+    "subtitle": "Ingebouwde maten: DIN-schroeven en ringen, smeltmoeren, lagers, NEMA-17, poorten en Gridfinity.",
+    "badge": "Voor de schuifmaat",
+    "screwsTitle": "Metrische schroefgaten (DIN 912 / 7991) & ringen (ISO 7089)",
+    "colSize": "Maat",
+    "colClearance": "Doorgang Ø",
+    "colCbHead": "Verzinking Ø × diepte",
+    "colCsHead": "Verzonken Ø (90°)",
+    "colWasher": "Ring buiten × dikte",
+    "insertsTitle": "Smeltmoeren (heat-set inserts)",
+    "colInsertHole": "Gat Ø",
+    "colInsertDepth": "Min. diepte",
+    "colInsertWall": "Min. wand",
+    "bearingsTitle": "Standaardlagers & NEMA-17 stappenmotoren",
+    "colName": "Type",
+    "colDims": "Maten (mm)",
+    "colNotes": "Opmerkingen",
+    "portsTitle": "Connector- & knopuitsparingen",
+    "colPort": "Poort",
+    "colPortSize": "Uitsparing B × H (mm)",
+    "colPortProfile": "Profiel",
+    "systemsTitle": "Modulaire rasters (Gridfinity & NEMA-17)"
+  }
+}

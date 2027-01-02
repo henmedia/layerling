@@ -1,0 +1,117 @@
+{
+  "or": "或",
+  "continued": "{name}（续）",
+  "version": "版本 {version}",
+  "macNote": "Mac / iPad：⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — 可打印的 PDF 指南与速查表",
+    "metaDescription": "每份 PDF 均直接由 layerling 最新程序以中文生成。适合离线保存、双面打印放在键盘旁，或在课堂与工作坊分发。",
+    "claim": "浏览器里的免费 3D CAD — 无需账号，无需云端",
+    "h1": "可打印的 PDF 指南与速查表",
+    "intro": "每份 PDF 均直接由 layerling 最新程序以中文生成。适合离线保存、双面打印放在键盘旁，或在课堂与工作坊分发。",
+    "download": "下载 PDF",
+    "openEditor": "打开 layerling",
+    "badgeAllLangs": "28 种语言",
+    "cards": {
+      "shapes": {
+        "title": "形状目录",
+        "meta": "约 125 页 · 完整参考",
+        "desc": "涵盖库中全部形状的图标、默认值、范围、选项与说明。"
+      },
+      "tools": {
+        "title": "工具、设置与快捷键",
+        "meta": "约 22 页 · 完整参考",
+        "desc": "九大工作区设置分区、通用属性卡片、3D/视图/草图工具与全部快捷键。"
+      },
+      "cheatsheet": {
+        "title": "快捷键与鼠标速查卡",
+        "meta": "2 页 · 桌面速查卡",
+        "desc": "常用键盘快捷键、鼠标滚轮技巧与草图快捷键浓缩在一张双面纸上。"
+      },
+      "3dprint": {
+        "title": "3D 打印与间隙指南",
+        "meta": "2 页 · 实用指南",
+        "desc": "螺纹、铰链、燕尾槽、轴承与磁铁的内置间隙，以及悬垂、水滴孔和打印检查。"
+      },
+      "sketch": {
+        "title": "草图模式快速指南",
+        "meta": "2–3 页 · 从 2D 到 3D",
+        "desc": "绘图工具、贝塞尔手柄、辅助线、参考底图、SVG 导入与草图快捷键。"
+      },
+      "quickstart": {
+        "title": "快速入门与课堂指南",
+        "meta": "2 页 · 10 分钟做出第一个零件",
+        "desc": "面向初学者与学校的 6 步入门：基础形状、挖孔、组合、对齐、导出 STL/3MF 与简洁模式。"
+      },
+      "hardware": {
+        "title": "标准件与尺寸参考表",
+        "meta": "3–4 页 · 游标卡尺好帮手",
+        "desc": "内置标准尺寸：DIN 螺丝与垫圈、热熔螺母、轴承、NEMA-17 步进电机、接口开孔与 Gridfinity。"
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "快捷键与鼠标速查卡",
+    "subtitle": "常用键盘快捷键、鼠标滚轮技巧与草图快捷键浓缩在一张双面纸上。",
+    "badge": "桌面速查卡",
+    "mouseTitle": "鼠标、滚轮与数值框"
+  },
+  "3dprint": {
+    "title": "3D 打印与间隙指南",
+    "subtitle": "螺纹、铰链、燕尾槽、轴承与磁铁的内置间隙，以及悬垂、水滴孔和打印检查。",
+    "badge": "实用指南",
+    "clearancesTitle": "内置间隙与公差",
+    "colPart": "功能 / 零件",
+    "colDefault": "默认值",
+    "colRange": "范围 / 规则",
+    "colTip": "调整建议",
+    "rulesTitle": "FDM 打印实用规则",
+    "checksTitle": "内置打印检查工具"
+  },
+  "sketch": {
+    "title": "草图模式快速指南",
+    "subtitle": "绘图工具、贝塞尔手柄、辅助线、参考底图、SVG 导入与草图快捷键。",
+    "badge": "2D → 3D",
+    "workflowTitle": "从 2D 草图到 3D 实体",
+    "toolsTitle": "草图工具",
+    "shortcutsTitle": "常用草图快捷键",
+    "colTool": "工具",
+    "colDesc": "说明",
+    "colKeys": "按键",
+    "colAction": "功能"
+  },
+  "quickstart": {
+    "title": "快速入门与课堂指南",
+    "subtitle": "面向初学者与学校的 6 步入门：基础形状、挖孔、组合、对齐、导出 STL/3MF 与简洁模式。",
+    "badge": "10 分钟做出第一个零件",
+    "stepsTitle": "6 步做出第一个零件",
+    "classroomTitle": "课堂与初学者须知",
+    "keysTitle": "最常用的 12 个入门快捷键",
+    "colKeys": "按键",
+    "colAction": "功能"
+  },
+  "hardware": {
+    "title": "标准件与尺寸参考表",
+    "subtitle": "内置标准尺寸：DIN 螺丝与垫圈、热熔螺母、轴承、NEMA-17 步进电机、接口开孔与 Gridfinity。",
+    "badge": "游标卡尺好帮手",
+    "screwsTitle": "公制螺丝孔 (DIN 912 / 7991) 与 ISO 7089 垫圈",
+    "colSize": "规格",
+    "colClearance": "通孔 Ø",
+    "colCbHead": "沉头 Ø × 深",
+    "colCsHead": "锥沉 Ø (90°)",
+    "colWasher": "垫圈外径 × 厚",
+    "insertsTitle": "热熔螺纹嵌件",
+    "colInsertHole": "底孔 Ø",
+    "colInsertDepth": "最小深度",
+    "colInsertWall": "最小壁厚",
+    "bearingsTitle": "标准轴承与 NEMA-17 步进电机",
+    "colName": "类型",
+    "colDims": "尺寸 (mm)",
+    "colNotes": "备注",
+    "portsTitle": "接口与按键开孔尺寸",
+    "colPort": "接口",
+    "colPortSize": "开孔 宽 × 高 (mm)",
+    "colPortProfile": "轮廓",
+    "systemsTitle": "模块化网格标准 (Gridfinity & NEMA-17)"
+  }
+}

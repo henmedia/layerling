@@ -364,6 +364,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "dashboard.welcomeLink": "Snelstart",
   "dashboard.facebookGroup": "Facebookgroep",
   "dashboard.logosLink": "Logo's, banners en badges downloaden",
+  "dashboard.pdfsLink": "Printbare PDF-gidsen & spiekbriefjes downloaden",
   "whatsNew.excerpt": "Dit is slechts een selectie. Een release kan meer, kleinere wijzigingen en bugfixes bevatten.",
   "whatsNew.releaseNotes": "Alle wijzigingen staan in de release notes op GitHub.",
   "palette.open": "Opdrachten zoeken (Ctrl+K)",

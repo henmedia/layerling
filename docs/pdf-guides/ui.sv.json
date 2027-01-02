@@ -1,0 +1,117 @@
+{
+  "or": "eller",
+  "continued": "{name} (forts.)",
+  "version": "Version {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Utskrivbara PDF-guider & lathundar",
+    "metaDescription": "Varje PDF genereras direkt från layerling på ditt språk. Spara offline, skriv ut 2-sidiga lathundar för skrivbordet eller dela ut i klassrummet.",
+    "claim": "Gratis 3D-CAD i webbläsaren — inget konto, inget moln",
+    "h1": "Utskrivbara PDF-guider & lathundar",
+    "intro": "Varje PDF genereras direkt från layerling på ditt språk. Spara offline, skriv ut 2-sidiga lathundar för skrivbordet eller dela ut i klassrummet.",
+    "download": "Ladda ner PDF",
+    "openEditor": "Öppna layerling",
+    "badgeAllLangs": "28 språk",
+    "cards": {
+      "shapes": {
+        "title": "Formkatalog",
+        "meta": "~125 sidor · Komplett referens",
+        "desc": "Varje form i biblioteket med ikon, standardvärden, intervall och tips."
+      },
+      "tools": {
+        "title": "Verktyg, inställningar & genvägar",
+        "meta": "~22 sidor · Komplett referens",
+        "desc": "Alla nio inställningsdelar, gemensamma egenskaper, verktyg och kortkommandon."
+      },
+      "cheatsheet": {
+        "title": "Genvägs- & mus-lathund",
+        "meta": "2 sidor · Skrivbordskort",
+        "desc": "De viktigaste kortkommandona, mushjulstrick och skissgenvägar på ett dubbelsidigt ark."
+      },
+      "3dprint": {
+        "title": "3D-utskrift & spel-guide",
+        "meta": "2 sidor · Praktisk guide",
+        "desc": "Inbyggda spel för gängor, gångjärn, laxstjärtar, kullager och magneter samt utskriftskontroll."
+      },
+      "sketch": {
+        "title": "Snabbguide för skissläge",
+        "meta": "2–3 sidor · 2D till 3D",
+        "desc": "Ritverktyg, Bézier-handtag, hjälplinjer, referensbild, SVG-import och skissgenvägar."
+      },
+      "quickstart": {
+        "title": "Snabbstart & klassrumsguide",
+        "meta": "2 sidor · Första delen på 10 min",
+        "desc": "Steg för steg för nybörjare och skolor: grundformer, hål, gruppera, rikta in, STL/3MF och Enkelt läge."
+      },
+      "hardware": {
+        "title": "Normdelar & måttreferens",
+        "meta": "3–4 sidor · För skjutmåttet",
+        "desc": "Inbyggda mått: DIN-skruvar och brickor, värmeisättningsmuttrar, lager, NEMA-17, portar och Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Genvägs- & mus-lathund",
+    "subtitle": "De viktigaste kortkommandona, mushjulstrick och skissgenvägar på ett dubbelsidigt ark.",
+    "badge": "Skrivbordskort",
+    "mouseTitle": "Mus, mushjul & sifferfält"
+  },
+  "3dprint": {
+    "title": "3D-utskrift & spel-guide",
+    "subtitle": "Inbyggda spel för gängor, gångjärn, laxstjärtar, kullager och magneter samt utskriftskontroll.",
+    "badge": "Praktisk guide",
+    "clearancesTitle": "Inbyggda spel & toleranser",
+    "colPart": "Funktion / del",
+    "colDefault": "Standard",
+    "colRange": "Intervall / regel",
+    "colTip": "När justera",
+    "rulesTitle": "Praktiska regler för FDM-utskrift",
+    "checksTitle": "Inbyggda kontrollverktyg"
+  },
+  "sketch": {
+    "title": "Snabbguide för skissläge",
+    "subtitle": "Ritverktyg, Bézier-handtag, hjälplinjer, referensbild, SVG-import och skissgenvägar.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Från 2D-skiss till 3D-kropp",
+    "toolsTitle": "Skissverktyg",
+    "shortcutsTitle": "Viktiga skissgenvägar",
+    "colTool": "Verktyg",
+    "colDesc": "Vad den gör",
+    "colKeys": "Tangenter",
+    "colAction": "Åtgärd"
+  },
+  "quickstart": {
+    "title": "Snabbstart & klassrumsguide",
+    "subtitle": "Steg för steg för nybörjare och skolor: grundformer, hål, gruppera, rikta in, STL/3MF och Enkelt läge.",
+    "badge": "Första delen på 10 min",
+    "stepsTitle": "Första delen i 6 steg",
+    "classroomTitle": "Bra att veta för skola & nybörjare",
+    "keysTitle": "De 12 viktigaste startgenvägarna",
+    "colKeys": "Tangenter",
+    "colAction": "Åtgärd"
+  },
+  "hardware": {
+    "title": "Normdelar & måttreferens",
+    "subtitle": "Inbyggda mått: DIN-skruvar och brickor, värmeisättningsmuttrar, lager, NEMA-17, portar och Gridfinity.",
+    "badge": "För skjutmåttet",
+    "screwsTitle": "Metriska skruvhål (DIN 912 / 7991) & brickor ISO 7089",
+    "colSize": "Storlek",
+    "colClearance": "Genomlopp Ø",
+    "colCbHead": "Försänkning Ø × djup",
+    "colCsHead": "Konisk Ø (90°)",
+    "colWasher": "Bricka ytter × tjockl.",
+    "insertsTitle": "Värmeisättningsmuttrar",
+    "colInsertHole": "Hål Ø",
+    "colInsertDepth": "Min. djup",
+    "colInsertWall": "Min. vägg",
+    "bearingsTitle": "Standardlager & NEMA-17 stegmotorer",
+    "colName": "Typ",
+    "colDims": "Mått (mm)",
+    "colNotes": "Noteringar",
+    "portsTitle": "Urtag för kontakter & knappar",
+    "colPort": "Port",
+    "colPortSize": "Urtag B × H (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modulära rutnät (Gridfinity & NEMA-17)"
+  }
+}

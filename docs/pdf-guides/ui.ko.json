@@ -1,0 +1,117 @@
+{
+  "or": "또는",
+  "continued": "{name} (계속)",
+  "version": "버전 {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — 인쇄용 PDF 가이드 및 요약표",
+    "metaDescription": "모든 PDF는 layerling 코드에서 한국어로 직접 생성됩니다. 오프라인 보관, 책상 옆 양면 요약표 출력, 학교 수업 배포에 활용하세요.",
+    "claim": "계정과 클라우드 없이 브라우저에서 쓰는 무료 3D CAD",
+    "h1": "인쇄용 PDF 가이드 및 요약표",
+    "intro": "모든 PDF는 layerling 코드에서 한국어로 직접 생성됩니다. 오프라인 보관, 책상 옆 양면 요약표 출력, 학교 수업 배포에 활용하세요.",
+    "download": "PDF 다운로드",
+    "openEditor": "layerling 열기",
+    "badgeAllLangs": "28개 언어",
+    "cards": {
+      "shapes": {
+        "title": "도형 카탈로그",
+        "meta": "약 125쪽 · 전체 참고서",
+        "desc": "라이브러리의 모든 도형 아이콘, 기본값, 범위 및 팁을 정리했습니다."
+      },
+      "tools": {
+        "title": "도구, 설정 및 단축키",
+        "meta": "약 22쪽 · 전체 참고서",
+        "desc": "작업 공간 설정 9개 영역, 공통 속성 카드, 3D/보기/스케치 도구 및 전체 단축키."
+      },
+      "cheatsheet": {
+        "title": "단축키 및 마우스 요약표",
+        "meta": "2쪽 · 데스크 카드",
+        "desc": "핵심 키보드 단축키, 마우스 휠 팁, 스케치 단축키를 양면 1장에 담았습니다."
+      },
+      "3dprint": {
+        "title": "3D 프린팅 및 공차 가이드",
+        "meta": "2쪽 · 실전 가이드",
+        "desc": "나사, 경첩, 도브테일, 베어링, 자석의 기본 공차와 오버행·출력 검사 가이드."
+      },
+      "sketch": {
+        "title": "스케치 모드 빠른 가이드",
+        "meta": "2–3쪽 · 2D에서 3D로",
+        "desc": "그리기 도구, 베지어 핸들, 보조선, 참고 이미지, SVG 가져오기 및 스케치 단축키."
+      },
+      "quickstart": {
+        "title": "빠른 시작 및 수업 가이드",
+        "meta": "2쪽 · 10분 만에 첫 부품",
+        "desc": "초보자와 학교를 위한 6단계 입문: 기본 도형, 구멍, 그룹화, 정렬, STL/3MF 내보내기, 간편 모드."
+      },
+      "hardware": {
+        "title": "규격 부품 및 치수 참고표",
+        "meta": "3–4쪽 · 캘리퍼스 옆 참고표",
+        "desc": "DIN 나사·와셔, 히트셋 인서트, 베어링, NEMA-17 모터, 포트 컷아웃, Gridfinity 규격."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "단축키 및 마우스 요약표",
+    "subtitle": "핵심 키보드 단축키, 마우스 휠 팁, 스케치 단축키를 양면 1장에 담았습니다.",
+    "badge": "데스크 카드",
+    "mouseTitle": "마우스, 휠 및 숫자 입력"
+  },
+  "3dprint": {
+    "title": "3D 프린팅 및 공차 가이드",
+    "subtitle": "나사, 경첩, 도브테일, 베어링, 자석의 기본 공차와 오버행·출력 검사 가이드.",
+    "badge": "실전 가이드",
+    "clearancesTitle": "기본 공차 및 여유값",
+    "colPart": "기능 / 부품",
+    "colDefault": "기본값",
+    "colRange": "범위 / 규칙",
+    "colTip": "조정 팁",
+    "rulesTitle": "FDM 출력을 위한 실전 규칙",
+    "checksTitle": "내장 출력 검사 도구"
+  },
+  "sketch": {
+    "title": "스케치 모드 빠른 가이드",
+    "subtitle": "그리기 도구, 베지어 핸들, 보조선, 참고 이미지, SVG 가져오기 및 스케치 단축키.",
+    "badge": "2D → 3D",
+    "workflowTitle": "2D 스케치에서 3D 모델로",
+    "toolsTitle": "스케치 도구",
+    "shortcutsTitle": "핵심 스케치 단축키",
+    "colTool": "도구",
+    "colDesc": "설명",
+    "colKeys": "키",
+    "colAction": "동작"
+  },
+  "quickstart": {
+    "title": "빠른 시작 및 수업 가이드",
+    "subtitle": "초보자와 학교를 위한 6단계 입문: 기본 도형, 구멍, 그룹화, 정렬, STL/3MF 내보내기, 간편 모드.",
+    "badge": "10분 만에 첫 부품",
+    "stepsTitle": "6단계로 첫 부품 만들기",
+    "classroomTitle": "학교 및 초보자를 위한 팁",
+    "keysTitle": "필수 시작 단축키 12가지",
+    "colKeys": "키",
+    "colAction": "동작"
+  },
+  "hardware": {
+    "title": "규격 부품 및 치수 참고표",
+    "subtitle": "DIN 나사·와셔, 히트셋 인서트, 베어링, NEMA-17 모터, 포트 컷아웃, Gridfinity 규격.",
+    "badge": "캘리퍼스 옆 참고표",
+    "screwsTitle": "미터 나사 구멍 (DIN 912 / 7991) 및 ISO 7089 와셔",
+    "colSize": "규격",
+    "colClearance": "관통 Ø",
+    "colCbHead": "카운터보어 Ø × 깊이",
+    "colCsHead": "카운터싱크 Ø (90°)",
+    "colWasher": "와셔 외경 × 두께",
+    "insertsTitle": "히트셋 인서트 너트",
+    "colInsertHole": "구멍 Ø",
+    "colInsertDepth": "최소 깊이",
+    "colInsertWall": "최소 벽두께",
+    "bearingsTitle": "표준 베어링 및 NEMA-17 스텝모터",
+    "colName": "종류",
+    "colDims": "치수 (mm)",
+    "colNotes": "비고",
+    "portsTitle": "커넥터 및 버튼 컷아웃",
+    "colPort": "포트",
+    "colPortSize": "컷아웃 너비 × 높이 (mm)",
+    "colPortProfile": "형태",
+    "systemsTitle": "모듈러 규격 (Gridfinity 및 NEMA-17)"
+  }
+}

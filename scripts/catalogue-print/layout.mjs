@@ -65,20 +65,21 @@ const el = (tag, className, html) => { const node = document.createElement(tag);
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const s = data.strings;
 const say = (key, values = {}) => s[key].replace(/\\{(\\w+)\\}/g, (match, name) => (name in values ? values[name] : match));
+const hasCover = Boolean(document.querySelector(".page.cover"));
 const pages = [];
 let area = null;
 function newPage(label) {
   const page = el("div", "page");
   area = el("div", "area");
   page.append(area);
-  const number = pages.length + 2;
+  const number = pages.length + (hasCover ? 2 : 1);
   page.append(el("div", "foot", "<span><bdi>layerling " + esc(data.version) + "</bdi> · " + esc(s.title) + "</span><span>" + esc(label || "") + " · " + number + "</span>"));
   document.body.append(page);
   pages.push(page);
   return number;
 }
 const fits = () => area.scrollHeight <= area.clientHeight + 0.5;
-const pageNumber = () => pages.length + 1;
+const pageNumber = () => document.querySelectorAll(".page").length;
 const isolated = (text, kind) => '<bdi' + (kind === "number" || kind === "ltr" ? ' dir="ltr"' : "") + ">" + esc(text) + "</bdi>";
 function renderHowToPages() {
   const start = () => newPage(s.howToPage);
@@ -95,7 +96,7 @@ function finalizeDocument() {
   const tooFull = pages.filter((page) => { const node = page.querySelector(".area"); return node.scrollHeight > node.clientHeight + 0.5; }).map((page) => page.querySelector(".foot").textContent).join("; ") || "0";
   document.title = "layerling " + data.version + " · " + s.title;
   document.body.dataset.overflow = String(tooFull);
-  document.body.dataset.pages = String(pages.length + 1);
+  document.body.dataset.pages = String(pages.length + (hasCover ? 1 : 0));
 }
 `;
 

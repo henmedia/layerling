@@ -1,0 +1,117 @@
+{
+  "or": "eller",
+  "continued": "{name} (forts.)",
+  "version": "Versjon {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Utskrivbare PDF-guider & jukselapper",
+    "metaDescription": "Hver PDF lages direkte fra layerling på ditt språk. Lagre dem frakoblet, skriv ut 2-siders kort til pulten eller del dem ut i klasserommet.",
+    "claim": "Gratis 3D-CAD i nettleseren — ingen konto, ingen sky",
+    "h1": "Utskrivbare PDF-guider & jukselapper",
+    "intro": "Hver PDF lages direkte fra layerling på ditt språk. Lagre dem frakoblet, skriv ut 2-siders kort til pulten eller del dem ut i klasserommet.",
+    "download": "Last ned PDF",
+    "openEditor": "Åpne layerling",
+    "badgeAllLangs": "28 språk",
+    "cards": {
+      "shapes": {
+        "title": "Formkatalog",
+        "meta": "~125 sider · Full referanse",
+        "desc": "Hver form i biblioteket med ikon, standardverdier, områder og tips."
+      },
+      "tools": {
+        "title": "Verktøy, innstillinger & snarveier",
+        "meta": "~22 sider · Full referanse",
+        "desc": "Alle ni innstillingsområder, felles egenskaper, verktøy og snarveier."
+      },
+      "cheatsheet": {
+        "title": "Snarvei- & mus-jukselapp",
+        "meta": "2 sider · Skrivebordskort",
+        "desc": "De viktigste tastatursnarveiene, musehjulstriks og skissesnarveier på ett tosidig ark."
+      },
+      "3dprint": {
+        "title": "3D-utskrift & klaring-guide",
+        "meta": "2 sider · Praktisk guide",
+        "desc": "Innebygde klaringer for gjenger, hengsler, svalehaler, kulelager og magneter."
+      },
+      "sketch": {
+        "title": "Hurtigguide for skissemodus",
+        "meta": "2–3 sider · 2D til 3D",
+        "desc": "Tegneverktøy, Bézier-håndtak, hjelpelinjer, referansebilde, SVG-import og skissesnarveier."
+      },
+      "quickstart": {
+        "title": "Hurtigstart & klasseromsguide",
+        "meta": "2 sider · Første del på 10 min",
+        "desc": "Steg for steg for nybegynnere og skoler: grunnformer, hull, gruppere, justere, STL/3MF og Enkel modus."
+      },
+      "hardware": {
+        "title": "Normdeler & målreferanse",
+        "meta": "3–4 sider · Til skyvelæret",
+        "desc": "Innebygde mål: DIN-skruer og skiver, gjengeinnsatser, lager, NEMA-17, porter og Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Snarvei- & mus-jukselapp",
+    "subtitle": "De viktigste tastatursnarveiene, musehjulstriks og skissesnarveier på ett tosidig ark.",
+    "badge": "Skrivebordskort",
+    "mouseTitle": "Mus, musehjul & tallfelt"
+  },
+  "3dprint": {
+    "title": "3D-utskrift & klaring-guide",
+    "subtitle": "Innebygde klaringer for gjenger, hengsler, svalehaler, kulelager og magneter.",
+    "badge": "Praktisk guide",
+    "clearancesTitle": "Innebygde klaringer & toleranser",
+    "colPart": "Funksjon / del",
+    "colDefault": "Standard",
+    "colRange": "Område / regel",
+    "colTip": "Når justere",
+    "rulesTitle": "Praktiske regler for FDM-utskrift",
+    "checksTitle": "Innebygde kontrollverktøy"
+  },
+  "sketch": {
+    "title": "Hurtigguide for skissemodus",
+    "subtitle": "Tegneverktøy, Bézier-håndtak, hjelpelinjer, referansebilde, SVG-import og skissesnarveier.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Fra 2D-skisse til 3D-kropp",
+    "toolsTitle": "Skisseverktøy",
+    "shortcutsTitle": "Viktige skissesnarveier",
+    "colTool": "Verktøy",
+    "colDesc": "Hva den gjør",
+    "colKeys": "Taster",
+    "colAction": "Handling"
+  },
+  "quickstart": {
+    "title": "Hurtigstart & klasseromsguide",
+    "subtitle": "Steg for steg for nybegynnere og skoler: grunnformer, hull, gruppere, justere, STL/3MF og Enkel modus.",
+    "badge": "Første del på 10 min",
+    "stepsTitle": "Første del i 6 steg",
+    "classroomTitle": "Nyttig for skoler & nybegynnere",
+    "keysTitle": "De 12 viktigste startsnarveiene",
+    "colKeys": "Taster",
+    "colAction": "Handling"
+  },
+  "hardware": {
+    "title": "Normdeler & målreferanse",
+    "subtitle": "Innebygde mål: DIN-skruer og skiver, gjengeinnsatser, lager, NEMA-17, porter og Gridfinity.",
+    "badge": "Til skyvelæret",
+    "screwsTitle": "Metriske skruehull (DIN 912 / 7991) & skiver ISO 7089",
+    "colSize": "Størrelse",
+    "colClearance": "Gjennomgang Ø",
+    "colCbHead": "Forboring Ø × dybde",
+    "colCsHead": "Forsenkning Ø (90°)",
+    "colWasher": "Skive utv. × tykk.",
+    "insertsTitle": "Smelte-gjengeinnsatser",
+    "colInsertHole": "Hull Ø",
+    "colInsertDepth": "Min. dybde",
+    "colInsertWall": "Min. vegg",
+    "bearingsTitle": "Standardlager & NEMA-17 stegmotorer",
+    "colName": "Type",
+    "colDims": "Mål (mm)",
+    "colNotes": "Notater",
+    "portsTitle": "Utsparinger for kontakter & knapper",
+    "colPort": "Port",
+    "colPortSize": "Utsparing B × H (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modulære rutenett (Gridfinity & NEMA-17)"
+  }
+}

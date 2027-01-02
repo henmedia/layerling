@@ -365,6 +365,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "クイックガイド",
   "dashboard.facebookGroup": "Facebook グループ",
   "dashboard.logosLink": "ロゴ・バナー・バッジをダウンロード",
+  "dashboard.pdfsLink": "印刷用PDFガイド・早見表をダウンロード",
   "whatsNew.excerpt": "ここにあるのは一部だけです。リリースには、ほかにも小さな変更やバグ修正があることがあります。",
   "whatsNew.releaseNotes": "すべての変更は、GitHubのリリースノートにあります。",
   "palette.open": "コマンドを検索（Ctrl+K）",

@@ -355,6 +355,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "Hitri vodnik",
   "dashboard.facebookGroup": "Skupina na Facebooku",
   "dashboard.logosLink": "Prenos logotipov, pasic in značk",
+  "dashboard.pdfsLink": "Prenesi priročnike PDF in plonklistke",
   "whatsNew.excerpt": "To je le izbor. Izdaja lahko vsebuje še druge, manjše spremembe in popravke napak.",
   "whatsNew.releaseNotes": "Vse spremembe so v opombah ob izdaji na GitHubu.",
   "palette.open": "Išči ukaze (Ctrl+K)",

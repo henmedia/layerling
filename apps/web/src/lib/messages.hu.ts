@@ -363,6 +363,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "Gyors útmutató",
   "dashboard.facebookGroup": "Facebook-csoport",
   "dashboard.logosLink": "Logók, bannerek és jelvények letöltése",
+  "dashboard.pdfsLink": "Nyomtatható PDF útmutatók és puskák letöltése",
   "whatsNew.excerpt": "Ez csak egy válogatás. Egy kiadás további, kisebb változtatásokat és hibajavításokat is tartalmazhat.",
   "whatsNew.releaseNotes": "Minden változás a GitHubon, a kiadási jegyzetekben található.",
   "palette.open": "Parancsok keresése (Ctrl+K)",

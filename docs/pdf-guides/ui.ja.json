@@ -1,0 +1,117 @@
+{
+  "or": "または",
+  "continued": "{name}（続き）",
+  "version": "バージョン {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — 印刷用 PDF ガイド・早見表",
+    "metaDescription": "すべての PDF は layerling の最新コードから日本語で直接生成されます。オフライン保存やデスク横の2ページ早見表、授業・ワークショップでの配布にご活用ください。",
+    "claim": "アカウント不要・クラウド不要の無料ブラウザー 3D CAD",
+    "h1": "印刷用 PDF ガイド・早見表",
+    "intro": "すべての PDF は layerling の最新コードから日本語で直接生成されます。オフライン保存やデスク横の2ページ早見表、授業・ワークショップでの配布にご活用ください。",
+    "download": "PDF をダウンロード",
+    "openEditor": "layerling を開く",
+    "badgeAllLangs": "28 言語",
+    "cards": {
+      "shapes": {
+        "title": "シェイプカタログ",
+        "meta": "約125ページ · 完全リファレンス",
+        "desc": "ライブラリの全シェイプをアイコン・初期値・範囲・ヒント付きで網羅。"
+      },
+      "tools": {
+        "title": "ツール・設定・ショートカット一覧",
+        "meta": "約22ページ · 完全リファレンス",
+        "desc": "作業スペース設定の全9領域、共通プロパティ、3D/表示/スケッチツールと全ショートカット。"
+      },
+      "cheatsheet": {
+        "title": "ショートカット＆マウス早見表",
+        "meta": "2ページ · デスクカード",
+        "desc": "主要なショートカット、マウスホイール操作、スケッチキーを両面1枚に凝縮。"
+      },
+      "3dprint": {
+        "title": "3Dプリント＆クリアランスガイド",
+        "meta": "2ページ · 実践ガイド",
+        "desc": "ねじ・ヒンジ・アリ溝・ベアリング・磁石の標準クリアランスやオーバーハング・印刷チェック。"
+      },
+      "sketch": {
+        "title": "スケッチモードクイックガイド",
+        "meta": "2–3ページ · 2Dから3Dへ",
+        "desc": "描画ツール、ベジェハンドル、補助線、下絵画像、SVG読み込みとスケッチショートカット。"
+      },
+      "quickstart": {
+        "title": "クイックスタート＆授業ガイド",
+        "meta": "2ページ · 10分で最初のパーツ",
+        "desc": "初心者・学校向け6ステップ入門：基本図形、穴、グループ化、整列、STL/3MF出力、シンプルモード。"
+      },
+      "hardware": {
+        "title": "ねじ・規格寸法リファレンス",
+        "meta": "3–4ページ · ノギスのお供",
+        "desc": "DINねじ・ワッシャー、インサートナット、ベアリング、NEMA-17、コネクタ開口、Gridfinity寸法。"
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "ショートカット＆マウス早見表",
+    "subtitle": "主要なショートカット、マウスホイール操作、スケッチキーを両面1枚に凝縮。",
+    "badge": "デスクカード",
+    "mouseTitle": "マウス・ホイール・数値入力"
+  },
+  "3dprint": {
+    "title": "3Dプリント＆クリアランスガイド",
+    "subtitle": "ねじ・ヒンジ・アリ溝・ベアリング・磁石の標準クリアランスやオーバーハング・印刷チェック。",
+    "badge": "実践ガイド",
+    "clearancesTitle": "標準クリアランスと公差",
+    "colPart": "機能 / パーツ",
+    "colDefault": "初期値",
+    "colRange": "範囲 / ルール",
+    "colTip": "調整の目安",
+    "rulesTitle": "FDMプリントの実践ルール",
+    "checksTitle": "内蔵チェックツール"
+  },
+  "sketch": {
+    "title": "スケッチモードクイックガイド",
+    "subtitle": "描画ツール、ベジェハンドル、補助線、下絵画像、SVG読み込みとスケッチショートカット。",
+    "badge": "2D → 3D",
+    "workflowTitle": "2Dスケッチから3Dボディへ",
+    "toolsTitle": "スケッチツール",
+    "shortcutsTitle": "主なスケッチショートカット",
+    "colTool": "ツール",
+    "colDesc": "説明",
+    "colKeys": "キー",
+    "colAction": "動作"
+  },
+  "quickstart": {
+    "title": "クイックスタート＆授業ガイド",
+    "subtitle": "初心者・学校向け6ステップ入門：基本図形、穴、グループ化、整列、STL/3MF出力、シンプルモード。",
+    "badge": "10分で最初のパーツ",
+    "stepsTitle": "6ステップで最初のパーツ",
+    "classroomTitle": "学校・初心者向けポイント",
+    "keysTitle": "最初に覚える12のショートカット",
+    "colKeys": "キー",
+    "colAction": "動作"
+  },
+  "hardware": {
+    "title": "ねじ・規格寸法リファレンス",
+    "subtitle": "DINねじ・ワッシャー、インサートナット、ベアリング、NEMA-17、コネクタ開口、Gridfinity寸法。",
+    "badge": "ノギスのお供",
+    "screwsTitle": "メートルねじ穴 (DIN 912 / 7991) と ISO 7089 ワッシャー",
+    "colSize": "サイズ",
+    "colClearance": "通し穴 Ø",
+    "colCbHead": "ザグリ Ø × 深さ",
+    "colCsHead": "皿穴 Ø (90°)",
+    "colWasher": "ワッシャー外径 × 厚み",
+    "insertsTitle": "ヒートセットインサートナット",
+    "colInsertHole": "下穴 Ø",
+    "colInsertDepth": "最小深さ",
+    "colInsertWall": "最小壁厚",
+    "bearingsTitle": "標準ベアリング＆NEMA-17ステッピングモーター",
+    "colName": "種類",
+    "colDims": "寸法 (mm)",
+    "colNotes": "備考",
+    "portsTitle": "コネクタ・ボタン開口寸法",
+    "colPort": "ポート",
+    "colPortSize": "開口 幅 × 高さ (mm)",
+    "colPortProfile": "形状",
+    "systemsTitle": "モジュラー規格 (Gridfinity & NEMA-17)"
+  }
+}

@@ -1,0 +1,249 @@
+{
+  "or": "ou",
+  "continued": "{name} (suite)",
+  "version": "Version {version}",
+  "macNote": "Mac / iPad : ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling PDF & guides imprimables",
+    "metaDescription": "Chaque PDF est généré directement depuis le code de layerling dans votre langue. Idéal hors ligne, en fiche recto-verso près du clavier ou en classe.",
+    "claim": "CAO 3D gratuite dans le navigateur — sans compte, sans cloud",
+    "h1": "Guides PDF et aide-mémoire à imprimer",
+    "intro": "Chaque PDF est généré directement depuis le code de layerling dans votre langue. Idéal hors ligne, en fiche recto-verso près du clavier ou en classe.",
+    "download": "Télécharger le PDF",
+    "openEditor": "Ouvrir layerling",
+    "badgeAllLangs": "28 langues",
+    "cards": {
+      "shapes": {
+        "title": "Catalogue des formes",
+        "meta": "~125 pages · Référence complète",
+        "desc": "Chaque forme de la bibliothèque avec icône, valeurs par défaut, plages et conseils — directement depuis Propriétés."
+      },
+      "tools": {
+        "title": "Outils, réglages et raccourcis",
+        "meta": "~22 pages · Référence complète",
+        "desc": "Les neuf sections des réglages, cartes de propriétés, outils 3D/vue/esquisse et tous les raccourcis."
+      },
+      "cheatsheet": {
+        "title": "Aide-mémoire raccourcis & souris",
+        "meta": "2 pages · Fiche bureau",
+        "desc": "Les raccourcis essentiels, gestes de molette et touches d’esquisse sur une feuille recto-verso."
+      },
+      "3dprint": {
+        "title": "Guide impression 3D & jeux",
+        "meta": "2 pages · Guide pratique",
+        "desc": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus porte-à-faux et vérification."
+      },
+      "sketch": {
+        "title": "Guide rapide du mode esquisse",
+        "meta": "2–3 pages · 2D vers 3D",
+        "desc": "Outils de dessin, poignées de Bézier, lignes de construction, image modèle, import SVG et raccourcis d’esquisse."
+      },
+      "quickstart": {
+        "title": "Démarrage rapide & classe",
+        "meta": "2 pages · Première pièce en 10 min",
+        "desc": "Pas à pas pour débutants et écoles : formes de base, perçages, groupage, alignement, export STL/3MF et mode simple."
+      },
+      "hardware": {
+        "title": "Référence visserie & normes",
+        "meta": "3–4 pages · Pour pied à coulisse",
+        "desc": "Cotes intégrées : vis DIN et rondelles, inserts filetés, roulements, moteurs NEMA-17, ports et Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Aide-mémoire raccourcis & souris",
+    "subtitle": "Les raccourcis essentiels, gestes de molette et touches d’esquisse sur une feuille recto-verso.",
+    "badge": "Fiche bureau",
+    "mouseTitle": "Souris, molette & champs numériques",
+    "mouseRows": [
+      [
+        "Glisser + Maj",
+        "Déplacer sur un axe · Redimensionner en gardant les proportions · Rotation par pas de 11,25° / 45°"
+      ],
+      [
+        "Glisser + Alt",
+        "Glisser une copie · Redimensionner autour du centre · Suspendre l’aimantation"
+      ],
+      [
+        "J + Glisser / Flèches",
+        "Déplacer selon les axes propres de la forme inclinée"
+      ],
+      [
+        "Molette dans un champ",
+        "Incrément du champ (Maj plus grand · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formules dans un champ",
+        "Calculs comme (40+2)/2, pourcentages comme 50% ou unités comme 5/8 in"
+      ],
+      [
+        "Maj+Entrée / Alt+Entrée",
+        "Mettre à l’échelle les trois axes / grandir autour du centre"
+      ]
+    ]
+  },
+  "3dprint": {
+    "title": "Guide impression 3D & jeux",
+    "subtitle": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus porte-à-faux et vérification.",
+    "badge": "Impression 3D",
+    "clearancesTitle": "Jeux & tolérances intégrés",
+    "colPart": "Fonction / pièce",
+    "colDefault": "Défaut",
+    "colRange": "Plage / règle",
+    "colTip": "Quand ajuster ?",
+    "clearanceTips": {
+      "thread": "Jeu XY entre filetage mâle et femelle. 0,25 mm pour un ajustement serré, 0,5 mm sur imprimante plus ancienne.",
+      "hinge": "Jeu autour de l’axe des charnières imprimées d’un bloc. 0,4 mm se libère proprement en FDM.",
+      "bearing": "Jeu radial entre les bagues d’un roulement imprimé. Augmenter légèrement si les bagues collent.",
+      "dovetail": "Ajouté de chaque côté en mode Perçage pour que la pièce coulissante s’emboîte.",
+      "gridfinity": "Jeu standard de 0,25 mm sur la grille 42 mm ; paroi par défaut 0,95 mm.",
+      "magnet": "Ajoute 0,2 mm de profondeur et 1 mm de puits de colle ; ajuster le jeu selon le montage.",
+      "overhang": "Les faces plus inclinées que cet angle sont signalées dans Vérification d’impression."
+    },
+    "rulesTitle": "Règles pratiques pour l’impression FDM",
+    "rules": [
+      [
+        "Trous horizontaux : goutte d’eau",
+        "Un trou rond horizontal s’affaisse au sommet. Utilisez la forme Goutte d’eau (toit à 45°) sans supports."
+      ],
+      [
+        "Poser à plat & sur la plaque",
+        "Appuyez sur D pour poser un objet flottant, ou utilisez Poser à plat sur une face."
+      ],
+      [
+        "Pièces inclinées : nervure de support",
+        "À 45°, une fine nervure détachable suffit souvent à stabiliser la pièce sans supports complets."
+      ],
+      [
+        "Vérifier avant le tranchage",
+        "Utilisez Vérifier le jeu, Vérification d’impression et Analyse d’impression couche par couche."
+      ]
+    ],
+    "checksTitle": "Outils de vérification intégrés"
+  },
+  "sketch": {
+    "title": "Guide rapide du mode esquisse",
+    "subtitle": "Outils de dessin, poignées de Bézier, lignes de construction, image modèle, import SVG et raccourcis d’esquisse.",
+    "badge": "2D vers 3D",
+    "workflowTitle": "De l’esquisse 2D au solide 3D",
+    "workflow": [
+      [
+        "1. Démarrer une esquisse",
+        "Choisissez Extruder, Révolution ou Balayage, ou cliquez Esquisse depuis une face sur une face plane."
+      ],
+      [
+        "2. Dessiner et affiner",
+        "Ligne, Arc, Courbe de Bézier, Courbe lisse ou formes d’esquisse. Ligne de construction (6) et depuis le milieu (7)."
+      ],
+      [
+        "3. Calquer ou importer",
+        "Ajouter une image comme gabarit calibré ou Importer SVG à l’échelle 1:1."
+      ],
+      [
+        "4. Construire et modifier",
+        "Terminer l’esquisse crée le volume 3D. Double-cliquez ensuite sur la pièce pour rouvrir l’esquisse."
+      ]
+    ],
+    "toolsTitle": "Outils d’esquisse",
+    "shortcutsTitle": "Raccourcis essentiels d’esquisse",
+    "colTool": "Outil",
+    "colDesc": "Ce qu’il fait",
+    "colKeys": "Touches",
+    "colAction": "Action"
+  },
+  "quickstart": {
+    "title": "Démarrage rapide & classe",
+    "subtitle": "Pas à pas pour débutants et écoles : formes de base, perçages, groupage, alignement, export STL/3MF et mode simple.",
+    "badge": "Débutants & écoles",
+    "stepsTitle": "Première pièce en 6 étapes",
+    "steps": [
+      [
+        "1. Placer une forme",
+        "Glissez un Pavé ou Cylindre sur le plateau. Ajustez avec les poignées ou saisissez les millimètres exacts."
+      ],
+      [
+        "2. Créer un perçage",
+        "Ajoutez une seconde forme, appuyez sur H pour la passer en Perçage et placez-la."
+      ],
+      [
+        "3. Aligner avec précision",
+        "Sélectionnez les deux formes, appuyez sur L (Aligner) et cliquez sur les points centraux."
+      ],
+      [
+        "4. Grouper en un solide",
+        "Appuyez sur Ctrl+G (Grouper) : le perçage découpe la matière. Double-cliquez pour modifier ensuite."
+      ],
+      [
+        "5. Arrondir ou ajouter du texte",
+        "Appuyez sur B (Congé) ou Maj+B (Chanfrein), ou ajoutez du Texte en relief ou en creux."
+      ],
+      [
+        "6. Exporter pour imprimer",
+        "Appuyez sur Ctrl+E, choisissez STL ou 3MF et ouvrez le fichier dans votre trancheur."
+      ]
+    ],
+    "classroomTitle": "Bon à savoir pour l’école et les débutants",
+    "classroom": [
+      [
+        "Sans compte, hors ligne",
+        "Les projets restent localement dans le navigateur ou en fichier .lyl — rien n’est envoyé dans le cloud."
+      ],
+      [
+        "Mode simple pour les plus jeunes",
+        "Dans Réglages → Apparence : liste courte de formes, grands boutons et page d’accueil sans liens externes."
+      ],
+      [
+        "Calculatrice dans chaque champ",
+        "Tapez (40+2)/2, 50% ou 5/8 in. Ctrl+Z annule à tout moment et Historique permet de revenir en arrière."
+      ],
+      [
+        "Filets de sécurité intégrés",
+        "Sauvegardes automatiques en arrière-plan et Vérification d’impression avant l’export."
+      ]
+    ],
+    "keysTitle": "Les 12 raccourcis de départ",
+    "colKeys": "Touches",
+    "colAction": "Action"
+  },
+  "hardware": {
+    "title": "Référence visserie & normes",
+    "subtitle": "Cotes intégrées : vis DIN et rondelles, inserts filetés, roulements, moteurs NEMA-17, ports et Gridfinity.",
+    "badge": "Normes",
+    "screwsTitle": "Trous de vis métriques (DIN 912 / DIN 7991) & rondelles ISO 7089",
+    "colSize": "Taille",
+    "colClearance": "Passage Ø",
+    "colCbHead": "Lamage Ø × prof.",
+    "colCsHead": "Fraisage Ø (90°)",
+    "colWasher": "Rondelle ext. × ép.",
+    "insertsTitle": "Inserts filetés à chaud",
+    "colInsertHole": "Perçage Ø",
+    "colInsertDepth": "Prof. min.",
+    "colInsertWall": "Paroi min.",
+    "bearingsTitle": "Roulements standard & moteurs NEMA-17",
+    "colName": "Type",
+    "colDims": "Dimensions (mm)",
+    "colNotes": "Notes",
+    "portsTitle": "Découpes de connecteurs & boutons",
+    "colPort": "Port",
+    "colPortSize": "Découpe L × H (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Systèmes modulaires (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Grille Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Jeu 0,25 mm · paroi 0,95 mm · fond 1,2 mm"
+      ],
+      [
+        "Aimants Gridfinity",
+        "Ø 6 × 2 mm (13 mm du coin)",
+        "Logements d’aimants optionnels"
+      ],
+      [
+        "Bride NEMA-17",
+        "42,3 × 42,3 mm · entraxe 31 mm (M3)",
+        "Centrage Ø 22 mm · arbre Ø 5 mm · longueurs 20/34/40/48/60 mm"
+      ]
+    ]
+  }
+}

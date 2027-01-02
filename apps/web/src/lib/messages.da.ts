@@ -2380,6 +2380,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "Kort guide",
   "dashboard.facebookGroup": "Facebook-gruppe",
   "dashboard.logosLink": "Hent logoer, bannere og badges",
+  "dashboard.pdfsLink": "Download PDF-vejledninger og oversigter",
   "whatsNew.excerpt": "Dette er kun et udpluk. En udgivelse kan indeholde flere, mindre ændringer og fejlrettelser.",
   "whatsNew.releaseNotes": "Alle ændringer står i udgivelsesnoterne på GitHub.",
   "palette.open": "Søg efter kommandoer (Ctrl+K)",

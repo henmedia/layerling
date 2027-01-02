@@ -1,0 +1,117 @@
+{
+  "or": "veya",
+  "continued": "{name} (devam)",
+  "version": "Sürüm {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Yazdırılabilir PDF Kılavuzları ve Özetler",
+    "metaDescription": "Her PDF doğrudan layerling’den kendi dilinizde oluşturulur. Çevrimdışı saklayın, 2 sayfalık özetleri masanıza yazdırın veya sınıfta dağıtın.",
+    "claim": "Tarayıcıda ücretsiz 3B CAD — hesap yok, bulut yok",
+    "h1": "Yazdırılabilir PDF Kılavuzları ve Özetler",
+    "intro": "Her PDF doğrudan layerling’den kendi dilinizde oluşturulur. Çevrimdışı saklayın, 2 sayfalık özetleri masanıza yazdırın veya sınıfta dağıtın.",
+    "download": "PDF İndir",
+    "openEditor": "layerling’i Aç",
+    "badgeAllLangs": "28 dil",
+    "cards": {
+      "shapes": {
+        "title": "Şekil Kataloğu",
+        "meta": "~125 sayfa · Tam başvuru",
+        "desc": "Kitaplıktaki her şekil simge, başlangıç değerleri, aralıklar ve ipuçlarıyla."
+      },
+      "tools": {
+        "title": "Araçlar, Ayarlar ve Kısayollar",
+        "meta": "~22 sayfa · Tam başvuru",
+        "desc": "Dokuz ayar bölümü, ortak özellik kartları, 3B/görünüm/eskiz araçları ve tüm kısayollar."
+      },
+      "cheatsheet": {
+        "title": "Kısayol ve Fare Özeti",
+        "meta": "2 sayfa · Masa kartı",
+        "desc": "Temel klavye kısayolları, fare tekerleği ipuçları ve eskiz tuşları tek arkalı önlü sayfada."
+      },
+      "3dprint": {
+        "title": "3B Baskı ve Boşluk Kılavuzu",
+        "meta": "2 sayfa · Pratik kılavuz",
+        "desc": "Dişler, menteşeler, kırlangıç geçmeler, rulmanlar ve mıknatıslar için yerleşik toleranslar."
+      },
+      "sketch": {
+        "title": "Eskiz Modu Hızlı Kılavuz",
+        "meta": "2–3 sayfa · 2B’den 3B’ye",
+        "desc": "Çizim araçları, Bézier tutamaçları, yardımcı çizgiler, şablon görsel, SVG içe aktarma ve kısayollar."
+      },
+      "quickstart": {
+        "title": "Hızlı Başlangıç ve Sınıf Kılavuzu",
+        "meta": "2 sayfa · 10 dakikada ilk parça",
+        "desc": "Yeni başlayanlar ve okullar için adım adım: temel şekiller, delikler, gruplama, hizalama, STL/3MF ve Basit Mod."
+      },
+      "hardware": {
+        "title": "Standart Parça ve Ölçü Referansı",
+        "meta": "3–4 sayfa · Kumpas arkadaşı",
+        "desc": "Yerleşik ölçüler: DIN vidalar ve pullar, ısıtmalı somunlar, rulmanlar, NEMA-17, portlar ve Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Kısayol ve Fare Özeti",
+    "subtitle": "Temel klavye kısayolları, fare tekerleği ipuçları ve eskiz tuşları tek arkalı önlü sayfada.",
+    "badge": "Masa kartı",
+    "mouseTitle": "Fare, tekerlek ve sayı alanları"
+  },
+  "3dprint": {
+    "title": "3B Baskı ve Boşluk Kılavuzu",
+    "subtitle": "Dişler, menteşeler, kırlangıç geçmeler, rulmanlar ve mıknatıslar için yerleşik toleranslar.",
+    "badge": "Pratik kılavuz",
+    "clearancesTitle": "Yerleşik boşluklar ve toleranslar",
+    "colPart": "Özellik / parça",
+    "colDefault": "Başlangıç",
+    "colRange": "Aralık / kural",
+    "colTip": "Ne zaman ayarla",
+    "rulesTitle": "FDM baskı için pratik kurallar",
+    "checksTitle": "Yerleşik baskı kontrol araçları"
+  },
+  "sketch": {
+    "title": "Eskiz Modu Hızlı Kılavuz",
+    "subtitle": "Çizim araçları, Bézier tutamaçları, yardımcı çizgiler, şablon görsel, SVG içe aktarma ve kısayollar.",
+    "badge": "2D → 3D",
+    "workflowTitle": "2B eskizden 3B gövdeye",
+    "toolsTitle": "Eskiz araçları",
+    "shortcutsTitle": "Temel eskiz kısayolları",
+    "colTool": "Araç",
+    "colDesc": "Ne işe yarar",
+    "colKeys": "Tuşlar",
+    "colAction": "İşlem"
+  },
+  "quickstart": {
+    "title": "Hızlı Başlangıç ve Sınıf Kılavuzu",
+    "subtitle": "Yeni başlayanlar ve okullar için adım adım: temel şekiller, delikler, gruplama, hizalama, STL/3MF ve Basit Mod.",
+    "badge": "10 dakikada ilk parça",
+    "stepsTitle": "6 adımda ilk parça",
+    "classroomTitle": "Okullar ve yeni başlayanlar için",
+    "keysTitle": "İlk 12 başlangıç kısayolu",
+    "colKeys": "Tuşlar",
+    "colAction": "İşlem"
+  },
+  "hardware": {
+    "title": "Standart Parça ve Ölçü Referansı",
+    "subtitle": "Yerleşik ölçüler: DIN vidalar ve pullar, ısıtmalı somunlar, rulmanlar, NEMA-17, portlar ve Gridfinity.",
+    "badge": "Kumpas arkadaşı",
+    "screwsTitle": "Metrik vida delikleri (DIN 912 / 7991) ve ISO 7089 pullar",
+    "colSize": "Boyut",
+    "colClearance": "Geçiş Ø",
+    "colCbHead": "Havşa sil. Ø × der.",
+    "colCsHead": "Konik Ø (90°)",
+    "colWasher": "Pul dış × kal.",
+    "insertsTitle": "Isıtmalı dişli ekler",
+    "colInsertHole": "Delik Ø",
+    "colInsertDepth": "Min. der.",
+    "colInsertWall": "Min. duvar",
+    "bearingsTitle": "Standart rulmanlar ve NEMA-17 step motorlar",
+    "colName": "Tip",
+    "colDims": "Ölçüler (mm)",
+    "colNotes": "Notlar",
+    "portsTitle": "Bağlantı ve düğme kesimleri",
+    "colPort": "Port",
+    "colPortSize": "Kesim G × Y (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modüler sistemler (Gridfinity ve NEMA-17)"
+  }
+}

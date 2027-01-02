@@ -433,3 +433,8 @@ export function guideChapterForShape(shape: GuideShape): GuideChapter {
 export function logosHref(language: Language): string {
   return `/logos.html?lang=${encodeURIComponent(language)}`;
 }
+
+/** The overview page for all printable PDF catalogues and cheat sheets (public/pdfs.html). */
+export function pdfsHref(language: Language): string {
+  return `/pdfs.html?lang=${encodeURIComponent(language)}`;
+}

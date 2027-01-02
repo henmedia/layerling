@@ -357,6 +357,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "Panduan ringkas",
   "dashboard.facebookGroup": "Kumpulan Facebook",
   "dashboard.logosLink": "Muat turun logo, sepanduk & lencana",
+  "dashboard.pdfsLink": "Muat turun panduan PDF & helaian rujukan",
   "whatsNew.excerpt": "Ini hanyalah petikan. Sesuatu keluaran mungkin mengandungi perubahan kecil dan pembaikan pepijat yang lain.",
   "whatsNew.releaseNotes": "Semua perubahan disenaraikan dalam nota keluaran di GitHub.",
   "palette.open": "Cari arahan (Ctrl+K)",

@@ -365,6 +365,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "快速指南",
   "dashboard.facebookGroup": "Facebook 群组",
   "dashboard.logosLink": "下载标志、横幅和徽章",
+  "dashboard.pdfsLink": "下载可打印的 PDF 指南与速查表",
   "whatsNew.excerpt": "这只是节选。一次发布还可能包含更多较小的改动和错误修复。",
   "whatsNew.releaseNotes": "所有改动都在 GitHub 的发行说明中。",
   "palette.open": "搜索命令（Ctrl+K）",

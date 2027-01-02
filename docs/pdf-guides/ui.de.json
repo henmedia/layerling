@@ -1,0 +1,165 @@
+{
+  "or": "oder",
+  "continued": "{name} (Fortsetzung)",
+  "version": "Version {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Strg · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling PDFs & Druckvorlagen",
+    "metaDescription": "Druckbare PDF-Nachschlagewerke und Spickzettel für layerling in 28 Sprachen: Formen, Werkzeuge, Tastenkürzel, 3D-Druck-Passungen, Skizzenmodus, Kurzstart und Normteile.",
+    "claim": "Kostenloses 3D-CAD im Browser – ohne Konto, ohne Cloud",
+    "h1": "PDF-Handbücher & Spickzettel zum Ausdrucken",
+    "intro": "Jedes PDF wird direkt aus dem aktuellen Programm in deiner Sprache erzeugt. Zum Offline-Nachschlagen, als 2-Seiten-Spickzettel neben der Tastatur oder zum Austeilen in Schule und Werkstatt.",
+    "download": "PDF herunterladen",
+    "openEditor": "layerling öffnen",
+    "badgeAllLangs": "28 Sprachen",
+    "cards": {
+      "shapes": {
+        "title": "Formenkatalog",
+        "meta": "~125 Seiten · Komplettreferenz",
+        "desc": "Jede Form der Bibliothek mit Symbol, Startwerten, Bereichen, Auswahlmöglichkeiten und Hinweisen – direkt aus dem Eigenschaften-Fenster."
+      },
+      "tools": {
+        "title": "Werkzeuge, Einstellungen & Tastenkürzel",
+        "meta": "~22 Seiten · Komplettreferenz",
+        "desc": "Alle neun Bereiche der Arbeitsbereich-Einstellungen, gemeinsame Eigenschaften, 3D-/Ansichts-/Skizzen-Werkzeuge und alle Tastenkürzel."
+      },
+      "cheatsheet": {
+        "title": "Tastenkürzel- & Maus-Spickzettel",
+        "meta": "2 Seiten · Schreibtischkarte",
+        "desc": "Die wichtigsten Tastenkürzel, Mausrad-Tricks und Skizzen-Tasten kompakt auf einem doppelseitigen Blatt neben der Tastatur."
+      },
+      "3dprint": {
+        "title": "3D-Druck- & Passungs-Spickzettel",
+        "meta": "2 Seiten · Praxis-Leitfaden",
+        "desc": "Eingebaute Spiele für Gewinde, Scharniere, Schwalbenschwanz, Lager und Magnete sowie Überhänge, Tropfenlöcher und Druck prüfen."
+      },
+      "sketch": {
+        "title": "Skizzenmodus-Kurzführer",
+        "meta": "2–3 Seiten · 2D zu 3D",
+        "desc": "Zeichenwerkzeuge, Bézier-Griffe, Hilfslinien, Vorlagenbild, SVG-Import, Extrudieren / Rotieren / Pfad und Skizzen-Kürzel."
+      },
+      "quickstart": {
+        "title": "Einsteiger- & Schul-Kurzstart",
+        "meta": "2 Seiten · Erstes Teil in 10 Minuten",
+        "desc": "Schritt-für-Schritt-Einstieg für Anfänger, Schulen und Workshops: Grundformen, Aussparungen, Gruppieren, Ausrichten, STL/3MF-Export und Einfacher Modus."
+      },
+      "hardware": {
+        "title": "Normteil- & Maß-Referenz",
+        "meta": "3–4 Seiten · Für den Messschieber",
+        "desc": "Eingebaute Normmaße direkt aus dem Programm: DIN-Schrauben & Scheiben, Einschmelzmuttern, Lager, NEMA-17-Motoren, Buchsen und Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Tastenkürzel- & Maus-Spickzettel",
+    "subtitle": "Die wichtigsten 3D-, Mausrad- und Skizzen-Kürzel kompakt auf einem doppelseitigen Blatt.",
+    "badge": "Schreibtischkarte",
+    "mouseTitle": "Maus, Mausrad & Zahlenfelder",
+    "mouseRows": [
+      ["Ziehen + Umschalt", "Nur entlang X oder Y schieben · Proportional skalieren · Drehen in 11,25°-/45°-Schritten"],
+      ["Ziehen + Alt", "Kopie ziehen · Um die Mitte skalieren · Einrasten beim Ziehen kurz pausieren"],
+      ["J + Ziehen / Pfeile", "Entlang der eigenen gedrehten Achsen der Form bewegen statt am Raster"],
+      ["Mausrad im Zahlenfeld", "Um die Feldschrittweite verstellen (Umschalt gröber · Strg 0,1× · Alt 0,01×)"],
+      ["Formeln im Zahlenfeld", "Rechnen mit (40+2)/2, Prozenten wie 50% oder Einheiten wie 5/8 in"],
+      ["Umschalt+Enter / Alt+Enter", "Alle Achsen proportional anpassen / um die Mitte wachsen lassen"]
+    ]
+  },
+  "3dprint": {
+    "title": "3D-Druck- & Passungs-Spickzettel",
+    "subtitle": "Eingebaute Spiele, Überhang-Regeln und Prüfwerkzeuge von layerling – damit gedruckte Teile auf Anhieb passen.",
+    "badge": "3D-Druck",
+    "clearancesTitle": "Eingebaute Spiele & Toleranzen",
+    "colPart": "Funktion / Teil",
+    "colDefault": "Startwert",
+    "colRange": "Bereich / Regel",
+    "colTip": "Wann anpassen?",
+    "clearanceTips": {
+      "thread": "XY-Spiel zwischen Außen- und Innengewinde. Für strammen Sitz auf 0,25 mm senken, bei älteren Druckern auf 0,5 mm erhöhen.",
+      "hinge": "Spiel rund um den Stift bei am Stück gedruckten Scharnieren. 0,4 mm löst sich auf den meisten FDM-Druckern sauber.",
+      "bearing": "Radiales Spiel zwischen den Ringen eines gedruckten Lagers. Leicht erhöhen, falls die Ringe zusammenbacken.",
+      "dovetail": "Wird beim Umschalten auf Aussparung rundum zugegeben, damit das Gegenstück sauber einschiebt.",
+      "gridfinity": "Standard-Spiel 0,25 mm im 42-mm-Raster; Wandstärke startet bei 0,95 mm (2 Bahnen bei 0,4-mm-Düse).",
+      "magnet": "Tasche gibt 0,2 mm Zusatztiefe plus 1 mm Klebermulde am Boden; Spiel für Presssitz oder Kleben anpassen.",
+      "overhang": "Flächen steiler als dieser Winkel zur Senkrechten werden bei „Druck prüfen“ und Überhängen markiert."
+    },
+    "rulesTitle": "Praxisregeln für sauberen FDM-Druck",
+    "rules": [
+      ["Waagerechte Löcher: Tropfenloch", "Runde waagerechte Löcher hängen oben durch. Das Tropfenloch (45°-Spitze) druckt ohne Stützen maßhaltig."],
+      ["Auf Platte & auf Fläche legen", "Mit D fallen schwebende Teile auf die Platte; „Auf Fläche legen“ dreht die größte ebene Fläche sauber nach unten."],
+      ["Schräge Teile: Stützrippe", "Schräg mit 45° gedruckt braucht oft keine Stützen, nur Halt gegen Umkippen – dafür setzt die Stützrippe eine dünne Finne."],
+      ["Vor dem Slicen prüfen", "„Spiel prüfen“ kontrolliert bewegliche Teile, „Druck prüfen“ dünne Wände & Überhänge, „Druckanalyse“ jede einzelne Schicht."]
+    ],
+    "checksTitle": "Eingebaute Prüfwerkzeuge"
+  },
+  "sketch": {
+    "title": "Skizzenmodus-Kurzführer",
+    "subtitle": "Exakte 2D-Umrisse zeichnen, Vorlagen nachzeichnen oder SVGs importieren – und daraus 3D-Körper bauen.",
+    "badge": "2D zu 3D",
+    "workflowTitle": "Von der 2D-Skizze zum 3D-Körper",
+    "workflow": [
+      ["1. Skizze starten", "Wähle „Skizze extrudieren“ (nach oben ziehen), „Skizze rotieren“ (rund um eine Achse für Gefäße) oder „Skizze entlang Pfad“. Oder klicke „Skizze aus Fläche“ auf einer ebenen 3D-Fläche."],
+      ["2. Zeichnen & verfeinern", "Nutze Linie, Bogen, Bézier-Kurve, Weiche Kurve oder fertige Skizzenformen. Mit Hilfslinie (6) zeichnest du gestrichelte Hilfen, mit Linie von der Mitte (7) symmetrisch."],
+      ["3. Nachzeichnen oder SVG", "Mit „Bild hinzufügen“ legst du ein Foto als Vorlage unter die Skizze (auf echte Länge kalibrierbar), mit „SVG importieren“ holst du Vektoren 1:1 herein."],
+      ["4. Bauen & jederzeit ändern", "„Skizze abschließen“ erzeugt den 3D-Körper. Ein Doppelklick auf den Körper (oder „Skizze bearbeiten“) öffnet die Skizze jederzeit wieder."]
+    ],
+    "toolsTitle": "Skizzen-Werkzeuge",
+    "shortcutsTitle": "Wichtige Skizzen-Tastenkürzel",
+    "colTool": "Werkzeug",
+    "colDesc": "Was es bewirkt",
+    "colKeys": "Tasten",
+    "colAction": "Wirkung"
+  },
+  "quickstart": {
+    "title": "Einsteiger- & Schul-Kurzstart",
+    "subtitle": "Dein erstes 3D-druckbares Teil in 10 Minuten – kostenlos im Browser, ohne Konto und ohne Cloud.",
+    "badge": "Einstieg & Schule",
+    "stepsTitle": "Erstes Teil in 6 Schritten",
+    "steps": [
+      ["1. Grundform setzen", "Ziehe einen Quader oder Zylinder aus der Formenbibliothek auf die Platte. Ziehe die weißen Eckgriffe oder tippe exakte Millimeter direkt in die Maßfelder."],
+      ["2. Aussparung anlegen", "Setze eine zweite Form (z. B. einen Zylinder), drücke H für Aussparung und schiebe sie an die gewünschte Stelle."],
+      ["3. Exakt ausrichten", "Markiere beide Formen (Umschalt+Klick oder Rahmen ziehen), drücke L für Ausrichten und klicke auf die Mittelpunkte."],
+      ["4. Zu einem Körper gruppieren", "Markiere beide und drücke Strg+G (Gruppieren). Die Aussparung schneidet sauber aus dem Körper. Doppelklick öffnet die Gruppe später wieder."],
+      ["5. Kanten runden oder beschriften", "Drücke B für Verrundung oder Umschalt+B für Fase, oder füge Text aus der Bibliothek als Gravur oder Schriftzug hinzu."],
+      ["6. Für den 3D-Druck exportieren", "Drücke Strg+E (Exportieren), wähle STL oder 3MF und öffne die Datei im Slicer (PrusaSlicer, OrcaSlicer, Bambu Studio, Cura)."]
+    ],
+    "classroomTitle": "Gut zu wissen für Schule & Einstieg",
+    "classroom": [
+      ["Kein Konto, kein Tracking, offline nutzbar", "Entwürfe bleiben lokal im Browser (oder als .lyl-Datei auf USB-Stick / Schulserver). Nichts wird in eine Cloud geladen."],
+      ["Einfacher Modus für jüngere Schüler", "In Einstellungen → Darstellung schaltet der Einfache Modus auf eine kurze Formenliste, größere Knöpfe und eine Startseite ohne externe Links."],
+      ["Jedes Zahlenfeld rechnet mit", "Tippe (40+2)/2, 50% oder 5/8 in direkt ins Maßfeld. Strg+Z macht jeden Schritt rückgängig, und „Verlauf“ zeigt frühere Zustände."],
+      ["Eingebaute Sicherheitsnetze", "Automatische Sicherungen laufen nebenbei mit; „Druck prüfen“ warnt vor schwebenden Teilen, dünnen Wänden und steilen Überhängen."]
+    ],
+    "keysTitle": "Die 12 wichtigsten Start-Kürzel",
+    "colKeys": "Tasten",
+    "colAction": "Wirkung"
+  },
+  "hardware": {
+    "title": "Normteil- & Maß-Referenz",
+    "subtitle": "Eingebaute metrische Schrauben, Scheiben, Einschmelzmuttern, Lager, Buchsen, Schrittmotoren und Gridfinity-Maße – direkt aus layerling.",
+    "badge": "Normteile",
+    "screwsTitle": "Metrische Schraubenlöcher (DIN 912 / DIN 7991) & Scheiben (ISO 7089)",
+    "colSize": "Größe",
+    "colClearance": "Durchgang Ø",
+    "colCbHead": "Zylindersenkung Ø × Tiefe",
+    "colCsHead": "Senkkopf Ø (90°)",
+    "colWasher": "Scheibe Außen-Ø × Dicke",
+    "insertsTitle": "Einschmelz-Gewindeeinsätze",
+    "colInsertHole": "Bohrung Ø",
+    "colInsertDepth": "Min. Tiefe",
+    "colInsertWall": "Min. Wand",
+    "bearingsTitle": "Standard-Kugellager & NEMA-17-Schrittmotoren",
+    "colName": "Typ",
+    "colDims": "Maße (mm)",
+    "colNotes": "Hinweise",
+    "portsTitle": "Buchsen- & Taster-Ausschnitte",
+    "colPort": "Anschluss",
+    "colPortSize": "Ausschnitt B × H (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Modulare Raster-Standards (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      ["Gridfinity-Grundraster", "42 × 42 mm · 1U Höhe = 7 mm", "0,25 mm Behälter-Spiel · 0,95 mm Standard-Wand · 1,2 mm Boden"],
+      ["Gridfinity-Magnete", "Ø 6 × 2 mm (13 mm ab Ecke)", "Optionale Magnetlöcher in Grundplatten und Behältern"],
+      ["NEMA-17-Flansch", "42,3 × 42,3 mm · 31 mm Lochbild (M3)", "22 mm Zentrierbund · 5 mm D-Welle · Längen 20 / 34 / 40 / 48 / 60 mm"]
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "or": "lub",
+  "continued": "{name} (cd.)",
+  "version": "Wersja {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Poradniki PDF i ściągawki do druku",
+    "metaDescription": "Każdy PDF powstaje bezpośrednio z programu layerling w Twoim języku. Zapisz je offline, wydrukuj 2-stronicowe ściągawki na biurko lub rozdaj na zajęciach.",
+    "claim": "Darmowy CAD 3D w przeglądarce — bez konta, bez chmury",
+    "h1": "Poradniki PDF i ściągawki do druku",
+    "intro": "Każdy PDF powstaje bezpośrednio z programu layerling w Twoim języku. Zapisz je offline, wydrukuj 2-stronicowe ściągawki na biurko lub rozdaj na zajęciach.",
+    "download": "Pobierz PDF",
+    "openEditor": "Otwórz layerling",
+    "badgeAllLangs": "28 języków",
+    "cards": {
+      "shapes": {
+        "title": "Katalog kształtów",
+        "meta": "~125 stron · Pełny spis",
+        "desc": "Każdy kształt z biblioteki wraz z ikoną, wartościami domyślnymi, zakresami i wskazówkami."
+      },
+      "tools": {
+        "title": "Narzędzia, ustawienia i skróty",
+        "meta": "~22 strony · Pełny spis",
+        "desc": "Wszystkie dziewięć sekcji ustawień, wspólne właściwości, narzędzia 3D/widoku/szkicu i skróty."
+      },
+      "cheatsheet": {
+        "title": "Ściągawka skrótów i myszy",
+        "meta": "2 strony · Karta na biurko",
+        "desc": "Najważniejsze skróty klawiszowe, gesty kółka myszy i klawisze szkicu na jednej dwustronnej kartce."
+      },
+      "3dprint": {
+        "title": "Poradnik druku 3D i luzów",
+        "meta": "2 strony · Praktyczny poradnik",
+        "desc": "Wbudowane luzy dla gwintów, zawiasów, jaskółczych ogonów, łożysk i magnesów oraz kontrola druku."
+      },
+      "sketch": {
+        "title": "Szybki przewodnik trybu szkicu",
+        "meta": "2–3 strony · 2D do 3D",
+        "desc": "Narzędzia rysowania, krzywe Béziera, linie pomocnicze, obraz wzorcowy, import SVG i skróty."
+      },
+      "quickstart": {
+        "title": "Szybki start i przewodnik szkolny",
+        "meta": "2 strony · Pierwsza część w 10 min",
+        "desc": "Krok po kroku dla początkujących i szkół: kształty, otwory, grupowanie, wyrównanie, STL/3MF i tryb prosty."
+      },
+      "hardware": {
+        "title": "Normy i wymiary osprzętu",
+        "meta": "3–4 strony · Do suwmiarki",
+        "desc": "Wbudowane wymiary: śruby DIN i podkładki, wkładki gwintowane, łożyska, NEMA-17, porty i Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Ściągawka skrótów i myszy",
+    "subtitle": "Najważniejsze skróty klawiszowe, gesty kółka myszy i klawisze szkicu na jednej dwustronnej kartce.",
+    "badge": "Karta na biurko",
+    "mouseTitle": "Mysz, kółko i pola liczbowe"
+  },
+  "3dprint": {
+    "title": "Poradnik druku 3D i luzów",
+    "subtitle": "Wbudowane luzy dla gwintów, zawiasów, jaskółczych ogonów, łożysk i magnesów oraz kontrola druku.",
+    "badge": "Praktyczny poradnik",
+    "clearancesTitle": "Wbudowane luzy i tolerancje",
+    "colPart": "Element",
+    "colDefault": "Domyślnie",
+    "colRange": "Zakres / zasada",
+    "colTip": "Uwagi",
+    "rulesTitle": "Praktyczne zasady druku FDM",
+    "checksTitle": "Wbudowane narzędzia kontroli"
+  },
+  "sketch": {
+    "title": "Szybki przewodnik trybu szkicu",
+    "subtitle": "Narzędzia rysowania, krzywe Béziera, linie pomocnicze, obraz wzorcowy, import SVG i skróty.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Od szkicu 2D do bryły 3D",
+    "toolsTitle": "Narzędzia szkicu",
+    "shortcutsTitle": "Najważniejsze skróty szkicu",
+    "colTool": "Narzędzie",
+    "colDesc": "Działanie",
+    "colKeys": "Klawisze",
+    "colAction": "Czynność"
+  },
+  "quickstart": {
+    "title": "Szybki start i przewodnik szkolny",
+    "subtitle": "Krok po kroku dla początkujących i szkół: kształty, otwory, grupowanie, wyrównanie, STL/3MF i tryb prosty.",
+    "badge": "Pierwsza część w 10 min",
+    "stepsTitle": "Pierwsza część w 6 krokach",
+    "classroomTitle": "Warto wiedzieć w szkole i na start",
+    "keysTitle": "12 najważniejszych skrótów",
+    "colKeys": "Klawisze",
+    "colAction": "Czynność"
+  },
+  "hardware": {
+    "title": "Normy i wymiary osprzętu",
+    "subtitle": "Wbudowane wymiary: śruby DIN i podkładki, wkładki gwintowane, łożyska, NEMA-17, porty i Gridfinity.",
+    "badge": "Do suwmiarki",
+    "screwsTitle": "Otwory metryczne (DIN 912 / 7991) i podkładki ISO 7089",
+    "colSize": "Rozmiar",
+    "colClearance": "Przelot Ø",
+    "colCbHead": "Pogłębienie Ø × gł.",
+    "colCsHead": "Stożek Ø (90°)",
+    "colWasher": "Podkładka zewn. × gr.",
+    "insertsTitle": "Wkładki gwintowane wtapiane",
+    "colInsertHole": "Otwór Ø",
+    "colInsertDepth": "Min. głęb.",
+    "colInsertWall": "Min. ścianka",
+    "bearingsTitle": "Łożyska standardowe i silniki NEMA-17",
+    "colName": "Typ",
+    "colDims": "Wymiary (mm)",
+    "colNotes": "Uwagi",
+    "portsTitle": "Wycięcia złączy i przycisków",
+    "colPort": "Port",
+    "colPortSize": "Wycięcie S × W (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Systemy modułowe (Gridfinity i NEMA-17)"
+  }
+}

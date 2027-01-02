@@ -1,0 +1,117 @@
+{
+  "or": "atau",
+  "continued": "{name} (samb.)",
+  "version": "Versi {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Panduan PDF & Helaian Rujukan Boleh Cetak",
+    "metaDescription": "Setiap PDF dijana terus daripada layerling dalam bahasa anda. Simpan untuk kegunaan luar talian, cetak helaian 2 halaman untuk meja anda atau edarkan di bilik darjah.",
+    "claim": "CAD 3D percuma dalam pelayar — tanpa akaun, tanpa awan",
+    "h1": "Panduan PDF & Helaian Rujukan Boleh Cetak",
+    "intro": "Setiap PDF dijana terus daripada layerling dalam bahasa anda. Simpan untuk kegunaan luar talian, cetak helaian 2 halaman untuk meja anda atau edarkan di bilik darjah.",
+    "download": "Muat turun PDF",
+    "openEditor": "Buka layerling",
+    "badgeAllLangs": "28 bahasa",
+    "cards": {
+      "shapes": {
+        "title": "Katalog Bentuk",
+        "meta": "~125 halaman · Rujukan lengkap",
+        "desc": "Setiap bentuk pustaka dengan ikon, nilai asal, julat, pilihan dan panduan."
+      },
+      "tools": {
+        "title": "Alat, Tetapan & Pintasan",
+        "meta": "~22 halaman · Rujukan lengkap",
+        "desc": "Semua sembilan bahagian tetapan, kad sifat umum, alat 3D/paparan/lakaran dan semua pintasan."
+      },
+      "cheatsheet": {
+        "title": "Helaian Pintasan & Tetikus",
+        "meta": "2 halaman · Kad meja",
+        "desc": "Pintasan papan kekunci utama, tip roda tetikus dan kekunci lakaran pada satu helai depan-belakang."
+      },
+      "3dprint": {
+        "title": "Panduan Cetakan 3D & Kelegaan",
+        "meta": "2 halaman · Panduan praktikal",
+        "desc": "Kelegaan terbina untuk benang, engsel, tanggam, galas dan magnet serta semakan cetakan."
+      },
+      "sketch": {
+        "title": "Panduan Ringkas Mod Lakaran",
+        "meta": "2–3 halaman · 2D ke 3D",
+        "desc": "Alat lukisan, pemegang Bézier, garisan binaan, imej rujukan, import SVG dan pintasan lakaran."
+      },
+      "quickstart": {
+        "title": "Mula Pantas & Panduan Bilik Darjah",
+        "meta": "2 halaman · Bahagian pertama dalam 10 min",
+        "desc": "Langkah demi langkah untuk pemula dan sekolah: bentuk asas, lubang, kumpul, jajar, eksport STL/3MF dan Mod Ringkas."
+      },
+      "hardware": {
+        "title": "Rujukan Perkakasan & Piawaian",
+        "meta": "3–4 halaman · Rakan angkup",
+        "desc": "Dimensi terbina: skru DIN dan sesendal, sisipan haba, galas, motor NEMA-17, port dan Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Helaian Pintasan & Tetikus",
+    "subtitle": "Pintasan papan kekunci utama, tip roda tetikus dan kekunci lakaran pada satu helai depan-belakang.",
+    "badge": "Kad meja",
+    "mouseTitle": "Tetikus, roda & medan nombor"
+  },
+  "3dprint": {
+    "title": "Panduan Cetakan 3D & Kelegaan",
+    "subtitle": "Kelegaan terbina untuk benang, engsel, tanggam, galas dan magnet serta semakan cetakan.",
+    "badge": "Panduan praktikal",
+    "clearancesTitle": "Kelegaan & toleransi terbina",
+    "colPart": "Ciri / bahagian",
+    "colDefault": "Asal",
+    "colRange": "Julat / peraturan",
+    "colTip": "Bila ubah",
+    "rulesTitle": "Peraturan praktikal cetakan FDM",
+    "checksTitle": "Alat semakan cetakan terbina"
+  },
+  "sketch": {
+    "title": "Panduan Ringkas Mod Lakaran",
+    "subtitle": "Alat lukisan, pemegang Bézier, garisan binaan, imej rujukan, import SVG dan pintasan lakaran.",
+    "badge": "2D → 3D",
+    "workflowTitle": "Dari lakaran 2D ke badan 3D",
+    "toolsTitle": "Alat lakaran",
+    "shortcutsTitle": "Pintasan lakaran penting",
+    "colTool": "Alat",
+    "colDesc": "Kegunaan",
+    "colKeys": "Kekunci",
+    "colAction": "Tindakan"
+  },
+  "quickstart": {
+    "title": "Mula Pantas & Panduan Bilik Darjah",
+    "subtitle": "Langkah demi langkah untuk pemula dan sekolah: bentuk asas, lubang, kumpul, jajar, eksport STL/3MF dan Mod Ringkas.",
+    "badge": "Bahagian pertama dalam 10 min",
+    "stepsTitle": "Bahagian pertama dalam 6 langkah",
+    "classroomTitle": "Baik diketahui untuk sekolah & pemula",
+    "keysTitle": "12 pintasan permulaan utama",
+    "colKeys": "Kekunci",
+    "colAction": "Tindakan"
+  },
+  "hardware": {
+    "title": "Rujukan Perkakasan & Piawaian",
+    "subtitle": "Dimensi terbina: skru DIN dan sesendal, sisipan haba, galas, motor NEMA-17, port dan Gridfinity.",
+    "badge": "Rakan angkup",
+    "screwsTitle": "Lubang skru metrik (DIN 912 / 7991) & sesendal ISO 7089",
+    "colSize": "Saiz",
+    "colClearance": "Lubang terus Ø",
+    "colCbHead": "Benam sil. Ø × dalam",
+    "colCsHead": "Benam kon Ø (90°)",
+    "colWasher": "Sesendal luar × tebal",
+    "insertsTitle": "Sisipan benang haba",
+    "colInsertHole": "Lubang Ø",
+    "colInsertDepth": "Dalam min.",
+    "colInsertWall": "Dinding min.",
+    "bearingsTitle": "Galas piawai & motor NEMA-17",
+    "colName": "Jenis",
+    "colDims": "Dimensi (mm)",
+    "colNotes": "Nota",
+    "portsTitle": "Potongan penyambung & butang",
+    "colPort": "Port",
+    "colPortSize": "Potongan L × T (mm)",
+    "colPortProfile": "Profil",
+    "systemsTitle": "Sistem grid modular (Gridfinity & NEMA-17)"
+  }
+}

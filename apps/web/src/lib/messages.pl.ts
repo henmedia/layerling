@@ -380,6 +380,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "Krótki przewodnik",
   "dashboard.facebookGroup": "Grupa na Facebooku",
   "dashboard.logosLink": "Pobierz logo, banery i odznaki",
+  "dashboard.pdfsLink": "Pobierz poradniki PDF i ściągawki do druku",
   "whatsNew.excerpt": "To tylko wybór. Wydanie może zawierać więcej, drobniejszych zmian i poprawek błędów.",
   "whatsNew.releaseNotes": "Wszystkie zmiany są w informacjach o wydaniu na GitHubie.",
   "palette.open": "Szukaj poleceń (Ctrl+K)",

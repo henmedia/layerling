@@ -361,6 +361,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "Guida rapida",
   "dashboard.facebookGroup": "Gruppo Facebook",
   "dashboard.logosLink": "Scarica loghi, banner e badge",
+  "dashboard.pdfsLink": "Scarica guide PDF e schede stampabili",
   "whatsNew.excerpt": "Questa è solo una selezione. Una versione può contenere altre modifiche più piccole e correzioni di bug.",
   "whatsNew.releaseNotes": "Tutte le modifiche sono nelle note di rilascio su GitHub.",
   "palette.open": "Cerca comandi (Ctrl+K)",

@@ -386,6 +386,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "دليل سريع",
   "dashboard.facebookGroup": "مجموعة فيسبوك",
   "dashboard.logosLink": "تنزيل الشعارات واللافتات والشارات",
+  "dashboard.pdfsLink": "تنزيل أدلة PDF وبطاقات المرجع السريع",
   "whatsNew.excerpt": "هذا مجرد مقتطف. قد يتضمن الإصدار تغييرات أصغر وإصلاحات أخطاء إضافية.",
   "whatsNew.releaseNotes": "كل التغييرات موجودة في ملاحظات الإصدار على GitHub.",
   "palette.open": "البحث عن الأوامر (Ctrl+K)",

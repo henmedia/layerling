@@ -360,6 +360,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "dashboard.welcomeLink": "Guide rapide",
   "dashboard.facebookGroup": "Groupe Facebook",
   "dashboard.logosLink": "Télécharger logos, bannières et badges",
+  "dashboard.pdfsLink": "Télécharger les guides PDF et aide-mémoire",
   "whatsNew.excerpt": "Ce n'est qu'un extrait. Une version peut contenir d'autres changements, plus petits, et des corrections de bugs.",
   "whatsNew.releaseNotes": "Tous les changements figurent dans les notes de version sur GitHub.",
   "palette.open": "Rechercher une commande (Ctrl+K)",

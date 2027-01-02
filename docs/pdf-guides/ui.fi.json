@@ -1,0 +1,117 @@
+{
+  "or": "tai",
+  "continued": "{name} (jatkuu)",
+  "version": "Versio {version}",
+  "macNote": "Mac / iPad: ⌘ (Cmd) = Ctrl · Option = Alt",
+  "hub": {
+    "pageTitle": "layerling — Tulostettavat PDF-oppaat ja pikaoppaat",
+    "metaDescription": "Jokainen PDF luodaan suoraan layerlingistä omalla kielelläsi. Tallenna offline-käyttöön, tulosta 2-sivuiset pikaoppaat työpöydälle tai jaa luokassa.",
+    "claim": "Ilmainen 3D-CAD selaimessa — ei tiliä, ei pilveä",
+    "h1": "Tulostettavat PDF-oppaat ja pikaoppaat",
+    "intro": "Jokainen PDF luodaan suoraan layerlingistä omalla kielelläsi. Tallenna offline-käyttöön, tulosta 2-sivuiset pikaoppaat työpöydälle tai jaa luokassa.",
+    "download": "Lataa PDF",
+    "openEditor": "Avaa layerling",
+    "badgeAllLangs": "28 kieltä",
+    "cards": {
+      "shapes": {
+        "title": "Muotoluettelo",
+        "meta": "~125 sivua · Täysi hakuteos",
+        "desc": "Jokainen kirjaston muoto kuvakkeineen, oletuksineen, alueineen ja vinkkeineen."
+      },
+      "tools": {
+        "title": "Työkalut, asetukset ja pikanäppäimet",
+        "meta": "~22 sivua · Täysi hakuteos",
+        "desc": "Kaikki yhdeksän asetusosiota, yhteiset ominaisuudet, työkalut ja pikanäppäimet."
+      },
+      "cheatsheet": {
+        "title": "Pikanäppäin- ja hiiripikaopas",
+        "meta": "2 sivua · Pöytäkortti",
+        "desc": "Tärkeimmät pikanäppäimet, hiiren rullavinkit ja luonnosnäppäimet yhdelle kaksipuoliselle arkille."
+      },
+      "3dprint": {
+        "title": "3D-tulostus ja välykset",
+        "meta": "2 sivua · Käytännön opas",
+        "desc": "Sisäänrakennetut välykset kierteille, saranoille, lohenpyrstöille, laakereille ja magneeteille."
+      },
+      "sketch": {
+        "title": "Luonnostilan pikaopas",
+        "meta": "2–3 sivua · 2D:stä 3D:hen",
+        "desc": "Piirtotyökalut, Bézier-kahvat, apuviivat, mallikuva, SVG-tuonti ja pikanäppäimet."
+      },
+      "quickstart": {
+        "title": "Pika-aloitus ja kouluopas",
+        "meta": "2 sivua · Ensimmäinen osa 10 min",
+        "desc": "Vaihe vaiheelta aloittelijoille ja kouluille: perusmuodot, reiät, ryhmittely, tasaus, STL/3MF ja Yksinkertainen tila."
+      },
+      "hardware": {
+        "title": "Normiosat ja mittataulukot",
+        "meta": "3–4 sivua · Työntömitan rinnalle",
+        "desc": "Sisäänrakennetut mitat: DIN-ruuvit ja aluslevyt, kierreinsertit, laakerit, NEMA-17, liittimet ja Gridfinity."
+      }
+    }
+  },
+  "cheatsheet": {
+    "title": "Pikanäppäin- ja hiiripikaopas",
+    "subtitle": "Tärkeimmät pikanäppäimet, hiiren rullavinkit ja luonnosnäppäimet yhdelle kaksipuoliselle arkille.",
+    "badge": "Pöytäkortti",
+    "mouseTitle": "Hiiri, rulla ja lukukentät"
+  },
+  "3dprint": {
+    "title": "3D-tulostus ja välykset",
+    "subtitle": "Sisäänrakennetut välykset kierteille, saranoille, lohenpyrstöille, laakereille ja magneeteille.",
+    "badge": "Käytännön opas",
+    "clearancesTitle": "Sisäänrakennetut välykset ja toleranssit",
+    "colPart": "Ominaisuus / osa",
+    "colDefault": "Oletus",
+    "colRange": "Alue / sääntö",
+    "colTip": "Milloin säätää",
+    "rulesTitle": "Käytännön säännöt FDM-tulostukseen",
+    "checksTitle": "Sisäänrakennetut tarkistustyökalut"
+  },
+  "sketch": {
+    "title": "Luonnostilan pikaopas",
+    "subtitle": "Piirtotyökalut, Bézier-kahvat, apuviivat, mallikuva, SVG-tuonti ja pikanäppäimet.",
+    "badge": "2D → 3D",
+    "workflowTitle": "2D-luonnoksesta 3D-kappaleeksi",
+    "toolsTitle": "Luonnostyökalut",
+    "shortcutsTitle": "Tärkeimmät luonnospikanäppäimet",
+    "colTool": "Työkalu",
+    "colDesc": "Mitä tekee",
+    "colKeys": "Näppäimet",
+    "colAction": "Toiminto"
+  },
+  "quickstart": {
+    "title": "Pika-aloitus ja kouluopas",
+    "subtitle": "Vaihe vaiheelta aloittelijoille ja kouluille: perusmuodot, reiät, ryhmittely, tasaus, STL/3MF ja Yksinkertainen tila.",
+    "badge": "Ensimmäinen osa 10 min",
+    "stepsTitle": "Ensimmäinen osa 6 vaiheessa",
+    "classroomTitle": "Hyvä tietää kouluille ja aloittelijoille",
+    "keysTitle": "12 tärkeintä pikanäppäintä",
+    "colKeys": "Näppäimet",
+    "colAction": "Toiminto"
+  },
+  "hardware": {
+    "title": "Normiosat ja mittataulukot",
+    "subtitle": "Sisäänrakennetut mitat: DIN-ruuvit ja aluslevyt, kierreinsertit, laakerit, NEMA-17, liittimet ja Gridfinity.",
+    "badge": "Työntömitan rinnalle",
+    "screwsTitle": "Metriset ruuvinreiät (DIN 912 / 7991) ja aluslevyt ISO 7089",
+    "colSize": "Koko",
+    "colClearance": "Läpireikä Ø",
+    "colCbHead": "Upotus Ø × syvyys",
+    "colCsHead": "Senkkaus Ø (90°)",
+    "colWasher": "Aluslevy ulko × paks.",
+    "insertsTitle": "Lämpöinsertit",
+    "colInsertHole": "Reikä Ø",
+    "colInsertDepth": "Min. syvyys",
+    "colInsertWall": "Min. seinä",
+    "bearingsTitle": "Vakiolaakerit ja NEMA-17-askelmoottorit",
+    "colName": "Tyyppi",
+    "colDims": "Mitat (mm)",
+    "colNotes": "Huomiot",
+    "portsTitle": "Liitin- ja painikeaukot",
+    "colPort": "Liitin",
+    "colPortSize": "Aukko L × K (mm)",
+    "colPortProfile": "Profiili",
+    "systemsTitle": "Modulaariset järjestelmät (Gridfinity ja NEMA-17)"
+  }
+}

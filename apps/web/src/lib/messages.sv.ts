@@ -360,6 +360,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "dashboard.welcomeLink": "Snabbguide",
   "dashboard.facebookGroup": "Facebookgrupp",
   "dashboard.logosLink": "Ladda ner logotyper, banners och märken",
+  "dashboard.pdfsLink": "Ladda ner utskrivbara PDF-guider och lathundar",
   "whatsNew.excerpt": "Det här är bara ett urval. En version kan innehålla fler mindre ändringar och buggfixar.",
   "whatsNew.releaseNotes": "Alla ändringar finns i versionsanteckningarna på GitHub.",
   "palette.open": "Sök kommandon (Ctrl+K)",
