@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of cadGearBodyHerringbone.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 4, 13]);
 import type { ShapeHandle } from "occt-wasm";
 import type { WorkplaneShape } from "@/types/layerling";
 import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";
