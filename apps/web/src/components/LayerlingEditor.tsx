@@ -9,7 +9,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
-import { currentSketchDraftWrite, deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
@@ -8670,6 +8670,7 @@ export function LayerlingEditor({
 
   const cancelSketch = useCallback(() => {
     sketchSessionRef.current += 1;
+    sketchDraftWriteRef.current = null;
     setSketchActive(false);
     setNoteMode(false);
     sketchEditAnchorRef.current = null;
@@ -8795,6 +8796,8 @@ export function LayerlingEditor({
   }, []);
   useEffect(() => {
     pendingSketchDraftRef.current = null;
+    deferSketchDraftDeleteRef.current = false;
+    pendingSketchDraftClearRef.current = null;
     if (!projectId) return;
     let cancelled = false;
     void loadSketchDraft(projectId).then((draft) => {
@@ -9858,10 +9861,13 @@ export function LayerlingEditor({
         }
         commitRefusalRef.current = earlierRefusal;
         if (projectId && onProjectShapesChange && owedToPageRef.current) {
+          const upTo = currentSketchDraftWrite(projectId);
           deferSketchDraftDeleteRef.current = true;
-          pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+          pendingSketchDraftClearRef.current = upTo;
+          deferSketchDraftDeletion(projectId, upTo);
         }
       }
+      sketchDraftWriteRef.current = null;
       setSketchOpenEnds(null);
       cancelSketch();
       setNotice(t(change === "notes" ? "status.sketchUpdated" : "status.sketchUnchanged"));
@@ -9870,6 +9876,7 @@ export function LayerlingEditor({
     // A text's own curve (Discussion #1853): the text takes the one line that is drawn, and stays the text it is.
     if (sketchOfText) {
       const closeSketch = () => {
+        sketchDraftWriteRef.current = null;
         setSketchOpenEnds(null);
         setSketchActive(false);
         setNoteMode(false);
@@ -9907,8 +9914,10 @@ export function LayerlingEditor({
       if (commitRefusalRef.current !== null) return;
       commitRefusalRef.current = earlierRefusal;
       if (projectId && onProjectShapesChange && owedToPageRef.current) {
+        const upTo = currentSketchDraftWrite(projectId);
         deferSketchDraftDeleteRef.current = true;
-        pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+        pendingSketchDraftClearRef.current = upTo;
+        deferSketchDraftDeletion(projectId, upTo);
       }
       closeSketch();
       return;
@@ -9934,10 +9943,13 @@ export function LayerlingEditor({
         if (commitRefusalRef.current !== null) return;
         commitRefusalRef.current = earlierRefusal;
         if (projectId && onProjectShapesChange && owedToPageRef.current) {
+          const upTo = currentSketchDraftWrite(projectId);
           deferSketchDraftDeleteRef.current = true;
-          pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+          pendingSketchDraftClearRef.current = upTo;
+          deferSketchDraftDeletion(projectId, upTo);
         }
       } else setNotice(t("status.sketchEmptyClosed"));
+      sketchDraftWriteRef.current = null;
       setSketchOpenEnds(null);
       setSketchActive(false);
       setNoteMode(false);
@@ -10130,9 +10142,12 @@ export function LayerlingEditor({
       else setNotice(withPaintLost(t("status.sketchUpdatedEdgesLost")), true);
     }
     if (projectId && onProjectShapesChange && owedToPageRef.current) {
+      const upTo = currentSketchDraftWrite(projectId);
       deferSketchDraftDeleteRef.current = true;
-      pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+      pendingSketchDraftClearRef.current = upTo;
+      deferSketchDraftDeletion(projectId, upTo);
     }
+    sketchDraftWriteRef.current = null;
     setSketchActive(false);
     setNoteMode(false);
     setSketchStrokePanelOpen(false);

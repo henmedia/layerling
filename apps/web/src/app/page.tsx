@@ -2732,6 +2732,11 @@ export default function Home() {
   }, []);
   const clearUnsavedProject = useCallback((projectId: string, revision: number) => {
     if ((overtakenUnsavedRef.current.get(projectId) ?? 0) <= revision) overtakenUnsavedRef.current.delete(projectId);
+    const pendingDraftClear = pendingSketchDraftClearRef.current.get(projectId);
+    if (pendingDraftClear && pendingDraftClear.revision <= revision) {
+      pendingSketchDraftClearRef.current.delete(projectId);
+      void deleteSketchDraft(projectId, { ifNotNewerThan: pendingDraftClear.upTo }).catch(() => undefined);
+    }
     const failedAt = unsavedProjectsRef.current.get(projectId);
     if (failedAt !== undefined && failedAt <= revision) {
       unsavedProjectsRef.current.delete(projectId);
@@ -3912,14 +3917,8 @@ export default function Home() {
         setProjectSaveFailure((current) => (current?.projectId === projectId ? null : current));
         // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
-        // A save that got through holds every change up to its revision, the failed one before it too.
+        // A save that got through holds every change up to its revision, the failed one before it too (and clears any deferred sketch draft).
         clearUnsavedProject(projectId, revision);
-        // The body from a finished sketch is now stored in IndexedDB, so its earlier sketch draft can go.
-        const pendingDraftClear = pendingSketchDraftClearRef.current.get(projectId);
-        if (pendingDraftClear && pendingDraftClear.revision <= revision) {
-          pendingSketchDraftClearRef.current.delete(projectId);
-          void deleteSketchDraft(projectId, { ifNotNewerThan: pendingDraftClear.upTo }).catch(() => undefined);
-        }
         // Said once per design and session: the stored copy keeps only the newest steps of a very large history (#475).
         const trimmed = result?.historyTrimmed;
         if (trimmed && !trimmedHistoryToldRef.current.has(projectId)) {

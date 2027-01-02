@@ -107,6 +107,8 @@ const carriedOut = new Map<string, number>();
 const newestSave = new Map<string, number>();
 const newestStored = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
+/** Deferred deletions from Finish: hidden from loadSketchDraft in this session while the committed body is in memory. */
+const deferredDeleteUpTo = new Map<string, number>();
 let writes = 0;
 let activeDraftWrites = 0;
 /** The newest drafts the browser did not take, by design, with their write sequence. */
@@ -115,6 +117,15 @@ const unstored = new Map<string, { draft: SketchDraft; seq: number }>();
 /** The write sequence of the newest sketch draft save requested for this design in this session (0 when none yet). */
 export function currentSketchDraftWrite(id: string): number {
   return newestSave.get(id) ?? 0;
+}
+
+/**
+ * Marks a finished sketch's draft as waiting for its committed body to land in IndexedDB: kept on disk for reload
+ * recovery, but hidden from `loadSketchDraft` in this session so switching designs never resurrects it over the body.
+ */
+export function deferSketchDraftDeletion(id: string, upTo: number): void {
+  const prev = deferredDeleteUpTo.get(id);
+  trackDesignWrite(deferredDeleteUpTo, id, prev === undefined ? upTo : Math.max(prev, upTo));
 }
 
 /** Whether this page alone has the open sketch of a design. */
@@ -145,8 +156,10 @@ async function writeForDesign(
   const own = ++writes;
   if (kind === "save") {
     trackDesignWrite(newestSave, id, own);
+    if (own > (deferredDeleteUpTo.get(id) ?? -1)) deferredDeleteUpTo.delete(id);
   } else {
     trackDesignWrite(newestDeletion, id, own);
+    deferredDeleteUpTo.delete(id);
     unstored.delete(id);
   }
   activeDraftWrites += 1;
@@ -205,9 +218,13 @@ async function readStoredSketchDraft(id: string): Promise<SketchDraft | null> {
 
 /** The open sketch kept for a design, or null. Never fails. */
 export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
+  const deferred = deferredDeleteUpTo.get(id);
+  if (deferred !== undefined && (newestSave.get(id) ?? 0) <= deferred) return null;
   const delBefore = newestDeletion.get(id) ?? 0;
   const stored = await readStoredSketchDraft(id);
   if ((newestDeletion.get(id) ?? 0) > delBefore) return null;
+  const deferredAfter = deferredDeleteUpTo.get(id);
+  if (deferredAfter !== undefined && (newestSave.get(id) ?? 0) <= deferredAfter) return null;
   const here = unstored.get(id);
   if (here) {
     if (stored && stored.savedAt > here.draft.savedAt) {
