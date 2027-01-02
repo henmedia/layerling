@@ -5,16 +5,28 @@ import { MAX_TEXT_SPACING, MIN_TEXT_SPACING } from "@/lib/textGeometry";
  * hollow inside for an LED strip - and a light cover that goes on its front. The letters come from a text in any of the
  * Text shape's fonts, or from an outline: a flat body, a sketch or an SVG drawing.
  *
+ * In place of housings a sign can be made of channels for an LED tube - the flexible silicone kind sold as neon flex: open at
+ * the front, exactly as wide as the tube, down the middle of the strokes or along a drawn line. The tube's way is worked out
+ * in lightLettersTube.ts.
+ *
  * This file holds the settings, their ranges and the record a sign keeps of how it was made. Where the walls, the covers,
  * the openings and the holes lie is worked out in lightLettersPlan.ts, the bodies are built in editorLightLetters.ts.
  */
 
 /** Where the letters come from. */
 export const LIGHT_LETTER_SOURCES = ["text", "outline"] as const;
+/** What holds the light: a housing for a strip, or an open channel for a tube. */
+export const LIGHT_LETTER_FORMS = ["box", "channel"] as const;
+/** Where a channel runs: down the middle of the strokes, or along the outline, or along the line where one was drawn. */
+export const LIGHT_LETTER_WAYS = ["middle", "outline"] as const;
+/** What a tube does at a corner it cannot bend round: the corner is rounded, or the tube is cut. */
+export const LIGHT_LETTER_CORNERS = ["round", "cut"] as const;
+/** The floor of a channel: closed, or only bars from wall to wall. */
+export const LIGHT_LETTER_FLOORS = ["full", "bars"] as const;
 /** How the lines of a text stand to each other. */
 export const LIGHT_LETTER_ALIGNS = ["left", "center", "right"] as const;
-/** The cover: on the wall with a lip inside it, flush in the wall on a ledge, or in one piece with the wall, the back loose. */
-export const LIGHT_LETTER_COVERS = ["on", "in", "fused"] as const;
+/** The cover: on the wall with a lip inside it, flush in the wall on a ledge, in one piece with the wall, the back loose, or none. */
+export const LIGHT_LETTER_COVERS = ["on", "in", "fused", "none"] as const;
 /** How the strip lies: flat on the back, or on edge along the wall, where it follows any bend. */
 export const LIGHT_LETTER_STRIP_PLACES = ["back", "wall"] as const;
 /** What shows where a flat strip goes: nothing, a shallow recess, or a low rail on either side of it. */
@@ -35,6 +47,10 @@ export const LIGHT_LETTER_PLACES = ["cable", "mount", "standScrew", "standCable"
 export const LIGHT_LETTER_LAYOUTS = ["print", "assembled"] as const;
 
 export type LightLetterSource = (typeof LIGHT_LETTER_SOURCES)[number];
+export type LightLetterForm = (typeof LIGHT_LETTER_FORMS)[number];
+export type LightLetterWay = (typeof LIGHT_LETTER_WAYS)[number];
+export type LightLetterCorner = (typeof LIGHT_LETTER_CORNERS)[number];
+export type LightLetterFloor = (typeof LIGHT_LETTER_FLOORS)[number];
 export type LightLetterAlign = (typeof LIGHT_LETTER_ALIGNS)[number];
 export type LightLetterCover = (typeof LIGHT_LETTER_COVERS)[number];
 export type LightLetterStripPlace = (typeof LIGHT_LETTER_STRIP_PLACES)[number];
@@ -53,13 +69,14 @@ export type LightLetterLayout = (typeof LIGHT_LETTER_LAYOUTS)[number];
 
 export type LightLettersSettings = {
   source: LightLetterSource;
+  form: LightLetterForm;
   /** The words; a line break starts a new line. */
   text: string;
   font: string;
   /** The space between letters, in per cent of the letter size, as a text has it. */
   spacing: number;
   align: LightLetterAlign;
-  /** The height of a capital letter, or of the whole outline, in mm. */
+  /** The height of a capital letter, or of the whole outline, in mm; for drawn lines their longer side. */
   height: number;
   /** The housing from its back to the top of its wall, in mm. */
   depth: number;
@@ -75,6 +92,19 @@ export type LightLettersSettings = {
   stripHeight: number;
   stripPlace: LightLetterStripPlace;
   guide: LightLetterGuide;
+  /** An LED tube, for channels: its width and its height, and how far it stands out of the channel, in mm. */
+  tube: number;
+  tubeHeight: number;
+  proud: number;
+  /** The least radius the tube bends to, measured at its middle, in mm. */
+  bend: number;
+  way: LightLetterWay;
+  corners: LightLetterCorner;
+  /** The room for the wires at every end of a piece of tube, in mm. */
+  endRoom: number;
+  /** The tube can be cut only every so many mm; 0 for anywhere. */
+  cutStep: number;
+  channelFloor: LightLetterFloor;
   cable: LightLetterCable;
   cableDiameter: number;
   through: LightLetterThrough;
@@ -117,6 +147,12 @@ export const LIGHT_LETTER_LIMITS: Record<LightLetterNumber, { min: number; max: 
   grip: { min: 0, max: 0.5, step: 0.05 },
   strip: { min: 2, max: 40, step: 0.5 },
   stripHeight: { min: 0.5, max: 20, step: 0.1 },
+  tube: { min: 3, max: 30, step: 0.5 },
+  tubeHeight: { min: 4, max: 40, step: 0.5 },
+  proud: { min: 0, max: 30, step: 0.5 },
+  bend: { min: 0, max: 200, step: 1 },
+  endRoom: { min: 0, max: 30, step: 0.5 },
+  cutStep: { min: 0, max: 200, step: 0.1 },
   cableDiameter: { min: 2, max: 20, step: 0.5 },
   screw: { min: 2, max: 8, step: 0.5 },
   baseThickness: { min: 1, max: 20, step: 0.5 },
@@ -128,6 +164,9 @@ export const LIGHT_LETTER_LIMITS: Record<LightLetterNumber, { min: number; max: 
 
 /** The usual widths of LED strips, in mm: narrow ones, 2835 strips, 5050 strips and strips with a sleeve or four colours. */
 export const LIGHT_LETTER_STRIP_WIDTHS = [5, 8, 10, 12] as const;
+
+/** The usual LED tubes, width by height in mm. */
+export const LIGHT_LETTER_TUBES = [[5, 10], [6, 12], [8, 16], [10, 20]] as const;
 
 /** The most places chosen by hand in one sign. */
 export const MAX_LIGHT_LETTER_PLACES = 300;
@@ -142,6 +181,7 @@ export const LIGHT_LETTERS_CLEARANCE = 0.2;
 /** A wall as thick as four lines of a 0.4 mm nozzle, so that little light comes through its sides, and room for the usual 8 mm strip. */
 export const LIGHT_LETTERS_DEFAULTS: LightLettersSettings = {
   source: "text",
+  form: "box",
   text: "OPEN",
   font: "Multilanguage",
   spacing: 0,
@@ -158,6 +198,15 @@ export const LIGHT_LETTERS_DEFAULTS: LightLettersSettings = {
   stripHeight: 2.5,
   stripPlace: "back",
   guide: "none",
+  tube: 6,
+  tubeHeight: 12,
+  proud: 4,
+  bend: 10,
+  way: "middle",
+  corners: "round",
+  endRoom: 5,
+  cutStep: 0,
+  channelFloor: "full",
   cable: "first",
   cableDiameter: 5,
   through: "cable",
@@ -176,6 +225,15 @@ export const LIGHT_LETTERS_DEFAULTS: LightLettersSettings = {
   layout: "print",
   lit: true,
 };
+
+/**
+ * What changes with the form where nothing else was chosen: every piece of tube has wires of its own, which go out behind it,
+ * and channels lie flat as they hang on the wall, so the mouth of a cat stays in its face. A tube runs down the middle of
+ * letters, and along the outline of a shape, whose middle says little: that of a heart is a short line.
+ */
+export const lightLettersStart = (form: LightLetterForm, source: LightLetterSource = "text"): Pick<LightLettersSettings, "form" | "way" | "cable" | "through" | "layout"> => (form === "channel"
+  ? { form, way: source === "outline" ? "outline" : "middle", cable: "every", through: "none", layout: "assembled" }
+  : { form, way: LIGHT_LETTERS_DEFAULTS.way, cable: LIGHT_LETTERS_DEFAULTS.cable, through: LIGHT_LETTERS_DEFAULTS.through, layout: LIGHT_LETTERS_DEFAULTS.layout });
 
 /** A number within its range, to a thousandth of a millimetre; anything that is no number gives the starting value. */
 const within = (value: unknown, min: number, max: number, fallback: number) => (typeof value === "number" && Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value)) * 1000) / 1000 : fallback);
@@ -207,6 +265,10 @@ export function normalizeLightLettersSettings(input: unknown): LightLettersSetti
     source: oneOf(LIGHT_LETTER_SOURCES, given.source, base.source),
     text: given.text === undefined ? base.text : lightLettersText(given.text),
     font: typeof given.font === "string" && given.font && given.font.length <= 200 ? given.font : base.font,
+    form: oneOf(LIGHT_LETTER_FORMS, given.form, base.form),
+    way: oneOf(LIGHT_LETTER_WAYS, given.way, base.way),
+    corners: oneOf(LIGHT_LETTER_CORNERS, given.corners, base.corners),
+    channelFloor: oneOf(LIGHT_LETTER_FLOORS, given.channelFloor, base.channelFloor),
     align: oneOf(LIGHT_LETTER_ALIGNS, given.align, base.align),
     cover: oneOf(LIGHT_LETTER_COVERS, given.cover, base.cover),
     stripPlace: oneOf(LIGHT_LETTER_STRIP_PLACES, given.stripPlace, base.stripPlace),
@@ -228,14 +290,15 @@ export function normalizeLightLettersSettings(input: unknown): LightLettersSetti
 export type LightRing = [number, number][];
 /**
  * The outline a sign is made from when it is no text, in mm, round its own middle: outer lines and holes alike, the holes
- * running round the other way, so parts drawn over one another are solid.
+ * running round the other way, so parts drawn over one another are solid. `lines` are lines as they were drawn - a stroked
+ * sketch, an open path of a drawing -, round their own middle, a closed one ending where it starts: what a channel follows.
  */
-export type LightOutline = { rings: LightRing[] };
+export type LightOutline = { rings: LightRing[]; lines?: LightRing[] };
 /** What a sign keeps of how it was made, so its settings can be changed afterwards. */
 export type LightLettersRecord = { settings: LightLettersSettings; outline?: LightOutline };
 
 /** What the parts of a sign are called, as they are stored: a `front` is a wall and its cover in one piece. */
-export const LIGHT_PART_NAMES = { housing: "Housing", cover: "Cover", wall: "Wall", face: "Cover", back: "Back", stand: "Stand", front: "Front" } as const;
+export const LIGHT_PART_NAMES = { housing: "Housing", channel: "Channel", cover: "Cover", wall: "Wall", face: "Cover", back: "Back", stand: "Stand", front: "Front" } as const;
 
 /** The most points a kept outline may have: curves are drawn more coarsely to stay below, a broken file is stopped here. */
 export const MAX_LIGHT_OUTLINE_POINTS = 20_000;
@@ -243,44 +306,55 @@ const MAX_OUTLINE_REACH = 100_000;
 /** A sign is as high as its settings say: an outline far wider than high would be metres long. */
 const MAX_OUTLINE_ASPECT = 100;
 
-/** An outline from a file, a body or the AI bridge, moved round its middle, or null when it encloses nothing. */
-export function normalizeLightOutline(value: unknown): LightOutline | null {
-  const given = value && typeof value === "object" ? (value as { rings?: unknown }).rings : null;
+/** Rings or lines from a file, each with at least `least` points, moved round their middle; null when something in them is no point, [] when nothing is left. */
+function readLines(given: unknown, least: number, most: number): { lines: LightRing[]; width: number; height: number; count: number } | null {
   if (!Array.isArray(given)) return null;
-  const rings: LightRing[] = [];
+  const lines: LightRing[] = [];
   let count = 0;
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
   for (const raw of given) {
     if (!Array.isArray(raw)) return null;
-    const ring: LightRing = [];
+    const line: LightRing = [];
     for (const point of raw) {
       if (!Array.isArray(point) || point.length < 2) return null;
       const [x, z] = point as unknown[];
       if (typeof x !== "number" || typeof z !== "number" || !Number.isFinite(x) || !Number.isFinite(z) || Math.abs(x) > MAX_OUTLINE_REACH || Math.abs(z) > MAX_OUTLINE_REACH) return null;
       count += 1;
-      if (count > MAX_LIGHT_OUTLINE_POINTS) return null;
-      ring.push([x, z]);
+      if (count > most) return null;
+      line.push([x, z]);
     }
-    if (ring.length < 3) continue;
-    for (const [x, z] of ring) {
+    if (line.length < least) continue;
+    for (const [x, z] of line) {
       minX = Math.min(minX, x);
       maxX = Math.max(maxX, x);
       minZ = Math.min(minZ, z);
       maxZ = Math.max(maxZ, z);
     }
-    rings.push(ring);
+    lines.push(line);
   }
-  if (!rings.length || !(maxX - minX > 1e-6) || !(maxZ - minZ > 1e-6) || maxX - minX > MAX_OUTLINE_ASPECT * (maxZ - minZ)) return null;
+  if (!lines.length) return { lines, width: 0, height: 0, count };
   const x = (minX + maxX) / 2;
   const z = (minZ + maxZ) / 2;
   // An outline kept once stays as it is: moving it again by a rounding would make a saved sign differ from the open one.
   const near = Math.abs(x) < 1e-3 && Math.abs(z) < 1e-3;
   const round = (number: number) => Math.round(number * 1e4) / 1e4;
-  return { rings: rings.map((ring) => ring.map(([px, pz]) => (near ? [px, pz] : [round(px - x), round(pz - z)]))) };
+  return { lines: lines.map((line) => line.map(([px, pz]) => (near ? [px, pz] : [round(px - x), round(pz - z)]))), width: maxX - minX, height: maxZ - minZ, count };
+}
+
+/** An outline from a file, a body or the AI bridge, moved round its middle, or null when it encloses nothing and has no line either. */
+export function normalizeLightOutline(value: unknown): LightOutline | null {
+  const given = value && typeof value === "object" ? value as { rings?: unknown; lines?: unknown } : {};
+  const rings = readLines(given.rings, 3, MAX_LIGHT_OUTLINE_POINTS);
+  if (!rings) return null;
+  const closed = rings.width > 1e-6 && rings.height > 1e-6 && rings.width <= MAX_OUTLINE_ASPECT * rings.height;
+  if (given.lines === undefined) return closed ? { rings: rings.lines } : null;
+  const lines = readLines(given.lines, 2, MAX_LIGHT_OUTLINE_POINTS - rings.count);
+  if (!lines || !(Math.max(lines.width, lines.height) > 1e-6)) return null;
+  return { rings: closed ? rings.lines : [], lines: lines.lines };
 }
 
 /** How wide and high an outline is, in mm. */
-export function lightOutlineSize(outline: LightOutline): { width: number; height: number } {
+export function lightOutlineSize(outline: Pick<LightOutline, "rings">): { width: number; height: number } {
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
   for (const ring of outline.rings) {
     for (const [x, z] of ring) {
@@ -291,6 +365,20 @@ export function lightOutlineSize(outline: LightOutline): { width: number; height
     }
   }
   return { width: maxX - minX, height: maxZ - minZ };
+}
+
+/** What the height of a sign from an outline measures, in mm: the outline's height, or for a channel along drawn lines their longer side, as a straight line has no height. */
+export function lightOutlineMeasure(outline: LightOutline, form: LightLetterForm): number {
+  if (form !== "channel" || !outline.lines) return outline.rings.length ? lightOutlineSize(outline).height : 0;
+  const { width, height } = lightOutlineSize({ rings: outline.lines });
+  return Math.max(width, height);
+}
+
+/** The height that keeps a sign from an outline as large as it is when its form changes, as the two may measure it along different sides. */
+export function lightHeightInForm(outline: LightOutline | null, height: number, from: LightLetterForm, to: LightLetterForm): number {
+  if (!outline || from === to) return height;
+  const [before, after] = [lightOutlineMeasure(outline, from), lightOutlineMeasure(outline, to)];
+  return before > 0 && after > 0 && before !== after ? lightOutlineHeight((height * after) / before) : height;
 }
 
 /** The height a sign starts with from an outline that is `height` mm high: its own, or the nearest one a sign can have. */
@@ -329,6 +417,10 @@ export function normalizeLightLettersRecord(value: unknown): LightLettersRecord 
 }
 
 const CHOICES = {
+  form: LIGHT_LETTER_FORMS,
+  way: LIGHT_LETTER_WAYS,
+  corners: LIGHT_LETTER_CORNERS,
+  channelFloor: LIGHT_LETTER_FLOORS,
   align: LIGHT_LETTER_ALIGNS,
   cover: LIGHT_LETTER_COVERS,
   stripPlace: LIGHT_LETTER_STRIP_PLACES,
@@ -380,5 +472,7 @@ export function mcpLightLettersSettings(params: Record<string, unknown>, base: L
     if (!font) throw new Error("font must be a built-in text font, or the name or id of a font of one's own");
     patch.font = font;
   }
-  return normalizeLightLettersSettings({ ...base, ...patch });
+  // Another form comes with its own way for the wires and its own layout, unless they are asked for.
+  const start = patch.form !== undefined && patch.form !== base.form ? lightLettersStart(patch.form as LightLetterForm, (patch.source as LightLetterSource | undefined) ?? base.source) : {};
+  return normalizeLightLettersSettings({ ...base, ...start, ...patch });
 }

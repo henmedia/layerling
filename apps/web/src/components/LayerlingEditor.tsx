@@ -94,12 +94,12 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { LIGHT_LETTERS_DEFAULTS, lightOutlineHeight, lightOutlineSize, mcpLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { LIGHT_LETTERS_DEFAULTS, lightHeightInForm, lightOutlineHeight, lightOutlineMeasure, mcpLightLettersSettings, type LightLetterForm, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, lightOutlineWithSketch, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
 import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertInlayShape, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
@@ -393,7 +393,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -4377,6 +4377,7 @@ export function LayerlingEditor({
   const [lightLettersPanelOpen, setLightLettersPanelOpen] = useState(false);
   // The sign the light letters window was opened again for from its properties panel; null makes a new one.
   const [lightLettersEditId, setLightLettersEditId] = useState<string | null>(null);
+  const [lightLettersForm, setLightLettersForm] = useState<LightLetterForm>("box");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -5999,8 +6000,8 @@ export function LayerlingEditor({
   }, []);
   const lightLettersCreateRunRef = useRef(0);
   const lightLettersAbortRef = useRef<AbortController | null>(null);
-  /** Opens the light letters window: for a new sign, or for the one with this id, to make it anew with other settings. */
-  const openLightLetters = useCallback((id: string | null) => {
+  /** Opens the light letters window: for a new sign of housings or of channels, or for the one with this id, to make it anew with other settings. */
+  const openLightLetters = useCallback((id: string | null, form: LightLetterForm = "box") => {
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
@@ -6009,6 +6010,7 @@ export function LayerlingEditor({
     lightLettersCreateRunRef.current += 1;
     lightLettersAbortRef.current?.abort();
     setLightLettersEditId(id);
+    setLightLettersForm(form);
     setLightLettersPanelOpen(true);
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
@@ -6018,7 +6020,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -6048,9 +6050,9 @@ export function LayerlingEditor({
       setToolInsertPanelOpen(true);
       return;
     }
-    // Light letters start from a text or an outline, in their own window.
-    if (asset.id === lightLettersAsset.id) {
-      openLightLetters(null);
+    // Light letters start from a text or an outline, in their own window, and so does the holder for an LED tube.
+    if (asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id) {
+      openLightLetters(null, asset.id === tubeHolderAsset.id ? "channel" : "box");
       return;
     }
     // The SBC board (#1098) is built, not carried: it lands on the middle of the workplane.
@@ -10560,8 +10562,8 @@ export function LayerlingEditor({
         setToolInsertPanelOpen(true);
         return;
       }
-      if (asset.id === lightLettersAsset.id) {
-        openLightLetters(null);
+      if (asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id) {
+        openLightLetters(null, asset.id === tubeHolderAsset.id ? "channel" : "box");
         return;
       }
       // The SBC board (#1098) is built where it was dropped.
@@ -25595,11 +25597,12 @@ export function LayerlingEditor({
 
   // The body an outline was taken of, as it was then.
   const lightOutlineBodyRef = useRef(new WeakMap<LightOutline, string>());
-  /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
+  /** The outline of a body seen from above, for a sign made from it, with the line it was drawn with if it is a stroked sketch; throws with a sentence when it has none. */
   const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
     const shape = shapesRef.current.find((one) => one.id === id);
     const loops = shape && !isNonSolidShape(shape) ? await topViewLoops([withHoleMode(shape, false)]) : null;
-    const outline = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    const seen = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    const outline = shape && !isNonSolidShape(shape) ? lightOutlineWithSketch(seen, shape) : seen;
     if (!shape || !outline) throw new Error(t("lightLetters.outlineUnreadable"));
     lightOutlineBodyRef.current.set(outline, projectShapesFingerprint([shape]));
     return outline;
@@ -25653,7 +25656,7 @@ export function LayerlingEditor({
     // meanwhile was never looked at.
     if ((source || body) && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
-    if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
+    if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
   }, [buildLightLetters, commitShapes, lightLettersOutline, ontoActivePlate]);
@@ -25671,7 +25674,7 @@ export function LayerlingEditor({
     if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
-    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.lightLettersUpdated"))) return;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) return;
     setLightLettersPanelOpen(false);
     return next.id;
   }, [buildLightLetters, commitShapes, lightLettersEditId]);
@@ -30637,6 +30640,7 @@ export function LayerlingEditor({
         const fontOf = (name: string) => mcpTextFont(name) ?? (BUILT_IN_TEXT_FONTS.includes(name) ? name : null);
         let settings = mcpLightLettersSettings(params, record?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance }, fontOf);
         let outline = record?.outline ?? null;
+        if (record && params.height === undefined && settings.source === "outline") settings = { ...settings, height: lightHeightInForm(outline, settings.height, record.settings.form, settings.form) };
         const body = params.outlineOf === undefined ? null : findShape(params.outlineOf);
         if (params.replace !== undefined && typeof params.replace !== "boolean") throw new Error("replace must be true or false");
         if (params.replace === true && (!body || existing)) throw new Error("replace goes with outlineOf on a new sign, whose place it takes");
@@ -30646,12 +30650,13 @@ export function LayerlingEditor({
           if (params.outlineOf !== undefined) {
             if (!body) throw new Error("outlineOf must be the id of a body in the design");
             outline = await lightLettersOutline(body.id);
-            height = lightOutlineSize(outline).height;
+            height = lightOutlineMeasure(outline, settings.form);
           } else {
             if (typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
-            ({ outline, height } = lightOutlineFromSvg(params.svg));
+            ({ outline, height } = lightOutlineFromSvg(params.svg, settings.form));
           }
-          settings = { ...settings, source: "outline", ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
+          // A channel follows the outline or the line it is given, unless it is asked to do otherwise.
+          settings = { ...settings, source: "outline", ...(settings.form === "channel" && params.way === undefined ? { way: "outline" } : {}), ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
         // What the sign is made from or takes the place of, as it is now: changed while it is built, that change would be lost.
         const replaced = existing ?? (params.replace === true ? body : null);
@@ -30671,24 +30676,26 @@ export function LayerlingEditor({
           if (bodyLocked(target)) throw new Error("Unlock the object first");
           if (replacedChanged()) throw new Error("The sign was changed meanwhile; run the command again");
           const next = canonicalizeShape({ ...built, ...named });
-          if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
+          if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
           const takes = body && params.replace === true ? body.id : null;
           const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
           if (takes && replacedChanged()) throw new Error("The body was changed meanwhile; run the command again");
-          if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
+          if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
+        const channel = settings.form === "channel";
         const tight = plan.letters.filter((letter) => letter.fit !== "all" && !letter.solid);
         const lacking = settings.source === "text" ? missingFontCharacters(settings.text, settings.font, { multiline: true }).characters : [];
         return {
           object: mcpShapeSummary(shape),
           parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
-          stripLength: Math.round(plan.stripLength),
-          ...(settings.stripPlace === "back" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
-          ...(tight.length ? { stripTooWideFor: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
+          ...(channel ? { tubeLength: Math.round(plan.stripLength), tubePieces: plan.tubes.map((piece) => ({ letter: piece.label, length: Math.floor(piece.length * 10) / 10 })) } : { stripLength: Math.round(plan.stripLength) }),
+          ...(settings.stripPlace === "back" && !channel && settings.cover !== "none" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
+          ...(plan.withoutTube.length ? { tooShortForTube: plan.withoutTube } : {}),
+          ...(tight.length ? { [channel ? "tubeTooTightFor" : "stripTooWideFor"]: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
           ...(plan.letters.some((letter) => letter.solid) ? { solidLetters: plan.letters.filter((letter) => letter.solid).map((letter) => letter.label) } : {}),
           ...(lacking.length ? { drawnAsQuestionMark: lacking } : {}),
           ...(plan.ledgeWall !== null ? { coverHeldByRibsOnly: true, ledgeFromWall: plan.ledgeWall } : {}),
@@ -40435,9 +40442,10 @@ export function LayerlingEditor({
       {lightLettersPanelOpen && !historyViewState ? (
         <LightLettersPanel
           // A new window for another sign, so nothing of the last one is left in it.
-          key={lightLettersEditId ?? "new"}
+          key={lightLettersEditId ?? `new-${lightLettersForm}`}
           workspace={workspaceSettings}
           editing={lightLettersEditing}
+          form={lightLettersForm}
           selection={lightLettersSelection}
           onTakeSelection={lightLettersOutline}
           onClose={() => setLightLettersPanelOpen(false)}

@@ -5,13 +5,13 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ledsPerMetre, LightLettersPanel, type LightLettersSelection } from "@/components/workplane/LightLettersPanel";
-import { LIGHT_LETTERS_DEFAULTS, normalizeLightLettersSettings, type LightLettersRecord, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { LIGHT_LETTERS_DEFAULTS, normalizeLightLettersSettings, type LightLetterForm, type LightLettersRecord, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { formatLengthWithUnit, leastLengthShown } from "@/lib/measurementUnits";
 import { setPrinterPlay } from "@/lib/printerPlay";
 import { SHAPE_KEYWORDS } from "@/lib/commandKeywords";
 import { SHAPE_LIBRARY_SECTIONS } from "@/lib/shapeLibraryData";
-import { displayShapeName, displayShapeNameIn, libraryShapeAssets, lightLettersAsset } from "@/lib/shapeCatalog";
+import { displayShapeName, displayShapeNameIn, libraryShapeAssets, lightLettersAsset, tubeHolderAsset } from "@/lib/shapeCatalog";
 import { loadTextFonts } from "@/lib/textFonts";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import type { WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -43,13 +43,14 @@ afterEach(() => {
 type Create = (settings: LightLettersSettings, outline: LightOutline | null, bodyId: string | null, onProgress: (done: number, total: number) => void) => Promise<string | void>;
 const TRIANGLE: LightOutline = { rings: [[[0, -30], [30, 30], [-30, 30]]] };
 
-function mount(given: { create?: Create; record?: LightLettersRecord; selection?: LightLettersSelection | null; take?: (id: string) => Promise<LightOutline>; workspace?: Partial<WorkplaneWorkspaceSettings> } = {}) {
+function mount(given: { form?: LightLetterForm; create?: Create; record?: LightLettersRecord; selection?: LightLettersSelection | null; take?: (id: string) => Promise<LightOutline>; workspace?: Partial<WorkplaneWorkspaceSettings> } = {}) {
   const host = document.createElement("div");
   document.body.appendChild(host);
   const root = createRoot(host);
   const create = vi.fn<Create>(given.create ?? (async () => "sign-1"));
   const render = (selection = given.selection ?? null) => act(() => root.render(createElement(LightLettersPanel, {
     workspace: { ...DEFAULT_WORKPLANE_WORKSPACE, ...given.workspace },
+    form: given.form,
     editing: given.record ? { id: "sign", record: given.record } : null,
     selection,
     onTakeSelection: given.take ?? (async () => TRIANGLE),
@@ -335,6 +336,76 @@ describe("the light letters window", () => {
 
   it("works out how close LEDs have to follow each other for an even light", () => {
     expect([ledsPerMetre(20), ledsPerMetre(16.6), ledsPerMetre(8), ledsPerMetre(0)]).toEqual([50, 65, 125, 1000]);
+  });
+});
+
+describe("the window for an LED tube holder", () => {
+  const LINE: LightOutline = { rings: [], lines: [[[-60, 0], [0, 40], [60, 0]]] };
+
+  it("opens from the library with an open channel along an outline, and hands over its settings", async () => {
+    const { host, create } = mount({ form: "channel", selection: { id: "line-1", name: "Sketch" }, take: async () => LINE });
+    await settle();
+    expect(find(host, "form-channel")!.getAttribute("aria-checked")).toBe("true");
+    expect(find(host, "source-outline")!.getAttribute("aria-checked")).toBe("true");
+    // Neither a cover nor a strip has anything to be set.
+    expect(find(host, "cover-on")).toBeNull();
+    expect(find(host, "strip-8")).toBeNull();
+    await click(host, "selection");
+    expect(path(host, "tube").match(/M/g)).toHaveLength(1);
+    expect(path(host, "tight")).toBe("");
+    expect(note(host, "tubes")).toMatch(/1.*\d+ mm/);
+    await click(host, "ok");
+    const [settings, outline] = create.mock.calls[0];
+    expect(settings).toMatchObject({ form: "channel", way: "outline", source: "outline", cable: "every", through: "none", layout: "assembled", height: 120 });
+    expect(outline).toEqual(LINE);
+  });
+
+  it("offers a cable from letter to letter, and no strip, which it has not", async () => {
+    const housing = mount({ record: { settings: normalizeLightLettersSettings({ text: "HI", through: "strip" }) } });
+    expect(find(housing.host, "through-strip")!.getAttribute("aria-checked")).toBe("true");
+    const { host } = mount({ record: { settings: normalizeLightLettersSettings({ text: "HI", form: "channel", through: "strip" }) } });
+    expect(find(host, "through-strip")).toBeNull();
+    expect(find(host, "through-cable")!.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("names the letters the tube is too tight for, and is satisfied by a cut in the corners", async () => {
+    const { host } = mount({ form: "channel" });
+    await click(host, "source-text");
+    await type(host, "E");
+    await click(host, "way-outline");
+    expect(note(host, "narrow")).toMatch(/E.*\d+ mm/);
+    expect(path(host, "tight")).not.toBe("");
+    await click(host, "corners-cut");
+    expect(note(host, "narrow")).toBeNull();
+    expect(path(host, "tight")).toBe("");
+    expect(note(host, "pieces")).not.toBeNull();
+  });
+
+  it("goes from housing to channel and back, each with the way out for the wires it starts with", async () => {
+    const { host, create } = mount();
+    await click(host, "form-channel");
+    expect(find(host, "cable-every")!.getAttribute("aria-checked")).toBe("true");
+    await click(host, "tube-8");
+    await click(host, "form-box");
+    expect(find(host, "cable-first")!.getAttribute("aria-checked")).toBe("true");
+    await click(host, "ok");
+    expect(create.mock.calls[0][0]).toEqual({ ...LIGHT_LETTERS_DEFAULTS, tube: 8, tubeHeight: 16 });
+  });
+
+  it("says that a housing needs more than lines", async () => {
+    const { host } = mount({ form: "channel", selection: { id: "line-1", name: "Sketch" }, take: async () => LINE });
+    await click(host, "selection");
+    expect(find<HTMLButtonElement>(host, "ok")!.disabled).toBe(false);
+    await click(host, "form-box");
+    expect(find<HTMLButtonElement>(host, "ok")!.disabled).toBe(true);
+    expect(host.querySelector("[role=alert]")!.textContent).toContain("only lines");
+  });
+
+  it("stands in the library beside the light letters, found by neon and by tube", () => {
+    expect(libraryShapeAssets.indexOf(tubeHolderAsset)).toBe(libraryShapeAssets.indexOf(lightLettersAsset) + 1);
+    expect(SHAPE_KEYWORDS.tubeHolder).toEqual(expect.arrayContaining(["neon flex", "led schlauch"]));
+    const named = (name: string) => displayShapeNameIn("de", { name, kind: "mesh" } as WorkplaneShape);
+    expect([named("LED tube holder"), named("Channel O")]).toEqual(["LED-Schlauch-Halterung", "Rinne O"]);
   });
 });
 

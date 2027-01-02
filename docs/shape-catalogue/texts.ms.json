@@ -375,6 +375,10 @@
   "about": "Bahagian untuk papan tanda berlampu: setiap huruf mendapat perumah dengan ruang untuk jalur LED, dan penutup berwarna cerah di bahagian depan.",
   "example": "Papan tanda OPEN untuk tingkap kafe."
  },
+ "tubeHolder": {
+  "about": "Saluran terbuka untuk tiub LED silikon yang lentur, juga dipanggil neon flex: mengikut garis luar jasad atau SVG, mengikut garisan terbuka atau melalui huruf sesuatu perkataan.",
+  "example": "Kucing bercahaya untuk dinding."
+ },
  "star": {
   "about": "Bintang dengan 3 hingga 32 bucu.",
   "example": "Hiasan puncak pokok."

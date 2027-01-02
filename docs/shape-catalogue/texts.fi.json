@@ -375,6 +375,10 @@
   "about": "Valokyltin osat: jokaiselle kirjaimelle kotelo, jossa on tilaa LED-nauhalle, ja vaalea kansi etupuolelle.",
   "example": "OPEN-kyltti kahvilan ikkunaan."
  },
+ "tubeHolder": {
+  "about": "Avoin ura taipuisalle silikoniselle LED-letkulle, jota kutsutaan myös nimellä neon flex: kappaleen tai SVG:n ääriviivaa pitkin, avointa viivaa pitkin tai sanan kirjainten läpi.",
+  "example": "Hohtava kissa seinälle."
+ },
  "star": {
   "about": "Tähti, jossa on 3–32 sakaraa.",
   "example": "Joulukuusen latvatähti."

@@ -672,6 +672,13 @@ export function leastLengthShown(valueMm: number, workspace: Pick<WorkplaneWorks
   return Math.ceil(valueMm / step - 1e-9) * step;
 }
 
+/** The counterpart of {@link leastLengthShown} for the most something can be: rounded down, so what is typed is never a hair too much. */
+export function mostLengthShown(valueMm: number, workspace: Parameters<typeof leastLengthShown>[1]) {
+  const unit = lengthDisplayUnit(workspace);
+  const step = unit.millimetersPerUnit / (unit.label === "in" && showsInchFractions(workspace) ? 64 : 100);
+  return Math.floor(valueMm / step + 1e-6) * step;
+}
+
 /** {@link formatLengthWithUnit} in the unit the workplane labels are shown in right now, for notices and error messages. */
 export function formatCurrentLengthWithUnit(valueMm: number, accuracy: MeasurementAccuracy = 2) {
   return formatLengthWithUnit(valueMm, { ...lengthUnit, accuracy });

@@ -16929,21 +16929,24 @@ export type LightLettersControls = { settings: LightLettersSettings; onEdit: () 
 function LightLettersCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: LightLettersControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
   const [open, setOpen] = useState(true);
   const { settings } = controls;
-  const summary = t("lightLetters.cardSummary", {
+  const channel = settings.form === "channel";
+  const called = {
     name: settings.source === "text" ? settings.text.replace(/\s*\n\s*/g, " / ") : t("lightLetters.source.outline"),
     height: formatInspectorLength(settings.height, workspace, 1),
-    depth: formatInspectorLength(settings.depth, workspace, 1),
-  });
+  };
+  const summary = channel
+    ? t("lightLetters.tubeSummary", { ...called, tube: formatInspectorLength(settings.tube, workspace, 1), tubeHeight: formatInspectorLength(settings.tubeHeight, workspace, 1) })
+    : t("lightLetters.cardSummary", { ...called, depth: formatInspectorLength(settings.depth, workspace, 1) });
   return (
     <div className={`property-card name-tag-card light-letters-card ${open ? "" : "collapsed"}`}>
       <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`light-letters-${shapeId}`} onClick={() => setOpen((current) => !current)}>
-        <span>{t("shape.lightLetters")}</span>
+        <span>{t(channel ? "shape.tubeHolder" : "shape.lightLetters")}</span>
         <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
       </button>
       {open ? (
         <p className="name-tag-hint">
           {t("lightLetters.cardHint")}
-          <GuideHelpLink chapter="text" section="lightLetters" className="inspector-help-link" />
+          <GuideHelpLink chapter="text" section={channel ? "tubeHolder" : "lightLetters"} className="inspector-help-link" />
         </p>
       ) : null}
       {open ? (

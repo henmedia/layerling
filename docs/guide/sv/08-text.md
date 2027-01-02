@@ -220,6 +220,19 @@ I stället för en text kan du använda en {{ui:lightLetters.source.outline}}: m
 
 Några tips för bygget: ett mörkt eller svart hölje håller kvar ljuset inuti, och en vit remsa under ett vitt lock lyser starkast. Lägg i remsan innan du trycker fast locken, och prova den först. Använd bara remsor för klenspänning (5, 12 eller 24 V) med ett nätaggregat som passar till dem, aldrig nätspänning i ett utskrivet hölje. PLA mjuknar vid ungefär 55 °C; för starka remsor, ett varmt skyltfönster eller utomhus är PETG eller ASA ett bättre val.
 
+## Hållare för LED-slang
+
+{{ui:shape.tubeHolder}} öppnar samma fönster för en skylt utan lock: en öppen ränna som en LED-slang trycks ner i, den böjliga av silikon som säljs som neonflex. Under {{ui:lightLetters.form}} växlar du mellan de två, så varje ord kan göras på båda sätten.
+
+Ta en platt kropp, en SVG eller en text. En linje som inte är sluten går också: en SVG utan fyllning eller en skiss där {{ui:sketch.strokeOn}} är på. {{ui:lightLetters.way}} avgör om rännan följer formens kant eller mitten av dess streck.
+
+- **{{ui:lightLetters.tubeSize}}** och **{{ui:lightLetters.proud}}:** en slang som är 12 mm hög och sticker ut 4 mm sitter 8 mm ner i sin ränna.
+- **{{ui:lightLetters.bend}}** och **{{ui:lightLetters.corners}}:** en slang som böjs för snävt viker sig och blir mörk där. Rännan rundas av för den, eller så kapas slangen i hörnet. Där inget av det hjälper är bilden röd, och texten under den säger från vilken storlek slangen får plats.
+- **{{ui:lightLetters.endRoom}}** och **{{ui:lightLetters.cutStep}}:** fönstret räknar upp bitarna att kapa, bokstav för bokstav. En slang har inga grenar: där streck möts går den ena biten rakt igenom och den andra slutar bredvid.
+- **{{ui:lightLetters.tubeClearance}}** och **{{ui:lightLetters.grip}}:** skriv ut en kort bit först och prova den med din slang; det skiljer några tiondels millimeter.
+
+Varje bit behöver egna sladdar. De går ut genom hålen i ändarna och kopplas ihop bakom skylten. Köp slangen först: beskrivningen anger storleken, böjradien och var den kan kapas.
+
 ## Text längs en cirkelbåge
 
 Ska texten inte löpa rakt utan följa kanten på ett mynt, ett lock eller en ring? För det finns inställningen {{ui:prop.textCurved}}.

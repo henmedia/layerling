@@ -375,6 +375,10 @@
   "about": "Części świecącego napisu: dla każdej litery obudowa z miejscem na taśmę LED i jasna osłona na przód.",
   "example": "Napis OPEN do witryny kawiarni."
  },
+ "tubeHolder": {
+  "about": "Otwarta rynienka na giętki silikonowy wąż LED, zwany też neon flex: po obrysie bryły lub pliku SVG, po otwartej linii albo przez litery słowa.",
+  "example": "Świecący kot na ścianę."
+ },
  "star": {
   "about": "Gwiazda o 3 do 32 ramionach.",
   "example": "Czubek na choinkę."

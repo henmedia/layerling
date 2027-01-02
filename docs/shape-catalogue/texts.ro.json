@@ -375,6 +375,10 @@
   "about": "Piesele unei inscripții luminoase: pentru fiecare literă o carcasă cu loc pentru banda LED și un capac deschis la culoare pentru față.",
   "example": "O inscripție OPEN pentru vitrina unei cafenele."
  },
+ "tubeHolder": {
+  "about": "Un canal deschis care ține un tub LED flexibil din silicon, numit și neon flex: pe conturul unui corp sau al unui SVG, pe o linie deschisă sau prin literele unui cuvânt.",
+  "example": "O pisică luminoasă pentru perete."
+ },
  "star": {
   "about": "O stea cu 3 până la 32 de colțuri.",
   "example": "Un vârf pentru bradul de Crăciun."
