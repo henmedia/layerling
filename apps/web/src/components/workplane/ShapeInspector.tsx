@@ -833,6 +833,8 @@ import {
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
+  normalizeGridfinityHalfSideX,
+  normalizeGridfinityHalfSideZ,
   normalizeGridfinityType,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityPlateMagnetHintValues } from "@/lib/gridfinityMagnetHint";
@@ -7921,6 +7923,12 @@ function getShapePropertiesWithAppLimits(
     ];
     if (plan.type === "bin") {
       properties.push({ type: "toggle", id: "gridfinityHalfGrid", label: t("prop.gridfinityHalfGrid"), value: plan.halfGrid, onChange: (value) => apply({ halfGrid: value }) });
+      if (plan.halfGrid) {
+        // Half feet only at the edge (Discussion #3249): a side to choose only where an odd cell leaves a half foot.
+        properties.push({ type: "toggle", id: "gridfinityHalfAtEdge", label: t("prop.gridfinityHalfAtEdge"), value: plan.halfAtEdge, hint: t("gridfinity.halfAtEdgeHint"), onChange: (value) => onUpdate({ gridfinityHalfAtEdge: value }) });
+        if (plan.halfAtEdge && plan.count.x % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeX", wide: true, label: t("prop.gridfinityHalfAtEdgeX"), value: normalizeGridfinityHalfSideX(shape.gridfinityHalfAtEdgeX), options: [{ value: "left", label: t("gridfinity.labelSideLeft") }, { value: "right", label: t("gridfinity.labelSideRight") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeX: normalizeGridfinityHalfSideX(value) }) });
+        if (plan.halfAtEdge && plan.count.z % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeZ", wide: true, label: t("prop.gridfinityHalfAtEdgeZ"), value: normalizeGridfinityHalfSideZ(shape.gridfinityHalfAtEdgeZ), options: [{ value: "back", label: t("gridfinity.labelSideBack") }, { value: "front", label: t("gridfinity.labelSideFront") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeZ: normalizeGridfinityHalfSideZ(value) }) });
+      }
     } else if (plan.type === "baseplate") {
       // An outline wider than a plate without the switch keeps it on (#1061). A padding strip (Discussion #2236) has no
       // grid, padding or puzzle of its own and keeps the pockets the plates beside it left it.
@@ -7989,7 +7997,7 @@ function getShapePropertiesWithAppLimits(
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
       const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
-        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
+        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfAtEdge ? t("gridfinity.halfAtEdgeHint") : plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", measures: ["length"], label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
       );
     }
@@ -8082,7 +8090,7 @@ function getShapePropertiesWithAppLimits(
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
         // with them. A bin of one cell has no unit line, so no row; its setting is kept.
-        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t("gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
+        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t(plan.halfAtEdge ? "gridfinity.lipStoppersHalfAtEdgeHint" : "gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
         ...magnetRows(),
       );

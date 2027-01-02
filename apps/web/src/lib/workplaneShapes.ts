@@ -1665,6 +1665,9 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.gridfinityMagnetGap === b.gridfinityMagnetGap &&
     a.gridfinityMagnetShape === b.gridfinityMagnetShape &&
     a.gridfinityHalfGrid === b.gridfinityHalfGrid &&
+    a.gridfinityHalfAtEdge === b.gridfinityHalfAtEdge &&
+    a.gridfinityHalfAtEdgeX === b.gridfinityHalfAtEdgeX &&
+    a.gridfinityHalfAtEdgeZ === b.gridfinityHalfAtEdgeZ &&
     a.gridfinityLargePlate === b.gridfinityLargePlate &&
     a.gridfinitySwallowtail === b.gridfinitySwallowtail &&
     a.gridfinityClipNotches === b.gridfinityClipNotches &&
