@@ -15,6 +15,8 @@ import { isKernelMemoryFault } from "@/lib/kernelFault";
 export const DELETE_FACES_UNCHANGED_MESSAGE = "These faces cannot be deleted: the faces around them do not close the gap.";
 
 const DEFEATURE_TOLERANCE = 1e-4;
+/** Tolerance for matching an undeleted face that OCCT merged into a coplanar or co-surface neighbour (tighter than DEFEATURE_TOLERANCE so genuinely flattened nearly-coplanar STL strips still pass). */
+const MERGED_FACE_TOLERANCE = 1e-6;
 /** The bound the kernel's face groups are hashed with (occt-wasm's meshShape); the faces are hashed alike to find them. */
 const HASH_UPPER_BOUND = 2_147_483_647;
 
@@ -49,6 +51,79 @@ function sameFaceShape(a: ReturnType<typeof faceShape>, b: ReturnType<typeof fac
   return a.kind === b.kind && Math.abs(a.area - b.area) <= 1e-6 * Math.max(1, a.area) &&
     Math.hypot(a.center.x - b.center.x, a.center.y - b.center.y, a.center.z - b.center.z) <= 1e-4 &&
     a.box.every((value, index) => Math.abs(value - b.box[index]) <= 1e-4);
+}
+
+/** An interior point strictly on `face` with its outward unit normal, or null when none can be sampled. */
+function faceInteriorSample(cad: OcctKernel, face: ShapeHandle): { point: Vec3; normal: Vec3 } | null {
+  try {
+    const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
+    if (!Number.isFinite(uMin) || !Number.isFinite(uMax) || !Number.isFinite(vMin) || !Number.isFinite(vMax) || uMax <= uMin || vMax <= vMin) {
+      return null;
+    }
+    // Midpoint first (covers nearly every face in one call), then an interior grid for faces with holes or concavities.
+    const probes: Array<[number, number]> = [[0.5, 0.5]];
+    for (let i = 1; i <= 5; i += 1) {
+      for (let j = 1; j <= 5; j += 1) {
+        if (i === 3 && j === 3) continue;
+        probes.push([i / 6, j / 6]);
+      }
+    }
+    for (const [fu, fv] of probes) {
+      const u = uMin + (uMax - uMin) * fu;
+      const v = vMin + (vMax - vMin) * fv;
+      if (cad.classifyPointOnFace(face, u, v) !== "in") continue;
+      const point = cad.pointOnSurface(face, u, v);
+      const raw = cad.surfaceNormal(face, u, v);
+      const length = Math.hypot(raw.x, raw.y, raw.z);
+      if (length > 0.5) {
+        return { point, normal: { x: raw.x / length, y: raw.y / length, z: raw.z / length } };
+      }
+    }
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+  }
+  return null;
+}
+
+/**
+ * Whether an interior point of a picked face still lies on a remaining face of the same surface kind and outward
+ * normal: catches undeleted faces that OCCT's defeature merged with a coplanar or co-cylindrical neighbour into a
+ * larger face, which sameFaceShape alone misses because the merged face's area and bounding box changed.
+ */
+function faceStillOnBody(
+  cad: OcctKernel,
+  body: ShapeHandle,
+  remaining: readonly ShapeHandle[],
+  left: readonly ReturnType<typeof faceShape>[],
+  kind: string,
+  sample: { point: Vec3; normal: Vec3 },
+  tolerance = MERGED_FACE_TOLERANCE,
+): boolean {
+  let vertex: ShapeHandle | null = null;
+  try {
+    if (cad.classifyPoint(body, sample.point, tolerance) !== "on") return false;
+    vertex = cad.makeVertex(sample.point.x, sample.point.y, sample.point.z);
+    for (let i = 0; i < remaining.length; i += 1) {
+      const info = left[i];
+      if (info.kind !== kind) continue;
+      const [xmin, ymin, zmin, xmax, ymax, zmax] = info.box;
+      if (
+        sample.point.x < xmin - 1e-3 || sample.point.x > xmax + 1e-3 ||
+        sample.point.y < ymin - 1e-3 || sample.point.y > ymax + 1e-3 ||
+        sample.point.z < zmin - 1e-3 || sample.point.z > zmax + 1e-3
+      ) continue;
+      if (cad.distanceBetween(vertex, remaining[i]) > tolerance) continue;
+      const normal = orientedFaceNormal(cad, remaining[i], sample.point);
+      const dot = normal.x * sample.normal.x + normal.y * sample.normal.y + normal.z * sample.normal.z;
+      if (dot > 0.999) return true;
+    }
+    return false;
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return false;
+  } finally {
+    if (vertex !== null) releaseAll(cad, [vertex]);
+  }
 }
 
 /**
@@ -149,7 +224,7 @@ function facesMerged(cad: OcctKernel, solid: ShapeHandle, picked: ShapeHandle[])
 
 function defeatured(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
   if (faces.length === 0) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
-  const picked = faces.map((face) => faceShape(cad, face));
+  const picked = faces.map((face) => ({ shape: faceShape(cad, face), sample: faceInteriorSample(cad, face) }));
   let result: ShapeHandle;
   try {
     result = cad.defeature(solid, faces, DEFEATURE_TOLERANCE);
@@ -166,7 +241,9 @@ function defeatured(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
     if (body === null || !shapeIsValid(cad, body)) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
     remaining = cad.getSubShapes(body, "face");
     const left = remaining.map((face) => faceShape(cad, face));
-    if (picked.some((face) => left.some((other) => sameFaceShape(face, other)))) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
+    if (picked.some(({ shape, sample }) => left.some((other) => sameFaceShape(shape, other)) || (sample !== null && faceStillOnBody(cad, body, remaining, left, shape.kind, sample)))) {
+      throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
+    }
     releaseAll(cad, [...remaining, ...(body === result ? [] : [result]), ...solids.filter((other) => other !== body)]);
     return body;
   } catch (error) {
