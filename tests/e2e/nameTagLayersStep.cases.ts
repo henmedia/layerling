@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+// The tests of nameTagLayersStep.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2, 3]);
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { DEFAULT_TEXT_LAYERS } from "@/lib/textLayers";

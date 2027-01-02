@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of cadHeadHollowMore.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2, 3, 4]);
 import type { ShapeHandle } from "occt-wasm";
 import { shellSolid } from "@/lib/cadShell";
 import { cad, head, headBody, HEAD_STYLES } from "./helpers/cadHeadHarness";

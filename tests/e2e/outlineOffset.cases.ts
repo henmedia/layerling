@@ -1,5 +1,7 @@
-// @vitest-environment jsdom
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of outlineOffset.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 6, 21]);
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { OcctKernel } from "occt-wasm";
