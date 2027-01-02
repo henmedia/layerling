@@ -72,7 +72,7 @@ import { drawerLidFacts, isLidBox, lidBodyUp, lidChangePlan, lidClosedOnBox, lid
 import { shellInsertForShapes, shellInsertLaid, shellInsertRule } from "@/lib/shellInsertShapes";
 import { SHELL_INSERT_FRONT_KINDS, SHELL_INSERT_KNOB_KINDS, SHELL_INSERT_LID_ROOM, SHELL_INSERT_ROOF_ROOM } from "@/lib/shellInsert";
 import { LID_DEFAULTS, LID_TYPES, lidIsBayonet, lidSlides, groupedWithMagnets, lidClickBumpsOnFits, lidSlideStopsFit, lidSplitFits, lidTargetsWithoutCorners, lidHingedBefore, lidPanelAsk, lidPreviewParts, type LidPreviewPart, lidLabelHoles, lidLabelsFit, lidLabelsMoved, lidDefaults, lidNeckFit, readLidCentreOnPlate, storeLidCentreOnPlate, lidNeckFitPatch, lidStandardThread, magnetPocketDepth, normalizeLidOptions, type LidOptions, type LidThreadStandard } from "@/lib/lidTool";
-import { boltSplitFits, boltSplitStatus, type BoltSplitOptions } from "@/lib/boltSplit";
+import { boltSplitFits, boltSplitStatus, normalizeBoltSplitOptions, type BoltSplitOptions } from "@/lib/boltSplit";
 import { MOLD_CAST_MATERIAL_DATA, MOLD_DEFAULTS, MOLD_SHEET_SETTINGS, moldSheetFor, moldOpeningAngles, moldOpeningAt, moldOpeningVector, moldPanelChange, moldPlateOf, moldPouredMaterial, type MoldSlipKept, normalizeMoldOpenings, normalizeMoldOptions, validateMoldMcpParams, type MoldAnalysis, type MoldFigures, type MoldOpeningKind, type MoldOptions } from "@/lib/moldTool";
 import { readMoldSettings, writeMoldSettings } from "@/lib/moldSettings";
 import { slipReportForMcp, slipSeamFaces, slipTurnTowards } from "@/lib/slipMold";
@@ -33675,14 +33675,18 @@ export function LayerlingEditor({
         const bolt = mcpTargetShape(params.id);
         if (!bolt) throw new Error("Pass the id of a screw or threaded rod, or select one");
         if (!boltSplitFits(bolt)) throw new Error("Only a screw or a threaded rod (a thread of role screw or rod, not a hole) can be split lengthwise");
+        mcpCheckFiniteNumbers(params, ["pinPlay"], { allowNumericString: true });
+        const switches = mcpReadSwitches(params, ["pins", "filament"]);
+        const pinPlay = params.pinPlay === undefined ? null : mcpCoordinate(params.pinPlay);
         const options: Partial<BoltSplitOptions> = {
-          ...(typeof params.pins === "boolean" ? { pins: params.pins } : {}),
-          ...(typeof params.pinPlay === "number" ? { pinPlay: params.pinPlay } : {}),
-          ...(typeof params.filament === "boolean" ? { filament: params.filament } : {}),
+          ...(typeof switches.pins === "boolean" ? { pins: switches.pins } : {}),
+          ...(pinPlay !== null ? { pinPlay } : {}),
+          ...(typeof switches.filament === "boolean" ? { filament: switches.filament } : {}),
         };
         const result = await splitBoltForPrint(bolt.id, options);
         if (!result.ok) throw new Error(result.message);
-        return {
+        const usedPlay = result.pins > 0 || result.filament ? normalizeBoltSplitOptions(options).pinPlay : undefined;
+        return withMcpLimitNote({
           parts: result.parts.map((part) => mcpShapeSummary(part)),
           pins: result.pins,
           pinDiameter: result.pinDiameter,
@@ -33691,7 +33695,7 @@ export function LayerlingEditor({
           ...(result.headPinLength ? { headPinLength: result.headPinLength } : {}),
           placed: result.placed,
           filament: result.filament,
-        };
+        }, params, { ...(usedPlay !== undefined ? { pinPlay: usedPlay } : {}) });
       }
 
       if (command.action === "check_print") {
