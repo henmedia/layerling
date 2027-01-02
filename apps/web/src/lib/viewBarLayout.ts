@@ -97,7 +97,7 @@ export function useViewBarTwoColumns(
       bar.style.removeProperty("--view-bar-fit");
       return;
     }
-    const stage = bar.closest<HTMLElement>(".workplane-stage");
+    const stage = bar.closest<HTMLElement>(".workplane-stage, .sketch-workspace-stage");
     if (!stage) {
       delete bar.dataset.twoColumns;
       return;

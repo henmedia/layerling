@@ -101,6 +101,7 @@ import { sketchBoardSize, sketchFarthestReach, sketchGridDisplayStep, sketchMinZ
 import { arcPreviewPoints, arcThroughThreePoints, type SketchArcEnd } from "@/lib/sketchArc";
 import { alignPointOnAxis, constrainToAngleWithAlignment, sketchLineAngle, sketchPolarPoint, splitTypedLine } from "@/lib/sketchPolar";
 import { canSplitSketchPoint } from "@/lib/sketchSmoothHandles";
+import { useViewBarTwoColumns } from "@/lib/viewBarLayout";
 
 export type { SketchPrimitive } from "@/lib/sketchPrimitives";
 export type SketchTool = "line" | "arc" | "bezier" | "smooth" | "freehand" | SketchPrimitive | "select" | "refine" | "erase" | "measure";
@@ -1092,6 +1093,13 @@ export function SketchWorkspace({
   // those it shares with the 3D one (Antigravity round 39, point 29); its own two, measurements and part edges, stay.
   const viewBarHidden = useViewBarHidden();
   const barShows = (id: string) => !viewBarHidden.has(id);
+  // Switch the sketch view bar to two columns when its real one-column height does not fit in the stage, matching the 3D view bar.
+  const viewBarLayoutKey = [
+    onToggleReferenceEdges ? "r" : "",
+    onNoteTool && onToggleNotes ? "n" : "",
+    ...[...viewBarHidden].sort(),
+  ].join(",");
+  useViewBarTwoColumns(cameraBarMove.panelRef, !cameraBarCollapsed, viewBarLayoutKey);
   const workspace = useMemo(() => normalizeWorkspaceSettings(initialWorkspace, DEFAULT_WORKPLANE_WORKSPACE), [initialWorkspace]);
   // The same "Open the view bar on hover" as in the 3D view (Discussion #1552).
   const cameraBarPeek = useCameraBarPeek({
