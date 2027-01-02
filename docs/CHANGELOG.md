@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **FAQ: thin pins and screw holes that hold (Discussion #3327, idea by uninteressant2026):** A new question explains how very narrow slots inside a part make the slicer lay extra walls where a pin or a screw hole would break, how far they should stay from the outside and why they must end inside the part. In every language of the guide.
+
 - **Heart: the tip points to the front:** A newly inserted heart lay with its tip at the back of the workplane, upside down seen from the front. It now comes in the right way round, and its palette icon shows it so. Hearts already in saved designs stay as they are.
 
 - **Threads: two parts that line up when tight (Discussion #3352, asked by edd117-666):** Draw a cap and its body as they should sit when screwed tight, select both and choose **Match the threads** in the panel, the context menu or the command search. The part selected first stays (a locked part never changes); on the other the new setting **Thread start angle** is set so that the loaded flanks touch there, with the play between the threads taken up. It works for plain threads and for threads inside groups, which are built again in place, for all five profiles, several starts, left-hand, lying, turned and mirrored parts. Where it cannot work it says why, for example with different pitches, tapered threads or a stretched group. **Thread start angle** can also be typed on any thread, 0 to 359.99 degrees, to correct the last few degrees after a test print; the guide says which way to turn it. Designs without it stay as they were. For AI assistants: `layerling_match_threads` and `threadStartAngle`.
