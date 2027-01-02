@@ -35162,7 +35162,8 @@ export function LayerlingEditor({
           : projectNameWithSuffix(baseName, ` - ${plateDisplayLabel(workspaceNow, index)}`);
         await exportDesignRef.current?.(format, plateBase, false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
-        if (run.failed || geometryAbortRef.current?.signal.aborted) return;
+        if (run.failed) return;
+        if (geometryAbortRef.current?.signal.aborted) return;
         if (run.unionFailed) anyUnionFailed = true;
         if (run.overhangs?.length) plateOverhangsList.push(...run.overhangs);
         if (run.splinters) totalSplinters += run.splinters;

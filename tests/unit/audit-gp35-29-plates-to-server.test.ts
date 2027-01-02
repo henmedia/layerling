@@ -18,7 +18,7 @@ function stage(save: (file: { fileName: string; blob: Blob; overwrite?: boolean 
   const downloads: string[] = [];
   let closed = 0;
   const render = editorPiece<(format: string, name: string, destination: Destination) => Promise<void>>(piece, () => ({
-    buildPlates: { exportPlate: "each", count: 2 }, historyViewStateRef: { current: null }, hasSelection: false,
+    buildPlates: { exportPlate: "each", count: 2 }, historyViewStateRef: { current: null }, geometryAbortRef: { current: null }, hasSelection: false,
     workspaceSettingsRef: { current: {} }, shapesRef: { current: [{ id: "a" }] }, projectName: "Box", bedPrinter: null,
     shapesOnPlateFrame: () => [{ id: "a" }], isNonSolidShape: () => false, plateDisplayLabel: (_w: unknown, index: number) => `Plate ${index + 1}`,
     distinctServerPlateBaseName, projectNameWithSuffix, projectExportFileName,

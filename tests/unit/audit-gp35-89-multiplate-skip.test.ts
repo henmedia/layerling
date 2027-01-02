@@ -19,6 +19,7 @@ function stageThreePlates() {
     () => ({
       buildPlates: { exportPlate: "each", count: 3 },
       historyViewStateRef: { current: null },
+      geometryAbortRef: { current: null },
       hasSelection: false,
       workspaceSettingsRef: { current: {} },
       shapesRef: { current: [{ id: "a" }] },

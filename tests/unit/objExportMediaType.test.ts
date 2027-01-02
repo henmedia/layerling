@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectExportFileName } from "@/lib/exportNames";
+import { exportNameWithoutEnding, projectExportFileName } from "@/lib/exportNames";
 import { editorPiece, editorSource } from "./editorPiece";
 
 /** The editor's own lines that hand out a finished STL, 3MF or OBJ. */
@@ -9,6 +9,7 @@ ${editorSource('if (format === "stl") {\n          await writeExport(', "// The 
 async function handedOut(format: "stl" | "3mf" | "obj") {
   const files: Array<{ fileName: string; blobType: string | null; type: string }> = [];
   const run = editorPiece<(format: string, bytes: Uint8Array) => Promise<void>>(handOut, () => ({
+    exportNameWithoutEnding,
     projectExportFileName,
     exportName: "Box",
     THREE_MF_MEDIA_TYPE: "model/3mf",
