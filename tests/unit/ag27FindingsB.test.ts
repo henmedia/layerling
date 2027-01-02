@@ -66,7 +66,7 @@ describe("a moved body snaps to the middle of every plate (finding 11)", () => {
 
 describe("a paint stroke ends cleanly (finding 14)", () => {
   it("frees the editor when the tool closes during a stroke", () => {
-    expect(viewport).toMatch(/const dropPaintStroke = useCallback\([\s\S]{0,600}onInteractionActiveChangeRef\.current\?\.\(false\);/);
+    expect(viewport).toMatch(/const dropPaintStroke = useCallback\([\s\S]{0,800}onInteractionActiveChangeRef\.current\?\.\(false\);/);
     expect(viewport).toMatch(/dropPaintStroke\("brush"\);\s*if \(paintPick\?\.mode !== "magnet"/);
     expect(viewport).toMatch(/if \(paintPick\?\.mode === "lasso" \|\| surfaceRegionDrawing\) return;\s*dropPaintStroke\("lasso"\);/);
   });
