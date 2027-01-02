@@ -61,6 +61,51 @@
   },
   {
     "title": {
+      "en": "Nordic Board: hang it without screws",
+      "de": "Nordic Board: ohne Schrauben aufhängen",
+      "da": "Nordic Board: hæng den op uden skruer"
+    },
+    "body": {
+      "en": "Would you rather not drill? Switch on “Hooks on the back” in the settings of a Nordic Board. It then hangs in the slots of another pegboard, or of a rail about 5 mm thick; to take it off, just lift it.\n\nThe hooks take the place of the screw holes. Switch them off, and the holes come back with the spacing and screw size you had set.",
+      "de": "Du willst nicht bohren? Schalte in den Einstellungen eines Nordic Boards „Haken auf der Rückseite“ ein. Dann hängt es in den Schlitzen einer anderen Lochwand oder einer etwa 5 mm dicken Schiene; zum Abnehmen hebst du es einfach an.\n\nDie Haken ersetzen die Schraublöcher. Schaltest du sie aus, kommen die Löcher mit deinem Abstand und deiner Schraubengröße zurück.",
+      "da": "Vil du helst ikke bore? Slå “Kroge på bagsiden” til i indstillingerne for et Nordic Board. Så hænger det i slidserne på en anden hulplade eller en skinne på cirka 5 mm; løft det for at tage det af.\n\nKrogene træder i stedet for skruehullerne. Slår du dem fra, kommer hullerne tilbage med den afstand og skruestørrelse, du havde valgt."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
+      "en": "Nordic Box: compartments of different widths",
+      "de": "Nordic Box: verschieden breite Fächer",
+      "da": "Nordic Box: rum i forskellige bredder"
+    },
+    "body": {
+      "en": "Small screws, long pens and a wide roll of tape in one box: type a number for each compartment into “Compartment widths”, such as 60 90 30, and the dividers move to fit. The line below shows how wide each one comes out.\n\nWith “Grip notch front” on, every compartment gets a notch of its own, so the box looks like several boxes side by side on one mount.",
+      "de": "Kleine Schrauben, lange Stifte und eine breite Rolle Klebeband in einer Box: Gib bei „Fachbreiten“ für jedes Fach eine Zahl ein, zum Beispiel 60 90 30, und die Trennwände rücken passend. Die Zeile darunter zeigt, wie breit jedes Fach wird.\n\nIst vorn die Griffmulde an, bekommt jedes Fach seine eigene. So wirkt die Box wie mehrere Boxen nebeneinander an einer Halterung.",
+      "da": "Små skruer, lange penne og en bred rulle tape i én kasse: skriv et tal for hvert rum i “Rummenes bredder”, for eksempel 60 90 30, så flytter skillevæggene sig. Linjen nedenunder viser, hvor bredt hvert rum bliver.\n\nEr gribefordybningen foran slået til, får hvert rum sin egen, så kassen ligner flere kasser side om side på én holder."
+    },
+    "guide": {
+      "section": "skadis"
+    }
+  },
+  {
+    "title": {
+      "en": "U channel: one lid across several channels",
+      "de": "U-Kanal: ein Deckel über mehrere Kanäle",
+      "da": "U-kanal: ét låg over flere kanaler"
+    },
+    "body": {
+      "en": "The snap-on lid of a U channel can now have a length of its own. Switch off “Lid follows the channel”, and make it as long as you need, for example to cover the joint of two channels.\n\nBends, side branch, wall and the snap gap can then be set on the lid too, and it stays when you delete the channel. Switched on again, it takes the channel's settings back.",
+      "de": "Der Aufschnappdeckel eines U-Kanals kann jetzt eine eigene Länge haben. Schalte „Deckel folgt dem Kanal“ aus und mach ihn so lang, wie du ihn brauchst, zum Beispiel über den Stoß zweier Kanäle hinweg.\n\nAuch Biegungen, Abzweig, Wand und der Spalt zum Einrasten lassen sich dann am Deckel einstellen, und er bleibt, wenn du den Kanal löschst. Wieder eingeschaltet, übernimmt er die Einstellungen des Kanals.",
+      "da": "Klik-låget til en U-kanal kan nu have sin egen længde. Slå “Låget følger kanalen” fra, og gør det så langt, du har brug for, for eksempel hen over samlingen mellem to kanaler.\n\nBøjninger, afgrening, væg og klik-mellemrummet kan så også indstilles på låget, og det bliver, når du sletter kanalen. Slås det til igen, overtager det kanalens indstillinger."
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "title": {
       "en": "Bent tube: pull its open ends",
       "de": "Gebogenes Rohr: an den offenen Enden ziehen",
       "da": "Bøjet rør: træk i de åbne ender"
