@@ -590,7 +590,7 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
 
     for (const lang of ["en", "de"]) {
       const guide = readFileSync(path.resolve(__dirname, `../../docs/guide/${lang}/05-solids-and-holes.md`), "utf8");
-      const stampLine = guide.split(/\r?\n/).find((line) => line.includes("{{ui:cookieCutter.support.stamp}}"))!;
+      const stampLine = guide.split(/\r?\n/).find((line) => line.includes("{{ui:cookieCutter.stampClearance}}"))!;
       expect(stampLine).toBeDefined();
       expect(stampLine).not.toContain("—");
       expect(stampLine).not.toContain("–");
