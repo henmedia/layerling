@@ -181,7 +181,8 @@ describe("Audit gp57-18: heavy-wall placement in buildImportedBody and toCadZUp"
     ]);
     expect(result.exportedCount).toBe(1);
     expect(state.rotateCalls).toBe(0);
-    expect(transformMatrices[0]).toEqual([1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0]);
+    // Centred on its height first, then turned and set down where it stands in one exact step.
+    expect(transformMatrices.slice(0, 2)).toEqual([[1, 0, 0, 0, 0, 1, 0, -5, 0, 0, 1, 0], [1, 0, 0, 5, 0, 0, -1, 7, 0, 1, 0, -3]]);
   });
 
   it("falls back to brep.applyMatrix when heavy-wall scaling hits a non-memory error", async () => {

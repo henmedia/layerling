@@ -422,11 +422,12 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<
   const sy = h / Math.max(0.001, mesh.baseHeight);
   const sz = shapeDepth(shape) / Math.max(0.001, mesh.baseDepth);
 
+  // At its own size or scaled evenly as well: moved and turned one step after the other, such a wall comes back from the file invalid.
+  const placed = placeNonUniformHeavyWall(brep, body, shape, [sx, sy, sz]);
+  if (placed) return { solid: placed };
   if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
     if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
   } else {
-    const placed = placeNonUniformHeavyWall(brep, body, shape, [sx, sy, sz]);
-    if (placed) return { solid: placed };
     const scaled = orThrowBroken(brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] }));
     if (!scaled.ok) {
       return { skip: `non-uniform scale failed: ${String(scaled.error.message ?? scaled.error)}` };
