@@ -220,6 +220,19 @@ Metin yerine bir {{ui:lightLetters.source.outline}} da alabilirsiniz: önce kalp
 
 Yapım için birkaç ipucu: koyu ya da siyah bir kasa ışığı içeride tutar; en parlak sonuç beyaz kapağın altındaki beyaz şeritle elde edilir. Şeridi kapakları bastırıp takmadan önce yerleştirin ve önceden deneyin. Yalnızca düşük gerilimli şeritleri (5, 12 veya 24 V) uygun bir güç kaynağıyla kullanın; basılmış bir kasada asla şebeke gerilimi kullanmayın. PLA yaklaşık 55 °C'de yumuşar; parlak şeritler, sıcak bir vitrin ya da dış mekân için PETG veya ASA daha iyi bir seçimdir.
 
+## LED hortum tutucu
+
+{{ui:shape.tubeHolder}} aynı pencereyi kapaksız bir tabela için açar: neon flex adıyla satılan esnek silikon LED hortumun içine bastırıldığı açık bir kanal. {{ui:lightLetters.form}} altında ikisi arasında geçiş yaparsınız, yani her kelime iki türlü de yapılabilir.
+
+Düz bir cisim, bir SVG ya da bir metin seçin. Kapalı olmayan bir çizgi de olur: dolgusuz bir SVG ya da {{ui:sketch.strokeOn}} açık olan bir eskiz. {{ui:lightLetters.way}} kanalın şeklin kenarını mı yoksa çizgilerinin ortasını mı izleyeceğini belirler.
+
+- **{{ui:lightLetters.tubeSize}}** ve **{{ui:lightLetters.proud}}:** 12 mm yüksekliğinde olup 4 mm dışarı taşan bir hortum, kanalında 8 mm derinde oturur.
+- **{{ui:lightLetters.bend}}** ve **{{ui:lightLetters.corners}}:** fazla dar bükülen hortum kırılır ve orada karanlık kalır. Kanal onun için yuvarlatılır ya da hortum köşede kesilir. İkisinin de yetmediği yerde resim kırmızıdır ve altındaki not hortumun hangi boyuttan itibaren sığdığını söyler.
+- **{{ui:lightLetters.endRoom}}** ve **{{ui:lightLetters.cutStep}}:** pencere kesilecek parçaları harf harf listeler. Hortumun kolları yoktur: çizgilerin buluştuğu yerde bir parça devam eder, öteki onun yanında biter.
+- **{{ui:lightLetters.tubeClearance}}** ve **{{ui:lightLetters.grip}}:** önce kısa bir parça basın ve kendi hortumunuzla deneyin; aralarında milimetrenin onda birkaçı kadar fark olur.
+
+Her parçanın kendi kabloları gerekir. Uçlarındaki deliklerden çıkar ve tabelanın arkasında birleştirilir. Önce hortumu alın: açıklamasında boyutu, bükülme yarıçapı ve nereden kesilebileceği yazar.
+
 ## Dairesel yay üzerinde metin
 
 Yazının düz ilerlemesi yerine bir madeni paranın, kapağın veya yüzüğün kenarını takip etmesini mi istiyorsunuz? Bunun için {{ui:prop.textCurved}} ayarı vardır.

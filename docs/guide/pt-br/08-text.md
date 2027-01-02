@@ -220,6 +220,19 @@ Em vez de um texto, você pode usar um {{ui:lightLetters.source.outline}}: selec
 
 Algumas dicas para a montagem: uma caixa escura ou preta mantém a luz do lado de dentro, e uma fita branca sob uma tampa branca é a que mais brilha. Teste primeiro a fita e coloque-a antes de encaixar as tampas. Use apenas fitas de baixa tensão (5, 12 ou 24 V) com uma fonte de alimentação adequada, nunca a tensão da tomada em uma caixa impressa. O PLA amolece a cerca de 55 °C; para fitas potentes, uma vitrine quente ou o ar livre, PETG ou ASA é a melhor escolha.
 
+## Suporte para tubo de LED
+
+{{ui:shape.tubeHolder}} abre a mesma janela para um letreiro sem tampas: um canal aberto em que se encaixa um tubo de LED, aquele flexível de silicone vendido como neon flex. Em {{ui:lightLetters.form}} você troca entre os dois, então qualquer palavra pode ser feita dos dois jeitos.
+
+Use um corpo plano, um SVG ou um texto. Uma linha que não está fechada também serve: um SVG sem preenchimento ou um esboço com {{ui:sketch.strokeOn}} ligado. {{ui:lightLetters.way}} define se o canal segue a borda da forma ou o meio dos traços.
+
+- **{{ui:lightLetters.tubeSize}}** e **{{ui:lightLetters.proud}}:** um tubo de 12 mm de altura que fica 4 mm para fora entra 8 mm no canal.
+- **{{ui:lightLetters.bend}}** e **{{ui:lightLetters.corners}}:** um tubo curvado demais dobra e fica escuro ali. O canal é arredondado para ele, ou o tubo é cortado no canto. Onde nada disso ajuda, a imagem fica vermelha, e a nota abaixo diz a partir de que tamanho o tubo cabe.
+- **{{ui:lightLetters.endRoom}}** e **{{ui:lightLetters.cutStep}}:** a janela lista os pedaços a cortar, letra por letra. Um tubo não tem ramificações: onde os traços se encontram, um pedaço passa direto e o outro termina ao lado.
+- **{{ui:lightLetters.tubeClearance}}** e **{{ui:lightLetters.grip}}:** imprima primeiro um pedaço curto e teste com o seu tubo; há diferenças de alguns décimos de milímetro.
+
+Cada pedaço precisa dos seus próprios fios. Eles saem pelos furos nas pontas e são ligados atrás do letreiro. Compre primeiro o tubo: a descrição informa o tamanho, o raio de curva e onde ele pode ser cortado.
+
 ## Texto em arco
 
 Quer que as letras não corram em linha reta, mas acompanhem a borda de uma moeda, uma tampa ou um anel? Para isso existe a opção {{ui:prop.textCurved}}.

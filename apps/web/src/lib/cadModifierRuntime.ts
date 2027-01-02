@@ -1,4 +1,4 @@
-import { MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
+import { GUTTER_EDGE_MESSAGE, MOULDING_CURVE_MESSAGE, MOULDING_FAILED_MESSAGE, MOULDING_TOO_LARGE_MESSAGE } from "@/lib/cadMoulding";
 import { MOULDING_NO_OUTLINE_MESSAGE } from "@/lib/mouldingProfile";
 import { MOULDING_NO_SKETCH_MESSAGE, type MouldingSettings } from "@/lib/mouldingSettings";
 import { CONCAVE_FILLET_STRAIGHT_MESSAGE } from "@/lib/cadConcaveFillet";
@@ -560,6 +560,7 @@ export function cadModifierUserErrorMessage(rawError: string | null | undefined)
     return t("edge.outwardFlatFaceOnly");
   }
   if (rawError.includes(MOULDING_CURVE_MESSAGE)) return t("moulding.errorCurve");
+  if (rawError.includes(GUTTER_EDGE_MESSAGE)) return t("moulding.errorGutterEdge");
   if (rawError.includes(MOULDING_TOO_LARGE_MESSAGE)) return t("moulding.errorTooLarge");
   if (rawError.includes(MOULDING_FAILED_MESSAGE)) return t("moulding.errorFailed");
   if (rawError.includes(MOULDING_NO_OUTLINE_MESSAGE)) return t("moulding.errorNoOutline");

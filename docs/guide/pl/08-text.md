@@ -220,6 +220,19 @@ Zamiast tekstu możesz wziąć {{ui:lightLetters.source.outline}}: najpierw zazn
 
 Kilka wskazówek do składania: ciemna lub czarna obudowa zatrzymuje światło w środku, a najjaśniej świeci biała taśma pod białą osłoną. Włóż taśmę, zanim wciśniesz osłony, i najpierw ją wypróbuj. Używaj tylko taśm na niskie napięcie (5, 12 lub 24 V) z pasującym zasilaczem i nigdy nie doprowadzaj napięcia sieciowego do drukowanej obudowy. PLA mięknie przy około 55 °C; przy mocnych taśmach, w nagrzanej witrynie i na zewnątrz lepiej sprawdzi się PETG albo ASA.
 
+## Uchwyt na wąż LED
+
+{{ui:shape.tubeHolder}} otwiera to samo okno dla napisu bez osłon: otwarta rynienka, w którą wciska się wąż LED, giętki, silikonowy, sprzedawany jako neon flex. W {{ui:lightLetters.form}} przełączasz między nimi, więc każde słowo można zrobić na oba sposoby.
+
+Weź płaską bryłę, plik SVG albo tekst. Linia, która nie jest zamknięta, też działa: plik SVG bez wypełnienia albo szkic z włączoną opcją {{ui:sketch.strokeOn}}. {{ui:lightLetters.way}} decyduje, czy rynienka idzie brzegiem kształtu, czy środkiem jego kresek.
+
+- **{{ui:lightLetters.tubeSize}}** i **{{ui:lightLetters.proud}}:** wąż o wysokości 12 mm, który wystaje 4 mm, siedzi w rynience na 8 mm.
+- **{{ui:lightLetters.bend}}** i **{{ui:lightLetters.corners}}:** wąż zgięty zbyt ciasno załamuje się i w tym miejscu nie świeci. Rynienka zaokrągla się dla niego albo wąż przecina się w rogu. Gdzie to nie pomaga, obrazek jest czerwony, a uwaga pod nim podaje rozmiar, od którego wąż się mieści.
+- **{{ui:lightLetters.endRoom}}** i **{{ui:lightLetters.cutStep}}:** okno wylicza kawałki do przycięcia, litera po literze. Wąż nie ma odgałęzień: gdzie kreski się spotykają, jeden kawałek biegnie dalej, a drugi kończy się obok.
+- **{{ui:lightLetters.tubeClearance}}** i **{{ui:lightLetters.grip}}:** najpierw wydrukuj krótki kawałek i wypróbuj go ze swoim wężem; różnią się o kilka dziesiątych milimetra.
+
+Każdy kawałek potrzebuje własnych przewodów. Wychodzą przez otwory na końcach i łączy się je za napisem. Najpierw kup wąż: w opisie jest jego rozmiar, promień gięcia i to, gdzie można go ciąć.
+
 ## Tekst na łuku okręgu
 
 Napis ma biec nie prosto, tylko wzdłuż krawędzi monety, pokrywki albo pierścienia? Do tego służy ustawienie {{ui:prop.textCurved}}.

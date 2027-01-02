@@ -26,6 +26,12 @@ Meer: [Jouw ontwerpen, jouw back-up](chapter:files-and-saving#jouw-ontwerpen-jou
 
 Meer: [Eerdere versies](chapter:files-and-saving#eerdere-versies)
 
+### Waarom zegt de browser dat mijn back-upmap systeembestanden bevat?
+
+De melding komt van de browser, niet van layerling, en betekent niet dat er iets mis is met je bestanden. Chrome en Edge geven de mappen Downloads, Documenten en Bureaublad zelf aan geen enkele webpagina vrij, wat er ook in staat. Maak een map daarin, bijvoorbeeld "layerling backups" in Downloads, en kies die onder {{ui:backups.folder}}. Een map op een andere schijf of gesynchroniseerd met de cloud is nog veiliger, omdat die ook een kapotte schijf overleeft.
+
+Meer: [Eerdere versies](chapter:files-and-saving#eerdere-versies)
+
 ### Hoe maak ik op een iPhone of iPad een back-up in een map?
 
 Op iPhone en iPad geeft {{ui:dashboard.backupAll}} het ZIP-bestand aan het deelmenu. Kies daar 'Bewaar in Bestanden' en een map, bijvoorbeeld op de iPad of in iCloud Drive. Duurt het inpakken langer, dan opent pas een tik op {{ui:status.backupShareNow}} in de melding het menu, want Safari wil daarvoor een verse tik. Sluit je het menu zonder te bewaren, dan biedt de melding {{ui:status.saveAsDownload}} aan. Als download vraagt Safari of je het bestand 'op layerling.com' wilt downloaden; bedoeld is: van layerling.com.
@@ -772,7 +778,7 @@ Meer: [layerling gebruiken op school en in de klas](chapter:offline-and-install#
 
 ### Hoe meld ik een fout of vraag ik om iets?
 
-{{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie en de browser; er staat niets persoonlijks in. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
+{{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie, het webadres en de browser; er staat niets persoonlijks in, behalve het webadres als je een eigen kopie draait. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
 
 Meer: [Een fout melden](chapter:files-and-saving#een-fout-melden) en [Hulp en feedback](chapter:offline-and-install#hulp-en-feedback)
 

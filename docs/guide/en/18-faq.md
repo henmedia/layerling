@@ -26,6 +26,12 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
 
+### Why does the browser say my backup folder contains system files?
+
+The message comes from the browser, not from layerling, and does not mean that anything is wrong with your files. Chrome and Edge do not open Downloads, Documents and Desktop themselves to any web page, whatever is in them. Make a folder inside, for example "layerling backups" in Downloads, and choose that one under {{ui:backups.folder}}. A folder on another drive or one synced to the cloud is safer still, because it survives a failing drive.
+
+More: [Earlier versions](chapter:files-and-saving#earlier-versions)
+
 ### How do I back up into a folder on an iPhone or iPad?
 
 On an iPhone or iPad, {{ui:dashboard.backupAll}} hands the ZIP file to the share menu. Choose "Save to Files" there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on {{ui:status.backupShareNow}} in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers {{ui:status.saveAsDownload}}. As a download, Safari asks "Do you want to download … on layerling.com?"; it means downloading from layerling.com.
@@ -772,7 +778,7 @@ More: [Using layerling in schools and classes](chapter:offline-and-install#using
 
 ### How do I report a bug or ask for something?
 
-{{ui:editor.bugReport}} in the footer saves a ZIP with the design and a short text about version and browser; nothing personal is in it. Attach it in the forum or in the discussions on GitHub. Questions and wishes are welcome in both.
+{{ui:editor.bugReport}} in the footer saves a ZIP with the design and a short text about version, web address and browser; nothing personal is in it, except the web address if you run your own copy. Attach it in the forum or in the discussions on GitHub. Questions and wishes are welcome in both.
 
 More: [Reporting a bug](chapter:files-and-saving#reporting-a-bug) and [Help and feedback](chapter:offline-and-install#help-and-feedback)
 

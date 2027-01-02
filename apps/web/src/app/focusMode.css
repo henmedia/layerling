@@ -112,7 +112,7 @@ html[data-focus-bar="over-panels"] .layerling-editor .shape-inspector {
 
 html[data-focus-bar="over-panels"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-focus-bar="over-panels"] .split-panel,
-html[data-focus-bar="over-panels"] .top-action-panel,
+html[data-focus-bar="over-panels"] .top-action-panel:not(:where(.tool-insert-large)),
 html[data-focus-bar="over-panels"] .layerling-editor > .editor-status {
   top: calc(var(--editor-toolbar-height) + 56px);
 }
@@ -124,7 +124,7 @@ html[data-focus-bar="over-panels"] .split-panel {
 
 /* Import, Export and Attachments scroll their body: it ends that much higher too, with the docked gap of 34 px (#2909). */
 html[data-focus-bar="over-panels"] .top-action-panel:not(.floating) > .export-dialog-body,
-html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {
+html[data-focus-bar="over-panels"] .import-action-panel:not(.floating, .tool-insert-large) > .top-action-body {
   max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);
 }
 
@@ -352,7 +352,7 @@ html[data-view-mode] .workplane-stage > .shape-menu-home {
 /* The panels of a tool, at the top right, start below the way back in the preview, as below the focus mode's bar. */
 html[data-view-mode="preview"] .edge-modifier-panel:not(.vase-drawing-window, .drawing-dimensions-window, .interactive-help-window),
 html[data-view-mode="preview"] .split-panel,
-html[data-view-mode="preview"] .top-action-panel {
+html[data-view-mode="preview"] .top-action-panel:not(:where(.tool-insert-large)) {
   top: 52px;
 }
 
@@ -362,7 +362,7 @@ html[data-view-mode="preview"] .split-panel {
 }
 
 html[data-view-mode="preview"] .top-action-panel:not(.floating) > .export-dialog-body,
-html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action-body {
+html[data-view-mode="preview"] .import-action-panel:not(.floating, .tool-insert-large) > .top-action-body {
   max-height: calc(100dvh - 140px);
 }
 

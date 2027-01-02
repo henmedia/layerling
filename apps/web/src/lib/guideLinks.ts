@@ -72,6 +72,7 @@ export const GUIDE_SECTIONS = {
   iconTag: { chapter: "text", "pt-br": "etiquetas-de-icone", da: "ikonskilte", de: "symbolschilder", en: "icon-tags", nl: "icoonbordjes", ru: "birki-so-znachkom", cs: "stitky-se-symbolem", sl: "simbolne-oznake", hu: "ikoncimkek", es: "placas-con-icono", sv: "ikonskyltar", uk: "birki-z-ikonkoyu" },
   qrCode: { chapter: "text", "pt-br": "qr-codes", de: "qr-codes", en: "qr-codes", nl: "qr-codes", fr: "codes-qr", ru: "qr-kody", cs: "qr-kody", sl: "kode-qr", hu: "qr-kodok", es: "codigos-qr", sv: "qr-koder", uk: "qr-kodi" },
   lightLetters: { chapter: "text", en: "light-letters", cs: "svetelna-pismena", da: "lysbogstaver", de: "leuchtbuchstaben", es: "letras-luminosas", fi: "valokirjaimet", fr: "lettres-lumineuses", hu: "vilagito-betuk", it: "lettere-luminose", ja: "led", ko: "led", ms: "huruf-berlampu", nb: "lysbokstaver", nl: "lichtletters", pl: "litery-swietlne", "pt-br": "letras-luminosas", "pt-pt": "letras-luminosas", ro: "litere-luminoase", ru: "svetovye-bukvy", sl: "svetlobne-crke", sv: "ljusbokstaever", tr: "is-kl-harfler", uk: "svitlovi-literi" },
+  tubeHolder: { chapter: "text", en: "led-tube-holder", cs: "drzak-na-led-trubici", da: "holder-til-led-slange", de: "led-schlauch-halterung", es: "soporte-para-tubo-led", fi: "led-letkun-pidike", fr: "support-pour-tube-led", hu: "led-cso-tarto", it: "supporto-per-tubo-led", ms: "pemegang-tiub-led", nb: "holder-for-led-slange", nl: "houder-voor-ledslang", pl: "uchwyt-na-waz-led", "pt-br": "suporte-para-tubo-de-led", "pt-pt": "suporte-para-tubo-led", ro: "suport-pentru-tub-led", ru: "derzhatel-dlya-led-shnura", sl: "drzalo-za-led-cev", sv: "hallare-foer-led-slang", tr: "led-hortum-tutucu", uk: "trimach-dlya-led-shnura" },
   braille: { chapter: "text", en: "braille", de: "braille", cs: "braillovo-pismo", da: "punktskrift", es: "braille", fi: "pistekirjoitus", fr: "braille", hu: "braille-iras", it: "braille", ms: "braille", nb: "punktskrift", nl: "braille", pl: "pismo-braille-a", "pt-br": "braille", "pt-pt": "braille", ro: "braille", ru: "shrift-braylya", sl: "braillova-pisava", sv: "punktskrift", tr: "braille", uk: "shrift-braylya" },
   myShapes: { chapter: "shapes", "pt-br": "formas-personalizadas", de: "eigene-formen", en: "custom-shapes", nl: "eigen-vormen", ru: "sobstvennye-figury", cs: "vlastni-tvary", sl: "oblike-po-meri", hu: "sajat-alakzatok", es: "formas-personalizadas", sv: "egna-former", uk: "vlasni-figuri" },
   newFromSelection: { chapter: "shapes", cs: "novy-navrh-z-vyberu", da: "nyt-design-fra-markering", de: "neuer-entwurf-aus-der-auswahl", en: "new-design-from-selection", es: "nuevo-diseno-desde-la-seleccion", fi: "uusi-malli-valinnasta", fr: "nouveau-design-depuis-la-selection", hu: "uj-terv-a-kijeloelesbol", it: "nuovo-progetto-dalla-selezione", ms: "reka-bentuk-baharu-daripada-pilihan", nb: "nytt-design-fra-utvalg", nl: "nieuw-ontwerp-uit-selectie", pl: "nowy-projekt-z-zaznaczenia", "pt-br": "novo-projeto-da-selecao", "pt-pt": "novo-projeto-a-partir-da-selecao", ro: "proiect-nou-din-selectie", ru: "novyy-proekt-iz-vydelennogo", sl: "nov-nacrt-iz-izbora", sv: "ny-design-fran-markering", tr: "secimden-yeni-tasar-m", uk: "noviy-proyekt-iz-vibranogo" },
@@ -273,7 +274,7 @@ type GuideShape = {
   frenchCleat?: unknown;
   energyChain?: unknown;
   drawerCabinet?: unknown;
-  lightLetters?: unknown;
+  lightLetters?: { settings?: { form?: string } };
 };
 
 export function guideSectionForShape(shape: GuideShape): GuideSection {
@@ -284,7 +285,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   // A QR code (#553), alone or on its plate, is explained with the texts and tags.
   if (shape.qrCode) return "qrCode";
   // Light letters are a bundle, but they are explained with the texts too.
-  if (shape.lightLetters) return "lightLetters";
+  if (shape.lightLetters) return shape.lightLetters.settings?.form === "channel" ? "tubeHolder" : "lightLetters";
   // An SBC board (#1098) is a group, but it is explained next to the port openings.
   if (shape.sbcBoard) return "sbcBoard";
   // A stepper motor has its section right after them.

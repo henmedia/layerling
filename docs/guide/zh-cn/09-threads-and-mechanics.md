@@ -144,7 +144,7 @@ G 规格是符合 ISO 228-1 的平行惠氏管螺纹，常见于水、燃气、�
 
 ## 弯管
 
-一个 {{ui:shape.bentTube}} 最多由十二段组成：一段直管，接着一个弯。每一段你设置 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 和 {{ui:prop.bentTubeRoll}}。正在编辑的段会在管上以橙色高亮，方便你跟上顺序。点击所选管子的某一段即可选中它进行编辑。滚转角为 0° 时在工作平面内弯曲，90° 时管子向上弯。轮廓可以是圆形、方形、六边形或八边形，内部同样如此，也可以完全实心。如果管子撞到自己，layerling 会提醒你。
+一个 {{ui:shape.bentTube}} 最多由十二段组成：一段直管，接着一个弯。每一段你设置 {{ui:prop.bentTubeSegmentLength}}、{{ui:prop.bentTubeBendAngle}}、{{ui:prop.bentTubeBendRadius}} 和 {{ui:prop.bentTubeRoll}}。正在编辑的段会在管上以橙色高亮，方便你跟上顺序。点击所选管子的某一段即可选中它进行编辑。每个开口端上带橙色圆环的浅色圆点只拉动该端：它的直段变长或变短，弯曲保持不变。滚转角为 0° 时在工作平面内弯曲，90° 时管子向上弯。轮廓可以是圆形、方形、六边形或八边形，内部同样如此，也可以完全实心。如果管子撞到自己，layerling 会提醒你。
 
 圆形截面设置{{ui:prop.outerDiameter}}，方形、六边形或八边形截面设置{{ui:prop.bentTubeAcrossFlats}}。内部截面相同时，还会显示{{ui:prop.innerDiameter}}或{{ui:prop.bentTubeInnerAcrossFlats}}；输入它，{{ui:prop.bentTubeWall}}会随之调整。{{ui:prop.quality}}位于尺寸上方，决定圆形截面有多少个角，以及弯曲部分分得多细。{{ui:prop.bentTubeBendAngle}}为 0° 的弯管就是直管，因此也可以用它做出方管、六角管或八角管。
 
@@ -216,6 +216,8 @@ A 端平放在打印平台底部，B 端为出口（双弯头右侧）或直管�
 
 收纳盒也可以做在半尺寸网格上：开启 {{ui:prop.gridfinityHalfGrid}}，此时 {{ui:prop.gridfinityUnitsX}} 和 {{ui:prop.gridfinityUnitsZ}} 按 21 mm 的单元计数，最多 12（与 6 单元相同的 251.5 mm）。每个单元都有自己的支脚，顶部宽 20.5 mm，带有规范中的台阶，四个这样的支脚站在普通底板的一个插槽里，所以 1½ 或 2½ 单元的收纳盒能与整数单元的并排使用。开启 {{ui:prop.gridfinityHalfGrid}} 时收纳盒保持其轮廓（2 单元变成 4 个单元）；关闭时，奇数个单元会向上取整为整数单元。卡边照旧跟随收纳盒的轮廓。启用 {{ui:prop.gridfinityMagnets}} 后，每个支脚得到一个孔，从其中点向位于 42 mm 网格上的那个单元角偏移两个方向各 2.5 mm，从收纳盒左后角算起：当该角位于网格的一个角上时，这些孔会与 layerling 或其他生成器做的带磁铁底板的孔对齐；奇数单元的收纳盒还可以转 180°，让这个角位于右前方的网格角上。底板仍保持 42 mm 网格。半尺寸网格不属于规范。
 
+打开{{ui:prop.gridfinityHalfAtEdge}}后，半尺寸网格上的收纳盒会站在 42 mm 的完整底脚上；只有格子数为奇数时，才会留下一排 21 mm 的底脚（Discussion #3249）。宽 3 格的收纳盒有一个完整底脚，旁边是一个半底脚。{{ui:prop.gridfinityHalfAtEdgeX}}和{{ui:prop.gridfinityHalfAtEdgeZ}}决定它们在哪一侧。两个宽 3 格的收纳盒，一个半底脚在右侧，一个在左侧，并排正好占满三个单元，并共用中间的插槽。收纳盒的尺寸不变。磁铁孔的位置与底板上的一致：完整底脚四个，半底脚两个，两个方向都减半的底脚一个。打开{{ui:prop.gridfinityLipStoppers}}时，挡块只出现在两个底脚相接的地方。同尺寸的收纳盒只有半底脚在同一侧时才能放稳。
+
 高度为 3 个单元或以上的收纳盒可以沿内壁设置标签台：以任意组合开启 {{ui:prop.gridfinityLabelBack}}、{{ui:prop.gridfinityLabelFront}}、{{ui:prop.gridfinityLabelLeft}} 或 {{ui:prop.gridfinityLabelRight}}。每个开启的标签台都有自己的 {{ui:prop.gridfinityLabelWidth}}、{{ui:prop.gridfinityLabelLength}}，较短的标签台还有 {{ui:prop.gridfinityLabelOffset}}；它们下方的拐角设置适用于所有标签台。标签台顶部平整，可贴标签，前部有 1.2 mm 的下垂条，底面以 36 度上升。其顶部位于每个高度单元 7 mm 下方 0.85 mm 处，从收纳盒底面量起（3 单元为 20.15 mm），所以堆叠在卡边上的收纳盒支脚与其保持 0.5 mm 的间隙。低于 3 单元的收纳盒不显示标签台；回到 3 单元时它们会恢复，{{ui:prop.gridfinityUnitsY}} 下方的提示会说明这一点。标签台不属于规范。
 
 {{ui:prop.gridfinityLabelWidth}} 是标签台伸入收纳盒的深度：14 mm，3 单元的收纳盒中最多 17.2 mm（抬高底面时更少），在 1 单元深、2 mm 拐角的收纳盒中两个相对的标签台为 16.8 mm。{{ui:prop.gridfinityLabelLength}} 为 0 时，标签台从一面墙延伸到另一面墙。较短的标签台（至少 10 mm）会显示 {{ui:prop.gridfinityLabelOffset}}，把它从所在墙的中间移开：在主视图所示的后墙和前墙上向右移，在侧墙上向前移。如果一端距墙在 1 mm 以内（带堆叠卡边时为 1.8 mm，因为卡边的支撑在那里向内倾斜），或者停在该墙的标签台上，就会继续延伸进去，两个在拐角相遇的标签台会合为一个。当标签台与墙或另一个标签台相接且有余地时，拐角会倒圆或倒角：在 {{ui:prop.gridfinityLabelCorner}} 下选择 {{ui:gridfinity.labelRound}} 或 {{ui:gridfinity.labelChamfer}}，并用 {{ui:prop.gridfinityLabelCornerSize}} 设置尺寸（2 mm，最小 0.5 mm），或选择 {{ui:gridfinity.labelSquare}} 保持尖锐。收纳盒没有余地做拐角时，这两行会略去。选择 {{ui:gridfinity.labelRound}} 时，较短标签台自由端的前角也会倒圆，尺寸相同，但最多为标签台宽度的一半。
@@ -286,7 +288,7 @@ A 端平放在打印平台底部，B 端为出口（双弯头右侧）或直管�
 
 {{ui:toolInsert.view}} 下的 {{ui:toolInsert.view.sheet}} 显示照片，纸张四周有一个边框。如果边框的某个角没对准，或者没有找到纸张，把四个角拖到纸张的四个角上。照片中被裁掉的角可以拖到照片周围的灰色边框中，放到它实际所在的位置；照片没有拍到的纸张部分按空白纸处理。{{ui:toolInsert.view.pockets}} 显示摆正后的纸张，上面画出了凹槽。{{ui:toolInsert.sensitivity}} 决定照片中有多少算作工具：浅色或反光的工具有一部分没被识别时调高，阴影被算进去时调低。小斑点会被忽略；工具上的孔（例如梅花扳手的环孔）会被填上，这样一件工具就放在一个凹槽里。
 
-如果把不是工具的东西（污点、阴影、纸上的记号）当成了工具，就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.pocket}}，然后单击它的凹槽：凹槽会画成虚线，不会做进内衬。再次单击可恢复。图片右上角的按钮（{{ui:toolInsert.enlarge}}）会在编辑器上方放大显示图片，方便精确放置角点和指槽；同一个按钮或 Escape 可恢复小图。
+如果把不是工具的东西（污点、阴影、纸上的记号）当成了工具，就在{{ui:toolInsert.clickMode}}中选择{{ui:toolInsert.clickMode.pocket}}，然后单击它的凹槽：凹槽会画成虚线，不会做进内衬。再次单击可恢复。选好照片、图形或 PDF 后，窗口会立即变大：左边是带缩放按钮的图片，右边是设置。{{ui:toolInsert.shrink}}或 Escape 可恢复小窗口，小图右上角的按钮（{{ui:toolInsert.enlarge}}）可再次放大。
 
 如果许多小工具靠得很近，请放大图片：在图片上滚动鼠标滚轮，用两根手指，或用图片右边缘的按钮。用鼠标右键或中键，或用两根手指拖动，可移动图片；{{ui:toolInsert.zoomWhole}}会恢复显示整张图片。小图和大图中都可以这样做。
 
@@ -318,6 +320,8 @@ PDF 会按其页面标明的尺寸读入，因此扫描一张用笔描出工具�
 设置下方的一行显示成品尺寸。{{ui:toolInsert.ok}} 会把内衬放到平台中央，它是由托盘和它的孔组成的分组：打开分组，可以把某一个凹槽加深、移动指槽或修改托盘。打印大的内衬之前，先拿视图中的一个尺寸与真实工具核对一下。
 
 想在打印大的内衬之前先试配，请打开按钮下方的 {{ui:toolInsert.test}}。它会在平台上放置薄片，初始厚度为 1 mm：凹槽做成带贯穿开口的薄板，内衬的外边缘做成可以放进盒子或抽屉的窄边框，或者两者都要。点击个别凹槽的编号，就只打印这些凹槽；指槽和标签可以省略。对于 Gridfinity 收纳盒，边框是底脚上方的尺寸，底脚本身不在测试范围内。窗口会保持打开，全部合适后，用 {{ui:toolInsert.ok}} 生成内衬本身。如果想改天继续，请把内衬也一并生成，之后用 {{ui:toolInsert.edit}} 重新打开。
+
+要做双色内衬，请打开下方的{{ui:toolInsert.inlay}}。它会为每个凹槽在打印板上放一块形状相同的独立薄片，四周缩小{{ui:toolInsert.inlayGap}}的数值，用另一种颜色打印后放进凹槽：空位一眼就能看出。工具会垫高一个薄片的厚度，所以请把{{ui:toolInsert.pocketDepth}}加大同样的量。点击个别凹槽的编号，可只为它们制作薄片。选择{{ui:toolInsert.inlayPlate}}时，薄片位于薄板的开口里，并与薄板一次打印完成。
 
 选择 {{ui:toolInsert.base.gridfinity}} 时，{{ui:toolInsert.magnets}} 会在底脚下开常用的 6 × 2 mm 磁铁孔，让盒子吸在带磁铁的底板上。要修改做好的内衬，选中它，在属性面板中点击 {{ui:toolInsert.edit}}：窗口会带着制作时的设置和凹槽重新打开，{{ui:toolInsert.update}} 在原处重新生成内衬。编辑器开着时，最近三个内衬的照片还在，一切都能改；重新打开的项目里只保存了凹槽，所以在重新选择照片之前，{{ui:toolInsert.clearance}} 和 {{ui:toolInsert.smoothing}} 保持不变。
 

@@ -30,7 +30,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다. {{ui:shape.linearRail}}은 캐리지가 함께 있는 실제 치수의 MGN9 또는 MGN12 레일입니다.
 - **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, {{ui:shape.drawerCabinet}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
-- **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}}, {{ui:shape.qrCode}} 및 빛나는 간판의 부품인 {{ui:shape.lightLetters}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
+- **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}}, {{ui:shape.qrCode}}, {{ui:shape.tubeHolder}} 및 빛나는 간판의 부품인 {{ui:shape.lightLetters}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}. {{ui:shape.lithophane}}은 빛을 비추면 사진이 나타나는 판이고, {{ui:shape.lithophaneStand}}는 그 판을 세워 줍니다.
 - **{{ui:library.section.helpers}}:** 내보내기 파일에는 포함되지 않는 순수 측정 도구인 {{ui:shape.ruler}}.
 - **{{ui:library.section.architecture}}:** {{ui:shape.archPart}}(창문, 문, 지붕, 간판용 9가지 양식), {{ui:shape.houseRoof}}, {{ui:shape.corrugatedSheet}}, {{ui:shape.windowFrame}}, {{ui:shape.cagedLadder}}, {{ui:shape.latticeTower}}, {{ui:shape.entryStairs}} 및 {{ui:shape.gratingPlatform}}.
@@ -209,6 +209,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.iconTag}} | 가지고 있는 SVG, PNG, JPG 아이콘을 색상 레이어로 변환해 만드는 출력용 배지·태그이며, 출력판을 채울 수량도 지정할 수 있습니다. |
 | {{ui:shape.qrCode}} | 링크, Wi-Fi 접속, 명함 정보용 2색 출력 지원 입체 QR 코드입니다. {{ui:qrCode.style}} 항목에서 코드만, 양각, 음각 형태를 고르세요. |
 | {{ui:shape.lightLetters}} | 텍스트, 평평한 바디 또는 SVG로 만드는 빛나는 간판의 부품입니다. 글자마다 LED 스트립이 들어가는 케이스와 빛이 비치는 커버가 생깁니다. {{ui:lightLetters.cover}} 항목에서 커버를 벽 위에 얹을지 벽 안에 끼울지 고르고, 막대나 판으로 글자를 이을 수 있습니다. |
+| {{ui:shape.tubeHolder}} | 네온 플렉스라고도 하는 잘 휘는 실리콘 LED 튜브를 끼우는 열린 홈입니다. 물체나 SVG의 윤곽선, 열린 선, 단어의 글자를 따라갑니다. 튜브의 크기와 튀어나오는 정도, 얼마나 휘는지를 정하면 어떤 길이로 자를지 창에서 알려 줍니다. |
 
 **{{ui:library.section.decorative}}**
 

@@ -507,7 +507,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
 
     const addShape = new Function(
       "useCallback", "brailleCruiseReqRef", "setCruiseAsset", "storeRecentShape",
-      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "lightLettersAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset", "linearRailAsset",
+      "iconTagAsset", "qrCodeAsset", "toolInsertAsset", "lightLettersAsset", "tubeHolderAsset", "sbcBoardAsset", "fanAsset", "stepperMotorAsset", "linearRailAsset",
       "foldingHandleAsset", "frenchCleatAsset", "drawerCabinetAsset", "energyChainAsset", "wormGearSetAsset",
       "setQrCodePanelOpen", "setToolInsertPanelOpen", "setLightLettersPanelOpen", "openLightLetters", "iconTagReadRunRef", "setIconTagReplace",
       "setIconTagPanelOpen", "setToolInsertEditId", "placeSbcBoardRef", "placeFanRef",
@@ -522,7 +522,7 @@ describe("audit gp35-64: LayerlingEditor async scene-writing guards", () => {
       code,
     )(
       (cb: unknown) => cb, { current: 0 }, () => undefined, () => undefined,
-      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "ll" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" }, { id: "linearRail" },
+      { id: "icon" }, { id: "qr" }, { id: "ti" }, { id: "ll" }, { id: "th" }, { id: "sbc" }, { id: "fan" }, { id: "stepperMotor" }, { id: "linearRail" },
       { id: "fh" }, { id: "fc" }, { id: "dc" }, { id: "ec" }, { id: "wg" },
       () => undefined, () => undefined, () => undefined, () => undefined, { current: 0 }, () => undefined,
       () => undefined, () => undefined, { current: null }, { current: null },

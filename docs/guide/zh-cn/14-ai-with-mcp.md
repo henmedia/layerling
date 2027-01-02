@@ -155,7 +155,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_text_block` | 生成文本块：一段文字成为多行中的第一行，每行都是上一行下方的独立文字，左对齐、居中或右对齐，每行大小相同或更小 |
 | `layerling_layer_icon` | 把 SVG 图标（文件文本或拉伸的草图实体）变成用于多色打印的分层图标牌——图标、更宽的边沿、无孔底板——或用新的宽度或层数重新构建；给出数量时用副本铺满底板；`flush` 把各层嵌入最底层，使所有颜色终止于同一个平面（true、false 或 0.2 至 5 毫米的深度） |
 | `layerling_create_qr_code` | 从文字或网址生成二维码，如同形状库中的 {{ui:shape.qrCode}}——可仅二维码、在底板上凸起或雕刻，可设置纠错级别、宽度、高度、静区，也可按需作为孔；模块小于 0.8 mm 时会发出警告 |
-| `layerling_create_light_letters` | 制作发光字的零件，如同形状库中的 {{ui:shape.lightLetters}}——可用任意字体的文字、SVG 图形或实体的轮廓，可设置字高、深度、盖板、LED 灯带、线缆开口、挂墙孔以及连接条或底板；会指出哪些字太窄、放不下灯带，以及字高达到多少才放得下；给出已有发光字的 ID 时会重新生成它 |
+| `layerling_create_light_letters` | 制作发光字的零件，如同形状库中的 {{ui:shape.lightLetters}}——可用任意字体的文字、SVG 图形或实体的轮廓，可设置字高、深度、盖板、LED 灯带、线缆开口、挂墙孔以及连接条或底板；会指出哪些字太窄、放不下灯带，以及字高达到多少才放得下；给出已有发光字的 ID 时会重新生成它；`form` 为 "channel" 时，改为生成 LED 灯管用的开口槽，并列出要剪的各段 |
 | `layerling_create_tool_insert` | 生成带有贴合工具的凹槽的托盘，如同形状库中的 {{ui:shape.toolInsert}}——依据工具放在一张纸上的照片（A4、Letter 等尺寸，或给出纸张的四个角）或 SVG 图形，可设置工具四周的余量、凹槽深度、底面、指槽，并可做成用于盒子或抽屉的方块，或做成 Gridfinity 收纳盒 |
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——27 款主板，包括 Raspberry Pi、Pico、Arduino、ESP32 和 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——16 款离心鼓风机和轴流风扇（如 5015 鼓风机或 30 x 10 轴流风扇）；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |

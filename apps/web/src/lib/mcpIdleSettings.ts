@@ -52,6 +52,10 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     // A plate's separate padding has no holes either, but its floor follows the magnet's height as the plate's does.
     const magnet = ["gridfinityMagnetDiameter", ...(plan.strip && plan.magnets ? [] : ["gridfinityMagnetHeight"]), "gridfinityMagnetGap", "gridfinityMagnetShape"];
     notes.push(...magnetNotes(params, magnet, plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
+    const sides = ["gridfinityHalfAtEdgeX", "gridfinityHalfAtEdgeZ"] as const;
+    if (!plan.halfGrid) say(asked(params, ["gridfinityHalfAtEdge", ...sides]), "it needs a bin with gridfinityHalfGrid: true");
+    else if (!plan.halfAtEdge) say(asked(params, sides), "it needs gridfinityHalfAtEdge: true");
+    else say(asked(params, sides.filter((name) => plan.count[name === "gridfinityHalfAtEdgeX" ? "x" : "z"] % 2 === 0)), "an even number of cells stands on whole feet only");
     const heights = ["gridfinityLabelCatchShelf", "gridfinityLabelCatchWall"];
     if (shape.gridfinityLabelCatch !== true) say(heights.filter((name) => given(params[name])), "it needs gridfinityLabelCatch: true");
     else if ([...heights, "gridfinityLabelCatch"].some((name) => given(params[name]))) {

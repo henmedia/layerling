@@ -129,3 +129,24 @@ describe("create_tool_insert with testPrint", () => {
     expect(await editor.sceneKey()).toBe(before);
   });
 });
+
+describe("create_tool_insert with inlays", () => {
+  const tools = [box("left", { x: -40 }), box("right", { x: 40 })];
+
+  it("places the coloured pieces instead of the insert, and refuses them together with a test print", async () => {
+    const editor = await openEditor(tools);
+    const before = await editor.sceneKey();
+    for (const [more, message] of [[{ inlays: true, testPrint: true }, /one at a time/], [{ inlays: { gap: 3 } }, /0 to 2/]] as const) {
+      const refused = await editor.run("create_tool_insert", { ids: ["left", "right"], ...more });
+      expect(refused.error).toMatch(message);
+    }
+    expect(await editor.sceneKey()).toBe(before);
+    const answer = await editor.run("create_tool_insert", { ids: ["left", "right"], inlays: { thickness: 1.4 } });
+    expect(answer.error).toBeUndefined();
+    const { object, pockets, size } = answer.data as { object: Record<string, unknown>; pockets: number; size: { width: number; height: number } };
+    expect(object.toolInsert).toBeUndefined();
+    expect(pockets).toBe(2);
+    expect(size.height).toBeCloseTo(1.4, 4);
+    expect(((await editor.run("get_scene")).data as { shapes: unknown[] }).shapes).toHaveLength(3);
+  });
+});

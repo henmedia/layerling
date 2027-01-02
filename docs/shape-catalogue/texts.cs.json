@@ -379,6 +379,10 @@
   "about": "Díly světelného nápisu: pro každé písmeno pouzdro s místem na LED pásek a světlý kryt na přední stranu.",
   "example": "Nápis OPEN do výlohy kavárny."
  },
+ "tubeHolder": {
+  "about": "Otevřený žlábek na ohebnou silikonovou LED trubici, zvanou také neon flex: po obrysu tělesa nebo SVG, po otevřené čáře nebo písmeny slova.",
+  "example": "Svítící kočka na zeď."
+ },
  "star": {
   "about": "Hvězda se 3 až 32 cípy.",
   "example": "Špička na vánoční stromek."

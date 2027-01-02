@@ -118,9 +118,10 @@ export const lineLength = (line: LightRing) => line.reduce((sum, [x, z], index) 
 
 /**
  * The middle line of a letter's room where a strip fits: `room` is the room inside the walls, `reach` where the strip's
- * middle can go (the room less half the strip all round). Open lines, a closed one ending where it starts.
+ * middle can go (the room less half the strip all round). Open lines, a closed one ending where it starts. `fine` is how
+ * many cells the longer side of the letter is divided into.
  */
-export function letterPath(room: readonly LightRing[], reach: readonly LightRing[], stripWidth: number): LightRing[] {
+export function letterPath(room: readonly LightRing[], reach: readonly LightRing[], stripWidth: number, fine = CELLS): LightRing[] {
   if (!room.length || !reach.length) return [];
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
   for (const ring of room) {
@@ -131,7 +132,7 @@ export function letterPath(room: readonly LightRing[], reach: readonly LightRing
       maxZ = Math.max(maxZ, z);
     }
   }
-  const cell = Math.max(LEAST_CELL, Math.max(maxX - minX, maxZ - minZ) / CELLS);
+  const cell = Math.max(LEAST_CELL, Math.max(maxX - minX, maxZ - minZ) / fine);
   const left = minX - 2 * cell;
   const top = minZ - 2 * cell;
   const width = Math.ceil((maxX - minX) / cell) + 4;

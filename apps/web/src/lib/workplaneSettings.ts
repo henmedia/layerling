@@ -1160,6 +1160,9 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       entry.gridfinityMagnetGap = optionalShapeNumber(source.gridfinityMagnetGap, fallbackEntry?.gridfinityMagnetGap, MIN_MAGNET_POCKET_GAP, MAX_CUSTOM_SHAPE_DIMENSION);
       entry.gridfinityMagnetShape = source.gridfinityMagnetShape === "hex" || source.gridfinityMagnetShape === "round" ? source.gridfinityMagnetShape : fallbackEntry?.gridfinityMagnetShape;
       entry.gridfinityHalfGrid = typeof source.gridfinityHalfGrid === "boolean" ? source.gridfinityHalfGrid : fallbackEntry?.gridfinityHalfGrid;
+      entry.gridfinityHalfAtEdge = typeof source.gridfinityHalfAtEdge === "boolean" ? source.gridfinityHalfAtEdge : fallbackEntry?.gridfinityHalfAtEdge;
+      entry.gridfinityHalfAtEdgeX = source.gridfinityHalfAtEdgeX === "left" || source.gridfinityHalfAtEdgeX === "right" ? source.gridfinityHalfAtEdgeX : fallbackEntry?.gridfinityHalfAtEdgeX;
+      entry.gridfinityHalfAtEdgeZ = source.gridfinityHalfAtEdgeZ === "back" || source.gridfinityHalfAtEdgeZ === "front" ? source.gridfinityHalfAtEdgeZ : fallbackEntry?.gridfinityHalfAtEdgeZ;
       entry.gridfinityLargePlate = typeof source.gridfinityLargePlate === "boolean" ? source.gridfinityLargePlate : fallbackEntry?.gridfinityLargePlate;
       entry.gridfinitySwallowtail = typeof source.gridfinitySwallowtail === "boolean" ? source.gridfinitySwallowtail : fallbackEntry?.gridfinitySwallowtail;
       entry.gridfinityClipNotches = typeof source.gridfinityClipNotches === "boolean" ? source.gridfinityClipNotches : fallbackEntry?.gridfinityClipNotches;

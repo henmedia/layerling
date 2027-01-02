@@ -559,7 +559,7 @@ describe("light letters over MCP", () => {
       const limits = LIGHT_LETTER_LIMITS[key as LightLetterNumber];
       if (limits) expect([properties[key].minimum, properties[key].maximum], key).toEqual([limits.min, limits.max]);
     }
-    for (const choice of ["align", "cover", "stripPlace", "guide", "cable", "through", "mount", "base", "stand", "layout"] as const) {
+    for (const choice of ["form", "way", "corners", "channelFloor", "align", "cover", "stripPlace", "guide", "cable", "through", "mount", "base", "stand", "layout"] as const) {
       for (const option of properties[choice].enum!) expect(normalizeLightLettersSettings({ [choice]: option })[choice], choice).toBe(option);
     }
   });
@@ -569,7 +569,7 @@ describe("light letters over MCP", () => {
       for (const value of [min, max]) expect(mcpLightLettersSettings({ [key]: value }, LIGHT_LETTERS_DEFAULTS, fontOf)[key as LightLetterNumber]).toBe(value);
       for (const value of [min - 0.01, max + 0.01, NaN, "5"]) expect(() => mcpLightLettersSettings({ [key]: value }, LIGHT_LETTERS_DEFAULTS, fontOf), `${key} ${value}`).toThrow(key);
     }
-    expect(() => mcpLightLettersSettings({ cover: "glued" }, LIGHT_LETTERS_DEFAULTS, fontOf)).toThrow("cover must be on, in or fused");
+    expect(() => mcpLightLettersSettings({ cover: "glued" }, LIGHT_LETTERS_DEFAULTS, fontOf)).toThrow("cover must be on, in, fused or none");
     expect(() => mcpLightLettersSettings({ lit: 1 }, LIGHT_LETTERS_DEFAULTS, fontOf)).toThrow("lit");
     expect(() => mcpLightLettersSettings({ text: "  " }, LIGHT_LETTERS_DEFAULTS, fontOf)).toThrow("text");
     expect(() => mcpLightLettersSettings({ text: "x".repeat(81) }, LIGHT_LETTERS_DEFAULTS, fontOf)).toThrow("80");

@@ -2,11 +2,9 @@
 
 import { FolderOpen, Maximize2, Minimize2, Minus, Plus, RotateCcw, Scan, Shapes, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { EdgeModifierSlider } from "@/components/workplane/EdgeModifierPanel";
-import { MovableToolPanel } from "@/components/workplane/MovableToolPanel";
-import { editorWindowHome } from "@/lib/editorKeyTargets";
+import { MovableToolPanel, onPanelKeyDown } from "@/components/workplane/MovableToolPanel";
 import { TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertProblemText, toolPdfPage, toolPhotoSheet, type ToolDrawing } from "@/lib/editorToolInsert";
 import { numberLocale, t } from "@/lib/i18n";
 import { displayToMillimeters, formatFractionalInches, formatGapWithUnit, formatLengthsWithUnit, formatMeasurementNumber, lengthDisplayUnit, millimetersToDisplay, parseLengthInput, showsInchFractions } from "@/lib/measurementUnits";
@@ -98,6 +96,7 @@ import {
   toolInsertTestPlan,
   type ToolInsertTest,
 } from "@/lib/toolInsertTest";
+import { MAX_TOOL_INSERT_INLAY_GAP, MIN_TOOL_INSERT_INLAY_GAP, TOOL_INSERT_INLAY_DEFAULTS, type ToolInsertInlay } from "@/lib/toolInsertInlay";
 import {
   deleteToolInsertPreset,
   MAX_TOOL_INSERT_PRESET_NAME,
@@ -244,8 +243,9 @@ function rememberChosen(key: string, chosen: Chosen) {
  * drag moves it, a click on it takes it out. Switched over, a click takes a pocket out where something was
  * taken for a tool that is none, and puts it back, or the pockets' outlines are changed point by point where the picture
  * did not give them well, as beside a shadow (Discussion #2427). Every pocket has a text field for its label, which is engraved beside
- * it and dragged in the picture to move it (Discussion #3084). The picture can be shown large over the editor, to set the
- * recesses exactly, and zoomed into where many small tools lie close together. OK makes the insert on the plate.
+ * it and dragged in the picture to move it (Discussion #3084). Once a photo, drawing or PDF is chosen the window is shown
+ * large over the editor, with the picture beside the settings (Discussion #2427); it can be made small again. The picture
+ * can be zoomed into where many small tools lie close together. OK makes the insert on the plate.
  *
  * Opened again for an insert from its properties panel (`editing`, Discussion #2427), the window starts with the
  * settings and pockets the insert was made with, and its button makes the insert anew where it stands. While the editor
@@ -253,9 +253,10 @@ function rememberChosen(key: string, chosen: Chosen) {
  * are kept, and choosing the photo again finds them anew.
  *
  * Under "Test print" it puts thin pieces on the plate, to try the tools' outlines and the insert's outside edge before
- * the insert itself is printed; the window stays open for that.
+ * the insert itself is printed; the window stays open for that. Under "Coloured inlays" it puts loose pieces in the
+ * pockets' own shape there, to print in another colour and lay in the pockets.
  */
-export function ToolInsertPanel({ workspace, projectId = null, editing = null, selection = null, onClose, onCreate, onTestPrint }: {
+export function ToolInsertPanel({ workspace, projectId = null, editing = null, selection = null, onClose, onCreate, onTestPrint, onInlays }: {
   workspace: WorkplaneWorkspaceSettings;
   projectId?: string | null;
   editing?: { id: string; record: ToolInsertRecord } | null;
@@ -264,6 +265,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   onCreate: (outline: PocketOutline, settings: ToolInsertSettings) => Promise<string | void>;
   /** Puts the test print on the plate; gives the sentence why it could not, or null. */
   onTestPrint?: (outline: PocketOutline, settings: ToolInsertSettings, test: ToolInsertTest) => Promise<string | null>;
+  /** Puts the pockets' inlays on the plate; gives the sentence why it could not, or null. */
+  onInlays?: (outline: PocketOutline, settings: ToolInsertSettings, inlay: ToolInsertInlay) => Promise<string | null>;
 }) {
   useLanguage();
   // Taken once, when the window opens: the editor gives it a new key for another insert.
@@ -308,8 +311,13 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const [testOpen, setTestOpen] = useState(false);
   // Spots in the pockets chosen for the test print, as for those taken out: none stands for all pockets.
   const [testSpots, setTestSpots] = useState<TracePoint[]>([]);
+  const [inlay, setInlay] = useState<ToolInsertInlay>(TOOL_INSERT_INLAY_DEFAULTS);
+  const [inlayOpen, setInlayOpen] = useState(false);
+  const [inlaySpots, setInlaySpots] = useState<TracePoint[]>([]);
   const [clickMode, setClickMode] = useState<ClickMode>("grip");
-  const [enlarged, setEnlarged] = useState(false);
+  // Large with the picture beside the settings, as soon as there is a picture to work in.
+  const [enlarged, setEnlarged] = useState(Boolean(start?.chosen));
+  const enlargeRef = useRef<HTMLButtonElement>(null);
   // The part of each picture that is shown, zoomed in on; null is the whole picture (Discussion #3084).
   const [sheetPart, setSheetPart] = useState<PicturePart | null>(null);
   const [pocketsPart, setPocketsPart] = useState<PicturePart | null>(null);
@@ -340,6 +348,10 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   const changeTest = (patch: Partial<ToolInsertTest>) => {
     setError("");
     setTest((current) => ({ ...current, ...patch }));
+  };
+  const changeInlay = (patch: Partial<ToolInsertInlay>) => {
+    setError("");
+    setInlay((current) => ({ ...current, ...patch }));
   };
 
   const unit = lengthDisplayUnit(workspace);
@@ -449,6 +461,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     setOutline(null);
     setDropped([]);
     setTestSpots([]);
+    setInlaySpots([]);
     setCorrections([]);
     setCorrectionSteps([]);
     setOutlineDrag(null);
@@ -461,6 +474,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       if (!found || !wanted()) return;
       setSource(found.source);
       setView("pockets");
+      setEnlarged(true);
       found.show?.();
       setSettings((current) => ({ ...current, grips: [], ...(keepLabels ? {} : { labels: [] }), sensitivity: found.sensitivity }));
     } catch (reason) {
@@ -568,20 +582,28 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     const found = correctedWithout(correctedOutline(fresh, corrections), corrections, dropped);
     return !found.rings.length || clashingPockets(found.rings, corrections).rings.length || toolInsertProblemText(toolInsertLayout(found, settings).plan) ? null : found;
   };
+  /** The pockets with one of the spots in them, as their places among the outline's rings. */
+  const pocketsAt = (pockets: PocketOutline, spots: readonly TracePoint[]) => pockets.rings.flatMap((ring, index) => (spots.some((spot) => pocketContains(ring, spot)) ? [index] : []));
   /** The test print as it is set, for the pockets given: the chosen ones by their places among them. */
-  const testFor = (pockets: PocketOutline): ToolInsertTest => ({ ...test, pockets: pockets.rings.flatMap((ring, index) => (testSpots.some((spot) => pocketContains(ring, spot)) ? [index] : [])) });
+  const testFor = (pockets: PocketOutline): ToolInsertTest => ({ ...test, pockets: pocketsAt(pockets, testSpots) });
   const testWanted = testOpen && kept?.box && !problem ? testFor(kept) : null;
   const testPlan = testWanted && kept ? toolInsertTestPlan(kept, settings, testWanted) : null;
-  const makeTest = async () => {
-    if (!onTestPrint || creatingRef.current) return;
+  /** The pockets chosen in an open section, shown in the picture. */
+  const chosenPockets = kept ? [...new Set([...(testWanted && testWanted.part !== "edge" ? testWanted.pockets : []), ...(inlayOpen && !problem ? pocketsAt(kept, inlaySpots) : [])])] : [];
+  /** Places pieces beside the insert, which the window stays open for. */
+  const makePieces = async (place: (pockets: PocketOutline) => Promise<string | null>) => {
+    if (creatingRef.current) return;
     const pockets = pocketsNow();
     if (!pockets) return;
     creatingRef.current = true;
     setBusy(true);
     setError("");
     try {
-      const failed = await onTestPrint(pockets, settings, testFor(pockets));
-      if (failed && mountedRef.current) setError(failed);
+      const failed = await place(pockets);
+      if (!mountedRef.current) return;
+      if (failed) setError(failed);
+      // The large window would hide the pieces just put on the plate.
+      else shrink();
     } catch (reason) {
       if (mountedRef.current) setError(errorText(reason));
     } finally {
@@ -589,6 +611,8 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       if (mountedRef.current) setBusy(false);
     }
   };
+  const makeTest = () => makePieces(async (pockets) => (onTestPrint ? onTestPrint(pockets, settings, testFor(pockets)) : null));
+  const makeInlays = () => makePieces(async (pockets) => (onInlays ? onInlays(pockets, settings, { ...inlay, pockets: pocketsAt(pockets, inlaySpots) }) : null));
   const create = async () => {
     if (creatingRef.current) return;
     const activeKept = pocketsNow();
@@ -745,6 +769,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     if (!before || inputs.every((value, index) => Object.is(value, before[index]))) return;
     setDropped((current) => (current.length ? [] : current));
     setTestSpots((current) => (current.length ? [] : current));
+    setInlaySpots((current) => (current.length ? [] : current));
     // Another scale takes the corrected outlines along; a sheet read from other corners shows the tools elsewhere.
     if (corners !== before[4]) {
       setCorrections((current) => (current.length ? [] : current));
@@ -826,6 +851,20 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     change({ labels: labelsOfChangedCorrections(settings.labels, corrections, next) });
     setCorrections(next);
   };
+  /** Makes the window small again, and lets go of what is being dragged in the picture. */
+  const shrink = () => {
+    cancelOutline();
+    setDragged(null);
+    setGripDrag(null);
+    setLabelDrag(null);
+    setEnlarged(false);
+  };
+  // The button that made the window small is gone with the large one: the one that makes it large again takes the focus.
+  const wasEnlargedRef = useRef(enlarged);
+  useEffect(() => {
+    if (wasEnlargedRef.current && !enlarged) enlargeRef.current?.focus({ preventScroll: true });
+    wasEnlargedRef.current = enlarged;
+  }, [enlarged]);
   const undoCorrection = () => {
     const last = correctionSteps[correctionSteps.length - 1];
     if (!last) return;
@@ -985,7 +1024,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
       {kept?.rings.length ? <path className="tool-insert-pocket" d={pocketPathData(kept)} data-testid="tool-insert-pocket" pointerEvents="none" /> : null}
       {droppedRings.length ? <path className="tool-insert-pocket dropped" d={pocketPathData({ rings: droppedRings })} data-testid="tool-insert-pocket-dropped" pointerEvents="none" /> : null}
       {clashing.rings.length ? <path className="tool-insert-pocket clash" d={pocketPathData(clashing)} data-testid="tool-insert-pocket-clash" pointerEvents="none" /> : null}
-      {testWanted?.part !== "edge" && testWanted?.pockets.length && kept ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: testWanted.pockets.map((index) => kept.rings[index]) })} data-testid="tool-insert-pocket-tested" pointerEvents="none" /> : null}
+      {chosenPockets.length && kept ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: chosenPockets.map((index) => kept.rings[index]) })} data-testid="tool-insert-pocket-tested" pointerEvents="none" /> : null}
       {labelFocus && kept?.rings.includes(labelFocus) ? <path className="tool-insert-pocket labelled" d={pocketPathData({ rings: [labelFocus] })} data-testid="tool-insert-pocket-labelled" pointerEvents="none" /> : null}
       {numbered.length > 1 ? numbered.map(({ spot }, index) => (
         <text key={index} className="tool-insert-number" x={spot.x} y={spot.y} fontSize={numberSize} textAnchor="middle" dominantBaseline="central" pointerEvents="none" aria-hidden="true">{index + 1}</text>
@@ -1069,286 +1108,324 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
     ) : null}
   </>) : null;
 
-  return (
-    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel" ariaLabel={t("toolInsert.title")}>
-      {(handleProps) => (<>
-      <header className="movable" title={t("panel.moveHint")} {...handleProps}>
-        <div className="top-action-heading">
-          <strong>{t("toolInsert.title")}</strong>
+  /** The numbers of the pockets to choose some of them for a section; none chosen stands for all. */
+  const pocketChoice = (section: "test" | "inlay", spots: TracePoint[], setSpots: (next: TracePoint[]) => void, hint: string) => (numbered.length > 1 ? (
+    <div className="tool-insert-test-pockets" role="group" aria-label={t("toolInsert.testPockets")}>
+      <span {...settingHintProps(t("toolInsert.testPockets"), hint)}>{t("toolInsert.testPockets")}</span>
+      <div>
+        {numbered.map(({ ring, spot }, index) => {
+          const inside = spots.filter((entry) => pocketContains(ring, entry));
+          return (
+            <button key={index} type="button" aria-pressed={inside.length > 0} aria-label={t("toolInsert.testPocket", { number: index + 1 })} disabled={busy} data-testid={`tool-insert-${section}-pocket-${index + 1}`} onClick={() => { setError(""); setSpots(inside.length ? spots.filter((entry) => !inside.includes(entry)) : [...spots, spot]); }}>
+              {index + 1}
+            </button>
+          );
+        })}
+      </div>
+      <small className="qr-code-note">{hint}</small>
+    </div>
+  ) : null);
+  const alertLine = error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null;
+  const heading = (
+    <div className="top-action-heading">
+      <strong>{t("toolInsert.title")}</strong>
+    </div>
+  );
+  const closeButtons = (<>
+    <GuideHelpLink chapter="threads" section="toolInsert" />
+    <button type="button" aria-label={t("panel.close", { title: t("toolInsert.title") })} onClick={onClose}>
+      <X size={18} />
+    </button>
+  </>);
+  /** Where the tools come from: above the picture in the small window. */
+  const sourceSettings = (<>
+    <p>{t("toolInsert.hint")}</p>
+    <input
+      ref={inputRef}
+      type="file"
+      accept={`.svg,image/svg+xml,.pdf,application/pdf,${PICTURE_FILE_ACCEPT}`}
+      hidden
+      data-testid="tool-insert-file"
+      onChange={(event) => {
+        const chosen = event.currentTarget.files?.[0] ?? null;
+        event.currentTarget.value = "";
+        if (chosen) void choose(chosen);
+      }}
+    />
+    <button className="open-lyl-project-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy}>
+      <span className="open-lyl-project-icon"><FolderOpen size={18} /></span>
+      <span>
+        <strong>{t("toolInsert.browse")}</strong>
+        <small>{fileName || t("toolInsert.noFile")}</small>
+      </span>
+    </button>
+    <button className="open-lyl-project-button" type="button" data-testid="tool-insert-selection" onClick={() => { if (selection) void chooseSelection(selection); }} disabled={busy || !selection}>
+      <span className="open-lyl-project-icon"><Shapes size={18} /></span>
+      <span>
+        <strong>{t("toolInsert.fromSelection")}</strong>
+        <small>{selection ? selection.name : t("toolInsert.fromSelectionHint")}</small>
+      </span>
+    </button>
+    {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: pageSize[0], height: pageSize[1] })}</small> : null}
+    {keptPockets ? <small className="qr-code-note" role="status" data-testid="tool-insert-kept-pockets">{t("toolInsert.keptPockets")}</small> : null}
+    {!keptPockets && (!source || source.kind === "photo") ? (
+      <label className="icon-tag-width tool-insert-paper">
+        <span {...settingHintProps(t("toolInsert.paper"), t("toolInsert.paperHint"))}>{t("toolInsert.paper")}</span>
+        <select value={format} disabled={busy} data-testid="tool-insert-paper" onChange={(event) => choosePaper(event.currentTarget.value as PaperFormat, paperWidthDraft, paperHeightDraft)}>
+          {PAPER_FORMAT_IDS.map((id) => <option key={id} value={id}>{id === "custom" ? t("toolInsert.paper.custom") : PAPER_FORMAT_NAMES[id]}</option>)}
+        </select>
+      </label>
+    ) : null}
+    {!keptPockets && (!source || source.kind === "photo") && format === "custom" ? (
+      <div className="tool-insert-pair">
+        <label className="icon-tag-width">
+          <span>{t("toolInsert.paperWidth", { unit: unit.label })}</span>
+          <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeightDraft)} />
+        </label>
+        <label className="icon-tag-width">
+          <span>{t("toolInsert.paperHeight", { unit: unit.label })}</span>
+          <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidthDraft, event.currentTarget.value)} />
+        </label>
+      </div>
+    ) : null}
+    {source?.kind === "drawing" ? (
+      <label className="icon-tag-width">
+        <span {...settingHintProps(t("toolInsert.drawingWidth", { unit: unit.label }), t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax }))}>{t("toolInsert.drawingWidth", { unit: unit.label })}</span>
+        <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_DRAWING_WIDTH, workspace)} data-wheel-max={millimetersToDisplay(MAX_DRAWING_WIDTH, workspace)} value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => changeDrawingWidth(event.currentTarget.value)} />
+        <small>{t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax })}</small>
+      </label>
+    ) : null}
+    {photo ? (
+      <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.view")}>
+        <span {...settingHintProps(t("toolInsert.view"), t("toolInsert.viewHint"))}>{t("toolInsert.view")}</span>
+        <div className="shell-opening-options">
+          {VIEWS.map((option) => (
+            <button key={option} type="button" role="radio" aria-checked={view === option} className={view === option ? "active" : ""} onClick={() => setView(option)}>
+              {t(`toolInsert.view.${option}`)}
+            </button>
+          ))}
         </div>
-        <div className="panel-header-actions">
-          <GuideHelpLink chapter="threads" section="toolInsert" />
-          <button type="button" aria-label={t("panel.close", { title: t("toolInsert.title") })} onClick={onClose}>
-            <X size={18} />
+      </div>
+    ) : null}
+  </>);
+  /** Everything else, under the picture in the small window. */
+  const insertSettings = (<>
+    {/* Under the picture, whose numbers they go by. */}
+    {numbered.length ? (
+      <div className="tool-insert-labels" role="group" aria-label={t("toolInsert.labels")} data-testid="tool-insert-labels">
+        <span {...settingHintProps(t("toolInsert.labels"), t("toolInsert.labelsHint"))}>{t("toolInsert.labels")}</span>
+        <small className="qr-code-note">{t("toolInsert.labelsHint")}</small>
+        <div className="tool-insert-label-list">
+          {numbered.map(({ ring }, index) => {
+            const label = labelOfPocket(ring, settings.labels);
+            return (
+              <div key={index} className="tool-insert-label-row">
+                <span aria-hidden="true">{index + 1}</span>
+                <input
+                  type="text"
+                  value={label?.text ?? ""}
+                  maxLength={MAX_TOOL_INSERT_LABEL_LENGTH}
+                  disabled={busy || (!label && settings.labels.length >= MAX_TOOL_INSERT_LABELS)}
+                  aria-label={t("toolInsert.labelFor", { number: index + 1 })}
+                  data-testid={`tool-insert-label-text-${index + 1}`}
+                  onFocus={() => setLabelFocus(ring)}
+                  onBlur={() => setLabelFocus(null)}
+                  onChange={(event) => labelPocket(ring, { text: event.currentTarget.value })}
+                />
+                <button type="button" aria-pressed={label?.turned === true} aria-label={t("toolInsert.labelTurn", { number: index + 1 })} title={t("toolInsert.labelTurn", { number: index + 1 })} disabled={busy || !label} data-testid={`tool-insert-label-turn-${index + 1}`} onClick={() => labelPocket(ring, { turned: label?.turned !== true })}>
+                  <RotateCcw size={15} />
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    ) : null}
+    {labelPlaces.length ? (<>
+      <EdgeModifierSlider label={t("toolInsert.labelSize")} value={settings.labelSize} min={MIN_TOOL_INSERT_LABEL_SIZE} max={MAX_TOOL_INSERT_LABEL_SIZE} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelSize: value })} />
+      <EdgeModifierSlider label={t("toolInsert.labelDepth")} value={settings.labelDepth} min={MIN_TOOL_INSERT_LABEL_DEPTH} max={MAX_TOOL_INSERT_LABEL_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelDepth: value })} />
+    </>) : null}
+    {labelPlaces.some((place) => place.clash) ? <small className="qr-code-note tool-insert-clash" role="status" data-testid="tool-insert-labels-clash">{t("toolInsert.labelsClash")}</small> : null}
+    {source?.kind === "photo" || (source?.kind === "sized" && source.page) ? (
+      <EdgeModifierSlider label={t("toolInsert.sensitivity")} hint={t("toolInsert.sensitivityHint")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />
+    ) : null}
+    {source?.kind === "photo" || (source?.kind === "sized" && source.page) ? <small className="qr-code-note">{t("toolInsert.sensitivityHint")}</small> : null}
+    <div className="tool-insert-presets" role="group" aria-label={t("toolInsert.presets")}>
+      <span {...settingHintProps(t("toolInsert.presets"), t("toolInsert.presetsHint"))}>{t("toolInsert.presets")}</span>
+      <div className="tool-insert-preset-row">
+        <select value={shownPreset ? `own:${shownPreset.name}` : presetFits(toolInsertBasics(TOOL_INSERT_DEFAULTS)) ? "standard" : ""} disabled={busy} aria-label={t("toolInsert.presets")} data-testid="tool-insert-preset" onChange={(event) => pickPreset(event.currentTarget.value)}>
+          <option value="" disabled>{t("toolInsert.presetOwn")}</option>
+          <option value="standard">{t("toolInsert.presetStandard")}</option>
+          {presets.map((preset) => <option key={preset.name} value={`own:${preset.name}`}>{preset.name}</option>)}
+        </select>
+        <button type="button" aria-label={t("toolInsert.presetDelete")} title={t("toolInsert.presetDelete")} disabled={busy || !shownPreset} data-testid="tool-insert-preset-delete" onClick={() => { if (shownPreset) setPresets(deleteToolInsertPreset(shownPreset.name)); }}>
+          <Trash2 size={15} />
+        </button>
+      </div>
+      <div className="tool-insert-preset-row">
+        <input type="text" value={presetName} maxLength={MAX_TOOL_INSERT_PRESET_NAME} placeholder={t("toolInsert.presetName")} aria-label={t("toolInsert.presetName")} disabled={busy} data-testid="tool-insert-preset-name" onChange={(event) => setPresetName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); savePreset(); } }} />
+        <button type="button" disabled={busy || !toolInsertPresetName(presetName)} data-testid="tool-insert-preset-save" onClick={savePreset}>{t("common.save")}</button>
+      </div>
+      <small className="qr-code-note">{t("toolInsert.presetsHint")}</small>
+    </div>
+    {/* The pockets kept without their photo are found no more, so the room and the smoothing stay as they were made. */}
+    <EdgeModifierSlider label={t("toolInsert.clearance")} hint={t("toolInsert.clearanceHint")} picture="clearance" value={settings.clearance} min={MIN_TOOL_INSERT_CLEARANCE} max={MAX_TOOL_INSERT_CLEARANCE} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ clearance: value })} />
+    <EdgeModifierSlider label={t("toolInsert.smoothing")} hint={t("toolInsert.smoothingHint")} value={settings.smoothing} min={0} max={MAX_TOOL_INSERT_SMOOTHING} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ smoothing: value })} />
+    <small className="qr-code-note">{t("toolInsert.smoothingHint")}</small>
+    <EdgeModifierSlider label={t("toolInsert.pocketDepth")} value={settings.pocketDepth} min={MIN_TOOL_INSERT_POCKET_DEPTH} max={MAX_TOOL_INSERT_POCKET_DEPTH} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ pocketDepth: value })} />
+    <EdgeModifierSlider label={t("toolInsert.floor")} value={settings.floor} min={MIN_TOOL_INSERT_FLOOR} max={MAX_TOOL_INSERT_FLOOR} step={0.2} coarse={{ step: 0.2, max: 6 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ floor: value })} />
+    <EdgeModifierSlider label={t("toolInsert.chamfer")} hint={t("toolInsert.chamferHint")} picture="chamfer" value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
+    <small className="qr-code-note">{t("toolInsert.chamferHint")}</small>
+    <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
+    <EdgeModifierSlider label={t("toolInsert.gripDepth")} hint={t("toolInsert.gripDepthHint")} value={settings.gripDepth} min={0} max={MAX_TOOL_INSERT_GRIP_DEPTH} gap={{ from: 0, to: MIN_TOOL_INSERT_GRIP_DEPTH }} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDepth: normalizeToolInsertGripDepth(value) })} />
+    <small className="qr-code-note">{t("toolInsert.gripDepthHint")}</small>
+    {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatLengthsWithUnit([gripDepth], workspace)[0], floor: formatGapWithUnit(MIN_TOOL_INSERT_FLOOR, workspace) })}</small> : null}
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
+      <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
+      <div className="shell-opening-options">
+        {TOOL_INSERT_GRIP_SHAPES.map((option) => (
+          <button key={option} type="button" role="radio" aria-checked={settings.gripShape === option} className={settings.gripShape === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-grip-${option}`} onClick={() => change({ gripShape: option })}>
+            {t(`toolInsert.gripShape.${option}`)}
           </button>
-        </div>
-      </header>
-      <div className="top-action-body">
-        <p>{t("toolInsert.hint")}</p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept={`.svg,image/svg+xml,.pdf,application/pdf,${PICTURE_FILE_ACCEPT}`}
-          hidden
-          data-testid="tool-insert-file"
-          onChange={(event) => {
-            const chosen = event.currentTarget.files?.[0] ?? null;
-            event.currentTarget.value = "";
-            if (chosen) void choose(chosen);
-          }}
-        />
-        <button className="open-lyl-project-button" type="button" onClick={() => inputRef.current?.click()} disabled={busy}>
-          <span className="open-lyl-project-icon"><FolderOpen size={18} /></span>
-          <span>
-            <strong>{t("toolInsert.browse")}</strong>
-            <small>{fileName || t("toolInsert.noFile")}</small>
-          </span>
-        </button>
-        <button className="open-lyl-project-button" type="button" data-testid="tool-insert-selection" onClick={() => { if (selection) void chooseSelection(selection); }} disabled={busy || !selection}>
-          <span className="open-lyl-project-icon"><Shapes size={18} /></span>
-          <span>
-            <strong>{t("toolInsert.fromSelection")}</strong>
-            <small>{selection ? selection.name : t("toolInsert.fromSelectionHint")}</small>
-          </span>
-        </button>
-        {source?.kind === "sized" && source.page ? <small className="qr-code-note" role="status" data-testid="tool-insert-pdf-page">{t("toolInsert.pdfPage", { width: pageSize[0], height: pageSize[1] })}</small> : null}
-        {keptPockets ? <small className="qr-code-note" role="status" data-testid="tool-insert-kept-pockets">{t("toolInsert.keptPockets")}</small> : null}
-        {!keptPockets && (!source || source.kind === "photo") ? (
-          <label className="icon-tag-width tool-insert-paper">
-            <span {...settingHintProps(t("toolInsert.paper"), t("toolInsert.paperHint"))}>{t("toolInsert.paper")}</span>
-            <select value={format} disabled={busy} data-testid="tool-insert-paper" onChange={(event) => choosePaper(event.currentTarget.value as PaperFormat, paperWidthDraft, paperHeightDraft)}>
-              {PAPER_FORMAT_IDS.map((id) => <option key={id} value={id}>{id === "custom" ? t("toolInsert.paper.custom") : PAPER_FORMAT_NAMES[id]}</option>)}
-            </select>
-          </label>
-        ) : null}
-        {!keptPockets && (!source || source.kind === "photo") && format === "custom" ? (
-          <div className="tool-insert-pair">
-            <label className="icon-tag-width">
-              <span>{t("toolInsert.paperWidth", { unit: unit.label })}</span>
-              <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperWidth} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-width" onChange={(event) => choosePaper(format, event.currentTarget.value, paperHeightDraft)} />
-            </label>
-            <label className="icon-tag-width">
-              <span>{t("toolInsert.paperHeight", { unit: unit.label })}</span>
-              <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_PAPER_SIDE, workspace)} data-wheel-max={millimetersToDisplay(MAX_PAPER_SIDE, workspace)} value={paperHeight} disabled={busy} aria-invalid={!customOk} data-testid="tool-insert-paper-height" onChange={(event) => choosePaper(format, paperWidthDraft, event.currentTarget.value)} />
-            </label>
-          </div>
-        ) : null}
-        {source?.kind === "drawing" ? (
-          <label className="icon-tag-width">
-            <span {...settingHintProps(t("toolInsert.drawingWidth", { unit: unit.label }), t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax }))}>{t("toolInsert.drawingWidth", { unit: unit.label })}</span>
-            <input type="text" inputMode={unit.label === "in" ? "text" : "decimal"} data-wheel-step="length" data-wheel-min={millimetersToDisplay(MIN_DRAWING_WIDTH, workspace)} data-wheel-max={millimetersToDisplay(MAX_DRAWING_WIDTH, workspace)} value={drawingWidth} disabled={busy} aria-invalid={!drawingWidthOk} data-testid="tool-insert-drawing-width" onChange={(event) => changeDrawingWidth(event.currentTarget.value)} />
-            <small>{t("toolInsert.drawingWidthHint", { min: drawingMin, max: drawingMax })}</small>
-          </label>
-        ) : null}
-        {photo ? (
-          <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.view")}>
-            <span {...settingHintProps(t("toolInsert.view"), t("toolInsert.viewHint"))}>{t("toolInsert.view")}</span>
+        ))}
+      </div>
+    </div>
+    {settings.grips.length ? (
+      <button className="tool-insert-clear" type="button" disabled={busy} onClick={() => change({ grips: [] })}>
+        {t("toolInsert.gripsClear", { count: settings.grips.length })}
+      </button>
+    ) : null}
+    <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.base")}>
+      <span {...settingHintProps(t("toolInsert.base"), t("toolInsert.baseHint"))}>{t("toolInsert.base")}</span>
+      <div className="shell-opening-options">
+        {BASES.map((option) => (
+          <button key={option} type="button" role="radio" aria-checked={settings.base === option} className={settings.base === option ? "active" : ""} disabled={busy} onClick={() => change({ base: option })}>
+            {t(`toolInsert.base.${option}`)}
+          </button>
+        ))}
+      </div>
+    </div>
+    {settings.base === "gridfinity" ? (
+      <label className="qr-code-check">
+        <input type="checkbox" checked={settings.halfGrid} disabled={busy} data-testid="tool-insert-half-grid" onChange={(event) => change({ halfGrid: event.currentTarget.checked })} />
+        <span {...settingHintProps(t("prop.gridfinityHalfGrid"), t("toolInsert.halfGridHint"))}>{t("prop.gridfinityHalfGrid")}</span>
+      </label>
+    ) : null}
+    {settings.base === "gridfinity" && settings.halfGrid ? <small className="qr-code-note">{t("toolInsert.halfGridHint")}</small> : null}
+    {settings.base === "gridfinity" ? (
+      <label className="qr-code-check">
+        <input type="checkbox" checked={settings.magnets} disabled={busy} data-testid="tool-insert-magnets" onChange={(event) => change({ magnets: event.currentTarget.checked })} />
+        <span {...settingHintProps(t("toolInsert.magnets"), t("toolInsert.magnetsHint"))}>{t("toolInsert.magnets")}</span>
+      </label>
+    ) : null}
+    {settings.base === "gridfinity" && settings.magnets ? <small className="qr-code-note">{t("toolInsert.magnetsHint")}</small> : null}
+    {settings.base === "box" ? (
+      <label className="qr-code-check">
+        <input type="checkbox" checked={settings.fixedSize} disabled={busy} onChange={(event) => change({ fixedSize: event.currentTarget.checked, ...(event.currentTarget.checked && kept?.box ? { width: Math.ceil(plan.width), depth: Math.ceil(plan.depth) } : {}) })} />
+        <span {...settingHintProps(t("toolInsert.fixedSize"), t("toolInsert.fixedSizeHint"))}>{t("toolInsert.fixedSize")}</span>
+      </label>
+    ) : null}
+    {settings.base === "box" && settings.fixedSize ? (<>
+      <EdgeModifierSlider label={t("toolInsert.width")} value={settings.width} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ width: value })} />
+      <EdgeModifierSlider label={t("toolInsert.depth")} value={settings.depth} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ depth: value })} />
+    </>) : (
+      <EdgeModifierSlider label={t("toolInsert.rim")} hint={t("toolInsert.rimHint")} value={settings.rim} min={MIN_TOOL_INSERT_RIM} max={MAX_TOOL_INSERT_RIM} step={0.5} coarse={{ step: 0.5, max: 20 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ rim: value })} />
+    )}
+    {settings.base === "box" ? (
+      <EdgeModifierSlider label={t("toolInsert.cornerRadius")} hint={t("prop.cornerFilletHint")} picture="corner-fillet" value={settings.cornerRadius} min={0} max={MAX_TOOL_INSERT_CORNER_RADIUS} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ cornerRadius: value })} />
+    ) : null}
+    {sizeNote ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-size">{sizeNote}</small> : null}
+    {enlarged ? null : alertLine}
+    <button className="icon-tag-ok" type="button" disabled={!ready} data-testid="tool-insert-ok" onClick={() => void create()}>
+      {busy && (source || keptPockets) ? t("toolInsert.building") : start ? t("toolInsert.update") : t("toolInsert.ok")}
+    </button>
+    {onTestPrint && kept?.rings.length ? (
+      <details className="edge-modifier-field tool-insert-test" open={testOpen} data-testid="tool-insert-test" onToggle={(event) => setTestOpen(event.currentTarget.open)}>
+        <summary>{t("toolInsert.test")}</summary>
+        <div className="tool-insert-test-body">
+          <small className="qr-code-note">{t("toolInsert.testHint")}</small>
+          <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.testPart")}>
+            <span {...settingHintProps(t("toolInsert.testPart"), t("toolInsert.testHint"))}>{t("toolInsert.testPart")}</span>
             <div className="shell-opening-options">
-              {VIEWS.map((option) => (
-                <button key={option} type="button" role="radio" aria-checked={view === option} className={view === option ? "active" : ""} onClick={() => setView(option)}>
-                  {t(`toolInsert.view.${option}`)}
+              {TOOL_INSERT_TEST_PARTS.map((option) => (
+                <button key={option} type="button" role="radio" aria-checked={test.part === option} className={test.part === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-test-${option}`} onClick={() => changeTest({ part: option })}>
+                  {t(option === "pockets" ? "toolInsert.part.pockets" : `toolInsert.testPart.${option}`)}
                 </button>
               ))}
             </div>
           </div>
-        ) : null}
+          <EdgeModifierSlider label={t("toolInsert.testThickness")} value={test.thickness} min={MIN_TOOL_INSERT_TEST_THICKNESS} max={MAX_TOOL_INSERT_TEST_THICKNESS} step={0.2} workspace={workspace} length disabled={busy} onChange={(value) => changeTest({ thickness: value })} />
+          {test.part !== "edge" ? (<>
+            {pocketChoice("test", testSpots, setTestSpots, t("toolInsert.testPocketsHint"))}
+            {settings.grips.length ? (
+              <label className="qr-code-check">
+                <input type="checkbox" checked={test.grips} disabled={busy} data-testid="tool-insert-test-grips" onChange={(event) => changeTest({ grips: event.currentTarget.checked })} />
+                <span>{t("toolInsert.testGrips")}</span>
+              </label>
+            ) : null}
+            {labelPlaces.length ? (
+              <label className="qr-code-check">
+                <input type="checkbox" checked={test.labels} disabled={busy} data-testid="tool-insert-test-labels" onChange={(event) => changeTest({ labels: event.currentTarget.checked })} />
+                <span>{t("toolInsert.testLabels")}</span>
+              </label>
+            ) : null}
+          </>) : null}
+          {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { ...widthAndDepth(testPlan.plate), height: testHeight })}</small> : null}
+          {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { ...widthAndDepth(testPlan.frame), height: testHeight })}</small> : null}
+          <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-test-ok" onClick={() => void makeTest()}>{t("toolInsert.testOk")}</button>
+        </div>
+      </details>
+    ) : null}
+    {onInlays && kept?.rings.length ? (
+      <details className="edge-modifier-field tool-insert-test" open={inlayOpen} data-testid="tool-insert-inlay" onToggle={(event) => setInlayOpen(event.currentTarget.open)}>
+        <summary>{t("toolInsert.inlay")}</summary>
+        <div className="tool-insert-test-body">
+          <small className="qr-code-note">{t("toolInsert.inlayHint")}</small>
+          <EdgeModifierSlider label={t("toolInsert.testThickness")} value={inlay.thickness} min={MIN_TOOL_INSERT_TEST_THICKNESS} max={MAX_TOOL_INSERT_TEST_THICKNESS} step={0.2} workspace={workspace} length disabled={busy} onChange={(value) => changeInlay({ thickness: value })} />
+          <EdgeModifierSlider label={t("toolInsert.inlayGap")} value={inlay.gap} min={MIN_TOOL_INSERT_INLAY_GAP} max={MAX_TOOL_INSERT_INLAY_GAP} step={0.05} workspace={workspace} length disabled={busy} onChange={(value) => changeInlay({ gap: value })} />
+          {pocketChoice("inlay", inlaySpots, setInlaySpots, t("toolInsert.inlayPocketsHint"))}
+          <label className="qr-code-check">
+            <input type="checkbox" checked={inlay.plate} disabled={busy} data-testid="tool-insert-inlay-plate" onChange={(event) => changeInlay({ plate: event.currentTarget.checked })} />
+            <span {...settingHintProps(t("toolInsert.inlayPlate"), t("toolInsert.inlayPlateHint"))}>{t("toolInsert.inlayPlate")}</span>
+          </label>
+          {inlay.plate ? <small className="qr-code-note">{t("toolInsert.inlayPlateHint")}</small> : null}
+          <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-inlay-ok" onClick={() => void makeInlays()}>{t("toolInsert.inlayOk")}</button>
+        </div>
+      </details>
+    ) : null}
+  </>);
+
+  if (enlarged) {
+    return (
+      <ToolInsertLargeView heading={heading} closeButtons={closeButtons} onShrink={shrink} picture={<>{pictureView}{zoomButtons}</>} settings={<>{sourceSettings}{insertSettings}</>}>
+        {pictureHint || zoomHint ? <small>{pictureHint} {zoomHint}</small> : null}
+        {clickModeSwitch}
+        {alertLine}
+      </ToolInsertLargeView>
+    );
+  }
+  return (
+    <MovableToolPanel className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel" ariaLabel={t("toolInsert.title")}>
+      {(handleProps) => (<>
+      <header className="movable" title={t("panel.moveHint")} {...handleProps}>
+        {heading}
+        <div className="panel-header-actions">{closeButtons}</div>
+      </header>
+      <div className="top-action-body">
+        {sourceSettings}
         <div className="icon-tag-preview tool-insert-preview" aria-label={t("toolInsert.preview")}>
-          {enlarged ? <span className="tool-insert-shown-large">{t("toolInsert.shownLarge")}</span> : pictureView}
+          {pictureView}
           {picture || photo || keptPockets ? (
-            <button type="button" className="tool-insert-enlarge" aria-label={enlarged ? t("toolInsert.shrink") : t("toolInsert.enlarge")} title={enlarged ? t("toolInsert.shrink") : t("toolInsert.enlarge")} data-testid="tool-insert-enlarge" onClick={() => setEnlarged(!enlarged)}>
-              {enlarged ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            <button ref={enlargeRef} type="button" className="tool-insert-enlarge" aria-label={t("toolInsert.enlarge")} title={t("toolInsert.enlarge")} data-testid="tool-insert-enlarge" onClick={() => setEnlarged(true)}>
+              <Maximize2 size={16} />
             </button>
           ) : null}
-          {enlarged ? null : zoomButtons}
+          {zoomButtons}
         </div>
         {pictureHint ? <small className="qr-code-note" role={showSheet ? "status" : undefined}>{pictureHint}</small> : null}
         {zoomHint ? <small className="qr-code-note">{zoomHint}</small> : null}
         {clickModeSwitch}
-        {enlarged ? createPortal(
-          <ToolInsertLargeView pictureHint={pictureHint} zoomHint={zoomHint} clickModeSwitch={clickModeSwitch} zoomButtons={zoomButtons} pictureView={pictureView} onShrink={() => { cancelOutline(); setDragged(null); setGripDrag(null); setLabelDrag(null); setEnlarged(false); }} />,
-          editorWindowHome(),
-        ) : null}
-        {/* Under the picture, whose numbers they go by. */}
-        {numbered.length ? (
-          <div className="tool-insert-labels" role="group" aria-label={t("toolInsert.labels")} data-testid="tool-insert-labels">
-            <span {...settingHintProps(t("toolInsert.labels"), t("toolInsert.labelsHint"))}>{t("toolInsert.labels")}</span>
-            <small className="qr-code-note">{t("toolInsert.labelsHint")}</small>
-            <div className="tool-insert-label-list">
-              {numbered.map(({ ring }, index) => {
-                const label = labelOfPocket(ring, settings.labels);
-                return (
-                  <div key={index} className="tool-insert-label-row">
-                    <span aria-hidden="true">{index + 1}</span>
-                    <input
-                      type="text"
-                      value={label?.text ?? ""}
-                      maxLength={MAX_TOOL_INSERT_LABEL_LENGTH}
-                      disabled={busy || (!label && settings.labels.length >= MAX_TOOL_INSERT_LABELS)}
-                      aria-label={t("toolInsert.labelFor", { number: index + 1 })}
-                      data-testid={`tool-insert-label-text-${index + 1}`}
-                      onFocus={() => setLabelFocus(ring)}
-                      onBlur={() => setLabelFocus(null)}
-                      onChange={(event) => labelPocket(ring, { text: event.currentTarget.value })}
-                    />
-                    <button type="button" aria-pressed={label?.turned === true} aria-label={t("toolInsert.labelTurn", { number: index + 1 })} title={t("toolInsert.labelTurn", { number: index + 1 })} disabled={busy || !label} data-testid={`tool-insert-label-turn-${index + 1}`} onClick={() => labelPocket(ring, { turned: label?.turned !== true })}>
-                      <RotateCcw size={15} />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ) : null}
-        {labelPlaces.length ? (<>
-          <EdgeModifierSlider label={t("toolInsert.labelSize")} value={settings.labelSize} min={MIN_TOOL_INSERT_LABEL_SIZE} max={MAX_TOOL_INSERT_LABEL_SIZE} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelSize: value })} />
-          <EdgeModifierSlider label={t("toolInsert.labelDepth")} value={settings.labelDepth} min={MIN_TOOL_INSERT_LABEL_DEPTH} max={MAX_TOOL_INSERT_LABEL_DEPTH} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ labelDepth: value })} />
-        </>) : null}
-        {labelPlaces.some((place) => place.clash) ? <small className="qr-code-note tool-insert-clash" role="status" data-testid="tool-insert-labels-clash">{t("toolInsert.labelsClash")}</small> : null}
-        {source?.kind === "photo" || (source?.kind === "sized" && source.page) ? (
-          <EdgeModifierSlider label={t("toolInsert.sensitivity")} hint={t("toolInsert.sensitivityHint")} value={settings.sensitivity} min={0} max={100} step={1} unit="%" workspace={workspace} disabled={busy} onChange={(value) => change({ sensitivity: value })} />
-        ) : null}
-        {source?.kind === "photo" || (source?.kind === "sized" && source.page) ? <small className="qr-code-note">{t("toolInsert.sensitivityHint")}</small> : null}
-        <div className="tool-insert-presets" role="group" aria-label={t("toolInsert.presets")}>
-          <span {...settingHintProps(t("toolInsert.presets"), t("toolInsert.presetsHint"))}>{t("toolInsert.presets")}</span>
-          <div className="tool-insert-preset-row">
-            <select value={shownPreset ? `own:${shownPreset.name}` : presetFits(toolInsertBasics(TOOL_INSERT_DEFAULTS)) ? "standard" : ""} disabled={busy} aria-label={t("toolInsert.presets")} data-testid="tool-insert-preset" onChange={(event) => pickPreset(event.currentTarget.value)}>
-              <option value="" disabled>{t("toolInsert.presetOwn")}</option>
-              <option value="standard">{t("toolInsert.presetStandard")}</option>
-              {presets.map((preset) => <option key={preset.name} value={`own:${preset.name}`}>{preset.name}</option>)}
-            </select>
-            <button type="button" aria-label={t("toolInsert.presetDelete")} title={t("toolInsert.presetDelete")} disabled={busy || !shownPreset} data-testid="tool-insert-preset-delete" onClick={() => { if (shownPreset) setPresets(deleteToolInsertPreset(shownPreset.name)); }}>
-              <Trash2 size={15} />
-            </button>
-          </div>
-          <div className="tool-insert-preset-row">
-            <input type="text" value={presetName} maxLength={MAX_TOOL_INSERT_PRESET_NAME} placeholder={t("toolInsert.presetName")} aria-label={t("toolInsert.presetName")} disabled={busy} data-testid="tool-insert-preset-name" onChange={(event) => setPresetName(event.currentTarget.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.nativeEvent.isComposing && event.keyCode !== 229) { event.preventDefault(); savePreset(); } }} />
-            <button type="button" disabled={busy || !toolInsertPresetName(presetName)} data-testid="tool-insert-preset-save" onClick={savePreset}>{t("common.save")}</button>
-          </div>
-          <small className="qr-code-note">{t("toolInsert.presetsHint")}</small>
-        </div>
-        {/* The pockets kept without their photo are found no more, so the room and the smoothing stay as they were made. */}
-        <EdgeModifierSlider label={t("toolInsert.clearance")} hint={t("toolInsert.clearanceHint")} picture="clearance" value={settings.clearance} min={MIN_TOOL_INSERT_CLEARANCE} max={MAX_TOOL_INSERT_CLEARANCE} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ clearance: value })} />
-        <EdgeModifierSlider label={t("toolInsert.smoothing")} hint={t("toolInsert.smoothingHint")} value={settings.smoothing} min={0} max={MAX_TOOL_INSERT_SMOOTHING} step={0.1} workspace={workspace} length disabled={busy || Boolean(keptPockets)} onChange={(value) => change({ smoothing: value })} />
-        <small className="qr-code-note">{t("toolInsert.smoothingHint")}</small>
-        <EdgeModifierSlider label={t("toolInsert.pocketDepth")} value={settings.pocketDepth} min={MIN_TOOL_INSERT_POCKET_DEPTH} max={MAX_TOOL_INSERT_POCKET_DEPTH} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ pocketDepth: value })} />
-        <EdgeModifierSlider label={t("toolInsert.floor")} value={settings.floor} min={MIN_TOOL_INSERT_FLOOR} max={MAX_TOOL_INSERT_FLOOR} step={0.2} coarse={{ step: 0.2, max: 6 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ floor: value })} />
-        <EdgeModifierSlider label={t("toolInsert.chamfer")} hint={t("toolInsert.chamferHint")} picture="chamfer" value={settings.chamfer} min={0} max={MAX_TOOL_INSERT_CHAMFER} step={0.1} workspace={workspace} length disabled={busy} onChange={(value) => change({ chamfer: value })} />
-        <small className="qr-code-note">{t("toolInsert.chamferHint")}</small>
-        <EdgeModifierSlider label={t("toolInsert.gripDiameter")} value={settings.gripDiameter} min={MIN_TOOL_INSERT_GRIP} max={MAX_TOOL_INSERT_GRIP} step={1} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDiameter: value })} />
-        <EdgeModifierSlider label={t("toolInsert.gripDepth")} hint={t("toolInsert.gripDepthHint")} value={settings.gripDepth} min={0} max={MAX_TOOL_INSERT_GRIP_DEPTH} gap={{ from: 0, to: MIN_TOOL_INSERT_GRIP_DEPTH }} step={0.5} coarse={{ step: 0.5, max: 50 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ gripDepth: normalizeToolInsertGripDepth(value) })} />
-        <small className="qr-code-note">{t("toolInsert.gripDepthHint")}</small>
-        {gripDepthHeld ? <small className="qr-code-note" role="status" data-testid="tool-insert-grip-depth-held">{t("toolInsert.gripDepthHeld", { depth: formatLengthsWithUnit([gripDepth], workspace)[0], floor: formatGapWithUnit(MIN_TOOL_INSERT_FLOOR, workspace) })}</small> : null}
-        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.gripShape")}>
-          <span {...settingHintProps(t("toolInsert.gripShape"), t("toolInsert.gripShapeHint"))}>{t("toolInsert.gripShape")}</span>
-          <div className="shell-opening-options">
-            {TOOL_INSERT_GRIP_SHAPES.map((option) => (
-              <button key={option} type="button" role="radio" aria-checked={settings.gripShape === option} className={settings.gripShape === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-grip-${option}`} onClick={() => change({ gripShape: option })}>
-                {t(`toolInsert.gripShape.${option}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        {settings.grips.length ? (
-          <button className="tool-insert-clear" type="button" disabled={busy} onClick={() => change({ grips: [] })}>
-            {t("toolInsert.gripsClear", { count: settings.grips.length })}
-          </button>
-        ) : null}
-        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.base")}>
-          <span {...settingHintProps(t("toolInsert.base"), t("toolInsert.baseHint"))}>{t("toolInsert.base")}</span>
-          <div className="shell-opening-options">
-            {BASES.map((option) => (
-              <button key={option} type="button" role="radio" aria-checked={settings.base === option} className={settings.base === option ? "active" : ""} disabled={busy} onClick={() => change({ base: option })}>
-                {t(`toolInsert.base.${option}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-        {settings.base === "gridfinity" ? (
-          <label className="qr-code-check">
-            <input type="checkbox" checked={settings.halfGrid} disabled={busy} data-testid="tool-insert-half-grid" onChange={(event) => change({ halfGrid: event.currentTarget.checked })} />
-            <span {...settingHintProps(t("prop.gridfinityHalfGrid"), t("toolInsert.halfGridHint"))}>{t("prop.gridfinityHalfGrid")}</span>
-          </label>
-        ) : null}
-        {settings.base === "gridfinity" && settings.halfGrid ? <small className="qr-code-note">{t("toolInsert.halfGridHint")}</small> : null}
-        {settings.base === "gridfinity" ? (
-          <label className="qr-code-check">
-            <input type="checkbox" checked={settings.magnets} disabled={busy} data-testid="tool-insert-magnets" onChange={(event) => change({ magnets: event.currentTarget.checked })} />
-            <span {...settingHintProps(t("toolInsert.magnets"), t("toolInsert.magnetsHint"))}>{t("toolInsert.magnets")}</span>
-          </label>
-        ) : null}
-        {settings.base === "gridfinity" && settings.magnets ? <small className="qr-code-note">{t("toolInsert.magnetsHint")}</small> : null}
-        {settings.base === "box" ? (
-          <label className="qr-code-check">
-            <input type="checkbox" checked={settings.fixedSize} disabled={busy} onChange={(event) => change({ fixedSize: event.currentTarget.checked, ...(event.currentTarget.checked && kept?.box ? { width: Math.ceil(plan.width), depth: Math.ceil(plan.depth) } : {}) })} />
-            <span {...settingHintProps(t("toolInsert.fixedSize"), t("toolInsert.fixedSizeHint"))}>{t("toolInsert.fixedSize")}</span>
-          </label>
-        ) : null}
-        {settings.base === "box" && settings.fixedSize ? (<>
-          <EdgeModifierSlider label={t("toolInsert.width")} value={settings.width} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ width: value })} />
-          <EdgeModifierSlider label={t("toolInsert.depth")} value={settings.depth} min={MIN_TOOL_INSERT_SIZE} max={MAX_TOOL_INSERT_SIZE} step={0.5} coarse={{ step: 1, max: 400 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ depth: value })} />
-        </>) : (
-          <EdgeModifierSlider label={t("toolInsert.rim")} hint={t("toolInsert.rimHint")} value={settings.rim} min={MIN_TOOL_INSERT_RIM} max={MAX_TOOL_INSERT_RIM} step={0.5} coarse={{ step: 0.5, max: 20 }} workspace={workspace} length disabled={busy} onChange={(value) => change({ rim: value })} />
-        )}
-        {settings.base === "box" ? (
-          <EdgeModifierSlider label={t("toolInsert.cornerRadius")} hint={t("prop.cornerFilletHint")} picture="corner-fillet" value={settings.cornerRadius} min={0} max={MAX_TOOL_INSERT_CORNER_RADIUS} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => change({ cornerRadius: value })} />
-        ) : null}
-        {sizeNote ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-size">{sizeNote}</small> : null}
-        {error || problem ? <p className="icon-tag-error" role="alert">{error || problem}</p> : null}
-        <button className="icon-tag-ok" type="button" disabled={!ready} data-testid="tool-insert-ok" onClick={() => void create()}>
-          {busy && (source || keptPockets) ? t("toolInsert.building") : start ? t("toolInsert.update") : t("toolInsert.ok")}
-        </button>
-        {onTestPrint && kept?.rings.length ? (
-          <details className="edge-modifier-field tool-insert-test" open={testOpen} data-testid="tool-insert-test" onToggle={(event) => setTestOpen(event.currentTarget.open)}>
-            <summary>{t("toolInsert.test")}</summary>
-            <div className="tool-insert-test-body">
-              <small className="qr-code-note">{t("toolInsert.testHint")}</small>
-              <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("toolInsert.testPart")}>
-                <span {...settingHintProps(t("toolInsert.testPart"), t("toolInsert.testHint"))}>{t("toolInsert.testPart")}</span>
-                <div className="shell-opening-options">
-                  {TOOL_INSERT_TEST_PARTS.map((option) => (
-                    <button key={option} type="button" role="radio" aria-checked={test.part === option} className={test.part === option ? "active" : ""} disabled={busy} data-testid={`tool-insert-test-${option}`} onClick={() => changeTest({ part: option })}>
-                      {t(option === "pockets" ? "toolInsert.part.pockets" : `toolInsert.testPart.${option}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <EdgeModifierSlider label={t("toolInsert.testThickness")} value={test.thickness} min={MIN_TOOL_INSERT_TEST_THICKNESS} max={MAX_TOOL_INSERT_TEST_THICKNESS} step={0.2} workspace={workspace} length disabled={busy} onChange={(value) => changeTest({ thickness: value })} />
-              {test.part !== "edge" ? (<>
-                {numbered.length > 1 ? (
-                  <div className="tool-insert-test-pockets" role="group" aria-label={t("toolInsert.testPockets")}>
-                    <span {...settingHintProps(t("toolInsert.testPockets"), t("toolInsert.testPocketsHint"))}>{t("toolInsert.testPockets")}</span>
-                    <div>
-                      {numbered.map(({ ring, spot }, index) => {
-                        const inside = testSpots.filter((entry) => pocketContains(ring, entry));
-                        return (
-                          <button key={index} type="button" aria-pressed={inside.length > 0} aria-label={t("toolInsert.testPocket", { number: index + 1 })} disabled={busy} data-testid={`tool-insert-test-pocket-${index + 1}`} onClick={() => { setError(""); setTestSpots(inside.length ? testSpots.filter((entry) => !inside.includes(entry)) : [...testSpots, spot]); }}>
-                            {index + 1}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <small className="qr-code-note">{t("toolInsert.testPocketsHint")}</small>
-                  </div>
-                ) : null}
-                {settings.grips.length ? (
-                  <label className="qr-code-check">
-                    <input type="checkbox" checked={test.grips} disabled={busy} data-testid="tool-insert-test-grips" onChange={(event) => changeTest({ grips: event.currentTarget.checked })} />
-                    <span>{t("toolInsert.testGrips")}</span>
-                  </label>
-                ) : null}
-                {labelPlaces.length ? (
-                  <label className="qr-code-check">
-                    <input type="checkbox" checked={test.labels} disabled={busy} data-testid="tool-insert-test-labels" onChange={(event) => changeTest({ labels: event.currentTarget.checked })} />
-                    <span>{t("toolInsert.testLabels")}</span>
-                  </label>
-                ) : null}
-              </>) : null}
-              {testPlan?.plate ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-plate">{t("toolInsert.testPlateSize", { ...widthAndDepth(testPlan.plate), height: testHeight })}</small> : null}
-              {testPlan?.frame ? <small className="qr-code-note tool-insert-size" role="status" data-testid="tool-insert-test-frame">{t("toolInsert.testFrameSize", { ...widthAndDepth(testPlan.frame), height: testHeight })}</small> : null}
-              <button className="tool-insert-clear" type="button" disabled={!ready} data-testid="tool-insert-test-ok" onClick={() => void makeTest()}>{t("toolInsert.testOk")}</button>
-            </div>
-          </details>
-        ) : null}
+        {insertSettings}
       </div>
       </>)}
     </MovableToolPanel>
@@ -1356,32 +1433,38 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
 }
 
 /**
- * The picture shown large. It is a modal window (the editor leaves the keys alone while it is open), so it takes the
- * focus and keeps Tab inside, and gives the focus back when it closes (Antigravity, round 32); Escape closes it through
- * the panel's own listener.
+ * The window shown large over the editor (Discussion #2427): the picture with its zoom buttons at the left, and the
+ * settings in a narrow column of their own at the right, so a change is seen in the picture at once. It is a modal window
+ * (the editor leaves the keys alone while it is open), so it takes the focus and keeps Tab inside; Escape makes it small
+ * again through the window's own listener, as its button does. `children` stand above the picture.
  */
-function ToolInsertLargeView({ pictureHint, zoomHint, clickModeSwitch, zoomButtons, pictureView, onShrink }: {
-  pictureHint: React.ReactNode;
-  zoomHint: React.ReactNode;
-  clickModeSwitch: React.ReactNode;
-  zoomButtons: React.ReactNode;
-  pictureView: React.ReactNode;
+function ToolInsertLargeView({ heading, closeButtons, picture, settings, children, onShrink }: {
+  heading: React.ReactNode;
+  closeButtons: React.ReactNode;
+  picture: React.ReactNode;
+  settings: React.ReactNode;
+  children: React.ReactNode;
   onShrink: () => void;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const shrinkRef = useRef<HTMLButtonElement>(null);
   useModalDialog(dialogRef, { focusOnOpen: shrinkRef, onEscape: onShrink });
   return (
-    <div ref={dialogRef} className="tool-insert-large" role="dialog" aria-modal="true" aria-label={t("toolInsert.preview")} data-testid="tool-insert-large">
-      <div className="tool-insert-large-bar">
-        <strong>{t("toolInsert.title")}</strong>
-        {pictureHint || zoomHint ? <small>{pictureHint} {zoomHint}</small> : null}
-        {clickModeSwitch}
-        <button ref={shrinkRef} type="button" aria-label={t("toolInsert.shrink")} title={t("toolInsert.shrink")} data-testid="tool-insert-shrink" onClick={onShrink}>
-          <Minimize2 size={18} />
-        </button>
+    <div ref={dialogRef} className="top-action-panel import-action-panel icon-tag-panel tool-insert-panel tool-insert-large" role="dialog" aria-modal="true" aria-label={t("toolInsert.title")} data-help-panel={t("toolInsert.title")} data-testid="tool-insert-large" onKeyDown={(event) => onPanelKeyDown(event, false)}>
+      <header>
+        {heading}
+        <div className="panel-header-actions">
+          <button ref={shrinkRef} type="button" aria-label={t("toolInsert.shrink")} title={t("toolInsert.shrink")} data-testid="tool-insert-shrink" onClick={onShrink}>
+            <Minimize2 size={18} />
+          </button>
+          {closeButtons}
+        </div>
+      </header>
+      <div className="tool-insert-large-work">
+        <div className="tool-insert-large-bar">{children}</div>
+        <div className="tool-insert-large-picture" aria-label={t("toolInsert.preview")}>{picture}</div>
       </div>
-      <div className="tool-insert-large-picture">{pictureView}{zoomButtons}</div>
+      <div className="top-action-body">{settings}</div>
     </div>
   );
 }

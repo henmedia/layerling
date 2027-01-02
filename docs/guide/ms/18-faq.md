@@ -26,6 +26,12 @@ Lagi: [Reka bentuk anda, sandaran anda](chapter:files-and-saving#your-designs-yo
 
 Lagi: [Versi terdahulu](chapter:files-and-saving#earlier-versions)
 
+### Mengapakah pelayar mengatakan folder sandaran saya mengandungi fail sistem?
+
+Mesej itu datang daripada pelayar, bukan daripada layerling, dan tidak bermakna ada sesuatu yang tidak kena dengan fail anda. Chrome dan Edge tidak membuka folder Muat Turun, Dokumen dan Desktop itu sendiri kepada mana-mana halaman web, walau apa pun kandungannya. Cipta satu folder di dalamnya, contohnya "layerling backups" dalam Muat Turun, dan pilih folder itu di bawah {{ui:backups.folder}}. Folder pada pemacu lain atau yang disegerakkan ke awan adalah lebih selamat kerana ia kekal walaupun pemacu rosak.
+
+Lagi: [Versi terdahulu](chapter:files-and-saving#earlier-versions)
+
 ### Bagaimanakah cara membuat sandaran ke dalam folder pada iPhone atau iPad?
 
 Pada iPhone atau iPad, {{ui:dashboard.backupAll}} menghantar fail ZIP ke menu kongsi. Pilih "Save to Files" (Simpan ke Fail) di situ dan pilih satu folder, contohnya pada iPad atau dalam iCloud Drive. Jika proses pembungkusan mengambil masa lebih lama, ketik pada {{ui:status.backupShareNow}} dalam mesej untuk membuka menu tersebut, kerana Safari memerlukan ketikan baharu untuknya. Jika anda menutup menu tanpa menyimpan, mesej itu menawarkan {{ui:status.saveAsDownload}}. Sebagai muat turun, Safari akan bertanya "Do you want to download … on layerling.com?"; ini bermaksud memuat turun dari layerling.com.
@@ -772,7 +778,7 @@ Lagi: [Menggunakan layerling di sekolah dan bilik darjah](chapter:offline-and-in
 
 ### Bagaimanakah cara melaporkan pepijat atau membuat permintaan?
 
-{{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
+{{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi, alamat web dan pelayar; tiada maklumat peribadi di dalamnya, kecuali alamat web jika anda menjalankan salinan anda sendiri. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
 
 Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)
 

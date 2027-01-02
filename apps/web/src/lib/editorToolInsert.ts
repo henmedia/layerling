@@ -34,7 +34,9 @@ import {
   type ToolPicture,
 } from "@/lib/toolInsert";
 import { currentLengthUnit, formatLengthsWithUnit, leastLengthShown } from "@/lib/measurementUnits";
-import { loadToolInsertLabelFonts, toolInsertLayout } from "@/lib/toolInsertLabels";
+import { loadToolInsertLabelFonts, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
+import { insetSketchProfile } from "@/lib/faceTool";
+import { normalizeToolInsertInlay, type ToolInsertInlay } from "@/lib/toolInsertInlay";
 import { normalizeToolInsertTest, TOOL_INSERT_TEST_GAP, toolInsertTestPlan, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { carryShapePivot } from "@/lib/rotationPivot";
 import { carryPreservedShapeMetadata } from "@/lib/shapeMetadataCarry";
@@ -43,6 +45,8 @@ import type { ShapeKind, WorkplaneShape } from "@/types/layerling";
 
 /** The insert's colour: a tray's grey, on which tools of any colour show. */
 export const TOOL_INSERT_COLOR = "#5f6b76";
+/** The inlays' colour: one that stands out from the insert's grey, to be printed in any other. */
+export const TOOL_INSERT_INLAY_COLOR = "#d9482b";
 /** How far a pocket and a grip recess reach above the insert's top, so the cut leaves no skin there. */
 const POCKET_OVERSHOOT = 0.2;
 /** The longer side of a photo as it is read, in pixels: enough for a sheet's edge to a fifth of a millimetre. */
@@ -365,6 +369,41 @@ export async function toolInsertTestShape(outline: PocketOutline, input: ToolIns
   const bundle = groupedShape([pieces[0], canonicalizeShape({ ...pieces[1], ...shift })]);
   if (!bundle) throw new Error(t("toolInsert.testFailed"));
   return canonicalizeShape({ ...bundle, id: createLocalId("tool-insert-test"), name: "Insert test print", color: TOOL_INSERT_COLOR, groupOperation: "bundle", x: 0, z: 0, elevation: 0 });
+}
+
+/**
+ * The coloured inlays of a tool insert (Discussion #2427, toolInsertInlay.ts) as a new shape: one exact body for each
+ * pocket, its outline set in by the gap, flat on the plate where the pocket lies in the insert, with the thin plate round
+ * them when it is asked for. Several pieces come as a bundle, which keeps their colours. Throws with a sentence when the
+ * insert itself could not be made, or when a pocket is too narrow to leave anything of its piece.
+ */
+export async function toolInsertInlayShape(outline: PocketOutline, input: ToolInsertSettings, wanted: Partial<ToolInsertInlay>, triangleLimit: number, signal?: AbortSignal): Promise<WorkplaneShape> {
+  const settings = normalizeToolInsertSettings(input);
+  const inlay = normalizeToolInsertInlay(wanted);
+  // The plate has the openings alone: a grip recess beside a piece would be a hole nobody asked for.
+  const test = normalizeToolInsertTest({ part: "pockets", thickness: inlay.thickness, pockets: inlay.pockets, grips: false, labels: false });
+  await loadToolInsertLabelFonts(settings.labels);
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const { plate, insert, labelled } = toolInsertTestPlan(outline, settings, test);
+  const problem = toolInsertProblemText(insert, labelled);
+  if (problem) throw new Error(problem);
+  const runtime = await getManifoldRuntime();
+  const numbers = numberedPockets(outline.rings);
+  const pieces: WorkplaneShape[] = [];
+  for (const ring of plate!.rings) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const profile = pocketSketchProfile({ rings: [ring] }, plate!.centre, createLocalId);
+    const inset = { distance: inlay.gap, radius: 0 };
+    if (inlay.gap > 0 && !insetSketchProfile(runtime, profile, inset)) throw new Error(t("toolInsert.inlayNarrow", { number: numbers.indexOf(outline.rings.indexOf(ring)) + 1 }));
+    const body = await cadShapeFromSketchProfile(inlay.gap > 0 ? { ...profile, inset } : profile, inlay.thickness);
+    pieces.push(canonicalizeShape({ ...body, id: createLocalId("tool-insert-inlay"), name: "Insert inlay", color: TOOL_INSERT_INLAY_COLOR, elevation: 0 }));
+  }
+  if (inlay.plate) pieces.unshift(await toolInsertTestShape(outline, settings, test, triangleLimit, signal));
+  if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  if (pieces.length === 1) return canonicalizeShape({ ...pieces[0], x: 0, z: 0 });
+  const bundle = groupedShape(pieces);
+  if (!bundle) throw new Error(t("toolInsert.inlayFailed"));
+  return canonicalizeShape({ ...bundle, id: createLocalId("tool-insert-inlay"), name: "Insert inlays", color: TOOL_INSERT_INLAY_COLOR, groupOperation: "bundle", x: 0, z: 0, elevation: 0 });
 }
 
 /** What a shape keeps of how its tool insert was made, or null for any other shape (Discussion #2427). */

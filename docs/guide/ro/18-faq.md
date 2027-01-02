@@ -26,6 +26,12 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
 
+### De ce spune browserul că dosarul meu de backup conține fișiere de sistem?
+
+Mesajul vine de la browser, nu de la layerling, și nu înseamnă că este ceva în neregulă cu fișierele tale. Chrome și Edge nu deschid dosarele Descărcări, Documente și Desktop în sine niciunei pagini web, indiferent ce conțin. Creează un dosar în interior, de exemplu „layerling backups” în Descărcări, și alege-l la {{ui:backups.folder}}. Un dosar de pe alt disc sau sincronizat cu cloudul este și mai sigur, deoarece rezistă și la defectarea discului.
+
+Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
+
 ### Cum fac o copie de siguranță într-un dosar pe iPhone sau iPad?
 
 Pe iPhone sau iPad, {{ui:dashboard.backupAll}} trimite fișierul ZIP către meniul de partajare. Alege acolo „Save to Files” și un dosar, de exemplu pe iPad sau în iCloud Drive. Dacă împachetarea durează mai mult, o atingere pe {{ui:status.backupShareNow}} din mesaj deschide meniul, deoarece Safari cere pentru asta o atingere nouă. Dacă închizi meniul fără să salvezi, mesajul oferă {{ui:status.saveAsDownload}}. Ca descărcare, Safari întreabă „Do you want to download … on layerling.com?”; asta înseamnă descărcare de la layerling.com.
@@ -772,7 +778,7 @@ Mai mult: [Folosirea layerling în școli și la clasă](chapter:offline-and-ins
 
 ### Cum raportez o eroare sau cer o funcție?
 
-{{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
+{{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune, adresa web și browser; nu conține nimic personal, cu excepția adresei web dacă rulezi propria ta copie. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
 
 Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
 
