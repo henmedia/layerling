@@ -6,6 +6,34 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Nothing lost when the browser's storage is full:** Where the browser could not store a design any more, its newest state was only in the open page. Opening it without its history, duplicating it, **Back up all** and putting designs on the server then took the older stored copy. They all take the newest state now. A design or an open sketch the browser refused is stored by itself once there is room again, for example after another design was deleted, and the messages say that the storage is full. Restoring a backup keeps the newest state among the earlier versions first. Backups also hold measurements, the title block, saved views and plate settings changed after the last change to a body.
+
+- **Saving: more cases where work stays:** A design deleted in one tab no longer comes back because another tab was just storing it. A finished sketch is kept until its body is stored. Saving while a vase is being changed stores the new shape.
+
+- **STEP export: smooth walls stay smooth and come out in seconds:** A group holding a smooth loft made smaller sideways (**Offset**), with a hole through it, took about a minute to write, and its wall came out as thousands of small facets. It now takes about six seconds and keeps its exact walls. The same goes for such a body turned and stretched, mirrored, imported from a STEP file or joined with others; some of these files used to hold a broken body.
+
+- **Edge tool: a hole in a sketched dome or vase no longer takes minutes:** With a free curve revolved into a body, turned, and a hole in the group, getting the edge tool ready took up to three and a half minutes and often ended at its time limit. It now takes about three seconds.
+
+- **Cookie cutter: fixes for the separate stamp (Discussion #3340):** With outlines close together, the rim of one no longer stands in the opening of the next, where the stamp did not fit in. The handle goes in only the right way round with a loose fit too, and **Peg fit** now ends at 0.5 mm. Cutter, stamp and handle are laid beside your other objects, not over them. The message about a missing handle says whether all parts or only some have none.
+
+- **Faster drawings and section view:** The drawing of a design with many turned bodies is ready up to 2.7 times as fast, and the section view follows more quickly on plates with many holes. The result is the same.
+
+- **Delete face: says so when a face cannot be deleted:** Where a picked face lay flush with its neighbour, the tool sometimes reported success though nothing had changed. It now says that the faces around it do not close the gap.
+
+- **Print check: two corrections:** What lies below the plate no longer counts as a thin wall. **Close small holes** now also repairs open parts inside a bundle.
+
+- **Smaller windows and dark design:** Beside the docked properties the plate bar no longer covers them, and its buttons stay in reach. In a low window the view bar of the sketch takes more columns, so its note buttons are on the screen. Hard-to-read texts in the windows for splitting, the section view, the layer check, icon tags, tool inserts, attachments and the sketch have more contrast.
+
+- **Keys: Esc closes the window in front in more places:** It now also works in **New design from selection** and with a colour field in focus. Enter and Esc no longer act while Japanese, Chinese or Korean text is being composed.
+
+- **Building bricks: a fit for all bricks reaches the pins too:** **Use this fit for all bricks** now also reaches thin pins that had a fit of their own, and leaves plain narrow bricks as they were.
+
+- **AI assistants: wrong values are named instead of ignored:** Many commands took a mistyped switch, colour or a point that contradicts the face for "not given" and answered as if all was well. They now say what is wrong, take "true" and "false" as text, and say when a value was limited.
+
+- **Light letters for LED tubes: lugs come at once, and two corrections:** With lugs for screws or keyholes, fifty letters took more than a minute to work out; it now takes about two seconds. Bars in the floor of a wide channel no longer hang loose, and a thick bar or a stand no longer covers the holes of the lugs.
+
+- **Fixes:** A STEP file keeps long part names with special characters. An export name typed with .stl or .3mf no longer gets the ending twice. Names used before for exports are the same in all tabs, and a browser that blocks its storage no longer stops an export. In Safari, pinching over a panel no longer zooms the page. A Gridfinity baseplate from an older design keeps its magnets. Tufted upholstery keeps its height and curve on bodies the even layout does not fit. The vase drawing no longer stays stuck in panning after another window came to the front. Changing the paint tool in the middle of a stroke no longer paints the stroke. A very large picture no longer makes an all-white lithophane. Texts and guide corrected in several languages.
+
 - **Moulding: a roof gutter with downpipes (Discussion #3130; PR #3348 by @yoerin):** **Moulding** has a new choice beside its profiles, **Roof gutter**, half round or a box, open at the top, closed at its loose ends and mitred at the corners. It stays level whatever the pitch of the roof, and choosing it picks the level edges at the foot of the roof unless edges were picked by hand. A downpipe can go at the left end, the right end or both, solid or hollow, with small wall brackets if wanted; it bends back to where the wall is measured, and is left out with a note where there is none. The gutter and every pipe are exact bodies of their own, laid in one undo step. MCP: `layerling_add_moulding` takes `profile: "gutter"` and `edgeIds: "eaves"`.
 
 - **Tool insert: coloured inlays, and the photo large beside the settings (Discussion #2427; PR #3349 by @marcus040473):** **Coloured inlays** puts a loose piece in the shape of each pocket on the plate, smaller all round by a gap and 0.4 to 5 mm thick, to print in another colour so that a missing tool stands out. Single pockets can be chosen by number, and **With a thin plate round them** prints both colours in one go. Once a photo, a drawing or a PDF is chosen, the window is large, with the picture at the left and the settings at the right; its button or Escape makes it small again. MCP: `inlays` in `layerling_create_tool_insert`.

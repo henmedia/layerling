@@ -428,5 +428,35 @@
     "guide": {
       "section": "exporting"
     }
+  },
+  {
+    "title": {
+      "en": "A full browser storage no longer costs you work",
+      "de": "Ein voller Browserspeicher kostet dich keine Arbeit mehr",
+      "da": "En fuld browserlagring koster dig ikke længere arbejde"
+    },
+    "body": {
+      "en": "If your browser has no room left, layerling keeps the newest state in the open page and stores it by itself as soon as there is room again, for example after you delete another design. This goes for an open sketch as well.\n\nDuplicating, backing up and putting designs on the server now always take the newest state.",
+      "de": "Hat dein Browser keinen Platz mehr, behält layerling den neuesten Stand in der offenen Seite und speichert ihn von selbst, sobald wieder Platz ist, zum Beispiel wenn du einen anderen Entwurf löschst. Das gilt auch für eine offene Skizze.\n\nDuplizieren, Sichern und Ablegen auf dem Server nehmen jetzt immer den neuesten Stand.",
+      "da": "Hvis din browser ikke har mere plads, beholder layerling den nyeste tilstand på den åbne side og gemmer den af sig selv, så snart der er plads igen, for eksempel når du sletter et andet design. Det gælder også en åben skitse.\n\nDuplikering, sikkerhedskopiering og lagring på serveren bruger nu altid den nyeste tilstand."
+    },
+    "guide": {
+      "chapter": "files"
+    }
+  },
+  {
+    "title": {
+      "en": "STEP files and the edge tool: seconds instead of minutes",
+      "de": "STEP-Dateien und Kantenwerkzeug: Sekunden statt Minuten",
+      "da": "STEP-filer og kantværktøjet: sekunder i stedet for minutter"
+    },
+    "body": {
+      "en": "A hole through a smooth loft that was made smaller sideways took about a minute to write as STEP and came out in facets. It now takes a few seconds, and the walls stay smooth.\n\nThe edge tool is also ready in about three seconds on a sketched dome or vase with a hole, where it used to take minutes.",
+      "de": "Ein Loch durch einen glatten Übergang, der seitlich verkleinert wurde, brauchte als STEP-Datei etwa eine Minute und kam in Facetten heraus. Jetzt dauert es wenige Sekunden, und die Wände bleiben glatt.\n\nAuch das Kantenwerkzeug ist bei einer skizzierten Kuppel oder Vase mit Loch nach etwa drei Sekunden bereit, statt nach Minuten.",
+      "da": "Et hul gennem en glat overgang, der var gjort mindre til siden, tog omkring et minut at skrive som STEP og kom ud i facetter. Nu tager det få sekunder, og væggene forbliver glatte.\n\nKantværktøjet er også klar efter omkring tre sekunder på en skitseret kuppel eller vase med et hul, hvor det før tog minutter."
+    },
+    "guide": {
+      "chapter": "edges"
+    }
   }
 ]
