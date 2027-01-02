@@ -252,7 +252,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Klasör seç…",
   "backups.folderChange": "Başka klasör…",
   "backups.folderForget": "Klasör yok",
-  "backups.folderHint": "Her yedek ayrıca tasarımın adı ve saatiyle adlandırılmış bir .lyl dosyası olarak oraya kaydedilir; eskiler tarayıcıda olduğu gibi silinir. Bir tasarım değiştiğinde saatte bir tüm tasarımlar tek bir ZIP olarak oraya kaydedilir; son üçü saklanır. Bulutla eşitlenen veya başka bir sürücüdeki klasör ikinci bir yer sayılır.",
+  "backups.folderHint": "Her yedek ayrıca tasarımın adı ve saatiyle adlandırılmış bir .lyl dosyası olarak oraya kaydedilir; eskiler tarayıcıda olduğu gibi silinir. Bir tasarım değiştiğinde saatte bir tüm tasarımlar tek bir ZIP olarak oraya kaydedilir; son üçü saklanır. Bulutla eşitlenen veya başka bir sürücüdeki klasör ikinci bir yer sayılır. Tarayıcı İndirilenler, Belgeler ve Masaüstü klasörlerinin kendisini reddeder; bunların içinde bir klasör seçin veya oluşturun.",
   "backups.folderUnsupported": "Yalnızca Chrome ve Edge bir klasöre yazabilir; burada yedekler tarayıcıda kalır.",
   "backups.show": "Önceki sürümleri göster",
   "backups.deleteAll": "Tüm yedekleri sil",

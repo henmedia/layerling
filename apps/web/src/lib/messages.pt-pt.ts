@@ -252,7 +252,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Escolher pasta…",
   "backups.folderChange": "Outra pasta…",
   "backups.folderForget": "Sem pasta",
-  "backups.folderHint": "Cada cópia de segurança também é guardada nessa pasta como um ficheiro .lyl, com o nome do projeto e a data e hora; as cópias antigas são eliminadas tal como no navegador. Uma vez por hora, se algum projeto tiver mudado, todos os projetos são guardados lá em conjunto num único ZIP; mantêm-se os três últimos. Uma pasta sincronizada com a nuvem ou situada noutro disco constitui uma cópia noutro local.",
+  "backups.folderHint": "Cada cópia de segurança também é guardada nessa pasta como um ficheiro .lyl, com o nome do projeto e a data e hora; as cópias antigas são eliminadas tal como no navegador. Uma vez por hora, se algum projeto tiver mudado, todos os projetos são guardados lá em conjunto num único ZIP; mantêm-se os três últimos. Uma pasta sincronizada com a nuvem ou situada noutro disco constitui uma cópia noutro local. O navegador recusa as próprias pastas Transferências, Documentos e Ambiente de Trabalho; escolhe ou cria uma pasta dentro delas.",
   "backups.folderUnsupported": "Só o Chrome e o Edge conseguem gravar numa pasta; neste navegador, as cópias de segurança permanecem no navegador.",
   "backups.show": "Mostrar versões anteriores",
   "backups.deleteAll": "Eliminar todas as cópias de segurança",

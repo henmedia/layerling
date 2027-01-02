@@ -255,7 +255,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Välj mapp…",
   "backups.folderChange": "Annan mapp…",
   "backups.folderForget": "Ingen mapp",
-  "backups.folderHint": "Varje säkerhetskopia hamnar även där som en .lyl-fil döpt efter designen och tiden; gamla rensas där precis som i webbläsaren. En gång i timmen, när en design har ändrats, hamnar alla designer tillsammans där som en ZIP; de tre sista blir kvar. En mapp som synkas till molnet eller ligger på en annan enhet är en andra plats.",
+  "backups.folderHint": "Varje säkerhetskopia hamnar även där som en .lyl-fil döpt efter designen och tiden; gamla rensas där precis som i webbläsaren. En gång i timmen, när en design har ändrats, hamnar alla designer tillsammans där som en ZIP; de tre sista blir kvar. En mapp som synkas till molnet eller ligger på en annan enhet är en andra plats. Webbläsaren nekar själva mapparna Hämtade filer, Dokument och Skrivbord; välj eller skapa en mapp inuti dem.",
   "backups.folderUnsupported": "Bara Chrome och Edge kan skriva i en mapp; här stannar säkerhetskopiorna i webbläsaren.",
   "backups.show": "Visa tidigare versioner",
   "backups.deleteAll": "Ta bort alla säkerhetskopior",

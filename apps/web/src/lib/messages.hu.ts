@@ -258,7 +258,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Mappa kiválasztása…",
   "backups.folderChange": "Másik mappa…",
   "backups.folderForget": "Nincs mappa",
-  "backups.folderHint": "Minden biztonsági mentés .lyl fájlként oda is bekerül, a terv nevével és az időponttal elnevezve; a régiek ott is úgy törlődnek, mint a böngészőben. Óránként, ha valamelyik terv megváltozott, az összes terv együtt egy ZIP-ben is oda kerül; az utolsó három marad meg. Egy felhővel szinkronizált vagy másik meghajtón lévő mappa már második hely.",
+  "backups.folderHint": "Minden biztonsági mentés .lyl fájlként oda is bekerül, a terv nevével és az időponttal elnevezve; a régiek ott is úgy törlődnek, mint a böngészőben. Óránként, ha valamelyik terv megváltozott, az összes terv együtt egy ZIP-ben is oda kerül; az utolsó három marad meg. Egy felhővel szinkronizált vagy másik meghajtón lévő mappa már második hely. A böngésző magát a Letöltések, Dokumentumok és Asztal mappát nem engedi; válassz vagy hozz létre bennük egy almappát.",
   "backups.folderUnsupported": "Mappába csak a Chrome és az Edge tud írni; itt a biztonsági mentések a böngészőben maradnak.",
   "backups.show": "Korábbi változatok megjelenítése",
   "backups.deleteAll": "Összes biztonsági mentés törlése",

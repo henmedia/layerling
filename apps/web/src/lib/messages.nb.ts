@@ -252,7 +252,7 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Velg mappe …",
   "backups.folderChange": "Annen mappe …",
   "backups.folderForget": "Ingen mappe",
-  "backups.folderHint": "Hver sikkerhetskopi havner også der som en .lyl-fil med navn etter designet og tidspunktet; gamle filer fjernes der på samme måte som i nettleseren. Én gang i timen, når et design er endret, havner alle design samlet der som én ZIP; de tre siste blir liggende. En mappe som synkroniseres til skyen eller ligger på en annen disk, regnes som et annet sted.",
+  "backups.folderHint": "Hver sikkerhetskopi havner også der som en .lyl-fil med navn etter designet og tidspunktet; gamle filer fjernes der på samme måte som i nettleseren. Én gang i timen, når et design er endret, havner alle design samlet der som én ZIP; de tre siste blir liggende. En mappe som synkroniseres til skyen eller ligger på en annen disk, regnes som et annet sted. Nettleseren avviser selve mappene Nedlastinger, Dokumenter og Skrivebord; velg eller opprett en mappe inni dem.",
   "backups.folderUnsupported": "Bare Chrome og Edge kan skrive til en mappe; her blir sikkerhetskopiene i nettleseren.",
   "backups.show": "Vis tidligere versjoner",
   "backups.deleteAll": "Slett alle sikkerhetskopier",

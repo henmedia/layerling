@@ -2274,7 +2274,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Vælg mappe…",
   "backups.folderChange": "Anden mappe…",
   "backups.folderForget": "Ingen mappe",
-  "backups.folderHint": "Hver sikkerhedskopi lægges også der som en .lyl-fil med designets navn og tidspunktet; gamle forsvinder der som i browseren. Én gang i timen, når et design er ændret, lægges alle designs samlet der som én ZIP; de sidste tre bliver. En mappe, der synkroniseres med skyen eller ligger på et andet drev, er et andet sted.",
+  "backups.folderHint": "Hver sikkerhedskopi lægges også der som en .lyl-fil med designets navn og tidspunktet; gamle forsvinder der som i browseren. Én gang i timen, når et design er ændret, lægges alle designs samlet der som én ZIP; de sidste tre bliver. En mappe, der synkroniseres med skyen eller ligger på et andet drev, er et andet sted. Browseren afviser selve mapperne Overførsler, Dokumenter og Skrivebord; vælg eller opret en mappe indeni dem.",
   "backups.folderUnsupported": "Kun Chrome og Edge kan skrive i en mappe; her bliver sikkerhedskopierne i browseren.",
   "backups.show": "Vis tidligere versioner",
   "backups.deleteAll": "Slet alle sikkerhedskopier",

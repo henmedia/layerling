@@ -26,6 +26,12 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
 
+### Varför säger webbläsaren att min säkerhetskopieringsmapp innehåller systemfiler?
+
+Meddelandet kommer från webbläsaren, inte från layerling, och betyder inte att något är fel med dina filer. Chrome och Edge öppnar inte själva mapparna Hämtade filer, Dokument och Skrivbord för någon webbsida, oavsett vad som finns i dem. Skapa en mapp inuti, till exempel "layerling backups" i Hämtade filer, och välj den under {{ui:backups.folder}}. En mapp på en annan enhet eller synkad till molnet är ännu säkrare, eftersom den klarar en trasig hårddisk.
+
+Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
+
 ### Hur säkerhetskopierar jag till en mapp på iPhone eller iPad?
 
 På iPhone och iPad lämnar {{ui:dashboard.backupAll}} ZIP-filen till delningsmenyn. Välj ”Spara i Filer” där och en mapp, till exempel på iPaden eller i iCloud Drive. Tar packningen längre tid öppnar först ett tryck på {{ui:status.backupShareNow}} i meddelandet menyn, eftersom Safari kräver ett nytt tryck för det. Stänger du menyn utan att spara erbjuder meddelandet {{ui:status.saveAsDownload}}. Som nedladdning frågar Safari om filen ska laddas ned ”på layerling.com”; det betyder: från layerling.com.

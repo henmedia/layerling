@@ -26,6 +26,12 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Porque é que o navegador diz que a minha pasta de cópias de segurança contém ficheiros de sistema?
+
+A mensagem vem do navegador, não do layerling, e não significa que haja algum problema com os teus ficheiros. O Chrome e o Edge não abrem as próprias pastas Transferências, Documentos e Ambiente de Trabalho a nenhuma página web, seja qual for o seu conteúdo. Cria uma pasta lá dentro, por exemplo «layerling backups» em Transferências, e escolhe-a em {{ui:backups.folder}}. Uma pasta noutro disco ou sincronizada com a nuvem é ainda mais segura, porque sobrevive a uma avaria do disco.
+
+Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
+
 ### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
 
 No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.

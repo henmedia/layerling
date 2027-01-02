@@ -258,7 +258,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "backups.folderChoose": "Alege dosarul…",
   "backups.folderChange": "Alt dosar…",
   "backups.folderForget": "Fără dosar",
-  "backups.folderHint": "Fiecare backup ajunge și acolo ca fișier .lyl numit după proiect și oră; cele vechi dispar de acolo ca în browser. O dată pe oră, când un proiect s-a schimbat, toate proiectele ajung acolo împreună ca un singur ZIP; ultimele trei rămân. Un dosar sincronizat cu cloudul sau aflat pe alt disc este un al doilea loc.",
+  "backups.folderHint": "Fiecare backup ajunge și acolo ca fișier .lyl numit după proiect și oră; cele vechi dispar de acolo ca în browser. O dată pe oră, când un proiect s-a schimbat, toate proiectele ajung acolo împreună ca un singur ZIP; ultimele trei rămân. Un dosar sincronizat cu cloudul sau aflat pe alt disc este un al doilea loc. Browserul refuză dosarele Descărcări, Documente și Desktop în sine; alege sau creează un dosar în interiorul lor.",
   "backups.folderUnsupported": "Doar Chrome și Edge pot scrie într-un dosar; aici backupurile rămân în browser.",
   "backups.show": "Arată versiunile anterioare",
   "backups.deleteAll": "Șterge toate backupurile",

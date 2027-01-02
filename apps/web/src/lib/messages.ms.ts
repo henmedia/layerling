@@ -252,7 +252,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Pilih folder…",
   "backups.folderChange": "Folder lain…",
   "backups.folderForget": "Jangan gunakan folder",
-  "backups.folderHint": "Setiap sandaran turut disimpan di situ sebagai fail .lyl yang dinamakan mengikut reka bentuk dan masa; sandaran lama akan dibuang di situ seperti dalam pelayar. Sejam sekali, apabila ada reka bentuk yang berubah, semua reka bentuk disimpan bersama di situ sebagai satu fail ZIP; tiga yang terakhir dikekalkan. Folder yang disegerakkan ke awan atau berada pada pemacu lain menjadi lokasi sandaran kedua.",
+  "backups.folderHint": "Setiap sandaran turut disimpan di situ sebagai fail .lyl yang dinamakan mengikut reka bentuk dan masa; sandaran lama akan dibuang di situ seperti dalam pelayar. Sejam sekali, apabila ada reka bentuk yang berubah, semua reka bentuk disimpan bersama di situ sebagai satu fail ZIP; tiga yang terakhir dikekalkan. Folder yang disegerakkan ke awan atau berada pada pemacu lain menjadi lokasi sandaran kedua. Pelayar menolak folder Muat Turun, Dokumen dan Desktop itu sendiri; pilih atau cipta satu folder di dalamnya.",
   "backups.folderUnsupported": "Hanya Chrome dan Edge boleh menulis ke folder. Dalam pelayar ini, sandaran kekal di dalam pelayar.",
   "backups.show": "Paparkan versi terdahulu",
   "backups.deleteAll": "Padam semua sandaran",

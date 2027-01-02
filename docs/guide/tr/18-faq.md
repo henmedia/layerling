@@ -26,6 +26,12 @@ Başlangıç sayfasındaki {{ui:dashboard.backupAll}} tüm tasarımları tek bir
 
 Ayrıntılar: [Önceki sürümler](chapter:files-and-saving#earlier-versions)
 
+### Tarayıcı yedekleme klasörümün sistem dosyaları içerdiğini neden söylüyor?
+
+Bu mesaj layerling'den değil tarayıcıdan gelir ve dosyalarınızda bir sorun olduğu anlamına gelmez. Chrome ve Edge, içinde ne olursa olsun İndirilenler, Belgeler ve Masaüstü klasörlerinin kendisini hiçbir web sayfasına açmaz. Bunların içinde yeni bir klasör oluşturun, örneğin İndirilenler içinde "layerling backups", ve {{ui:backups.folder}} altından o klasörü seçin. Başka bir sürücüdeki veya bulutla eşitlenen bir klasör daha da güvenlidir, çünkü sürücü arızasında bile korunur.
+
+Ayrıntılar: [Önceki sürümler](chapter:files-and-saving#earlier-versions)
+
 ### iPhone veya iPad'de bir klasöre nasıl yedeklerim?
 
 iPhone veya iPad'de {{ui:dashboard.backupAll}}, ZIP dosyasını paylaşım menüsüne aktarır. Orada "Dosyalara Kaydet" seçeneğini ve örneğin iPad'de veya iCloud Drive'da bir klasör seçin. Paketleme uzun sürerse, Safari bunun için yeni bir dokunuş istediğinden iletideki {{ui:status.backupShareNow}} öğesine dokunmak menüyü açar. Kaydetmeden menüyü kapatırsanız ileti {{ui:status.saveAsDownload}} seçeneğini sunar. İndirme olarak Safari, "layerling.com üzerindeki … öğesini indirmek istiyor musunuz?" diye sorar; bu, layerling.com adresinden indirme anlamına gelir.

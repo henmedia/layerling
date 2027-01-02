@@ -260,7 +260,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "選擇資料夾…",
   "backups.folderChange": "其他資料夾…",
   "backups.folderForget": "不使用資料夾",
-  "backups.folderHint": "每個備份也會以 .lyl 檔案儲存到那裡，檔名包含設計名稱和時間；舊的會像瀏覽器中一樣被刪除。每小時一次，如果有設計變更，所有設計會一起以一個 ZIP 儲存到那裡；保留最近三個。與雲端同步的資料夾或另一個磁碟上的資料夾，就是第二個位置。",
+  "backups.folderHint": "每個備份也會以 .lyl 檔案儲存到那裡，檔名包含設計名稱和時間；舊的會像瀏覽器中一樣被刪除。每小時一次，如果有設計變更，所有設計會一起以一個 ZIP 儲存到那裡；保留最近三個。與雲端同步的資料夾或另一個磁碟上的資料夾，就是第二個位置。瀏覽器拒絕直接使用「下載」、「文件」和「桌面」資料夾本身；請在其中選擇或建立一個資料夾。",
   "backups.folderUnsupported": "只有 Chrome 和 Edge 能寫入資料夾；在這裡備份儲存在瀏覽器中。",
   "backups.show": "顯示早期版本",
   "backups.deleteAll": "刪除所有備份",

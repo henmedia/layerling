@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:files-and-saving#deine-daten-d
 
 Mehr dazu: [Frühere Fassungen](chapter:files-and-saving#fruehere-fassungen)
 
+### Warum sagt der Browser, mein Sicherungsordner enthalte Systemdateien?
+
+Die Meldung kommt vom Browser, nicht von layerling, und bedeutet nicht, dass mit deinen Dateien etwas nicht stimmt. Chrome und Edge geben Downloads, Dokumente und Desktop selbst für keine Webseite frei, ganz gleich, was darin liegt. Erstelle einen Ordner darin, zum Beispiel „layerling-Sicherungen“ in Downloads, und wähle diesen unter {{ui:backups.folder}}. Noch sicherer ist ein Ordner auf einem anderen Laufwerk oder mit Cloud-Abgleich, weil er auch eine defekte Festplatte übersteht.
+
+Mehr dazu: [Frühere Fassungen](chapter:files-and-saving#fruehere-fassungen)
+
 ### Wie sichere ich auf iPhone oder iPad in einen Ordner?
 
 Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-Menü. Wähle dort „In Dateien sichern“ und einen Ordner, etwa auf dem iPad oder in iCloud Drive. Dauert das Packen länger, öffnet erst ein Tipp auf {{ui:status.backupShareNow}} in der Meldung das Menü, denn Safari verlangt dafür einen frischen Tipp. Schließt du das Menü, ohne zu sichern, bietet die Meldung {{ui:status.saveAsDownload}} an. Als Download fragt Safari „… auf layerling.com laden?“; gemeint ist: von layerling.com herunterladen.

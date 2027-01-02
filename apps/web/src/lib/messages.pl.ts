@@ -275,7 +275,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "backups.folderChoose": "Wybierz folder…",
   "backups.folderChange": "Inny folder…",
   "backups.folderForget": "Bez folderu",
-  "backups.folderHint": "Każda kopia trafia tam też jako plik .lyl z nazwą projektu i godziną; stare znikają tam tak jak w przeglądarce. Raz na godzinę, gdy projekt się zmienił, wszystkie projekty trafiają tam razem jako jeden ZIP; zostają ostatnie trzy. Folder synchronizowany z chmurą lub na innym dysku jest drugim miejscem.",
+  "backups.folderHint": "Każda kopia trafia tam też jako plik .lyl z nazwą projektu i godziną; stare znikają tam tak jak w przeglądarce. Raz na godzinę, gdy projekt się zmienił, wszystkie projekty trafiają tam razem jako jeden ZIP; zostają ostatnie trzy. Folder synchronizowany z chmurą lub na innym dysku jest drugim miejscem. Przeglądarka odrzuca same foldery Pobrane, Dokumenty i Pulpit; wybierz lub utwórz folder w ich wnętrzu.",
   "backups.folderUnsupported": "Tylko Chrome i Edge mogą zapisywać w folderze; tutaj kopie zostają w przeglądarce.",
   "backups.show": "Pokaż wcześniejsze wersje",
   "backups.deleteAll": "Usuń wszystkie kopie",

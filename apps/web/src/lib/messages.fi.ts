@@ -252,7 +252,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Valitse kansio…",
   "backups.folderChange": "Toinen kansio…",
   "backups.folderForget": "Ei kansiota",
-  "backups.folderHint": "Jokainen varmuuskopio tallentuu sinne myös .lyl-tiedostona, joka on nimetty suunnitelman ja ajan mukaan; vanhat poistuvat sieltä samoin kuin selaimesta. Kerran tunnissa, kun suunnitelma on muuttunut, kaikki suunnitelmat tallentuvat sinne yhtenä ZIP-tiedostona; viimeiset kolme säilyvät. Pilveen synkronoitu tai toisella asemalla oleva kansio on toinen sijainti.",
+  "backups.folderHint": "Jokainen varmuuskopio tallentuu sinne myös .lyl-tiedostona, joka on nimetty suunnitelman ja ajan mukaan; vanhat poistuvat sieltä samoin kuin selaimesta. Kerran tunnissa, kun suunnitelma on muuttunut, kaikki suunnitelmat tallentuvat sinne yhtenä ZIP-tiedostona; viimeiset kolme säilyvät. Pilveen synkronoitu tai toisella asemalla oleva kansio on toinen sijainti. Selain ei salli itse Ladatut tiedostot-, Tiedostot- tai Työpöytä-kansioita; valitse tai luo kansio niiden sisälle.",
   "backups.folderUnsupported": "Vain Chrome ja Edge voivat kirjoittaa kansioon; tässä varmuuskopiot jäävät selaimeen.",
   "backups.show": "Näytä aiemmat versiot",
   "backups.deleteAll": "Poista kaikki varmuuskopiot",

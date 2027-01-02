@@ -258,7 +258,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Escolher pasta…",
   "backups.folderChange": "Outra pasta…",
   "backups.folderForget": "Sem pasta",
-  "backups.folderHint": "Cada backup também vai para lá como um arquivo .lyl com o nome do projeto e a hora; os antigos são apagados de lá como no navegador. Uma vez por hora, quando um projeto mudou, todos os projetos vão para lá juntos como um ZIP; os três últimos ficam. Uma pasta sincronizada com a nuvem ou em outro disco é um segundo lugar.",
+  "backups.folderHint": "Cada backup também vai para lá como um arquivo .lyl com o nome do projeto e a hora; os antigos são apagados de lá como no navegador. Uma vez por hora, quando um projeto mudou, todos os projetos vão para lá juntos como um ZIP; os três últimos ficam. Uma pasta sincronizada com a nuvem ou em outro disco é um segundo lugar. O navegador recusa as próprias pastas Downloads, Documentos e Área de Trabalho; escolha ou crie uma pasta dentro delas.",
   "backups.folderUnsupported": "Só o Chrome e o Edge conseguem gravar em uma pasta; aqui os backups ficam no navegador.",
   "backups.show": "Mostrar versões anteriores",
   "backups.deleteAll": "Excluir todos os backups",

@@ -260,7 +260,7 @@ export const MESSAGES_EN = {
   "backups.folderChoose": "Choose folder…",
   "backups.folderChange": "Other folder…",
   "backups.folderForget": "No folder",
-  "backups.folderHint": "Each backup also goes there as a .lyl file named after the design and the time; old ones go there as they do in the browser. Once an hour, when a design changed, all designs together go there as one ZIP; the last three stay. A folder synced to the cloud or on another drive is a second place.",
+  "backups.folderHint": "Each backup also goes there as a .lyl file named after the design and the time; old ones go there as they do in the browser. Once an hour, when a design changed, all designs together go there as one ZIP; the last three stay. A folder synced to the cloud or on another drive is a second place. The browser refuses Downloads, Documents and Desktop themselves; choose or make a folder inside them.",
   "backups.folderUnsupported": "Only Chrome and Edge can write into a folder; here the backups stay in the browser.",
   "backups.show": "Show earlier versions",
   "backups.deleteAll": "Delete all backups",

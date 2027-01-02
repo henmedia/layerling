@@ -26,6 +26,12 @@ More: [Your designs, your backup](chapter:files-and-saving#your-designs-your-bac
 
 More: [Earlier versions](chapter:files-and-saving#earlier-versions)
 
+### Why does the browser say my backup folder contains system files?
+
+The message comes from the browser, not from layerling, and does not mean that anything is wrong with your files. Chrome and Edge do not open Downloads, Documents and Desktop themselves to any web page, whatever is in them. Make a folder inside, for example "layerling backups" in Downloads, and choose that one under {{ui:backups.folder}}. A folder on another drive or one synced to the cloud is safer still, because it survives a failing drive.
+
+More: [Earlier versions](chapter:files-and-saving#earlier-versions)
+
 ### How do I back up into a folder on an iPhone or iPad?
 
 On an iPhone or iPad, {{ui:dashboard.backupAll}} hands the ZIP file to the share menu. Choose "Save to Files" there and a folder, on the iPad or in iCloud Drive for example. If packing takes longer, a tap on {{ui:status.backupShareNow}} in the message opens the menu, since Safari wants a fresh tap for it. If you close the menu without saving, the message offers {{ui:status.saveAsDownload}}. As a download, Safari asks "Do you want to download … on layerling.com?"; it means downloading from layerling.com.

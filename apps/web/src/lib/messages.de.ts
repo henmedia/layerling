@@ -259,7 +259,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "backups.folderChoose": "Ordner wählen …",
   "backups.folderChange": "Anderer Ordner …",
   "backups.folderForget": "Kein Ordner",
-  "backups.folderHint": "Jede Sicherung landet dort zusätzlich als .lyl-Datei mit Name und Uhrzeit; alte fallen dort weg wie im Browser. Einmal pro Stunde, wenn sich ein Entwurf geändert hat, kommen alle Entwürfe zusammen als ein ZIP dorthin; die letzten drei bleiben. Ein Ordner, der mit der Cloud abgeglichen wird oder auf einem anderen Laufwerk liegt, ist ein zweiter Ort.",
+  "backups.folderHint": "Jede Sicherung landet dort zusätzlich als .lyl-Datei mit Name und Uhrzeit; alte fallen dort weg wie im Browser. Einmal pro Stunde, wenn sich ein Entwurf geändert hat, kommen alle Entwürfe zusammen als ein ZIP dorthin; die letzten drei bleiben. Ein Ordner, der mit der Cloud abgeglichen wird oder auf einem anderen Laufwerk liegt, ist ein zweiter Ort. Downloads, Dokumente und Desktop selbst lässt der Browser nicht zu; wähle oder erstelle einen Ordner darin.",
   "backups.folderUnsupported": "Nur Chrome und Edge können in einen Ordner schreiben; hier bleiben die Sicherungen im Browser.",
   "backups.show": "Frühere Fassungen anzeigen",
   "backups.deleteAll": "Alle Sicherungen löschen",

@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 为什么浏览器提示我的备份文件夹包含系统文件？
+
+这条提示来自浏览器，而不是 layerling，也不表示你的文件出了问题。无论里面有什么内容，Chrome 和 Edge 都不会向任何网页直接开放“下载”、“文档”和“桌面”文件夹本身。请在其中新建一个文件夹，例如在“下载”里新建“layerling backups”，然后在 {{ui:backups.folder}} 中选择它。放在另一块磁盘上或与云端同步的文件夹会更安全，因为即使磁盘故障也能保留下来。
+
+更多：[早期版本](chapter:files-and-saving#earlier-versions)
+
 ### 在 iPhone 或 iPad 上如何把备份存到文件夹？
 
 在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 会把 ZIP 文件交给共享菜单。在那里选择“存储到‘文件’”和一个文件夹，例如 iPad 上或 iCloud 云盘中。如果打包时间较长，需要轻点消息中的 {{ui:status.backupShareNow}} 才会打开菜单，因为 Safari 要求一次新的轻点。如果没有存储就关闭了菜单，消息会提供 {{ui:status.saveAsDownload}}。作为下载时，Safari 会问是否“在 layerling.com 上”下载该文件，意思是从 layerling.com 下载。

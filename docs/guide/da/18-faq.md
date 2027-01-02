@@ -26,6 +26,12 @@ Mere: [Dine designs, din sikkerhedskopi](chapter:files-and-saving#dine-designs-d
 
 Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
 
+### Hvorfor siger browseren, at min sikkerhedskopimappe indeholder systemfiler?
+
+Beskeden kommer fra browseren, ikke fra layerling, og betyder ikke, at der er noget galt med dine filer. Chrome og Edge åbner ikke selve mapperne Overførsler, Dokumenter og Skrivebord for nogen webside, uanset hvad der ligger i dem. Opret en mappe indeni, for eksempel "layerling backups" i Overførsler, og vælg den under {{ui:backups.folder}}. En mappe på et andet drev eller synkroniseret med skyen er endnu sikrere, fordi den overlever et defekt drev.
+
+Mere: [Tidligere versioner](chapter:files-and-saving#tidligere-versioner)
+
 ### Hvordan sikkerhedskopierer jeg til en mappe på iPhone eller iPad?
 
 På iPhone og iPad giver {{ui:dashboard.backupAll}} ZIP-filen videre til delingsmenuen. Vælg "Gem i Filer" dér og en mappe, for eksempel på iPad'en eller i iCloud Drive. Tager pakningen længere tid, åbner først et tryk på {{ui:status.backupShareNow}} i beskeden menuen, for Safari kræver et nyt tryk til det. Lukker du menuen uden at gemme, tilbyder beskeden {{ui:status.saveAsDownload}}. Som download spørger Safari, om filen skal hentes "på layerling.com"; det betyder: fra layerling.com.

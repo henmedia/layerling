@@ -26,6 +26,12 @@ A kezdőlapon a {{ui:dashboard.backupAll}} az összes tervet egyetlen ZIP-fájlb
 
 Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 
+### Miért mondja a böngésző, hogy a mentési mappám rendszerfájlokat tartalmaz?
+
+Az üzenet a böngészőtől jön, nem a layerlingtől, és nem jelenti azt, hogy bármi baj lenne a fájljaiddal. A Chrome és az Edge magát a Letöltések, Dokumentumok és Asztal mappát egyetlen weboldalnak sem nyitja meg, bármi is legyen bennük. Hozz létre bennük egy mappát, például „layerling backups” néven a Letöltések mappában, és azt válaszd ki a {{ui:backups.folder}} alatt. Egy másik meghajtón lévő vagy felhővel szinkronizált mappa még biztonságosabb, mert egy meghajtó hibáját is túléli.
+
+Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
+
 ### Hogyan menthetek mappába iPhone-on vagy iPaden?
 
 iPhone-on és iPaden a(z) {{ui:dashboard.backupAll}} a ZIP-fájlt a megosztás menünek adja át. Ott válaszd a „Mentés a Fájlokba” lehetőséget és egy mappát, például az iPaden vagy az iCloud Drive-on. Ha a csomagolás tovább tart, a menüt csak az üzenetben a(z) {{ui:status.backupShareNow}} gombra koppintás nyitja meg, mert a Safari ehhez friss koppintást kér. Ha mentés nélkül bezárod a menüt, az üzenet felajánlja: {{ui:status.saveAsDownload}}. Letöltésként a Safari megkérdezi, letöltse-e a fájlt „a layerling.com-on”; ez azt jelenti: a layerling.com-ról.

@@ -26,6 +26,12 @@ contents: questions
 
 자세히 보기: [이전 버전](chapter:files-and-saving#earlier-versions)
 
+### 브라우저에서 백업 폴더에 시스템 파일이 포함되어 있다고 나오는 이유는 무엇인가요?
+
+이 메시지는 layerling이 아니라 브라우저가 표시하는 것이며, 파일에 문제가 있다는 뜻이 아닙니다. Chrome과 Edge는 안에 무엇이 들어 있든 다운로드, 문서, 바탕 화면 폴더 자체를 어떤 웹 페이지에도 열지 않습니다. 예를 들어 다운로드 안에 "layerling backups" 같은 폴더를 만들고 {{ui:backups.folder}}에서 그 폴더를 선택하세요. 다른 드라이브나 클라우드와 동기화되는 폴더를 쓰면 드라이브가 고장 나도 안전하므로 더욱 좋습니다.
+
+자세히 보기: [이전 버전](chapter:files-and-saving#earlier-versions)
+
 ### iPhone이나 iPad에서 폴더에 백업하려면 어떻게 하나요?
 
 iPhone이나 iPad에서는 {{ui:dashboard.backupAll}} 버튼을 누르면 ZIP 파일이 공유 메뉴로 전달됩니다. 여기서 “파일에 저장”을 선택하고 iPad 내 위치나 iCloud Drive 등의 폴더를 지정하세요. 압축에 시간이 조금 걸리는 경우 Safari가 새로운 탭 동작을 요구하므로 안내 메시지에 나타나는 {{ui:status.backupShareNow}} 버튼을 탭해 메뉴를 여세요. 저장하지 않고 메뉴를 닫으면 안내 메시지에 {{ui:status.saveAsDownload}} 버튼이 표시됩니다. 다운로드 방식을 선택하면 Safari가 “layerling.com에서 … 파일을 다운로드하시겠습니까?”라고 묻는데, 이는 layerling.com에서 파일을 내려받는다는 뜻입니다.

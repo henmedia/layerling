@@ -260,7 +260,7 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "选择文件夹…",
   "backups.folderChange": "其他文件夹…",
   "backups.folderForget": "不使用文件夹",
-  "backups.folderHint": "每个备份也会以 .lyl 文件保存到那里，文件名包含设计名称和时间；旧的会像浏览器中一样被删除。每小时一次，如果有设计改动，所有设计会一起以一个 ZIP 保存到那里；保留最近三个。与云同步的文件夹或另一个磁盘上的文件夹，就是第二个位置。",
+  "backups.folderHint": "每个备份也会以 .lyl 文件保存到那里，文件名包含设计名称和时间；旧的会像浏览器中一样被删除。每小时一次，如果有设计改动，所有设计会一起以一个 ZIP 保存到那里；保留最近三个。与云同步的文件夹或另一个磁盘上的文件夹，就是第二个位置。浏览器拒绝直接使用“下载”、“文档”和“桌面”文件夹本身；请在其中选择或新建一个文件夹。",
   "backups.folderUnsupported": "只有 Chrome 和 Edge 能写入文件夹；在这里备份保存在浏览器中。",
   "backups.show": "显示早期版本",
   "backups.deleteAll": "删除所有备份",

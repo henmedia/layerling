@@ -252,7 +252,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "폴더 선택…",
   "backups.folderChange": "다른 폴더…",
   "backups.folderForget": "폴더 사용 안 함",
-  "backups.folderHint": "각 백업은 디자인 이름과 시각이 붙은 .lyl 파일로도 해당 폴더에 저장되며, 오래된 파일은 브라우저와 동일하게 정리됩니다. 한 시간에 한 번, 디자인이 바뀌었으면 모든 디자인이 하나의 ZIP으로 함께 저장되며 마지막 세 개가 남습니다. 클라우드와 동기화되는 폴더나 다른 드라이브를 지정하면 이중 보관처가 됩니다.",
+  "backups.folderHint": "각 백업은 디자인 이름과 시각이 붙은 .lyl 파일로도 해당 폴더에 저장되며, 오래된 파일은 브라우저와 동일하게 정리됩니다. 한 시간에 한 번, 디자인이 바뀌었으면 모든 디자인이 하나의 ZIP으로 함께 저장되며 마지막 세 개가 남습니다. 클라우드와 동기화되는 폴더나 다른 드라이브를 지정하면 이중 보관처가 됩니다. 브라우저는 다운로드, 문서, 바탕 화면 폴더 자체는 허용하지 않으므로 그 안에 새 폴더를 만들거나 선택하세요.",
   "backups.folderUnsupported": "폴더 저장은 Chrome과 Edge에서만 지원됩니다. 현재 브라우저에서는 백업이 브라우저 안에만 보관됩니다.",
   "backups.show": "이전 버전 보기",
   "backups.deleteAll": "모든 백업 삭제",

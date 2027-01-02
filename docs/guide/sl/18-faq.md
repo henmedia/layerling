@@ -26,6 +26,12 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:files-and-saving#vasi-pro
 
 Več: [Prejšnje različice](chapter:files-and-saving#prejsnje-razlicice)
 
+### Zakaj brskalnik pravi, da moja mapa varnostnih kopij vsebuje sistemske datoteke?
+
+Sporočilo prihaja iz brskalnika, ne iz layerlinga, in ne pomeni, da je z datotekami kaj narobe. Chrome in Edge nobeni spletni strani ne odpreta samih map Prenosi, Dokumenti in Namizje, ne glede na to, kaj je v njih. Ustvari mapo v njih, na primer „layerling backups“ v mapi Prenosi, in izberi to pod {{ui:backups.folder}}. Mapa na drugem pogonu ali usklajena z oblakom je še varnejša, saj preživi tudi okvaro diska.
+
+Več: [Prejšnje različice](chapter:files-and-saving#prejsnje-razlicice)
+
 ### Kako na iPhonu ali iPadu shranim varnostno kopijo v mapo?
 
 Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje. Tam izberi »Shrani v Datoteke« in mapo, na primer na iPadu ali v iCloud Drive. Če pakiranje traja dlje, meni odpre šele dotik gumba {{ui:status.backupShareNow}} v sporočilu, ker Safari za to zahteva svež dotik. Če meni zapreš brez shranjevanja, sporočilo ponudi {{ui:status.saveAsDownload}}. Pri prenosu Safari vpraša, ali naj datoteko prenese »na layerling.com«; mišljeno je: z layerling.com.

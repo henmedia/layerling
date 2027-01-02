@@ -26,6 +26,12 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
 
+### De ce spune browserul că dosarul meu de backup conține fișiere de sistem?
+
+Mesajul vine de la browser, nu de la layerling, și nu înseamnă că este ceva în neregulă cu fișierele tale. Chrome și Edge nu deschid dosarele Descărcări, Documente și Desktop în sine niciunei pagini web, indiferent ce conțin. Creează un dosar în interior, de exemplu „layerling backups” în Descărcări, și alege-l la {{ui:backups.folder}}. Un dosar de pe alt disc sau sincronizat cu cloudul este și mai sigur, deoarece rezistă și la defectarea discului.
+
+Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
+
 ### Cum fac o copie de siguranță într-un dosar pe iPhone sau iPad?
 
 Pe iPhone sau iPad, {{ui:dashboard.backupAll}} trimite fișierul ZIP către meniul de partajare. Alege acolo „Save to Files” și un dosar, de exemplu pe iPad sau în iCloud Drive. Dacă împachetarea durează mai mult, o atingere pe {{ui:status.backupShareNow}} din mesaj deschide meniul, deoarece Safari cere pentru asta o atingere nouă. Dacă închizi meniul fără să salvezi, mesajul oferă {{ui:status.saveAsDownload}}. Ca descărcare, Safari întreabă „Do you want to download … on layerling.com?”; asta înseamnă descărcare de la layerling.com.

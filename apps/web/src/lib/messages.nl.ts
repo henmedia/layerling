@@ -259,7 +259,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "backups.folderChoose": "Map kiezen…",
   "backups.folderChange": "Andere map…",
   "backups.folderForget": "Geen map",
-  "backups.folderHint": "Elke back-up komt daar ook als .lyl-bestand met de naam van het ontwerp en de tijd; oude verdwijnen daar net als in de browser. Eén keer per uur, als een ontwerp veranderd is, komen alle ontwerpen samen als één ZIP daarheen; de laatste drie blijven. Een map die met de cloud wordt gesynchroniseerd of op een andere schijf staat, is een tweede plek.",
+  "backups.folderHint": "Elke back-up komt daar ook als .lyl-bestand met de naam van het ontwerp en de tijd; oude verdwijnen daar net als in de browser. Eén keer per uur, als een ontwerp veranderd is, komen alle ontwerpen samen als één ZIP daarheen; de laatste drie blijven. Een map die met de cloud wordt gesynchroniseerd of op een andere schijf staat, is een tweede plek. De browser weigert de mappen Downloads, Documenten en Bureaublad zelf; kies of maak een map daarin.",
   "backups.folderUnsupported": "Alleen Chrome en Edge kunnen in een map schrijven; hier blijven de back-ups in de browser.",
   "backups.show": "Eerdere versies tonen",
   "backups.deleteAll": "Alle back-ups verwijderen",

@@ -26,6 +26,12 @@ Aloitussivun toiminto {{ui:dashboard.backupAll}} pakkaa kaikki suunnitelmat yhde
 
 Lisätietoja: [Aiemmat versiot](chapter:files-and-saving#earlier-versions)
 
+### Miksi selain sanoo varmuuskopiokansion sisältävän järjestelmätiedostoja?
+
+Ilmoitus tulee selaimelta, ei layerlingiltä, eikä se tarkoita, että tiedostoissasi olisi mitään vialla. Chrome ja Edge eivät avaa itse Ladatut tiedostot-, Tiedostot- tai Työpöytä-kansioita yhdellekään verkkosivulle niiden sisällöstä riippumatta. Luo kansio niiden sisälle, esimerkiksi "layerling backups" kansioon Ladatut tiedostot, ja valitse se kohdassa {{ui:backups.folder}}. Toisella levyllä oleva tai pilveen synkronoitu kansio on silti turvallisempi, koska se kestää levyn rikkoutumisen.
+
+Lisätietoja: [Aiemmat versiot](chapter:files-and-saving#earlier-versions)
+
 ### Miten varmuuskopioin kansioon iPhonella tai iPadilla?
 
 iPhonella ja iPadilla toiminto {{ui:dashboard.backupAll}} välittää ZIP-tiedoston jakovalikkoon. Valitse sieltä ”Tallenna Tiedostoihin” ja kansio, esimerkiksi iPadin muistista tai iCloud Drivesta. Jos pakkaaminen kestää kauemmin, napauta ilmoituksen painiketta {{ui:status.backupShareNow}}, niin valikko avautuu, sillä Safari vaatii siihen uuden napautuksen. Jos suljet valikon tallentamatta, ilmoitus tarjoaa vaihtoehdon {{ui:status.saveAsDownload}}. Ladattaessa Safari kysyy ”Haluatko ladata … sivustossa layerling.com?” – tällä tarkoitetaan lataamista osoitteesta layerling.com.

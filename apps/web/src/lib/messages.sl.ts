@@ -253,7 +253,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "backups.folderChoose": "Izberi mapo …",
   "backups.folderChange": "Druga mapa …",
   "backups.folderForget": "Brez mape",
-  "backups.folderHint": "Vsaka varnostna kopija gre tja tudi kot datoteka .lyl z imenom projekta in časom; stare tam odpadejo kot v brskalniku. Enkrat na uro, če se je projekt spremenil, vsi projekti skupaj pridejo tja kot en ZIP; zadnji trije ostanejo. Mapa, ki se usklajuje z oblakom ali je na drugem pogonu, je drugo mesto.",
+  "backups.folderHint": "Vsaka varnostna kopija gre tja tudi kot datoteka .lyl z imenom projekta in časom; stare tam odpadejo kot v brskalniku. Enkrat na uro, če se je projekt spremenil, vsi projekti skupaj pridejo tja kot en ZIP; zadnji trije ostanejo. Mapa, ki se usklajuje z oblakom ali je na drugem pogonu, je drugo mesto. Brskalnik zavrne same mape Prenosi, Dokumenti in Namizje; izberi ali ustvari mapo v njih.",
   "backups.folderUnsupported": "V mapo lahko pišeta samo Chrome in Edge; tukaj varnostne kopije ostanejo v brskalniku.",
   "backups.show": "Pokaži prejšnje različice",
   "backups.deleteAll": "Izbriši vse varnostne kopije",

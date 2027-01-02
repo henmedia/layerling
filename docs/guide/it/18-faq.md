@@ -26,6 +26,12 @@ Per saperne di più: [I tuoi progetti, il tuo backup](chapter:files-and-saving#i
 
 Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
 
+### Perché il browser dice che la mia cartella di backup contiene file di sistema?
+
+Il messaggio viene dal browser, non da layerling, e non significa che ci sia qualcosa che non va nei tuoi file. Chrome ed Edge non aprono le cartelle Download, Documenti e Desktop stesse a nessuna pagina web, qualunque cosa contengano. Crea una cartella al loro interno, per esempio "layerling backups" in Download, e scegli quella in {{ui:backups.folder}}. Una cartella su un altro disco o sincronizzata con il cloud è ancora più sicura, perché resiste a un guasto del disco.
+
+Per saperne di più: [Versioni precedenti](chapter:files-and-saving#versioni-precedenti)
+
 ### Come faccio il backup in una cartella su iPhone o iPad?
 
 Su iPhone e iPad, {{ui:dashboard.backupAll}} passa il file ZIP al menu di condivisione. Scegli lì «Salva su File» e una cartella, per esempio sull'iPad o in iCloud Drive. Se la preparazione richiede più tempo, un tocco su {{ui:status.backupShareNow}} nel messaggio apre il menu, perché Safari richiede un tocco recente. Se chiudi il menu senza salvare, il messaggio offre {{ui:status.saveAsDownload}}. Come download, Safari chiede se scaricare il file «su layerling.com»; significa: da layerling.com.

@@ -262,7 +262,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Elegir carpeta…",
   "backups.folderChange": "Otra carpeta…",
   "backups.folderForget": "Sin carpeta",
-  "backups.folderHint": "Cada copia va también allí como archivo .lyl con el nombre del diseño y la hora; las antiguas se van allí como en el navegador. Una vez por hora, si un diseño cambió, todos los diseños van juntos allí como un ZIP; quedan los últimos tres. Una carpeta sincronizada con la nube o en otra unidad es un segundo lugar.",
+  "backups.folderHint": "Cada copia va también allí como archivo .lyl con el nombre del diseño y la hora; las antiguas se van allí como en el navegador. Una vez por hora, si un diseño cambió, todos los diseños van juntos allí como un ZIP; quedan los últimos tres. Una carpeta sincronizada con la nube o en otra unidad es un segundo lugar. El navegador rechaza las propias carpetas Descargas, Documentos y Escritorio; elige o crea una carpeta dentro de ellas.",
   "backups.folderUnsupported": "Solo Chrome y Edge pueden escribir en una carpeta; aquí las copias se quedan en el navegador.",
   "backups.show": "Mostrar versiones anteriores",
   "backups.deleteAll": "Eliminar todas las copias",

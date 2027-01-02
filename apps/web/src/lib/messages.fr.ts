@@ -255,7 +255,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "backups.folderChoose": "Choisir un dossier…",
   "backups.folderChange": "Autre dossier…",
   "backups.folderForget": "Aucun dossier",
-  "backups.folderHint": "Chaque sauvegarde y va aussi comme fichier .lyl nommé d'après le design et l'heure ; les anciennes y disparaissent comme dans le navigateur. Une fois par heure, quand un design a changé, tous les designs y vont ensemble en un ZIP ; les trois derniers restent. Un dossier synchronisé avec le cloud ou sur un autre disque est un second endroit.",
+  "backups.folderHint": "Chaque sauvegarde y va aussi comme fichier .lyl nommé d'après le design et l'heure ; les anciennes y disparaissent comme dans le navigateur. Une fois par heure, quand un design a changé, tous les designs y vont ensemble en un ZIP ; les trois derniers restent. Un dossier synchronisé avec le cloud ou sur un autre disque est un second endroit. Le navigateur refuse les dossiers Téléchargements, Documents et Bureau eux-mêmes ; choisissez ou créez un dossier à l'intérieur.",
   "backups.folderUnsupported": "Seuls Chrome et Edge peuvent écrire dans un dossier ; ici, les sauvegardes restent dans le navigateur.",
   "backups.show": "Afficher les versions précédentes",
   "backups.deleteAll": "Supprimer toutes les sauvegardes",

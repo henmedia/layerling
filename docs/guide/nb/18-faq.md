@@ -26,6 +26,12 @@ Knappen {{ui:dashboard.backupAll}} på startsiden pakker alle design i én ZIP-f
 
 Mer: [Tidligere versjoner](chapter:files-and-saving#earlier-versions)
 
+### Hvorfor sier nettleseren at sikkerhetskopimappen min inneholder systemfiler?
+
+Meldingen kommer fra nettleseren, ikke fra layerling, og betyr ikke at noe er galt med filene dine. Chrome og Edge åpner ikke selve mappene Nedlastinger, Dokumenter og Skrivebord for noen nettside, uansett hva som ligger i dem. Opprett en mappe inni, for eksempel "layerling backups" i Nedlastinger, og velg den under {{ui:backups.folder}}. En mappe på en annen stasjon eller synkronisert med skyen er enda tryggere, fordi den overlever en ødelagt disk.
+
+Mer: [Tidligere versjoner](chapter:files-and-saving#earlier-versions)
+
 ### Hvordan tar jeg sikkerhetskopi til en mappe på iPhone eller iPad?
 
 På iPhone eller iPad sender knappen {{ui:dashboard.backupAll}} ZIP-filen til delingsmenyen. Velg «Arkiver i Filer» der og en mappe, for eksempel på iPad-en eller i iCloud Drive. Hvis pakkingen tar litt lenger tid, åpner et trykk på {{ui:status.backupShareNow}} i meldingen menyen, siden Safari krever et nytt trykk for det. Hvis du lukker menyen uten å lagre, tilbyr meldingen {{ui:status.saveAsDownload}}. Som nedlasting spør Safari om du vil laste ned … «på layerling.com»; det betyr å laste ned fra layerling.com.

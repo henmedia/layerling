@@ -26,6 +26,12 @@ contents: questions
 
 עוד: [גרסאות קודמות](chapter:files-and-saving#earlier-versions)
 
+### למה הדפדפן אומר שתיקיית הגיבוי שלי מכילה קובצי מערכת?
+
+ההודעה מגיעה מהדפדפן, לא מ-layerling, ואינה אומרת שמשהו לא תקין בקבצים שלכם. Chrome ו-Edge אינם פותחים את התיקיות הורדות, מסמכים ושולחן עבודה עצמן לאף דף אינטרנט, בלי קשר למה שיש בהן. צרו תיקייה בתוכן, למשל "layerling backups" בתוך הורדות, ובחרו בה תחת {{ui:backups.folder}}. תיקייה בכונן אחר או כזו שמסונכרנת לענן בטוחה עוד יותר, כי היא שורדת גם תקלה בכונן.
+
+עוד: [גרסאות קודמות](chapter:files-and-saving#earlier-versions)
+
 ### איך מגבים לתיקייה ב-iPhone או ב-iPad?
 
 ב-iPhone או ב-iPad, {{ui:dashboard.backupAll}} מעביר את קובץ ה-ZIP לתפריט השיתוף. בחרו שם «שמירה בקבצים» ותיקייה, למשל ב-iPad או ב-iCloud Drive. אם האריזה נמשכת זמן רב יותר, לחיצה על {{ui:status.backupShareNow}} בהודעה פותחת את התפריט, כי Safari דורש לשם כך לחיצה חדשה. אם סגרתם את התפריט בלי לשמור, ההודעה מציעה {{ui:status.saveAsDownload}}. כשמדובר בהורדה, Safari שואל «האם להוריד את … מ-layerling.com?»; הכוונה להורדה מ-layerling.com.

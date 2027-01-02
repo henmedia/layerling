@@ -532,7 +532,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "backups.folderChoose": "Vybrat složku…",
   "backups.folderChange": "Jiná složka…",
   "backups.folderForget": "Žádná složka",
-  "backups.folderHint": "Každá záloha tam jde také jako soubor .lyl s názvem návrhu a časem; staré tam odpadají jako v prohlížeči. Jednou za hodinu, když se návrh změnil, se tam všechny návrhy uloží společně jako jeden ZIP; poslední tři zůstanou. Složka synchronizovaná s cloudem nebo na jiném disku je druhé místo.",
+  "backups.folderHint": "Každá záloha tam jde také jako soubor .lyl s názvem návrhu a časem; staré tam odpadají jako v prohlížeči. Jednou za hodinu, když se návrh změnil, se tam všechny návrhy uloží společně jako jeden ZIP; poslední tři zůstanou. Složka synchronizovaná s cloudem nebo na jiném disku je druhé místo. Prohlížeč odmítá samotné složky Stažené soubory, Dokumenty a Plocha; vyberte nebo vytvořte složku v nich.",
   "backups.folderUnsupported": "Do složky umí zapisovat jen Chrome a Edge; zde zálohy zůstávají v prohlížeči.",
   "backups.show": "Zobrazit dřívější verze",
   "backups.deleteAll": "Smazat všechny zálohy",

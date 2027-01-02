@@ -256,7 +256,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "backups.folderChoose": "Scegli cartella…",
   "backups.folderChange": "Altra cartella…",
   "backups.folderForget": "Nessuna cartella",
-  "backups.folderHint": "Ogni backup va anche lì come file .lyl con il nome del progetto e l'ora; i vecchi se ne vanno lì come nel browser. Una volta all'ora, se un progetto è cambiato, tutti i progetti vanno lì insieme come un unico ZIP; restano gli ultimi tre. Una cartella sincronizzata con il cloud o su un altro disco è un secondo posto.",
+  "backups.folderHint": "Ogni backup va anche lì come file .lyl con il nome del progetto e l'ora; i vecchi se ne vanno lì come nel browser. Una volta all'ora, se un progetto è cambiato, tutti i progetti vanno lì insieme come un unico ZIP; restano gli ultimi tre. Una cartella sincronizzata con il cloud o su un altro disco è un secondo posto. Il browser rifiuta le cartelle Download, Documenti e Desktop stesse; scegli o crea una cartella al loro interno.",
   "backups.folderUnsupported": "Solo Chrome ed Edge possono scrivere in una cartella; qui i backup restano nel browser.",
   "backups.show": "Mostra versioni precedenti",
   "backups.deleteAll": "Elimina tutti i backup",
