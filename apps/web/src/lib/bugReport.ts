@@ -5,7 +5,9 @@
  * Umstaenden es passiert ist (Forum 617200: ohne die Datei war die Drehung
  * nicht nachzustellen).
  *
- * Persoenliches steht nicht darin: kein Name, keine Adresse, keine Pfade.
+ * Persoenliches steht nicht darin: kein Name, keine Mailadresse, keine lokalen
+ * Pfade. Die Webadresse der benutzten Kopie (ohne Abfrage und Anker) steht
+ * darin, damit bei einem Fehler klar ist, wo layerling lief.
  */
 
 export const BUG_REPORT_FILE = "layerling-report.txt";
@@ -23,6 +25,7 @@ export function reportBugReportError(text: string) {
 
 export type BugReportInfo = {
   version: string;
+  address: string;
   createdAt: number;
   language: string;
   userAgent: string;
@@ -55,6 +58,26 @@ function clock(at: number) {
   return date.toISOString().replace("T", " ").slice(0, 19);
 }
 
+/** Ursprung und Pfad der laufenden Kopie - ohne Abfrage, Anker, Zugangsdaten oder lokale Dateipfade. */
+export function bugReportAddress(location: { origin: string; pathname: string; protocol: string } | undefined): string {
+  try {
+    if (!location) return "unknown";
+    const protocol = typeof location.protocol === "string" ? location.protocol.trim().toLowerCase() : "";
+    if (protocol === "file:") return "file:";
+    const rawOrigin = typeof location.origin === "string" ? location.origin.trim() : "";
+    if (!rawOrigin || rawOrigin === "null") return "unknown";
+    const base = new URL(rawOrigin);
+    if (base.protocol === "file:") return "file:";
+    if (!base.origin || base.origin === "null") return "unknown";
+    const rawPath = typeof location.pathname === "string" ? location.pathname : "";
+    const cleanPath = rawPath.split(/[?#]/, 1)[0] || "/";
+    const normalizedPath = cleanPath.startsWith("/") ? cleanPath : `/${cleanPath}`;
+    return `${base.origin}${normalizedPath}`;
+  } catch {
+    return "unknown";
+  }
+}
+
 /** Der Text der Berichtsdatei, auf Englisch, damit ihn auch ein Mitwirkender von GitHub liest. */
 export function bugReportText(info: BugReportInfo): string {
   const kinds = Object.entries(info.shapeKinds).sort(([a], [b]) => a.localeCompare(b)).map(([kind, count]) => `${kind} ${count}`).join(", ") || "none";
@@ -64,6 +87,7 @@ export function bugReportText(info: BugReportInfo): string {
     "====================",
     "",
     `Version:      ${info.version}`,
+    `Address:      ${info.address}`,
     `Created:      ${clock(info.createdAt)} UTC`,
     `Language:     ${info.language}`,
     `Browser:      ${info.userAgent}`,

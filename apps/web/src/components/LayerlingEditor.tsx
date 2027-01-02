@@ -474,7 +474,7 @@ import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
-import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
+import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportAddress, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
 import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
@@ -36134,6 +36134,7 @@ export function LayerlingEditor({
       const lastMcpError = lastMcpErrorRef.current;
       const text = bugReportText({
         version: LYL_CREATED_WITH_VERSION,
+        address: bugReportAddress(window.location),
         createdAt: Date.now(),
         language: editorLanguage,
         userAgent: navigator.userAgent,

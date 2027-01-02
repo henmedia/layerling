@@ -26,6 +26,12 @@ Aloitussivun toiminto {{ui:dashboard.backupAll}} pakkaa kaikki suunnitelmat yhde
 
 Lisätietoja: [Aiemmat versiot](chapter:files-and-saving#earlier-versions)
 
+### Miksi selain sanoo varmuuskopiokansion sisältävän järjestelmätiedostoja?
+
+Ilmoitus tulee selaimelta, ei layerlingiltä, eikä se tarkoita, että tiedostoissasi olisi mitään vialla. Chrome ja Edge eivät avaa itse Ladatut tiedostot-, Tiedostot- tai Työpöytä-kansioita yhdellekään verkkosivulle niiden sisällöstä riippumatta. Luo kansio niiden sisälle, esimerkiksi "layerling backups" kansioon Ladatut tiedostot, ja valitse se kohdassa {{ui:backups.folder}}. Toisella levyllä oleva tai pilveen synkronoitu kansio on silti turvallisempi, koska se kestää levyn rikkoutumisen.
+
+Lisätietoja: [Aiemmat versiot](chapter:files-and-saving#earlier-versions)
+
 ### Miten varmuuskopioin kansioon iPhonella tai iPadilla?
 
 iPhonella ja iPadilla toiminto {{ui:dashboard.backupAll}} välittää ZIP-tiedoston jakovalikkoon. Valitse sieltä ”Tallenna Tiedostoihin” ja kansio, esimerkiksi iPadin muistista tai iCloud Drivesta. Jos pakkaaminen kestää kauemmin, napauta ilmoituksen painiketta {{ui:status.backupShareNow}}, niin valikko avautuu, sillä Safari vaatii siihen uuden napautuksen. Jos suljet valikon tallentamatta, ilmoitus tarjoaa vaihtoehdon {{ui:status.saveAsDownload}}. Ladattaessa Safari kysyy ”Haluatko ladata … sivustossa layerling.com?” – tällä tarkoitetaan lataamista osoitteesta layerling.com.
@@ -772,7 +778,7 @@ Lisätietoja: [layerlingin käyttö kouluissa ja oppitunneilla](chapter:offline-
 
 ### Miten ilmoitan virheestä tai esitän toiveen?
 
-Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta ja selaimesta; mitään henkilökohtaista ei ole mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
+Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta, verkko-osoitteesta ja selaimesta; mitään henkilökohtaista ei ole mukana, mutta oman kopion kohdalla sen verkko-osoite on mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
 
 Lisätietoja: [Virheestä ilmoittaminen](chapter:files-and-saving#reporting-a-bug) ja [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)
 

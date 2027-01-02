@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Por qué dice el navegador que mi carpeta de copias contiene archivos del sistema?
+
+El mensaje proviene del navegador, no de layerling, y no significa que haya ningún problema con tus archivos. Chrome y Edge no dan acceso a ninguna página web a las propias carpetas Descargas, Documentos ni Escritorio, contengan lo que contengan. Crea una carpeta dentro, por ejemplo «layerling backups» en Descargas, y selecciónala en {{ui:backups.folder}}. Una carpeta en otra unidad o sincronizada con la nube es todavía más segura, porque sobrevive a un fallo del disco.
+
+Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
+
 ### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
 
 En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
@@ -772,7 +778,7 @@ Más información: [Usar layerling en colegios y clases](chapter:offline-and-ins
 
 ### ¿Cómo informo de un error o pido algo?
 
-{{ui:editor.bugReport}}, en la barra inferior, guarda un ZIP con el diseño y un breve texto sobre la versión y el navegador; no contiene nada personal. Adjúntalo en el foro o en las discusiones de GitHub. En ambos sitios son bienvenidas las preguntas y las peticiones.
+{{ui:editor.bugReport}}, en la barra inferior, guarda un ZIP con el diseño y un breve texto sobre la versión, la dirección web y el navegador; no contiene nada personal, salvo la dirección web si usas tu propia copia. Adjúntalo en el foro o en las discusiones de GitHub. En ambos sitios son bienvenidas las preguntas y las peticiones.
 
 Más información: [Informar de un error](chapter:files-and-saving#informar-de-un-error) y [Ayuda y comentarios](chapter:offline-and-install#ayuda-y-comentarios)
 
