@@ -10,6 +10,11 @@
       "de": "Baue ein Schild oder eine Figur mit einem biegsamen LED-Schlauch, auch Neon-Flex genannt. Die Rinne folgt Buchstaben, dem Umriss einer Form oder einer offenen Linie, und der Schlauch wird einfach hineingedrückt.\n\nTrage Größe und Biegeradius deines Schlauchs ein: Enge Ecken werden dafür gerundet, und das Fenster listet die Stücke zum Zuschneiden auf. Du findest sie in der Bibliothek unter Schrift & Schilder und bei den Leuchtbuchstaben unter Bauart.",
       "da": "Lav et skilt eller en figur med en bøjelig LED-slange, også kaldet neonflex. Rillen følger bogstaver, omridset af en form eller en åben linje, og slangen trykkes blot ned i den.\n\nIndtast slangens mål og bøjningsradius: skarpe hjørner rundes til den, og vinduet viser de stykker, der skal skæres til. Du finder den i biblioteket under Tekst og skilte og i lysbogstaver under Byggemåde."
     },
+    "image": {
+      "file": "led-tube-holder.jpg",
+      "width": 1200,
+      "height": 740
+    },
     "guide": {
       "section": "tubeHolder"
     }
