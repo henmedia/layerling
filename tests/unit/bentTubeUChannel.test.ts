@@ -12,6 +12,7 @@ import {
   uChannelProfilePoints,
   uChannelRidge,
 } from "@/lib/bentTubeGeometry";
+import { bentTubeEndPatch, bentTubeEnds } from "@/lib/bentTubeEnds";
 import { newUChannelLid, uChannelLidFields, withoutShapesAndTheirLids, withUChannelLidFollowing, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { withoutLinksOutside } from "@/lib/newDesignFromSelection";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
@@ -304,5 +305,17 @@ describe("the lid follows its channel in the editor", () => {
     expect(withoutShapesAndTheirLids([channel, lid, other], new Set(["channel"])).map((shape) => shape.id)).toEqual(["other"]);
     // The lid alone can go and leaves the channel.
     expect(withoutShapesAndTheirLids([channel, lid], new Set([lid.id])).map((shape) => shape.id)).toEqual(["channel"]);
+  });
+
+  it("keeps a following lid's start fixed when the channel's open end is pulled", () => {
+    const corner = [{ length: 25, bendAngle: 90, bendRadius: 15, roll: 0 }, { length: 25, bendAngle: 0, bendRadius: 15, roll: 0 }];
+    const channel = channelShape({ bentTubeSegments: corner });
+    const lid = newUChannelLid(channel, 0.2);
+    const startOf = (shape: WorkplaneShape) => bentTubeEnds({ ...shape, bentTubeLid: { play: 0.2 } }).find((e) => e.key === "tube-start")!.point;
+    const beforeStart = startOf(lid);
+    const pulledChannel = { ...channel, ...bentTubeEndPatch(channel, "tube-end", 60)!.patch } as WorkplaneShape;
+    const followed = withUChannelLidFollowing([pulledChannel, lid], channel.id).find((shape) => shape.id === lid.id)!;
+    const afterStart = startOf(followed);
+    expect(afterStart.distanceTo(beforeStart)).toBeLessThan(1e-6);
   });
 });

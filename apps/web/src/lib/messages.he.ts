@@ -2377,6 +2377,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "שינוי גודל",
   "transform.height": "גובה",
   "transform.slope": "גובה הקצה הנמוך",
+  "transform.tubeEnd": "אורך הקצה הזה",
   "transform.narrow": "רוחב הקצה הצר",
   "transform.cornerRadius": "רדיוס פינה",
   "transform.endRadius": "עיגול הקצוות העליונים",

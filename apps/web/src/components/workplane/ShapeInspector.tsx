@@ -340,6 +340,7 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
@@ -388,7 +389,6 @@ import { fromPrinterPlay, getPrinterPlay, printerPlayShapeRows, printerPlayStart
 import {
   bellConeAxialLength,
   bentTubeBellPlanFromSettings,
-  bentTubeSegmentMinLength,
   DEFAULT_BELL_CLEARANCE,
   defaultBellDepth,
   MAX_BELL_CLEARANCE,
@@ -13743,6 +13743,7 @@ export function ShapeInspector({
     // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
     if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
     takenBentTubePicks.add(bentTubePick);
+    if (bentTubePick.shapeId === shape.id && shape.kind === "bentTube" && (bentTubePick.index < 0 || bentTubePick.index >= normalizedBentTubeFields(shape).bentTubeSegments.length)) return;
     // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
     commitFocusedField();
     chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);
@@ -19531,12 +19532,7 @@ function BentTubeSegments({
   const dovetail = channelDovetailPlan(bentTubeSettings(shape));
   const dovetailOn = dovetail.mode !== "none";
   const branch = channelBranchPlan(bentTubeSettings(shape));
-  const minSegLen = Math.max(
-    bentTubeSegmentMinLength(segments, bellPlan, index),
-    bentTubeSegmentMinLength(segments, { active: dovetailOn, effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
-    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
-    branch.end ? Math.ceil((branch.minLength - branch.length + segment.length) * 100 - 1e-9) / 100 : 0,
-  );
+  const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
   // A T piece has no bend, so a radius or a roll would change nothing.
@@ -21124,7 +21120,7 @@ export function RangeProperty({
     </span>
   );
   const row = (
-    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-target={target} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}

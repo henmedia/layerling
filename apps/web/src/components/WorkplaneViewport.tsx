@@ -181,6 +181,7 @@ import { latchedDragAxis, type DragAxis } from "@/lib/dragAxisLatch";
 import { moveFrame, movesAlongShapeAxes, shapeGivingAxes, shapeMoveWorkplane } from "@/lib/keyboardNudge";
 import { dragAxisLock, frameBox, frameCoordinates, framePointInWorld, shapeDragFrame, shapeWorkplanePreview, showsShapeWorkplane, snappedFrameMove, turnedAlike, type FrameBox } from "@/lib/shapeAxisDrag";
 import { shapeAxisKeyHeld, useShapeAxisKey, useShapeAxisKeyHeld } from "@/lib/shapeAxisKey";
+import { bentTubeEndPatch, bentTubeEnds, bentTubeEndSegment, isBentTubeEndKey } from "@/lib/bentTubeEnds";
 import { dragHasStarted } from "@/lib/dragStart";
 import { axisLockedPoint, circleOfEdgePoints, perpendicularFootOnSegment, pointAcrossCircle, pointOnCircle, resizedRoundEdge, tapeAxisLengthShift, tapeLengthShift } from "@/lib/tapeCircle";
 import { TAPE_SCENE_AXIS, tapeLengthMcpRefusal, type TapeAxis, type TapeLengthTypedRefusal, type TapeMeasurementsAnswer, type TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
@@ -4825,7 +4826,7 @@ export function WorkplaneViewport({
       return;
     }
     // The slope's dot changes no size: it leaves the anchor of the last resize as it was.
-    if (handleKey === "slope-end" || handleKey === "narrow-end" || handleKey.startsWith("corner-radius") || handleKey === "end-radius" || handleKey.startsWith("bulge-")) return;
+    if (handleKey === "slope-end" || handleKey === "narrow-end" || handleKey.startsWith("corner-radius") || handleKey === "end-radius" || handleKey.startsWith("bulge-") || isBentTubeEndKey(handleKey)) return;
     if (kind === "height") {
       lastResizeAnchorRef.current = {
         shapeId,
@@ -7648,6 +7649,9 @@ export function WorkplaneViewport({
       const narrowAxis = handleKey === "narrow-end"
         ? (slopeAlongWidth(normalizeSlopeSide(shape.kind, shape.narrowSide)) ? dotFrame.zAxis : dotFrame.xAxis).clone().normalize()
         : handleKey.startsWith("corner-radius") ? dotFrame.xAxis.clone().normalize() : null;
+      // A bent tube's end is pulled along the tube, out of its opening.
+      const tubeEnd = isBentTubeEndKey(handleKey) ? bentTubeEnds(shape).find((entry) => entry.key === handleKey) : undefined;
+      if (isBentTubeEndKey(handleKey) && !tubeEnd) return;
       // An X or Y arrow (Discussion #1434) moves the selection along that axis of the workplane. The way is
       // measured on a plane through the axis that faces the camera, as for the lift arrow, so it follows the
       // pointer along a line and does not run off into the distance in a low view as a drag on the plane does.
@@ -7660,13 +7664,13 @@ export function WorkplaneViewport({
       const slideFromBelow = Boolean(state && cameraLooksUp(state.camera, lift.axis));
       const liftAxis = slideVector
         ? new THREE.Vector3(slideVector.x, slideVector.y, slideVector.z).normalize()
-        : kind === "lift" ? lift.axis : narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
+        : kind === "lift" ? lift.axis : tubeEnd?.way.clone() ?? narrowAxis ?? (kind === "height" ? dotFrame.yAxis.clone().normalize() : undefined);
       const liftHandlePoint = liftAxis
         ? (kind === "slide"
             ? lift.pointAt(slideFromBelow ? lift.low : lift.high).add(arrowShift)
             : kind === "lift"
               ? lift.pointAt(handlesLowerSide ? lift.low : lift.high).add(arrowShift).addScaledVector(liftAxis, liftOffset)
-              : framePoint(dotFrame, 0, handlesLowerSide ? dotFrame.min.y : dotFrame.max.y, 0).addScaledVector(liftAxis, liftOffset))
+              : tubeEnd ? tubeEnd.point.clone() : framePoint(dotFrame, 0, handlesLowerSide ? dotFrame.min.y : dotFrame.max.y, 0).addScaledVector(liftAxis, liftOffset))
         : undefined;
       const liftPlane = state && liftAxis && liftHandlePoint
         ? axisDragPlaneForCamera(state, liftAxis, liftHandlePoint)
@@ -8052,6 +8056,20 @@ export function WorkplaneViewport({
           const nextWidth = clamp(startWidth + 2 * (snapValue(rawDelta, step) + nudge), 0, full);
           // The full width is no narrowing and stays unset, as in the panel: a number would narrow the body once it is made wider.
           onUpdateShape(start.id, { narrowEnd: nextWidth >= full - 1e-6 ? undefined : Math.round(nextWidth * 1e4) / 1e4, narrowSide: normalizeSlopeSide(start.kind, start.narrowSide) });
+          return true;
+        }
+        // A bent tube's end: the straight piece at that end, its length on the grid, with the length beside it.
+        if (isBentTubeEndKey(transform.handleKey)) {
+          const key = transform.handleKey;
+          const end = bentTubeEnds(transform.startShape).find((entry) => entry.key === key);
+          const pulled = end ? bentTubeEndPatch(transform.startShape, key, snapValue(end.length + rawDelta / end.factor, step) + nudge) : null;
+          const view = threeRef.current;
+          if (!end || !pulled) return false;
+          onUpdateShape(transform.id, pulled.patch);
+          if (view) {
+            const at = projectToScreen(end.point.clone().addScaledVector(end.way, (pulled.length - end.length) * end.factor), view);
+            setRotationReadout({ x: at.x + 28, y: at.y - 30, text: formatMeasure(pulled.length, workspaceRef.current.accuracy) });
+          }
           return true;
         }
         // The bulge's dot: one face of a shaped cylinder bulges out or dishes in, the wall stays as high as it is.
@@ -8556,6 +8574,13 @@ export function WorkplaneViewport({
     if (event.type === "pointercancel" || event.type === "lostpointercapture") {
       cancelActiveDragRef.current();
       return;
+    }
+    // A click on a bent tube's end picks its segment, as one on the tube does. Pulled, the panel stays at the segment it
+    // showed, so its bend angle still turns the same bend.
+    if (!transform.hasMoved && isBentTubeEndKey(transform.handleKey)) {
+      const { id: shapeId } = transform.startShape;
+      const index = bentTubeEndSegment(transform.startShape, transform.handleKey);
+      if (index !== null) setBentTubePick((current) => ({ shapeId, index, selected: true, count: (current?.count ?? 0) + 1 }));
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
     const bakeRotatedShapes = transform.kind === "rotate" && transform.hasMoved && !transform.duplicate ? movingItems(transform).map((item) => item.id) : [];

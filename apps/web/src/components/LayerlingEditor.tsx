@@ -3566,7 +3566,7 @@ function mcpBentTubePatch(shape: WorkplaneShape, params: Record<string, unknown>
     ...shape,
     bentTubeSegments: (segments as WorkplaneShape["bentTubeSegments"]) ?? shape.bentTubeSegments,
   });
-  const natural = bentTubeNaturalDimensions(fields);
+  const natural = bentTubeNaturalDimensions(shape.bentTubeLid ? { ...fields, bentTubeLid: shape.bentTubeLid } : fields);
   const width = mcpOptionalNumber(params.width ?? params.size) ?? natural.width;
   const depth = mcpOptionalNumber(params.depth ?? params.size) ?? natural.depth;
   const height = mcpOptionalNumber(params.height ?? params.size) ?? natural.height;

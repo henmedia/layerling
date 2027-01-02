@@ -24,6 +24,8 @@ import { quaternionForShape, turnArrowVector } from "@/lib/geometryRotation";
 import { outwardFaceNormal } from "@/lib/layFlat";
 import { CORNER_SIGNS, DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillets, normalizeEndFillets } from "@/lib/roundedBoxGeometry";
 import { clearRotateArrowsOfSizeBoxes, spreadRotateArrows, withRotateArrowRooms } from "@/lib/rotateArrowSpacing";
+import { bentTubeEnds } from "@/lib/bentTubeEnds";
+import { bentTubeSettings } from "@/lib/bentTubeGeometry";
 import { isParametricShapedCylinder, shapedBulgeDots } from "@/lib/shapedCylinder";
 import { narrowEndWidth, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope, slopeEndHeight } from "@/lib/slopeAlong";
 import { JOINED_FACE_REACH, litFaceHolds, nearestFaceTriangle, planarFaceTriangles, type LitFace } from "@/lib/rotationPivot";
@@ -693,6 +695,22 @@ export function syncTransformOverlay(
     const clear = ways.map((way) => handleClearOfOthers(point, { x: way.x - point.x, y: way.y - point.y }, others)).find(isClear) ?? point;
     return [{ point: clear, handle: { key: "end-radius", className: "height-top slope-end", kind: "height" as const, x: clear.x, y: clear.y, title: t("transform.endRadius") } }];
   })();
+  // The open ends of a bent tube (bentTubeEnds.ts): a dot on each, pulled along the tube. It slides outwards to keep
+  // clear of the size handles, which stretch the whole body.
+  const tubeEntries = (() => {
+    if (!frame.singleShape) return [];
+    const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, liftPoint].filter((other) => other.visible);
+    const ends = bentTubeEnds(frame.singleShape);
+    const segmentCount = ends.length ? bentTubeSettings(frame.singleShape).segments.length : 0;
+    return ends.map(({ key, point: world, way, segment }) => {
+      const point = project(world);
+      const outward = project(world.clone().addScaledVector(way, 10));
+      const clear = handleClearOfOthers(point, { x: outward.x - point.x, y: outward.y - point.y }, others);
+      if (clear.visible) others.push(clear);
+      const segmentClass = segment !== null && segment < segmentCount ? ` tube-segment-${segment}` : "";
+      return { point: clear, handle: { key, className: `height-top slope-end tube-end${segmentClass}`, kind: "height" as const, x: clear.x, y: clear.y, title: t(segment === null ? "prop.channelBranchLength" : "transform.tubeEnd") } };
+    });
+  })();
   const liftTargetAngle = THREE.MathUtils.radToDeg(
     Math.atan2(liftPoint.y - arrowBasePoint.y, liftPoint.x - arrowBasePoint.x),
   );
@@ -900,6 +918,7 @@ export function syncTransformOverlay(
     { point: narrowPoint, handle: { key: "narrow-end", className: "height-top slope-end", kind: "height" as const, x: narrowPoint.x, y: narrowPoint.y, title: t("transform.narrow") } },
     ...cornerEntries,
     ...endEntries,
+    ...tubeEntries,
     { point: liftPoint, handle: { key: liftHandleKey, className: showLowerLiftHandle ? "height-lift lower" : "height-lift", kind: "lift" as const, x: liftPoint.x, y: liftPoint.y, title: t("transform.lift"), angle: liftHandleAngle } },
   ].filter(({ point, handle }) => point.visible && !endOnHandles.has(handle.key)).map(({ handle }) => handle);
   const rotationChromeVisible = !cameraInsideSelection && centerPoint.visible;

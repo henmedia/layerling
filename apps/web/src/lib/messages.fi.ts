@@ -2315,6 +2315,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "transform.resize": "Muuta kokoa",
   "transform.height": "Korkeus",
   "transform.slope": "Matalamman pään korkeus",
+  "transform.tubeEnd": "Tämän pään pituus",
   "transform.narrow": "Kapean pään leveys",
   "transform.cornerRadius": "Kulman säde",
   "transform.endRadius": "Yläreunojen pyöristys",

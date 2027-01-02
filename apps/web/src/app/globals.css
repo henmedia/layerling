@@ -11731,6 +11731,15 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
   border-color: #6b3a12;
 }
 
+/* A bent tube's open ends: on the tube itself, so light with a ring, to be seen on any colour (Discussion #2929). */
+.transform-handle.slope-end.tube-end {
+  width: 15px;
+  height: 15px;
+  background: #fffdf8;
+  border: 3.5px solid #e0702a;
+  box-shadow: 0 0 0 1.5px #433629;
+}
+
 .transform-handle.edge,
 .transform-handle.dark {
   width: 9px;

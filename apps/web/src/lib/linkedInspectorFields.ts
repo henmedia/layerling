@@ -13,7 +13,7 @@ import { PLAIN_SIZE_FIELDS, type FrameSizeFields } from "@/lib/frameDirections";
 export type LinkedFieldId = "length" | "width" | "height" | "positionX" | "positionY" | "positionZ" | "rotateX" | "rotateY" | "rotateZ" | DotFieldId;
 
 /** The fields of the dots on a body: its slope, its narrowing, its corner radii and the rounding of its top edges. */
-type DotFieldId = "slopeEnd" | "narrowEnd" | "cornerFillet" | "cornerFillet-backLeft" | "cornerFillet-backRight" | "cornerFillet-frontRight" | "cornerFillet-frontLeft" | "topBottomFillet" | "topFillet" | "shapedTop" | "shapedBottom";
+type DotFieldId = "slopeEnd" | "narrowEnd" | "cornerFillet" | "cornerFillet-backLeft" | "cornerFillet-backRight" | "cornerFillet-frontRight" | "cornerFillet-frontLeft" | "topBottomFillet" | "topFillet" | "shapedTop" | "shapedBottom" | `bentTubeSegmentLength:${number}` | "channelBranchLength";
 
 /** By the dot's key. The top's rounding is a row of its own once the bottom has another: only one of the two is there. */
 const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
@@ -27,12 +27,19 @@ const DOT_FIELDS: Readonly<Record<string, readonly DotFieldId[]>> = {
   "end-radius": ["topBottomFillet", "topFillet"],
   "bulge-top": ["shapedTop"],
   "bulge-bottom": ["shapedBottom"],
+  "tube-branch": ["channelBranchLength"],
 };
 
 /** The user's axis in a handle's class (axis-x, axis-y, axis-z), if it has one. */
 function userAxisOf(className: string): "x" | "y" | "z" | null {
   const match = /(?:^|\s)axis-([xyz])(?:\s|$)/.exec(className);
   return match ? (match[1] as "x" | "y" | "z") : null;
+}
+
+/** The length a bent tube's open end pulls: that of its own segment, which the panel shows only while that one is chosen. */
+function tubeSegmentField(className: string): LinkedFieldId[] | null {
+  const match = /(?:^|\s)tube-segment-(\d+)(?:\s|$)/.exec(className);
+  return match ? [`bentTubeSegmentLength:${Number(match[1])}`] : null;
 }
 
 /**
@@ -47,7 +54,7 @@ export function linkedFieldsForHandle(kind: string, key: string, className: stri
     if (className.split(/\s+/).includes("corner")) return [sizes.depth, sizes.width];
     return key === "left-mid" || key === "right-mid" ? [sizes.width] : key === "near-mid" || key === "far-mid" ? [sizes.depth] : [];
   }
-  if (kind === "height") return DOT_FIELDS[key] ? [...DOT_FIELDS[key]] : axis === "z" ? [sizes.height] : [];
+  if (kind === "height") return tubeSegmentField(className) ?? (DOT_FIELDS[key] ? [...DOT_FIELDS[key]] : axis === "z" ? [sizes.height] : []);
   if (kind === "lift") return ["positionZ"];
   if (kind === "rotate") return linkedFieldsForRotateHandle(key, className);
   if (kind === "slide") return axis === "x" ? ["positionX"] : axis === "y" ? ["positionY"] : [];
@@ -87,6 +94,8 @@ export function linkedCardOf(id: LinkedFieldId): "properties" | "position" | "ro
  * side the field called Height there is another of its own measures than the one it was standing.
  */
 export function linkedFieldSelectors(id: LinkedFieldId): string[] {
+  const [field, segment] = id.split(":");
+  if (segment !== undefined) return [`.range-property[data-property="${field}"][data-target="segment ${segment}"]`];
   return [id === "length" || id === "width" || id === "height" ? `.range-property[data-runs~="${id}"]` : `.range-property[data-property="${id}"]`];
 }
 

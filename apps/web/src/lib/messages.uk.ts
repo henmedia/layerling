@@ -2451,6 +2451,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "Змінити розмір",
   "transform.height": "Висота",
   "transform.slope": "Висота нижчого кінця",
+  "transform.tubeEnd": "Довжина цього кінця",
   "transform.narrow": "Ширина вузького кінця",
   "transform.cornerRadius": "Радіус кута",
   "transform.endRadius": "Заокруглення верхнього ребра",

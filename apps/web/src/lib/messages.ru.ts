@@ -2461,6 +2461,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "Изменить размер",
   "transform.height": "Высота",
   "transform.slope": "Высота нижнего конца",
+  "transform.tubeEnd": "Длина этого конца",
   "transform.narrow": "Ширина узкого конца",
   "transform.cornerRadius": "Радиус угла",
   "transform.endRadius": "Скругление верхних рёбер",

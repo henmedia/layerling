@@ -2316,6 +2316,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "transform.height": "Yükseklik",
   "transform.endRadius": "Üst kenarların yuvarlatılması",
   "transform.slope": "Alçak ucun yüksekliği",
+  "transform.tubeEnd": "Bu ucun uzunluğu",
   "transform.narrow": "Dar ucun genişliği",
   "transform.cornerRadius": "Köşe yarıçapı",
   "transform.lift": "Kaldır",

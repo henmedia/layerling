@@ -2569,6 +2569,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "transform.resize": "تغيير الحجم",
   "transform.height": "الارتفاع",
   "transform.slope": "ارتفاع الطرف الأدنى",
+  "transform.tubeEnd": "طول هذا الطرف",
   "transform.narrow": "عرض الطرف الضيّق",
   "transform.cornerRadius": "نصف قطر الزاوية",
   "transform.endRadius": "تقويس الحواف العلوية",

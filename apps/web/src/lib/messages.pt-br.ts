@@ -2321,6 +2321,7 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "transform.resize": "Redimensionar",
   "transform.height": "Altura",
   "transform.slope": "Altura da extremidade mais baixa",
+  "transform.tubeEnd": "Comprimento desta ponta",
   "transform.narrow": "Largura da extremidade estreita",
   "transform.cornerRadius": "Raio dos cantos",
   "transform.endRadius": "Arredondamento das bordas de cima",

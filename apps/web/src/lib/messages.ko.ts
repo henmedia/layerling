@@ -2315,6 +2315,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "transform.resize": "크기 조정",
   "transform.height": "높이",
   "transform.slope": "낮은 쪽 끝 높이",
+  "transform.tubeEnd": "이쪽 끝의 길이",
   "transform.narrow": "좁은 쪽 끝 너비",
   "transform.cornerRadius": "모서리 반지름",
   "transform.endRadius": "윗모서리 둥글기",

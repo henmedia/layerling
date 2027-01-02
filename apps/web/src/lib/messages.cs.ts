@@ -2626,6 +2626,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "transform.resize": "Změnit rozměry",
   "transform.height": "Výška",
   "transform.slope": "Výška nižšího konce",
+  "transform.tubeEnd": "Délka tohoto konce",
   "transform.narrow": "Šířka užšího konce",
   "transform.cornerRadius": "Poloměr rohu",
   "transform.endRadius": "Zaoblení horních hran",
