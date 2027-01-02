@@ -1069,6 +1069,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         skadisScrewSpacing: shape.skadisScrewSpacing,
         skadisScrewSize: shape.skadisScrewSize,
         skadisPieceScrews: shape.skadisPieceScrews,
+        skadisBoardHooks: shape.skadisBoardHooks,
         skadisDividersX: shape.skadisDividersX,
         skadisDividersZ: shape.skadisDividersZ,
         skadisDividerThickness: shape.skadisDividerThickness,

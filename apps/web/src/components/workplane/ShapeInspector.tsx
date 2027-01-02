@@ -505,6 +505,8 @@ import {
   normalizeSkadisPart,
   normalizeSkadisWall,
   SKADIS_PART_START,
+  skadisBoardHasScrews,
+  skadisBoardHookedDepth,
   skadisBoardPlan,
   skadisDepthForHolder,
   skadisDepthForPlate,
@@ -2799,7 +2801,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2824,6 +2826,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisScrewSpacing: next === "board" ? shape.skadisScrewSpacing : undefined,
         skadisScrewSize: next === "board" ? shape.skadisScrewSize : undefined,
         skadisPieceScrews: next === "board" ? shape.skadisPieceScrews : undefined,
+        skadisBoardHooks: undefined,
         skadisOpenEdges: next === "board" ? shape.skadisOpenEdges : undefined,
         // So are its open pattern and the pattern's rib.
         skadisBoardPattern: next === "board" ? shape.skadisBoardPattern : undefined,
@@ -3176,14 +3179,15 @@ function skadisPartProperties(
 
   if (part === "board") {
     const board = normalizeSkadisBoard(shape.skadisBoard);
-    const screws = shape.skadisScrewHoles !== false;
+    const hooked = shape.skadisBoardHooks === true;
+    const screws = skadisBoardHasScrews(shape);
     const spacer = skadisSpacer({ depth, skadisBoard: board, skadisScrewHoles: screws });
     const open = normalizeSkadisOpenEdges(shape.skadisOpenEdges);
     const screwSpacing = screws ? normalizeSkadisScrewSpacing(shape.skadisScrewSpacing) : 0;
     const pattern = normalizeSkadisBoardPattern(shape.skadisBoardPattern);
     const bed = normalizeSkadisSplitBed(shape.skadisSplitBed);
     const pieceScrews = screws && shape.skadisPieceScrews === true;
-    const { layout, split } = skadisBoardPlan({ width, height: shape.height, bed, clearance, screws, corner: normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, spacing: screwSpacing, pieceScrews });
+    const { layout, split } = skadisBoardPlan({ width, height: shape.height, bed, clearance, screws, corner: normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, spacing: screwSpacing, pieceScrews, hooks: hooked });
     // Open at both ends of a direction (Discussion #1427), the board is a whole number of 40 mm long that way, so its
     // half slots meet any other board's.
     const acrossOpen = open.left && open.right;
@@ -3212,7 +3216,7 @@ function skadisPartProperties(
         hint: t("skadis.boardThicknessHint"),
         onChange: (value) => {
           const next = normalizeSkadisBoard(value);
-          onUpdate({ skadisBoard: next, depth: next + spacer });
+          onUpdate({ skadisBoard: next, depth: hooked ? skadisBoardHookedDepth({ ...shape, width, skadisBoard: next }) : next + spacer });
         },
       },
       {
@@ -3246,7 +3250,7 @@ function skadisPartProperties(
         label: t("prop.skadisScrewHoles"),
         value: screws,
         hint: t("skadis.screwHolesHint"),
-        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, skadisPieceScrews: value ? shape.skadisPieceScrews : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
+        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisBoardHooks: undefined, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, skadisPieceScrews: value ? shape.skadisPieceScrews : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
       },
     ];
     if (screws) {
@@ -3291,6 +3295,20 @@ function skadisPartProperties(
         },
       });
     }
+    // Hooks on the back to hang the board in another board or a rail (Discussion #3342), in place of the screw holes. The
+    // screw holes' settings stay, so switched off again the board is as it was.
+    rows.push({
+      type: "toggle",
+      id: "skadisBoardHooks",
+      label: t("prop.skadisBoardHooks"),
+      value: hooked,
+      hint: hooked && layout.hooks.length === 0 ? t("skadis.boardHooksNoRoomHint") : hooked ? t("skadis.boardHooksCountHint", { hooks: layout.hooks.length }) : t("skadis.boardHooksHint"),
+      showHint: hooked && layout.hooks.length === 0,
+      onChange: (value) => onUpdate({
+        skadisBoardHooks: value || undefined,
+        depth: value ? skadisBoardHookedDepth({ ...shape, width, skadisBoardHooks: true }) : board + (shape.skadisScrewHoles !== false ? DEFAULT_SKADIS_SPACER : 0),
+      }),
+    });
     const chamfer = normalizeSkadisSlotChamfer(shape.skadisSlotChamfer, board);
     rows.push({
       id: "skadisSlotChamfer",
