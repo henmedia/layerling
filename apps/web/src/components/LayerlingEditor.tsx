@@ -22656,7 +22656,7 @@ export function LayerlingEditor({
    * from. One extruded sketch body gives its own outline; anything else - bodies built here, an imported mesh, several parts -
    * gives what it stands on, the outlines the workplane cuts through it. The same code the MCP action uses.
    */
-  const makeCookieCutter = useCallback(async (given?: Partial<Record<keyof CookieCutterOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted?: () => boolean) => {
+  const makeCookieCutter = useCallback(async (given?: Partial<Record<keyof CookieCutterOptions, unknown>>, only?: readonly WorkplaneShape[], stillWanted?: () => boolean, cancel?: AbortSignal) => {
     const fail = (message: string) => {
       if (!stillWanted || stillWanted()) setNotice(message);
       return { ok: false as const, message };
@@ -22668,6 +22668,9 @@ export function LayerlingEditor({
     const sourceFingerprint = projectShapesFingerprint(shapesRef.current);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
+    const combinedAbort = combineAbortSignals(geometryAbortRef.current?.signal, cancel);
+    const abortSignal = combinedAbort.signal;
+    const aborted = () => Boolean(abortSignal?.aborted || (stillWanted && !stillWanted()));
     setNotice(t("status.buildingSketch"), true);
     try {
       const single = targets.length === 1 && isIconLayerBody(targets[0]) ? targets[0] : null;
@@ -22743,6 +22746,7 @@ export function LayerlingEditor({
       // Instead of the bridges, a plate over the whole outline on the side the hand presses (avxmw, #982).
       if (profiles.plate) parts.push(finish(await extrude(profiles.plate, options.plate), t("cookieCutter.part.plate")));
       // The fillets where the walls stand on the rim, the bridges or the plate: one mesh of fine steps, lifted to where it starts.
+      if (aborted()) return { ok: false as const, message: "" };
       const runtime = options.fillet > 0 || options.stamp ? await getManifoldRuntime() : null;
       const fillets = options.fillet > 0 && runtime ? cookieCutterFillets(runtime, profiles, options) : null;
       const filletSource = canonicalizeShape({ id: createLocalId("cutter"), name: t("cookieCutter.part.fillets"), kind: "mesh", color, x: 0, z: 0, elevation: 0, size: 1, width: 1, depth: 1, height: 1, rotation: 0 });
@@ -22762,39 +22766,47 @@ export function LayerlingEditor({
       const statusNotes: string[] = [];
       const mcpNotes: string[] = [];
       if (options.stamp && runtime) {
+        if (aborted()) return { ok: false as const, message: "" };
         const plan = cookieCutterStampPlan(runtime, outline, options);
         const triLimit = workspaceSettingsRef.current.booleanTriangleLimit;
-        const abortSignal = geometryAbortRef.current?.signal;
         const builtPlates: WorkplaneShape[] = [];
         const builtHandles: WorkplaneShape[] = [];
         for (const platePlan of plan.plates) {
+          if (aborted()) return { ok: false as const, message: "" };
           const plateBuilt = await extrude(platePlan.plateProfile, options.stampThickness);
+          if (aborted()) return { ok: false as const, message: "" };
           const plateParts: WorkplaneShape[] = [
             canonicalizeShape({ ...plateBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPlate"), color, hole: false, elevation: 0 }),
           ];
           if (platePlan.patternProfile && options.stampRelief > 0) {
             const overlap = Math.min(0.05, options.stampThickness * 0.25);
             const patternBuilt = await extrude(platePlan.patternProfile, options.stampRelief + overlap);
+            if (aborted()) return { ok: false as const, message: "" };
             plateParts.push(canonicalizeShape({ ...patternBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPattern"), color, hole: false, elevation: options.stampThickness - overlap }));
           }
           if (platePlan.pocket) {
             const pocketBuilt = await extrude(platePlan.pocket.profile, platePlan.pocket.pocketDepth + 0.1);
+            if (aborted()) return { ok: false as const, message: "" };
             plateParts.push(canonicalizeShape({ ...pocketBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPocket"), color, hole: true, elevation: -0.1 }));
           }
           if (plateParts.length === 1) {
             builtPlates.push(plateParts[0]);
           } else {
             const grouped = await buildGroupedShapeOffThread(plateParts, triLimit, abortSignal);
+            if (aborted()) return { ok: false as const, message: "" };
             const solid = grouped.group ?? groupedShape(plateParts);
             if (solid) builtPlates.push(canonicalizeShape({ ...solid, id: createLocalId("cutter"), name: t("cookieCutter.part.stamp"), elevation: 0 }));
           }
           if (platePlan.pocket) {
             const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
             const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null);
+            if (aborted()) return { ok: false as const, message: "" };
             const pegBuilt = await extrude(peg, platePlan.pocket.pegHeight + 0.1);
+            if (aborted()) return { ok: false as const, message: "" };
             const knobPart = canonicalizeShape({ ...knobBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.handleKnob"), color, hole: false, x: 0, z: 0, elevation: 0 });
             const pegPart = canonicalizeShape({ ...pegBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.handlePeg"), color, hole: false, x: 0, z: 0, elevation: metrics.knobHeight - 0.1 });
             const grouped = await buildGroupedShapeOffThread([knobPart, pegPart], triLimit, abortSignal);
+            if (aborted()) return { ok: false as const, message: "" };
             const handleSolid = grouped.group ?? groupedShape([knobPart, pegPart]);
             if (handleSolid) builtHandles.push(canonicalizeShape({ ...handleSolid, id: createLocalId("cutter"), name: t("cookieCutter.part.handle"), elevation: 0 }));
           }
@@ -22840,7 +22852,7 @@ export function LayerlingEditor({
         }
       }
 
-      if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
+      if (aborted()) return { ok: false as const, message: "" };
       if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return fail(t("status.cookieCutterChanged"));
       }
@@ -22885,12 +22897,14 @@ export function LayerlingEditor({
       }
       return { ok: true as const, id: created[0].id, ids: created.map((shape) => shape.id), ...(edgeLeftOut ? { edgeLeftOut } : {}), ...(mcpNotes.length ? { stampNotes: mcpNotes } : {}) };
     } catch (error) {
-      if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
+      if (aborted()) return { ok: false as const, message: "" };
       const message = error instanceof Error && error.message === "cookie-cutter-outline-too-complex"
         ? t("status.cookieCutterTooComplex")
         : error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude");
       if (projectInfoRef.current.projectId === sourceProjectId) setNotice(message, true);
       return { ok: false as const, message };
+    } finally {
+      combinedAbort.dispose();
     }
   }, [commitShapes, selectedShapes, activeRotationPivot]);
 
@@ -22944,10 +22958,12 @@ export function LayerlingEditor({
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cookieCutterRunRef.current;
     setCookieCutterTool((current) => current ? { ...current, busy: true, error: null } : current);
+    const abort = new AbortController();
+    toolWorkAbortRef.current = abort;
     const cutterOptions = support === "stamp"
       ? { stamp: true, stampClearance, stampThickness, stampRelief, stampPattern, stampHandle, stampPocketFit, fillet, mirror }
       : { plate: support === "plate" ? plate : 0, fillet, imprint, mirror };
-    void makeCookieCutter(cutterOptions, targets, () => cookieCutterRunRef.current === run).then((result) => {
+    void makeCookieCutter(cutterOptions, targets, () => cookieCutterRunRef.current === run, abort.signal).then((result) => {
       if (droppedUnderHistory(sourceProjectId, cookieCutterRunRef, run)) return;
       if (cookieCutterRunRef.current !== run) return;
       if (result.ok) setCookieCutterTool(null);
