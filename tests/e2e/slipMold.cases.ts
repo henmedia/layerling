@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of slipMold.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 8, 11, 13]);
 import Module from "manifold-3d";
 import { meshForShape } from "@/lib/editorMeshCore";
 import { MOLD_DEFAULTS, moldForSolid, normalizeMoldOptions, type MoldOptions } from "@/lib/moldTool";
@@ -7,18 +10,31 @@ import type { WorkplaneShape } from "@/types/layerling";
 /* The slip cast kind: a terracotta pot (rolled rim, foot ring) made hollow, in the pieces asked for. */
 const kernel = (async () => { const k = await Module(); k.setup(); return k; })();
 const scene = (body: any) => body.rotate([-90, 0, 0]);
-async function pot() {
-  const k = await kernel;
-  const bead = Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (Math.PI * i) / 12; return [65 + 6 * Math.cos(a), 112 + 6 * Math.sin(a)]; });
-  const outside = new k.CrossSection([[[0, 4], [44.6, 4], [45, 0], [50, 0], [64, 106], ...bead, [64, 120], [0, 120]]] as any).revolve(96);
-  const inside = new k.CrossSection([[[0, 10], [44, 10], [58, 120.5], [0, 120.5]]] as any).revolve(96);
-  return { k, body: scene(outside.subtract(inside)) };
+let potCache: Promise<{ k: any; body: any }> | null = null;
+function pot() {
+  return (potCache ??= (async () => {
+    const k = await kernel;
+    const bead = Array.from({ length: 13 }, (_, i) => { const a = -Math.PI / 2 + (Math.PI * i) / 12; return [65 + 6 * Math.cos(a), 112 + 6 * Math.sin(a)]; });
+    const outside = new k.CrossSection([[[0, 4], [44.6, 4], [45, 0], [50, 0], [64, 106], ...bead, [64, 120], [0, 120]]] as any).revolve(96);
+    const inside = new k.CrossSection([[[0, 10], [44, 10], [58, 120.5], [0, 120.5]]] as any).revolve(96);
+    return { k, body: scene(outside.subtract(inside)) };
+  })());
 }
-const run = async (o: Partial<MoldOptions>) => {
+const runCache = new Map<string, ReturnType<typeof runFresh>>();
+const runFresh = async (o: Partial<MoldOptions>) => {
   const { k, body } = await pot();
   const result = moldForSolid(k, body, normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 8, keySize: 12, keyFit: 0.3, ...o }), false);
   if ("error" in result) throw new Error(`${result.error} ${result.message ?? ""}`);
   return result;
+};
+const run = (o: Partial<MoldOptions>) => {
+  const key = JSON.stringify(o);
+  let cached = runCache.get(key);
+  if (!cached) {
+    cached = runFresh(o);
+    runCache.set(key, cached);
+  }
+  return cached;
 };
 
 
@@ -60,13 +76,21 @@ function bodies(solid: any) {
   return solid.decompose().filter((part: any) => part.volume() > 0).length;
 }
 
+let vaseSolidCache: Promise<{ k: any; solid: any }> | null = null;
+function vaseSolid() {
+  return (vaseSolidCache ??= (async () => {
+    const k = await kernel;
+    const mesh = meshForShape({ id: "v", name: "Vase", kind: "vase", x: 0, z: 0, elevation: 0, size: 120, width: 120, depth: 120, height: 180, rotation: 0, color: "#2e8b8b" } as WorkplaneShape);
+    const built = new k.Mesh({ numProp: 3, vertProperties: new Float32Array((mesh.vertices as any[]).flatMap((v) => (Array.isArray(v) ? v : [v.x, v.y, v.z]))), triVerts: new Uint32Array((mesh.faces as any[]).flatMap((f) => [f[0], f[1], f[2]])) });
+    built.merge();
+    return { k, solid: new k.Manifold(built) };
+  })());
+}
+
 /** The vase of the shapes library, 120 × 120 × 180 mm, in the cases it gets as they are laid out to print. */
 async function vaseCases(o: Partial<MoldOptions>) {
-  const k = await kernel;
-  const mesh = meshForShape({ id: "v", name: "Vase", kind: "vase", x: 0, z: 0, elevation: 0, size: 120, width: 120, depth: 120, height: 180, rotation: 0, color: "#2e8b8b" } as WorkplaneShape);
-  const built = new k.Mesh({ numProp: 3, vertProperties: new Float32Array((mesh.vertices as any[]).flatMap((v) => (Array.isArray(v) ? v : [v.x, v.y, v.z]))), triVerts: new Uint32Array((mesh.faces as any[]).flatMap((f) => [f[0], f[1], f[2]])) });
-  built.merge();
-  const result = moldForSolid(k, new k.Manifold(built), normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 10, keySize: 12, keyFit: 0.3, wall: 4, ...o }));
+  const { k, solid } = await vaseSolid();
+  const result = moldForSolid(k, solid, normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 10, keySize: 12, keyFit: 0.3, wall: 4, ...o }));
   if ("error" in result) throw new Error(`${result.error} ${result.message ?? ""}`);
   return result.parts.filter((part) => part.role === "slipFrame").map((part) => part.solid.rotate([90, 0, 0]));
 }

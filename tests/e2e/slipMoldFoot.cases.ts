@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of slipMoldFoot.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 13, 25, 39]);
 import Module from "manifold-3d";
 import { MOLD_DEFAULTS, moldForSolid, normalizeMoldOptions, type MoldOptions } from "@/lib/moldTool";
 
@@ -20,19 +23,42 @@ const OUTSIDES: Record<string, { outline: Point[]; hollow: number }> = {
   "a bowl with a dished bottom": { outline: [[0, 7], [15, 5], [28, 0], [34, 0], [48, 60], [0, 60]], hollow: 7 },
   "a pot on a rounded ring": { outline: [[0, 6], [31, 6], ...arc(34, 3, 3, 180, 360), [42, 80], [0, 80]], hollow: 6 },
 };
-async function vessel(name: string) {
-  const k = await kernel;
-  const { outline } = OUTSIDES[name];
-  const outside = new k.CrossSection([outline]).revolve(96);
-  const tall = outside.boundingBox().max[2];
-  const rim = outline[outline.length - 2][0];
-  return { outside, body: outside.subtract(k.Manifold.cylinder(tall, 20, rim - 4, 96).translate([0, 0, 18])) };
+const vessels = new Map<string, Promise<{ outside: any; body: any }>>();
+function vessel(name: string) {
+  let cached = vessels.get(name);
+  if (!cached) {
+    cached = (async () => {
+      const k = await kernel;
+      const { outline } = OUTSIDES[name];
+      const outside = new k.CrossSection([outline]).revolve(96);
+      const tall = outside.boundingBox().max[2];
+      const rim = outline[outline.length - 2][0];
+      return { outside, body: outside.subtract(k.Manifold.cylinder(tall, 20, rim - 4, 96).translate([0, 0, 18])) };
+    })();
+    vessels.set(name, cached);
+  }
+  return cached;
 }
-const make = async (body: any, o: Partial<MoldOptions>) => {
+const madeCache = new WeakMap<object, Map<string, ReturnType<typeof makeFresh>>>();
+const makeFresh = async (body: any, o: Partial<MoldOptions>) => {
   const k = await kernel;
   const result = moldForSolid(k, body.rotate([-90, 0, 0]), normalizeMoldOptions({ ...MOLD_DEFAULTS, kind: "slip", gap: 30, shrinkage: 0, plasterExpansion: 0, keySize: 12, keyFit: 0.3, wall: 4, slipMake: "plaster", slipPlate: [360, 360, 360], ...o }), false);
   if ("error" in result) throw new Error(`${result.error} ${result.message ?? ""}`);
   return result;
+};
+const make = (body: any, o: Partial<MoldOptions>) => {
+  let byOpts = madeCache.get(body);
+  if (!byOpts) {
+    byOpts = new Map();
+    madeCache.set(body, byOpts);
+  }
+  const key = JSON.stringify(o);
+  let cached = byOpts.get(key);
+  if (!cached) {
+    cached = makeFresh(body, o);
+    byOpts.set(key, cached);
+  }
+  return cached;
 };
 const upright = (part: any) => part.solid.rotate([90, 0, 0]);
 /** How much of each piece runs into the vessel on its way off it, mm³: the sides outward, the base down. */
