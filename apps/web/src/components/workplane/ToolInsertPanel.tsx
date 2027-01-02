@@ -862,7 +862,7 @@ export function ToolInsertPanel({ workspace, projectId = null, editing = null, s
   // The button that made the window small is gone with the large one: the one that makes it large again takes the focus.
   const wasEnlargedRef = useRef(enlarged);
   useEffect(() => {
-    if (wasEnlargedRef.current && !enlarged && (!document.activeElement || document.activeElement === document.body)) enlargeRef.current?.focus({ preventScroll: true });
+    if (wasEnlargedRef.current && !enlarged) enlargeRef.current?.focus({ preventScroll: true });
     wasEnlargedRef.current = enlarged;
   }, [enlarged]);
   const undoCorrection = () => {

@@ -22969,7 +22969,7 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 .tool-insert-large > .top-action-body {
   max-height: none;
   min-height: 0;
-  border-left: 1px solid #f0e8db;
+  border-inline-start: 1px solid #f0e8db;
 }
 
 .tool-insert-large-work {
@@ -23029,8 +23029,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   }
 
   .tool-insert-large > .top-action-body {
-    border-top: 1px solid #f0e8db;
-    border-left: 0;
+    border-block-start: 1px solid #f0e8db;
+    border-inline-start: 0;
   }
 
   /* The room is the picture's: the small window has the hint. */

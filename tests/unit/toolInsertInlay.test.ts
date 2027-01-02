@@ -121,6 +121,58 @@ describe("the window", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it("moves focus to the enlarge button after shrinking a reopened large window opened from an outside button", async () => {
+    vi.useFakeTimers();
+    const created: Array<{ outline: PocketOutline; settings: ToolInsertSettings }> = [];
+    const firstHost = document.body.appendChild(document.createElement("div"));
+    const firstRoot = createRoot(firstHost);
+    await act(async () => firstRoot.render(createElement(ToolInsertPanel, {
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      projectId: "reopen-focus",
+      onClose: () => {},
+      onCreate: async (pockets, settings) => {
+        created.push({ outline: pockets, settings });
+        return "insert-reopen";
+      },
+    })));
+    await chooseDrawing(firstHost);
+    await act(async () => { firstHost.querySelector<HTMLButtonElement>('[data-testid="tool-insert-ok"]')!.click(); await Promise.resolve(); });
+    act(() => firstRoot.unmount());
+    firstHost.remove();
+    expect(created).toHaveLength(1);
+
+    // An external button (like Edit in ShapeInspector) holds focus when the panel reopens enlarged.
+    const opener = document.body.appendChild(document.createElement("button"));
+    opener.textContent = "Edit";
+    opener.focus();
+    expect(document.activeElement).toBe(opener);
+
+    const reopenHost = document.body.appendChild(document.createElement("div"));
+    const reopenRoot = createRoot(reopenHost);
+    cleanups.push(() => { act(() => reopenRoot.unmount()); reopenHost.remove(); opener.remove(); });
+    await act(async () => reopenRoot.render(createElement(ToolInsertPanel, {
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      projectId: "reopen-focus",
+      onClose: () => {},
+      onCreate: async () => "insert-reopen",
+      editing: { id: "insert-reopen", record: { settings: created[0].settings, pockets: created[0].outline } },
+    })));
+    expect(reopenHost.querySelector('[data-testid="tool-insert-large"]')).not.toBeNull();
+
+    // Shrinking via button must focus the small panel's enlarge button, not drop back to the external opener.
+    await act(async () => { reopenHost.querySelector<HTMLButtonElement>('[data-testid="tool-insert-shrink"]')!.click(); await Promise.resolve(); });
+    expect(reopenHost.querySelector('[data-testid="tool-insert-large"]')).toBeNull();
+    expect(document.activeElement).toBe(reopenHost.querySelector('[data-testid="tool-insert-enlarge"]'));
+
+    // Re-enlarging from outside focus and shrinking via Escape must also keep focus on enlarge.
+    opener.focus();
+    await act(async () => { reopenHost.querySelector<HTMLButtonElement>('[data-testid="tool-insert-enlarge"]')!.click(); await Promise.resolve(); });
+    expect(reopenHost.querySelector('[data-testid="tool-insert-large"]')).not.toBeNull();
+    act(() => { document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); });
+    expect(reopenHost.querySelector('[data-testid="tool-insert-large"]')).toBeNull();
+    expect(document.activeElement).toBe(reopenHost.querySelector('[data-testid="tool-insert-enlarge"]'));
+  });
+
   it("leaves a field on Escape before it gets small", async () => {
     vi.useFakeTimers();
     const { host, find } = await mount({ edit: false });
