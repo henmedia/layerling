@@ -217,7 +217,28 @@ function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
 
 // +90° about world X maps Layerling +Y (up) to CAD +Z (up) so the file opens
 // upright in FreeCAD/SolidWorks instead of lying on its side.
+// brep.rotate uses cos(pi/2) ~= 6.12e-17 with a deep copy, which can turn a valid solid
+// with a heavy written-out B-spline wall invalid; exact [1,0,0,0, 0,0,-1,0, 0,1,0,0] keeps it valid.
+const CAD_Z_UP_TRANSFORM = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0];
+
 function toCadZUp(brep: Brep, solid: BrepSolid): BrepSolid {
+  const body = kernelBodyOf(solid);
+  if (body && hasWrittenOutWall(body.kernel, [body.id])) {
+    const mark = body.kernel.checkpoint();
+    let text: string | null = null;
+    try {
+      const turned = body.kernel.transform(body.id, CAD_Z_UP_TRANSFORM);
+      if (body.kernel.isValid(turned)) text = body.kernel.toBREP(turned);
+    } catch (error) {
+      throwIfKernelBroken(error);
+    } finally {
+      if (occtKernel() === body.kernel) releaseKernelSince(body.kernel, mark);
+    }
+    if (text !== null) {
+      const restored = brep.fromBREP(text);
+      if (restored.ok) return restored.value as unknown as BrepSolid;
+    }
+  }
   return brep.rotate(solid, 90, { axis: [1, 0, 0] });
 }
 
