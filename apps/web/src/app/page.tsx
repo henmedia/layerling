@@ -3810,6 +3810,117 @@ export default function Home() {
     if (activeProjectIdRef.current === null && Object.keys(projectShapeSaveQueuesRef.current).length === 0) lylProjectModuleLoaded?.forgetProjectPackingCaches();
   }, []);
 
+  /** Stores a state of a design behind the saves of it under way. `again`: one the browser refused before (`storeUnsavedAgain`). */
+  const queueProjectSave = useCallback((projectId: string, entry: ProjectShapeCacheEntry, saveContext: ProjectShapeSaveContext, { immediate = false, again = false } = {}) => {
+    const revision = entry.revision;
+    const isServerDesign = () => projectsRef.current.some((project) => project.id === projectId && project.sharedProject);
+    const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
+    const queuedSave = previousSave.catch(() => undefined).then(async () => {
+      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate);
+      // Time has passed since it was refused: where a newer state of another tab stands by now, nothing was written.
+      if (!again || result?.skipped || !(await newerProjectShapesStored(projectId, revision).catch(() => true))) return result;
+      return { ...result, overtaken: true as const };
+    });
+    projectShapeSaveQueuesRef.current[projectId] = queuedSave;
+
+    /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
+    const tookNewer = () => (projectShapesByIdRef.current[projectId]?.revision ?? 0) > revision;
+    void queuedSave
+      .then((result) => {
+        // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
+        if (result?.skipped) return;
+        if (result?.overtaken && (again || isServerDesign())) {
+          // Not stored after all. Where the newer one was not taken over yet, this page alone has it.
+          if (!tookNewer()) unsavedProjectsRef.current.set(projectId, revision);
+          return;
+        }
+        serverPartsOf(projectId).stored(revision);
+        // A save that finds a newer state of another tab writes nothing and does not say so: looked at once more.
+        const handedOn = handedOnRef.current.get(entry);
+        if (handedOn && !handedOn.stored) {
+          void newerProjectShapesStored(projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
+        }
+        setProjectSaveFailure((current) => (current?.projectId === projectId ? null : current));
+        // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
+        if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
+        // A save that got through holds every change up to its revision, the failed one before it too.
+        clearUnsavedProject(projectId, revision);
+        // Said once per design and session: the stored copy keeps only the newest steps of a very large history (#475).
+        const trimmed = result?.historyTrimmed;
+        if (trimmed && !trimmedHistoryToldRef.current.has(projectId)) {
+          trimmedHistoryToldRef.current.add(projectId);
+          setProjectSaveFailure({ projectId, message: t("notice.projectHistoryTrimmed", { kept: trimmed.kept, total: trimmed.total }), at: Date.now(), historyTrimmed: true });
+        }
+        setProjects((current) =>
+          current.map((project) =>
+            project.id === projectId && (project.revision ?? 0) <= revision
+              ? { ...project, shapes: entry.shapes.length, updatedAt: revision, revision }
+              : project,
+          ),
+        );
+      })
+      .catch((error) => {
+        // Refused once more: the design is marked as not saved already, and the note about it is up.
+        if (again) return;
+        // A design deleted meanwhile has nothing left to save.
+        if (projectShapeSaveQueuesRef.current[projectId] === queuedSave && !isDesignDeleted(deletedProjectIdsRef.current)(projectId) && !(isServerDesign() && tookNewer())) {
+          // The dashboard is not on screen while someone works; the editor has to say it too.
+          // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
+          // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
+          const kind = saveFailureKind(error);
+          const raw = error instanceof Error ? localizedError(error.message) : "";
+          const reason = kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
+          const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
+          setDashboardNotice(message, true);
+          // The last save of a design just left may fail only once the next one is open: said there too, with its name.
+          const openNow = activeProjectIdRef.current;
+          const elsewhere = openNow && openNow !== projectId ? openNow : undefined;
+          const itsName = elsewhere && projectsRef.current.find((project) => project.id === projectId)?.name;
+          setProjectSaveFailure({ projectId, message: itsName ? `${itsName}: ${message}` : message, at: Date.now(), saidIn: elsewhere });
+          unsavedProjectsRef.current.set(projectId, Math.max(unsavedProjectsRef.current.get(projectId) ?? 0, revision));
+          // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
+          const detail = describeSaveError(error);
+          console.error(`layerling: could not save the design: ${detail}`, error);
+          // Kept while the browser's storage is probed again: dropping it flipped the note's reason and opened it folded away.
+          setUnsavedDesignsById((current) => {
+            const existing = current[projectId];
+            return {
+              ...current,
+              [projectId]: {
+                message,
+                kind,
+                detail,
+                writeRefused: existing && existing.kind === kind && existing.writeRefused ? true : undefined,
+              },
+            };
+          });
+          void diagnoseSaveFailure(detail).then(({ text, writeRefused }) => {
+            if (unsavedProjectsRef.current.get(projectId) !== revision) return;
+            setUnsavedDesignsById((current) => {
+              const existing = current[projectId];
+              if (!existing) return current;
+              return {
+                ...current,
+                [projectId]: {
+                  ...existing,
+                  detail: text,
+                  writeRefused,
+                  message: kind === "storageFull" && !writeRefused ? t("notice.projectShapesSaveFailedWhy", { reason: t("error.storageFull") }) : message,
+                },
+              };
+            });
+          }).catch(() => undefined);
+        }
+      })
+      .finally(() => {
+        if (projectShapeSaveQueuesRef.current[projectId] === queuedSave) {
+          delete projectShapeSaveQueuesRef.current[projectId];
+        }
+        releaseIdleProjectShapesRef.current();
+        forgetIdlePackingCaches();
+      });
+  }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
+
   const updateProjectShapes = useCallback((snapshot: {
     projectId: string;
     shapes: WorkplaneShape[];
@@ -3865,7 +3976,6 @@ export default function Home() {
       };
     });
 
-    const previousSave = projectShapeSaveQueuesRef.current[snapshot.projectId] ?? Promise.resolve();
     const saveContext: ProjectShapeSaveContext = {
       projectName: snapshot.projectName,
       createdAt: snapshot.projectCreatedAt,
@@ -3875,105 +3985,43 @@ export default function Home() {
       placementWorkplane: normalizePlacementWorkplane(snapshot.placementWorkplane, snapshot.placementElevation),
       sketchPlacementWorkplane: normalizePlacementWorkplane(snapshot.sketchPlacementWorkplane),
     };
-    const queuedSave = previousSave.catch(() => undefined).then(() => saveProjectShapesWhenIdle(snapshot.projectId, entry, saveContext, Boolean(snapshot.immediate)));
-    projectShapeSaveQueuesRef.current[snapshot.projectId] = queuedSave;
-
-    /** The page has a newer state by now, another tab's too: this one is no longer what is here (`keepOnlyHere`). */
-    const tookNewer = () => (projectShapesByIdRef.current[snapshot.projectId]?.revision ?? 0) > revision;
-    void queuedSave
-      .then((result) => {
-        // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
-        if (result?.skipped) return;
-        if (result?.overtaken && isServerDesign()) {
-          // Not stored after all. Where the newer one was not taken over yet, this page alone has it.
-          if (!tookNewer()) unsavedProjectsRef.current.set(snapshot.projectId, revision);
-          return;
-        }
-        serverPartsOf(snapshot.projectId).stored(revision);
-        // A save that finds a newer state of another tab writes nothing and does not say so: looked at once more.
-        const handedOn = handedOnRef.current.get(entry);
-        if (handedOn && !handedOn.stored) {
-          void newerProjectShapesStored(snapshot.projectId, revision).then((newer) => { if (!newer) handedOn.stored = true; }).catch(() => undefined);
-        }
-        setProjectSaveFailure((current) => (current?.projectId === snapshot.projectId ? null : current));
-        // Stored with the whole history only: a copy stored with fewer steps is not what memory holds.
-        if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
-        // A save that got through holds every change up to its revision, the failed one before it too.
-        clearUnsavedProject(snapshot.projectId, revision);
-        // Said once per design and session: the stored copy keeps only the newest steps of a very large history (#475).
-        const trimmed = result?.historyTrimmed;
-        if (trimmed && !trimmedHistoryToldRef.current.has(snapshot.projectId)) {
-          trimmedHistoryToldRef.current.add(snapshot.projectId);
-          setProjectSaveFailure({ projectId: snapshot.projectId, message: t("notice.projectHistoryTrimmed", { kept: trimmed.kept, total: trimmed.total }), at: Date.now(), historyTrimmed: true });
-        }
-        setProjects((current) =>
-          current.map((project) =>
-            project.id === snapshot.projectId && (project.revision ?? 0) <= revision
-              ? { ...project, shapes: snapshot.shapes.length, updatedAt: revision, revision }
-              : project,
-          ),
-        );
-      })
-      .catch((error) => {
-        // A design deleted meanwhile has nothing left to save.
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave && !isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId) && !(isServerDesign() && tookNewer())) {
-          // The dashboard is not on screen while someone works; the editor has to say it too.
-          // With the reason when it is one a person can act on: too big for the project file, or no room left (#475).
-          // An error of such a kind may come without any text (#1639); the reason is then the kind's own sentence.
-          const kind = saveFailureKind(error);
-          const raw = error instanceof Error ? localizedError(error.message) : "";
-          const reason = kind === "outOfMemory" ? raw || t("error.outOfMemory") : kind === "tooLarge" || kind === "partTooLarge" ? raw : "";
-          const message = reason ? t("notice.projectShapesSaveFailedWhy", { reason }) : t("notice.projectShapesSaveFailed");
-          setDashboardNotice(message, true);
-          // The last save of a design just left may fail only once the next one is open: said there too, with its name.
-          const openNow = activeProjectIdRef.current;
-          const elsewhere = openNow && openNow !== snapshot.projectId ? openNow : undefined;
-          const itsName = elsewhere && projectsRef.current.find((project) => project.id === snapshot.projectId)?.name;
-          setProjectSaveFailure({ projectId: snapshot.projectId, message: itsName ? `${itsName}: ${message}` : message, at: Date.now(), saidIn: elsewhere });
-          unsavedProjectsRef.current.set(snapshot.projectId, Math.max(unsavedProjectsRef.current.get(snapshot.projectId) ?? 0, revision));
-          // The error itself, in the note, the console and the bug report, so a screenshot says why the browser refused (#1639).
-          const detail = describeSaveError(error);
-          console.error(`layerling: could not save the design: ${detail}`, error);
-          // Kept while the browser's storage is probed again: dropping it flipped the note's reason and opened it folded away.
-          setUnsavedDesignsById((current) => {
-            const existing = current[snapshot.projectId];
-            return {
-              ...current,
-              [snapshot.projectId]: {
-                message,
-                kind,
-                detail,
-                writeRefused: existing && existing.kind === kind && existing.writeRefused ? true : undefined,
-              },
-            };
-          });
-          void diagnoseSaveFailure(detail).then(({ text, writeRefused }) => {
-            if (unsavedProjectsRef.current.get(snapshot.projectId) !== revision) return;
-            setUnsavedDesignsById((current) => {
-              const existing = current[snapshot.projectId];
-              if (!existing) return current;
-              return {
-                ...current,
-                [snapshot.projectId]: {
-                  ...existing,
-                  detail: text,
-                  writeRefused,
-                  message: kind === "storageFull" && !writeRefused ? t("notice.projectShapesSaveFailedWhy", { reason: t("error.storageFull") }) : message,
-                },
-              };
-            });
-          }).catch(() => undefined);
-        }
-      })
-      .finally(() => {
-        if (projectShapeSaveQueuesRef.current[snapshot.projectId] === queuedSave) {
-          delete projectShapeSaveQueuesRef.current[snapshot.projectId];
-        }
-        releaseIdleProjectShapesRef.current();
-        forgetIdlePackingCaches();
-      });
+    queueProjectSave(snapshot.projectId, entry, saveContext, { immediate: Boolean(snapshot.immediate) });
     return revision;
-  }, [clearUnsavedProject, diagnoseSaveFailure, forgetIdlePackingCaches]);
+  }, [queueProjectSave]);
+
+  /**
+   * The states the browser refused are stored as soon as it may have room again. Only the next change tried it before:
+   * whoever deleted other designs to make room, and then closed the tab, lost the newest state all the same. One too
+   * large or out of memory is left out, as room does not help it.
+   */
+  const unsavedDesignsByIdRef = useRef(unsavedDesignsById);
+  unsavedDesignsByIdRef.current = unsavedDesignsById;
+  const storeUnsavedAgain = useCallback(() => {
+    for (const projectId of unsavedProjectsRef.current.keys()) {
+      const entry = projectShapesByIdRef.current[projectId];
+      const project = projectsRef.current.find((candidate) => candidate.id === projectId);
+      const kind = unsavedDesignsByIdRef.current[projectId]?.kind;
+      if (!entry || !project || projectId in projectShapeSaveQueuesRef.current || kind === "tooLarge" || kind === "partTooLarge" || kind === "outOfMemory") continue;
+      if (isDesignDeleted(deletedProjectIdsRef.current)(projectId)) continue;
+      // A write from the start page that failed may have asked for a newer revision: this state is the newest all the same.
+      newestRequestedRevision.set(projectId, entry.revision);
+      queueProjectSave(projectId, entry, projectShapeSaveContext(project), { again: true });
+    }
+  }, [queueProjectSave]);
+  useEffect(() => {
+    // Back from another tab or program, where room may have been made.
+    const shown = () => {
+      if (document.visibilityState === "visible") storeUnsavedAgain();
+    };
+    window.addEventListener(SAVE_NOW_EVENT, storeUnsavedAgain);
+    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, storeUnsavedAgain);
+    document.addEventListener("visibilitychange", shown);
+    return () => {
+      window.removeEventListener(SAVE_NOW_EVENT, storeUnsavedAgain);
+      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, storeUnsavedAgain);
+      document.removeEventListener("visibilitychange", shown);
+    };
+  }, [storeUnsavedAgain]);
 
   const updateProjectShapesRef = useRef(updateProjectShapes);
   updateProjectShapesRef.current = updateProjectShapes;
@@ -6863,7 +6911,8 @@ export default function Home() {
     // Listed in another tab counts too: this one may not have heard of it (#3049).
     void Promise.all(removals)
       .then(() => deleteHiddenCopies(deleted, [...projectsRef.current, ...readProjects()].map((project) => project.id)))
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .then(storeUnsavedAgain);
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
     updateDesignFavorites((current) => removeBrowserFavorites(current, deleted.map((project) => project.id)));

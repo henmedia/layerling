@@ -263,6 +263,8 @@ describe("audit gp43-03: new design isolation on save refusal and cancelled serv
     const newFailures = editor.saveFailures.filter((e) => e.projectId === newId);
     expect(newFailures.length).toBeGreaterThan(0);
     expect(newFailures.every((e) => e.failure === null)).toBe(true);
+    // The refused state is tried once more as the design is left: that ends here, not in the database of the next test.
+    await settle(800);
   }, 30_000);
 
   it("cleans up the prepared local design when server upload fails after the user already left", async () => {
