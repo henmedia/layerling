@@ -21,20 +21,13 @@ function makeContext(onOpen: () => void, onShow: (index: number) => void): Histo
   };
 }
 
-describe("audit gp57-16: set_history_view out-of-range index", () => {
-  it("refuses out-of-range index before opening the History view", () => {
+describe("audit gp57-34: set_history_view with an index beyond the states", () => {
+  it.each([[-1, 0], [0, 0], [1, 1], [5, 1]])("index %i shows state %i, as its description says", (index, state) => {
     let opened = false;
     let shown: number | null = null;
-    const ctx = makeContext(() => { opened = true; }, (index) => { shown = index; });
-
-    expect(() => historyViewMcpCommand("set_history_view", { open: true, index: -1 }, ctx)).toThrow("There is no state -1; the history has states 0 to 1");
-    expect(() => historyViewMcpCommand("set_history_view", { index: 5 }, ctx)).toThrow("There is no state 5; the history has states 0 to 1");
-    expect(opened).toBe(false);
-    expect(shown).toBeNull();
-
-    const answer = historyViewMcpCommand("set_history_view", { open: true, index: 0 }, ctx) as { open: boolean; index: number };
+    const ctx = makeContext(() => { opened = true; }, (at) => { shown = at; });
+    expect(historyViewMcpCommand("set_history_view", { index }, ctx)).toMatchObject({ open: true, index: state });
     expect(opened).toBe(true);
-    expect(shown).toBe(0);
-    expect(answer).toMatchObject({ open: true, index: 0 });
+    expect(shown).toBe(state);
   });
 });
