@@ -4,11 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObjec
 import { t, tPlural } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import {
+  otherPlatesHiddenToggled,
   packBackOntoPlates, packOntoPlates,
   packedOnItsOwn,
   plateCenterX,
   plateCenterZ,
   plateCount,
+  plateHiddenToggled,
   plateName,
   plateOfShape,
   platesMoved,
@@ -93,14 +95,20 @@ export function useBuildPlates({
   const language = useLanguage();
   const plates: PlateBarPlate[] = useMemo(() => {
     const bodies = Array.from({ length: count }, () => 0);
+    const hiddenBodies = Array.from({ length: count }, () => 0);
     const outside = Array.from({ length: count }, () => 0);
-    for (const shape of shapes) bodies[plateOfShape(workspace, shape)] += 1;
+    for (const shape of shapes) {
+      const plate = plateOfShape(workspace, shape);
+      bodies[plate] += 1;
+      if (shape.hidden) hiddenBodies[plate] += 1;
+    }
     for (const overhang of overhangs) outside[plateOfShape(workspace, overhang.shape)] += 1;
     return Array.from({ length: count }, (_, index) => ({
       label: plateDisplayLabel(workspace, index),
       name: plateName(workspace, index),
       bodies: bodies[index],
       overhangs: outside[index],
+      hidden: bodies[index] > 0 && hiddenBodies[index] === bodies[index],
     }));
     // The labels are in the language of the page.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,6 +198,42 @@ export function useBuildPlates({
     // The view goes along when the plate it looked at was removed or moved: it still looked at where that stood (#2849).
     if (current >= index) frame(next);
   }, [commitShapes, frame, selectedIdsRef, shapesRef, workspaceRef, writePlates]);
+
+  /** Hides or shows every shape on `index` (defaults to active plate) in one undo step (Discussion #3339). */
+  const setPlateHidden = useCallback((index: number, forceHidden?: boolean) => {
+    const workspaceNow = workspaceRef.current;
+    const result = plateHiddenToggled(workspaceNow, shapesRef.current, selectedIdsRef.current, index, forceHidden);
+    if (result.empty) {
+      setNotice(t("plates.hideEmpty"));
+      return result;
+    }
+    if (result.changed === 0) return result;
+    const label = plateDisplayLabel(workspaceNow, index);
+    const message = t(result.hidden ? "status.plateHidden" : "status.plateShown", { plate: label });
+    if (commitShapes(result.shapes, result.selectedIds, message) === false) return { ...result, changed: 0 };
+    return result;
+  }, [commitShapes, selectedIdsRef, setNotice, shapesRef, workspaceRef]);
+
+  const togglePlateHidden = useCallback((index?: number) => {
+    const target = index ?? Math.min(activeRef.current, plateCount(workspaceRef.current) - 1);
+    return setPlateHidden(target);
+  }, [setPlateHidden, workspaceRef]);
+
+  /** Shift+click on the plate eye (Discussion #3339): hides all other plates, or brings them back when already hidden. */
+  const toggleOtherPlatesHidden = useCallback((index?: number, forceHide = false) => {
+    const workspaceNow = workspaceRef.current;
+    const target = index ?? Math.min(activeRef.current, plateCount(workspaceNow) - 1);
+    const result = otherPlatesHiddenToggled(workspaceNow, shapesRef.current, selectedIdsRef.current, target, forceHide);
+    if (result.noOthers) {
+      setNotice(t("plates.noOtherBodies"));
+      return result;
+    }
+    if (result.changed === 0) return result;
+    const label = plateDisplayLabel(workspaceNow, target);
+    const message = t(result.hidden ? "status.otherPlatesHidden" : "status.otherPlatesShown", { plate: label });
+    if (commitShapes(result.shapes, result.selectedIds, message) === false) return { ...result, changed: 0 };
+    return result;
+  }, [commitShapes, selectedIdsRef, setNotice, shapesRef, workspaceRef]);
 
   /** The view was centred on plate `index` (a double click on it): it becomes the active one, the view stays (#2849). */
   const follow = useCallback((index: number) => {
@@ -357,6 +401,9 @@ export function useBuildPlates({
     rename,
     move,
     remove,
+    setPlateHidden,
+    togglePlateHidden,
+    toggleOtherPlatesHidden,
     moveSelectionToPlate,
     arrange,
     showPlates,

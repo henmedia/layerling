@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Build plates: hide a plate with the eye (Discussion #3339, ddemtlapps):** The plate bar has an eye behind the bin. It hides every body on the active plate, and with several plates the plate itself, in one undo step; another click brings them back. **Shift** and a click hides all other plates, or shows them again. A hidden plate's name turns pale with a crossed-out eye. A plate counts as hidden when all its bodies are, so a new body on it brings the plate back. As before, hidden bodies are not exported. Both are in the command search while there are several plates, and `layerling_build_plates` takes `hide` (with `others`), and `show` brings a hidden plate back.
+
 - **Building bricks: only the fits a brick has (Discussion #1865, found by Elkniwt):** With **Own fit underneath** on, every brick showed **Fit of the tubes** and **Fit of the pins** together, though one of them changed nothing. Now a brick one stud wide shows only the pins, a wider one only the tubes and the holes inside them, and a window, which has both, shows both. A value that is hidden is kept for when the brick is resized. An AI that sets `brickPlayPins` on a brick without pins is told that it had no effect.
 
 - **Start page: numbers in names by their size:** Sorted by name, "Folder 2" now stands before "Folder 10", as in the file manager of your computer. This goes for folders and designs, in this browser and on a server, and for **Insert from the server**. Letters follow the language you have chosen.

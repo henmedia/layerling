@@ -20,11 +20,11 @@ async function make(ctx, kind, params) {
   return id;
 }
 
-/** The bodies alone, on nothing, from where the camera stands. */
-async function look(ctx) {
+/** The bodies alone, on nothing, from where the camera stands; `plate` keeps the build plates under them. */
+async function look(ctx, plate = false) {
   await ctx.mcp("select_objects", { ids: [] });
   await ctx.wait(700);
-  return (await ctx.mcp("capture_image", { face: "current", plate: false, transparent: true })).dataUrl;
+  return (await ctx.mcp("capture_image", { face: "current", plate, transparent: true })).dataUrl;
 }
 
 /** Both views in one picture, cut to what either of them shows, so the bodies keep their size and place from one to the other; `apart`: each cut for itself. */
@@ -76,9 +76,10 @@ function compose(ctx, before, after, apart) {
 /**
  * A scene: `before` builds the parts and may hand something on, `after` uses the tool. `face` turns the camera, `spread`
  * is a body as large as both views need (`frame` mm), which the camera is framed on and which goes before the first picture;
- * `apart` cuts each view to its own bodies, where the tool puts its result somewhere else.
+ * `apart` cuts each view to its own bodies, where the tool puts its result somewhere else; `plate` shows the build plates,
+ * and the next scene gets a fresh editor, without the plates added here.
  */
-function toolScene(id, before, after, { face = "front-right-top", frame = 70, apart = false } = {}) {
+function toolScene(id, before, after, { face = "front-right-top", frame = 70, apart = false, plate = false } = {}) {
   return [toolPictureName(id), async (ctx) => {
     if (ctx.language !== "en") return;
     // One editor for all of them: loading it takes longer than a picture. A scene that failed leaves it to a fresh one.
@@ -93,17 +94,34 @@ function toolScene(id, before, after, { face = "front-right-top", frame = 70, ap
     await ctx.wait(1200);
     await ctx.mcp("delete_objects", { ids: [spread] });
     const parts = await before(ctx);
-    const first = await look(ctx);
+    const first = await look(ctx, plate);
     await after(ctx, parts);
     await ctx.wait(1200);
-    ctx.save(toolPictureName(id), await compose(ctx, first, await look(ctx), apart));
-    ctx.toolEditorOpen = true;
+    ctx.save(toolPictureName(id), await compose(ctx, first, await look(ctx, plate), apart));
+    ctx.toolEditorOpen = !plate;
   }];
 }
 
 const all = async (ctx) => (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id);
 
 export const toolScenes = Object.fromEntries([
+  // Three plates, the middle one hidden with its bodies.
+  toolScene("view-plate-hide",
+    async (ctx) => {
+      await ctx.mcp("build_plates", { action: "add" });
+      const { plates } = await ctx.mcp("build_plates", { action: "add" });
+      const on = (index, kind, x, z, width, height, color) => make(ctx, kind, { width, depth: width, height, x: plates[index].centerX + x, z: plates[index].centerZ + z, color });
+      await on(0, "box", -45, -20, 60, 45, "#2f7fc1");
+      await on(0, "cylinder", 45, 30, 50, 70, "#2f7fc1");
+      await on(1, "box", -35, 0, 80, 80, "#d9822b");
+      await on(1, "box", 55, 10, 55, 60, "#d9822b");
+      await on(2, "cylinder", -40, 20, 70, 40, "#3f9d5a");
+      await on(2, "box", 50, -20, 55, 55, "#3f9d5a");
+      await ctx.mcp("build_plates", { action: "show" });
+      await ctx.wait(1200);
+    },
+    (ctx) => ctx.mcp("build_plates", { action: "hide", plate: 2 }),
+    { plate: true }),
   toolScene("group",
     async (ctx) => [await make(ctx, "box", { width: 50, depth: 40, height: 20 }), await make(ctx, "cylinder", { width: 22, depth: 22, height: 34, color: ORANGE, hole: true })],
     (ctx, ids) => ctx.mcp("group_objects", { ids })),

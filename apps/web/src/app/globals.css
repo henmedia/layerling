@@ -24208,6 +24208,21 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
   border-color: #bf6508;
 }
 
+.plate-bar-chip.is-hidden {
+  opacity: 0.66;
+}
+
+.plate-bar-chip.is-hidden.active {
+  opacity: 0.84;
+  background: #966332;
+  border-color: #966332;
+}
+
+.plate-bar-chip-hidden-icon {
+  flex: 0 0 auto;
+  opacity: 0.9;
+}
+
 .plate-bar-chip-count {
   min-width: 18px;
   padding: 0 5px;
@@ -24388,6 +24403,16 @@ html[data-theme="dark"] .plate-bar-text:hover:not(:disabled) {
 
 html[data-theme="dark"] .plate-bar-chip-count {
   background: rgba(237, 228, 212, 0.14);
+}
+
+html[data-theme="dark"] .plate-bar-chip.is-hidden {
+  opacity: 0.68;
+}
+
+html[data-theme="dark"] .plate-bar-chip.is-hidden.active {
+  opacity: 0.86;
+  background: #845628;
+  border-color: #9f6d3a;
 }
 
 html[data-theme="dark"] .plate-bar-rename {

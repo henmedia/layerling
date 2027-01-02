@@ -642,7 +642,7 @@ export function rebuildWorkplane(
   const plateOutlineOnly = !activeIsBase && placementWorkplaneLiesOnBase(placementWorkplane);
   // A delta printer's plate is round (#1024): the plate itself, not a workplane laid on a face.
   const roundPlate = printerPresetById(workspace.printer)?.round === true && workspace.width === workspace.depth;
-  const addPlane = (workplane: PlacementWorkplane, muted: boolean, showMarker: boolean, outlineOnly = false, round = false, extraPlate: { label: string } | null = null) => {
+  const addPlane = (workplane: PlacementWorkplane, muted: boolean, showMarker: boolean, outlineOnly = false, round = false, extraPlate: { label: string } | null = null, plateIndex: number | null = null) => {
     const group = new THREE.Group();
     group.name = extraPlate ? "BuildPlate" : muted ? "ReferenceWorkplane" : "ActiveWorkplane";
     // The name and the printer, and the axis arrows, sit in the corners of the square inside a round plate.
@@ -772,14 +772,15 @@ export function rebuildWorkplane(
     group.quaternion.copy(placementWorkplaneQuaternion(workplane));
     // The workplane laid on a face: the plate's switch leaves it alone, it has its own eye (Discussion #1714).
     if (showMarker) group.userData.faceWorkplane = true;
+    else if (plateIndex !== null) group.userData.plateIndex = plateIndex;
     state.workplaneLayer.add(group);
   };
 
-  addPlane(horizontalPlacementWorkplane(), !activeIsBase, false, plateOutlineOnly, roundPlate);
+  addPlane(horizontalPlacementWorkplane(), !activeIsBase, false, plateOutlineOnly, roundPlate, null, 0);
   // The further build plates to the right of the first, or in rows in front of it (Discussion #456, #2073): the same plate with its grid and its name.
   for (let index = 1; index < plateCount(workspace); index += 1) {
     const plate = horizontalPlacementWorkplane();
-    addPlane({ ...plate, origin: { ...plate.origin, x: plateCenterX(workspace, index), z: plateCenterZ(workspace, index) } }, !activeIsBase, false, false, roundPlate, { label: plateLabel(index) });
+    addPlane({ ...plate, origin: { ...plate.origin, x: plateCenterX(workspace, index), z: plateCenterZ(workspace, index) } }, !activeIsBase, false, false, roundPlate, { label: plateLabel(index) }, index);
   }
   if (!activeIsBase) {
     addPlane(placementWorkplane, false, true);
@@ -791,6 +792,20 @@ export function rebuildWorkplane(
   showWorkplanePlates(state.workplaneLayer, !state.workplaneLayer.userData.platesHidden);
 }
 
+function applyWorkplanePlateVisibility(layer: THREE.Object3D) {
+  const allHidden = Boolean(layer.userData.platesHidden);
+  const perPlate = Array.isArray(layer.userData.hiddenPlates) ? (layer.userData.hiddenPlates as readonly boolean[]) : null;
+  layer.visible = true;
+  for (const child of layer.children) {
+    if (child.userData.faceWorkplane === true) {
+      child.visible = true;
+      continue;
+    }
+    const index = typeof child.userData.plateIndex === "number" ? child.userData.plateIndex : -1;
+    child.visible = !allHidden && !(perPlate && index >= 0 && perPlate[index] === true);
+  }
+}
+
 /**
  * The view bar's workplane switch (Discussion #1714): it shows or hides the build plates, and with them the workplane
  * when that lies on the plate. A workplane laid on a face stays, so the plate can be put away while working on the face;
@@ -798,8 +813,19 @@ export function rebuildWorkplane(
  */
 export function showWorkplanePlates(layer: THREE.Object3D, visible: boolean) {
   layer.userData.platesHidden = !visible;
-  layer.visible = true;
-  for (const child of layer.children) child.visible = visible || child.userData.faceWorkplane === true;
+  applyWorkplanePlateVisibility(layer);
+}
+
+/**
+ * Hides individual build plate surfaces whose bodies are all hidden (Discussion #3339), without rebuilding the
+ * workplane. Combines with `showWorkplanePlates` and survives `rebuildWorkplane`. Returns true when visibility changed.
+ */
+export function setHiddenWorkplanePlates(layer: THREE.Object3D, hidden: readonly boolean[]): boolean {
+  const prev = Array.isArray(layer.userData.hiddenPlates) ? (layer.userData.hiddenPlates as readonly boolean[]) : [];
+  if (prev.length === hidden.length && prev.every((value, index) => value === hidden[index])) return false;
+  layer.userData.hiddenPlates = [...hidden];
+  applyWorkplanePlateVisibility(layer);
+  return true;
 }
 
 export function syncWorkplaneHoverPreview(

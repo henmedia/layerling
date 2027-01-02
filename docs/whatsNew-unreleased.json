@@ -61,6 +61,26 @@
   },
   {
     "title": {
+      "en": "Build plates: hide one with the eye",
+      "de": "Druckplatten: mit dem Auge ausblenden",
+      "da": "Byggeplader: skjul en med øjet"
+    },
+    "body": {
+      "en": "Do other build plates block your view? The plate bar now has an eye that hides the active plate with everything on it. Click again to bring it back.\n\nHold Shift and click the eye to hide all other plates, and do the same to show them again. Hidden plates are not exported.",
+      "de": "Stehen dir andere Druckplatten im Blick? In der Plattenleiste gibt es jetzt ein Auge, das die aktive Platte mit allem darauf ausblendet. Ein weiterer Klick holt sie zurück.\n\nMit Umschalt und Klick auf das Auge blendest du alle anderen Platten aus und genauso wieder ein. Ausgeblendete Platten werden nicht exportiert.",
+      "da": "Står andre byggeplader i vejen for dit udsyn? Pladelinjen har nu et øje, der skjuler den aktive plade med alt, hvad der står på den. Klik igen for at få den tilbage.\n\nHold Shift nede, og klik på øjet for at skjule alle andre plader; gør det samme for at vise dem igen. Skjulte plader eksporteres ikke."
+    },
+    "image": {
+      "file": "hide-build-plate.jpg",
+      "width": 1200,
+      "height": 342
+    },
+    "guide": {
+      "section": "buildPlates"
+    }
+  },
+  {
+    "title": {
       "en": "Threads up to 500 mm wide",
       "de": "Gewinde bis 500 mm Durchmesser",
       "da": "Gevind op til 500 mm i diameter"

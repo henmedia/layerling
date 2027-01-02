@@ -101,7 +101,7 @@ Klikni {{ui:editor.export}} ali pritisni [[Ctrl]]+[[E]].
 
 ![Okno za izvoz z oblikami LYL, STL, 3MF, OBJ, STEP, SVG, DXF, PNG in 2D.](shot:export-panel)
 
-Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta; če je izbrana poimenovana tiskalna plošča, je to ime te plošče; če izmed več teles izvoziš eno z lastnim imenom, je to ime tega telesa. Če je kaj označeno, se izvozi samo izbor, sicer celoten načrt. Če izbor izpusti vidne dele, to jasno pove opomba v oknu, {{ui:export.selectAll}} pa z enim klikom označi vse vidno. Ko je datoteka zapisana, se okno samo zapre; če izvoz ne uspe, ostane odprto s sporočilom. Prej izvožena imena datotek se prikažejo kot predlogi, ko začnete tipkati v polje ali kliknete v prazno polje, tako da lahko izberete ime in ga prilagodite.
+Zgoraj je ime datoteke, pod njim izbereš obliko. Predlagano ime je ime načrta; če je izbrana poimenovana tiskalna plošča, je to ime te plošče; če izmed več teles izvoziš eno z lastnim imenom, je to ime tega telesa. Če je kaj označeno, se izvozi samo izbor, sicer celoten načrt. Če izbor izpusti vidne dele, to jasno pove opomba v oknu, {{ui:export.selectAll}} pa z enim klikom označi vse vidno. Ko je datoteka zapisana, se okno samo zapre; če izvoz ne uspe, ostane odprto s sporočilom. Prej izvožena imena datotek se prikažejo kot predlogi, ko začneš tipkati v polje ali klikneš v prazno polje, tako da lahko izbereš ime in ga prilagodiš.
 
 | Oblika | Za kaj | Kaj moraš vedeti |
 | --- | --- | --- |

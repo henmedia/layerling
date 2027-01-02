@@ -88,6 +88,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "new-design": ["new", "new design", "new 3d design", "create design", "create new design", "create new 3d design", "blank", "empty", "neu", "neuer entwurf", "neues projekt", "neuen 3d-entwurf anlegen", "neuen entwurf anlegen", "leer"],
   "focus-mode": ["focus mode", "full screen", "fullscreen", "zen", "distraction free", "more room", "small screen", "laptop", "hide header", "hide footer", "fokusmodus", "vollbild", "mehr platz", "kleiner bildschirm", "kopfzeile ausblenden", "fusszeile ausblenden", "fußzeile ausblenden"],
   "toggle-workplane": ["hide", "show", "toggle", "workplane", "work plane", "build plate", "plate", "grid", "underside", "below", "bottom", "arbeitsebene", "druckplatte", "raster", "gitter", "ausblenden", "einblenden", "unterseite"],
+  "toggle-plate-hidden": ["hide", "show", "toggle", "plate", "build plate", "active plate", "ausblenden", "einblenden", "druckplatte", "platte", "aktive platte"],
+  "hide-other-plates": ["hide", "show", "other", "others", "isolate", "solo", "plate", "plates", "build plate", "andere", "platten", "druckplatten", "ausblenden", "isolieren", "nur diese"],
   "look-onto-workplane": ["look at", "normal to", "perpendicular", "square", "top view", "plan view", "face on", "camera", "senkrecht", "draufsicht", "kamera", "ansicht", "arbeitsebene"],
   "interactive-help": ["help", "interactive", "what is this", "explain", "question mark", "hilfe", "interaktiv", "was ist das", "erklaeren", "erklären", "fragezeichen"],
   "user-guide": ["user guide", "full guide", "manual", "handbook", "documentation", "docs", "help", "anleitung", "handbuch", "hilfe", "dokumentation"],
