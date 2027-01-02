@@ -221,7 +221,7 @@ describe("sketchEditChange and sameSketchInput with extrudeHeight (#3200)", () =
     const editor = readFileSync(path.resolve("apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     const finish = editor.slice(editor.indexOf("const finishSketch = useCallback"), editor.indexOf("const designSidesNow ="));
     expect(finish).toContain('document.activeElement.dataset.sketchExtrudeHeight === "true"');
-    expect(finish).toContain("await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings, extrudeHeight)");
+    expect(finish).toContain("await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings, extrudeHeight, geometryAbortRef.current?.signal)");
     expect(finish).toContain("await cadShapeFromSketchProfile(drawnProfile, height, existing, geometryAbortRef.current?.signal)");
   });
 });

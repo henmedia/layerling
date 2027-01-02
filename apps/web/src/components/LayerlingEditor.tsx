@@ -9997,10 +9997,10 @@ export function LayerlingEditor({
     try {
       if (switchedBody) {
         setNotice(t("status.buildingSketch"), true);
-        resolved = await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings, extrudeHeight);
+        resolved = await sketchBodyAsOperation(switchedBody, drawnProfile, sketchOperation, sketchRevolveSettings, extrudeHeight, geometryAbortRef.current?.signal);
       } else if (sketchOperation === "revolve") {
         setNotice(t("status.buildingSketch"), true);
-        const revolved = await shapeFromRevolvedSketchProfile(drawnProfile, sketchRevolveSettings, existing);
+        const revolved = await shapeFromRevolvedSketchProfile(drawnProfile, sketchRevolveSettings, existing, geometryAbortRef.current?.signal);
         resolved = placeSketchShape(revolved, activeSketchWorkplane, existing);
         if (!existing && resolved && placementWorkplaneIsBase(activeSketchWorkplane)) {
           // The body stands where the profile was drawn (#525): its foot at the height of the lowest point of the profile,
@@ -10886,7 +10886,7 @@ export function LayerlingEditor({
         .catch((error) => {
           if (sketchFillUpdateRequestRef.current.get(id) === requestId) {
             settled();
-            if (!editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
+            if (!editorClosedRef.current && !(error instanceof Error && error.name === "AbortError") && projectInfoRef.current.projectId === sourceProjectId) {
               setNotice(error instanceof Error ? localizedError(error.message) : t("status.sketchCannotExtrude"), true);
             }
           }
@@ -10909,7 +10909,7 @@ export function LayerlingEditor({
     if (!source?.sketchProfile || source.sketchOperation !== "revolve") return null;
     // Its sketch did not change: a bar across a U that was a hole of the body so far does not fill up by itself.
     await assertSketchReadAsBuilt(source);
-    const generated = await shapeFromRevolvedSketchProfile(source.sketchProfile, settings, source);
+    const generated = await shapeFromRevolvedSketchProfile(source.sketchProfile, settings, source, geometryAbortRef.current?.signal);
     if (!stillWanted()) return null;
     const current = given ?? shapesRef.current.find((shape) => shape.id === id);
     if (!current?.importedMesh || current.sketchOperation !== "revolve") return null;
@@ -11013,7 +11013,7 @@ export function LayerlingEditor({
         .catch((error) => {
           if (sketchRevolveUpdateRequestRef.current.get(id) === requestId) {
             settled();
-            if (!editorClosedRef.current && projectInfoRef.current.projectId === sourceProjectId) {
+            if (!editorClosedRef.current && !(error instanceof Error && error.name === "AbortError") && projectInfoRef.current.projectId === sourceProjectId) {
               setNotice(error instanceof Error ? localizedError(error.message) : t("status.revolveSettingsFailed"));
             }
           }
@@ -17960,7 +17960,7 @@ export function LayerlingEditor({
           }
           const nextProfile = scaledRevolveSketchProfile(sourceProfile, revolveStretch.radiusScale, revolveStretch.heightScale, anchorZ);
           const nextSettings = scaledRevolveSettings(stale.sketchRevolve, revolveStretch.heightScale) ?? {};
-          return shapeFromRevolvedSketchProfile(nextProfile, nextSettings, stale);
+          return shapeFromRevolvedSketchProfile(nextProfile, nextSettings, stale, geometryAbortRef.current?.signal);
         })
         .then((rebuilt) => {
           const placed = canonicalizeShape({
@@ -17977,6 +17977,7 @@ export function LayerlingEditor({
           replaceRebuiltShape(stale.id, fingerprint, placed);
         })
         .catch((error) => {
+          if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted) return;
           sketchRebuildFailedRef.current.add(fingerprint);
           setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
         })
@@ -22845,7 +22846,7 @@ export function LayerlingEditor({
           }
           if (platePlan.pocket) {
             const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight, options.stampPocketFit);
-            const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null);
+            const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null, abortSignal);
             if (aborted()) return { ok: false as const, message: "" };
             const pegBuilt = await extrude(peg, platePlan.pocket.pegHeight + 0.1);
             if (aborted()) return { ok: false as const, message: "" };

@@ -46,6 +46,7 @@ type PendingSketchCad = {
   reject: (error: Error) => void;
   cancelTimer: () => void;
   stopListening?: () => void;
+  signal?: AbortSignal;
   message: Record<string, unknown>;
   timeoutMs: number;
 };
@@ -160,8 +161,18 @@ function replaceSketchCadWorker() {
   sketchCadWorker = null;
   sketchCadGate = null;
   if (sketchCadPending.size === 0) return;
-  const waiting = [...sketchCadPending.entries()];
-  waiting.forEach(([, entry]) => entry.cancelTimer());
+  const waiting: Array<[number, PendingSketchCad]> = [];
+  for (const [id, entry] of [...sketchCadPending.entries()]) {
+    entry.cancelTimer();
+    if (entry.signal?.aborted) {
+      entry.stopListening?.();
+      sketchCadPending.delete(id);
+      entry.reject(sketchAbortError());
+    } else {
+      waiting.push([id, entry]);
+    }
+  }
+  if (waiting.length === 0) return;
   let fresh: Worker;
   try {
     fresh = ensureSketchCadWorker();
@@ -190,6 +201,7 @@ function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_C
       resolve,
       reject,
       cancelTimer: () => undefined,
+      signal,
       message,
       timeoutMs,
     };
@@ -561,7 +573,9 @@ async function cadShapeFromSketchRevolve(
   settings: SketchRevolveSettings,
   existing?: WorkplaneShape | null,
   drawn: SketchProfile = profile,
+  signal?: AbortSignal,
 ): Promise<WorkplaneShape | null> {
+  if (signal?.aborted) throw sketchAbortError();
   // A helix has no exact body yet; the mesh revolve winds it.
   if (!revolveProfileFitsAxis(profile) || settings.pitch) return null;
   try {
@@ -570,7 +584,7 @@ async function cadShapeFromSketchRevolve(
       profile: cloneSketchProfile(profile),
       height: MIN_SHAPE_DIMENSION,
       revolve: { startAngle: settings.startAngle, sweepAngle: settings.sweepAngle, ...(settings.smoothness ? { smoothness: settings.smoothness } : {}) },
-    });
+    }, SKETCH_CAD_TIMEOUT_MS, signal);
     if (response.type === "error") return null;
     const source = canonicalizeShape({
       id: existing?.id ?? createLocalId("sketch-revolve"),
@@ -615,7 +629,8 @@ async function cadShapeFromSketchRevolve(
       sketchPose: undefined,
     });
     return existing ? canonicalizeShape(carryShapePivot(existing, carryPreservedShapeMetadata(existing, revolved))) : revolved;
-  } catch {
+  } catch (error) {
+    if (signal?.aborted || (error instanceof Error && error.name === "AbortError")) throw error;
     return null;
   }
 }
@@ -624,11 +639,15 @@ export async function shapeFromRevolvedSketchProfile(
   profile: SketchProfile,
   settings: Partial<SketchRevolveSettings>,
   existing?: WorkplaneShape | null,
+  signal?: AbortSignal,
 ) {
+  if (signal?.aborted) throw sketchAbortError();
   const runtime = await getManifoldRuntime();
+  if (signal?.aborted) throw sketchAbortError();
   const buildProfile = revolveBuildProfile(runtime, profile);
-  const exact = await cadShapeFromSketchRevolve(buildProfile, normalizeSketchRevolveSettings(settings), existing, profile);
+  const exact = await cadShapeFromSketchRevolve(buildProfile, normalizeSketchRevolveSettings(settings), existing, profile, signal);
   if (exact) return exact;
+  if (signal?.aborted) throw sketchAbortError();
   const normalizedSettings = normalizeSketchRevolveSettings(settings);
   const mesh = buildSketchRevolveMesh(runtime, buildProfile, normalizedSettings);
   const revolved = canonicalizeShape({
@@ -1038,12 +1057,14 @@ export async function sketchBodyAsOperation(
   operation: SketchOperation,
   revolveSettings: Partial<SketchRevolveSettings> = existing.sketchRevolve ?? {},
   extrudeHeight = 10,
+  signal?: AbortSignal,
 ) {
+  if (signal?.aborted) throw sketchAbortError();
   const built = operation === "revolve"
-    ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null)
+    ? await shapeFromRevolvedSketchProfile(sketchProfileLeftOfAxis(profile), revolveSettings, null, signal)
     : operation === "sweep"
-      ? await cadShapeFromSketchSweep(profile, null)
-      : await cadShapeFromSketchProfile(profile, extrudeHeight, null);
+      ? await cadShapeFromSketchSweep(profile, null, signal)
+      : await cadShapeFromSketchProfile(profile, extrudeHeight, null, signal);
   if (!built) return null;
   // Under the same id the body keeps its folder, look and links too (carryPreservedShapeMetadata): without its
   // folder the object list took the switch for taking it out of the folder (Antigravity round 35).
