@@ -2,7 +2,8 @@
  * The sketch that is still open in a design, kept in this browser in a database of its own (#1146). A reload took it:
  * the design saves its bodies, but a sketch that is not finished is no body yet, so the image traced over and the
  * line drawn were gone after an update. The picture of a sketch can be large, which is why it is not kept in
- * localStorage. A draft that cannot be kept is no loss beyond what there was before: the sketch simply does not come back.
+ * localStorage. A draft the browser does not take (its storage is full) stays in this page: it comes back when its design
+ * is opened again here, and the browser asks before the page is closed.
  */
 import type { SketchOperation, SketchProfile } from "@/types/layerling";
 import type { PlacementWorkplane } from "@/lib/placementWorkplane";
@@ -106,6 +107,13 @@ const carriedOut = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
 let writes = 0;
 let activeDraftWrites = 0;
+/** The newest drafts the browser did not take, by design. */
+const unstored = new Map<string, SketchDraft>();
+
+/** Whether this page alone has the open sketch of a design. */
+export function hasUnstoredSketchDrafts(): boolean {
+  return unstored.size > 0;
+}
 
 /** Whether an open sketch draft is currently being written to IndexedDB (so update reloads wait for it). */
 export function hasPendingSketchDraftWrites(): boolean {
@@ -120,7 +128,10 @@ function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
 
 async function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
   const own = ++writes;
-  if (kind === "delete") trackDesignWrite(newestDeletion, id, own);
+  if (kind === "delete") {
+    trackDesignWrite(newestDeletion, id, own);
+    unstored.delete(id);
+  }
   activeDraftWrites += 1;
   try {
     return await withStore("readwrite", (store) => {
@@ -133,19 +144,24 @@ async function writeForDesign(id: string, kind: "save" | "delete", work: (store:
   }
 }
 
-/** Keeps the open sketch of a design, in place of the one kept before. Never fails: a draft that cannot be written is left out. */
+/** Keeps the open sketch of a design, in place of the one kept before. Never fails: a draft that cannot be written stays in this page. */
 export async function saveSketchDraft(draft: SketchDraft): Promise<void> {
+  const { id } = draft;
+  const asked = writes + 1;
   try {
-    await writeForDesign(draft.id, "save", (store) => {
+    await writeForDesign(id, "save", (store) => {
       store.put(draft);
     });
+    if ((unstored.get(id)?.savedAt ?? Infinity) <= draft.savedAt) unstored.delete(id);
   } catch {
-    // The sketch stays open as it is; only its way back through a reload is missing.
+    if (asked > (newestDeletion.get(id) ?? 0) && (unstored.get(id)?.savedAt ?? 0) <= draft.savedAt) unstored.set(id, draft);
   }
 }
 
 /** The open sketch kept for a design, or null. Never fails. */
 export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
+  const here = unstored.get(id);
+  if (here) return here;
   try {
     const draft = await withStore<SketchDraft>("readonly", (store) => store.get(id) as IDBRequest<SketchDraft>);
     if (!draft || typeof draft !== "object" || draft.id !== id || !draft.profile || !Array.isArray(draft.profile.segments) || !Array.isArray(draft.profile.points)) return null;

@@ -144,7 +144,7 @@ import { DESIGN_DESCRIPTION_MAX_LENGTH, DESIGN_DESCRIPTION_STORAGE_PREFIX, norma
 import { DesignDescriptionPopover } from "@/components/DesignDescriptionPopover";
 import { loadServerDescription, saveServerDescription, sendServerDescription, type ServerDescription } from "@/lib/serverDescription";
 import { useFileAccept } from "@/lib/fileAccept";
-import { deleteSketchDraft, hasPendingSketchDraftWrites } from "@/lib/sketchDraftStore";
+import { deleteSketchDraft, hasPendingSketchDraftWrites, hasUnstoredSketchDrafts } from "@/lib/sketchDraftStore";
 import { dropBackupTarget, forgetExportFile, forgetLylFile, linkedLylFile, lylFileAccessSupported, lylFileStamp, onLylFilesLaunched, pickBackupTarget, pickFilesToImport, rememberLylFile, writeBackupTarget, type LylFileHandle } from "@/lib/lylFileAccess";
 import { LYL_CREATED_WITH_VERSION, LYL_MEDIA_TYPE, PICTURE_FILE_ACCEPT } from "@/lib/lylConstants";
 import type { RemeshCadBrep } from "@/lib/cadMeshRelief";
@@ -3179,7 +3179,7 @@ export default function Home() {
       // is done at once and does nothing when nothing waits.
       window.dispatchEvent(new Event(SAVE_NOW_EVENT));
       // Also once a save has failed: the newest state lives only in this tab then (#1652).
-      if (!hasPendingSave() && unsavedProjectsRef.current.size === 0) return;
+      if (!hasPendingSave() && unsavedProjectsRef.current.size === 0 && !hasUnstoredSketchDrafts()) return;
       // "Reload anyway" in the update notice was the answer already (#1639).
       if (leaveGuardReleased()) return;
       event.preventDefault();
@@ -3189,7 +3189,7 @@ export default function Home() {
     // A reload layerling starts itself waits for this and does not throw an unstored design away (#1639).
     provideDesignSaveState(() => ({
       saving: hasPendingSave(),
-      unsaved: unsavedProjectsRef.current.size > 0,
+      unsaved: unsavedProjectsRef.current.size > 0 || hasUnstoredSketchDrafts(),
     }));
     return () => window.removeEventListener("beforeunload", warnWhileSaving);
   }, []);
