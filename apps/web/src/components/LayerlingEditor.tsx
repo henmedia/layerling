@@ -164,7 +164,7 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
-import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
+import { isUChannel, lidFollows, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withLidFollowing, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
 import { isFollower, withPartsFollowing, withPartsFollowingOne } from "@/lib/followingParts";
 import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFillKind, profileBarFillOf, profileBarFillPlay, profileBarFillPlayPatch, profileBarSnapPatch } from "@/lib/profileBarFill";
 import { profileBarFillBar } from "@/lib/profileBar";
@@ -22006,6 +22006,17 @@ export function LayerlingEditor({
     commitShapes(shapes.filter((shape) => shape.id !== lid.id), channel ? [channel.id] : [], t("status.uChannelLidRemoved"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** The lid the panel is about, of the selected channel or itself, while it can follow its channel or be on its own. */
+  const shownUChannelLid = selectedShapes.length !== 1 || !selectedShape || historyViewState ? null
+    : isUChannel(selectedShape) ? uChannelLidOf(selectedShape, shapes)
+      : selectedShape.bentTubeLid?.of && isUChannel(shapes.find((shape) => shape.id === selectedShape.bentTubeLid?.of)) ? selectedShape : null;
+  const setUChannelLidFollows = useCallback((follow: boolean) => {
+    const lidId = shownUChannelLid?.id;
+    if (!lidId || !selectedShape) return;
+    const next = withLidFollowing(shapesRef.current, lidId, follow);
+    if (next !== shapesRef.current) commitShapes(next, [selectedShape.id]);
+  }, [commitShapes, selectedShape, shownUChannelLid?.id]);
+
   /**
    * The slotted bar's switches (Discussion #3039), one for the solid fill and one for the strip that snaps in: on the bar
    * each lays its fill for the slots beside it, with the printer's play, or takes it away; on a fill it takes the fill away
@@ -28774,6 +28785,11 @@ export function LayerlingEditor({
           validateBellEndMcpParams(params);
         }
         if (target.kind === "bentTube") {
+          if (target.bentTubeLid) {
+            const asked = [...MCP_BENT_TUBE_KEYS, "width", "depth", "height", "size"].filter((key) => params[key] !== undefined);
+            if (asked.length && lidFollows(target, shapesRef.current)) throw new Error(`This lid follows its channel: change ${asked.join(", ")} on the channel, or have Lid follows the channel switched off in Properties first`);
+            if (params.bentTubeProfile !== undefined && params.bentTubeProfile !== "uChannel") throw new Error("This is the lid of a U channel: its bentTubeProfile stays uChannel");
+          }
           validateChannelDovetailMcpParams(params);
           validateChannelBranchMcpParams(params);
         }
@@ -29267,7 +29283,7 @@ export function LayerlingEditor({
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
         const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
-        return withMcpLimitNote({ object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
+        return withMcpLimitNote({ object: updated.bentTubeLid ? mcpSceneSummary(updated, shapesRef.current) : mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "open_group") {
@@ -39550,6 +39566,8 @@ export function LayerlingEditor({
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
+          uChannelLidFollows={shownUChannelLid?.kind === "bentTube" && !shownUChannelLid.edgeTreatments?.length ? lidFollows(shownUChannelLid) : undefined}
+          onUChannelLidFollows={shownUChannelLid && !bodyLocked(shownUChannelLid) ? setUChannelLidFollows : undefined}
           profileBarFill={profileBarFillControls("solid")}
           profileBarSnap={profileBarFillControls("snap")}
           textLayerStack={selectedNameTag}

@@ -78,6 +78,8 @@ export type LayerlingMcpShapeSummary = {
   /** A blend: over how many mm its parts flow into each other, and how finely (Discussion #2166). */
   blendRadius?: number;
   blendDetail?: BlendDetail;
+  /** The lid of a U channel: whether it takes its settings from the channel, and the gap of its hooks in mm. */
+  uChannelLid?: { follows: boolean; gap: number };
   importedTriangles: number;
   cadDisplayEdgeCount: number | null;
   sketchPointCount: number;

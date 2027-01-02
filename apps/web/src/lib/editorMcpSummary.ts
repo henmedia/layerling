@@ -1,4 +1,5 @@
 
+import { lidFollows } from "@/lib/bentTubeLid";
 import { linearCarriageOf, linearRailOf } from "@/lib/editorLinearRail";
 import { normalizeLightLettersRecord } from "@/lib/lightLetters";
 import { offersSmoothLoft } from "@/lib/sketchLoft";
@@ -20,7 +21,7 @@ import {
 } from "@/lib/pipeFittingPlan";
 import { PANEL_SCALE_KEYS, panelScaleDialShowsNumbers, panelScaleLinearNumberSide, panelScaleSettings, panelScaleWords } from "@/lib/panelScale";
 import { bentTubeBellPlanFromSettings, tubeBellPlan } from "@/lib/tubeBell";
-import { bentTubeSettings } from "@/lib/bentTubeGeometry";
+import { bentTubeSettings, uChannelLidHookPlay } from "@/lib/bentTubeGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
 import { CUSTOM_THREAD_INSERT } from "@/lib/threadInsert";
 import { corrugatedLayout } from "@/lib/corrugatedSheet";
@@ -393,8 +394,21 @@ export function mcpShapeSummary(shape: WorkplaneShape): LayerlingMcpShapeSummary
   return shapeSummary(shape, { parts: MCP_PARTS_IN_FULL });
 }
 
-/** A body as it is among the others: a carriage whose rail is not there (in a group, opened as one) is on none. */
+/** The gap a U channel's lid is built with: a low channel leaves less room than was asked for. */
+function uChannelLidGap(shape: WorkplaneShape) {
+  const { size, wall, lidPlay } = bentTubeSettings(shape);
+  return Math.round(uChannelLidHookPlay(size, wall, lidPlay ?? 0) * 1e4) / 1e4;
+}
+
+/**
+ * A body as it is among the others: a carriage whose rail is not there (in a group, opened as one) is on none, and a
+ * U channel's lid follows no channel that is not there.
+ */
 export function mcpSceneSummary(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): LayerlingMcpShapeSummary {
+  if (shape.bentTubeLid) {
+    const summary = mcpShapeSummary(shape);
+    return { ...summary, uChannelLid: { ...summary.uChannelLid!, follows: lidFollows(shape, scene) } };
+  }
   const of = shape.linearCarriage?.rail?.of;
   if (!of || scene.some((other) => other.id === of)) return mcpShapeSummary(shape);
   const { rail: _rail, ...linearCarriage } = shape.linearCarriage!;
@@ -437,6 +451,8 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     edgeTreatments: shape.edgeTreatments ?? [],
     settings: mcpShapeSettings(shape),
     groupedCount: shape.groupedShapes?.length ?? 0,
+    // A U channel's lid (Discussion #2929): its settings are those of the channel it fits.
+    ...(shape.bentTubeLid ? { uChannelLid: { follows: lidFollows(shape), gap: uChannelLidGap(shape) } } : {}),
     // What a group does with its parts when it is resized (Discussion #526).
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).

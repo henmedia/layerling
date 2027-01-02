@@ -237,7 +237,7 @@ export function planSelectionRemovalAfterCopy(
 
   // If a U channel changed or was locked while saving and is therefore kept, its lid stays with it.
   for (const shape of currentShapes) {
-    if (seenCopied.has(shape.id) && shape.bentTubeLid?.of && keptIds.has(shape.bentTubeLid.of)) {
+    if (seenCopied.has(shape.id) && shape.bentTubeLid?.of && !shape.bentTubeLid.own && keptIds.has(shape.bentTubeLid.of)) {
       keptIds.add(shape.id);
     }
   }

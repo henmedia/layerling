@@ -201,6 +201,7 @@ describe("a bent tube's open ends pulled on the workplane (Discussion #2929)", (
       const picks: Array<{ shapeId: string; index: number }> = [];
       const scope: Record<string, unknown> = {
         transform: { hasMoved, handleKey, startShape },
+        shapesRef: { current: [startShape] },
         setBentTubePick: (updater: (current: { count: number } | null) => { shapeId: string; index: number }) => {
           picks.push(updater(null));
         },

@@ -700,7 +700,7 @@ export function syncTransformOverlay(
   const tubeEntries = (() => {
     if (!frame.singleShape) return [];
     const others = [bottom.nearLeft, bottom.nearRight, bottom.farRight, bottom.farLeft, mid.near, mid.right, mid.far, mid.left, heightPoint, liftPoint].filter((other) => other.visible);
-    const ends = bentTubeEnds(frame.singleShape);
+    const ends = bentTubeEnds(frame.singleShape, shapes);
     const segmentCount = ends.length ? bentTubeSettings(frame.singleShape).segments.length : 0;
     return ends.map(({ key, point: world, way, segment }) => {
       const point = project(world);

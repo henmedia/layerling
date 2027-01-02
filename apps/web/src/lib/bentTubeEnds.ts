@@ -9,6 +9,7 @@ import {
   MAX_BENT_TUBE_SEGMENT_LENGTH,
   MAX_BENT_TUBE_SEGMENTS,
 } from "@/lib/bentTubeGeometry";
+import { lidFollows } from "@/lib/bentTubeLid";
 import { channelBranchPlan, MAX_CHANNEL_BRANCH_LENGTH } from "@/lib/uChannelDovetail";
 import { mirrorSign } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -41,14 +42,18 @@ export function isBentTubeEndKey(key: string): key is BentTubeEndKey {
 }
 
 /** The existing segment an open end belongs to, or null for the side branch or an end right after a bend. */
-export function bentTubeEndSegment(shape: WorkplaneShape, key: BentTubeEndKey): number | null {
-  const segment = bentTubeEnds(shape).find((entry) => entry.key === key)?.segment ?? null;
+export function bentTubeEndSegment(shape: WorkplaneShape, key: BentTubeEndKey, shapes?: readonly WorkplaneShape[]): number | null {
+  const segment = bentTubeEnds(shape, shapes).find((entry) => entry.key === key)?.segment ?? null;
   return segment !== null && segment < bentTubeSettings(shape).segments.length ? segment : null;
 }
 
-/** The ends of a bent tube that can be pulled; none of a lid that follows its channel. */
-export function bentTubeEnds(shape: WorkplaneShape): BentTubeEnd[] {
-  if (shape.kind !== "bentTube" || shape.bentTubeLid?.of || shape.edgeTreatments?.length || shape.parametricSource) return [];
+/** The ends of a bent tube that can be pulled; none of a lid that follows its channel among these shapes. */
+export function bentTubeEnds(shape: WorkplaneShape, shapes?: readonly WorkplaneShape[]): BentTubeEnd[] {
+  return lidFollows(shape, shapes) ? [] : endsOf(shape);
+}
+
+function endsOf(shape: WorkplaneShape): BentTubeEnd[] {
+  if (shape.kind !== "bentTube" || shape.edgeTreatments?.length || shape.parametricSource) return [];
   const settings = bentTubeSettings(shape);
   const { centre, factor } = bentTubeLocalPlacement({ ...shape, width: shape.width, depth: shape.depth, height: shape.height });
   const turn = new THREE.Quaternion().setFromEuler(new THREE.Euler(
@@ -93,7 +98,7 @@ export function bentTubeEnds(shape: WorkplaneShape): BentTubeEnd[] {
  * Everything but the piece at that end stays where it stands, except the side branch, which is always in the middle.
  */
 export function bentTubeEndPatch(shape: WorkplaneShape, key: BentTubeEndKey, asked: number): { patch: Partial<WorkplaneShape>; length: number } | null {
-  const end = bentTubeEnds(shape).find((entry) => entry.key === key);
+  const end = endsOf(shape).find((entry) => entry.key === key);
   if (!end) return null;
   const length = Math.round(Math.min(end.max, Math.max(end.min, asked)) * 1e4) / 1e4;
   if (end.segment === null) return { patch: bentTubeParameterPatch(shape, { channelBranchLength: length }), length };
