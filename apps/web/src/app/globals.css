@@ -9577,7 +9577,7 @@ html[data-theme="dark"] .panel-grip:hover {
   border-radius: 999px;
   border: 1px solid #d2c8be;
   background: #f4efe9;
-  color: #7a6e60;
+  color: #685c4f;
   cursor: pointer;
   transition: all 120ms ease;
   width: auto;
@@ -22761,7 +22761,7 @@ html[data-theme="dark"] .edge-modifier-panel > .edge-modifier-error:has(+ .edge-
 
 .icon-tag-width small {
   grid-column: 1 / -1;
-  color: #8e7a66;
+  color: #725e4a;
   font-size: 11px;
   font-weight: 700;
 }
@@ -22794,6 +22794,10 @@ html[data-theme="dark"] .icon-tag-width input {
 
 html[data-theme="dark"] .icon-tag-width {
   color: #f0e7d9;
+}
+
+html[data-theme="dark"] .icon-tag-width small {
+  color: #c7b49e;
 }
 
 html[data-theme="dark"] .top-action-body .icon-tag-ok {

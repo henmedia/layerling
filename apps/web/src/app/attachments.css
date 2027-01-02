@@ -69,7 +69,7 @@ html[data-theme="dark"] .attachments-indicator {
 }
 
 .attachment-row small {
-  color: #8e7a66;
+  color: #725e4a;
   font-size: 11px;
   font-weight: 700;
 }
@@ -107,7 +107,7 @@ html[data-theme="dark"] .attachments-indicator {
 }
 
 .attachment-clash small {
-  color: #8e7a66;
+  color: #725e4a;
   font-size: 11px;
   font-weight: 700;
 }
@@ -130,7 +130,7 @@ html[data-theme="dark"] .attachment-row {
 html[data-theme="dark"] .attachment-row > svg,
 html[data-theme="dark"] .attachment-row small,
 html[data-theme="dark"] .attachment-clash small {
-  color: #b9a58f;
+  color: #c7b49e;
 }
 
 html[data-theme="dark"] .attachment-name {
