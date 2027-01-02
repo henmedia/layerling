@@ -471,7 +471,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   export_mesh: ["keepOverlaps"],
   perforate_face: ["corners", "toCenter", "headOnFarSide", "centerHole", "rack", "topLayerColor"],
   make_lid: MCP_LID_SWITCH_KEYS,
-  align_objects: ["middleOnSide"],
+  align_objects: ["middleOnSide", "anchorId"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
