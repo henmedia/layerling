@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-print & spillerumsguide",
-        "meta": "2 sider · Praktisk guide",
+        "meta": "1 side · Praktisk guide",
         "desc": "Indbyggede spillerum til gevind, hængsler, svalehaler, lejer og magneter."
       },
       "sketch": {
         "title": "Hurtigguide til skitsetilstand",
-        "meta": "2–3 sider · 2D til 3D",
-        "desc": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje."
+        "meta": "2 sider · 2D til 3D",
+        "desc": "Tegneværktøjer, Bézier-håndtag, konstruktionslinjer, referencebillede, SVG-import og skitsegenveje."
       },
       "quickstart": {
         "title": "Hurtigstart & klasseværelsesguide",
-        "meta": "2 sider · Første del på 10 min",
+        "meta": "1 side · Første del på 10 min",
         "desc": "Trin for trin for begyndere og skoler: grundformer, huller, gruppér, justér, STL/3MF og Enkel tilstand."
       },
       "hardware": {
         "title": "Normdele & målreference",
-        "meta": "3–4 sider · Til skydelæren",
+        "meta": "2 sider · Til skydelæren",
         "desc": "Indbyggede mål: DIN-skruer og skiver, gevindindsatser, lejer, NEMA-17, porte og Gridfinity."
       }
     }
@@ -100,7 +100,7 @@
       "dovetail": "Tillægges på alle sider som Hul, så modstykket glider let.",
       "gridfinity": "Standard 0,25 mm spillerum på 42 mm gitter; væg starter ved 0,95 mm.",
       "magnet": "Tilføjer 0,2 mm dybde og 1 mm limbrønd; justér spillerum efter pasform.",
-      "overhang": "Flader stejlere end denne vinkel markeres i Printkontrol og Udhæng."
+      "overhang": "Flader stejlere end denne vinkel markeres i Tjek print og Overhæng."
     },
     "rules": [
       [
@@ -117,13 +117,13 @@
       ],
       [
         "Tjek før slicing",
-        "Brug Tjek spillerum, Printkontrol og Printanalyse lag for lag."
+        "Brug Tjek spillerum, Tjek print og Printanalyse lag for lag."
       ]
     ]
   },
   "sketch": {
     "title": "Hurtigguide til skitsetilstand",
-    "subtitle": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje.",
+    "subtitle": "Tegneværktøjer, Bézier-håndtag, konstruktionslinjer, referencebillede, SVG-import og skitsegenveje.",
     "badge": "2D → 3D",
     "workflowTitle": "Fra 2D-skitse til 3D-emne",
     "toolsTitle": "Skitseværktøjer",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Start en skitse",
-        "Vælg Ekstrudér, Rotér eller Fej, eller klik Skitse fra flade på en plan flade."
+        "Vælg Ekstrudér, Revolvér eller Sweep-skitse, eller klik Skitse fra flade på en plan flade."
       ],
       [
         "2. Tegn & tilpas",
-        "Linje, Bue, Bézier-kurve, Blød kurve eller skitseformer. Hjælpelinje (6) og fra midten (7)."
+        "Linje, Bue, Bézier-kurve, Glat kurve eller skitseformer. Konstruktionslinje (6) og fra midten (7)."
       ],
       [
         "3. Tegn efter eller SVG",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Rund kanter eller tilføj tekst",
-        "Tryk B (Afrunding) eller Shift+B (Fas), eller tilføj Tekst."
+        "Tryk B (Rund) eller Shift+B (Fas), eller tilføj Tekst."
       ],
       [
         "6. Eksportér til 3D-print",
@@ -201,7 +201,7 @@
       ],
       [
         "Indbygget sikkerhed",
-        "Automatiske sikkerhedskopier og Printkontrol inden eksport."
+        "Automatiske sikkerhedskopier og Tjek print inden eksport."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneter",
-        "Ø 6 × 2 mm (13 mm fra hjørne)",
+        "Ø 6 × 2 mm (13 mm fra feltets midte)",
         "Valgfrie magnethuller i bundplader og bakker"
       ],
       [

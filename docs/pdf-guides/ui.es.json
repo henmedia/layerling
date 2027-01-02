@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guía de impresión 3D y holguras",
-        "meta": "2 páginas · Guía práctica",
+        "meta": "1 página · Guía práctica",
         "desc": "Holguras integradas para roscas, bisagras, colas de milano, rodamientos e imanes, más voladizos y revisión."
       },
       "sketch": {
         "title": "Guía rápida del modo boceto",
-        "meta": "2–3 páginas · 2D a 3D",
-        "desc": "Herramientas de dibujo, curvas Bézier, líneas auxiliares, imagen de referencia, SVG y atajos de boceto."
+        "meta": "2 páginas · 2D a 3D",
+        "desc": "Herramientas de dibujo, curvas de Bézier, líneas de construcción, imagen de referencia, SVG y atajos de boceto."
       },
       "quickstart": {
         "title": "Inicio rápido y aula",
-        "meta": "2 páginas · Primera pieza en 10 min",
-        "desc": "Guía paso a paso para principiantes y escuelas: formas básicas, huecos, agrupar, alinear, STL/3MF y modo simple."
+        "meta": "1 página · Primera pieza en 10 min",
+        "desc": "Guía paso a paso para principiantes y escuelas: formas básicas, orificios, agrupar, alinear, STL/3MF y modo sencillo."
       },
       "hardware": {
         "title": "Referencia de tornillería y normas",
-        "meta": "3–4 páginas · Para calibre",
+        "meta": "2 páginas · Para calibre",
         "desc": "Medidas estándar integradas: tornillos DIN y arandelas, insertos térmicos, rodamientos, NEMA-17, puertos y Gridfinity."
       }
     }
@@ -95,7 +95,7 @@
       "thread": "Holgura XY entre rosca macho y hembra. 0,25 mm para ajuste firme, 0,5 mm en impresoras más antiguas.",
       "hinge": "Holgura alrededor del pasador en bisagras impresas de una pieza. 0,4 mm se libera bien en FDM.",
       "bearing": "Holgura radial entre anillos del rodamiento impreso. Sube un poco si se fusionan.",
-      "dovetail": "Se añade en cada lado al pasar a Hueco para que la contrapieza deslice bien.",
+      "dovetail": "Se añade en cada lado al pasar a Orificio para que la contrapieza deslice bien.",
       "gridfinity": "Holgura estándar de 0,25 mm en rejilla de 42 mm; pared inicial de 0,95 mm.",
       "magnet": "Añade 0,2 mm de profundidad y 1 mm de hueco para pegamento; ajusta la holgura según montaje.",
       "overhang": "Las caras más inclinadas que este ángulo se marcan en Comprobar impresión."
@@ -103,12 +103,12 @@
     "rulesTitle": "Reglas prácticas para impresión FDM",
     "rules": [
       [
-        "Agujeros horizontales: gota",
-        "Un agujero redondo horizontal cae en la parte superior. Usa la forma Gota (techo a 45°) sin soportes."
+        "Orificios horizontales: orificio en lágrima",
+        "Un orificio redondo horizontal cae en la parte superior. Usa la forma Orificio en lágrima (techo a 45°) sin soportes."
       ],
       [
         "Apoyar plano y bajar a la placa",
-        "Pulsa D para bajar piezas flotantes, o usa Apoyar en cara para orientar la cara más amplia abajo."
+        "Pulsa D para bajar piezas flotantes, o usa Apoyar sobre una cara para orientar la cara más amplia abajo."
       ],
       [
         "Piezas inclinadas: nervio de soporte",
@@ -116,24 +116,24 @@
       ],
       [
         "Comprobar antes de laminar",
-        "Usa Comprobar holgura, Comprobar impresión y Análisis de impresión capa por capa."
+        "Usa Comprobar holguras, Comprobar impresión y Análisis de impresión capa por capa."
       ]
     ],
     "checksTitle": "Herramientas de comprobación"
   },
   "sketch": {
     "title": "Guía rápida del modo boceto",
-    "subtitle": "Herramientas de dibujo, curvas Bézier, líneas auxiliares, imagen de referencia, SVG y atajos de boceto.",
+    "subtitle": "Herramientas de dibujo, curvas de Bézier, líneas de construcción, imagen de referencia, SVG y atajos de boceto.",
     "badge": "2D a 3D",
     "workflowTitle": "Del boceto 2D al sólido 3D",
     "workflow": [
       [
         "1. Iniciar un boceto",
-        "Elige Extruir, Revolución o Barrido, o haz clic en Boceto desde cara en una cara plana."
+        "Elige Extruir boceto, Revolucionar boceto o Boceto de barrido, o haz clic en Boceto desde cara en una cara plana."
       ],
       [
         "2. Dibujar y ajustar",
-        "Línea, Arco, Curva Bézier, Curva suave o formas de boceto. Línea auxiliar (6) y desde el centro (7)."
+        "Línea, Arco, Curva de Bézier, Curva suave o formas de boceto. Línea de construcción (6) y desde el centro (7)."
       ],
       [
         "3. Calcar o importar",
@@ -141,7 +141,7 @@
       ],
       [
         "4. Crear y editar cuando quieras",
-        "Finalizar boceto crea el sólido 3D. Haz doble clic en el cuerpo para volver a editar el boceto."
+        "Terminar boceto crea el sólido 3D. Haz doble clic en el cuerpo para volver a editar el boceto."
       ]
     ],
     "toolsTitle": "Herramientas de boceto",
@@ -153,7 +153,7 @@
   },
   "quickstart": {
     "title": "Inicio rápido y aula",
-    "subtitle": "Guía paso a paso para principiantes y escuelas: formas básicas, huecos, agrupar, alinear, STL/3MF y modo simple.",
+    "subtitle": "Guía paso a paso para principiantes y escuelas: formas básicas, orificios, agrupar, alinear, STL/3MF y modo sencillo.",
     "badge": "Inicio y aulas",
     "stepsTitle": "Primera pieza en 6 pasos",
     "steps": [
@@ -162,8 +162,8 @@
         "Arrastra una Caja o Cilindro a la placa. Ajusta con los tiradores o escribe milímetros exactos."
       ],
       [
-        "2. Hacer un hueco",
-        "Añade otra forma, pulsa H para convertirla en Hueco y colócala en su sitio."
+        "2. Hacer un orificio",
+        "Añade otra forma, pulsa H para convertirla en Orificio y colócala en su sitio."
       ],
       [
         "3. Alinear con precisión",
@@ -171,7 +171,7 @@
       ],
       [
         "4. Agrupar en un sólido",
-        "Pulsa Ctrl+G (Agrupar) para cortar el hueco. Haz doble clic para editar el grupo después."
+        "Pulsa Ctrl+G (Agrupar) para cortar el orificio. Haz doble clic para editar el grupo después."
       ],
       [
         "5. Redondear o añadir texto",
@@ -189,8 +189,8 @@
         "Los diseños quedan en tu navegador o como archivo .lyl; nada se sube a la nube."
       ],
       [
-        "Modo simple para alumnos jóvenes",
-        "En Ajustes → Apariencia: lista corta de formas, botones grandes y portada sin enlaces externos."
+        "Modo sencillo para alumnos jóvenes",
+        "En Ajustes → Aspecto: lista corta de formas, botones grandes y portada sin enlaces externos."
       ],
       [
         "Calculadora en cada campo",
@@ -209,14 +209,14 @@
     "title": "Referencia de tornillería y normas",
     "subtitle": "Medidas estándar integradas: tornillos DIN y arandelas, insertos térmicos, rodamientos, NEMA-17, puertos y Gridfinity.",
     "badge": "Normas",
-    "screwsTitle": "Agujeros métricos (DIN 912 / DIN 7991) y arandelas ISO 7089",
+    "screwsTitle": "Orificios métricos (DIN 912 / DIN 7991) y arandelas ISO 7089",
     "colSize": "Medida",
     "colClearance": "Paso Ø",
     "colCbHead": "Avellanado cil. Ø × prof.",
     "colCsHead": "Avellanado Ø (90°)",
     "colWasher": "Arandela ext. × grosor",
     "insertsTitle": "Insertos roscados térmicos",
-    "colInsertHole": "Agujero Ø",
+    "colInsertHole": "Orificio Ø",
     "colInsertDepth": "Prof. mín.",
     "colInsertWall": "Pared mín.",
     "bearingsTitle": "Rodamientos estándar y motores NEMA-17",
@@ -236,7 +236,7 @@
       ],
       [
         "Imanes Gridfinity",
-        "Ø 6 × 2 mm (13 mm del borde)",
+        "Ø 6 × 2 mm (a 13 mm del centro de la celda)",
         "Alojamientos de imán opcionales"
       ],
       [

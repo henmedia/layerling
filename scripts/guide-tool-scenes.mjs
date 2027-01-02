@@ -167,7 +167,7 @@ export const toolScenes = Object.fromEntries([
     (ctx) => make(ctx, "box", { width: 78, depth: 20, height: 10, color: GREEN }),
     (ctx, id) => ctx.mcp("flexi_joints", { ids: [id] }), { frame: 78 }),
   toolScene("jigsaw",
-    (ctx) => make(ctx, "heart", { width: 60, depth: 60, height: 5, rotation: 180, color: ORANGE }),
+    (ctx) => make(ctx, "heart", { width: 60, depth: 60, height: 5, color: ORANGE }),
     (ctx, id) => ctx.mcp("jigsaw_puzzle", { ids: [id], columns: 3, rows: 3, spread: 3 }), { face: "top", frame: 86 }),
   toolScene("supportRib",
     async (ctx) => {

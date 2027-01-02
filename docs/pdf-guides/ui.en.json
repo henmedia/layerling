@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D Printing & Clearances Guide",
-        "meta": "2 pages · Practice guide",
+        "meta": "1 page · Practice guide",
         "desc": "Built-in clearances for threads, hinges, dovetails, bearings and magnets, plus overhangs, teardrop holes and Print Check."
       },
       "sketch": {
         "title": "Sketch Mode Quick Guide",
-        "meta": "2–3 pages · 2D to 3D",
+        "meta": "2 pages · 2D to 3D",
         "desc": "Drawing tools, Bezier handles, construction lines, reference images, SVG import, Extrude / Revolve / Sweep and sketch shortcuts."
       },
       "quickstart": {
         "title": "Quick Start & Classroom Guide",
-        "meta": "2 pages · First part in 10 minutes",
+        "meta": "1 page · First part in 10 minutes",
         "desc": "Step-by-step introduction for beginners, schools and workshops: basic shapes, holes, grouping, aligning, STL/3MF export and Simple Mode."
       },
       "hardware": {
         "title": "Hardware & Standards Reference",
-        "meta": "3–4 pages · Caliper companion",
+        "meta": "2 pages · Caliper companion",
         "desc": "Built-in standard dimensions straight from the code: DIN screws & washers, heat-set inserts, bearings, NEMA-17 steppers, ports and Gridfinity."
       }
     }
@@ -155,10 +155,10 @@
     "colPort": "Port",
     "colPortSize": "Cutout W × H (mm)",
     "colPortProfile": "Profile",
-    "systemsTitle": "Modular grid standards (Gridfinity & Skadis)",
+    "systemsTitle": "Modular grid standards (Gridfinity & NEMA-17)",
     "systemsRows": [
       ["Gridfinity base grid", "42 × 42 mm · 1U height = 7 mm", "0.25 mm bin clearance · 0.95 mm default wall · 1.2 mm floor"],
-      ["Gridfinity magnets", "Ø 6 × 2 mm (13 mm from corner)", "Optional magnet holes in baseplates and bins"],
+      ["Gridfinity magnets", "Ø 6 × 2 mm (13 mm from the cell centre)", "Optional magnet holes in baseplates and bins"],
       ["NEMA-17 faceplate", "42.3 × 42.3 mm · 31 mm bolt pattern (M3)", "22 mm pilot boss · 5 mm D-shaft · body lengths 20 / 34 / 40 / 48 / 60 mm"]
     ]
   }

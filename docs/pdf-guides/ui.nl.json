@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-print- & speling-gids",
-        "meta": "2 pagina’s · Praktijkgids",
+        "meta": "1 pagina · Praktijkgids",
         "desc": "Ingebouwde spelingen voor schroefdraad, scharnieren, zwaluwstaarten, lagers en magneten."
       },
       "sketch": {
         "title": "Schetsmodus-snelgids",
-        "meta": "2–3 pagina’s · 2D naar 3D",
+        "meta": "2 pagina’s · 2D naar 3D",
         "desc": "Tekengereedschap, Bézier-handgrepen, hulplijnen, voorbeeldafbeelding, SVG-import en sneltoetsen."
       },
       "quickstart": {
         "title": "Snelstart & klaslokaalgids",
-        "meta": "2 pagina’s · Eerste onderdeel in 10 min",
+        "meta": "1 pagina · Eerste onderdeel in 10 min",
         "desc": "Stap-voor-stap start voor beginners en scholen: vormen, gaten, groeperen, uitlijnen, STL/3MF en Eenvoudige modus."
       },
       "hardware": {
         "title": "Normdelen- & matenreferentie",
-        "meta": "3–4 pagina’s · Voor de schuifmaat",
+        "meta": "2 pagina’s · Voor de schuifmaat",
         "desc": "Ingebouwde maten: DIN-schroeven en ringen, smeltmoeren, lagers, NEMA-17, poorten en Gridfinity."
       }
     }
@@ -100,7 +100,7 @@
       "dovetail": "Wordt aan alle zijden toegevoegd als Gat zodat het tegenstuk soepel schuift.",
       "gridfinity": "Standaard 0,25 mm bakspeling op 42 mm raster; wanddikte start op 0,95 mm.",
       "magnet": "Voegt 0,2 mm extra diepte en 1 mm lijmkuil toe; pas speling aan voor perspassing of lijmen.",
-      "overhang": "Vlakken steiler dan deze hoek worden gemarkeerd bij Printcontrole en Overhangen."
+      "overhang": "Vlakken steiler dan deze hoek worden gemarkeerd bij Print controleren en Overhangen."
     },
     "rules": [
       [
@@ -109,7 +109,7 @@
       ],
       [
         "Plat leggen & op bouwplaat",
-        "Druk op D om zwevende delen neer te zetten, of gebruik Plat op vlak leggen."
+        "Druk op D om zwevende delen neer te zetten, of gebruik Plat leggen op vlak."
       ],
       [
         "Schuine delen: steunrib",
@@ -117,7 +117,7 @@
       ],
       [
         "Controleren vóór het slicen",
-        "Gebruik Speling controleren, Printcontrole en Printanalyse laag voor laag."
+        "Gebruik Speling controleren, Print controleren en Printanalyse laag voor laag."
       ]
     ]
   },
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Schets starten",
-        "Kies Schets extruderen, Roteren of Langs pad, of klik op Schets vanaf vlak op een vlak."
+        "Kies Schets extruderen, Schets omwentelen of Schets langs pad, of klik op Schets van vlak op een vlak."
       ],
       [
         "2. Tekenen & verfijnen",
-        "Gebruik Lijn, Boog, Bézier-curve, Vloeiende curve of schetsvormen. Hulplijn (6) en vanuit midden (7)."
+        "Gebruik Lijn, Boog, Bézierkromme, Vloeiende kromme of schetsvormen. Hulplijn (6) en vanuit midden (7)."
       ],
       [
         "3. Overtekenen of SVG",
@@ -163,7 +163,7 @@
     "steps": [
       [
         "1. Basisvorm plaatsen",
-        "Sleep een Kubus of Cilinder op de bouwplaat en typ de exacte millimeters in de maatvakken."
+        "Sleep een Blok of Cilinder op de bouwplaat en typ de exacte millimeters in de maatvakken."
       ],
       [
         "2. Gat maken",
@@ -201,7 +201,7 @@
       ],
       [
         "Ingebouwde vangnetten",
-        "Automatische back-ups tijdens het werken en Printcontrole vóór het exporteren."
+        "Automatische back-ups tijdens het werken en Print controleren vóór het exporteren."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneten",
-        "Ø 6 × 2 mm (13 mm uit hoek)",
+        "Ø 6 × 2 mm (13 mm uit het midden van het vak)",
         "Optionele magneetgaten in grondplaten en bakjes"
       ],
       [

@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Panduan Cetakan 3D & Kelegaan",
-        "meta": "2 halaman · Panduan praktikal",
-        "desc": "Kelegaan terbina untuk benang, engsel, tanggam, galas dan magnet serta semakan cetakan."
+        "meta": "1 halaman · Panduan praktikal",
+        "desc": "Kelegaan terbina untuk benang, engsel, sambungan dovetail, galas dan magnet serta semakan cetakan."
       },
       "sketch": {
         "title": "Panduan Ringkas Mod Lakaran",
-        "meta": "2–3 halaman · 2D ke 3D",
-        "desc": "Alat lukisan, pemegang Bézier, garisan binaan, imej rujukan, import SVG dan pintasan lakaran."
+        "meta": "2 halaman · 2D ke 3D",
+        "desc": "Alat lukisan, pemegang Bézier, garisan pembinaan, imej rujukan, import SVG dan pintasan lakaran."
       },
       "quickstart": {
         "title": "Mula Pantas & Panduan Bilik Darjah",
-        "meta": "2 halaman · Bahagian pertama dalam 10 min",
+        "meta": "1 halaman · Bahagian pertama dalam 10 min",
         "desc": "Langkah demi langkah untuk pemula dan sekolah: bentuk asas, lubang, kumpul, jajar, eksport STL/3MF dan Mod Ringkas."
       },
       "hardware": {
         "title": "Rujukan Perkakasan & Piawaian",
-        "meta": "3–4 halaman · Rakan angkup",
+        "meta": "2 halaman · Rakan angkup",
         "desc": "Dimensi terbina: skru DIN dan sesendal, sisipan haba, galas, motor NEMA-17, port dan Gridfinity."
       }
     }
@@ -84,7 +84,7 @@
   },
   "3dprint": {
     "title": "Panduan Cetakan 3D & Kelegaan",
-    "subtitle": "Kelegaan terbina untuk benang, engsel, tanggam, galas dan magnet serta semakan cetakan.",
+    "subtitle": "Kelegaan terbina untuk benang, engsel, sambungan dovetail, galas dan magnet serta semakan cetakan.",
     "badge": "Panduan praktikal",
     "clearancesTitle": "Kelegaan & toleransi terbina",
     "colPart": "Ciri / bahagian",
@@ -100,7 +100,7 @@
       "dovetail": "Ditambah di semua sisi apabila jadi Lubang supaya pasangan meluncur lancar.",
       "gridfinity": "Kelegaan piawai 0.25 mm pada grid 42 mm; dinding asal 0.95 mm.",
       "magnet": "Tambah 0.2 mm kedalaman dan 1 mm telaga gam; laras kelegaan ikut keperluan.",
-      "overhang": "Muka lebih curam daripada sudut ini ditanda dalam Semakan Cetakan."
+      "overhang": "Muka lebih curam daripada sudut ini ditanda dalam Pemeriksaan cetakan."
     },
     "rules": [
       [
@@ -109,21 +109,21 @@
       ],
       [
         "Letak rata & jatuh ke plat",
-        "Tekan D untuk jatuhkan bahagian terapung atau guna Letak rata pada muka."
+        "Tekan D untuk jatuhkan bahagian terapung atau guna Baringkan pada permukaan."
       ],
       [
-        "Bahagian condong: rusuk sokongan",
-        "Pada 45°, rusuk sokongan nipis sudah memadai tanpa sokongan penuh."
+        "Bahagian condong: tulang rusuk sokongan",
+        "Pada 45°, tulang rusuk sokongan nipis sudah memadai tanpa sokongan penuh."
       ],
       [
         "Semak sebelum menghiris",
-        "Jalankan Semak kelegaan, Semakan cetakan dan Analisis cetakan lapis demi lapis."
+        "Jalankan Periksa kelegaan, Pemeriksaan cetakan dan Analisis cetakan lapis demi lapis."
       ]
     ]
   },
   "sketch": {
     "title": "Panduan Ringkas Mod Lakaran",
-    "subtitle": "Alat lukisan, pemegang Bézier, garisan binaan, imej rujukan, import SVG dan pintasan lakaran.",
+    "subtitle": "Alat lukisan, pemegang Bézier, garisan pembinaan, imej rujukan, import SVG dan pintasan lakaran.",
     "badge": "2D → 3D",
     "workflowTitle": "Dari lakaran 2D ke badan 3D",
     "toolsTitle": "Alat lakaran",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Mula lakaran",
-        "Pilih Extrude, Revolve atau Sweep, atau klik Lakaran dari muka pada muka rata."
+        "Pilih Ekstrusi lakaran, Putar lakaran atau Sapu lakaran, atau klik Lakar daripada permukaan pada muka rata."
       ],
       [
         "2. Lukis & perhalusi",
-        "Guna Garisan, Lengkok, Bézier, Lengkung lembut atau bentuk. Garisan binaan (6) & dari tengah (7)."
+        "Guna Garisan, Lengkok, Bézier, Lengkung licin atau bentuk. Garisan pembinaan (6) & dari tengah (7)."
       ],
       [
         "3. Surih gambar atau SVG",
@@ -147,7 +147,7 @@
       ],
       [
         "4. Bina & sunting bila-bila masa",
-        "Tamat lakaran bina badan 3D. Klik dua kali pada badan untuk ubah lakaran semula."
+        "Selesaikan lakaran bina badan 3D. Klik dua kali pada badan untuk ubah lakaran semula."
       ]
     ]
   },
@@ -171,11 +171,11 @@
       ],
       [
         "3. Jajar dengan tepat",
-        "Pilih kedua-duanya, tekan L (Jajar) dan klik titik tengah."
+        "Pilih kedua-duanya, tekan L (Jajarkan) dan klik titik tengah."
       ],
       [
         "4. Kumpul jadi satu pepejal",
-        "Tekan Ctrl+G (Kumpul) untuk memotong lubang. Klik dua kali untuk sunting semula."
+        "Tekan Ctrl+G (Kumpulkan) untuk memotong lubang. Klik dua kali untuk sunting semula."
       ],
       [
         "5. Bulatkan bucu atau tambah teks",
@@ -201,7 +201,7 @@
       ],
       [
         "Jaring keselamatan terbina",
-        "Sandaran automatik semasa bekerja dan Semakan cetakan sebelum eksport."
+        "Sandaran automatik semasa bekerja dan Pemeriksaan cetakan sebelum eksport."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Magnet Gridfinity",
-        "Ø 6 × 2 mm (13 mm dari bucu)",
+        "Ø 6 × 2 mm (13 mm dari pusat petak)",
         "Lubang magnet pilihan"
       ],
       [

@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-utskrift & spel-guide",
-        "meta": "2 sidor · Praktisk guide",
+        "meta": "1 sida · Praktisk guide",
         "desc": "Inbyggda spel för gängor, gångjärn, laxstjärtar, kullager och magneter samt utskriftskontroll."
       },
       "sketch": {
         "title": "Snabbguide för skissläge",
-        "meta": "2–3 sidor · 2D till 3D",
-        "desc": "Ritverktyg, Bézier-handtag, hjälplinjer, referensbild, SVG-import och skissgenvägar."
+        "meta": "2 sidor · 2D till 3D",
+        "desc": "Ritverktyg, Bézier-handtag, konstruktionslinjer, referensbild, SVG-import och skissgenvägar."
       },
       "quickstart": {
         "title": "Snabbstart & klassrumsguide",
-        "meta": "2 sidor · Första delen på 10 min",
+        "meta": "1 sida · Första delen på 10 min",
         "desc": "Steg för steg för nybörjare och skolor: grundformer, hål, gruppera, rikta in, STL/3MF och Enkelt läge."
       },
       "hardware": {
         "title": "Normdelar & måttreferens",
-        "meta": "3–4 sidor · För skjutmåttet",
+        "meta": "2 sidor · För skjutmåttet",
         "desc": "Inbyggda mått: DIN-skruvar och brickor, värmeisättningsmuttrar, lager, NEMA-17, portar och Gridfinity."
       }
     }
@@ -108,8 +108,8 @@
         "Runda horisontella hål sjunker ihop i toppen. Använd Dropphål (45°-tak) utan stöd."
       ],
       [
-        "Lägg platt & släpp på plattan",
-        "Tryck D för att släppa svävande delar, eller Lägg platt på yta."
+        "Lägg plant & släpp på plattan",
+        "Tryck D för att släppa svävande delar, eller Lägg plant på yta."
       ],
       [
         "Lutande delar: stödribba",
@@ -117,13 +117,13 @@
       ],
       [
         "Kontrollera före slicing",
-        "Kör Kontrollera spel, Utskriftskontroll och Utskriftsanalys lager för lager."
+        "Kör Kontrollera spelrum, Utskriftskontroll och Utskriftsanalys lager för lager."
       ]
     ]
   },
   "sketch": {
     "title": "Snabbguide för skissläge",
-    "subtitle": "Ritverktyg, Bézier-handtag, hjälplinjer, referensbild, SVG-import och skissgenvägar.",
+    "subtitle": "Ritverktyg, Bézier-handtag, konstruktionslinjer, referensbild, SVG-import och skissgenvägar.",
     "badge": "2D → 3D",
     "workflowTitle": "Från 2D-skiss till 3D-kropp",
     "toolsTitle": "Skissverktyg",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Starta en skiss",
-        "Välj Extrudera, Rotera eller Svep, eller klicka Skiss från yta på en plan yta."
+        "Välj Extrudera skiss, Rotera skiss eller Svep skiss, eller klicka Skiss från yta på en plan yta."
       ],
       [
         "2. Rita & finjustera",
-        "Linje, Båge, Bézier-kurva, Mjuk kurva eller skissformer. Hjälplinje (6) och från mitten (7)."
+        "Linje, Båge, Bézierkurva, Mjuk kurva eller skissformer. Konstruktionslinje (6) och från mitten (7)."
       ],
       [
         "3. Kalkera eller importera SVG",
@@ -147,7 +147,7 @@
       ],
       [
         "4. Bygg & ändra när som helst",
-        "Avsluta skiss skapar 3D-kroppen. Dubbelklicka på kroppen för att öppna skissen igen."
+        "Slutför skiss skapar 3D-kroppen. Dubbelklicka på kroppen för att öppna skissen igen."
       ]
     ]
   },
@@ -163,7 +163,7 @@
     "steps": [
       [
         "1. Placera en grundform",
-        "Dra in en Låda eller Cylinder på plattan och ange exakta millimeter."
+        "Dra in en Box eller Cylinder på plattan och ange exakta millimeter."
       ],
       [
         "2. Gör ett hål",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Runda kanter eller lägg till text",
-        "Tryck B (Avrundning) eller Shift+B (Fas), eller lägg till Text."
+        "Tryck B (Avrunda) eller Shift+B (Fasa), eller lägg till Text."
       ],
       [
         "6. Exportera för 3D-utskrift",
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneter",
-        "Ø 6 × 2 mm (13 mm från hörn)",
+        "Ø 6 × 2 mm (13 mm från rutans mitt)",
         "Valfria magnethål i basplattor och lådor"
       ],
       [

@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Poradnik druku 3D i luzów",
-        "meta": "2 strony · Praktyczny poradnik",
+        "meta": "1 strona · Praktyczny poradnik",
         "desc": "Wbudowane luzy dla gwintów, zawiasów, jaskółczych ogonów, łożysk i magnesów oraz kontrola druku."
       },
       "sketch": {
         "title": "Szybki przewodnik trybu szkicu",
-        "meta": "2–3 strony · 2D do 3D",
-        "desc": "Narzędzia rysowania, krzywe Béziera, linie pomocnicze, obraz wzorcowy, import SVG i skróty."
+        "meta": "2 strony · 2D do 3D",
+        "desc": "Narzędzia rysowania, krzywe Béziera, linie konstrukcyjne, obraz wzorcowy, import SVG i skróty."
       },
       "quickstart": {
         "title": "Szybki start i przewodnik szkolny",
-        "meta": "2 strony · Pierwsza część w 10 min",
+        "meta": "1 strona · Pierwsza część w 10 min",
         "desc": "Krok po kroku dla początkujących i szkół: kształty, otwory, grupowanie, wyrównanie, STL/3MF i tryb prosty."
       },
       "hardware": {
         "title": "Normy i wymiary osprzętu",
-        "meta": "3–4 strony · Do suwmiarki",
+        "meta": "2 strony · Do suwmiarki",
         "desc": "Wbudowane wymiary: śruby DIN i podkładki, wkładki gwintowane, łożyska, NEMA-17, porty i Gridfinity."
       }
     }
@@ -100,30 +100,30 @@
       "dovetail": "Dodawany z każdej strony po zmianie na Otwór, aby przeciwelement swobodnie się wsuwał.",
       "gridfinity": "Standardowy luz 0,25 mm na siatce 42 mm; domyślna ścianka 0,95 mm.",
       "magnet": "Dodaje 0,2 mm głębokości i 1 mm wgłębienia na klej; dopasuj luz do wcisku lub klejenia.",
-      "overhang": "Ścianki bardziej nachylone niż ten kąt są podświetlane w Kontroli druku."
+      "overhang": "Ścianki bardziej nachylone niż ten kąt są podświetlane w „Sprawdź wydruk”."
     },
     "rules": [
       [
-        "Otwory poziome: łezka",
-        "Okrągły otwór poziomy opada u góry. Użyj kształtu Łezka (daszek 45°) bez podpór."
+        "Otwory poziome: otwór łezkowy",
+        "Okrągły otwór poziomy opada u góry. Użyj kształtu Otwór łezkowy (daszek 45°) bez podpór."
       ],
       [
         "Połóż płasko i na stole",
-        "Naciśnij D, aby opuścić część na stół, lub użyj Połóż na ściance."
+        "Naciśnij D, aby opuścić część na stół, lub użyj Połóż płasko na ścianie."
       ],
       [
-        "Części pochylone: żebro wsporcze",
+        "Części pochylone: żebro podporowe",
         "Przy 45° cienkie żebro stabilizuje wydruk bez pełnych podpór."
       ],
       [
         "Sprawdź przed cięciem",
-        "Użyj Sprawdź luz, Kontrola druku oraz Analiza druku warstwa po warstwie."
+        "Użyj Sprawdź luzy, Sprawdź wydruk oraz Analiza wydruku warstwa po warstwie."
       ]
     ]
   },
   "sketch": {
     "title": "Szybki przewodnik trybu szkicu",
-    "subtitle": "Narzędzia rysowania, krzywe Béziera, linie pomocnicze, obraz wzorcowy, import SVG i skróty.",
+    "subtitle": "Narzędzia rysowania, krzywe Béziera, linie konstrukcyjne, obraz wzorcowy, import SVG i skróty.",
     "badge": "2D → 3D",
     "workflowTitle": "Od szkicu 2D do bryły 3D",
     "toolsTitle": "Narzędzia szkicu",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Rozpocznij szkic",
-        "Wybierz Wyciągnij, Obrót lub Przeciągnięcie albo kliknij Szkic ze ścianki."
+        "Wybierz Wyciągnij szkic, Obróć szkic lub Szkic po krzywych albo kliknij Szkic z powierzchni."
       ],
       [
         "2. Rysuj i dopracuj",
-        "Linia, Łuk, Krzywa Béziera, Gładka krzywa lub gotowe kształty. Linia pomocnicza (6) i od środka (7)."
+        "Linia, Łuk, Krzywa Béziera, Gładka krzywa lub gotowe kształty. Linia konstrukcyjna (6) i od środka (7)."
       ],
       [
         "3. Obrysuj lub wczytaj SVG",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Zaokrąglij lub dodaj tekst",
-        "Naciśnij B (Zaokrąglenie) lub Shift+B (Faza) albo dodaj Tekst z biblioteki."
+        "Naciśnij B (Zaokrąglenie) lub Shift+B (Fazowanie) albo dodaj Tekst z biblioteki."
       ],
       [
         "6. Eksportuj do druku 3D",
@@ -201,7 +201,7 @@
       ],
       [
         "Wbudowane zabezpieczenia",
-        "Automatyczne kopie w tle oraz Kontrola druku przed eksportem."
+        "Automatyczne kopie w tle oraz Sprawdź wydruk przed eksportem."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Magnesy Gridfinity",
-        "Ø 6 × 2 mm (13 mm od rogu)",
+        "Ø 6 × 2 mm (13 mm od środka pola)",
         "Opcjonalne gniazda na magnesy"
       ],
       [

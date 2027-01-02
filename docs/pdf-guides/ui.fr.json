@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guide impression 3D & jeux",
-        "meta": "2 pages · Guide pratique",
-        "desc": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus porte-à-faux et vérification."
+        "meta": "1 page · Guide pratique",
+        "desc": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus surplombs et vérification."
       },
       "sketch": {
         "title": "Guide rapide du mode esquisse",
-        "meta": "2–3 pages · 2D vers 3D",
+        "meta": "2 pages · 2D vers 3D",
         "desc": "Outils de dessin, poignées de Bézier, lignes de construction, image modèle, import SVG et raccourcis d’esquisse."
       },
       "quickstart": {
         "title": "Démarrage rapide & classe",
-        "meta": "2 pages · Première pièce en 10 min",
-        "desc": "Pas à pas pour débutants et écoles : formes de base, perçages, groupage, alignement, export STL/3MF et mode simple."
+        "meta": "1 page · Première pièce en 10 min",
+        "desc": "Pas à pas pour débutants et écoles : formes de base, trous, groupage, alignement, export STL/3MF et mode simple."
       },
       "hardware": {
         "title": "Référence visserie & normes",
-        "meta": "3–4 pages · Pour pied à coulisse",
+        "meta": "2 pages · Pour pied à coulisse",
         "desc": "Cotes intégrées : vis DIN et rondelles, inserts filetés, roulements, moteurs NEMA-17, ports et Gridfinity."
       }
     }
@@ -84,7 +84,7 @@
   },
   "3dprint": {
     "title": "Guide impression 3D & jeux",
-    "subtitle": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus porte-à-faux et vérification.",
+    "subtitle": "Jeux intégrés pour filetages, charnières, queues d’aronde, roulements et aimants, plus surplombs et vérification.",
     "badge": "Impression 3D",
     "clearancesTitle": "Jeux & tolérances intégrés",
     "colPart": "Fonction / pièce",
@@ -95,10 +95,10 @@
       "thread": "Jeu XY entre filetage mâle et femelle. 0,25 mm pour un ajustement serré, 0,5 mm sur imprimante plus ancienne.",
       "hinge": "Jeu autour de l’axe des charnières imprimées d’un bloc. 0,4 mm se libère proprement en FDM.",
       "bearing": "Jeu radial entre les bagues d’un roulement imprimé. Augmenter légèrement si les bagues collent.",
-      "dovetail": "Ajouté de chaque côté en mode Perçage pour que la pièce coulissante s’emboîte.",
+      "dovetail": "Ajouté de chaque côté en mode Trou pour que la pièce coulissante s’emboîte.",
       "gridfinity": "Jeu standard de 0,25 mm sur la grille 42 mm ; paroi par défaut 0,95 mm.",
       "magnet": "Ajoute 0,2 mm de profondeur et 1 mm de puits de colle ; ajuster le jeu selon le montage.",
-      "overhang": "Les faces plus inclinées que cet angle sont signalées dans Vérification d’impression."
+      "overhang": "Les faces plus inclinées que cet angle sont signalées dans Vérifier l’impression."
     },
     "rulesTitle": "Règles pratiques pour l’impression FDM",
     "rules": [
@@ -108,7 +108,7 @@
       ],
       [
         "Poser à plat & sur la plaque",
-        "Appuyez sur D pour poser un objet flottant, ou utilisez Poser à plat sur une face."
+        "Appuyez sur D pour poser un objet flottant, ou utilisez Poser à plat sur la face."
       ],
       [
         "Pièces inclinées : nervure de support",
@@ -116,7 +116,7 @@
       ],
       [
         "Vérifier avant le tranchage",
-        "Utilisez Vérifier le jeu, Vérification d’impression et Analyse d’impression couche par couche."
+        "Utilisez Vérifier le jeu, Vérifier l’impression et Analyse d’impression couche par couche."
       ]
     ],
     "checksTitle": "Outils de vérification intégrés"
@@ -129,15 +129,15 @@
     "workflow": [
       [
         "1. Démarrer une esquisse",
-        "Choisissez Extruder, Révolution ou Balayage, ou cliquez Esquisse depuis une face sur une face plane."
+        "Choisissez Extruder l’esquisse, Esquisse de révolution ou Esquisse le long d’un chemin, ou cliquez Esquisse depuis une face sur une face plane."
       ],
       [
         "2. Dessiner et affiner",
-        "Ligne, Arc, Courbe de Bézier, Courbe lisse ou formes d’esquisse. Ligne de construction (6) et depuis le milieu (7)."
+        "Ligne, Arc, Courbe de Bézier, Courbe douce ou formes d’esquisse. Ligne de construction (6) et depuis le milieu (7)."
       ],
       [
         "3. Calquer ou importer",
-        "Ajouter une image comme gabarit calibré ou Importer SVG à l’échelle 1:1."
+        "Ajouter une image comme gabarit calibré ou Importer un SVG à l’échelle 1:1."
       ],
       [
         "4. Construire et modifier",
@@ -153,17 +153,17 @@
   },
   "quickstart": {
     "title": "Démarrage rapide & classe",
-    "subtitle": "Pas à pas pour débutants et écoles : formes de base, perçages, groupage, alignement, export STL/3MF et mode simple.",
+    "subtitle": "Pas à pas pour débutants et écoles : formes de base, trous, groupage, alignement, export STL/3MF et mode simple.",
     "badge": "Débutants & écoles",
     "stepsTitle": "Première pièce en 6 étapes",
     "steps": [
       [
         "1. Placer une forme",
-        "Glissez un Pavé ou Cylindre sur le plateau. Ajustez avec les poignées ou saisissez les millimètres exacts."
+        "Glissez une Boîte ou un Cylindre sur le plateau. Ajustez avec les poignées ou saisissez les millimètres exacts."
       ],
       [
-        "2. Créer un perçage",
-        "Ajoutez une seconde forme, appuyez sur H pour la passer en Perçage et placez-la."
+        "2. Créer un trou",
+        "Ajoutez une seconde forme, appuyez sur H pour la passer en Trou et placez-la."
       ],
       [
         "3. Aligner avec précision",
@@ -171,7 +171,7 @@
       ],
       [
         "4. Grouper en un solide",
-        "Appuyez sur Ctrl+G (Grouper) : le perçage découpe la matière. Double-cliquez pour modifier ensuite."
+        "Appuyez sur Ctrl+G (Grouper) : le trou découpe la matière. Double-cliquez pour modifier ensuite."
       ],
       [
         "5. Arrondir ou ajouter du texte",
@@ -198,7 +198,7 @@
       ],
       [
         "Filets de sécurité intégrés",
-        "Sauvegardes automatiques en arrière-plan et Vérification d’impression avant l’export."
+        "Sauvegardes automatiques en arrière-plan et Vérifier l’impression avant l’export."
       ]
     ],
     "keysTitle": "Les 12 raccourcis de départ",
@@ -216,7 +216,7 @@
     "colCsHead": "Fraisage Ø (90°)",
     "colWasher": "Rondelle ext. × ép.",
     "insertsTitle": "Inserts filetés à chaud",
-    "colInsertHole": "Perçage Ø",
+    "colInsertHole": "Trou Ø",
     "colInsertDepth": "Prof. min.",
     "colInsertWall": "Paroi min.",
     "bearingsTitle": "Roulements standard & moteurs NEMA-17",
@@ -236,7 +236,7 @@
       ],
       [
         "Aimants Gridfinity",
-        "Ø 6 × 2 mm (13 mm du coin)",
+        "Ø 6 × 2 mm (13 mm du centre de la case)",
         "Logements d’aimants optionnels"
       ],
       [

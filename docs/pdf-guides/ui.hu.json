@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D nyomtatás és illesztések",
-        "meta": "2 oldal · Gyakorlati útmutató",
+        "meta": "1 oldal · Gyakorlati útmutató",
         "desc": "Beépített hézagok menetekhez, zsanérokhoz, fecskefarkakhoz, csapágyakhoz és mágnesekhez."
       },
       "sketch": {
         "title": "Vázlat mód gyorsútmutató",
-        "meta": "2–3 oldal · 2D-ből 3D",
+        "meta": "2 oldal · 2D-ből 3D",
         "desc": "Rajzeszközök, Bézier-fogantyúk, segédvonalak, mintakép, SVG import és gyorsbillentyűk."
       },
       "quickstart": {
         "title": "Gyors kezdés és iskolai útmutató",
-        "meta": "2 oldal · Első darab 10 perc alatt",
-        "desc": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód."
+        "meta": "1 oldal · Első darab 10 perc alatt",
+        "desc": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, lyukak, csoportosítás, igazítás, STL/3MF és Egyszerű mód."
       },
       "hardware": {
         "title": "Kötőelem- és szabványtáblázat",
-        "meta": "3–4 oldal · Tolómérő mellé",
+        "meta": "2 oldal · Tolómérő mellé",
         "desc": "Beépített méretek: DIN csavarok és alátétek, hőre olvasztható betétek, csapágyak, NEMA-17, csatlakozók és Gridfinity."
       }
     }
@@ -97,27 +97,27 @@
       "thread": "XY hézag külső és belső menet között. 0,25 mm szoros illesztéshez, 0,5 mm régebbi nyomtatókhoz.",
       "hinge": "Hézag a csap körül egyben nyomtatott zsanéroknál. 0,4 mm a legtöbb FDM nyomtatón szépen elválik.",
       "bearing": "Sugárirányú hézag a nyomtatott csapágy gyűrűi között. Növeld kissé, ha összeragadnak.",
-      "dovetail": "Kivágás módban minden oldalhoz hozzáadódik, hogy a párja könnyen becsússzon.",
+      "dovetail": "Lyuk módban minden oldalhoz hozzáadódik, hogy a párja könnyen becsússzon.",
       "gridfinity": "Alap 0,25 mm hézag a 42 mm-es rácson; alap falvastagság 0,95 mm.",
       "magnet": "0,2 mm extra mélységet és 1 mm ragasztóüreget ad; igazítsd a hézagot igény szerint.",
-      "overhang": "Ennél meredekebb felületeket jelöl ki a Nyomtatás ellenőrzése."
+      "overhang": "Ennél meredekebb felületeket jelöl ki a Nyomtathatóság ellenőrzése."
     },
     "rules": [
       [
         "Vízszintes furatok: csepp alak",
-        "A kerek vízszintes furat teteje belóg. Használj Csepp furatot (45°-os csúcs) támasz nélkül."
+        "A kerek vízszintes furat teteje belóg. Használj Csepp alakú lyukat (45°-os csúcs) támasz nélkül."
       ],
       [
         "Lapjára fektetés & tárgyasztalra ejtés",
-        "A D billentyű leteszi a lebegő elemeket, a Felületre fektetés pedig a legnagyobb síkot teszi alulra."
+        "A D billentyű leteszi a lebegő elemeket, a Lapra fektetés pedig a legnagyobb síkot teszi alulra."
       ],
       [
-        "Döntött alkatrészek: támaszborda",
-        "45°-nál sokszor elég egy vékony letörhető támaszborda teljes támasz helyett."
+        "Döntött alkatrészek: támasztóborda",
+        "45°-nál sokszor elég egy vékony letörhető támasztóborda teljes támasz helyett."
       ],
       [
         "Ellenőrzés szeletelés előtt",
-        "Használd a Hézag ellenőrzése, Nyomtatás ellenőrzése és Nyomtatáselemzés eszközöket."
+        "Használd a Hézag ellenőrzése, Nyomtathatóság ellenőrzése és Nyomtatáselemzés eszközöket."
       ]
     ]
   },
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Vázlat indítása",
-        "Válaszd a Kihúzás, Forgatás vagy Pálya mentén eszközt, vagy kattints a Vázlat felületről gombra."
+        "Válaszd a Vázlat kihúzása, a Vázlat forgatása vagy a Pálya menti kihúzás eszközt, vagy kattints a Vázlat lapból gombra."
       ],
       [
         "2. Rajzolás és finomítás",
-        "Vonal, Ív, Bézier-görbe, Lágy görbe vagy kész formák. Segédvonal (6) és középről (7)."
+        "Vonal, Ív, Bézier-görbe, Sima görbe vagy kész formák. Segédvonal (6) és középről (7)."
       ],
       [
         "3. Átrajzolás vagy SVG",
@@ -153,7 +153,7 @@
   },
   "quickstart": {
     "title": "Gyors kezdés és iskolai útmutató",
-    "subtitle": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, kivágás, csoportosítás, igazítás, STL/3MF és Egyszerű mód.",
+    "subtitle": "Lépésről lépésre kezdőknek és iskoláknak: alapformák, lyukak, csoportosítás, igazítás, STL/3MF és Egyszerű mód.",
     "badge": "Első darab 10 perc alatt",
     "stepsTitle": "Első alkatrész 6 lépésben",
     "classroomTitle": "Hasznos iskoláknak és kezdőknek",
@@ -163,11 +163,11 @@
     "steps": [
       [
         "1. Alapforma elhelyezése",
-        "Húzz egy Téglatestet vagy Hengert az asztalra, és írd be a pontos millimétereket."
+        "Húzz egy Dobozt vagy Hengert az asztalra, és írd be a pontos millimétereket."
       ],
       [
-        "2. Kivágás készítése",
-        "Adj hozzá egy másik formát, nyomd meg a H gombot (Kivágás), és mozgasd a helyére."
+        "2. Lyuk készítése",
+        "Adj hozzá egy másik formát, nyomd meg a H gombot (Lyuk), és mozgasd a helyére."
       ],
       [
         "3. Pontos igazítás",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Lekerekítés vagy szöveg",
-        "Nyomj B (Lekerekítés) vagy Shift+B (Letörés) billentyűt, vagy adj hozzá Szöveget."
+        "Nyomj B (Lekerekítés) vagy Shift+B (Élletörés) billentyűt, vagy adj hozzá Szöveget."
       ],
       [
         "6. Exportálás 3D nyomtatáshoz",
@@ -201,7 +201,7 @@
       ],
       [
         "Beépített biztonság",
-        "Automatikus mentések munka közben és Nyomtatás ellenőrzése export előtt."
+        "Automatikus mentések munka közben és Nyomtathatóság ellenőrzése export előtt."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity mágnesek",
-        "Ø 6 × 2 mm (13 mm saroktól)",
+        "Ø 6 × 2 mm (13 mm a cella közepétől)",
         "Opcionális mágnesfuratok"
       ],
       [

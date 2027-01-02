@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guia de impressão 3D e folgas",
-        "meta": "2 páginas · Guia prático",
+        "meta": "1 página · Guia prático",
         "desc": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímanes."
       },
       "sketch": {
         "title": "Guia rápido do modo esboço",
-        "meta": "2–3 páginas · 2D para 3D",
-        "desc": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem modelo, SVG e atalhos."
+        "meta": "2 páginas · 2D para 3D",
+        "desc": "Ferramentas de desenho, curvas de Bézier, linhas de construção, imagem modelo, SVG e atalhos."
       },
       "quickstart": {
         "title": "Início rápido e sala de aula",
-        "meta": "2 páginas · Primeira peça em 10 min",
+        "meta": "1 página · Primeira peça em 10 min",
         "desc": "Passo a passo para principiantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples."
       },
       "hardware": {
         "title": "Referência de ferragens e normas",
-        "meta": "3–4 páginas · Para paquímetro",
+        "meta": "2 páginas · Para paquímetro",
         "desc": "Medidas integradas: parafusos DIN e anilhas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity."
       }
     }
@@ -97,33 +97,33 @@
       "thread": "Folga XY entre rosca macho e fêmea. 0,25 mm para ajuste justo, 0,5 mm em impressoras mais antigas.",
       "hinge": "Folga em volta do pino em dobradiças impressas numa peça. 0,4 mm solta bem em FDM.",
       "bearing": "Folga radial entre anéis do rolamento impresso. Aumente ligeiramente se colarem.",
-      "dovetail": "Adicionada em cada lado ao passar para Orifício para o encaixe deslizar bem.",
+      "dovetail": "Adicionada em cada lado ao passar para Forma de corte para o encaixe deslizar bem.",
       "gridfinity": "Folga padrão de 0,25 mm na grelha de 42 mm; parede predefinida de 0,95 mm.",
       "magnet": "Adiciona 0,2 mm de profundidade e 1 mm de poço de cola; ajuste a folga conforme o encaixe.",
-      "overhang": "Faces mais inclinadas que este ângulo são assinaladas na Verificação de impressão."
+      "overhang": "Faces mais inclinadas que este ângulo são assinaladas em Verificar impressão."
     },
     "rules": [
       [
         "Furos horizontais: gota",
-        "Um furo redondo horizontal cede no topo. Use o furo em Gota (teto a 45°) sem suportes."
+        "Um furo redondo horizontal cede no topo. Use o Furo em forma de gota (teto a 45°) sem suportes."
       ],
       [
         "Assentar plano e na base",
-        "Prima D para pousar peças suspensas ou use Assentar numa face."
+        "Prima D para pousar peças suspensas ou use Assentar sobre uma face."
       ],
       [
-        "Peças inclinadas: nervura de apoio",
+        "Peças inclinadas: nervura de suporte",
         "A 45°, uma fina nervura destacável estabiliza a peça sem suportes completos."
       ],
       [
         "Verifique antes de fatiar",
-        "Use Verificar folga, Verificar impressão e Análise de impressão camada a camada."
+        "Use Verificar folgas, Verificar impressão e Análise de impressão camada a camada."
       ]
     ]
   },
   "sketch": {
     "title": "Guia rápido do modo esboço",
-    "subtitle": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem modelo, SVG e atalhos.",
+    "subtitle": "Ferramentas de desenho, curvas de Bézier, linhas de construção, imagem modelo, SVG e atalhos.",
     "badge": "2D → 3D",
     "workflowTitle": "Do esboço 2D ao sólido 3D",
     "toolsTitle": "Ferramentas de esboço",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Iniciar um esboço",
-        "Escolha Extrudir, Revolução ou Varrimento, ou clique em Esboço a partir de face."
+        "Escolha Extrusão do esboço, Revolução do esboço ou Varrimento do esboço, ou clique em Esboço a partir da face."
       ],
       [
         "2. Desenhar e refinar",
-        "Linha, Arco, Curva Bézier, Curva suave ou formas. Linha auxiliar (6) e a partir do centro (7)."
+        "Linha, Arco, Curva de Bézier, Curva suave ou formas. Linha de construção (6) e a partir do centro (7)."
       ],
       [
         "3. Decalcar ou importar SVG",
@@ -163,11 +163,11 @@
     "steps": [
       [
         "1. Colocar uma forma",
-        "Arraste uma Caixa ou Cilindro para a base e digite os milímetros exatos."
+        "Arraste um Bloco ou Cilindro para a base e digite os milímetros exatos."
       ],
       [
-        "2. Criar um orifício",
-        "Adicione outra forma, prima H (Orifício) e posicione onde quer cortar."
+        "2. Criar um furo",
+        "Adicione outra forma, prima H (Forma de corte) e posicione onde quer cortar."
       ],
       [
         "3. Alinhar com precisão",
@@ -175,11 +175,11 @@
       ],
       [
         "4. Agrupar num sólido",
-        "Prima Ctrl+G (Agrupar) para cortar o orifício. Duplo clique para editar depois."
+        "Prima Ctrl+G (Agrupar) para cortar o furo. Duplo clique para editar depois."
       ],
       [
         "5. Arredondar ou juntar texto",
-        "Prima B (Boleado) ou Shift+B (Chanfro), ou adicione Texto da biblioteca."
+        "Prima B (Arredondar) ou Shift+B (Chanfrar), ou adicione Texto da biblioteca."
       ],
       [
         "6. Exportar para impressão 3D",
@@ -201,7 +201,7 @@
       ],
       [
         "Segurança integrada",
-        "Cópias automáticas enquanto trabalha e Verificação de impressão antes de exportar."
+        "Cópias automáticas enquanto trabalha e Verificar impressão antes de exportar."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Ímanes Gridfinity",
-        "Ø 6 × 2 mm (13 mm do canto)",
+        "Ø 6 × 2 mm (13 mm do centro da célula)",
         "Alojamentos opcionais para ímanes"
       ],
       [

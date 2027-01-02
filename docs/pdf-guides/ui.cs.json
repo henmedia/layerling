@@ -26,33 +26,33 @@
       "cheatsheet": {
         "title": "Tahák zkratek a myši",
         "meta": "2 strany · Karta na stůl",
-        "desc": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy skici na jednom oboustranném listu."
+        "desc": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy náčrtu na jednom oboustranném listu."
       },
       "3dprint": {
         "title": "Průvodce 3D tiskem a vůlemi",
-        "meta": "2 strany · Praktický průvodce",
+        "meta": "1 strana · Praktický průvodce",
         "desc": "Vestavěné vůle pro závity, panty, rybiny, ložiska a magnety plus převisy a kontrola tisku."
       },
       "sketch": {
-        "title": "Rychlý průvodce režimem skici",
-        "meta": "2–3 strany · 2D do 3D",
-        "desc": "Kreslicí nástroje, Bézierovy křivky, pomocné čáry, předloha, import SVG a zkratky."
+        "title": "Rychlý průvodce režimem náčrtu",
+        "meta": "2 strany · 2D do 3D",
+        "desc": "Kreslicí nástroje, Bézierovy křivky, konstrukční čáry, předloha, import SVG a zkratky."
       },
       "quickstart": {
         "title": "Rychlý start a školní průvodce",
-        "meta": "2 strany · První díl za 10 min",
-        "desc": "Krok za krokem pro začátečníky a školy: základní tvary, otvory, seskupení, zarovnání, STL/3MF a Jednoduchý režim."
+        "meta": "1 strana · První díl za 10 min",
+        "desc": "Krok za krokem pro začátečníky a školy: základní tvary, výřezy, sloučení, zarovnání, STL/3MF a Jednoduchý režim."
       },
       "hardware": {
         "title": "Přehled spojovacího materiálu a norem",
-        "meta": "3–4 strany · K posuvce",
+        "meta": "2 strany · K posuvce",
         "desc": "Vestavěné rozměry: šrouby DIN a podložky, tavné vložky, ložiska, NEMA-17, konektory a Gridfinity."
       }
     }
   },
   "cheatsheet": {
     "title": "Tahák zkratek a myši",
-    "subtitle": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy skici na jednom oboustranném listu.",
+    "subtitle": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy náčrtu na jednom oboustranném listu.",
     "badge": "Karta na stůl",
     "mouseTitle": "Myš, kolečko a číselná pole",
     "mouseRows": [
@@ -97,10 +97,10 @@
       "thread": "XY vůle mezi vnějším a vnitřním závitem. 0,25 mm pro těsné lícování, 0,5 mm na starších tiskárnách.",
       "hinge": "Vůle kolem čepu u pantů tištěných v jednom kuse. 0,4 mm se na většině FDM tiskáren uvolní.",
       "bearing": "Radiální vůle mezi kroužky tištěného ložiska. Mírně zvyšte, pokud se kroužky spečou.",
-      "dovetail": "Přičítá se ze všech stran při přepnutí na Otvor, aby protikus hladce zasunul.",
+      "dovetail": "Přičítá se ze všech stran při přepnutí na Výřez, aby protikus hladce zasunul.",
       "gridfinity": "Standardní vůle 0,25 mm v rastru 42 mm; výchozí stěna 0,95 mm.",
       "magnet": "Přidává 0,2 mm hloubky a 1 mm jamku na lepidlo; upravte vůli dle zalisování nebo lepení.",
-      "overhang": "Plochy strmější než tento úhel zvýrazní Kontrola tisku a Převisy."
+      "overhang": "Plochy strmější než tento úhel zvýrazní Zkontrolovat tisk a Převisy."
     },
     "rules": [
       [
@@ -117,43 +117,43 @@
       ],
       [
         "Zkontrolovat před slicováním",
-        "Spusťte Zkontrolovat vůli, Kontrola tisku a Analýza tisku vrstvu po vrstvě."
+        "Spusťte Zkontrolovat vůli, Zkontrolovat tisk a Analýza tisku vrstvu po vrstvě."
       ]
     ]
   },
   "sketch": {
-    "title": "Rychlý průvodce režimem skici",
-    "subtitle": "Kreslicí nástroje, Bézierovy křivky, pomocné čáry, předloha, import SVG a zkratky.",
+    "title": "Rychlý průvodce režimem náčrtu",
+    "subtitle": "Kreslicí nástroje, Bézierovy křivky, konstrukční čáry, předloha, import SVG a zkratky.",
     "badge": "2D → 3D",
-    "workflowTitle": "Od 2D skici k 3D tělesu",
-    "toolsTitle": "Nástroje skici",
-    "shortcutsTitle": "Důležité zkratky skici",
+    "workflowTitle": "Od 2D náčrtu k 3D tělesu",
+    "toolsTitle": "Nástroje náčrtu",
+    "shortcutsTitle": "Důležité zkratky náčrtu",
     "colTool": "Nástroj",
     "colDesc": "Co dělá",
     "colKeys": "Klávesy",
     "colAction": "Akce",
     "workflow": [
       [
-        "1. Začít skicu",
-        "Zvolte Vysunout, Otočit nebo Táhnout po křivce, nebo klikněte Skica z plochy."
+        "1. Začít náčrt",
+        "Zvolte Vysunout náčrt, Rotovat profil náčrtu nebo Náčrt podél dráhy, nebo klikněte Náčrt z plochy."
       ],
       [
         "2. Kreslit a upravit",
-        "Čára, Oblouk, Bézierova křivka, Hladká křivka nebo tvary. Pomocná čára (6) a ze středu (7)."
+        "Úsečka, Oblouk, Bézierova křivka, Hladká křivka nebo tvary. Konstrukční čára (6) a od středu (7)."
       ],
       [
         "3. Obkreslit nebo vložit SVG",
-        "Přidejte kalibrovaný obrázek pod skicu nebo Importujte SVG v měřítku 1:1."
+        "Přidejte kalibrovaný obrázek pod náčrt nebo Importujte SVG v měřítku 1:1."
       ],
       [
         "4. Vytvořit a kdykoli upravit",
-        "Dokončit skicu vytvoří 3D těleso. Dvojklik na těleso skicu kdykoli znovu otevře."
+        "Dokončit náčrt vytvoří 3D těleso. Dvojklik na těleso náčrt kdykoli znovu otevře."
       ]
     ]
   },
   "quickstart": {
     "title": "Rychlý start a školní průvodce",
-    "subtitle": "Krok za krokem pro začátečníky a školy: základní tvary, otvory, seskupení, zarovnání, STL/3MF a Jednoduchý režim.",
+    "subtitle": "Krok za krokem pro začátečníky a školy: základní tvary, výřezy, sloučení, zarovnání, STL/3MF a Jednoduchý režim.",
     "badge": "První díl za 10 min",
     "stepsTitle": "První díl v 6 krocích",
     "classroomTitle": "Užitečné pro školy a začátečníky",
@@ -166,16 +166,16 @@
         "Přetáhněte Kvádr nebo Válec na podložku a zadejte přesné milimetry."
       ],
       [
-        "2. Vytvořit otvor",
-        "Přidejte druhý tvar, stiskněte H (Otvor) a umístěte jej na správné místo."
+        "2. Vytvořit výřez",
+        "Přidejte druhý tvar, stiskněte H (Výřez) a umístěte jej na správné místo."
       ],
       [
         "3. Přesně zarovnat",
         "Označte oba tvary, stiskněte L (Zarovnat) a klikněte na středové body."
       ],
       [
-        "4. Seskupit do tělesa",
-        "Stiskněte Ctrl+G (Seskupit) k vyříznutí otvoru. Dvojklik skupinu kdykoli otevře."
+        "4. Sloučit do tělesa",
+        "Stiskněte Ctrl+G (Sloučit) k odečtení výřezu. Dvojklik skupinu kdykoli otevře."
       ],
       [
         "5. Zaoblit nebo přidat text",
@@ -201,7 +201,7 @@
       ],
       [
         "Vestavěné pojistky",
-        "Automatické zálohy během práce a Kontrola tisku před exportem."
+        "Automatické zálohy během práce a Zkontrolovat tisk před exportem."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Magnety Gridfinity",
-        "Ø 6 × 2 mm (13 mm od rohu)",
+        "Ø 6 × 2 mm (13 mm od středu pole)",
         "Volitelné otvory pro magnety"
       ],
       [

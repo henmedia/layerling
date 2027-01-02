@@ -87,9 +87,9 @@ describe("brandLogo", () => {
     }
   });
 
-  it("applies the same date rule in logos.html and support.html inline scripts", () => {
+  it("applies the same date rule in logos.html, support.html and pdfs.html inline scripts", () => {
     const publicDir = path.resolve(process.cwd(), "apps/web/public");
-    for (const page of ["logos.html", "support.html"]) {
+    for (const page of ["logos.html", "support.html", "pdfs.html"]) {
       const html = fs.readFileSync(path.join(publicDir, page), "utf8");
       for (const { label, date, expected } of DATE_CASES) {
         const dom = new JSDOM(html, {

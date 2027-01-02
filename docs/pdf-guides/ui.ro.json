@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Ghid printare 3D și toleranțe",
-        "meta": "2 pagini · Ghid practic",
+        "meta": "1 pagină · Ghid practic",
         "desc": "Jocuri integrate pentru filete, balamale, cozi de rândunică, rulmenți și magneți."
       },
       "sketch": {
         "title": "Ghid rapid modul schiță",
-        "meta": "2–3 pagini · 2D la 3D",
-        "desc": "Instrumente de desen, curbe Bézier, linii ajutătoare, imagine de fundal, import SVG și scurtături."
+        "meta": "2 pagini · 2D la 3D",
+        "desc": "Instrumente de desen, curbe Bézier, linii de construcție, imagine de fundal, import SVG și scurtături."
       },
       "quickstart": {
         "title": "Start rapid și ghid școlar",
-        "meta": "2 pagini · Prima piesă în 10 min",
-        "desc": "Pas cu pas pentru începători și școli: forme de bază, decupări, grupare, aliniere, STL/3MF și Mod simplu."
+        "meta": "1 pagină · Prima piesă în 10 min",
+        "desc": "Pas cu pas pentru începători și școli: forme de bază, găuri, grupare, aliniere, STL/3MF și Mod simplu."
       },
       "hardware": {
         "title": "Referință organe de asamblare & norme",
-        "meta": "3–4 pagini · Pentru șubler",
+        "meta": "2 pagini · Pentru șubler",
         "desc": "Dimensiuni integrate: șuruburi DIN și șaibe, inserții filetate, rulmenți, NEMA-17, porturi și Gridfinity."
       }
     }
@@ -97,19 +97,19 @@
       "thread": "Joc XY între filetul exterior și interior. 0,25 mm pentru potrivire strânsă, 0,5 mm pe imprimante mai vechi.",
       "hinge": "Joc în jurul axului la balamalele printate dintr-o bucată. 0,4 mm se eliberează curat pe FDM.",
       "bearing": "Joc radial între inelele rulmentului printat. Mărește ușor dacă se lipesc.",
-      "dovetail": "Se adaugă pe fiecare latură ca Decupare ca piesa pereche să culiseze ușor.",
+      "dovetail": "Se adaugă pe fiecare latură ca Gaură ca piesa pereche să culiseze ușor.",
       "gridfinity": "Joc standard 0,25 mm pe grila de 42 mm; perete implicit 0,95 mm.",
       "magnet": "Adaugă 0,2 mm adâncime și 1 mm lăcaș pentru adeziv; ajustează jocul după nevoie.",
-      "overhang": "Fețele mai înclinate decât acest unghi sunt marcate în Verificare printare."
+      "overhang": "Fețele mai înclinate decât acest unghi sunt marcate în Verificare la printare."
     },
     "rules": [
       [
         "Găuri orizontale: picătură",
-        "O gaură rotundă orizontală se lasă sus. Folosește forma Picătură (vârf 45°) fără suporturi."
+        "O gaură rotundă orizontală se lasă sus. Folosește forma Gaură în formă de picătură (vârf 45°) fără suporturi."
       ],
       [
         "Așază plat și pe placă",
-        "Apasă D pentru a coborî piesele plutitoare sau folosește Așază pe față."
+        "Apasă D pentru a coborî piesele plutitoare sau folosește Așază plat pe față."
       ],
       [
         "Piese înclinate: nervură de sprijin",
@@ -117,13 +117,13 @@
       ],
       [
         "Verifică înainte de slicer",
-        "Rulează Verifică jocul, Verificare printare și Analiză printare strat cu strat."
+        "Rulează Verifică jocul, Verificare la printare și Analiză la printare strat cu strat."
       ]
     ]
   },
   "sketch": {
     "title": "Ghid rapid modul schiță",
-    "subtitle": "Instrumente de desen, curbe Bézier, linii ajutătoare, imagine de fundal, import SVG și scurtături.",
+    "subtitle": "Instrumente de desen, curbe Bézier, linii de construcție, imagine de fundal, import SVG și scurtături.",
     "badge": "2D → 3D",
     "workflowTitle": "De la schiță 2D la corp 3D",
     "toolsTitle": "Instrumente de schiță",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Pornește o schiță",
-        "Alege Extrudare, Revoluție sau Măturare, ori apasă Schiță din față pe o față plană."
+        "Alege Extrudează schița, Rotește schița sau Schiță de baleiere, ori apasă Schiță din față pe o față plană."
       ],
       [
         "2. Desenează și ajustează",
-        "Linie, Arc, Curbă Bézier, Curbă lină sau forme. Linie ajutătoare (6) și din centru (7)."
+        "Linie, Arc, Curbă Bézier, Curbă netedă sau forme. Linie de construcție (6) și din centru (7)."
       ],
       [
         "3. Calchează sau importă SVG",
@@ -147,13 +147,13 @@
       ],
       [
         "4. Construiește și modifică oricând",
-        "Finalizează schița creează corpul 3D. Dublu clic pe corp redeschide schița."
+        "Termină schița creează corpul 3D. Dublu clic pe corp redeschide schița."
       ]
     ]
   },
   "quickstart": {
     "title": "Start rapid și ghid școlar",
-    "subtitle": "Pas cu pas pentru începători și școli: forme de bază, decupări, grupare, aliniere, STL/3MF și Mod simplu.",
+    "subtitle": "Pas cu pas pentru începători și școli: forme de bază, găuri, grupare, aliniere, STL/3MF și Mod simplu.",
     "badge": "Prima piesă în 10 min",
     "stepsTitle": "Prima piesă în 6 pași",
     "classroomTitle": "Util pentru școli și începători",
@@ -166,20 +166,20 @@
         "Trage o Cutie sau un Cilindru pe placă și scrie milimetrii exacți."
       ],
       [
-        "2. Creează o decupare",
-        "Adaugă a doua formă, apasă H (Decupare) și mut-o unde dorești gaura."
+        "2. Creează o gaură",
+        "Adaugă a doua formă, apasă H (Gaură) și mut-o unde dorești gaura."
       ],
       [
         "3. Aliniază precis",
-        "Selectează ambele forme, apasă L (Aliniere) și apasă punctele centrale."
+        "Selectează ambele forme, apasă L (Aliniază) și apasă punctele centrale."
       ],
       [
         "4. Grupează într-un corp",
-        "Apasă Ctrl+G (Grupare) pentru a decupa. Dublu clic redeschide grupul ulterior."
+        "Apasă Ctrl+G (Grupează) pentru a decupa. Dublu clic redeschide grupul ulterior."
       ],
       [
         "5. Rotunjește sau adaugă text",
-        "Apasă B (Racordare) sau Shift+B (Teșire), ori adaugă Text din bibliotecă."
+        "Apasă B (Rotunjire) sau Shift+B (Teșitură), ori adaugă Text din bibliotecă."
       ],
       [
         "6. Exportă pentru printare 3D",
@@ -201,7 +201,7 @@
       ],
       [
         "Plase de siguranță integrate",
-        "Copii automate în fundal și Verificare printare înainte de export."
+        "Copii automate în fundal și Verificare la printare înainte de export."
       ]
     ]
   },
@@ -236,7 +236,7 @@
       ],
       [
         "Magneți Gridfinity",
-        "Ø 6 × 2 mm (13 mm din colț)",
+        "Ø 6 × 2 mm (13 mm de la centrul celulei)",
         "Găuri opționale pentru magneți"
       ],
       [
