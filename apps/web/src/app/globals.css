@@ -8556,7 +8556,7 @@ html[data-theme="dark"] .sketch-revolve-preview-reset:focus-visible {
 
 .sketch-shape-options .unit {
   margin-left: -4px;
-  color: #988672;
+  color: #6b5a48;
   font-size: 12px;
 }
 
@@ -8743,9 +8743,13 @@ html[data-theme="dark"] .sketch-shape-options .unit {
 .sketch-stroke-note {
   display: block;
   margin-top: 4px;
-  color: #7a6e60;
+  color: #685c4f;
   font-size: 11px;
   line-height: 1.35;
+}
+
+html[data-theme="dark"] .sketch-stroke-note {
+  color: #c7b49e;
 }
 
 .sketch-segments path {

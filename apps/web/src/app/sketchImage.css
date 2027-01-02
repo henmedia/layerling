@@ -254,8 +254,12 @@ html[data-theme="dark"] .sketch-image-hint {
 
 .sketch-image-range-row span {
   min-width: 26px;
-  color: #988672;
+  color: #6b5a48;
   font-size: 12px;
+}
+
+html[data-theme="dark"] .sketch-image-range-row span {
+  color: #c7b49e;
 }
 
 .sketch-image-range-row.has-step-buttons .range-value-stepper {
