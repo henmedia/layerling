@@ -27791,7 +27791,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "create_shape") {
-        mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ"]);
+        mcpCheckFiniteNumbers(params, ["width", "depth", "height", "size", "x", "z", "elevation", "rotation", "rotationX", "rotationZ", "threadStartAngle", "gridfinityMagnetDiameter", "gridfinityMagnetHeight", "gridfinityMagnetGap", "screwHoleBridge"]);
         checkShapeSettingWords(params);
         if (params.kind !== undefined && params.kind !== null && (typeof params.kind !== "string" || !params.kind.trim())) throw new Error("kind must be a shape kind");
         const rawKind = mcpString(params.kind, "box");
@@ -28367,7 +28367,7 @@ export function LayerlingEditor({
           }
         }
         const patch: ShapeUpdatePatch = {};
-        mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ"]);
+        mcpCheckFiniteNumbers(params, ["x", "z", "elevation", "width", "depth", "height", "size", "rotation", "rotationX", "rotationZ", "threadStartAngle", "gridfinityMagnetDiameter", "gridfinityMagnetHeight", "gridfinityMagnetGap", "screwHoleBridge"]);
         checkShapeSettingWords(params);
         const rotationWasRequested = [params.rotation, params.rotationX, params.rotationZ].some(
           (value) => typeof value === "number" && Number.isFinite(value),
