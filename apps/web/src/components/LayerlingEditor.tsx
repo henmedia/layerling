@@ -30574,7 +30574,7 @@ export function LayerlingEditor({
           const mimeType = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", bmp: "image/bmp" }[extension];
           if (!mimeType) throw new Error("fileName must end in .png, .jpg, .jpeg, .webp, .gif or .bmp");
           if (params.width !== undefined && !(finite(params.width) && params.width >= 1 && params.width <= 2000)) throw new Error("width must be 1 to 2000 mm");
-          let bytes: Uint8Array;
+          let bytes: Uint8Array<ArrayBuffer>;
           try {
             bytes = Uint8Array.from(atob(params.base64.replace(/\s+/g, "")), (char) => char.charCodeAt(0));
           } catch {
