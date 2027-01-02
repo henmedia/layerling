@@ -751,6 +751,12 @@ Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa.
 
 Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
 
+### Jak wzmocnić cienki trzpień albo otwór na śrubę?
+
+Cienki trzpień często odłamuje się w miejscu, gdzie styka się z częścią, ponieważ ścianki slicera tam się kończą i dalej idzie tylko wypełnienie. Pomagają bardzo wąskie szczeliny wewnątrz części: slicer układa wokół nich dodatkowe ścianki, a z zewnątrz nic nie widać. Dla trzpienia dodaj dwa kształty {{ui:shape.box}} o grubości 0,3 mm, skrzyżuj je w środku trzpienia i pozwól im sięgać około 10 mm w górę w głąb trzpienia i tyle samo w dół w głąb części. Zmień oba na otwory i zgrupuj je z trzpieniem oraz częścią. Wokół otworu na śrubę umieść {{ui:shape.tube}} ze ścianką 0,3 mm, zmień na otwór i również zgrupuj. Zostaw około 0,8 mm materiału między szczeliną a zewnętrzną stroną lub otworem na śrubę, czyli dwie ścieżki z dyszy 0,4 mm. Szczeliny muszą pozostać zamknięte w środku: zakończ je co najmniej 1 mm przed każdą ścianą, ponieważ rura przechodząca na wylot wytnie z części luźną tuleję. To, jak szeroka musi być szczelina, zależy od slicera i dyszy, więc najpierw sprawdź podgląd warstw. Jeśli nie pojawią się tam dodatkowe ścianki, poszerz nieco szczeliny.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
 ### Dlaczego narzędzie form ostrzega przed podcięciami i co mogę zrobić?
 
 Podcięcie to miejsce, w którym model jest szerszy powyżej linii podziału niż poniżej, więc sztywny odlew nie wyjdzie ze sztywnej formy. {{ui:editor.tool.mold}} zaznacza podcięcia na czerwono, a {{ui:mold.direction.auto}} wybiera kierunek otwierania z najmniejszym podcięciem (można też swobodnie pochylić kierunek przez {{ui:mold.direction.free}}). Jeśli {{ui:mold.kind.twoPart}} nadal się klinuje, przesuń {{ui:mold.parting}} w najszersze miejsce, obróć model, przełącz na {{ui:mold.pieces.four}} przy wgłębieniach ze wszystkich stron lub wybierz elastyczną formę silikonową ({{ui:mold.kind.box}} albo {{ui:mold.kind.skin}}).

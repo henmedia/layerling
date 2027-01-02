@@ -751,6 +751,12 @@ Et vannrett hull må bygges med bro over toppen, og der henger filamentet ned. E
 
 Mer: [Dråpeformet hull](chapter:threads-and-mechanics#teardrop-hole)
 
+### Hvordan gjør jeg en tynn pinne eller et skruehull sterkere?
+
+En tynn pinne brekker ofte der den møter delen, fordi veggene fra sliceren slutter der og bare fyllet går videre. Svært smale spalter inne i delen hjelper: sliceren legger ekstra vegger rundt dem, og utenfra synes ingenting. Til en pinne legger du til to {{ui:shape.box}}-former som er 0,3 mm tykke, krysser dem midt i pinnen og lar dem nå omtrent 10 mm opp i pinnen og like langt ned i delen. Gjør begge til hull og grupper dem med pinnen og delen. Rundt et skruehull setter du et {{ui:shape.tube}} med en vegg på 0,3 mm, gjør det til et hull og grupperer det også. La det stå igjen omtrent 0,8 mm materiale mellom en spalte og utsiden eller skruehullet, det er to linjer med en 0,4 mm dyse. Spaltene må forbli lukket inni: la dem slutte minst 1 mm før hver flate, for et rør som går helt gjennom, skjærer en løs hylse ut av delen. Hvor bred en spalte må være, kommer an på sliceren og dysen, så se på lagforhåndsvisningen først. Dukker det ikke opp ekstra vegger der, gjør du spaltene litt bredere.
+
+Mer: [Gruppering](chapter:solids-and-holes#gruppering)
+
 ### Hvorfor advarer støpeformverktøyet om underskjæringer, og hva kan jeg gjøre?
 
 En underskjæring er et sted der modellen er bredere over skillelinjen enn under den, slik at en stiv avstøpning ikke kommer ut av en stiv form. {{ui:editor.tool.mold}} farger underskjæringer røde på modellen, og {{ui:mold.direction.auto}} velger åpningsretningen med minst underskjæring (du kan også vippe fritt med {{ui:mold.direction.free}}). Hvis en {{ui:mold.kind.twoPart}} fortsatt låser, flytt {{ui:mold.parting}} til den bredeste linjen, snu modellen, bytt til {{ui:mold.pieces.four}} ved fordypninger på alle sider, eller velg en fleksibel silikonform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).

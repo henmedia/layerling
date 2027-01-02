@@ -751,6 +751,12 @@ Een liggend gat moet bovenaan overbrugd worden, en daar zakt het filament door. 
 
 Meer hierover: [Druppelgat](chapter:threads-and-mechanics#druppelgat)
 
+### Hoe maak ik een dunne pen of een schroefgat sterker?
+
+Een dunne pen breekt vaak af waar hij op het onderdeel aansluit, omdat de wanden van de slicer daar ophouden en alleen de vulling doorloopt. Heel smalle sleuven binnen in het onderdeel helpen: de slicer legt er extra wanden omheen, en van buiten zie je niets. Voeg voor een pen twee vormen {{ui:shape.box}} van 0,3 mm dik toe, kruis ze in het midden van de pen en laat ze ongeveer 10 mm omhoog in de pen en even ver omlaag in het onderdeel doorlopen. Maak van beide een gat en groepeer ze met de pen en het onderdeel. Zet rond een schroefgat een {{ui:shape.tube}} met een wand van 0,3 mm, maak daar een gat van en groepeer het ook. Laat ongeveer 0,8 mm materiaal over tussen een sleuf en de buitenkant of het schroefgat, dat zijn twee lijnen van een nozzle van 0,4 mm. De sleuven moeten binnenin gesloten blijven: laat ze minstens 1 mm voor elk vlak eindigen, want een buis die helemaal doorloopt snijdt een losse huls uit het onderdeel. Hoe breed een sleuf moet zijn hangt af van de slicer en de nozzle, bekijk dus eerst het lagenvoorbeeld. Verschijnen daar geen extra wanden, maak de sleuven dan iets breder.
+
+Meer: [Groeperen](chapter:solids-and-holes#groeperen)
+
 ### Waarom waarschuwt het gietmal-gereedschap voor ondersnijdingen, en wat kan ik doen?
 
 Een ondersnijding is een plek waar het model boven de deelnaad breder is dan eronder, zodat een hard gietstuk niet uit een harde mal loskomt. {{ui:editor.tool.mold}} kleurt ondersnijdingen rood op het model en {{ui:mold.direction.auto}} kiest de openingsrichting met de minste ondersnijding (je kunt ook vrij kantelen met {{ui:mold.direction.free}}). Klemt een {{ui:mold.kind.twoPart}} toch, verplaats dan {{ui:mold.parting}} naar het breedste punt, draai het model, schakel over op {{ui:mold.pieces.four}} bij uitsparingen rondom of kies een buigzame siliconenmal ({{ui:mold.kind.box}} of {{ui:mold.kind.skin}}).

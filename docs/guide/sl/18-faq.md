@@ -751,6 +751,12 @@ Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s 
 
 Več: [Kapljična izvrtina](chapter:threads-and-mechanics#kapljicna-izvrtina)
 
+### Kako naredim tanek zatič ali luknjo za vijak močnejšo?
+
+Tanek zatič se pogosto odlomi tam, kjer se stika z delom, saj se stene rezalnika tam končajo in naprej poteka le polnilo. Pomagajo zelo ozke reže v notranjosti dela: rezalnik okoli njih položi dodatne stene, od zunaj pa se nič ne vidi. Za zatič dodaj dve obliki {{ui:shape.box}} debeline 0,3 mm, ju prekrižaj na sredini zatiča in naj segata približno 10 mm navzgor v zatič ter prav toliko navzdol v del. Obe nastavi kot luknji in ju združi v skupino z zatičem in delom. Okoli luknje za vijak postavi obliko {{ui:shape.tube}} s steno debeline 0,3 mm, jo nastavi kot luknjo in jo prav tako združi v skupino. Med režo in zunanjo stranjo ali luknjo za vijak pusti približno 0,8 mm materiala, kar sta dve tiskalni poti šobe 0,4 mm. Reže morajo ostati znotraj zaprte: končaj jih vsaj 1 mm pred vsako ploskvijo, saj cev, ki gre povsem skozi, iz dela izreže prosto pušo. Kako široka mora biti reža, je odvisno od rezalnika in šobe, zato najprej poglej predogled slojev. Če se tam ne pojavijo dodatne stene, reže nekoliko razširi.
+
+Več: [Združevanje v skupino](chapter:solids-and-holes#zdruzevanje-v-skupino)
+
 ### Zakaj orodje za kalupe opozarja na podreze in kaj lahko storim?
 
 Podrez je mesto, kjer je model nad delilno črto širši kot pod njo, zato se tog odlitek ne more ločiti od togega kalupa. {{ui:editor.tool.mold}} pobarva podreze rdeče in {{ui:mold.direction.auto}} izbere smer odpiranja z najmanj podrezi (lahko jo tudi prosto nagneš z {{ui:mold.direction.free}}). Če {{ui:mold.kind.twoPart}} še vedno drži, premakni {{ui:mold.parting}} na najširšo črto, obrni model, preklopi na {{ui:mold.pieces.four}} pri vdolbinah z vseh strani ali izberi prožen silikonski kalup ({{ui:mold.kind.box}} ali {{ui:mold.kind.skin}}).

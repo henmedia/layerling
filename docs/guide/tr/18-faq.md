@@ -751,6 +751,12 @@ Yatay duran bir deliğin üst kısmının köprülenmesi gerekir ve filament ora
 
 Daha fazla bilgi: [Gözyaşı damlası delik](chapter:threads-and-mechanics#teardrop-hole)
 
+### İnce bir pimi veya vida deliğini nasıl daha sağlam hale getiririm?
+
+İnce bir pim genellikle parçayla birleştiği yerden kırılır, çünkü dilimleyicinin duvarları orada biter ve yalnızca dolgu devam eder. Parçanın içindeki çok dar yarıklar buna yardımcı olur: dilimleyici bunların etrafına fazladan duvarlar örer ve dışarıdan hiçbir şey görünmez. Bir pim için 0,3 mm kalınlığında iki {{ui:shape.box}} şekli ekleyin, bunları pimin ortasında çaprazlayın ve yaklaşık 10 mm yukarı pimin içine, aynı mesafe kadar da aşağı parçanın içine uzanmalarını sağlayın. İkisini de delik yapın ve pim ile parça ile birlikte gruplayın. Bir vida deliği için etrafına 0,3 mm duvar kalınlığında bir {{ui:shape.tube}} yerleştirin, onu da delik yapıp gruplayın. Yarık ile dış yüzey veya vida deliği arasında yaklaşık 0,8 mm malzeme bırakın; bu, 0,4 mm nozulun iki çizgisine karşılık gelir. Yarıklar içeride kapalı kalmalıdır: her yüzeyden en az 1 mm önce bitirin, çünkü baştan sona geçen bir boru parçadan gevşek bir burç kesip çıkarır. Bir yarığın ne kadar geniş olması gerektiği dilimleyiciye ve nozula bağlıdır, bu yüzden önce katman önizlemesine bakın. Orada ek duvarlar görünmüyorsa yarıkları biraz daha genişletin.
+
+Daha fazla bilgi: [Gruplama](chapter:solids-and-holes#grouping)
+
 ### Kalıp aracı neden ters açı (undercut) uyarısı veriyor ve ne yapabilirim?
 
 Ters açı, modelin ayırma çizgisinin üstünde altından daha geniş olduğu yerdir; bu yüzden sert döküm sert kalıptan çıkmaz. {{ui:editor.tool.mold}} ters açıları kırmızıya boyar ve {{ui:mold.direction.auto}} en az ters açılı açılma yönünü seçer ({{ui:mold.direction.free}} ile serbestçe de eğebilirsiniz). {{ui:mold.kind.twoPart}} yine kilitleniyorsa {{ui:mold.parting}} çizgisini en geniş yere kaydırın, modeli çevirin, her yanda oyuk varsa {{ui:mold.pieces.four}} seçeneğine geçin veya esnek bir silikon kalıp ({{ui:mold.kind.box}} ya da {{ui:mold.kind.skin}}) seçin.

@@ -751,6 +751,12 @@ Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. 
 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
+### Hur gör jag en tunn tapp eller ett skruvhål starkare?
+
+En tunn tapp bryts ofta av där den möter delen, eftersom slicerns väggar slutar där och bara fyllningen fortsätter. Mycket smala slitsar inuti delen hjälper: slicern lägger extra väggar runt dem, och utifrån syns ingenting. För en tapp lägger du till två {{ui:shape.box}}-former som är 0,3 mm tjocka, korsar dem mitt i tappen och låter dem nå ungefär 10 mm upp i tappen och lika långt ned i delen. Gör båda till hål och gruppera dem med tappen och delen. Runt ett skruvhål sätter du ett {{ui:shape.tube}} med en vägg på 0,3 mm, gör det till ett hål och grupperar det också. Lämna ungefär 0,8 mm material mellan en slits och utsidan eller skruvhålet, det är två strängar från ett 0,4 mm munstycke. Slitsarna måste förbli slutna inuti: låt dem sluta minst 1 mm före varje yta, eftersom ett rör som går rakt igenom skär ut en lös hylsa ur delen. Hur bred en slits måste vara beror på slicern och munstycket, så titta i lagerförhandsvisningen först. Dyker det inte upp några extra väggar där, gör slitsarna lite bredare.
+
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
 ### Varför varnar gjutformverktyget för underskärningar och vad kan jag göra?
 
 En underskärning är ett ställe där modellen är bredare ovanför delningslinjen än under den, så en styv avgjutning kan inte komma loss ur en styv form. {{ui:editor.tool.mold}} färgar underskärningar röda och {{ui:mold.direction.auto}} väljer den öppningsriktning som har minst underskärning (du kan även luta fritt med {{ui:mold.direction.free}}). Om en {{ui:mold.kind.twoPart}} ändå låser, flytta {{ui:mold.parting}} till det bredaste stället, vrid modellen, byt till {{ui:mold.pieces.four}} vid urtag runt om eller välj en flexibel silikonform ({{ui:mold.kind.box}} eller {{ui:mold.kind.skin}}).

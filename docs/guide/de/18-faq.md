@@ -751,6 +751,12 @@ Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das
 
 Mehr dazu: [Tropfenbohrung](chapter:threads-and-mechanics#tropfenbohrung)
 
+### Wie mache ich einen dünnen Stift oder ein Schraubenloch stabiler?
+
+Ein dünner Stift bricht oft dort ab, wo er auf das Teil trifft, weil die Wände des Slicers dort enden und nur die Füllung weitergeht. Dagegen helfen sehr schmale Schlitze im Inneren: Der Slicer legt zusätzliche Wände um sie herum, und von außen sieht man nichts. Für einen Stift fügst du zwei Formen {{ui:shape.box}} mit 0,3 mm Dicke hinzu, kreuzt sie in der Mitte des Stifts und lässt sie etwa 10 mm nach oben in den Stift und ebenso weit nach unten in das Teil reichen. Mach beide zur Aussparung und gruppiere sie mit dem Stift und dem Teil. Um ein Schraubenloch setzt du ein {{ui:shape.tube}} mit 0,3 mm Wandstärke, machst es zur Aussparung und gruppierst es ebenfalls. Lass zwischen einem Schlitz und der Außenseite oder dem Schraubenloch etwa 0,8 mm Material stehen, das sind zwei Linien einer 0,4-mm-Düse. Die Schlitze müssen innen geschlossen bleiben: Lass sie mindestens 1 mm vor jeder Fläche enden, denn ein Rohr, das ganz hindurchgeht, schneidet eine lose Hülse aus dem Teil. Wie breit ein Schlitz sein muss, hängt von Slicer und Düse ab, sieh dir deshalb vorher die Schichtvorschau an. Erscheinen dort keine zusätzlichen Wände, mach die Schlitze etwas breiter.
+
+Mehr dazu: [Gruppieren](chapter:solids-and-holes#gruppieren)
+
 ### Warum warnt das Gussform-Werkzeug vor Hinterschnitten, und was kann ich tun?
 
 Ein Hinterschnitt ist eine Stelle, an der das Modell oberhalb der Trennlinie breiter ist als darunter, sodass sich ein starrer Abguss nicht aus einer starren Form lösen lässt. {{ui:editor.tool.mold}} färbt Hinterschnitte am Modell rot und {{ui:mold.direction.auto}} wählt die Öffnungsrichtung mit dem geringsten Hinterschnitt (mit {{ui:mold.direction.free}} lässt sich auch schräg öffnen). Klemmt eine {{ui:mold.kind.twoPart}} trotzdem, verschiebe {{ui:mold.parting}} an die breiteste Stelle, drehe das Modell, wechsle bei Vertiefungen rundum auf {{ui:mold.pieces.four}} oder wähle eine biegsame Silikonform ({{ui:mold.kind.box}} oder {{ui:mold.kind.skin}}).
