@@ -127,6 +127,7 @@ export function CookieCutterPanel({
           step={0.05}
           workspace={workspace}
           length
+          narrow
           disabled={busy}
           onChange={(value) => onChange({ stampClearance: value })}
         />
@@ -192,6 +193,7 @@ export function CookieCutterPanel({
             step={0.05}
             workspace={workspace}
             length
+            narrow
             disabled={busy}
             onChange={(value) => onChange({ stampPocketFit: value })}
           />
