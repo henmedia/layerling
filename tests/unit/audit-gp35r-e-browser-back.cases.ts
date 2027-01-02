@@ -1,7 +1,9 @@
-// @vitest-environment jsdom
+// The tests of audit-gp35r-e-browser-back.part1.test.ts to part3.test.ts, which share them out via partOfTests.ts.
 import { act, createElement, StrictMode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 7, 13]);
 import { t } from "@/lib/i18n";
 import type { ProjectAttachment, WorkplaneNote, WorkplaneShape } from "@/types/layerling";
 
@@ -324,6 +326,11 @@ beforeAll(async () => {
   await import("@/components/LayerlingEditor");
   await import("@/components/workplane/TopActionPanel");
   await import("@/lib/lylProject");
+  // In the unsplit file, test 1 called outside() so subsequent tests never started on a brand-new tab (history.length === 1).
+  if (((globalThis as { testPart?: number }).testPart ?? 1) > 1) {
+    window.history.pushState(null, "", "/outside");
+    window.history.pushState(null, "", "/");
+  }
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame", "requestIdleCallback", "cancelIdleCallback", "Date"] });
 });
 afterAll(() => {

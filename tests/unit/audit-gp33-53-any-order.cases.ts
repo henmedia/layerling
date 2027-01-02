@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of audit-gp33-53-any-order.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 34, 37, 39]);
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { mergedDesign, withWorkplanePlaced } from "@/lib/serverDesignMerge";
 import { designPartsOf, designSidesOf, joinedSides, sameNotes, serverDesignParts, THIS_TAB, type DesignSides, type HeldDesignState, type OpenedServerFile, type PackedDesignParts, type ServerOpening } from "@/lib/serverDesignParts";

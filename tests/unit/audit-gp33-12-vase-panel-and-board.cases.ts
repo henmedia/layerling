@@ -1,7 +1,9 @@
-// @vitest-environment jsdom
+// The tests of audit-gp33-12-vase-panel-and-board.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import { act, createElement, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 23, 49, 75]);
 import { buildVaseBody, type VaseBodyWorkerRequest } from "@/lib/vaseBody";
 import type { WorkplaneShape } from "@/types/layerling";
 
