@@ -1292,6 +1292,12 @@ export type ShapeCustomization = {
    */
   skadisPieceScrews?: boolean;
   /**
+   * Skådis board: hooks on its back along the top, 40 mm apart, each where its column has no slot, to hang it in the
+   * slots of another pegboard or of a rail (Discussion #3342). They take the place of the screw holes and bosses,
+   * whatever skadisScrewHoles says. Unset or false, none.
+   */
+  skadisBoardHooks?: boolean;
+  /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
    */
@@ -3402,6 +3408,12 @@ export type WorkplaneShape = {
    */
   skadisScrewSize?: number;
   skadisPieceScrews?: boolean;
+  /**
+   * Skådis board: hooks on its back along the top, 40 mm apart, each where its column has no slot, to hang it in the
+   * slots of another pegboard or of a rail (Discussion #3342). They take the place of the screw holes and bosses,
+   * whatever skadisScrewHoles says. Unset or false, none.
+   */
+  skadisBoardHooks?: boolean;
   /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
