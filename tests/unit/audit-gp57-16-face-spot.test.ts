@@ -10,6 +10,7 @@ describe("audit gp57-16: perforate_face, thread_insert, magnet_pocket and drilli
   function makeScope(onTargetFace: () => void) {
     return {
       THREE,
+      LAY_FLAT_SIDES: {},
       mcpTargetShape: () => target,
       bodyLocked: () => false,
       isNonSolidShape: () => false,
