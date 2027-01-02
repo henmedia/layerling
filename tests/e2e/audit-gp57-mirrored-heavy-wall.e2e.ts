@@ -56,4 +56,16 @@ describe("a heavy wall mirrored and stretched", () => {
       expect(drilled).toBeLessThan(volume * 0.8 * 0.98);
     });
   }
+
+  it("keeps every body of a compound the right way out", () => {
+    const first = slab(0.5);
+    const second = cad.translate(slab(-0.5), 3 * SIZE, 0, 0);
+    const plain = cad.translate(cad.makeBox(5, 5, 5), 0, 3 * SIZE, 0);
+    const volume = cad.getVolume(first) + cad.getVolume(second) + 125;
+    const moved = applyCadTransform(cad, cad.makeCompound([first, second, plain]), [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.8, 0]);
+    const solids = cad.getSubShapes(moved, "solid");
+    expect(solids).toHaveLength(3);
+    for (const solid of solids) expect(cad.getVolume(solid)).toBeGreaterThan(0);
+    expect(solids.reduce((sum, solid) => sum + cad.getVolume(solid), 0) / (volume * 0.8)).toBeCloseTo(1, 3);
+  });
 });
