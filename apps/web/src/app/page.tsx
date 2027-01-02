@@ -997,9 +997,20 @@ async function packProjectEntry(
 /**
  * The .lyl bytes of a project: the stored package, or one packed from a record of the older kind. `missing` says that
  * the browser holds nothing for the design, so the bytes are an empty design under its name and settings: a backup
- * says so instead of carrying it along unnoticed (#1638).
+ * says so instead of carrying it along unnoticed (#1638). `unsaved`: the newest state, where the browser did not store it
+ * and only this page has it (`unsavedEntryOf`); the stored package is older then.
  */
-async function projectPackageBytes(project: DashboardProject): Promise<{ bytes: Uint8Array; missing: boolean }> {
+async function projectPackageBytes(project: DashboardProject, unsaved?: ProjectShapeCacheEntry): Promise<{ bytes: Uint8Array; missing: boolean }> {
+  if (unsaved) {
+    let bytes: Uint8Array | null = null;
+    await saveWithLessHistoryIfNeeded(
+      unsaved.history,
+      unsaved.historyIndex,
+      (history, historyIndex) => packProjectEntry(project.id, unsaved, projectShapeSaveContext(project), history, historyIndex),
+      async (packed) => { bytes = packed; },
+    );
+    return { bytes: bytes!, missing: false };
+  }
   const stored = await loadProjectPackage(project.id);
   // Under the card's name: a rename on the start page leaves the old one in the saved package (#689).
   // The description written on the start page goes in the same way (Discussion #2278).
@@ -2665,6 +2676,15 @@ export default function Home() {
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
   const [unsavedDesignsById, setUnsavedDesignsById] = useState<Record<string, UnsavedDesign>>({});
+  /**
+   * The newest state of a design whose last save the browser refused (full storage): only this page has it, and what is
+   * stored is older or nothing at all. Asked for once no save of the design is under way.
+   */
+  const unsavedEntryOf = useCallback(async (projectId: string): Promise<ProjectShapeCacheEntry | undefined> => {
+    const held = projectShapesByIdRef.current[projectId];
+    if (!held || !unsavedProjectsRef.current.has(projectId)) return undefined;
+    return await newerProjectShapesStored(projectId, held.revision).catch(() => false) ? undefined : held;
+  }, []);
   const clearUnsavedProject = useCallback((projectId: string, revision: number) => {
     const failedAt = unsavedProjectsRef.current.get(projectId);
     if (failedAt !== undefined && failedAt <= revision) {
@@ -5039,7 +5059,8 @@ export default function Home() {
   const putProjectOnServer = useCallback(async (project: DashboardProject, targetPath: string) => {
     await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
     // The file carries the card's picture, for other programs to show (#1226).
-    const packed = await projectPackageBytes(project);
+    const unsaved = await unsavedEntryOf(project.id);
+    const packed = await projectPackageBytes(project, unsaved);
     // A design whose content the browser lost goes up empty and its card is bound to that empty file (#2411).
     if (packed.missing && project.shapes > 0) throw new Error(t("notice.designContentMissing", { name: project.name }));
     const { packagedDesignParts, withLylThumbnail } = await loadLylProject();
@@ -5072,13 +5093,13 @@ export default function Home() {
     if (!response.ok || !answer.project) {
       throw new Error(response.status === 409 ? t("notice.serverNameTaken", { name: project.name }) : answer.error ?? t("notice.saveSharedFailed"));
     }
-    const cached = projectShapesByIdRef.current[project.id];
-    const bodies = cached && storedShapeEntriesRef.current.has(cached) && editorHistoryLoaded ? bodiesFingerprint(cached.shapes) : undefined;
+    const cached = unsaved ?? projectShapesByIdRef.current[project.id];
+    const bodies = cached && (unsaved || storedShapeEntriesRef.current.has(cached)) && editorHistoryLoaded ? bodiesFingerprint(cached.shapes) : undefined;
     if (holds) serverPartsOf(project.id).sent({ parts: holds, sides: holds.sides, bodies, copy: cached && bodies ? cached.revision : project.revision }, answer.project.revision);
     else serverPartsOf(project.id).untied();
     embedHostLinkRef.current?.saved([answer.project.path ?? targetPath, answer.project.fileName].filter(Boolean).join("/"));
     return answer.project;
-  }, []);
+  }, [unsavedEntryOf]);
 
   /** Names already known in one server folder: the listing on screen (if it shows that folder) plus working copies bound there. */
   const knownServerNamesIn = useCallback((path: string): string[] => [
@@ -5556,11 +5577,21 @@ export default function Home() {
       onDesign?.(index + 1, designs.length, designs[index].name);
       try {
         await settledProjectSaves(projectShapeSaveQueuesRef.current, designs[index].id);
-        const { bytes, missing } = await projectPackageBytes(designs[index]);
+        const unsaved = await unsavedEntryOf(designs[index].id);
+        let older = false;
+        const { bytes, missing } = await projectPackageBytes(designs[index], unsaved).catch(async (error) => {
+          // The newest state, which the browser did not store, cannot be packed either: the stored one goes in, and the
+          // design is named and does not count as backed up.
+          const stored = unsaved && await projectPackageBytes(designs[index]).catch(() => null);
+          if (!stored || stored.missing) throw error;
+          skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
+          older = true;
+          return stored;
+        });
         writer.add(names[index], bytes);
         if (missing) empty.push(designs[index].name);
         if (missing && designs[index].shapes > 0) lost.push(designs[index].name);
-        else packedIds.push(designs[index].id);
+        else if (!older) packedIds.push(designs[index].id);
       } catch (error) {
         // One design that cannot be read does not cost the backup of the others; the message names it.
         skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
@@ -5589,7 +5620,7 @@ export default function Home() {
     const emptyFolders = foldersAlong.filter((folder) => !holding.has(folder.id) && !designFolders.some((other) => other.parentId === folder.id));
     backupFolderPaths(emptyFolders.map((folder) => folderPathNames(designFolders, folder.id))).forEach((name) => writer.add(name, new Uint8Array()));
     return { zip: writer.finish(), skipped, empty, lost, packedIds };
-  }, [designFolders]);
+  }, [designFolders, unsavedEntryOf]);
 
   // Designs of this browser, each as its own .lyl, together in one ZIP. "Back up all" takes every design
   // and the custom shapes of this browser in a folder beside them; the chosen designs or one folder (#991)
@@ -5617,7 +5648,7 @@ export default function Home() {
     // Designs whose content this browser lost would go in empty: asked before the save dialog, because saved over an
     // older backup this one would take the last copy of them away (#2411). The answer is a click of its own, so the
     // save dialog may still open after it.
-    const lostDesigns = await designsWithoutContent(designs);
+    const lostDesigns = await designsWithoutContent(designs.filter((project) => !unsavedProjectsRef.current.has(project.id)));
     if (lostDesigns.length > 0) {
       const backUp = await new Promise<boolean>((resolve) => setBackupLostAsk({ names: lostDesigns.map((project) => project.name), resolve }));
       if (!backUp) return;
@@ -6897,7 +6928,8 @@ export default function Home() {
         return;
       }
       markDesignOpening(safeLocalStorage(), projectId);
-      const stored = await loadProjectShapes(projectId, { currentStateOnly: true });
+      // As it is now: where the browser did not store the newest state, that one and not the older copy.
+      const stored = await unsavedEntryOf(projectId) ?? await loadProjectShapes(projectId, { currentStateOnly: true });
       if (isGone()) {
         clearDesignOpening(safeLocalStorage(), projectId);
         setDashboardNotice("");
