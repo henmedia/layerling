@@ -235,7 +235,7 @@ function settingMeta(key: string, ui: ToolsUiStrings): { start: string; values: 
     case "workspace.savedHistory":
       return {
         start: fmtNum(ws.historyLimit),
-        values: `30 · 50 · 100 · ${safeT("workspace.historyUnlimited") || "∞"} (1 – ${fmtNum(5000)})`,
+        values: `30 · 50 · 100 · ${safeT("workspace.unlimited") || "∞"} (1 – ${fmtNum(5000)})`,
         kind: "choice",
       };
     case "workspace.units":
@@ -245,7 +245,7 @@ function settingMeta(key: string, ui: ToolsUiStrings): { start: string; values: 
         kind: "choice",
       };
     case "workspace.accuracy":
-      return { start: fmtNum(ws.accuracy), values: `1 – 3 (${fmtNum(0.1)} · ${fmtNum(0.01)} · ${fmtNum(0.001)})`, kind: "number" };
+      return { start: `0.${"0".repeat(ws.accuracy)}`, values: "0.0 · 0.00 · 0.000", kind: "choice" };
     case "workspace.snapGrid":
       return {
         start: `${fmtNum(parseFloat(DEFAULT_SNAP_GRID))} mm`,

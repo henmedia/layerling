@@ -77,12 +77,14 @@ describe("tools catalogue content & rendering", () => {
       expect(JSON.stringify(en)).not.toContain("[object Object]");
       expect(JSON.stringify(de)).not.toContain("[object Object]");
 
-      // German catalogue must localize section names, units and decimal separators.
+      // German catalogue must localize section names, units, history "Unlimited" and decimal separators.
       expect(de.chapters[0].groups[0].title).toBe("Darstellung");
       expect(de.chapters[0].groups[0].rows[0].label).toBe("Schnellmodus");
-      const deById = new Map(de.chapters[0].groups.flatMap((g: { rows: { id: string; start: string }[] }) => g.rows.map((r) => [r.id, r])));
+      const deById = new Map(de.chapters[0].groups.flatMap((g: { rows: { id: string; start: string; values: string }[] }) => g.rows.map((r) => [r.id, r])));
       expect(deById.get("workspace.units")?.start).not.toBe("Metric");
       expect(deById.get("workspace.units")?.start).not.toBe("Metric (Default)");
+      expect(deById.get("workspace.savedHistory")?.values).not.toContain("∞");
+      expect(deById.get("workspace.accuracy")?.start).toBe("0.00");
       expect(JSON.stringify(de.chapters[1])).toContain("0,5×");
 
       // Shape library entries belong in layerling-shapes.pdf, not in chapter 3 here.
@@ -95,7 +97,10 @@ describe("tools catalogue content & rendering", () => {
         expect(titles.some((title: string) => title.includes(" · "))).toBe(false);
       }
 
-      // Render HTML for LTR and RTL and verify direction & <bdi> isolation on shortcuts & formulas.
+      // Formula/input rows must be marked kind="ltr" so RTL layouts isolate them via <bdi dir="ltr">.
+      expect(ar.chapters[1].groups[1].rows.every((r: { kind: string }) => r.kind === "ltr")).toBe(true);
+
+      // Render HTML for LTR and RTL and verify direction & <bdi> isolation on shortcuts.
       const enHtml = renderPage({ ...en, wordmark: "data:image/svg+xml;base64," });
       expect(enHtml).toContain('dir="ltr"');
       expect(enHtml).toContain('<bdi dir="ltr">');
@@ -103,7 +108,6 @@ describe("tools catalogue content & rendering", () => {
       expect(RIGHT_TO_LEFT.has("ar")).toBe(true);
       const arHtml = renderPage({ ...ar, wordmark: "data:image/svg+xml;base64," });
       expect(arHtml).toContain('dir="rtl"');
-      expect(arHtml).toContain('isolated(row.label, "ltr")');
     }, { requireGuide: false });
   }, 60_000);
 });
