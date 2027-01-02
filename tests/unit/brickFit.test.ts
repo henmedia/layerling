@@ -102,7 +102,7 @@ describe("a fit of its own for the underside (Discussion #1865)", () => {
   it("hands on what the brick has: both fits, only the one on top, or only the one underneath, with the pins and walls it has", () => {
     expect(fitOf({ brickPlay: 0.1 })).toEqual({ play: 0.1, under: null, bore: null, wall: null });
     expect(fitOf({ brickPlay: 0, brickPlayUnder: 0.1 })).toEqual({ play: 0, under: 0.1, bore: null, wall: null });
-    expect(fitOf({ brickWidth: 1, brickPlay: 0.1 })).toEqual({ play: 0.1, pins: null, wall: null });
+    expect(fitOf({ brickWidth: 1, brickPlay: 0.1 })).toEqual({ play: 0.1, pins: 0.1, wall: null });
     // No tubes or pins: a gear, loose studs, a solid baseplate.
     for (const fields of [{ brickType: "gear" }, { brickType: "looseStuds" }, { brickHollow: false }] as const) expect(fitOf({ ...fields, brickPlay: 0.1, brickPlayUnder: 0.2 })).toEqual({ play: 0.1 });
     // A brick of one stud has walls, too.

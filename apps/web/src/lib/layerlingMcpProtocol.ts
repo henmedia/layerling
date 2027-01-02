@@ -445,6 +445,11 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   layer_icon: ["count"],
   layer_text: ["gap"],
   split_bolt: ["pins", "pinPlay", "filament"],
+  show_overhangs: ["enabled"],
+  set_section_view: ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"],
+  saved_view: ["frame", "lookOntoWorkplane"],
+  add_note: ["forAi", "at"],
+  update_note: ["forAi"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 

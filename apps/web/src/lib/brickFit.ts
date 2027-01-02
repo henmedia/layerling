@@ -29,12 +29,13 @@ export type BrickFit = { play?: number; under?: number | null; pins?: number | n
 export function brickFitOf(settings: BrickSettings): BrickFit {
   // A single stud has walls and no grips, a round one a socket and no walls, so each is asked for on its own.
   // Tubes and pins are handed on only where this brick has them, matching the panel (Discussion #1865).
+  // With pins alone they go as a number: left to follow, another brick's would follow that one's own fit underneath.
   const grips = brickHasGrip(settings);
   const has = brickTubesAndPins(settings);
   const hasUnder = has.tubes || !has.pins;
   const underFit = brickFitIsUnder(settings.brickType);
   const own = {
-    ...(has.pins ? { pins: settings.brickPlayPins ?? settings.brickPlayUnder ?? (underFit ? settings.brickPlay : null) } : {}),
+    ...(has.pins ? { pins: settings.brickPlayPins ?? settings.brickPlayUnder ?? (underFit || !hasUnder ? settings.brickPlay : null) } : {}),
     ...(brickHasBore(settings) ? { bore: settings.brickPlayBore ?? null } : {}),
     ...(brickHasHollowWalls(settings) ? { wall: settings.brickWall ?? null } : {}),
   };
