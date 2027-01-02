@@ -971,7 +971,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "cookieCutter.stampThickness": "Толщина пластины штампа",
   "cookieCutter.stampThicknessHint": "Толщина отдельной пластины штампа. Углубление с обратной стороны под ручку оставляет над собой не менее 1 мм материала.",
   "cookieCutter.stampRelief": "Высота узора",
-  "cookieCutter.stampReliefHint": "На сколько миллиметров выпуклый узор выступает над пластиной штампа.",
+  "cookieCutter.stampReliefHint": "На сколько выпуклый узор выступает над пластиной штампа.",
   "cookieCutter.stampPattern": "Узор",
   "cookieCutter.stampPattern.lines": "Линии",
   "cookieCutter.stampPattern.filled": "Сплошной",

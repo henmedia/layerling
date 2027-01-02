@@ -4204,7 +4204,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "plates.barHint": "どのプレートも作業平面と同じ大きさです。ボディは、のっているプレートのものになります。プレートをクリックするとそのプレートを見られて、新しいシェイプはそこに置かれます。",
   "plates.chipHint": "{label} · のっているボディ：{count}個。クリックで見る、ダブルクリックで名前を変更します。",
   "plates.chipOverhangs": "{label} · のっているボディ：{count}個、プレートからはみ出すか造形の高さをこえるもの：{overhangs}個。",
-  "plates.chipHidden": "{label}（非表示）· 上のボディ：{count}。クリックで表示、ダブルクリックで名前を変更。",
+  "plates.chipHidden": "{label}（非表示）· 上のボディ：{count}。クリックで見る、ダブルクリックで名前を変更。",
   "plates.add": "プレートを追加",
   "plates.addHint": "作業平面と同じ大きさのプレートを、最後のプレートの右に追加します。",
   "plates.full": "1つのデザインのプレートは{max}枚までです。",
