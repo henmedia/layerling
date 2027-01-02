@@ -9,7 +9,7 @@ import { flattenShapeSettings, lookupShapeSettings, unknownShapeSettings } from 
 import { isLocalBridgeUrl, openEditorAndWait, parseEditorTarget, singleOpening } from "./layerling-mcp-open.mjs";
 import { checkTarget, meshExportTarget, writeTarget } from "./layerling-mcp-files.mjs";
 import { finalCheck } from "./layerling-mcp-final-check.mjs";
-import { createNotesSeen, notesWaitMs, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
+import { createNotesSeen, notesWaitOption, waitForNotes } from "./layerling-mcp-notes-wait.mjs";
 
 const DEFAULT_BASE_URL = "http://127.0.0.1:3000";
 const MCP_ROUTE = "/api/layerling-mcp";
@@ -380,7 +380,9 @@ async function callTool(name, args) {
       return bridgeCommand("list_notes", args);
     case "layerling_wait_for_notes": {
       const { seconds, ...target } = args || {};
-      return waitForNotes({ listNotes: () => bridgeCommand("list_notes", { ...target, onlyForAi: true }), seen: notesSeen, timeoutMs: notesWaitMs(seconds) });
+      const { timeoutMs, note } = notesWaitOption(seconds);
+      const result = await waitForNotes({ listNotes: () => bridgeCommand("list_notes", { ...target, onlyForAi: true }), seen: notesSeen, timeoutMs });
+      return note ? { ...result, note } : result;
     }
     case "layerling_add_note": {
       const data = await bridgeCommand("add_note", args);

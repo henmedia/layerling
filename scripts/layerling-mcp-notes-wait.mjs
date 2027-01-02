@@ -17,10 +17,31 @@ export function noteSignature(note) {
   return JSON.stringify([note.text ?? "", note.reply ?? "", Boolean(note.forAi)]);
 }
 
+/** Resolves `seconds` into `{ timeoutMs, note }`: omitted/null/blank uses the default, non-finite throws, out-of-range clamps with a note. */
+export function notesWaitOption(seconds) {
+  if (seconds === undefined || seconds === null || (typeof seconds === "string" && !seconds.trim())) {
+    return { timeoutMs: NOTES_WAIT_DEFAULT_SECONDS * 1000, note: null };
+  }
+  const asked = typeof seconds === "number"
+    ? seconds
+    : typeof seconds === "string"
+      ? Number(seconds.trim())
+      : Number.NaN;
+  if (!Number.isFinite(asked)) {
+    throw new Error("seconds must be a finite number");
+  }
+  const clamped = Math.min(NOTES_WAIT_MAX_SECONDS, Math.max(1, asked));
+  const timeoutMs = Math.round(clamped * 1000);
+  const usedSeconds = timeoutMs / 1000;
+  const note = Math.abs(asked - usedSeconds) > 1e-6 * Math.max(1, Math.abs(asked))
+    ? `Not every number could be used as given: seconds ${Number(asked.toPrecision(12))} became ${Number(usedSeconds.toPrecision(12))}.`
+    : null;
+  return { timeoutMs, note };
+}
+
 /** How long to wait, ms: the seconds asked for, within 1 s and the most, or the default. */
 export function notesWaitMs(seconds) {
-  const value = typeof seconds === "number" && Number.isFinite(seconds) ? seconds : NOTES_WAIT_DEFAULT_SECONDS;
-  return Math.round(Math.min(NOTES_WAIT_MAX_SECONDS, Math.max(1, value)) * 1000);
+  return notesWaitOption(seconds).timeoutMs;
 }
 
 /** The notes handed over or written by the agent, by id, with what they said then. */

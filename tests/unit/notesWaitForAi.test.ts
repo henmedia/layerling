@@ -82,7 +82,7 @@ describe("waiting for notes for the AI", () => {
     expect(notesWaitMs(5)).toBe(5000);
     expect(notesWaitMs(0)).toBe(1000);
     expect(notesWaitMs(99999)).toBe(NOTES_WAIT_MAX_SECONDS * 1000);
-    expect(notesWaitMs(Number.NaN)).toBe(NOTES_WAIT_DEFAULT_SECONDS * 1000);
+    expect(() => notesWaitMs(Number.NaN)).toThrow(/seconds must be a finite number/);
   });
 
   it("is offered to the AI client, with the same limit for the seconds", () => {
