@@ -179,16 +179,37 @@ function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions
   return solid;
 }
 
-/** Whether the line round one region reaches into the inside of another. */
-function reachesAnotherInside(cad: OcctKernel, parts: ReadonlyArray<{ outer: ShapeHandle; inner: ShapeHandle | null }>, own: (handle: ShapeHandle) => ShapeHandle): boolean {
+/**
+ * Whether the line round one region reaches into the inside of another that lies beside it. Outlines drawn across each other,
+ * as the rings of a chain, keep their whole lines: there the line of one is meant to run through the inside of the other.
+ */
+function reachesAnotherInside(
+  cad: OcctKernel,
+  parts: ReadonlyArray<{ outer: ShapeHandle; inner: ShapeHandle | null }>,
+  drawn: (index: number) => ShapeHandle | null,
+  own: (handle: ShapeHandle) => ShapeHandle,
+): boolean {
   if (parts.length < 2) return false;
-  const boxes = parts.map(({ outer, inner }) => ({ outer: cad.getBoundingBox(outer, false), inner: inner && cad.getBoundingBox(inner, false) }));
-  return parts.some(({ outer }, index) => parts.some(({ inner }, other) => {
-    const a = boxes[index].outer;
-    const b = boxes[other].inner;
-    if (other === index || !inner || !b || a.xmax <= b.xmin || b.xmax <= a.xmin || a.zmax <= b.zmin || b.zmax <= a.zmin) return false;
-    return cad.getVolume(own(cad.common(outer, inner))) > 1e-6;
+  const boxes = parts.map(({ outer, inner }) => ({
+    outer: cad.getBoundingBox(outer, false),
+    // A line wide enough to fill its region leaves no inside, and nothing has no box.
+    inner: inner && cad.getVolume(inner) > 1e-9 ? cad.getBoundingBox(inner, false) : null,
   }));
+  const common = (a: ShapeHandle, b: ShapeHandle) => cad.getVolume(own(cad.common(a, b))) > 1e-6;
+  let reaches = false;
+  for (let index = 0; index < parts.length; index += 1) {
+    for (let other = 0; other < parts.length; other += 1) {
+      const a = boxes[index].outer;
+      const b = boxes[other].inner;
+      const { inner } = parts[other];
+      if (other === index || !inner || !b || a.xmax <= b.xmin || b.xmax <= a.xmin || a.zmax <= b.zmin || b.zmax <= a.zmin) continue;
+      if (!common(parts[index].outer, inner)) continue;
+      const one = drawn(index), two = drawn(other);
+      if (!one || !two || common(one, two)) return false;
+      reaches = true;
+    }
+  }
+  return reaches;
 }
 
 /**
@@ -242,7 +263,11 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
     }
     // Islands closer together than the line is wide: each one's line is cut by every inside, not only by its own, or it
     // stood in the neighbour's opening. Only then, so islands further apart are built as before.
-    const shared = reachesAnotherInside(cad, parts, own);
+    const drawn = new Map<number, ShapeHandle | null>();
+    const shared = reachesAnotherInside(cad, parts, (index) => {
+      if (!drawn.has(index)) drawn.set(index, regionPrism(cad, regions[index], 0, join, height, state, own));
+      return drawn.get(index)!;
+    }, own);
     const pieces = parts.map(({ outer, inner }) => (inner && !shared ? own(cad.cut(outer, inner)) : outer));
     const pieceBoxes = pieces.map((piece) => cad.getBoundingBox(piece, false));
     let result = pieces.slice(1).reduce((whole, piece) => own(cad.fuse(whole, piece)), pieces[0]);
