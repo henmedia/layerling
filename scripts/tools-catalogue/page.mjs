@@ -13,6 +13,7 @@ const TOOLS_STYLE = `
 .chapter-note { margin: 0 0 3mm; padding: 2.4mm 3.5mm; border-radius: 2mm; background: #fbf8f0; border: 0.6pt solid #ede4d4; font-size: 8.5pt; color: #6f5c48; }
 .kbd { display: inline-block; padding: 0.35mm 1.4mm; border: 0.5pt solid #cbbfa8; border-radius: 1.2mm; background: #fbf8f0; font-family: "Consolas", "Segoe UI", monospace; font-size: 7.2pt; font-weight: 700; color: #231a11; }
 .kbd-or { color: #6f5c48; font-size: 7pt; padding: 0 0.8mm; }
+.ltr-item { display: inline-block; }
 `;
 
 const LAYOUT = `
@@ -44,10 +45,29 @@ function tableFor(group) {
   return el("table", "", '<colgroup><col style="width:32%"><col style="width:68%"></colgroup><thead><tr><th>' + esc(s.colShortcut) + "</th><th>" + esc(s.colAction) + "</th></tr></thead><tbody></tbody>");
 }
 
+function isolatedLtrItem(part) {
+  const split = /^(.+?)\\s+(\\([^)]+\\))$/.exec(part);
+  if (split) {
+    return '<span class="ltr-item" dir="ltr"><bdi dir="ltr">' + esc(split[1]) + '</bdi> <bdi dir="ltr">' + esc(split[2]) + "</bdi></span>";
+  }
+  return '<span class="ltr-item" dir="ltr"><bdi dir="ltr">' + esc(part) + "</bdi></span>";
+}
+
+function isolatedParts(text, kind) {
+  const raw = String(text);
+  if (kind === "ltr" && raw.includes(" · ")) {
+    return raw.split(" · ").map(isolatedLtrItem).join(" · ");
+  }
+  if (kind === "choice" && /\\([^)]*\\d[^)]*\\)/.test(raw)) {
+    return esc(raw).replace(/\\([^)]*\\d[^)]*\\)/g, (m) => '<bdi dir="ltr">' + m + "</bdi>");
+  }
+  return isolated(raw, kind);
+}
+
 function renderRow(group, row) {
   if (group.kind === "settings") {
-    const labelHtml = row.kind === "ltr" ? isolated(row.label, "ltr") : esc(row.label);
-    return el("tr", "", '<td class="name">' + labelHtml + "</td><td>" + isolated(row.start, row.kind) + "</td><td>" + isolated(row.values, row.kind) + '</td><td class="hint">' + esc(row.hint) + "</td>");
+    const labelHtml = row.kind === "ltr" ? isolatedParts(row.label, "ltr") : esc(row.label);
+    return el("tr", "", '<td class="name">' + labelHtml + "</td><td>" + isolatedParts(row.start, row.kind) + "</td><td>" + isolatedParts(row.values, row.kind) + '</td><td class="hint">' + esc(row.hint) + "</td>");
   }
   if (group.kind === "tools") {
     return el("tr", "", '<td class="name">' + esc(row.name) + '</td><td class="hint">' + esc(row.hint) + "</td>");
@@ -106,9 +126,17 @@ for (const chapter of data.chapters) {
   }
 }
 
-const indexEntries = data.chapters
-  .flatMap((chapter) => chapter.groups.map((group) => ({ id: group.id, name: group.title, page: groupPages.get(group.id) })))
-  .filter((entry) => entry.page !== undefined)
+const rawIndexEntries = data.chapters
+  .flatMap((chapter) => chapter.groups.map((group) => ({ id: group.id, name: group.title, chapterTitle: chapter.title, page: groupPages.get(group.id) })))
+  .filter((entry) => entry.page !== undefined);
+const indexNameCounts = new Map();
+for (const entry of rawIndexEntries) indexNameCounts.set(entry.name, (indexNameCounts.get(entry.name) || 0) + 1);
+const indexEntries = rawIndexEntries
+  .map((entry) => ({
+    id: entry.id,
+    name: indexNameCounts.get(entry.name) > 1 ? entry.name + " (" + entry.chapterTitle + ")" : entry.name,
+    page: entry.page,
+  }))
   .sort((a, b) => a.name.localeCompare(b.name, data.locale));
 
 let columns = null;

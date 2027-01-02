@@ -7,26 +7,41 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import * as shortcutsModal from "@/components/workplane/ShortcutsModal";
 import { APP_THEME_OPTIONS } from "@/lib/appTheme";
-import { readMoveDimensionsEnabled, readOriginDimensionsEnabled } from "@/lib/editorViewPreferences";
+import { fitTestPinBaseChosen } from "@/lib/breakawayBase";
+import { readBrowserBackLeaves } from "@/lib/browserBackGuard";
+import { readStartWithCornerRuler } from "@/lib/cornerRulerStore";
+import { readMoveDimensionsEnabled, readOriginDimensionsEnabled, readStartInPerspective } from "@/lib/editorViewPreferences";
+import { DEFAULT_FAVORITE_TOOLS } from "@/lib/favoriteTools";
 import { DEFAULT_FILE_BACKUP_SETTINGS, REMINDER_DAY_OPTIONS, SNAPSHOT_COUNT, SNAPSHOT_MINUTE_OPTIONS } from "@/lib/fileBackupRules";
 import { getLanguage, numberLocale, setLanguage, shownNumber, t } from "@/lib/i18n";
 import { comboLabel } from "@/lib/keyNames";
 import { LANGUAGE_INFO, type Language } from "@/lib/languages";
-import { measurementOptionLabel, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
+import { measurementOptionLabel, scaleOptionsForUnits, WORKSPACE_UNIT_OPTIONS } from "@/lib/measurementUnits";
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
 import { DEFAULT_OVERHANG_ANGLE, MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
+import { MAX_PRINTER_PLAY, MIN_PRINTER_PLAY } from "@/lib/printerPlay";
+import { readRibbonMore } from "@/lib/ribbonMore";
+import { readSpaceMouseStopAtTop, SPACE_MOUSE_SPEED_DEFAULT, SPACE_MOUSE_SPEED_MAX, SPACE_MOUSE_SPEED_MIN } from "@/lib/spaceMouse";
 import { TOOLBAR_SIZE_OPTIONS } from "@/lib/toolbarSize";
 import { TOOL_CARDS, type ToolCardSource } from "@/lib/toolCards";
+import { DEFAULT_VIEW_BARS } from "@/lib/viewBars";
 import { VIEW_CUBE_POSITION_OPTIONS } from "@/lib/viewCubePosition";
 import {
+  DEFAULT_BOOLEAN_TRIANGLE_LIMIT,
   DEFAULT_SNAP_GRID,
   DEFAULT_WORKPLANE_WORKSPACE,
   HOLE_OPACITY_AUTO,
   HOLE_OPACITY_MAX,
   HOLE_OPACITY_MIN,
+  MAX_BOOLEAN_TRIANGLE_LIMIT,
+  MAX_CUSTOM_SHAPE_DIMENSION,
   MAX_CUSTOM_SNAP_GRID,
   MAX_GRID_BLOCK_SIZE,
+  MAX_WORKSPACE_SIZE,
+  MIN_BOOLEAN_TRIANGLE_LIMIT,
+  MIN_CUSTOM_SHAPE_DIMENSION,
   MIN_GRID_BLOCK_SIZE,
+  MIN_WORKSPACE_SIZE,
   PAN_SPEED_SLIDER_MAX,
   ZOOM_SPEED_SLIDER_MAX,
 } from "@/lib/workplaneSettings";
@@ -124,8 +139,10 @@ function safeT(key: string, params?: Record<string, string | number>): string {
 }
 
 function fmtNum(v: number): string {
-  const rounded = Math.round(v * 1000) / 1000;
-  return Math.abs(rounded) >= 10000 ? rounded.toLocaleString(numberLocale(), { maximumFractionDigits: 3 }) : shownNumber(rounded);
+  const rounded = Math.abs(v) > 0 && Math.abs(v) < 0.001
+    ? Math.round(v * 10000) / 10000
+    : Math.round(v * 1000) / 1000;
+  return Math.abs(rounded) >= 10000 ? rounded.toLocaleString(numberLocale(), { maximumFractionDigits: 4 }) : shownNumber(rounded);
 }
 
 const VIEW_CUBE_KEYS: Record<(typeof VIEW_CUBE_POSITION_OPTIONS)[number], MessageKey> = {
@@ -189,22 +206,127 @@ function settingMeta(key: string, ui: ToolsUiStrings): { start: string; values: 
     case "workspace.showAxes": return sw(ws.showAxes);
     case "workspace.edgeLines": return sw(ws.edgeLines);
     case "workspace.strongHoles": return sw(ws.strongHoles);
+    case "workspace.holeColor":
+      return {
+        start: safeT("workspace.holeColorGrey") || "Grey",
+        values: [safeT("workspace.holeColorGrey"), safeT("workspace.holeColorBody"), safeT("workspace.holeColorCustom")].filter(Boolean).join(" · "),
+        kind: "choice",
+      };
+    case "workspace.flushFaces":
+      return {
+        start: safeT("workspace.flushFacesHatch") || "Hatching",
+        values: [safeT("workspace.flushFacesCalm"), safeT("workspace.flushFacesFlicker"), safeT("workspace.flushFacesHatch")].filter(Boolean).join(" · "),
+        kind: "choice",
+      };
     case "workspace.showMoveDimensions": return sw(readMoveDimensionsEnabled());
     case "workspace.showOriginDimensions": return sw(readOriginDimensionsEnabled());
     case "workspace.dimensionsAlwaysVisible": return sw(ws.dimensionsAlwaysVisible);
     case "workspace.dimensionAxisColors": return sw(ws.dimensionAxisColors);
+    case "workspace.showRotationAngles": return sw(ws.showRotationAngles);
+    case "workspace.rotationArrowsOnPlate": return sw(ws.rotationArrowsOnPlate);
+    case "workspace.showSlideArrows": return sw(ws.showSlideArrows);
+    case "workspace.showHoverHints": return sw(ws.showHoverHints);
+    case "workspace.hoverHintsOffOnWorkplaneOnly": return sw(ws.hoverHintsOffOnWorkplaneOnly);
+    case "workspace.showToolCards": return sw(ws.showToolCards);
+    case "workspace.startInPerspective": return sw(readStartInPerspective());
+    case "workspace.startWithScrollbars": return sw(ws.startWithScrollbars);
+    case "workspace.showViewBar": return sw(DEFAULT_VIEW_BARS.viewBar);
+    case "workspace.measureBar": return sw(DEFAULT_VIEW_BARS.measureBar);
+    case "workspace.viewBarOpensOnHover": return sw(ws.viewBarOpensOnHover);
+    case "workspace.showStepNotices": return sw(ws.showStepNotices);
+    case "workspace.viewCubeKeepsTurn": return sw(ws.viewCubeKeepsTurn);
+    case "workspace.viewCubeLocksSideView": return sw(ws.viewCubeSideLock);
+    case "workspace.viewCentredOnOpenArea": return sw(ws.viewCentredOnOpenArea);
     case "workspace.showShadows": return sw(ws.showShadows);
-    case "workspace.softLight": return sw(ws.softLighting);
+    case "workspace.shadowStrength":
+      return { start: `${fmtNum(ws.shadowStrength)} %`, values: "0 – 100 %", kind: "number" };
+    case "workspace.shadowSoftness":
+      return { start: `${fmtNum(ws.shadowSoftness)} %`, values: "0 – 100 %", kind: "number" };
+    case "workspace.softLighting": return sw(ws.softLighting);
+    case "workspace.shadeContrast":
+      return { start: fmtNum(ws.shadeContrast), values: "−100 – 100", kind: "number" };
+    case "workspace.booleanTriangleLimit":
+      return {
+        start: fmtNum(DEFAULT_BOOLEAN_TRIANGLE_LIMIT),
+        values: `${fmtNum(MIN_BOOLEAN_TRIANGLE_LIMIT)} – ${fmtNum(MAX_BOOLEAN_TRIANGLE_LIMIT)}`,
+        kind: "number",
+      };
+    case "workspace.mouseScheme":
+      return {
+        start: safeT("workspace.mouseSchemeLayerling") || "layerling",
+        values: [
+          safeT("workspace.mouseSchemeLayerling"),
+          safeT("workspace.mouseSchemeSlicer"),
+          safeT("workspace.mouseSchemeFusion"),
+          safeT("workspace.mouseSchemeSolidWorks"),
+        ].filter(Boolean).join(" · "),
+        kind: "choice",
+      };
     case "workspace.cameraInertia": return sw(ws.cameraInertia);
     case "workspace.objectSnap": return sw(ws.objectSnap);
     case "workspace.snapHighlight": return sw(ws.snapHighlight);
     case "workspace.selectBeforeMoving": return sw(ws.selectBeforeMove);
+    case "workspace.frameByDirection": return sw(ws.frameByDirection);
     case "workspace.pasteCentered": return sw(ws.pasteCentered);
     case "workspace.moveAlongShapeAxes": return sw(ws.moveAlongShapeAxes);
+    case "workspace.showShapeWorkplaneWhileMoving": return sw(ws.showShapeWorkplaneWhileMoving);
     case "workspace.doubleClickOpensSketch": return sw(ws.doubleClickOpensSketch);
     case "workspace.doubleClickOpensGroup": return sw(ws.doubleClickOpensGroup);
     case "workspace.doubleClickCentersView": return sw(ws.doubleClickCentersView);
     case "workspace.cruise": return sw(ws.clickToPlaceShapes);
+    case "workspace.spaceMouse3dx": return sw(false);
+    case "workspace.spaceMouseStopAtTop": return sw(readSpaceMouseStopAtTop());
+    case "workspace.spaceMouseSpeed":
+      return { start: fmtNum(SPACE_MOUSE_SPEED_DEFAULT), values: `${fmtNum(SPACE_MOUSE_SPEED_MIN)} – ${fmtNum(SPACE_MOUSE_SPEED_MAX)}`, kind: "number" };
+    case "workspace.ribbonMore": return sw(readRibbonMore());
+    case "workspace.ribbonGroupShown": return sw(true);
+    case "workspace.ribbonFold":
+      return {
+        start: safeT("workspace.ribbonFoldAuto") || "Auto",
+        values: [safeT("workspace.ribbonFoldAuto"), safeT("workspace.ribbonFoldAlways"), safeT("workspace.ribbonFoldKeep")].filter(Boolean).join(" · "),
+        kind: "choice",
+      };
+    case "favorites.float": return sw(DEFAULT_FAVORITE_TOOLS.floating);
+    case "workspace.scale":
+      return {
+        start: measurementOptionLabel(ws.scale),
+        values: scaleOptionsForUnits(ws.units).map((o) => measurementOptionLabel(o)).join(" · "),
+        kind: "choice",
+      };
+    case "workspace.showFieldStepButtons": return sw(ws.showFieldStepButtons);
+    case "workspace.wheelFieldStep":
+      return {
+        start: safeT("workspace.wheelAuto") || "Auto",
+        values: `${safeT("workspace.wheelAuto") || "Auto"} · ${fmtNum(0.0001)} – ${fmtNum(1000)} mm`,
+        kind: "choice",
+      };
+    case "workspace.wheelDragStep":
+      return { start: `${fmtNum(ws.wheelDragStep)} mm`, values: `${fmtNum(0.0001)} – ${fmtNum(1000)} mm`, kind: "number" };
+    case "workspace.wheelTurnStep":
+      return { start: `${fmtNum(ws.wheelTurnStep)}°`, values: `${fmtNum(0.0001)}° – ${fmtNum(1000)}°`, kind: "number" };
+    case "workspace.browserBackLeaves": return sw(readBrowserBackLeaves());
+    case "workspace.startWithCornerRuler": return sw(readStartWithCornerRuler());
+    case "workspace.startCornerRulerPlace":
+      return {
+        start: safeT("workspace.startCornerRulerPlace.origin") || "At the origin",
+        values: [safeT("workspace.startCornerRulerPlace.origin"), safeT("workspace.startCornerRulerPlace.plateCorner")].filter(Boolean).join(" · "),
+        kind: "choice",
+      };
+    case "workspace.printer":
+      return { start: safeT("workspace.printerNone") || "—", values: "—", kind: "choice" };
+    case "workspace.printerPlay":
+      return {
+        start: safeT("workspace.printerPlayNone") || "—",
+        values: `${fmtNum(MIN_PRINTER_PLAY)} – ${fmtNum(MAX_PRINTER_PLAY)} mm`,
+        kind: "choice",
+      };
+    case "workspace.fitTestBase": return sw(fitTestPinBaseChosen());
+    case "workspace.size":
+      return {
+        start: `${fmtNum(ws.width)} × ${fmtNum(ws.depth)} mm`,
+        values: `${fmtNum(MIN_WORKSPACE_SIZE)} – ${fmtNum(MAX_WORKSPACE_SIZE)} mm`,
+        kind: "number",
+      };
     case "workspace.showGrid": return sw(ws.showGrid);
     case "workspace.showPlateLabels": return sw(ws.showPlateLabels);
     case "workspace.warnBedOverhang": return sw(ws.warnBedOverhang);
@@ -212,8 +334,14 @@ function settingMeta(key: string, ui: ToolsUiStrings): { start: string; values: 
     case "workspace.stlAsDownload": return sw(ws.stlAsDownload);
     case "workspace.lylAsDownload": return sw(ws.lylAsDownload);
     case "workspace.confirmTabClose": return sw(ws.confirmTabClose);
-    case "workspace.memoryBar": return sw(true);
+    case "workspace.memoryBar": return sw(DEFAULT_VIEW_BARS.memoryBar);
     case "workspace.simpleMode": return sw(false);
+    case "workspace.customLimit":
+      return {
+        start: "—",
+        values: `${fmtNum(MIN_CUSTOM_SHAPE_DIMENSION)} – ${fmtNum(MAX_CUSTOM_SHAPE_DIMENSION)} mm`,
+        kind: "number",
+      };
     case "workspace.overhangAngle":
       return { start: `${fmtNum(DEFAULT_OVERHANG_ANGLE)}°`, values: `${fmtNum(MIN_OVERHANG_ANGLE)}° – ${fmtNum(MAX_OVERHANG_ANGLE)}°`, kind: "number" };
     case "workspace.zoomSpeed":
@@ -277,18 +405,31 @@ const SKIP_WORKSPACE_KEYS = new Set([
   "workspace.measurement",
   "workspace.workplane",
   "workspace.shapeDefaults",
+  "workspace.shapeDetails",
+  "workspace.spaceMouseReport",
+  "workspace.ribbonFoldAll",
+  "workspace.ribbonUnfoldAll",
   "workspace.mouseSchemeLayerling",
   "workspace.mouseSchemeFusion",
   "workspace.mouseSchemeSolidWorks",
   "workspace.mouseSchemeSlicer",
 ]);
 
+const WORKSPACE_ALT_HINT_KEYS: Record<string, MessageKey> = {
+  "workspace.booleanTriangleLimit": "workspace.booleanTriangleLimitNote",
+  "workspace.mouseScheme": "workspace.mouseSchemeLayerlingHint",
+  "favorites.title": "favorites.settingsHint",
+};
+
 /** Reads the 9 WorkspaceSettingsModal sections directly from source so new settings appear automatically. */
 function collectWorkspaceChapter(root: string, ui: ToolsUiStrings): ToolsCatalogueChapter {
-  const modalPath = path.join(root, "apps/web/src/components/workplane/WorkspaceSettingsModal.tsx");
-  const backupsPath = path.join(root, "apps/web/src/components/workplane/FileBackupSettingsSection.tsx");
-  const wsCode = readFileSync(modalPath, "utf8");
-  const backupCode = readFileSync(backupsPath, "utf8");
+  const workplaneDir = path.join(root, "apps/web/src/components/workplane");
+  const wsCode = readFileSync(path.join(workplaneDir, "WorkspaceSettingsModal.tsx"), "utf8");
+  const backupCode = readFileSync(path.join(workplaneDir, "FileBackupSettingsSection.tsx"), "utf8");
+  const spaceMouseCode = readFileSync(path.join(workplaneDir, "SpaceMouseSetting.tsx"), "utf8");
+  const ribbonButtonsCode = readFileSync(path.join(workplaneDir, "RibbonButtonsSetting.tsx"), "utf8");
+  const viewBarButtonsCode = readFileSync(path.join(workplaneDir, "ViewBarButtonsSetting.tsx"), "utf8");
+  const printerPlayCode = readFileSync(path.join(workplaneDir, "PrinterPlaySetting.tsx"), "utf8");
 
   const helperIdx = wsCode.indexOf("function SimpleModeSetting");
   const simpleModeCode = helperIdx >= 0 ? wsCode.slice(helperIdx, wsCode.indexOf("\nfunction ", helperIdx + 1)) : "";
@@ -306,15 +447,23 @@ function collectWorkspaceChapter(root: string, ui: ToolsUiStrings): ToolsCatalog
     if (secId === "backups") body = `${body}\n${backupCode}`;
     if (body.includes("<SimpleModeSetting")) body = `${body}\n${simpleModeCode}`;
     if (body.includes("<CustomSnapGridList")) body = `${body}\n${customSnapCode}`;
+    if (body.includes("<SpaceMouseSetting")) body = `${body}\n${spaceMouseCode}`;
+    if (body.includes("<RibbonButtonsSetting")) body = `${body}\n${ribbonButtonsCode}`;
+    if (body.includes("<ViewBarButtonsSetting")) body = `${body}\n${viewBarButtonsCode}`;
+    if (body.includes("<PrinterPlaySetting")) body = `${body}\n${printerPlayCode}`;
     const seen = new Set<string>();
     const rows: SettingRow[] = [];
 
-    const prefix = secId === "backups" ? "(?:workspace|backups)" : "workspace";
+    const prefix = secId === "backups"
+      ? "(?:workspace|backups)"
+      : secId === "ribbon"
+        ? "(?:workspace|favorites)"
+        : "workspace";
     const re = new RegExp(`t\\("(${prefix}\\.[a-zA-Z0-9_.]+)"`, "g");
     for (const match of body.matchAll(re)) {
       const key = match[1];
       if (key.endsWith("Hint") || seen.has(key) || SKIP_WORKSPACE_KEYS.has(key)) continue;
-      const hintKey = `${key}Hint`;
+      const hintKey = WORKSPACE_ALT_HINT_KEYS[key] ?? `${key}Hint`;
       if (!hasMessage(key) || !hasMessage(hintKey)) continue;
       seen.add(key);
       const label = safeT(key, { angle: fmtNum(DEFAULT_OVERHANG_ANGLE) });
@@ -335,23 +484,30 @@ function collectWorkspaceChapter(root: string, ui: ToolsUiStrings): ToolsCatalog
 }
 
 /** Chapter 2: Common property cards & number-field/wheel input tricks. */
-function collectPropertiesChapter(ui: ToolsUiStrings): ToolsCatalogueChapter {
-  const cardDefs: Array<{ id: string; labelKey: string; hintKey: string; start?: string; values?: string; kind?: SettingRow["kind"] }> = [
+function collectPropertiesChapter(ui: ToolsUiStrings, toolCardsJson: ToolCardJson): ToolsCatalogueChapter {
+  const twistHint = [
+    `${safeT("prop.twist")}, ${safeT("prop.widthOffset")}, ${safeT("prop.lengthOffset")}.`,
+    safeT("prop.twistRoundHint"),
+  ].filter(Boolean).join(" ");
+  const surfaceHint = toolCardsJson.surfaceTexture?.t?.trim()
+    || `${[safeT("surfaceTexture.grooves"), safeT("surfaceTexture.knurl"), safeT("surfaceTexture.honeycomb"), safeT("surfaceTexture.bumps")].filter(Boolean).join(", ")} — ${safeT("surfaceTexture.cylinderHint")}`;
+
+  const cardDefs: Array<{ id: string; labelKey: string; hintKey?: string; hint?: string; start?: string; values?: string; kind?: SettingRow["kind"] }> = [
     { id: "prop-solid-hole", labelKey: "inspector.solid", hintKey: "shortcuts.hole", start: safeT("inspector.solid") || "Solid", values: [safeT("inspector.solid"), safeT("inspector.hole")].filter(Boolean).join(" · "), kind: "choice" },
     { id: "prop-transparent", labelKey: "inspector.transparent", hintKey: "shortcuts.transparent", start: ui.off, values: `${ui.on} / ${ui.off}`, kind: "switch" },
-    { id: "prop-position", labelKey: "inspector.position", hintKey: "prop.positionXHint", start: "0 · 0 · 0 mm", values: "X · Y · Z", kind: "text" },
-    { id: "prop-rotation", labelKey: "inspector.rotation", hintKey: "prop.rotateXHint", start: "0° · 0° · 0°", values: "−180° – 180°", kind: "number" },
+    { id: "prop-position", labelKey: "inspector.position", hintKey: "guide.select.position", start: "0 · 0 · 0 mm", values: "X · Y · Z", kind: "text" },
+    { id: "prop-rotation", labelKey: "inspector.rotation", hintKey: "guide.shapes.inspector", start: "0° · 0° · 0°", values: "−180° – 180°", kind: "number" },
     { id: "prop-taper", labelKey: "inspector.taper", hintKey: "prop.taperAngleHint", start: "0°", values: "−80° – 80°", kind: "number" },
-    { id: "prop-twist", labelKey: "inspector.twist", hintKey: "prop.twistAngleHint", start: "0°", values: "−720° – 720°", kind: "number" },
-    { id: "prop-slope", labelKey: "inspector.slope", hintKey: "prop.slopeAngleHint", start: "0°", values: "—", kind: "number" },
-    { id: "prop-narrow", labelKey: "inspector.narrow", hintKey: "prop.narrowEndWidthHint", start: "—", values: "mm", kind: "number" },
-    { id: "prop-surface", labelKey: "inspector.surfaceTexture", hintKey: "shortcuts.copyTexture", start: ui.off, values: `${ui.on} / ${ui.off}`, kind: "switch" },
+    { id: "prop-twist", labelKey: "inspector.twist", hint: twistHint, start: "0°", values: "−720° – 720°", kind: "number" },
+    { id: "prop-slope", labelKey: "inspector.slope", hintKey: "prop.slopeAngleHint", start: "0°", values: "0° – <90°", kind: "number" },
+    { id: "prop-narrow", labelKey: "inspector.narrow", hintKey: "narrow.endHint", start: "—", values: "≥ 0 mm", kind: "number" },
+    { id: "prop-surface", labelKey: "inspector.surfaceTexture", hint: surfaceHint, start: ui.off, values: `${ui.on} / ${ui.off}`, kind: "switch" },
   ];
 
   const cardRows: SettingRow[] = [];
   for (const def of cardDefs) {
     const label = safeT(def.labelKey);
-    const hint = safeT(def.hintKey);
+    const hint = def.hint ?? (def.hintKey ? safeT(def.hintKey) : "");
     if (!label) continue;
     cardRows.push({
       id: def.id,
@@ -387,7 +543,7 @@ const EXTRA_TOOL_KEYS: Record<string, string> = {
   hollow: "editor.tool.hollow",
   offset: "editor.tool.offset",
   deleteFace: "editor.tool.deleteFace",
-  stencilBridges: "stencil.title",
+  stencilBridges: "stencilBridges.title",
   "sketch-construction": "sketch.construction",
   "sketch-mirror": "sketch.mirror",
 };
@@ -480,7 +636,7 @@ export async function collect(
   try {
     const chapters: ToolsCatalogueChapter[] = [
       collectWorkspaceChapter(root, ui),
-      collectPropertiesChapter(ui),
+      collectPropertiesChapter(ui, toolCardsJson),
       collectToolsChapter(ui, toolCardsJson),
       collectShortcutsChapter(ui),
     ];
