@@ -27382,6 +27382,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "select_objects") {
+        const { invert, sameColor } = mcpReadSwitches(params, ["invert", "sameColor"]);
         const rawIds = params.ids ?? params.id;
         // [] explicitly clears selection when used alone; non-empty lists validate every entry and reject unknown ids.
         const explicitEmptyIds = Array.isArray(rawIds) && rawIds.length === 0;
@@ -27399,7 +27400,7 @@ export function LayerlingEditor({
         try {
           if (params.removeSet !== undefined && params.removeSet !== null) {
             if (!selectionSets.remove(String(params.removeSet))) throw new Error(`No selection is kept under the name ${params.removeSet}`);
-            if (["set", "saveAs", "ids", "id", "plate"].every((key) => params[key] === undefined) && params.invert !== true && params.sameColor !== true) return { selectedIds: selectedIdsRef.current, ...setResult() };
+            if (["set", "saveAs", "ids", "id", "plate"].every((key) => params[key] === undefined) && invert !== true && sameColor !== true) return { selectedIds: selectedIdsRef.current, ...setResult() };
           }
           if (params.set !== undefined && params.set !== null) {
             if (typeof params.set !== "string" || !params.set.trim()) throw new Error("set must be a non-empty name");
@@ -27417,7 +27418,7 @@ export function LayerlingEditor({
             selectSetIds(ids);
             return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
           }
-          if (params.invert === true) {
+          if (invert === true) {
             // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
             const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
             return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
@@ -27432,7 +27433,7 @@ export function LayerlingEditor({
             const nextIds = selectPlateBodies(plate - 1);
             return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
           }
-          if (params.sameColor === true) {
+          if (sameColor === true) {
             // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
             const fromIds = params.ids === undefined && params.id === undefined ? selectedIdsRef.current : requestedIds;
             if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
@@ -27455,10 +27456,11 @@ export function LayerlingEditor({
 
       if (command.action === "list_backups") {
         // "Earlier versions": the open design's backups, or every one of this browser with all: true.
+        const all = mcpReadSwitches(params, ["all"]).all === true;
         const openId = projectInfoRef.current.projectId ?? null;
-        const backups = params.all === true ? await listFileBackups() : await fileBackupsOfDesign(openId, linkedLylFile(openId ?? ""));
+        const backups = all ? await listFileBackups() : await fileBackupsOfDesign(openId, linkedLylFile(openId ?? ""));
         return {
-          scope: params.all === true ? "all" : "design",
+          scope: all ? "all" : "design",
           backups: backups.map((backup) => ({
             id: backup.id,
             kind: backup.kind,
@@ -29071,7 +29073,8 @@ export function LayerlingEditor({
       }
 
       if (command.action === "close_group") {
-        const outcome = params.cancel === true ? cancelOpenGroup() : await finishOpenGroup();
+        const cancel = mcpReadSwitches(params, ["cancel"]).cancel === true;
+        const outcome = cancel ? cancelOpenGroup() : await finishOpenGroup();
         if (!outcome.ok) throw new Error(outcome.message);
         const group = outcome.groupId ? findShape(outcome.groupId) : null;
         return { message: outcome.message, object: group ? mcpShapeSummary(group) : null, partIds: outcome.partIds ?? [] };
@@ -30924,11 +30927,12 @@ export function LayerlingEditor({
         if (params.height !== undefined && !inRange(params.height, MIN_QR_HEIGHT, MAX_QR_HEIGHT)) throw new Error(`height must be ${MIN_QR_HEIGHT} to ${MAX_QR_HEIGHT} mm`);
         const minPlate = style === "engraved" ? MIN_QR_ENGRAVED_PLATE_THICKNESS : MIN_QR_HEIGHT;
         if (params.plateThickness !== undefined && !inRange(params.plateThickness, minPlate, MAX_QR_HEIGHT)) throw new Error(`plateThickness must be ${minPlate} to ${MAX_QR_HEIGHT} mm`);
+        const { asHole, quietZone } = mcpReadSwitches(params, ["asHole", "quietZone"]);
         const settings = normalizeQrSettings({
           text,
           errorCorrection,
           style,
-          quietZone: params.quietZone !== false,
+          quietZone: quietZone !== false,
           ...(params.height !== undefined ? { codeHeight: params.height } : {}),
           ...(params.plateThickness !== undefined ? { plateThickness: params.plateThickness } : {}),
         })!;
@@ -30940,7 +30944,7 @@ export function LayerlingEditor({
           ...built,
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         };
-        const shape = canonicalizeShape(params.asHole === true ? withHoleMode(base, true) : base);
+        const shape = canonicalizeShape(asHole === true ? withHoleMode(base, true) : base);
         commitShapes([...currentShapes(), shape], shape.id, t("status.qrCodeAdded"));
         const modules = qrMatrix(settings.text, settings.errorCorrection).length;
         const moduleSize = qrModuleSize(modules, width, settings.style, settings.quietZone);
@@ -30960,9 +30964,7 @@ export function LayerlingEditor({
         if (typeof clearance !== "number" || !Number.isFinite(clearance) || clearance < 0 || clearance > MAX_SBC_CLEARANCE) throw new Error(`clearance must be 0 to ${MAX_SBC_CLEARANCE} mm`);
         const reach = params.reach ?? 0;
         if (typeof reach !== "number" || !Number.isFinite(reach) || reach < 0 || reach > MAX_SBC_REACH) throw new Error(`reach must be 0 to ${MAX_SBC_REACH} mm`);
-        for (const key of ["ribbonUp", "ribbonSide", "gpioUp", "lensUp"] as const) {
-          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
-        }
+        const { ribbonUp, ribbonSide, gpioUp, lensUp, asHole } = mcpReadSwitches(params, ["ribbonUp", "ribbonSide", "gpioUp", "lensUp", "asHole"]);
         const upReach = params.upReach;
         if (upReach !== undefined && (typeof upReach !== "number" || !Number.isFinite(upReach) || upReach < MIN_SBC_UP_REACH || upReach > MAX_SBC_UP_REACH)) throw new Error(`upReach must be ${MIN_SBC_UP_REACH} to ${MAX_SBC_UP_REACH} mm`);
         const buttonReach = params.buttonReach;
@@ -30975,10 +30977,10 @@ export function LayerlingEditor({
           board: board as SbcBoardType,
           clearance,
           reach,
-          ...(params.ribbonUp === true ? { ribbonUp: true } : {}),
-          ...(params.ribbonSide === true ? { ribbonSide: true } : {}),
-          ...(params.gpioUp === true ? { gpioUp: true } : {}),
-          ...(params.lensUp === true ? { lensUp: true } : {}),
+          ...(ribbonUp === true ? { ribbonUp: true } : {}),
+          ...(ribbonSide === true ? { ribbonSide: true } : {}),
+          ...(gpioUp === true ? { gpioUp: true } : {}),
+          ...(lensUp === true ? { lensUp: true } : {}),
           ...(typeof upReach === "number" ? { upReach } : {}),
           ...(typeof buttonReach === "number" && buttonReach > 0 ? { buttonReach } : {}),
         }, workspaceSettingsRef.current.booleanTriangleLimit);
@@ -30989,7 +30991,7 @@ export function LayerlingEditor({
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         };
-        const shape = canonicalizeShape(params.asHole === true ? withHoleMode(base, true) : base);
+        const shape = canonicalizeShape(asHole === true ? withHoleMode(base, true) : base);
         commitShapes([...currentShapes(), shape], shape.id, t("status.sbcBoardAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
       }
@@ -31011,6 +31013,7 @@ export function LayerlingEditor({
           if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
         }
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const { asHole } = mcpReadSwitches(params, ["asHole"]);
         const built = await fanShape({ fan: fan as FanType, clearance, ...reaches });
         if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the fan");
         const base = {
@@ -31019,7 +31022,7 @@ export function LayerlingEditor({
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         };
-        const shape = canonicalizeShape(params.asHole === true ? withHoleMode(base, true) : base);
+        const shape = canonicalizeShape(asHole === true ? withHoleMode(base, true) : base);
         commitShapes([...currentShapes(), shape], shape.id, t("status.fanAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
       }
@@ -31047,6 +31050,7 @@ export function LayerlingEditor({
           if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
         }
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
+        const { asHole } = mcpReadSwitches(params, ["asHole"]);
         const built = await stepperMotorShape(settings, workspaceSettingsRef.current.booleanTriangleLimit);
         if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump) throw new Error("The project changed while creating the stepper motor");
         const base = {
@@ -31055,7 +31059,7 @@ export function LayerlingEditor({
           ...(typeof params.z === "number" ? { z: params.z } : {}),
           ...(typeof params.name === "string" && params.name.trim() ? { name: sliceStartSafe(params.name.trim(), 60) } : {}),
         };
-        const shape = canonicalizeShape(params.asHole === true ? withHoleMode(base, true) : base);
+        const shape = canonicalizeShape(asHole === true ? withHoleMode(base, true) : base);
         commitShapes([...currentShapes(), shape], shape.id, t("status.stepperMotorAdded", { name: displayShapeName(shape) }));
         return { object: mcpShapeSummary(shape) };
       }
@@ -31082,7 +31086,8 @@ export function LayerlingEditor({
           if (params[axis] !== undefined && (typeof params[axis] !== "number" || !Number.isFinite(params[axis]))) throw new Error(`${axis} must be a number`);
         }
         mcpCheckRange([["x", params.x], ["z", params.z]], MCP_MAX_POSITION, true);
-        const cut = params.asHole === true ? { cut: true } : {};
+        const { asHole } = mcpReadSwitches(params, ["asHole"]);
+        const cut = asHole === true ? { cut: true } : {};
         const built = isRail
           ? linearRailShape(normalizeLinearRailSettings({ ...DEFAULT_LINEAR_RAIL, ...measures, ...cut, size })!)
           : linearCarriageShape(normalizeLinearCarriageSettings({ ...DEFAULT_LINEAR_CARRIAGE, slotGap: getPrinterPlay() ?? undefined, ...measures, ...cut, size, type })!);
@@ -31880,6 +31885,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "ungroup_objects") {
+        const allLevels = mcpReadSwitches(params, ["allLevels"]).allLevels === true;
         const requestedIds = mcpObjectIds(params.ids ?? params.id);
         const ids = requestedIds.length ? new Set(requestedIds) : new Set(selectedIdsRef.current);
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
@@ -31894,7 +31900,7 @@ export function LayerlingEditor({
         const groupIds = new Set(groups.map((shape) => shape.id));
         // A group with a fillet or chamfer is one mesh; its edge features are taken back first (#514).
         const tookEdgesBack = groups.some((shape) => !shape.groupedShapes?.length);
-        const restored = groups.flatMap((group) => (params.allLevels === true ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
+        const restored = groups.flatMap((group) => (allLevels ? ungroupAllLevels : ungroupedParts)(group).map((part) => (group.listFolder ? filedAs(part, group.listFolder) : filedAsItIs(part))));
         commitShapes(relinkCrossBodyLinks([...currentShapes().filter((shape) => !groupIds.has(shape.id)), ...restored]), restored.map((shape) => shape.id), tookEdgesBack ? t("status.ungroupedEdgesTakenBack") : tPlural(groups.length, "status.mcpUngroupedOne", "status.mcpUngroupedMany"));
         return { objects: restored.map(committedSummary) };
       }
@@ -34293,6 +34299,7 @@ export function LayerlingEditor({
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
         mcpCheckFiniteNumbers(params, ["offset", "height"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
+        const { flipped: flippedParam } = mcpReadSwitches(params, ["flipped"]);
         const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").trim().toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
@@ -34303,7 +34310,7 @@ export function LayerlingEditor({
           : current?.enabled && current.axis === axis
             ? current.offset
             : getSectionBounds(viewedShapes(), axis, viewedWorkspace().width, viewedWorkspace().depth).center;
-        const flipped = params.flipped !== undefined ? params.flipped === true : followsView ? current?.flipped === true : false;
+        const flipped = flippedParam !== undefined && flippedParam !== null ? flippedParam === true : followsView ? current?.flipped === true : false;
         const frame = followsView ? current?.frame ?? null : null;
         const height = params.height === undefined ? null : mcpNumber(params.height, 0);
         if (height !== null && !(height > 0 && height <= 1000)) throw new Error("height must be more than 0 and at most 1000 mm");
@@ -34340,6 +34347,7 @@ export function LayerlingEditor({
         // bores, from the same bodies as the export. ids limit it to those objects (holes still cut).
         const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
         mcpCheckEnum(params.format, ["svg", "pdf"], "format", { caseInsensitive: true });
+        const { corners } = mcpReadSwitches(params, ["corners"]);
         const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").trim().toLowerCase();
         if (format !== "svg" && format !== "pdf") throw new Error("format must be svg or pdf");
         const all = viewedShapes();
@@ -34377,7 +34385,7 @@ export function LayerlingEditor({
           format,
         };
         // The corners and bore centres a dimension can join, per view, in the same frame as the bores.
-        if (params.corners === true) {
+        if (corners === true) {
           const { drawingSnapTargets } = await loadProgramPart(() => import("@/lib/drawingDimensions"));
           result.corners = Object.fromEntries(drawing.views.map((view) => [view.id, drawingSnapTargets(view).points.slice(0, 500).map((point) => point.map(round))]));
         }
@@ -34401,6 +34409,7 @@ export function LayerlingEditor({
         mcpCheckEnum(params.format, ["stl", "3mf", "obj", "svg", "dxf", "step"], "format", { caseInsensitive: true });
         mcpCheckEnum(params.view, ["silhouette", "footprint", "edges", "current"], "view", { caseInsensitive: true });
         mcpCheckEnum(params.lines, ["edges", "hidden", "outline", "mesh"], "lines", { caseInsensitive: true });
+        const { keepOverlaps } = mcpReadSwitches(params, ["keepOverlaps"]);
         const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").trim().toLowerCase();
         if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf" && format !== "step") throw new Error("format must be stl, 3mf, obj, svg, dxf or step");
         const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").trim().toLowerCase();
@@ -34508,7 +34517,7 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
