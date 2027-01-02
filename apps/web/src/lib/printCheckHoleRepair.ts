@@ -48,6 +48,10 @@ function meshDataToPositions(mesh: MeshData): number[] {
   return positions;
 }
 
+function isPartBundle(shape: WorkplaneShape): boolean {
+  return Boolean((shape.multicolor || shape.groupOperation === "bundle") && shape.groupedShapes?.length);
+}
+
 function isShapeLocked(shape: WorkplaneShape): boolean {
   return Boolean(shape.locked || shape.groupedShapes?.some(isShapeLocked));
 }
@@ -80,7 +84,7 @@ function hasParametricState(shape: WorkplaneShape): boolean {
 function metadataLossesForLeaf(shape: WorkplaneShape): HoleRepairLoss[] {
   const losses: HoleRepairLoss[] = [];
   if (shape.cadBrep || shape.importedMesh?.brepStep || shape.edgeTreatments?.length) losses.push("exact");
-  if (shape.groupedShapes?.length && !shape.multicolor) losses.push("group");
+  if (shape.groupedShapes?.length && !shape.multicolor && shape.groupOperation !== "bundle") losses.push("group");
   if (hasParametricState(shape)) losses.push("parametric");
   return losses;
 }
@@ -184,13 +188,13 @@ export function repairSmallHolesInShape(
   shape: WorkplaneShape,
 ): { shape: WorkplaneShape; closed: number; losses: HoleRepairLoss[] } | null {
   if (isShapeLocked(shape)) return null;
-  if (shape.multicolor && shape.groupedShapes?.length) {
+  if (isPartBundle(shape)) {
     let totalClosed = 0;
     let changedAny = false;
     const losses = new Set<HoleRepairLoss>();
-    const nextChildren = shape.groupedShapes.map((child) => {
+    const nextChildren = shape.groupedShapes!.map((child) => {
       if (!child.importedMesh && !child.groupedShapes?.length) return child;
-      const isChildOpen = child.multicolor && child.groupedShapes?.length
+      const isChildOpen = isPartBundle(child)
         ? true
         : printCheckOpenMeshes([child]).length > 0;
       if (!isChildOpen) return child;
@@ -228,8 +232,8 @@ export function openMeshRepairLosses(
   );
   const visit = (shape: WorkplaneShape) => {
     if (isShapeLocked(shape)) return;
-    if (shape.multicolor && shape.groupedShapes?.length) {
-      shape.groupedShapes.forEach(visit);
+    if (isPartBundle(shape)) {
+      shape.groupedShapes!.forEach(visit);
       return;
     }
     metadataLossesForLeaf(shape).forEach((loss) => losses.add(loss));
@@ -294,8 +298,8 @@ export function applyPrintCheckHoleRepair(
     }
     // For multicolor bundles (including nested bundles), confirm no remaining open children were left uncloseable.
     const hasOpenMeshInShape = (candidate: WorkplaneShape): boolean => (
-      candidate.multicolor && candidate.groupedShapes?.length
-        ? candidate.groupedShapes.some(hasOpenMeshInShape)
+      isPartBundle(candidate)
+        ? candidate.groupedShapes!.some(hasOpenMeshInShape)
         : Boolean(candidate.importedMesh && printCheckOpenMeshes([candidate]).length > 0)
     );
     const stillOpen = hasOpenMeshInShape(repaired.shape);
