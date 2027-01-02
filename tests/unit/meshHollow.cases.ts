@@ -1,5 +1,8 @@
+// The tests of meshHollow.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import type { ManifoldToplevel } from "manifold-3d";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 4, 6, 8]);
 import { CANNOT_HOLLOW_MESSAGE, TOO_THICK_MESSAGE } from "@/lib/cadShell";
 import { manifoldFromMeshData, manifoldMeshToPositions } from "@/lib/editorBooleans";
 import { meshForShape, type Vec3 } from "@/lib/editorMeshCore";
