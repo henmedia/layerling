@@ -8757,6 +8757,7 @@ export function LayerlingEditor({
     }
     sketchDraftOpenForRef.current = projectId;
     const write = () => {
+      if (sketchDraftWriteRef.current === write) sketchDraftWriteRef.current = null;
       if (!sketchHasWork(sketchProfile)) {
         void deleteSketchDraft(projectId);
         return;
