@@ -271,7 +271,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
   if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined, isValid)) return joined;
-  if ((hasMovedFace(cad, body) || hasMovedFace(cad, part)) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
+  if ([body, part].some((shape) => hasMovedFace(cad, shape) || hasTurnedCurve(cad, shape)) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);

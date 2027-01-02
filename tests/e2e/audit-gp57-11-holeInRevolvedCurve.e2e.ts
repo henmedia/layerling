@@ -1,15 +1,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
-import { checkedHoleCut } from "@/lib/cadFuzzyCut";
+import { checkedFuse, checkedHoleCut } from "@/lib/cadFuzzyCut";
 import { buildRevolvedSketchSolid } from "@/lib/cadSketchRevolve";
+import { sketchPrimitiveGeometry } from "@/lib/sketchPrimitives";
 import type { SketchProfile } from "@/types/layerling";
 import { initOffsetSidewaysKernel } from "./helpers/offsetSidewaysHarness";
 
 /*
  * A hole in a sketch with a free curve turned about its axis (a dome, a vase). Each cut is held against what the hole and the
  * body share, and over a piece of such a wall the kernel took ten seconds for the surface and nine for the volume, which came
- * out up to a third too small. The cut then looked wrong and was tried at other sizes: 114 seconds for one hole, where the edge tool
- * waits 30.
+ * out up to a third too small. The cut then looked wrong and was tried at other sizes: 114 seconds for one hole, and 214 for a
+ * group of the two to be ready for the edge tool, which waits one to three minutes.
  */
 
 /** A dome 12 mm wide and 5 mm high: a straight side on the axis and one free curve. */
@@ -39,6 +40,27 @@ function meshed(cad: OcctKernel, shape: ShapeHandle) {
   return { volume: Math.abs(volume) / 6, area };
 }
 
+/** What the kernel was asked over a turned free wall; answered by the mesh, so that asking does not take minutes here. */
+function askedOver(cad: OcctKernel) {
+  const asked: number[] = [];
+  const turned = (shape: ShapeHandle) => cad.getSubShapes(shape, "face").some((face) => cad.surfaceType(face) === "revolution");
+  const area = cad.getSurfaceArea.bind(cad);
+  vi.spyOn(cad, "getSurfaceArea").mockImplementation((shape) => {
+    if (!turned(shape)) return area(shape);
+    const held = meshed(cad, shape);
+    asked.push(held.volume);
+    return held.area;
+  });
+  const volume = cad.getVolume.bind(cad);
+  vi.spyOn(cad, "getVolume").mockImplementation((shape) => {
+    if (!turned(shape)) return volume(shape);
+    const held = meshed(cad, shape).volume;
+    asked.push(held);
+    return held;
+  });
+  return asked;
+}
+
 describe("a hole in a turned free curve", () => {
   afterEach(() => vi.restoreAllMocks());
 
@@ -48,26 +70,24 @@ describe("a hole in a turned free curve", () => {
     const hole = cad.translate(cad.makeBox(2, 20, 2), from, -5, -1);
     const before = meshed(cad, body).volume;
     const shared = meshed(cad, cad.common(cad.copy(body), cad.copy(hole))).volume;
-    // Answered by the mesh, so that asking does not take minutes here.
-    const asked: number[] = [];
-    const turned = (shape: ShapeHandle) => cad.getSubShapes(shape, "face").some((face) => cad.surfaceType(face) === "revolution");
-    const area = cad.getSurfaceArea.bind(cad);
-    vi.spyOn(cad, "getSurfaceArea").mockImplementation((shape) => {
-      if (!turned(shape)) return area(shape);
-      const held = meshed(cad, shape);
-      asked.push(held.volume);
-      return held.area;
-    });
-    const volume = cad.getVolume.bind(cad);
-    vi.spyOn(cad, "getVolume").mockImplementation((shape) => {
-      if (!turned(shape)) return volume(shape);
-      const held = meshed(cad, shape).volume;
-      asked.push(held);
-      return held;
-    });
+    const asked = askedOver(cad);
     const cut = checkedHoleCut(cad, body, hole, (kernel, shape) => kernel.isValid(shape));
     expect(asked).toEqual([]);
     expect(shared).toBeGreaterThan(10);
     expect(Math.abs(before - meshed(cad, cut).volume - shared)).toBeLessThan(0.1);
+  });
+
+  it("is not asked about either when a part is joined to a round body (48 seconds)", async () => {
+    let id = 0;
+    const ellipse = sketchPrimitiveGeometry("ellipse", { x: -5, z: 0 }, (prefix) => `${prefix}${id++}`, 10, { depth: 5 }) as SketchProfile;
+    const cad = await initOffsetSidewaysKernel();
+    const body = buildRevolvedSketchSolid(cad, ellipse, 0, 360);
+    const part = cad.translate(cad.makeBox(2, 20, 2), -1, -5, -1);
+    const shared = meshed(cad, cad.common(cad.copy(body), cad.copy(part))).volume;
+    const should = meshed(cad, body).volume + 80 - shared;
+    const asked = askedOver(cad);
+    const joined = checkedFuse(cad, body, part, (kernel, shape) => kernel.isValid(shape));
+    expect(asked).toEqual([]);
+    expect(Math.abs(meshed(cad, joined).volume - should)).toBeLessThan(0.1);
   });
 });
