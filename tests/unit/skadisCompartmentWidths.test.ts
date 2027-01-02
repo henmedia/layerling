@@ -103,6 +103,12 @@ describe("Nordic Box compartment widths (Discussion #3303)", () => {
     expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, { ...saved, skadisDividersX: 4 }).skadisCompartmentWidths).toBeUndefined();
   });
 
+  it("brings its dividers along when only the widths are given", () => {
+    const asset = libraryShapeAssets.find((item) => item.id === "skadisBin")!;
+    const fields = { skadisCompartmentWidths: "60 90 30", skadisDividerThickness: 2, skadisDividerHeight: 20, skadisDividerInsert: true };
+    expect(makeShapeFromAsset(asset, { x: 0, z: 0 }, fields)).toMatchObject({ ...fields, skadisDividersX: 2 });
+  });
+
   it("follows the AI interface: widths set the dividers, a number of dividers spaces them evenly again", () => {
     expect(mcpSkadisUpdatePatch(shape(), {}, { skadisCompartmentWidths: "60, 90, 30" })).toMatchObject({ skadisCompartmentWidths: "60 90 30", skadisDividersX: 2 });
     const set = shape({ skadisCompartmentWidths: "60 90 30", skadisDividersX: 2 });

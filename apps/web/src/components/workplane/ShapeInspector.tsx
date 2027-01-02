@@ -3613,10 +3613,11 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
       value: shares?.join(" ") ?? "",
       maxLength: 240,
       hint: t("skadis.compartmentWidthsHint"),
-      // A text that is no widths yet, as while typing, leaves the box as it is.
+      // A text that is no widths yet, as while typing the first number, leaves the box as it is; an empty field spaces
+      // the dividers evenly.
       onChange: (value) => {
         const widths = normalizeSkadisCompartmentWidths(value);
-        if (widths !== null) onUpdate(skadisCompartmentWidthsPatch(widths));
+        if (widths || !value.trim()) onUpdate(skadisCompartmentWidthsPatch(widths || undefined));
       },
     },
     { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
