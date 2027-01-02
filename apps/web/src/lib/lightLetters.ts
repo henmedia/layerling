@@ -473,6 +473,13 @@ export function mcpLightLettersSettings(params: Record<string, unknown>, base: L
     patch.font = font;
   }
   // Another form comes with its own way for the wires and its own layout, unless they are asked for.
-  const start = patch.form !== undefined && patch.form !== base.form ? lightLettersStart(patch.form as LightLetterForm, (patch.source as LightLetterSource | undefined) ?? base.source) : {};
+  // Switching a channel sign between outline and text also switches its default way (middle for text, outline for an outline), as LightLettersPanel does.
+  const nextForm = (patch.form as LightLetterForm | undefined) ?? base.form;
+  const nextSource = (patch.source as LightLetterSource | undefined) ?? base.source;
+  const start = patch.form !== undefined && patch.form !== base.form
+    ? lightLettersStart(nextForm, nextSource)
+    : nextForm === "channel" && patch.source !== undefined && patch.source !== base.source
+      ? { way: lightLettersStart("channel", nextSource).way }
+      : {};
   return normalizeLightLettersSettings({ ...base, ...start, ...patch });
 }
