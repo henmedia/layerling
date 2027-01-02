@@ -27,7 +27,7 @@ function contrast(fg: string, bg: string) {
 
 describe("Audit gp57-36: PlateBar clearance beside docked Inspector, per-row width, and active chip contrast", () => {
   it("keeps .plate-bar clear of the docked .shape-inspector starting at 701px (covers 820px, 853px 150%, 1024px)", () => {
-    const match = globalsCss.match(/@media\s*\(min-width:\s*701px\)\s*\{[\s\S]*?\.workplane-stage:has\(>\s*\.shape-inspector(?::not\([^)]*\))*\)\s*\.plate-bar\s*\{([^}]+)\}/);
+    const match = globalsCss.match(/@media\s*\(min-width:\s*701px\)(?:\s*and\s*\(max-width:\s*1199px\))?\s*\{[\s\S]*?\.workplane-stage:has\(>\s*\.shape-inspector(?::not\([^)]*\))*\)\s*\.plate-bar\s*\{([^}]+)\}/);
     expect(match).not.toBeNull();
     expect(match![1]).toContain("left: calc(50% -");
     expect(match![1]).toContain("max-width: calc(100% -");
