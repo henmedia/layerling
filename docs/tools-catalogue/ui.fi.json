@@ -1,0 +1,60 @@
+{
+  "title": "Työkalut, asetukset ja pikanäppäimet",
+  "coverTitleStart": "Työkalut ja",
+  "coverTitleEnd": "asetukset",
+  "coverText": "Kaikki layerlingin työtila-asetukset, yhteiset ominaisuuskortit, muokkaustyökalut ja pikanäppäimet suoraan ohjelmasta luettuna.",
+  "version": "Versio {version}",
+  "settingsCount": "{count} asetusta",
+  "toolsCount": "{count} työkalua",
+  "shortcutsCount": "{count} pikanäppäintä",
+  "howToPage": "Näin luet tätä opasta",
+  "howToTitle": "Näin luet tätä opasta",
+  "howToLead": "Tämä hakuteos on luotu suoraan layerling {version} -versiosta. Kaikki nimet, oletusarvot ja pikanäppäimet vastaavat tämän kielen käyttöliittymää.",
+  "howTo": [
+    [
+      "Neljä lukua, yksi kartta",
+      "Luku 1 esittelee kaikki yhdeksän työtila-asetusten osa-aluetta. Luku 2 käsittelee Ominaisuudet-paneelin yhteiset kortit ja lukukenttien vinkit. Luku 3 listaa 3D-, näkymäpalkki- ja luonnostyökalut. Luku 4 on täydellinen pikanäppäinluettelo."
+    ],
+    [
+      "Työtila-asetukset ja oletukset",
+      "Ulkoasu-, Ohjaus-, Tallennus- ja Nauha-asetukset kuuluvat tälle selaimelle tai avoimelle mallille. Napsauta ikkunan alaosassa “Tallenna oletukseksi uusille malleille” tai vie asetukset JSON-tiedostoon."
+    ],
+    [
+      "Luvut ja kaavat jokaisessa kentässä",
+      "Jokainen lukukenttä toimii laskimena: kirjoita lausekkeita kuten (40+2)/2, prosentteja kuten 50% tai arvoja yksiköineen kuten 5/8 in. Aktiivisessa kentässä hiiren rulla muuttaa arvoa 1:llä (Shift 10×, Ctrl 0,1×, Alt 0,01×)."
+    ],
+    [
+      "Mac- ja iPad-näppäimistöt",
+      "Pikanäppäimet on merkitty PC-näppäimillä (Ctrl, Alt). Macilla ja iPadilla käytä Ctrl:n sijaan ⌘ (Cmd) ja Altin sijaan Option-näppäintä."
+    ]
+  ],
+  "contents": "Sisältö",
+  "index": "Hakemisto",
+  "indexPage": "Hakemisto",
+  "chapterNumber": "Luku {number}",
+  "itemsOne": "1 kohta",
+  "itemsMany": "{count} kohtaa",
+  "colSetting": "Asetus",
+  "colStart": "Oletus",
+  "colValues": "Alue / vaihtoehdot",
+  "colHint": "Mitä se tekee",
+  "colTool": "Työkalu",
+  "colShortcut": "Näppäimet",
+  "colAction": "Toiminto",
+  "chapterWorkspace": "Työtila-asetukset",
+  "chapterProperties": "Ominaisuuspaneeli ja syöttö",
+  "chapterTools": "Muokkaus-, näkymä- ja luonnostyökalut",
+  "chapterShortcuts": "Pikanäppäimet",
+  "propGroupCards": "Yhteiset ominaisuuskortit",
+  "propGroupInput": "Lukukentät, kaavat ja rulla",
+  "toolsGroup3d": "3D-nauhan työkalut",
+  "toolsGroupView": "Näkymäpalkki ja mittaustyökalut",
+  "toolsGroupSketch": "Luonnostilan työkalut",
+  "shortcutsMode3d": "3D-editori",
+  "shortcutsModeSketch": "Luonnostila",
+  "shortcutsMacNote": "Mac- ja iPad-näppäimistöissä käytä ⌘ (Cmd) -näppäintä Ctrl:n sijaan ja Option-näppäintä Altin sijaan.",
+  "on": "Päällä",
+  "off": "Pois",
+  "or": "tai",
+  "continued": "{name} (jatkuu)"
+}

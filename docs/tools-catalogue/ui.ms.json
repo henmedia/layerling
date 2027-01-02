@@ -1,0 +1,60 @@
+{
+  "title": "Alat, tetapan dan pintasan",
+  "coverTitleStart": "Alat &",
+  "coverTitleEnd": "tetapan",
+  "coverText": "Setiap tetapan ruang kerja, kad sifat umum, alat suntingan dan pintasan papan kekunci layerling, dibaca terus daripada program.",
+  "version": "Versi {version}",
+  "settingsCount": "{count} tetapan",
+  "toolsCount": "{count} alat",
+  "shortcutsCount": "{count} pintasan",
+  "howToPage": "Cara membaca panduan ini",
+  "howToTitle": "Cara membaca panduan ini",
+  "howToLead": "Rujukan ini dijana terus daripada layerling {version}. Semua nama, nilai asal dan pintasan sepadan dengan antara muka bahasa ini.",
+  "howTo": [
+    [
+      "Empat bab, satu peta",
+      "Bab 1 menyenaraikan semua sembilan bahagian tetapan ruang kerja. Bab 2 merangkumi kad biasa pada panel Sifat dan tip medan nombor. Bab 3 menyenaraikan alat 3D, bar paparan dan lakaran. Bab 4 ialah rujukan lengkap pintasan papan kekunci."
+    ],
+    [
+      "Tetapan ruang kerja berbanding lalai bentuk",
+      "Tetapan di bawah Penampilan, Kawalan, Simpanan dan Reben adalah untuk pelayar ini atau reka bentuk yang dibuka. Klik “Simpan sebagai lalai untuk reka bentuk baharu” di bahagian bawah tetingkap tetapan, atau eksport ke fail JSON."
+    ],
+    [
+      "Nombor dan formula dalam setiap medan",
+      "Setiap medan nombor ialah kalkulator kecil: taip kiraan seperti (40+2)/2, peratusan seperti 50%, atau nilai berunit seperti 5/8 in. Dalam medan aktif, roda tetikus mengubah nilai sebanyak 1 (10× dengan Shift, 0.1× dengan Ctrl, 0.01× dengan Alt)."
+    ],
+    [
+      "Papan kekunci Mac dan iPad",
+      "Pintasan dicetak dengan nama kekunci PC (Ctrl, Alt). Pada Mac atau iPad, gunakan ⌘ (Cmd) menggantikan Ctrl dan Option menggantikan Alt."
+    ]
+  ],
+  "contents": "Kandungan",
+  "index": "Indeks",
+  "indexPage": "Indeks",
+  "chapterNumber": "Bab {number}",
+  "itemsOne": "1 item",
+  "itemsMany": "{count} item",
+  "colSetting": "Tetapan",
+  "colStart": "Mula",
+  "colValues": "Julat / pilihan",
+  "colHint": "Kegunaan",
+  "colTool": "Alat",
+  "colShortcut": "Kekunci",
+  "colAction": "Tindakan",
+  "chapterWorkspace": "Tetapan ruang kerja",
+  "chapterProperties": "Panel sifat & input",
+  "chapterTools": "Alat suntingan, paparan & lakaran",
+  "chapterShortcuts": "Pintasan papan kekunci",
+  "propGroupCards": "Kad sifat umum",
+  "propGroupInput": "Medan nombor, formula & roda",
+  "toolsGroup3d": "Alat reben 3D",
+  "toolsGroupView": "Bar paparan & alat ukuran",
+  "toolsGroupSketch": "Alat mod lakaran",
+  "shortcutsMode3d": "Editor 3D",
+  "shortcutsModeSketch": "Mod lakaran",
+  "shortcutsMacNote": "Pada papan kekunci Mac dan iPad, gunakan ⌘ (Cmd) bagi Ctrl dan Option bagi Alt.",
+  "on": "Hidup",
+  "off": "Mati",
+  "or": "atau",
+  "continued": "{name} (samb.)"
+}

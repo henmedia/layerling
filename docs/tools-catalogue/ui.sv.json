@@ -1,0 +1,60 @@
+{
+  "title": "Verktyg, inställningar och genvägar",
+  "coverTitleStart": "Verktyg &",
+  "coverTitleEnd": "inställningar",
+  "coverText": "Varje arbetsyteinställning, gemensamt egenskapskort, redigeringsverktyg och kortkommando i layerling, hämtat direkt från programmet.",
+  "version": "Version {version}",
+  "settingsCount": "{count} inställningar",
+  "toolsCount": "{count} verktyg",
+  "shortcutsCount": "{count} genvägar",
+  "howToPage": "Så läser du den här guiden",
+  "howToTitle": "Så läser du den här guiden",
+  "howToLead": "Den här referensen skapades direkt från layerling {version}. Alla namn, standardvärden och kortkommandon stämmer med gränssnittet på detta språk.",
+  "howTo": [
+    [
+      "Fyra kapitel, en karta",
+      "Kapitel 1 listar alla nio delar av arbetsyteinställningarna. Kapitel 2 täcker gemensamma kort i Egenskaper-panelen och knep för sifferfält. Kapitel 3 samlar 3D-, vy- och skissverktyg. Kapitel 4 är den kompletta listan över kortkommandon."
+    ],
+    [
+      "Arbetsyteinställningar och standardvärden",
+      "Inställningar under Utseende, Kontroller, Spara och Verktygsfält gäller denna webbläsare eller den öppna designen. Klicka på ”Spara som standard för nya designer” längst ned i fönstret för att behålla dem, eller exportera till JSON."
+    ],
+    [
+      "Tal och formler i varje fält",
+      "Varje sifferfält fungerar som miniräknare: skriv uttryck som (40+2)/2, procent som 50% eller mått med enheter som 5/8 in. I ett aktivt fält stegar mushjulet med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+    ],
+    [
+      "Mac- och iPad-tangentbord",
+      "Kortkommandon anges med PC-tangenter (Ctrl, Alt). På Mac eller iPad använder du ⌘ (Cmd) i stället för Ctrl och Option i stället för Alt."
+    ]
+  ],
+  "contents": "Innehåll",
+  "index": "Register",
+  "indexPage": "Register",
+  "chapterNumber": "Kapitel {number}",
+  "itemsOne": "1 post",
+  "itemsMany": "{count} poster",
+  "colSetting": "Inställning",
+  "colStart": "Standard",
+  "colValues": "Intervall / val",
+  "colHint": "Vad den gör",
+  "colTool": "Verktyg",
+  "colShortcut": "Tangenter",
+  "colAction": "Åtgärd",
+  "chapterWorkspace": "Arbetsyteinställningar",
+  "chapterProperties": "Egenskapspanel & inmatning",
+  "chapterTools": "Redigerings-, vy- & skissverktyg",
+  "chapterShortcuts": "Kortkommandon",
+  "propGroupCards": "Gemensamma egenskapskort",
+  "propGroupInput": "Sifferfält, formler & mushjul",
+  "toolsGroup3d": "Verktyg i 3D-fältet",
+  "toolsGroupView": "Vyrad & mätverktyg",
+  "toolsGroupSketch": "Skisslägets verktyg",
+  "shortcutsMode3d": "3D-redigerare",
+  "shortcutsModeSketch": "Skissläge",
+  "shortcutsMacNote": "På Mac- och iPad-tangentbord använder du ⌘ (Cmd) i stället för Ctrl och Option i stället för Alt.",
+  "on": "På",
+  "off": "Av",
+  "or": "eller",
+  "continued": "{name} (forts.)"
+}

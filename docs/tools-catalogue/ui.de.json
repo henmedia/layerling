@@ -1,0 +1,60 @@
+{
+  "title": "Werkzeuge, Einstellungen und Tastenkürzel",
+  "coverTitleStart": "Werkzeuge &",
+  "coverTitleEnd": "Einstellungen",
+  "coverText": "Alle Arbeitsbereich-Einstellungen, gemeinsamen Eigenschaften, Bearbeiten-Werkzeuge und Tastenkürzel von layerling – direkt aus dem Programm erzeugt.",
+  "version": "Version {version}",
+  "settingsCount": "{count} Einstellungen",
+  "toolsCount": "{count} Werkzeuge",
+  "shortcutsCount": "{count} Tastenkürzel",
+  "howToPage": "Wie dieses Heft zu lesen ist",
+  "howToTitle": "Wie dieses Heft zu lesen ist",
+  "howToLead": "Dieses Nachschlagewerk wurde direkt aus layerling {version} erzeugt. Alle Namen, Startwerte und Tastenkürzel entsprechen der Oberfläche in dieser Sprache.",
+  "howTo": [
+    [
+      "Vier Kapitel auf einen Blick",
+      "Kapitel 1 listet alle neun Bereiche der Arbeitsbereich-Einstellungen. Kapitel 2 zeigt die gemeinsamen Karten im Eigenschaften-Fenster und Tipps für Zahlenfelder. Kapitel 3 fasst die 3D-, Ansichts- und Skizzen-Werkzeuge zusammen. Kapitel 4 enthält alle Tastenkürzel."
+    ],
+    [
+      "Einstellungen dauerhaft sichern",
+      "Änderungen gelten sofort für den offenen Entwurf oder diesen Browser. Mit „Als Vorgabe für neue Entwürfe speichern“ unten im Einstellungsfenster übernimmst du sie für neue Projekte – oder exportierst sie als JSON-Datei."
+    ],
+    [
+      "Rechnen in jedem Zahlenfeld",
+      "Jedes Zahlenfeld rechnet mit: Tippe Formeln wie (40+2)/2, Prozentwerte wie 50% oder fremde Einheiten wie 5/8 in. Im angeklickten Feld dreht das Mausrad um 1 weiter (mit Umschalt 10×, mit Strg 0,1×, mit Alt 0,01×)."
+    ],
+    [
+      "Mac- und iPad-Tastaturen",
+      "Tastenkürzel sind mit PC-Tastennamen (Strg, Alt) gedruckt. Auf dem Mac oder iPad nimmst du statt Strg die Taste ⌘ (Cmd) und statt Alt die Taste Option."
+    ]
+  ],
+  "contents": "Inhalt",
+  "index": "Stichwortverzeichnis",
+  "indexPage": "Stichwortverzeichnis",
+  "chapterNumber": "Kapitel {number}",
+  "itemsOne": "1 Eintrag",
+  "itemsMany": "{count} Einträge",
+  "colSetting": "Einstellung",
+  "colStart": "Startwert",
+  "colValues": "Bereich / Auswahl",
+  "colHint": "Was es bewirkt",
+  "colTool": "Werkzeug",
+  "colShortcut": "Tasten",
+  "colAction": "Wirkung",
+  "chapterWorkspace": "Arbeitsbereich-Einstellungen",
+  "chapterProperties": "Eigenschaften-Fenster & Eingabe",
+  "chapterTools": "Bearbeiten-, Ansichts- & Skizzen-Werkzeuge",
+  "chapterShortcuts": "Tastenkürzel",
+  "propGroupCards": "Gemeinsame Eigenschaften-Karten",
+  "propGroupInput": "Zahlenfelder, Formeln & Mausrad",
+  "toolsGroup3d": "3D-Werkzeuge (Menüband)",
+  "toolsGroupView": "Ansichtsleiste & Messwerkzeuge",
+  "toolsGroupSketch": "Skizzen-Werkzeuge",
+  "shortcutsMode3d": "3D-Editor",
+  "shortcutsModeSketch": "Skizzenmodus",
+  "shortcutsMacNote": "Auf Mac- und iPad-Tastaturen gilt ⌘ (Cmd) statt Strg und Option statt Alt.",
+  "on": "Ein",
+  "off": "Aus",
+  "or": "oder",
+  "continued": "{name} (Fortsetzung)"
+}

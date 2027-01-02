@@ -1,0 +1,60 @@
+{
+  "title": "Nástroje, nastavení a klávesové zkratky",
+  "coverTitleStart": "Nástroje a",
+  "coverTitleEnd": "nastavení",
+  "coverText": "Každé nastavení pracovní plochy, společná karta vlastností, editační nástroj i klávesová zkratka v layerling, vyčtené přímo z programu.",
+  "version": "Verze {version}",
+  "settingsCount": "{count} nastavení",
+  "toolsCount": "{count} nástrojů",
+  "shortcutsCount": "{count} zkratek",
+  "howToPage": "Jak číst tuto příručku",
+  "howToTitle": "Jak číst tuto příručku",
+  "howToLead": "Tento přehled vznikl přímo z layerling {version}. Všechny názvy, výchozí hodnoty a zkratky odpovídají rozhraní v tomto jazyce.",
+  "howTo": [
+    [
+      "Čtyři kapitoly, jedna mapa",
+      "Kapitola 1 uvádí všech devět oblastí nastavení pracovní plochy. Kapitola 2 popisuje společné karty panelu Vlastnosti a triky číselných polí. Kapitola 3 shrnuje 3D, zobrazovací a skicovací nástroje. Kapitola 4 je kompletní přehled klávesových zkratek."
+    ],
+    [
+      "Nastavení pracovní plochy vs. výchozí tvary",
+      "Nastavení v sekcích Vzhled, Ovládání, Ukládání a Pás karet platí pro tento prohlížeč nebo otevřený návrh. Tlačítkem „Uložit jako výchozí pro nové návrhy“ dole v okně je převezmete pro každý další projekt, nebo je exportujte do JSON."
+    ],
+    [
+      "Čísla a vzorce v každém poli",
+      "Každé číselné pole je malá kalkulačka: pište výrazy jako (40+2)/2, procenta jako 50 % nebo hodnoty s jednotkami jako 5/8 in. V aktivním poli posouvá kolečko myši hodnotu o 1 (10× se Shift, 0,1× s Ctrl, 0,01× s Alt)."
+    ],
+    [
+      "Klávesnice Mac a iPad",
+      "Zkratky jsou uvedeny s názvy kláves PC (Ctrl, Alt). Na klávesnici Mac nebo iPad použijte ⌘ (Cmd) místo Ctrl a Option místo Alt."
+    ]
+  ],
+  "contents": "Obsah",
+  "index": "Rejstřík",
+  "indexPage": "Rejstřík",
+  "chapterNumber": "Kapitola {number}",
+  "itemsOne": "1 položka",
+  "itemsMany": "{count} položek",
+  "colSetting": "Nastavení",
+  "colStart": "Výchozí",
+  "colValues": "Rozsah / volby",
+  "colHint": "Co dělá",
+  "colTool": "Nástroj",
+  "colShortcut": "Klávesy",
+  "colAction": "Akce",
+  "chapterWorkspace": "Nastavení pracovní plochy",
+  "chapterProperties": "Panel vlastností a zadávání",
+  "chapterTools": "Editační, zobrazovací a skicovací nástroje",
+  "chapterShortcuts": "Klávesové zkratky",
+  "propGroupCards": "Společné karty vlastností",
+  "propGroupInput": "Číselná pole, vzorce a kolečko",
+  "toolsGroup3d": "Nástroje 3D pásu karet",
+  "toolsGroupView": "Lišta zobrazení a měřicí nástroje",
+  "toolsGroupSketch": "Nástroje režimu skici",
+  "shortcutsMode3d": "3D editor",
+  "shortcutsModeSketch": "Režim skici",
+  "shortcutsMacNote": "Na klávesnicích Mac a iPad použijte ⌘ (Cmd) místo Ctrl a Option místo Alt.",
+  "on": "Zap.",
+  "off": "Vyp.",
+  "or": "nebo",
+  "continued": "{name} (pokračování)"
+}

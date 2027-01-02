@@ -1,0 +1,60 @@
+{
+  "title": "Strumenti, impostazioni e scorciatoie",
+  "coverTitleStart": "Strumenti e",
+  "coverTitleEnd": "impostazioni",
+  "coverText": "Ogni impostazione dell’area di lavoro, scheda comune delle proprietà, strumento di modifica e scorciatoia da tastiera di layerling, letti direttamente dal programma.",
+  "version": "Versione {version}",
+  "settingsCount": "{count} impostazioni",
+  "toolsCount": "{count} strumenti",
+  "shortcutsCount": "{count} scorciatoie",
+  "howToPage": "Come leggere questa guida",
+  "howToTitle": "Come leggere questa guida",
+  "howToLead": "Questo riferimento è stato generato direttamente da layerling {version}. Tutti i nomi, i valori iniziali e le scorciatoie corrispondono all’interfaccia in questa lingua.",
+  "howTo": [
+    [
+      "Quattro capitoli, una mappa",
+      "Il capitolo 1 elenca tutte e nove le sezioni delle impostazioni dell’area di lavoro. Il capitolo 2 copre le schede comuni del pannello Proprietà e i trucchi dei campi numerici. Il capitolo 3 raccoglie gli strumenti 3D, della barra vista e di schizzo. Il capitolo 4 è l’elenco completo delle scorciatoie."
+    ],
+    [
+      "Impostazioni dell’area di lavoro e valori predefiniti",
+      "Le impostazioni di Aspetto, Controlli, Salvataggio e Barra multifunzione appartengono a questo browser o al progetto aperto. Fai clic su «Salva come predefinito per i nuovi progetti» in fondo alla finestra per mantenerle, oppure esportale in JSON."
+    ],
+    [
+      "Numeri e formule in ogni campo",
+      "Ogni campo numerico è una piccola calcolatrice: scrivi formule come (40+2)/2, percentuali come 50% o misure con unità come 5/8 in. In un campo attivo, la rotellina varia di 1 (10× con Maiusc, 0,1× con Ctrl, 0,01× con Alt)."
+    ],
+    [
+      "Tastiere Mac e iPad",
+      "Le scorciatoie usano i nomi dei tasti PC (Ctrl, Alt). Su Mac o iPad usa ⌘ (Cmd) al posto di Ctrl e Option al posto di Alt."
+    ]
+  ],
+  "contents": "Indice",
+  "index": "Indice analitico",
+  "indexPage": "Indice analitico",
+  "chapterNumber": "Capitolo {number}",
+  "itemsOne": "1 voce",
+  "itemsMany": "{count} voci",
+  "colSetting": "Impostazione",
+  "colStart": "Inizio",
+  "colValues": "Intervallo / scelte",
+  "colHint": "Cosa fa",
+  "colTool": "Strumento",
+  "colShortcut": "Tasti",
+  "colAction": "Azione",
+  "chapterWorkspace": "Impostazioni area di lavoro",
+  "chapterProperties": "Pannello Proprietà e inserimento",
+  "chapterTools": "Strumenti di modifica, vista e schizzo",
+  "chapterShortcuts": "Scorciatoie da tastiera",
+  "propGroupCards": "Schede comuni delle proprietà",
+  "propGroupInput": "Campi numerici, formule e rotellina",
+  "toolsGroup3d": "Strumenti della barra 3D",
+  "toolsGroupView": "Barra vista e strumenti di misura",
+  "toolsGroupSketch": "Strumenti modalità schizzo",
+  "shortcutsMode3d": "Editor 3D",
+  "shortcutsModeSketch": "Modalità schizzo",
+  "shortcutsMacNote": "Su tastiere Mac e iPad usa ⌘ (Cmd) al posto di Ctrl e Option al posto di Alt.",
+  "on": "Attivo",
+  "off": "Disattivo",
+  "or": "o",
+  "continued": "{name} (continua)"
+}

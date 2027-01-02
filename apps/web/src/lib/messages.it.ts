@@ -5636,6 +5636,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "library.chooseSectionsHint": "Spunta le sezioni che la libreria mostra. Una sezione nascosta resta nella ricerca, quindi le sue forme si trovano facilmente.",
   "library.chooseSectionsDone": "Fatto",
   "library.catalogue": "Tutte le forme e le impostazioni (PDF)",
+  "workspace.toolsCatalogue": "Strumenti, impostazioni e scorciatoie (PDF)",
   "library.showAllSections": "Mostra tutto",
   "library.hiddenSections": "Sezioni nascoste: {count}.",
   "library.recent": "Usate di recente",

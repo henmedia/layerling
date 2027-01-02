@@ -5553,6 +5553,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "library.chooseSectionsHint": "Hake die Abschnitte an, die die Bibliothek zeigt. Ein ausgeblendeter Abschnitt bleibt in der Suche, seine Formen sind also leicht zu finden.",
   "library.chooseSectionsDone": "Fertig",
   "library.catalogue": "Alle Formen und Einstellungen (PDF)",
+  "workspace.toolsCatalogue": "Werkzeuge, Einstellungen & Tastenkürzel (PDF)",
   "library.showAllSections": "Alle zeigen",
   "library.hiddenSections": "Ausgeblendete Abschnitte: {count}.",
   "library.helpersNote": "Nur zum Messen, wird nicht exportiert.",

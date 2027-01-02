@@ -38,6 +38,7 @@
     "videos:sync": "node scripts/sync-videos.mjs",
     "guide:images": "node scripts/guide-screenshots.mjs",
     "shapes:pdf": "node scripts/shape-catalogue/build.mjs",
+    "tools:pdf": "node scripts/tools-catalogue/build.mjs",
     "theme:graphite": "node scripts/generate-graphite-theme.mjs",
     "printers:update": "node scripts/generate-printer-presets.mjs",
     "printers:check": "node scripts/check-printer-updates.mjs",

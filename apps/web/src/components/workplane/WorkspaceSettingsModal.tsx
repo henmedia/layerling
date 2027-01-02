@@ -3,6 +3,7 @@
 import { forgetRequestedSettingsSection, requestedSettingsSection } from "@/lib/settingsSectionRequest";
 import { BROWSER_BACK_EVENT, BROWSER_BACK_LEAVES_STORAGE_KEY, readBrowserBackLeaves, writeBrowserBackLeaves } from "@/lib/browserBackGuard";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { ToolsCatalogueLink } from "@/components/ToolsCatalogueLink";
 import { defaultPropertyHintKey, settingHintProps } from "@/lib/settingHelpCard";
 import { RibbonButtonsSetting } from "@/components/workplane/RibbonButtonsSetting";
 import { ViewBarButtonsSetting } from "@/components/workplane/ViewBarButtonsSetting";
@@ -1476,6 +1477,7 @@ export function WorkspaceSettingsModal({
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong>{forNewDesigns ? t("workspace.titleNewDesigns") : t("workspace.title")}</strong>
           <div className="panel-header-actions">
+            <ToolsCatalogueLink />
             <GuideHelpLink section={searching ? "settingsSearch" : SETTINGS_HELP_SECTION[activeSection]} />
             <button aria-label={t("workspace.close")} onClick={onClose}>
               <X size={18} />

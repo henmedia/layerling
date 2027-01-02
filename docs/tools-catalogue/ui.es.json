@@ -1,0 +1,60 @@
+{
+  "title": "Herramientas, ajustes y atajos",
+  "coverTitleStart": "Herramientas y",
+  "coverTitleEnd": "ajustes",
+  "coverText": "Cada ajuste del espacio de trabajo, tarjeta común de propiedades, herramienta de edición y atajo de teclado de layerling, leídos directamente del programa.",
+  "version": "Versión {version}",
+  "settingsCount": "{count} ajustes",
+  "toolsCount": "{count} herramientas",
+  "shortcutsCount": "{count} atajos",
+  "howToPage": "Cómo leer esta guía",
+  "howToTitle": "Cómo leer esta guía",
+  "howToLead": "Esta referencia se generó directamente desde layerling {version}. Todos los nombres, valores iniciales y atajos coinciden con la interfaz en este idioma.",
+  "howTo": [
+    [
+      "Cuatro capítulos, un mapa",
+      "El capítulo 1 lista las nueve áreas de los ajustes del espacio de trabajo. El capítulo 2 cubre las tarjetas comunes del panel Propiedades y trucos de campos numéricos. El capítulo 3 reúne las herramientas 3D, de vista y de boceto. El capítulo 4 es la referencia completa de atajos."
+    ],
+    [
+      "Ajustes del espacio de trabajo y valores predeterminados",
+      "Los ajustes de Apariencia, Controles, Guardado y Cinta pertenecen a este navegador o al diseño abierto. Pulsa «Guardar como predeterminado para nuevos diseños» abajo en la ventana para conservarlos en cada proyecto nuevo, o expórtalos a JSON."
+    ],
+    [
+      "Números y fórmulas en cada campo",
+      "Cada campo numérico es una pequeña calculadora: escribe operaciones como (40+2)/2, porcentajes como 50% o valores con unidades como 5/8 in. Con el campo activo, la rueda del ratón avanza de 1 en 1 (10× con Mayús, 0,1× con Ctrl, 0,01× con Alt)."
+    ],
+    [
+      "Teclados de Mac e iPad",
+      "Los atajos aparecen con nombres de teclas de PC (Ctrl, Alt). En un teclado de Mac o iPad, usa ⌘ (Cmd) en lugar de Ctrl y Option en lugar de Alt."
+    ]
+  ],
+  "contents": "Contenido",
+  "index": "Índice",
+  "indexPage": "Índice",
+  "chapterNumber": "Capítulo {number}",
+  "itemsOne": "1 elemento",
+  "itemsMany": "{count} elementos",
+  "colSetting": "Ajuste",
+  "colStart": "Inicial",
+  "colValues": "Rango / opciones",
+  "colHint": "Qué hace",
+  "colTool": "Herramienta",
+  "colShortcut": "Teclas",
+  "colAction": "Acción",
+  "chapterWorkspace": "Ajustes del espacio de trabajo",
+  "chapterProperties": "Panel de propiedades y entrada",
+  "chapterTools": "Herramientas de edición, vista y boceto",
+  "chapterShortcuts": "Atajos de teclado",
+  "propGroupCards": "Tarjetas comunes de propiedades",
+  "propGroupInput": "Campos numéricos, fórmulas y rueda",
+  "toolsGroup3d": "Herramientas de la cinta 3D",
+  "toolsGroupView": "Barra de vista y medición",
+  "toolsGroupSketch": "Herramientas de boceto",
+  "shortcutsMode3d": "Editor 3D",
+  "shortcutsModeSketch": "Modo boceto",
+  "shortcutsMacNote": "En teclados de Mac e iPad, usa ⌘ (Cmd) en lugar de Ctrl y Option en lugar de Alt.",
+  "on": "Sí",
+  "off": "No",
+  "or": "o",
+  "continued": "{name} (cont.)"
+}

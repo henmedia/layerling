@@ -1,0 +1,60 @@
+{
+  "title": "Værktøjer, indstillinger og genveje",
+  "coverTitleStart": "Værktøjer og",
+  "coverTitleEnd": "indstillinger",
+  "coverText": "Hver arbejdsområde-indstilling, fælles egenskabskort, redigeringsværktøj og tastaturgenvej i layerling, læst direkte fra programmet.",
+  "version": "Version {version}",
+  "settingsCount": "{count} indstillinger",
+  "toolsCount": "{count} værktøjer",
+  "shortcutsCount": "{count} genveje",
+  "howToPage": "Sådan læser du denne vejledning",
+  "howToTitle": "Sådan læser du denne vejledning",
+  "howToLead": "Denne oversigt er genereret direkte fra layerling {version}. Alle navne, standardværdier og genveje svarer til brugerfladen på dette sprog.",
+  "howTo": [
+    [
+      "Fire kapitler, ét overblik",
+      "Kapitel 1 gennemgår alle ni områder i arbejdsområde-indstillingerne. Kapitel 2 dækker fælles kort i egenskabspanelet og tips til talfelter. Kapitel 3 viser 3D-, visnings- og skitseværktøjer. Kapitel 4 er den samlede oversigt over tastaturgenveje."
+    ],
+    [
+      "Arbejdsområde vs. formstandarder",
+      "Indstillinger under Udseende, Styring, Gem og Bånd gælder for denne browser eller det åbne design. Klik på “Gem som standard for nye designs” nederst i vinduet for at bruge dem i nye projekter, eller eksportér dem til JSON."
+    ],
+    [
+      "Tal og formler i alle felter",
+      "Hvert talfelt er en lille lommeregner: skriv regnestykker som (40+2)/2, procenter som 50% eller mål med enheder som 5/8 in. I et aktivt felt ændrer musehjulet værdien med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+    ],
+    [
+      "Mac- og iPad-tastaturer",
+      "Genveje vises med PC-tastenavne (Ctrl, Alt). På Mac eller iPad bruges ⌘ (Cmd) i stedet for Ctrl og Option i stedet for Alt."
+    ]
+  ],
+  "contents": "Indhold",
+  "index": "Stikordsregister",
+  "indexPage": "Stikordsregister",
+  "chapterNumber": "Kapitel {number}",
+  "itemsOne": "1 punkt",
+  "itemsMany": "{count} punkter",
+  "colSetting": "Indstilling",
+  "colStart": "Standard",
+  "colValues": "Område / valg",
+  "colHint": "Hvad det gør",
+  "colTool": "Værktøj",
+  "colShortcut": "Taster",
+  "colAction": "Handling",
+  "chapterWorkspace": "Arbejdsområde-indstillinger",
+  "chapterProperties": "Egenskabspanel og indtastning",
+  "chapterTools": "Redigerings-, visnings- og skitseværktøjer",
+  "chapterShortcuts": "Tastaturgenveje",
+  "propGroupCards": "Fælles egenskabskort",
+  "propGroupInput": "Talfelter, formler og musehjul",
+  "toolsGroup3d": "3D-båndværktøjer",
+  "toolsGroupView": "Visningslinje og måleværktøjer",
+  "toolsGroupSketch": "Skitseværktøjer",
+  "shortcutsMode3d": "3D-editor",
+  "shortcutsModeSketch": "Skitsetilstand",
+  "shortcutsMacNote": "På Mac- og iPad-tastaturer bruges ⌘ (Cmd) i stedet for Ctrl og Option i stedet for Alt.",
+  "on": "Til",
+  "off": "Fra",
+  "or": "eller",
+  "continued": "{name} (fortsat)"
+}

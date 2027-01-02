@@ -5503,6 +5503,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "library.chooseSectionsHint": "勾選形狀庫要顯示的區段。隱藏的區段仍會出現在搜尋中，因此其中的形狀依然很容易找到。",
   "library.chooseSectionsDone": "完成",
   "library.catalogue": "所有形狀與設定（PDF）",
+  "workspace.toolsCatalogue": "工具、設定與快速鍵 (PDF)",
   "library.showAllSections": "全部顯示",
   "library.hiddenSections": "已隱藏的區段：{count}。",
   "library.recent": "最近使用",

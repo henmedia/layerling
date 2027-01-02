@@ -1,0 +1,60 @@
+{
+  "title": "Verktøy, innstillinger og snarveier",
+  "coverTitleStart": "Verktøy og",
+  "coverTitleEnd": "innstillinger",
+  "coverText": "Hver arbeidsområdeinnstilling, felles egenskapskort, redigeringsverktøy og tastatursnarvei i layerling, hentet rett fra programmet.",
+  "version": "Versjon {version}",
+  "settingsCount": "{count} innstillinger",
+  "toolsCount": "{count} verktøy",
+  "shortcutsCount": "{count} snarveier",
+  "howToPage": "Slik leser du denne veiledningen",
+  "howToTitle": "Slik leser du denne veiledningen",
+  "howToLead": "Denne oversikten er laget direkte fra layerling {version}. Alle navn, standardverdier og snarveier samsvarer med grensesnittet på dette språket.",
+  "howTo": [
+    [
+      "Fire kapitler, én oversikt",
+      "Kapittel 1 viser alle ni områdene i arbeidsområdeinnstillingene. Kapittel 2 dekker felles kort i Egenskaper-panelet og tips for tallfelt. Kapittel 3 samler 3D-, visnings- og skisseverktøy. Kapittel 4 er den fullstendige snarveioversikten."
+    ],
+    [
+      "Arbeidsområde vs. formstandarder",
+      "Innstillinger under Utseende, Kontroller, Lagring og Bånd gjelder denne nettleseren eller den åpne designen. Klikk «Lagre som standard for nye design» nederst i vinduet for å beholde dem, eller eksporter til JSON."
+    ],
+    [
+      "Tall og formler i hvert felt",
+      "Hvert tallfelt er en liten kalkulator: skriv uttrykk som (40+2)/2, prosenter som 50% eller verdier med enheter som 5/8 in. I et aktivt felt endrer musehjulet verdien med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+    ],
+    [
+      "Mac- og iPad-tastaturer",
+      "Snarveier vises med PC-tastenavn (Ctrl, Alt). På Mac eller iPad bruker du ⌘ (Cmd) i stedet for Ctrl og Option i stedet for Alt."
+    ]
+  ],
+  "contents": "Innhold",
+  "index": "Stikkordregister",
+  "indexPage": "Stikkordregister",
+  "chapterNumber": "Kapittel {number}",
+  "itemsOne": "1 oppføring",
+  "itemsMany": "{count} oppføringer",
+  "colSetting": "Innstilling",
+  "colStart": "Standard",
+  "colValues": "Område / valg",
+  "colHint": "Hva den gjør",
+  "colTool": "Verktøy",
+  "colShortcut": "Taster",
+  "colAction": "Handling",
+  "chapterWorkspace": "Arbeidsområdeinnstillinger",
+  "chapterProperties": "Egenskapspanel og inndata",
+  "chapterTools": "Redigerings-, visnings- og skisseverktøy",
+  "chapterShortcuts": "Tastatursnarveier",
+  "propGroupCards": "Felles egenskapskort",
+  "propGroupInput": "Tallfelt, formler og musehjul",
+  "toolsGroup3d": "3D-båndverktøy",
+  "toolsGroupView": "Visningslinje og måleverktøy",
+  "toolsGroupSketch": "Skisseverktøy",
+  "shortcutsMode3d": "3D-redigering",
+  "shortcutsModeSketch": "Skissemodus",
+  "shortcutsMacNote": "På Mac- og iPad-tastaturer bruker du ⌘ (Cmd) i stedet for Ctrl og Option i stedet for Alt.",
+  "on": "På",
+  "off": "Av",
+  "or": "eller",
+  "continued": "{name} (forts.)"
+}

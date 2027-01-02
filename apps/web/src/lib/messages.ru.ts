@@ -6082,6 +6082,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSectionsHint": "Отметьте разделы, которые показывает библиотека. Скрытый раздел остаётся в поиске, так что его фигуры по-прежнему легко найти.",
   "library.chooseSectionsDone": "Готово",
   "library.catalogue": "Все фигуры и настройки (PDF)",
+  "workspace.toolsCatalogue": "Инструменты, настройки и горячие клавиши (PDF)",
   "library.showAllSections": "Показать все",
   "library.hiddenSections": "Скрытых разделов: {count}.",
   "library.recent": "Недавние",

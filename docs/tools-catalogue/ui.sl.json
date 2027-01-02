@@ -1,0 +1,60 @@
+{
+  "title": "Orodja, nastavitve in bližnjice",
+  "coverTitleStart": "Orodja in",
+  "coverTitleEnd": "nastavitve",
+  "coverText": "Vsaka nastavitev delovnega prostora, skupna kartica lastnosti, orodje za urejanje in tipkovna bližnjica v layerlingu, prebrana neposredno iz programa.",
+  "version": "Različica {version}",
+  "settingsCount": "{count} nastavitev",
+  "toolsCount": "{count} orodij",
+  "shortcutsCount": "{count} bližnjic",
+  "howToPage": "Kako brati ta priročnik",
+  "howToTitle": "Kako brati ta priročnik",
+  "howToLead": "Ta pregled je ustvarjen neposredno iz programa layerling {version}. Vsa imena, privzete vrednosti in bližnjice ustrezajo vmesniku v tem jeziku.",
+  "howTo": [
+    [
+      "Štiri poglavja, en pregled",
+      "1. poglavje navaja vseh devet področij nastavitev delovnega prostora. 2. poglavje pokriva skupne kartice plošče Lastnosti in trike številskih polj. 3. poglavje zajema orodja za 3D, pogled in skico. 4. poglavje je celoten seznam tipkovnih bližnjic."
+    ],
+    [
+      "Nastavitve delovnega prostora in privzete vrednosti",
+      "Nastavitve v razdelkih Videz, Upravljanje, Shranjevanje in Trak veljajo za ta brskalnik ali odprti projekt. Na dnu okna kliknite »Shrani kot privzeto za nove projekte« ali jih izvozite v JSON."
+    ],
+    [
+      "Številke in formule v vsakem polju",
+      "Vsako številsko polje je majhen kalkulator: vnesite račune, kot je (40+2)/2, odstotke, kot je 50%, ali enote, kot je 5/8 in. V aktivnem polju kolešček miške spreminja vrednost za 1 (10× s Shift, 0,1× s Ctrl, 0,01× z Alt)."
+    ],
+    [
+      "Tipkovnice Mac in iPad",
+      "Bližnjice so zapisane z imeni tipk za PC (Ctrl, Alt). Na Macu ali iPadu uporabite ⌘ (Cmd) namesto Ctrl in Option namesto Alt."
+    ]
+  ],
+  "contents": "Kazalo",
+  "index": "Stvarno kazalo",
+  "indexPage": "Stvarno kazalo",
+  "chapterNumber": "{number}. poglavje",
+  "itemsOne": "1 vnos",
+  "itemsMany": "{count} vnosov",
+  "colSetting": "Nastavitev",
+  "colStart": "Privzeto",
+  "colValues": "Obseg / izbire",
+  "colHint": "Kaj počne",
+  "colTool": "Orodje",
+  "colShortcut": "Tipke",
+  "colAction": "Dejanje",
+  "chapterWorkspace": "Nastavitve delovnega prostora",
+  "chapterProperties": "Plošča lastnosti in vnos",
+  "chapterTools": "Orodja za urejanje, pogled in skico",
+  "chapterShortcuts": "Tipkovne bližnjice",
+  "propGroupCards": "Skupne kartice lastnosti",
+  "propGroupInput": "Številska polja, formule in kolešček",
+  "toolsGroup3d": "Orodja 3D-traku",
+  "toolsGroupView": "Vrstica pogleda in merjenje",
+  "toolsGroupSketch": "Orodja načina skice",
+  "shortcutsMode3d": "3D-urejevalnik",
+  "shortcutsModeSketch": "Način skice",
+  "shortcutsMacNote": "Na tipkovnicah Mac in iPad uporabite ⌘ (Cmd) namesto Ctrl in Option namesto Alt.",
+  "on": "Vklopljeno",
+  "off": "Izklopljeno",
+  "or": "ali",
+  "continued": "{name} (nadaljevanje)"
+}

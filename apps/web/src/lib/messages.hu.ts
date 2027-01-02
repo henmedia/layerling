@@ -5541,6 +5541,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "library.chooseSectionsHint": "Pipáld ki a szakaszokat, amelyeket a könyvtár megjelenít. A rejtett szakasz a keresésben megmarad, így az alakzatai könnyen megtalálhatók.",
   "library.chooseSectionsDone": "Kész",
   "library.catalogue": "Minden alakzat és beállítás (PDF)",
+  "workspace.toolsCatalogue": "Eszközök, beállítások és gyorsbillentyűk (PDF)",
   "library.showAllSections": "Összes megjelenítése",
   "library.hiddenSections": "Rejtett szakaszok: {count}.",
   "library.recent": "Legutóbb használt",

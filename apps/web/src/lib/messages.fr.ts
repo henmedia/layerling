@@ -5546,6 +5546,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSectionsHint": "Cochez les sections que la bibliothèque affiche. Une section masquée reste dans la recherche, ses formes sont donc faciles à trouver.",
   "library.chooseSectionsDone": "Terminé",
   "library.catalogue": "Toutes les formes et leurs réglages (PDF)",
+  "workspace.toolsCatalogue": "Outils, réglages et raccourcis (PDF)",
   "library.showAllSections": "Tout afficher",
   "library.hiddenSections": "Sections masquées : {count}.",
   "library.recent": "Utilisées récemment",

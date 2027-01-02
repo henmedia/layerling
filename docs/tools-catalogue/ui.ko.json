@@ -1,0 +1,60 @@
+{
+  "title": "도구, 설정 및 단축키",
+  "coverTitleStart": "도구 및",
+  "coverTitleEnd": "설정",
+  "coverText": "layerling의 모든 작업 공간 설정, 공통 속성 카드, 편집 도구 및 키보드 단축키를 프로그램에서 직접 추출해 정리했습니다.",
+  "version": "버전 {version}",
+  "settingsCount": "설정 {count}개",
+  "toolsCount": "도구 {count}개",
+  "shortcutsCount": "단축키 {count}개",
+  "howToPage": "이 가이드 읽는 법",
+  "howToTitle": "이 가이드 읽는 법",
+  "howToLead": "이 참고서는 layerling {version}에서 직접 생성되었습니다. 모든 이름, 기본값 및 단축키는 현재 언어 인터페이스와 동일합니다.",
+  "howTo": [
+    [
+      "네 개의 장, 한눈에 보기",
+      "1장은 작업 공간 설정의 9개 영역을 정리합니다. 2장은 속성 패널의 공통 카드와 숫자 입력 팁을 다룹니다. 3장은 3D 편집·보기 막대·스케치 도구 목록입니다. 4장은 전체 키보드 단축키 참고표입니다."
+    ],
+    [
+      "작업 공간 설정과 기본값 저장",
+      "모양, 제어, 저장 및 리본 설정은 이 브라우저 또는 현재 열린 디자인에 적용됩니다. 설정 창 하단의 ‘새 디자인의 기본값으로 저장’을 눌러 새 프로젝트에도 유지하거나 JSON 파일로 내보낼 수 있습니다."
+    ],
+    [
+      "모든 숫자 칸에서 수식 입력",
+      "모든 숫자 칸은 작은 계산기입니다. (40+2)/2 같은 수식, 50% 같은 백분율, 5/8 in 같은 단위 값을 입력할 수 있습니다. 칸을 선택한 상태에서 마우스 휠을 돌리면 1씩 변합니다(Shift 10×, Ctrl 0.1×, Alt 0.01×)."
+    ],
+    [
+      "Mac 및 iPad 키보드",
+      "단축키는 PC 키 이름(Ctrl, Alt) 기준으로 표기되어 있습니다. Mac 또는 iPad에서는 Ctrl 대신 ⌘(Cmd), Alt 대신 Option 키를 사용하세요."
+    ]
+  ],
+  "contents": "목차",
+  "index": "색인",
+  "indexPage": "색인",
+  "chapterNumber": "제{number}장",
+  "itemsOne": "1개 항목",
+  "itemsMany": "{count}개 항목",
+  "colSetting": "설정",
+  "colStart": "기본값",
+  "colValues": "범위 / 선택",
+  "colHint": "설명",
+  "colTool": "도구",
+  "colShortcut": "키",
+  "colAction": "동작",
+  "chapterWorkspace": "작업 공간 설정",
+  "chapterProperties": "속성 패널 및 입력",
+  "chapterTools": "편집, 보기 및 스케치 도구",
+  "chapterShortcuts": "키보드 단축키",
+  "propGroupCards": "공통 속성 카드",
+  "propGroupInput": "숫자 칸, 수식 및 휠",
+  "toolsGroup3d": "3D 리본 도구",
+  "toolsGroupView": "보기 막대 및 측정 도구",
+  "toolsGroupSketch": "스케치 모드 도구",
+  "shortcutsMode3d": "3D 편집기",
+  "shortcutsModeSketch": "스케치 모드",
+  "shortcutsMacNote": "Mac 및 iPad 키보드에서는 Ctrl 대신 ⌘(Cmd), Alt 대신 Option을 사용합니다.",
+  "on": "켜짐",
+  "off": "꺼짐",
+  "or": "또는",
+  "continued": "{name} (계속)"
+}

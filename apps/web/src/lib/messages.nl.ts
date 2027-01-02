@@ -5552,6 +5552,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "library.chooseSectionsHint": "Vink de secties aan die de bibliotheek toont. Een verborgen sectie blijft in de zoekopdracht, dus de vormen zijn nog gemakkelijk te vinden.",
   "library.chooseSectionsDone": "Klaar",
   "library.catalogue": "Alle vormen en instellingen (PDF)",
+  "workspace.toolsCatalogue": "Gereedschappen, instellingen & sneltoetsen (PDF)",
   "library.showAllSections": "Alles tonen",
   "library.hiddenSections": "Verborgen secties: {count}.",
   "library.recent": "Laatst gebruikt",

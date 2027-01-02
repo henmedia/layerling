@@ -1,0 +1,60 @@
+{
+  "title": "Eszközök, beállítások és gyorsbillentyűk",
+  "coverTitleStart": "Eszközök és",
+  "coverTitleEnd": "beállítások",
+  "coverText": "A layerling minden munkaterület-beállítása, közös tulajdonságkártyája, szerkesztőeszköze és gyorsbillentyűje, közvetlenül a programból kiolvasva.",
+  "version": "{version} verzió",
+  "settingsCount": "{count} beállítás",
+  "toolsCount": "{count} eszköz",
+  "shortcutsCount": "{count} gyorsbillentyű",
+  "howToPage": "Az útmutató használata",
+  "howToTitle": "Az útmutató használata",
+  "howToLead": "Ez a kézikönyv közvetlenül a layerling {version} verziójából készült. Minden név, alapérték és gyorsbillentyű megegyezik a magyar felülettel.",
+  "howTo": [
+    [
+      "Négy fejezet, egy térkép",
+      "Az 1. fejezet a munkaterület-beállítások mind a kilenc részét bemutatja. A 2. fejezet a Tulajdonságok panel közös kártyáit és a számmezők trükkjeit ismerteti. A 3. fejezet a 3D, nézeti és vázlateszközöket sorolja fel. A 4. fejezet a teljes gyorsbillentyű-lista."
+    ],
+    [
+      "Munkaterület-beállítások és alapértékek",
+      "A Megjelenés, Vezérlés, Mentés és Szalag beállításai ehhez a böngészőhöz vagy a nyitott tervhez tartoznak. Az ablak alján a „Mentés alapértelmezettként új tervekhez” gombbal megőrizheted őket, vagy JSON-fájlba exportálhatod."
+    ],
+    [
+      "Számok és képletek minden mezőben",
+      "Minden számmező kis számológép: írj be műveleteket, például (40+2)/2, százalékokat (50%) vagy mértékegységeket (5/8 in). Aktív mezőben az egérgörgő 1-gyel léptet (Shift: 10×, Ctrl: 0,1×, Alt: 0,01×)."
+    ],
+    [
+      "Mac és iPad billentyűzetek",
+      "A gyorsbillentyűk PC-s billentyűnevekkel (Ctrl, Alt) szerepelnek. Macen és iPaden a Ctrl helyett ⌘ (Cmd), az Alt helyett Option használandó."
+    ]
+  ],
+  "contents": "Tartalom",
+  "index": "Tárgymutató",
+  "indexPage": "Tárgymutató",
+  "chapterNumber": "{number}. fejezet",
+  "itemsOne": "1 elem",
+  "itemsMany": "{count} elem",
+  "colSetting": "Beállítás",
+  "colStart": "Alapérték",
+  "colValues": "Tartomány / opciók",
+  "colHint": "Mire való",
+  "colTool": "Eszköz",
+  "colShortcut": "Billentyűk",
+  "colAction": "Művelet",
+  "chapterWorkspace": "Munkaterület-beállítások",
+  "chapterProperties": "Tulajdonságok panel és bevitel",
+  "chapterTools": "Szerkesztő-, nézet- és vázlateszközök",
+  "chapterShortcuts": "Gyorsbillentyűk",
+  "propGroupCards": "Közös tulajdonságkártyák",
+  "propGroupInput": "Számmezők, képletek és görgő",
+  "toolsGroup3d": "3D szalag eszközei",
+  "toolsGroupView": "Nézetsáv és mérőeszközök",
+  "toolsGroupSketch": "Vázlat mód eszközei",
+  "shortcutsMode3d": "3D szerkesztő",
+  "shortcutsModeSketch": "Vázlat mód",
+  "shortcutsMacNote": "Mac és iPad billentyűzeten használj ⌘ (Cmd) billentyűt a Ctrl helyett és Optiont az Alt helyett.",
+  "on": "Be",
+  "off": "Ki",
+  "or": "vagy",
+  "continued": "{name} (folytatás)"
+}

@@ -5535,6 +5535,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "library.chooseSectionsHint": "Assinala as secções que a biblioteca mostra. Uma secção oculta continua na pesquisa, por isso as suas formas são fáceis de encontrar.",
   "library.chooseSectionsDone": "Concluído",
   "library.catalogue": "Todas as formas e definições (PDF)",
+  "workspace.toolsCatalogue": "Ferramentas, definições e atalhos (PDF)",
   "library.showAllSections": "Mostrar tudo",
   "library.hiddenSections": "Secções ocultas: {count}.",
   "library.recent": "Usadas recentemente",

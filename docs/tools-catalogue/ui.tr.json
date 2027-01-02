@@ -1,0 +1,60 @@
+{
+  "title": "Araçlar, ayarlar ve kısayollar",
+  "coverTitleStart": "Araçlar ve",
+  "coverTitleEnd": "ayarlar",
+  "coverText": "layerling’in tüm çalışma alanı ayarları, ortak özellik kartları, düzenleme araçları ve klavye kısayolları doğrudan programdan okunmuştur.",
+  "version": "Sürüm {version}",
+  "settingsCount": "{count} ayar",
+  "toolsCount": "{count} araç",
+  "shortcutsCount": "{count} kısayol",
+  "howToPage": "Bu kılavuz nasıl okunur",
+  "howToTitle": "Bu kılavuz nasıl okunur",
+  "howToLead": "Bu başvuru kılavuzu doğrudan layerling {version} sürümünden oluşturuldu. Tüm adlar, başlangıç değerleri ve kısayollar bu dildeki arayüzle eşleşir.",
+  "howTo": [
+    [
+      "Dört bölüm, tek harita",
+      "Bölüm 1, çalışma alanı ayarlarının dokuz bölümünü listeler. Bölüm 2, Özellikler panelindeki ortak kartları ve sayı alanı ipuçlarını kapsar. Bölüm 3, 3B düzenleme, görünüm çubuğu ve eskiz araçlarını özetler. Bölüm 4 eksiksiz klavye kısayolu listesidir."
+    ],
+    [
+      "Çalışma alanı ayarları ve varsayılanlar",
+      "Görünüm, Kontroller, Kaydetme ve Şerit altındaki ayarlar bu tarayıcıya veya açık tasarıma aittir. Bunları yeni projelerde korumak için pencerenin altındaki “Yeni tasarımlar için varsayılan olarak kaydet” düğmesini kullanın veya JSON olarak dışa aktarın."
+    ],
+    [
+      "Her alanda sayılar ve formüller",
+      "Her sayı alanı küçük bir hesap makinesidir: (40+2)/2 gibi işlemler, 50% gibi yüzdeler veya 5/8 in gibi birimli değerler yazabilirsiniz. Etkin bir alanda fare tekerleği 1 adım değiştirir (Shift 10×, Ctrl 0,1×, Alt 0,01×)."
+    ],
+    [
+      "Mac ve iPad klavyeleri",
+      "Kısayollar PC tuş adlarıyla (Ctrl, Alt) yazılmıştır. Mac veya iPad’de Ctrl yerine ⌘ (Cmd), Alt yerine Option kullanın."
+    ]
+  ],
+  "contents": "İçindekiler",
+  "index": "Dizin",
+  "indexPage": "Dizin",
+  "chapterNumber": "Bölüm {number}",
+  "itemsOne": "1 öğe",
+  "itemsMany": "{count} öğe",
+  "colSetting": "Ayar",
+  "colStart": "Başlangıç",
+  "colValues": "Aralık / seçenekler",
+  "colHint": "Ne işe yarar",
+  "colTool": "Araç",
+  "colShortcut": "Tuşlar",
+  "colAction": "İşlem",
+  "chapterWorkspace": "Çalışma alanı ayarları",
+  "chapterProperties": "Özellikler paneli ve giriş",
+  "chapterTools": "Düzenleme, görünüm ve eskiz araçları",
+  "chapterShortcuts": "Klavye kısayolları",
+  "propGroupCards": "Ortak özellik kartları",
+  "propGroupInput": "Sayı alanları, formüller ve tekerlek",
+  "toolsGroup3d": "3B şerit araçları",
+  "toolsGroupView": "Görünüm çubuğu ve ölçüm araçları",
+  "toolsGroupSketch": "Eskiz modu araçları",
+  "shortcutsMode3d": "3B düzenleyici",
+  "shortcutsModeSketch": "Eskiz modu",
+  "shortcutsMacNote": "Mac ve iPad klavyelerinde Ctrl yerine ⌘ (Cmd), Alt yerine Option kullanın.",
+  "on": "Açık",
+  "off": "Kapalı",
+  "or": "veya",
+  "continued": "{name} (devam)"
+}

@@ -1,0 +1,60 @@
+{
+  "title": "Narzędzia, ustawienia i skróty klawiszowe",
+  "coverTitleStart": "Narzędzia i",
+  "coverTitleEnd": "ustawienia",
+  "coverText": "Każde ustawienie obszaru roboczego, wspólna karta właściwości, narzędzie edycji i skrót klawiszowy layerling, odczytane prosto z programu.",
+  "version": "Wersja {version}",
+  "settingsCount": "{count} ustawień",
+  "toolsCount": "{count} narzędzi",
+  "shortcutsCount": "{count} skrótów",
+  "howToPage": "Jak korzystać z tego przewodnika",
+  "howToTitle": "Jak korzystać z tego przewodnika",
+  "howToLead": "To zestawienie wygenerowano bezpośrednio z layerling {version}. Wszystkie nazwy, wartości domyślne i skróty odpowiadają interfejsowi w tym języku.",
+  "howTo": [
+    [
+      "Cztery rozdziały, jedna mapa",
+      "Rozdział 1 opisuje wszystkie dziewięć działów ustawień obszaru roboczego. Rozdział 2 omawia wspólne karty panelu Właściwości i sztuczki z polami liczbowymi. Rozdział 3 zbiera narzędzia 3D, paska widoku i szkicu. Rozdział 4 to pełny wykaz skrótów klawiszowych."
+    ],
+    [
+      "Ustawienia obszaru roboczego a domyślne kształty",
+      "Ustawienia z sekcji Wygląd, Sterowanie, Zapis i Wstążka dotyczą tej przeglądarki lub otwartego projektu. Kliknij „Zapisz jako domyślne dla nowych projektów” na dole okna, aby zachować je na przyszłość, lub wyeksportuj do pliku JSON."
+    ],
+    [
+      "Liczby i wzory w każdym polu",
+      "Każde pole liczbowe to mały kalkulator: wpisuj wyrażenia jak (40+2)/2, procenty jak 50% lub jednostki jak 5/8 in. W aktywnym polu kółko myszy zmienia wartość o 1 (10× z Shift, 0,1× z Ctrl, 0,01× z Alt)."
+    ],
+    [
+      "Klawiatury Mac i iPad",
+      "Skróty podano z nazwami klawiszy PC (Ctrl, Alt). Na komputerze Mac lub iPadzie użyj ⌘ (Cmd) zamiast Ctrl oraz Option zamiast Alt."
+    ]
+  ],
+  "contents": "Spis treści",
+  "index": "Indeks",
+  "indexPage": "Indeks",
+  "chapterNumber": "Rozdział {number}",
+  "itemsOne": "1 pozycja",
+  "itemsMany": "{count} pozycji",
+  "colSetting": "Ustawienie",
+  "colStart": "Domyślnie",
+  "colValues": "Zakres / opcje",
+  "colHint": "Działanie",
+  "colTool": "Narzędzie",
+  "colShortcut": "Klawisze",
+  "colAction": "Czynność",
+  "chapterWorkspace": "Ustawienia obszaru roboczego",
+  "chapterProperties": "Panel właściwości i wprowadzanie",
+  "chapterTools": "Narzędzia edycji, widoku i szkicu",
+  "chapterShortcuts": "Skróty klawiszowe",
+  "propGroupCards": "Wspólne karty właściwości",
+  "propGroupInput": "Pola liczbowe, wzory i kółko myszy",
+  "toolsGroup3d": "Narzędzia wstążki 3D",
+  "toolsGroupView": "Pasek widoku i narzędzia pomiarowe",
+  "toolsGroupSketch": "Narzędzia trybu szkicu",
+  "shortcutsMode3d": "Edytor 3D",
+  "shortcutsModeSketch": "Tryb szkicu",
+  "shortcutsMacNote": "Na klawiaturach Mac i iPad użyj ⌘ (Cmd) zamiast Ctrl oraz Option zamiast Alt.",
+  "on": "Wł.",
+  "off": "Wył.",
+  "or": "lub",
+  "continued": "{name} (cd.)"
+}

@@ -1,0 +1,60 @@
+{
+  "title": "工具、设置与快捷键",
+  "coverTitleStart": "工具与",
+  "coverTitleEnd": "设置",
+  "coverText": "layerling 的全部工作区设置、通用属性卡片、编辑工具与键盘快捷键，直接从程序生成。",
+  "version": "版本 {version}",
+  "settingsCount": "{count} 项设置",
+  "toolsCount": "{count} 个工具",
+  "shortcutsCount": "{count} 个快捷键",
+  "howToPage": "阅读说明",
+  "howToTitle": "阅读说明",
+  "howToLead": "本参考手册直接由 layerling {version} 生成。所有名称、默认值与快捷键均与当前语言界面一致。",
+  "howTo": [
+    [
+      "四个章节，一目了然",
+      "第 1 章列出工作区设置的全部九个分区；第 2 章介绍属性面板的通用卡片和数值输入技巧；第 3 章汇总 3D 编辑、视图栏与草图工具；第 4 章是完整的键盘快捷键参考。"
+    ],
+    [
+      "工作区设置与默认值",
+      "“外观”“控制”“保存”和“功能区”中的设置作用于当前浏览器或当前设计。点击设置窗口底部的“保存为新设计的默认值”即可应用到今后的新建项目，也可导出为 JSON 文件。"
+    ],
+    [
+      "每个数值框都支持公式",
+      "每个数值输入框都是一个小计算器：可输入 (40+2)/2 等算式、50% 等百分比或 5/8 in 等带单位的值。聚焦输入框后滚动鼠标滚轮每次增减 1（按住 Shift 为 10×，Ctrl 为 0.1×，Alt 为 0.01×）。"
+    ],
+    [
+      "Mac 与 iPad 键盘",
+      "快捷键以 PC 键名（Ctrl、Alt）印制。在 Mac 或 iPad 键盘上，请用 ⌘ (Cmd) 代替 Ctrl，用 Option 代替 Alt。"
+    ]
+  ],
+  "contents": "目录",
+  "index": "索引",
+  "indexPage": "索引",
+  "chapterNumber": "第 {number} 章",
+  "itemsOne": "1 项",
+  "itemsMany": "{count} 项",
+  "colSetting": "设置",
+  "colStart": "默认值",
+  "colValues": "范围 / 选项",
+  "colHint": "说明",
+  "colTool": "工具",
+  "colShortcut": "按键",
+  "colAction": "功能",
+  "chapterWorkspace": "工作区设置",
+  "chapterProperties": "属性面板与输入",
+  "chapterTools": "编辑、视图与草图工具",
+  "chapterShortcuts": "键盘快捷键",
+  "propGroupCards": "通用属性卡片",
+  "propGroupInput": "数值框、公式与滚轮",
+  "toolsGroup3d": "3D 功能区工具",
+  "toolsGroupView": "视图栏与测量工具",
+  "toolsGroupSketch": "草图模式工具",
+  "shortcutsMode3d": "3D 编辑器",
+  "shortcutsModeSketch": "草图模式",
+  "shortcutsMacNote": "在 Mac 和 iPad 键盘上，请使用 ⌘ (Cmd) 代替 Ctrl，使用 Option 代替 Alt。",
+  "on": "开",
+  "off": "关",
+  "or": "或",
+  "continued": "{name}（续）"
+}

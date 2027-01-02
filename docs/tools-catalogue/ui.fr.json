@@ -1,0 +1,60 @@
+{
+  "title": "Outils, réglages et raccourcis",
+  "coverTitleStart": "Outils et",
+  "coverTitleEnd": "réglages",
+  "coverText": "Chaque réglage d’espace de travail, carte de propriétés commune, outil d’édition et raccourci clavier de layerling, lus directement depuis le programme.",
+  "version": "Version {version}",
+  "settingsCount": "{count} réglages",
+  "toolsCount": "{count} outils",
+  "shortcutsCount": "{count} raccourcis",
+  "howToPage": "Comment lire ce guide",
+  "howToTitle": "Comment lire ce guide",
+  "howToLead": "Cette référence a été générée directement depuis layerling {version}. Tous les noms, valeurs initiales et raccourcis correspondent à l’interface dans cette langue.",
+  "howTo": [
+    [
+      "Quatre chapitres, une carte",
+      "Le chapitre 1 détaille les neuf rubriques des réglages d’espace de travail. Le chapitre 2 couvre les cartes communes du panneau Propriétés et les astuces des champs numériques. Le chapitre 3 regroupe les outils 3D, de vue et d’esquisse. Le chapitre 4 rassemble tous les raccourcis clavier."
+    ],
+    [
+      "Réglages d’espace de travail et valeurs par défaut",
+      "Les réglages Apparence, Commandes, Enregistrement et Ruban appartiennent à ce navigateur ou au dessin ouvert. Cliquez sur « Enregistrer par défaut pour les nouveaux dessins » en bas de la fenêtre pour les conserver, ou exportez-les en JSON."
+    ],
+    [
+      "Nombres et formules dans chaque champ",
+      "Chaque champ numérique fait office de calculatrice : saisissez des formules comme (40+2)/2, des pourcentages comme 50% ou des unités comme 5/8 in. Dans un champ actif, la molette fait varier la valeur de 1 (10× avec Maj, 0,1× avec Ctrl, 0,01× avec Alt)."
+    ],
+    [
+      "Claviers Mac et iPad",
+      "Les raccourcis utilisent les noms de touches PC (Ctrl, Alt). Sur Mac ou iPad, remplacez Ctrl par ⌘ (Cmd) et Alt par Option."
+    ]
+  ],
+  "contents": "Sommaire",
+  "index": "Index",
+  "indexPage": "Index",
+  "chapterNumber": "Chapitre {number}",
+  "itemsOne": "1 élément",
+  "itemsMany": "{count} éléments",
+  "colSetting": "Réglage",
+  "colStart": "Départ",
+  "colValues": "Plage / choix",
+  "colHint": "Effet",
+  "colTool": "Outil",
+  "colShortcut": "Touches",
+  "colAction": "Action",
+  "chapterWorkspace": "Réglages de l’espace de travail",
+  "chapterProperties": "Panneau Propriétés et saisie",
+  "chapterTools": "Outils d’édition, de vue et d’esquisse",
+  "chapterShortcuts": "Raccourcis clavier",
+  "propGroupCards": "Cartes de propriétés communes",
+  "propGroupInput": "Champs numériques, formules et molette",
+  "toolsGroup3d": "Outils du ruban 3D",
+  "toolsGroupView": "Barre de vue et mesure",
+  "toolsGroupSketch": "Outils du mode esquisse",
+  "shortcutsMode3d": "Éditeur 3D",
+  "shortcutsModeSketch": "Mode esquisse",
+  "shortcutsMacNote": "Sur les claviers Mac et iPad, utilisez ⌘ (Cmd) à la place de Ctrl et Option à la place d’Alt.",
+  "on": "Activé",
+  "off": "Désactivé",
+  "or": "ou",
+  "continued": "{name} (suite)"
+}

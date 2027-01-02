@@ -5856,6 +5856,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "library.chooseSectionsHint": "Zaškrtněte sekce, které knihovna zobrazuje. Skrytá sekce zůstává ve vyhledávání, takže její tvary se snadno najdou.",
   "library.chooseSectionsDone": "Hotovo",
   "library.catalogue": "Všechny tvary a nastavení (PDF)",
+  "workspace.toolsCatalogue": "Nástroje, nastavení a zkratky (PDF)",
   "library.showAllSections": "Zobrazit vše",
   "library.hiddenSections": "Skryté sekce: {count}.",
   "library.recent": "Naposledy použité",

@@ -23,6 +23,9 @@ describe("offline copy of layerling", () => {
       "404.html",
       "404/index.html",
       "sw.js",
+      "downloads/layerling-shapes.pdf",
+      "downloads/layerling-tools.pdf",
+      "downloads/layerling-tools-de.pdf",
       "_next/static/chunks/main.js.map",
     ]);
     expect(paths).toEqual([

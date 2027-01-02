@@ -1,0 +1,60 @@
+{
+  "title": "Gereedschappen, instellingen en sneltoetsen",
+  "coverTitleStart": "Gereedschappen &",
+  "coverTitleEnd": "instellingen",
+  "coverText": "Elke werkruimte-instelling, algemene eigenschappenkaart, bewerkingstool en sneltoets van layerling, rechtstreeks uit het programma gelezen.",
+  "version": "Versie {version}",
+  "settingsCount": "{count} instellingen",
+  "toolsCount": "{count} gereedschappen",
+  "shortcutsCount": "{count} sneltoetsen",
+  "howToPage": "Zo lees je deze gids",
+  "howToTitle": "Zo lees je deze gids",
+  "howToLead": "Dit naslagwerk is rechtstreeks uit layerling {version} gegenereerd. Alle namen, beginwaarden en sneltoetsen komen overeen met de interface in deze taal.",
+  "howTo": [
+    [
+      "Vier hoofdstukken, één overzicht",
+      "Hoofdstuk 1 toont alle negen onderdelen van de werkruimte-instellingen. Hoofdstuk 2 behandelt de algemene kaarten van het paneel Eigenschappen en tips voor getalvelden. Hoofdstuk 3 somt de 3D-, weergave- en schetsgereedschappen op. Hoofdstuk 4 is het volledige sneltoetsenoverzicht."
+    ],
+    [
+      "Werkruimte-instellingen en standaardwaarden",
+      "Instellingen onder Weergave, Bediening, Opslaan en Lint horen bij deze browser of het geopende ontwerp. Klik onderaan het venster op ‘Opslaan als standaard voor nieuwe ontwerpen’ om ze te bewaren, of exporteer ze naar een JSON-bestand."
+    ],
+    [
+      "Getallen en formules in elk veld",
+      "Elk getalveld werkt als rekenmachine: typ sommen zoals (40+2)/2, percentages zoals 50% of eenheden zoals 5/8 in. In een actief veld verandert het muiswiel de waarde met 1 (10× met Shift, 0,1× met Ctrl, 0,01× met Alt)."
+    ],
+    [
+      "Mac- en iPad-toetsenborden",
+      "Sneltoetsen staan vermeld met pc-toetsnamen (Ctrl, Alt). Gebruik op Mac of iPad ⌘ (Cmd) in plaats van Ctrl en Option in plaats van Alt."
+    ]
+  ],
+  "contents": "Inhoud",
+  "index": "Index",
+  "indexPage": "Index",
+  "chapterNumber": "Hoofdstuk {number}",
+  "itemsOne": "1 item",
+  "itemsMany": "{count} items",
+  "colSetting": "Instelling",
+  "colStart": "Begint bij",
+  "colValues": "Bereik / keuzes",
+  "colHint": "Wat het doet",
+  "colTool": "Gereedschap",
+  "colShortcut": "Toetsen",
+  "colAction": "Actie",
+  "chapterWorkspace": "Werkruimte-instellingen",
+  "chapterProperties": "Eigenschappenpaneel & invoer",
+  "chapterTools": "Bewerkings-, weergave- & schetsgereedschappen",
+  "chapterShortcuts": "Sneltoetsen",
+  "propGroupCards": "Algemene eigenschappenkaarten",
+  "propGroupInput": "Getalvelden, formules & muiswiel",
+  "toolsGroup3d": "3D-lintgereedschappen",
+  "toolsGroupView": "Weergavebalk & meetgereedschap",
+  "toolsGroupSketch": "Schetsmodus-gereedschappen",
+  "shortcutsMode3d": "3D-editor",
+  "shortcutsModeSketch": "Schetsmodus",
+  "shortcutsMacNote": "Gebruik op Mac- en iPad-toetsenborden ⌘ (Cmd) in plaats van Ctrl en Option in plaats van Alt.",
+  "on": "Aan",
+  "off": "Uit",
+  "or": "of",
+  "continued": "{name} (vervolg)"
+}

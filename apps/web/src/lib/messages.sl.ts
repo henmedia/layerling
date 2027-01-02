@@ -4581,6 +4581,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "library.chooseSectionsHint": "Obkljukaj razdelke, ki jih knjižnica prikazuje. Skriti razdelek ostane v iskanju, zato so njegove oblike še vedno lahko najti.",
   "library.chooseSectionsDone": "Končano",
   "library.catalogue": "Vse oblike in nastavitve (PDF)",
+  "workspace.toolsCatalogue": "Orodja, nastavitve in bližnjice (PDF)",
   "library.showAllSections": "Pokaži vse",
   "library.hiddenSections": "Skriti razdelki: {count}.",
   "library.recent": "Nedavno uporabljeno",

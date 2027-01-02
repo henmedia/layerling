@@ -5535,6 +5535,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "library.chooseSectionsHint": "Tandakan bahagian yang dipaparkan oleh pustaka. Bahagian yang disembunyikan kekal dalam carian, jadi bentuknya mudah ditemui.",
   "library.chooseSectionsDone": "Selesai",
   "library.catalogue": "Semua bentuk dan tetapan (PDF)",
+  "workspace.toolsCatalogue": "Alat, tetapan & pintasan (PDF)",
   "library.showAllSections": "Tunjuk semua",
   "library.hiddenSections": "Bahagian tersembunyi: {count}.",
   "library.recent": "Baru digunakan",

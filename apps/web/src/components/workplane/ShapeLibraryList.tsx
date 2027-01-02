@@ -25,12 +25,10 @@ import {
   type ShapeLibraryPanelSectionId,
   type ShapeLibrarySectionId,
 } from "@/lib/shapeLibrarySections";
-import type { Language } from "@/lib/languages";
+import { shapeCatalogueUrl } from "@/lib/catalogueUrls";
 import { useLanguage } from "@/lib/useLanguage";
 
-/** Made by the release from the editor's own settings (scripts/shape-catalogue). */
-export const shapeCatalogueUrl = (language: Language) =>
-  `https://layerling.com/downloads/layerling-shapes${language === "en" ? "" : `-${language}`}.pdf`;
+export { shapeCatalogueUrl };
 
 /**
  * The shape library in sections (#1170), in the one scrolling list it always was: a search field on top, the shapes

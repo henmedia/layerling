@@ -10,6 +10,7 @@ import { useMovablePanel } from "@/lib/useMovablePanel";
 import { t, type MessageKey } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
+import { ToolsCatalogueLink } from "@/components/ToolsCatalogueLink";
 import { appleKeyboard, comboLabel, keyLabel } from "@/lib/keyNames";
 import { foldTyped, searchCommands } from "@/lib/commandSearch";
 import {
@@ -822,6 +823,7 @@ export function ShortcutsModal({ sketchMode, onClose }: { sketchMode: boolean; o
         <header className="workspace-modal-header movable" title={t("panel.moveHint")} {...movable.handleProps}>
           <strong>{t("shortcuts.title")}</strong>
           <div className="panel-header-actions">
+            <ToolsCatalogueLink />
             <GuideHelpLink chapter="shortcuts" />
             <button aria-label={t("shortcuts.print")} title={t("shortcuts.print")} onClick={print}>
               <Printer size={18} />

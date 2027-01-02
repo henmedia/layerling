@@ -1,0 +1,60 @@
+{
+  "title": "Instrumente, setări și scurtături",
+  "coverTitleStart": "Instrumente și",
+  "coverTitleEnd": "setări",
+  "coverText": "Fiecare setare a spațiului de lucru, card comun de proprietăți, instrument de editare și scurtătură de tastatură din layerling, citite direct din program.",
+  "version": "Versiunea {version}",
+  "settingsCount": "{count} setări",
+  "toolsCount": "{count} instrumente",
+  "shortcutsCount": "{count} scurtături",
+  "howToPage": "Cum să citești acest ghid",
+  "howToTitle": "Cum să citești acest ghid",
+  "howToLead": "Această referință a fost generată direct din layerling {version}. Toate denumirile, valorile implicite și scurtăturile corespund interfeței în această limbă.",
+  "howTo": [
+    [
+      "Patru capitole, o hartă",
+      "Capitolul 1 prezintă toate cele nouă secțiuni ale setărilor spațiului de lucru. Capitolul 2 acoperă cardurile comune ale panoului Proprietăți și trucurile câmpurilor numerice. Capitolul 3 enumeră instrumentele 3D, de vizualizare și de schiță. Capitolul 4 este referința completă a scurtăturilor."
+    ],
+    [
+      "Setările spațiului de lucru și valorile implicite",
+      "Setările din Aspect, Controale, Salvare și Panglică aparțin acestui browser sau proiectului deschis. Apasă „Salvează ca implicit pentru proiecte noi” în partea de jos a ferestrei pentru a le păstra, sau exportă-le în JSON."
+    ],
+    [
+      "Numere și formule în fiecare câmp",
+      "Fiecare câmp numeric este un mic calculator: tastează calcule precum (40+2)/2, procente precum 50% sau valori cu unități precum 5/8 in. Într-un câmp activ, rotița mouse-ului schimbă valoarea cu 1 (10× cu Shift, 0,1× cu Ctrl, 0,01× cu Alt)."
+    ],
+    [
+      "Tastaturi Mac și iPad",
+      "Scurtăturile sunt tipărite cu numele tastelor PC (Ctrl, Alt). Pe Mac sau iPad folosește ⌘ (Cmd) în loc de Ctrl și Option în loc de Alt."
+    ]
+  ],
+  "contents": "Cuprins",
+  "index": "Index",
+  "indexPage": "Index",
+  "chapterNumber": "Capitolul {number}",
+  "itemsOne": "1 element",
+  "itemsMany": "{count} elemente",
+  "colSetting": "Setare",
+  "colStart": "Implicit",
+  "colValues": "Interval / opțiuni",
+  "colHint": "Ce face",
+  "colTool": "Instrument",
+  "colShortcut": "Taste",
+  "colAction": "Acțiune",
+  "chapterWorkspace": "Setări spațiu de lucru",
+  "chapterProperties": "Panou proprietăți și introducere",
+  "chapterTools": "Instrumente de editare, vizualizare și schiță",
+  "chapterShortcuts": "Scurtături de tastatură",
+  "propGroupCards": "Carduri comune de proprietăți",
+  "propGroupInput": "Câmpuri numerice, formule și rotiță",
+  "toolsGroup3d": "Instrumente panglică 3D",
+  "toolsGroupView": "Bară vizualizare și măsurare",
+  "toolsGroupSketch": "Instrumente mod schiță",
+  "shortcutsMode3d": "Editor 3D",
+  "shortcutsModeSketch": "Mod schiță",
+  "shortcutsMacNote": "Pe tastaturile Mac și iPad, folosește ⌘ (Cmd) în loc de Ctrl și Option în loc de Alt.",
+  "on": "Pornit",
+  "off": "Oprit",
+  "or": "sau",
+  "continued": "{name} (continuare)"
+}

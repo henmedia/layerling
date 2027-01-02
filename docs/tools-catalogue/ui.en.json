@@ -1,0 +1,60 @@
+{
+  "title": "Tools, settings and shortcuts",
+  "coverTitleStart": "Tools &",
+  "coverTitleEnd": "settings",
+  "coverText": "Every workspace setting, common property card, editing tool and keyboard shortcut of layerling, read straight from the program.",
+  "version": "Version {version}",
+  "settingsCount": "{count} settings",
+  "toolsCount": "{count} tools",
+  "shortcutsCount": "{count} shortcuts",
+  "howToPage": "How to read this guide",
+  "howToTitle": "How to read this guide",
+  "howToLead": "This reference was generated directly from layerling {version}. All names, defaults and shortcuts match the interface in this language.",
+  "howTo": [
+    [
+      "Four chapters, one map",
+      "Chapter 1 lists all nine areas of Workspace settings. Chapter 2 covers the common cards of the Properties panel and number-field tricks. Chapter 3 lists the 3D editing, view-bar and sketch tools. Chapter 4 is the complete keyboard shortcut reference."
+    ],
+    [
+      "Workspace settings vs. shape defaults",
+      "Settings under Appearance, Controls, Saving and Ribbon belong to this browser or the open design. Click “Save as default for new designs” at the bottom of the settings window to keep them for every new project, or export them to a JSON file."
+    ],
+    [
+      "Numbers and formulas in every field",
+      "Every number field is a small calculator: type arithmetic like (40+2)/2, percentages like 50%, or values with units like 5/8 in. In a focused field, the mouse wheel steps by 1 (10× with Shift, 0.1× with Ctrl, 0.01× with Alt)."
+    ],
+    [
+      "Mac and iPad keyboards",
+      "Shortcuts are printed with PC key names (Ctrl, Alt). On a Mac or iPad keyboard, use ⌘ (Cmd) instead of Ctrl and Option instead of Alt."
+    ]
+  ],
+  "contents": "Contents",
+  "index": "Index",
+  "indexPage": "Index",
+  "chapterNumber": "Chapter {number}",
+  "itemsOne": "1 item",
+  "itemsMany": "{count} items",
+  "colSetting": "Setting",
+  "colStart": "Starts at",
+  "colValues": "Range / choices",
+  "colHint": "What it does",
+  "colTool": "Tool",
+  "colShortcut": "Keys",
+  "colAction": "Action",
+  "chapterWorkspace": "Workspace settings",
+  "chapterProperties": "Properties panel & input",
+  "chapterTools": "Editing, view & sketch tools",
+  "chapterShortcuts": "Keyboard shortcuts",
+  "propGroupCards": "Common property cards",
+  "propGroupInput": "Number fields, formulas & wheel",
+  "toolsGroup3d": "3D ribbon tools",
+  "toolsGroupView": "View bar & measuring tools",
+  "toolsGroupSketch": "Sketch mode tools",
+  "shortcutsMode3d": "3D editor",
+  "shortcutsModeSketch": "Sketch mode",
+  "shortcutsMacNote": "On Mac and iPad keyboards, use ⌘ (Cmd) instead of Ctrl and Option instead of Alt.",
+  "on": "On",
+  "off": "Off",
+  "or": "or",
+  "continued": "{name} (continued)"
+}

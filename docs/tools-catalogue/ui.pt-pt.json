@@ -1,0 +1,60 @@
+{
+  "title": "Ferramentas, definições e atalhos",
+  "coverTitleStart": "Ferramentas e",
+  "coverTitleEnd": "definições",
+  "coverText": "Cada definição do espaço de trabalho, cartão comum de propriedades, ferramenta de edição e atalho de teclado do layerling, lidos diretamente do programa.",
+  "version": "Versão {version}",
+  "settingsCount": "{count} definições",
+  "toolsCount": "{count} ferramentas",
+  "shortcutsCount": "{count} atalhos",
+  "howToPage": "Como ler este guia",
+  "howToTitle": "Como ler este guia",
+  "howToLead": "Esta referência foi gerada diretamente a partir do layerling {version}. Todos os nomes, valores iniciais e atalhos correspondem à interface neste idioma.",
+  "howTo": [
+    [
+      "Quatro capítulos, um mapa",
+      "O capítulo 1 lista todas as nove áreas das definições do espaço de trabalho. O capítulo 2 cobre os cartões comuns do painel Propriedades e truques dos campos numéricos. O capítulo 3 apresenta as ferramentas 3D, de vista e de esboço. O capítulo 4 reúne todos os atalhos de teclado."
+    ],
+    [
+      "Definições do espaço de trabalho e predefinições",
+      "As definições em Aspeto, Controlos, Gravação e Friso pertencem a este navegador ou ao projeto aberto. Clique em «Guardar como predefinição para novos projetos» no fundo da janela para as manter, ou exporte-as para JSON."
+    ],
+    [
+      "Números e fórmulas em cada campo",
+      "Cada campo numérico funciona como calculadora: escreva operações como (40+2)/2, percentagens como 50% ou valores com unidades como 5/8 in. Num campo ativo, a roda do rato altera o valor em 1 (10× com Shift, 0,1× com Ctrl, 0,01× com Alt)."
+    ],
+    [
+      "Teclados Mac e iPad",
+      "Os atalhos são apresentados com nomes de teclas de PC (Ctrl, Alt). Num teclado Mac ou iPad, utilize ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt."
+    ]
+  ],
+  "contents": "Índice",
+  "index": "Índice remissivo",
+  "indexPage": "Índice remissivo",
+  "chapterNumber": "Capítulo {number}",
+  "itemsOne": "1 item",
+  "itemsMany": "{count} itens",
+  "colSetting": "Definição",
+  "colStart": "Inicial",
+  "colValues": "Intervalo / opções",
+  "colHint": "O que faz",
+  "colTool": "Ferramenta",
+  "colShortcut": "Teclas",
+  "colAction": "Ação",
+  "chapterWorkspace": "Definições do espaço de trabalho",
+  "chapterProperties": "Painel de propriedades e entrada",
+  "chapterTools": "Ferramentas de edição, vista e esboço",
+  "chapterShortcuts": "Atalhos de teclado",
+  "propGroupCards": "Cartões comuns de propriedades",
+  "propGroupInput": "Campos numéricos, fórmulas e roda",
+  "toolsGroup3d": "Ferramentas do friso 3D",
+  "toolsGroupView": "Barra de vista e medição",
+  "toolsGroupSketch": "Ferramentas do modo esboço",
+  "shortcutsMode3d": "Editor 3D",
+  "shortcutsModeSketch": "Modo esboço",
+  "shortcutsMacNote": "Em teclados Mac e iPad, utilize ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt.",
+  "on": "Ligado",
+  "off": "Desligado",
+  "or": "ou",
+  "continued": "{name} (cont.)"
+}
