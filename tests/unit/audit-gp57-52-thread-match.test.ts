@@ -5,6 +5,10 @@ import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
 import * as threadMatch from "@/lib/threadMatch";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { MESSAGES_AR } from "@/lib/messages.ar";
+import { MESSAGES_CS } from "@/lib/messages.cs";
+import { MESSAGES_PT_PT } from "@/lib/messages.pt-pt";
+import { MESSAGES_SL } from "@/lib/messages.sl";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const { planThreadMatch } = threadMatch;
@@ -51,5 +55,19 @@ describe("Match the threads (#3352), gp57-52", () => {
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     const start = editor.indexOf("const matchThreadsByIds = ");
     expect(editor.slice(start, editor.indexOf("const matchSelectedThreads = "))).not.toContain('message: ""');
+  });
+
+  it("keeps the form of address and the word for thread of the other texts", () => {
+    const own = (texts: Record<string, string>) => Object.entries(texts).filter(([key]) => key.startsWith("matchThreads.")).map(([, text]) => text).join("\n");
+    // Czech addresses formally, Slovenian and European Portuguese do not.
+    expect(own(MESSAGES_CS)).not.toMatch(/změň |použij /);
+    expect(own(MESSAGES_SL)).not.toContain("Izberite");
+    expect(own(MESSAGES_PT_PT)).not.toMatch(/Selecione|Converta|Torne|use um/);
+    expect(own(MESSAGES_AR)).not.toContain("سنّ");
+    const paragraph = (file: string) => readFileSync(file, "utf8").split("\n").filter((line) => line.includes("{{ui:inspector.matchThreads}}")).join("\n");
+    for (const chapter of ["09-threads-and-mechanics", "18-faq"]) {
+      expect(paragraph(`docs/guide/cs/${chapter}.md`)).not.toMatch(/Postav |[Vv]yber |spusť /);
+      expect(paragraph(`docs/guide/pt-pt/${chapter}.md`)).not.toMatch(/Coloque|[Ss]elecione|execute/);
+    }
   });
 });
