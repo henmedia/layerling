@@ -3970,6 +3970,7 @@ function mcpFaceSpot(target: WorkplaneShape, params: Record<string, unknown>, ac
   const point = vec3("point");
   const normal = vec3("normal");
   if (normal && normal.lengthSq() < 1e-12) throw new Error(`${action} normal must be a non-zero [x, y, z] vector`);
+  if (Boolean(point) !== Boolean(normal)) throw new Error(`${action} needs both point and normal together, or leave both out to use targetFace`);
   if (point && normal) return { point, normal: normal.normalize(), given: true };
   const [x, y, z] = LAY_FLAT_SIDES[mcpFaceSide(params.targetFace, "top")];
   const facing = nearestFaceNormal(target, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(target)));
@@ -29374,6 +29375,7 @@ export function LayerlingEditor({
         let point = vec3(params.point);
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("perforate_face normal must be a non-zero [x, y, z] vector");
+        if (Boolean(point) !== Boolean(normal)) throw new Error("perforate_face needs both point and normal together, or leave both out to use targetFace");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29571,6 +29573,7 @@ export function LayerlingEditor({
         let point = givenPoint;
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("thread_insert normal must be a non-zero [x, y, z] vector");
+        if (Boolean(point) !== Boolean(normal)) throw new Error("thread_insert needs both point and normal together, or leave both out to use targetFace");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29734,6 +29737,7 @@ export function LayerlingEditor({
         let point = givenPoint;
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("magnet_pocket normal must be a non-zero [x, y, z] vector");
+        if (Boolean(point) !== Boolean(normal)) throw new Error("magnet_pocket needs both point and normal together, or leave both out to use targetFace");
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
