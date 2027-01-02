@@ -1,8 +1,6 @@
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
-import { shownVersion } from "../../apps/web/src/lib/shownVersion.mjs";
+import { readJsonFile, readShownVersion, withCatalogueServer } from "../catalogue-print/vite.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,20 +27,9 @@ function shapeInspectorPlugin() {
  * that reads them in one language, so one server serves all of them.
  */
 export async function withCatalogue(use) {
-  const readJson = (file) => JSON.parse(readFileSync(path.join(root, "docs/shape-catalogue", file), "utf8"));
-  const version = shownVersion(JSON.parse(readFileSync(path.join(root, "package.json"), "utf8")).version);
-  const server = await createServer({
-    configFile: false,
-    root,
-    resolve: { alias: { "@": path.resolve(root, "apps/web/src") } },
-    oxc: { jsx: { runtime: "automatic" } },
-    server: { middlewareMode: true, hmr: false, watch: null, ws: false },
-    optimizeDeps: { noDiscovery: true },
-    appType: "custom",
-    logLevel: "error",
-    plugins: [shapeInspectorPlugin()],
-  });
-  try {
+  const readJson = (file) => readJsonFile(root, "docs/shape-catalogue", file);
+  const version = readShownVersion(root);
+  return await withCatalogueServer(root, async (server) => {
     const module = await server.ssrLoadModule("/scripts/shape-catalogue/collect.ts");
     const { LANGUAGES } = await server.ssrLoadModule("@/lib/languages");
     return await use(async (language) => ({
@@ -51,7 +38,5 @@ export async function withCatalogue(use) {
       language,
       version,
     }), LANGUAGES);
-  } finally {
-    await server.close();
-  }
+  }, { plugins: [shapeInspectorPlugin()] });
 }
