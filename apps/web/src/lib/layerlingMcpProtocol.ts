@@ -449,7 +449,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   support_rib: ["height", "nozzle", "layerHeight", "firstLayer", "bridgeSpacing", "footWidth", "filletRadius", "topRadius", "thickness", "gap", "bridgeWidth", "bridgeGap", "footThickness", "point", "normal", "bundle"],
   stencil_bridges: ["width", "count", "height"],
   layer_icon: ["count"],
-  layer_text: ["gap"],
+  layer_text: ["gap", "vertical", "twoLines", "plate"],
   split_bolt: ["pins", "pinPlay", "filament"],
   show_overhangs: ["enabled"],
   set_section_view: ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"],

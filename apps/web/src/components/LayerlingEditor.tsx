@@ -30464,6 +30464,10 @@ export function LayerlingEditor({
         if (!offersTextLayers(target)) throw new Error("Only a text, or a bundle made by layer_text, can be layered");
         const stack = textLayerStack(target);
         if (!stack) throw new Error("Could not read the text's layers");
+        if (params.text !== undefined && params.text !== null && typeof params.text !== "string") throw new Error("text must be a string");
+        if (params.font !== undefined && params.font !== null && typeof params.font !== "string") throw new Error("font must be a string");
+        if (params.names !== undefined && params.names !== null && !Array.isArray(params.names)) throw new Error("names must be a list of names");
+        const { vertical, twoLines, plate } = mcpReadSwitches(params, ["vertical", "twoLines", "plate"]);
         const wasText = target.kind === "text";
         // A font by name as update_object takes it: a font of one's own becomes its id, a built-in name stays.
         const font = typeof params.font === "string" ? mcpTextFont(params.font) ?? params.font : undefined;
@@ -30472,10 +30476,10 @@ export function LayerlingEditor({
         let source = nameTagSource(stack.source, {
           ...(typeof params.text === "string" ? { text: limitedText(params.text) } : {}),
           ...(font ? { font } : {}),
-          ...(typeof params.vertical === "boolean" && !stack.source.textCurved ? { vertical: params.vertical } : {}),
+          ...(typeof vertical === "boolean" && !stack.source.textCurved ? { vertical } : {}),
           // Two lines and a rectangular plate (Discussion #2604); curved text has neither.
-          ...(typeof params.twoLines === "boolean" && !stack.source.textCurved ? { twoLines: params.twoLines } : {}),
-          ...(typeof params.plate === "boolean" && !stack.source.textCurved ? { plate: params.plate } : {}),
+          ...(typeof twoLines === "boolean" && !stack.source.textCurved ? { twoLines } : {}),
+          ...(typeof plate === "boolean" && !stack.source.textCurved ? { plate } : {}),
           // A cable channel on the underside (Discussion #2887): { diameter, grip } in mm, the printer's play added; null removes it.
           ...(params.cable === null || params.cable === false ? { cable: null } : params.cable !== undefined ? { cable: mcpTagCable(params.cable, stack.source.textCable) } : {}),
         });
@@ -31294,8 +31298,12 @@ export function LayerlingEditor({
       }
 
       if (command.action === "layer_icon") {
+        if (params.svg !== undefined && typeof params.svg !== "string") throw new Error("svg must be the text of an SVG file");
+        if (params.id !== undefined && typeof params.id !== "string") throw new Error("id must be the id of an extruded sketch body or an icon tag");
+        if (params.name !== undefined && typeof params.name !== "string") throw new Error("name must be a text");
         const svg = typeof params.svg === "string" && params.svg.trim() ? params.svg : null;
-        const id = typeof params.id === "string" ? params.id : null;
+        const id = typeof params.id === "string" && params.id.trim() ? params.id : null;
+        if (svg && id) throw new Error("Pass svg or id, not both");
         if (!svg && !id) throw new Error("layer_icon needs the text of an SVG file (svg), or the id of an extruded sketch body or an icon tag");
         const requested = params.layers !== undefined ? normalizeTextLayers(params.layers) : null;
         if (params.layers !== undefined && !requested) throw new Error("layers must be 1 to 6 entries with grow, height, color and silhouette");
