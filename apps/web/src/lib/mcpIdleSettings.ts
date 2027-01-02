@@ -121,14 +121,14 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
 export function idleSettingNote(action: string, params: Record<string, unknown>, answer: unknown, shapes: readonly WorkplaneShape[]): string | null {
   if (!answer || typeof answer !== "object") return null;
   const { object, slide } = answer as Answer;
-  if (action === "make_lid" && params.slideStops === true && !slide?.stops && !slide?.stopBumps) {
+  if (action === "make_lid" && on(params.slideStops) && !slide?.stops && !slide?.stopBumps) {
     return "slideStops had no effect: it needs a lid of type slide with clickBumps, on a box with dividers across the lid's way (or slideStopBumps one, which also stops the lid before it comes out of a box without dividers).";
   }
   if (action === "make_lid" && !slide?.stopBumps) {
     const idle = ["slideStopBumps", "slideStopHeight"].filter((name) => given(params[name]));
     if (idle.length) return `${idle.join(", ")} had no effect: they shape the bumps of slideStops, which this lid does not have.`;
   }
-  if (action === "make_lid" && params.stackNoFoot === true && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: params.stackTop === true || params.stackTop === "true" })) {
+  if (action === "make_lid" && on(params.stackNoFoot) && !lidStackNoFootFits({ type: (params.type ?? "plug") as LidType, stackTop: on(params.stackTop) })) {
     return "stackNoFoot had no effect: it leaves out the foot under a lid with stackTop: true, which a flat lid and the kinds without a stacking top do not have.";
   }
   if (action === "hollow_object") {

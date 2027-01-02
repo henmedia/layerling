@@ -546,7 +546,7 @@ import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName,
 import { ensureVasePatternMaps, onVasePatternLoadError, shapesNeedVasePatternMaps, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { clearRegisteredSessionCaches } from "@/lib/sessionCacheRelease";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpColor, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, MCP_LID_SWITCH_KEYS, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpColor, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadPartGrowth, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierEnergyChainPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -31601,6 +31601,7 @@ export function LayerlingEditor({
       if (command.action === "make_lid") {
         mcpValidateMakeLidParams(params, LID_TYPES);
         mcpCheckLidWords(params);
+        Object.assign(params, mcpReadSwitches(params, MCP_LID_SWITCH_KEYS));
         const ids = new Set(mcpObjectIds(params.ids));
         let targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the body to make a lid for");

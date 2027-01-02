@@ -421,13 +421,19 @@ const MCP_NULL_LEFT_OUT = new Set(["create_shape", "update_object", "array_objec
   "select_objects", "align_objects", "mate_faces", "perforate_face", "thread_insert", "stencil_bridges", "push_face", "layer_icon", "create_qr_code", "create_sbc_board", "create_fan", "create_linear_rail", "create_linear_carriage",
   "create_folding_handle", "create_french_cleat", "create_energy_chain", "printer_play", "hull_objects", "make_cable_channel", "take_rotation_as_zero", "simplify_mesh", "split_objects", "hollow_object", "measure_section", "show_overhangs",
   "estimate_print", "check_clearance", "check_print", "focus_mode", "show_workplane", "detail_level", "measurements", "measure_angle", "set_section_view", "build_plates", "saved_view", "import_file", "export_section_svg", "sketch_from_section",
-  "export_drawing", "export_mesh", "save_project", "split_bolt", "list_backups", "close_group", "ungroup_objects"]);
+  "export_drawing", "export_mesh", "save_project", "split_bolt", "list_backups", "close_group", "ungroup_objects", "make_lid"]);
 
 /** The fields of texture_surface for which null is an answer of its own: it takes the drawn region or the upright text off. */
 const MCP_NULL_TEXTURE_FIELDS = new Set(["region", "textVertical"]);
 
 /** And of layer_icon: it takes the key ring, the text on the back or the inlay off, as layer_text does. */
 const MCP_NULL_ICON_FIELDS = new Set(["keyring", "back", "flush"]);
+
+export const MCP_LID_SWITCH_KEYS = [
+  "fitNeck", "magnets", "cornerScrews", "twoCorners", "hinge", "hingePrintPin", "hingeTeardrop", "hingeEndPlugs",
+  "hingeWallFill", "hingeSnap", "hingeDots", "clickBumps", "slideStops", "flushBase", "openThrough", "tether",
+  "flipTop", "latchBack", "latchInPlace", "stackTop", "stackNoFoot", "gasket", "leaveOpenings", "centreOnPlate", "placeOnBox",
+] as const;
 
 /** The optional fields for which an empty text counts as left out: some assistants fill what they do not use with one. */
 const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
@@ -464,6 +470,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   export_drawing: ["corners"],
   export_mesh: ["keepOverlaps"],
   perforate_face: ["corners", "toCenter", "headOnFarSide", "centerHole", "rack", "topLayerColor"],
+  make_lid: MCP_LID_SWITCH_KEYS,
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
