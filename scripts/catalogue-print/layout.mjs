@@ -63,6 +63,16 @@ export const SHARED_LAYOUT_HELPERS = `
 const data = JSON.parse(document.getElementById("data").textContent);
 const el = (tag, className, html) => { const node = document.createElement(tag); if (className) node.className = className; if (html !== undefined) node.innerHTML = html; return node; };
 const esc = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const isRtl = document.documentElement.dir === "rtl";
+// Isolate inline LTR formulas, extensions, fraction+unit values, degree ranges, multipliers and shortcuts inside RTL prose.
+const RTL_LTR_TOKEN = /(^|\\s)(\\.[a-zA-Z][a-zA-Z0-9]{1,5}\\b)|(\\([^()\\s]*\\d[^()\\s]*[+\\-*/][^()\\s]*\\)(?:[+\\-*/]\\d+(?:[.,]\\d+)?)*|\\b\\d+\\/\\d+\\s+(?:in|ft|mm|cm|m)\\b|\\b\\d+(?:[.,]\\d+)?°(?:\\s*\\/\\s*\\d+(?:[.,]\\d+)?°)+|(?:(?:Ctrl|Shift|Alt)\\s+)?\\d+(?:[.,]\\d+)?×|\\b(?:Ctrl|Shift|Alt)(?:\\+(?:Ctrl|Shift|Alt))*\\+[A-Za-z0-9]+\\b)/g;
+const escProse = (text) => {
+  const safe = esc(text);
+  if (!isRtl) return safe;
+  return safe.replace(RTL_LTR_TOKEN, (match, lead, ext, token) =>
+    ext ? lead + '<bdi dir="ltr">' + ext + "</bdi>" : '<bdi dir="ltr">' + token + "</bdi>"
+  );
+};
 const s = data.strings;
 const say = (key, values = {}) => s[key].replace(/\\{(\\w+)\\}/g, (match, name) => (name in values ? values[name] : match));
 const hasCover = Boolean(document.querySelector(".page.cover"));
@@ -87,7 +97,7 @@ function renderHowToPages() {
   area.append(el("h2", "title", esc(s.howToTitle)));
   area.append(el("p", "lead", esc(say("howToLead", { version: data.version }))));
   for (const [head, body] of s.howTo) {
-    const card = el("div", "card", "<b>" + esc(head) + "</b>" + esc(body));
+    const card = el("div", "card", "<b>" + esc(head) + "</b>" + escProse(body));
     area.append(card);
     if (!fits()) { card.remove(); start(); area.append(card); }
   }

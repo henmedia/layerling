@@ -67,13 +67,13 @@ function isolatedParts(text, kind) {
 function renderRow(group, row) {
   if (group.kind === "settings") {
     const labelHtml = row.kind === "ltr" ? isolatedParts(row.label, "ltr") : esc(row.label);
-    return el("tr", "", '<td class="name">' + labelHtml + "</td><td>" + isolatedParts(row.start, row.kind) + "</td><td>" + isolatedParts(row.values, row.kind) + '</td><td class="hint">' + esc(row.hint) + "</td>");
+    return el("tr", "", '<td class="name">' + labelHtml + "</td><td>" + isolatedParts(row.start, row.kind) + "</td><td>" + isolatedParts(row.values, row.kind) + '</td><td class="hint">' + escProse(row.hint) + "</td>");
   }
   if (group.kind === "tools") {
-    return el("tr", "", '<td class="name">' + esc(row.name) + '</td><td class="hint">' + esc(row.hint) + "</td>");
+    return el("tr", "", '<td class="name">' + esc(row.name) + '</td><td class="hint">' + escProse(row.hint) + "</td>");
   }
   const keysHtml = row.combos.map((c) => '<span class="kbd"><bdi dir="ltr">' + esc(c) + "</bdi></span>").join('<span class="kbd-or">' + esc(s.or) + "</span>");
-  return el("tr", "", "<td>" + keysHtml + "</td><td>" + esc(row.label) + "</td>");
+  return el("tr", "", "<td>" + keysHtml + "</td><td>" + escProse(row.label) + "</td>");
 }
 
 function groupHead(group, continued) {

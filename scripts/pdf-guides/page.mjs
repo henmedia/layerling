@@ -51,7 +51,7 @@ function renderCell(cell) {
     return "<td>" + cell.combos.map((c) => '<span class="kbd"><bdi dir="ltr">' + esc(c) + "</bdi></span>").join('<span class="kbd-or">' + esc(s.or) + "</span>") + "</td>";
   }
   const cls = cell.kind === "name" ? ' class="name"' : cell.kind === "hint" ? ' class="hint"' : "";
-  const inner = cell.kind === "ltr" ? '<bdi dir="ltr">' + esc(cell.text || "") + "</bdi>" : esc(cell.text || "");
+  const inner = cell.kind === "ltr" ? '<bdi dir="ltr">' + esc(cell.text || "") + "</bdi>" : escProse(cell.text || "");
   return "<td" + cls + ">" + inner + "</td>";
 }
 
@@ -78,7 +78,7 @@ for (const block of data.blocks) {
       const makeBox = (rows) => {
         const trs = rows.map((r) => {
           const keys = r.combos.map((c) => '<span class="kbd"><bdi dir="ltr">' + esc(c) + "</bdi></span>").join('<span class="kbd-or">' + esc(s.or) + "</span>");
-          return "<tr><td>" + keys + "</td><td>" + esc(r.label) + "</td></tr>";
+          return "<tr><td>" + keys + "</td><td>" + escProse(r.label) + "</td></tr>";
         }).join("");
         return el("div", "cheat-box", "<h4>" + esc(group.title) + "</h4><table><tbody>" + trs + "</tbody></table>");
       };
@@ -114,7 +114,7 @@ for (const block of data.blocks) {
     area.append(bh);
     area.append(grid);
     for (let i = 0; i < block.items.length; i += 2) {
-      const pair = block.items.slice(i, i + 2).map(([h, b]) => el("div", "mini-card", "<b>" + esc(h) + "</b>" + esc(b)));
+      const pair = block.items.slice(i, i + 2).map(([h, b]) => el("div", "mini-card", "<b>" + esc(h) + "</b>" + escProse(b)));
       for (const card of pair) grid.append(card);
       if (!fits()) {
         for (const card of pair) card.remove();
