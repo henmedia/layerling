@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Cookie cutter: a separate stamp with a handle",
+      "de": "Ausstechform: loser Stempel mit Griff",
+      "da": "Udstikker: et løst stempel med greb"
+    },
+    "body": {
+      "en": "Under “Inner walls held by” there is now “Separate stamp”. The cutter cuts only the outline, and a loose plate with the raised pattern drops into it and presses the pattern into the dough.\n\nThe pattern comes from the holes in your shape, as lines or as filled areas. You set how much room the plate has and how high the pattern stands.\n\nA handle comes with it as a part of its own. Its peg fits into the back of the plate only one way round. All three parts lie side by side, ready to print without supports.",
+      "de": "Unter „Innenwände gehalten von“ gibt es jetzt „Separater Stempel“. Der Ausstecher schneidet nur den Umriss, und eine lose Platte mit dem erhabenen Muster fällt hinein und drückt das Muster in den Teig.\n\nDas Muster entsteht aus den Löchern deiner Form, als Linien oder als gefüllte Flächen. Du stellst ein, wie viel Spiel die Platte hat und wie hoch das Muster steht.\n\nDazu kommt ein Griff als eigenes Teil. Sein Zapfen passt nur in einer Richtung in die Rückseite der Platte. Alle drei Teile liegen nebeneinander und lassen sich ohne Stützen drucken.",
+      "da": "Under indstillingen for, hvad der holder indervæggene, kan du nu vælge et separat stempel. Udstikkeren skærer kun omridset, og en løs plade med det hævede mønster passer ned i den og trykker mønsteret i dejen.\n\nMønsteret kommer fra hullerne i din form, som linjer eller som fyldte flader. Du indstiller, hvor meget luft pladen har, og hvor højt mønsteret står.\n\nEt greb følger med som sin egen del. Dets tap passer kun på én måde i pladens bagside. Alle tre dele ligger side om side og kan printes uden støtte."
+    },
+    "image": {
+      "file": "cookie-cutter-stamp.jpg",
+      "width": 1200,
+      "height": 404
+    },
+    "guide": {
+      "section": "intersection"
+    }
+  },
+  {
+    "title": {
       "en": "Surface texture: tufted like a sofa",
       "de": "Oberfläche: Polsterung wie beim Sofa",
       "da": "Overfladestruktur: polstring som på en sofa"
