@@ -1187,7 +1187,7 @@ function wakeWaitingProjectSaves(projectId: string) {
   [...waiters].forEach((wake) => wake());
 }
 
-function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, immediate = false): Promise<ProjectShapesSaveResult | void> {
+function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, immediate = false, retryQuota = true): Promise<ProjectShapesSaveResult | void> {
   // Saves of one project run one after another. Each change queues one, so a
   // run of quick changes would otherwise be written once per change, and a
   // dense design takes over a second to write. An older state whose newer one
@@ -1203,7 +1203,7 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
       // Past the longest wait it is written whatever comes in while it is packed, or a dense design worked on without a
       // pause would be packed over and over and never kept.
       const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
-      void saveProjectShapes(projectId, entry, context, overdue ? undefined : { superseded }).then((result) => {
+      void saveProjectShapes(projectId, entry, context, { ...(overdue ? {} : { superseded }), retryQuota }).then((result) => {
         if (!result?.skipped) written();
         resolve(result);
       }, (error) => {
@@ -2680,6 +2680,8 @@ export default function Home() {
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
   const [unsavedDesignsById, setUnsavedDesignsById] = useState<Record<string, UnsavedDesign>>({});
+  const unsavedDesignsByIdRef = useRef(unsavedDesignsById);
+  unsavedDesignsByIdRef.current = unsavedDesignsById;
   /**
    * The newest state of a design whose last save the browser refused (full storage): only this page has it, and what is
    * stored is older or nothing at all. Asked for once no save of the design is under way.
@@ -3489,13 +3491,13 @@ export default function Home() {
         if (canceled) return;
         // Live editor changes that came in while the read was pending stay as they are.
         if (projectShapesByIdRef.current[activeProjectId]) {
-          setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed"), true);
+          setDashboardNotice(localizedThrownError(error, t("notice.projectShapesLoadFailed")), true);
           return;
         }
         // It does not open as an empty design: the editor would save that empty design over the stored one at the
         // first change, the card would count 0 and a backup or a copy would take the empty one (#1638, #1639).
         // Back on the start page the stored design is untouched and can be opened again or without history.
-        const reason = error instanceof Error ? localizedError(error.message) : t("notice.projectShapesLoadFailed");
+        const reason = localizedThrownError(error, t("notice.projectShapesLoadFailed"));
         const notice = t("notice.designNotOpened", { name: activeProject.name, reason });
         setDashboardNotice(notice, true);
         if (shouldProbeLylRecovery(error)) {
@@ -3825,7 +3827,7 @@ export default function Home() {
     const isServerDesign = () => projectsRef.current.some((project) => project.id === projectId && project.sharedProject);
     const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
     const queuedSave = previousSave.catch(() => undefined).then(async () => {
-      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate);
+      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate, !again);
       // Time has passed since it was refused: where a newer state of another tab stands by now, nothing was written.
       if (!again || result?.skipped || !(await newerProjectShapesStored(projectId, revision).catch(() => true))) return result;
       return { ...result, overtaken: true as const };
@@ -4003,9 +4005,7 @@ export default function Home() {
    * whoever deleted other designs to make room, and then closed the tab, lost the newest state all the same. One too
    * large or out of memory is left out, as room does not help it.
    */
-  const unsavedDesignsByIdRef = useRef(unsavedDesignsById);
-  unsavedDesignsByIdRef.current = unsavedDesignsById;
-  const storeUnsavedAgain = useCallback(() => {
+  const storeUnsavedAgain = useCallback((immediate = false) => {
     for (const projectId of unsavedProjectsRef.current.keys()) {
       const entry = projectShapesByIdRef.current[projectId];
       const project = projectsRef.current.find((candidate) => candidate.id === projectId);
@@ -4014,7 +4014,7 @@ export default function Home() {
       if (isDesignDeleted(deletedProjectIdsRef.current)(projectId)) continue;
       // A write from the start page that failed may have asked for a newer revision: this state is the newest all the same.
       newestRequestedRevision.set(projectId, entry.revision);
-      queueProjectSave(projectId, entry, projectShapeSaveContext(project), { again: true });
+      queueProjectSave(projectId, entry, projectShapeSaveContext(project), { again: true, immediate });
     }
   }, [queueProjectSave]);
   useEffect(() => {
@@ -4022,12 +4022,15 @@ export default function Home() {
     const shown = () => {
       if (document.visibilityState === "visible") storeUnsavedAgain();
     };
-    window.addEventListener(SAVE_NOW_EVENT, storeUnsavedAgain);
-    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, storeUnsavedAgain);
+    // Leaving, or "Save and reload": without the wait for a quiet moment.
+    const now = () => storeUnsavedAgain(true);
+    const roomMade = () => storeUnsavedAgain();
+    window.addEventListener(SAVE_NOW_EVENT, now);
+    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, roomMade);
     document.addEventListener("visibilitychange", shown);
     return () => {
-      window.removeEventListener(SAVE_NOW_EVENT, storeUnsavedAgain);
-      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, storeUnsavedAgain);
+      window.removeEventListener(SAVE_NOW_EVENT, now);
+      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, roomMade);
       document.removeEventListener("visibilitychange", shown);
     };
   }, [storeUnsavedAgain]);
@@ -4231,7 +4234,7 @@ export default function Home() {
       return { ok: true, message };
     } catch (error) {
       await putBack?.();
-      const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      const message = localizedThrownError(error, t("error.openProject"));
       setDashboardNotice(message, true);
       return { ok: false, message };
     }
@@ -4399,7 +4402,7 @@ export default function Home() {
       return { ok: true, message };
     } catch (error) {
       await putBack?.();
-      const message = error instanceof Error ? localizedError(error.message) : t("error.openProject");
+      const message = localizedThrownError(error, t("error.openProject"));
       if (importRefusedBytes && shouldProbeLylRecovery(error)) {
         try {
           const { recoverReadableLylProject } = await loadLylProject();
@@ -4986,7 +4989,7 @@ export default function Home() {
       await readSharedInTurn(sharedProject, read);
     } catch (error) {
       await (putBack as (() => Promise<void>) | null)?.();
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.takeIntoBrowserFailed"));
+      setDashboardNotice(localizedThrownError(error, t("notice.takeIntoBrowserFailed")), true);
     }
   }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects]);
 
@@ -5640,7 +5643,7 @@ export default function Home() {
           // design is named and does not count as backed up.
           const stored = unsaved && await projectPackageBytes(designs[index]).catch(() => null);
           if (!stored || stored.missing) throw error;
-          skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
+          skipped.push(`${designs[index].name} (${localizedThrownError(error)})`);
           older = true;
           return stored;
         });
@@ -5650,7 +5653,7 @@ export default function Home() {
         else if (!older) packedIds.push(designs[index].id);
       } catch (error) {
         // One design that cannot be read does not cost the backup of the others; the message names it.
-        skipped.push(`${designs[index].name} (${error instanceof Error ? localizedError(error.message) : String(error)})`);
+        skipped.push(`${designs[index].name} (${localizedThrownError(error)})`);
         continue;
       }
       // The card picture goes along, so a restore shows it at once.
@@ -5764,7 +5767,7 @@ export default function Home() {
       writeBackupProgress(null);
       // The file picked first is empty yet: it goes again, so no ZIP of nothing stays behind (round 23).
       await dropBackupTarget(target);
-      setDashboardNotice(t("notice.backupFailed", { reason: error instanceof Error ? localizedError(error.message) : String(error) }), true);
+      setDashboardNotice(t("notice.backupFailed", { reason: localizedThrownError(error) }), true);
     }
   }, [designFolders, localDesigns, noticeNoBackupChosen, handOverBackup, oneBackupAtATime, packBackup]);
   const backupAllProjects = useCallback(() => oneBackupAtATime(() => backupProjects(null)), [backupProjects, oneBackupAtATime]);
@@ -6683,7 +6686,7 @@ export default function Home() {
         openEditor(project.id, { allowMissingFromStorage: true });
       } catch (error) {
         reportIfProgramLoadError(error);
-        setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.importProjectFailed"));
+        setDashboardNotice(localizedThrownError(error, t("notice.importProjectFailed")), true);
       }
     },
     [askHeightColours, openFolderId, openLylProjectFromFile, placeNewDesign, projects.length, refreshSharedProjects, restoreBackup],
@@ -6921,7 +6924,7 @@ export default function Home() {
     void Promise.all(removals)
       .then(() => deleteHiddenCopies(deleted, [...projectsRef.current, ...readProjects()].map((project) => project.id)))
       .catch(() => undefined)
-      .then(storeUnsavedAgain);
+      .then(() => storeUnsavedAgain());
     // What the browser kept beside the designs (views, named selections, measurements) goes with them.
     removeDesignStorage(deleted.map((project) => project.id));
     updateDesignFavorites((current) => removeBrowserFavorites(current, deleted.map((project) => project.id)));
@@ -7013,6 +7016,14 @@ export default function Home() {
         return;
       }
       clearUnsavedProject(projectId, revision);
+      // Keep the card's revision and shape count in sync with the stored cut design (before openEditor reads projectsRef).
+      updateProjectsNow((current) =>
+        current.map((candidate) =>
+          candidate.id === projectId && (candidate.revision ?? 0) <= revision
+            ? { ...candidate, shapes: entry.shapes.length, updatedAt: revision, revision }
+            : candidate,
+        ),
+      );
       // The cut entry is newer than any stored revision, so the editor takes it instead of reading the package again.
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));
       setDashboardNotice("");
@@ -7020,7 +7031,7 @@ export default function Home() {
       window.setTimeout(() => clearDesignOpening(safeLocalStorage(), projectId), DESIGN_OPENED_AFTER_MS);
     } catch (error) {
       clearDesignOpening(safeLocalStorage(), projectId);
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.openWithoutHistoryFailed"));
+      setDashboardNotice(localizedThrownError(error, t("notice.openWithoutHistoryFailed")), true);
     }
   };
 
@@ -7029,8 +7040,11 @@ export default function Home() {
     const source = projects.find((project) => project.id === projectId);
     if (!source) return;
     setDashboardNotice(t("notice.duplicating", { name: source.name }));
+    let copiedSidecarsId: string | null = null;
     try {
-      const cached = projectShapesById[projectId];
+      await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
+      const unsaved = await unsavedEntryOf(projectId);
+      const cached = unsaved ?? projectShapesByIdRef.current[projectId];
       const stored = cached && cached.revision >= (source.revision ?? 0) ? cached : await loadProjectShapes(projectId);
       if (!stored) throw new Error(t("notice.projectShapesLoadFailed"));
       const now = Date.now();
@@ -7049,6 +7063,7 @@ export default function Home() {
       await loadEditorHistory();
       const entry = projectShapeCacheEntry(now, stored.shapes ?? [], stored.history, stored.historyIndex, stored.assets ?? [], stored.attachments);
       copyDesignSidecars(source.id, copy.id);
+      copiedSidecarsId = copy.id;
       const saved = await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
       markEntryStored(entry, saved);
       const trimmedNotice = historyTrimmedText(saved.historyTrimmed);
@@ -7059,6 +7074,7 @@ export default function Home() {
       const placement = await placeNewDesign(picture ? { ...copy, thumbnailUrl: picture } : copy, source.sharedProject?.path ?? sharedPathRef.current);
       const placed: DashboardProject = { ...placement.project, thumbnailUrl: null };
       const { problem } = placement;
+      copiedSidecarsId = null;
       setProjectShapesById((current) => ({ ...current, [placed.id]: entry }));
       setProjects((current) => [placed, ...current]);
       if (placed.sharedProject) void refreshSharedProjects();
@@ -7076,7 +7092,8 @@ export default function Home() {
       }
       setDashboardNotice(appendNoticeSentence(t("notice.duplicated", { name: placed.name }) + (problem ? ` ${problem}` : ""), trimmedNotice), Boolean(problem || trimmedNotice));
     } catch (error) {
-      setDashboardNotice(error instanceof Error ? localizedError(error.message) : t("notice.duplicateFailed"));
+      if (copiedSidecarsId) removeDesignStorage([copiedSidecarsId]);
+      setDashboardNotice(localizedThrownError(error, t("notice.duplicateFailed")), true);
     }
   };
 

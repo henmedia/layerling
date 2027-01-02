@@ -324,10 +324,10 @@ describe("audit gp35-64: workplane components and page.tsx async guards", () => 
     const openProjectWithoutHistory = new Function(
       "window", "safeLocalStorage", "projects", "projectsRef", "deletedProjectIdsRef", "setDashboardNotice", "t",
       "settledProjectSaves", "projectShapeSaveQueuesRef", "markDesignOpening", "clearDesignOpening",
-      "loadProjectShapes", "claimStoredWriteRevision", "loadEditorHistory", "projectShapeCacheEntry",
+      "unsavedEntryOf", "loadProjectShapes", "claimStoredWriteRevision", "loadEditorHistory", "projectShapeCacheEntry",
       "serverPartsOf", "designPartsOf", "bodiesFingerprint", "markEntryStored", "saveProjectShapes",
-      "projectShapeSaveContext", "clearUnsavedProject", "setProjectShapesById", "openEditor",
-      "DESIGN_OPENED_AFTER_MS", "localizedError",
+      "projectShapeSaveContext", "clearUnsavedProject", "updateProjectsNow", "setProjectShapesById", "openEditor",
+      "DESIGN_OPENED_AFTER_MS", "localizedThrownError",
       code,
     )(
       { localStorage: {}, setTimeout: globalThis.setTimeout.bind(globalThis) },
@@ -341,6 +341,7 @@ describe("audit gp35-64: workplane components and page.tsx async guards", () => 
       { current: {} },
       () => undefined,
       (_s: unknown, id: string) => cleared.push(id),
+      async () => undefined,
       async () => loadGate,
       async () => 2,
       async () => undefined,
@@ -353,9 +354,10 @@ describe("audit gp35-64: workplane components and page.tsx async guards", () => 
       () => ({}),
       () => undefined,
       () => undefined,
+      () => undefined,
       (id: string) => opened.push(id),
       100,
-      (m: string) => m,
+      (_e: unknown, fallback: string) => fallback,
     ) as (projectId: string) => Promise<void>;
 
     const run = openProjectWithoutHistory("proj-1");

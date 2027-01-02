@@ -244,7 +244,7 @@ describe("Audit gp35-88: failed new-design saves clean up localStorage sidecars"
 
     await vi.waitFor(async () => {
       await act(async () => new Promise((done) => setTimeout(done, 40)));
-      expect(host!.querySelector("[role='status']")?.textContent).toMatch(/storage|full|space|quota|could not|failed/i);
+      expect(host!.querySelector("[role='status']")?.textContent).toMatch(/storage|full|space|quota|no room|could not|failed/i);
     }, { timeout: 10_000, interval: 80 });
 
     expect(sidecarKeysInStorage()).toEqual([]);

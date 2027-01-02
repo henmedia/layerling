@@ -127,9 +127,9 @@ return { request: (revision) => { newestRequestedRevision.set("p", revision); wa
       () => ({
         INPUT_PAUSE_MAX_MS, SAVE_NOW_EVENT: "layerling:save-now", waitForInputPause, watchUserInput, window, document, performance,
         chain: (run: () => Promise<unknown>) => { queue = queue.catch(() => undefined).then(run); },
-        saveProjectShapes: async (_id: string, entry: { revision: number }, _context: unknown, options?: { superseded: () => boolean }) => {
+        saveProjectShapes: async (_id: string, entry: { revision: number }, _context: unknown, options?: { superseded?: () => boolean }) => {
           if (pack) await new Promise((resolve) => { setTimeout(resolve, pack); });
-          if (options?.superseded()) throw new Error("Save superseded");
+          if (options?.superseded?.()) throw new Error("Save superseded");
           written.push({ revision: entry.revision, at: performance.now() });
         },
       }),
