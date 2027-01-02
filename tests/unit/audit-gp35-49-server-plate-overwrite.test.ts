@@ -23,7 +23,6 @@ function stage(
       ...exportNames,
       buildPlates: { exportPlate: "each", count: 2 },
       historyViewStateRef: { current: null },
-      geometryAbortRef: { current: null },
       hasSelection: false,
       workspaceSettingsRef: { current: {} },
       shapesRef: { current: [{ id: "a" }] },

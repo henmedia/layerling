@@ -920,23 +920,21 @@ export async function exportShapesToStepOffThread(shapes: readonly WorkplaneShap
  * the file had been picked. A design with text in it is written on the page, where the fonts are; so is one the
  * worker fails on, so an export never goes wrong only because it was moved.
  */
-export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}, signal?: AbortSignal): Promise<MeshExportFile> {
-  if (signal?.aborted) return new Promise<MeshExportFile>(() => {});
+export async function meshExportFileOffThread(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string, thumbnail?: Uint8Array, options: MeshExportOptions = {}): Promise<MeshExportFile> {
   let ranOnPage = false;
   const onPage = async () => {
     ranOnPage = true;
     return (await loadRepairing(() => import("@/lib/meshExportFile"))).meshExportFile([...shapes], format, title, thumbnail, options);
   };
-  if (containsText(shapes)) return runFallback(onPage, signal, shapes);
+  if (containsText(shapes)) return runFallback(onPage, undefined, shapes);
   const timedOut = new Error(t("status.computeTimedOut"));
   try {
     return await runGeometryTask<MeshExportFile>("meshExport", { shapes: [...shapes], format, title, thumbnail, options }, onPage, () => {
       throw timedOut;
-    }, signal, false, undefined, false, true);
+    });
   } catch (error) {
-    if (signal?.aborted) return new Promise<MeshExportFile>(() => {});
     if (error === timedOut || ranOnPage) throw error;
-    return runFallback(onPage, signal, shapes);
+    return runFallback(onPage, undefined, shapes);
   }
 }
 

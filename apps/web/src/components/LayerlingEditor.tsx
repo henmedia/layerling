@@ -34443,7 +34443,7 @@ export function LayerlingEditor({
           const { exportShapesToStepOffThread } = await import("@/lib/geometryWorker");
           let step: Awaited<ReturnType<typeof exportShapesToStepOffThread>>;
           try {
-            step = await exportShapesToStepOffThread(visible, geometryAbortRef.current?.signal);
+            step = await exportShapesToStepOffThread(visible);
           } catch (error) {
             const nothing = stepNothingMessage(error, visible);
             throw nothing === null ? error : new Error(nothing);
@@ -34506,7 +34506,7 @@ export function LayerlingEditor({
         if (params.filaments !== undefined && (typeof params.filaments !== "object" || params.filaments === null || Array.isArray(params.filaments) || Object.keys(params.filaments).length !== Object.keys(filaments ?? {}).length)) {
           throw new Error(`filaments must map "#RRGGBB" colours to whole numbers from 1 to ${MAX_FILAMENT_NUMBER}, each number once`);
         }
-        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments }, geometryAbortRef.current?.signal);
+        const { bytes, bodies, triangles, merged, failed, splinters, filamentColors } = await meshExportFileOffThread(visible, format, liveProjectName, vaseBeingDragged() ? undefined : await exportThumbnail(format, scoped), { keepOverlaps: params.keepOverlaps === true, filaments });
         let binary = "";
         for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
         return {
@@ -35181,7 +35181,6 @@ export function LayerlingEditor({
       let totalSplinters = 0;
       const serverPlateNames = new Set<string>();
       for (let index = 0; index < buildPlates.count; index += 1) {
-        if (geometryAbortRef.current?.signal.aborted) return;
         const onPlate = shapesOnPlateFrame(workspaceNow, shapesRef.current, index);
         if (!onPlate.some((shape) => !shape.hole && !shape.hidden && !isNonSolidShape(shape))) continue;
         const run: PlateExportRun = {
@@ -35196,12 +35195,10 @@ export function LayerlingEditor({
         await exportDesignRef.current?.(format, plateBase, false, svgView, "download", null, run);
         // A plate that failed stops the run: no ZIP without it, and its message stays (Antigravity round 35).
         if (run.failed) return;
-        if (geometryAbortRef.current?.signal.aborted) return;
         if (run.unionFailed) anyUnionFailed = true;
         if (run.overhangs?.length) plateOverhangsList.push(...run.overhangs);
         if (run.splinters) totalSplinters += run.splinters;
       }
-      if (geometryAbortRef.current?.signal.aborted) return;
       const count = Object.keys(files).length;
       if (count === 0) {
         const { hiddenNote } = visibleExportShapes(shapesRef.current);
@@ -35293,14 +35290,12 @@ export function LayerlingEditor({
     // `note` adds what the user should know about the file, and keeps the message up a little longer.
     let savedOn: string | null = null;
     const finishNotice = (label: string, note = "") => {
-      if (geometryAbortRef.current?.signal.aborted) return;
       if (!plateRun) setTopPanel(null);
       setNotice((savedOn ?? (selectionScoped
         ? t("status.exportedSelectedAs", { selected: selectedNotice, label })
         : t("status.exportedAs", { label }))) + hiddenNote + note, note !== "");
     };
     const deliver = async (fileName: string, content: Blob | string, type: string) => {
-      if (geometryAbortRef.current?.signal.aborted) return;
       if (plateRun) {
         await plateRun.collect(fileName, content);
         return;
@@ -35308,7 +35303,6 @@ export function LayerlingEditor({
       savedOn = await deliverExportFile(fileName, content, type, destination);
     };
     const failNotice = (label: string, error: unknown) => {
-      if (geometryAbortRef.current?.signal.aborted) return;
       if (plateRun) plateRun.failed = true;
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.exportFailed", { label }));
     };
@@ -35345,7 +35339,7 @@ export function LayerlingEditor({
         .catch((error: unknown) => failNotice("SVG", error));
       return;
     }
-    const silhouetteSvg = () => wholeOnThePage(() => exportBodiesWithLooseHoles(sourceShapes), geometryAbortRef.current?.signal)
+    const silhouetteSvg = () => wholeOnThePage(() => exportBodiesWithLooseHoles(sourceShapes))
       .then(({ solids: cutSolids, meshes, cut }) => toSvg(cutSolids, exportName.trim() || projectName, meshes.map((mesh, index) => (cut[index] ? mesh : null))));
     if (format === "svg" && (svgView === "view" || svgView === "viewHidden" || svgView === "viewOutline" || svgView === "viewMesh")) {
       // The current view as lines (Discussion #2103); a design too large for them is refused with the reason.
@@ -35419,7 +35413,6 @@ export function LayerlingEditor({
     const savedFile = target === "download" ? null : target;
     // Into the picked file, or as a download. Gone, moved or locked: the next export in this format asks for a file again.
     const writeExport = async (fileName: string, bytes: Uint8Array, mediaType: string) => {
-      if (geometryAbortRef.current?.signal.aborted) return;
       if (target === "download") {
         await deliver(fileName, new Blob([bytes as BlobPart], { type: mediaType }), mediaType);
         return;
@@ -35435,9 +35428,8 @@ export function LayerlingEditor({
     // Awaited, so "One file per plate" (#456) writes the plates one after the other.
     // Loose holes cut the bodies they reach first (#203), a group keeps its parts' colours in 3MF and OBJ (#153) and a
     // painted body its paint: all of it in the worker (meshExportFile), so the editor stays free while the file is made.
-    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain, filaments: workspaceSettingsRef.current.filaments }, geometryAbortRef.current?.signal)
+    await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain, filaments: workspaceSettingsRef.current.filaments })
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
-        if (geometryAbortRef.current?.signal.aborted) return;
         if (format === "stl") {
           await writeExport(projectExportFileName(exportNameWithoutEnding(exportName, "stl"), "stl"), bytes, "model/stl");
         } else if (format === "3mf") {
@@ -35535,7 +35527,7 @@ export function LayerlingEditor({
     if (!visible.some((shape) => !shape.hole && !isNonSolidShape(shape))) return { drawing: null, hiddenNote };
     const { generateDrawing } = await loadProgramPart(() => import("@/lib/drawingExport"));
     const outliner = outlineForPdf ? (await loadProgramPart(() => import("@/lib/drawingTextOutlines"))).drawingTextOutliner(getLanguage()) : null;
-    const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible), geometryAbortRef.current?.signal);
+    const { solids, meshes: cutMeshes, cut, holeCutsFailed } = await wholeOnThePage(() => exportBodiesWithLooseHoles(visible));
     if (holeCutsFailed) throw new Error(t("status.drawingHoleCutFailed"));
     // Bodies that overlap are one body on paper, as in the 3D export and the section: drawn apart, the faces inside
     // the neighbour came out as hidden lines through solid material and the edges where they meet were missing
@@ -35556,13 +35548,11 @@ export function LayerlingEditor({
       const title = exportName.trim() || projectName;
       // exportSource already has the loose holes that reach a selection, moved with it: no unmoved ones from the scene.
       const { drawing, hiddenNote } = await buildDrawing(source, source.shapes, title, info, printPaper, format === "pdf");
-      if (geometryAbortRef.current?.signal.aborted) return;
       if (!drawing) {
         setNotice(hiddenNote ? t("status.exportOnlyHidden") : t(source.selection ? "status.selectSolidBeforeExport" : "status.addSolidBeforeExport"));
         return;
       }
       const { drawingToSvg, drawingToPdf } = await loadProgramPart(() => import("@/lib/drawingExport"));
-      if (geometryAbortRef.current?.signal.aborted) return;
       const plateEndings = source.plate === undefined ? [] : plateNameEndings(plateDisplayLabel(workspaceSettingsRef.current, source.plate), plateName(workspaceSettingsRef.current, source.plate));
       const filename = projectExportFileName(exportNameWithAddition(title, " drawing", plateEndings), format);
       const savedOn = format === "svg"
