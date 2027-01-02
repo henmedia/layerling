@@ -69,7 +69,7 @@ describe("cookie cutter", () => {
 
   it("takes the options as given within their limits, and the nearest allowed value outside", () => {
     expect(normalizeCookieCutterOptions()).toEqual(COOKIE_CUTTER_DEFAULTS);
-    const given = { wall: 2, height: 20, rim: 6, rimHeight: 3, edge: 0.8, mirror: false, inner: false, imprint: 5, innerEdge: true, bridgeCount: 3, bridge: 3, bridgeHeight: 4, plate: 1.5, fillet: 2 };
+    const given = { ...COOKIE_CUTTER_DEFAULTS, wall: 2, height: 20, rim: 6, rimHeight: 3, edge: 0.8, mirror: false, inner: false, imprint: 5, innerEdge: true, bridgeCount: 3, bridge: 3, bridgeHeight: 4, plate: 1.5, fillet: 2 };
     expect(normalizeCookieCutterOptions(given)).toEqual(given);
     expect(normalizeCookieCutterOptions({ mirror: "no", inner: "no" })).toMatchObject({ mirror: true, inner: true });
     expect(normalizeCookieCutterOptions({ height: 3, bridgeHeight: 10 }).bridgeHeight).toBe(3);

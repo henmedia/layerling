@@ -127,7 +127,7 @@ Creating
 Changing and placing
 - `update_object` - size, position, rotation, colour, hole, lock, hide, folder, pivot, view-only `finish`, sketch/text fill, `settings`.
 - `align_objects` (align, same size, equal gaps, `mode: "baseline"` for texts on one line), `mate_faces` (against, flush, concentric, points), `place_on_face` (keeps upside down), `lay_flat`, `scale_objects` (percent or model scale), `take_rotation_as_zero` (or align frame to a flat face).
-- `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (several plates in one design).
+- `array_objects` (row, grid, circle, spiral), `set_workplane` (build on a face), `build_plates` (plates, `hide`/`show`, `others`).
 
 Combining and cutting
 - `group_objects`, `ungroup_objects`, `boolean_cut`, `intersect_objects`, `hull_objects`, `blend_objects` (a smooth union: shapes flow into each other over `radius` mm, the parts stay editable), `make_adapter` (a body of its own between two bodies: a round port onto a square duct, a gear onto a shaft, solid or with a passage; `keepSize` for bends, `joinA`/`joinB` to push on), `bundle_objects` (hold together without merging).
@@ -143,7 +143,7 @@ Body features
 - `bar_between_points` - a strut, tie rod or truss member from `from` to `to` ({x, z, elevation}), with `diameter` and `past`; no angles to work out.
 - `paint` (multicolour regions; `replaceColors` turns one colour a body shows into another everywhere; `mode: "smooth"` smooths colour borders, all or along a `path`; `mirror: ["x", "y", "z"]` paints the other side too), `texture_surface` (reliefs, tufting; `projection: "even"` with `topFree: 0` on domes/balls; `modelScale: 87` gives bricks, siding, timber, stones and roofs the real sizes in H0, to match an `archPart` with the same `archPartScale`), `wrap_around_cylinder` (flat or standing, optional closed ring).
 - `break_bricks` - a wall with loose bricks (`texture_surface` with `patternPart` and `brickLoose`) broken into a ruin where another body covers it.
-- `support_rib` (hold a tilted print), `stencil_bridges`, `cookie_cutter`, `flexi_joints`, `jigsaw_puzzle` (a flat body of any outline into puzzle pieces, with its paint and raised parts; `tray: true` for a tray, `numbers: true` for numbers on the back), `make_mold` (moulds and dies from a master).
+- `support_rib`, `stencil_bridges`, `cookie_cutter` (`stamp: true`: separate stamp + handle), `flexi_joints`, `jigsaw_puzzle` (`tray: true`, `numbers: true`), `make_mold`.
 - `make_exact` (mesh to exact CAD body), `simplify_mesh` (fewer triangles).
 
 Checking and measuring

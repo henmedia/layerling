@@ -128,7 +128,7 @@ Az MI ugyanazokkal a funkciókkal dolgozik, mint te, ugyanazon az úton, mint a 
 | `layerling_hull_objects` | egyetlen domború testbe burkolja az objektumokat, mintha zsugorfóliába csomagolnák (Burok) |
 | `layerling_blend_objects` | lágyan egymásba folyatja az objektumokat, lekerekített kitöltéssel (Összeolvasztás) |
 | `layerling_make_adapter` | adaptert készít két test közé: új testet az egyik végétől a másik végéig, tömöret vagy átjáróval (Adapter) |
-| `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató) |
+| `layerling_cookie_cutter` | sütiszaggatót készít az objektumokból: vágóéles falat és peremet a tükrözött körvonal körül (Sütiszaggató); vagy nyitott kiszúrót külön bélyegzőlappal és fogantyúval (`stamp: true`) |
 | `layerling_flexi_joints` | lapos testet helyben nyomtatott csuklókkal láncszemekre vág, amelyek oldalra lengenek vagy fel-le hajlanak (Flexi csuklók) |
 | `layerling_jigsaw_puzzle` | tetszőleges körvonalú lapos testet vág kirakódarabokra a festésével és a kiemelkedő részeivel együtt, kívánságra tálcával és számokkal a hátoldalon (Kirakó) |
 | `layerling_make_lid` | fedelet készít egy felül nyitott testhez: benyomós, ráhúzható vagy lapos, választható illesztéssel és igény szerint mágnesekkel (Fedél) |

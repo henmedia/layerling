@@ -89,7 +89,7 @@ import type { CadLidRequest } from "@/lib/cadLid";
 import { lidHingeDotAnswer } from "@/lib/lidHingeDots";
 import { meshLidLipVolume } from "@/lib/lidLipVolume";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
-import { cookieCutterFillets, cookieCutterProfiles, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
+import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampFlatTransform, stampHandleProfiles, stampRowOffsets, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
@@ -270,7 +270,7 @@ import { createLatestJobRunner, shellPreviewGroup, shellPreviewKey } from "@/lib
 import { arrayOverallSize, boxFootprint, turnedFootprint, type ArrayFootprint, type ArrayPlacement } from "@/lib/arrayOverallSize";
 import { arrayCirclePivot, arrayFitGap, arrayFitShift, arrayFollowingPivot, arrayGridSize, arrayGroupsCopies, arrayLayerCount, arrayLayerLifts, arrayPatched, arrayRings, arrayWithFit, arrayWithGap, arrayWithRingRadius, ringStepDegrees, clampArrayCount, gapStep, gridOffsets, moveAlongRadius, rotateAroundVertical, rowOffset, singleAxisSpacing, type ArraySettings } from "@/lib/shapeArray";
 import { keepDismissedOverhangs, overhangIdsToMoveBack, printerPresetById, shapeBedFootprint, type BedOverhang } from "@/lib/printBed";
-import { MAX_BUILD_PLATES, PLATE_GAP, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
+import { MAX_BUILD_PLATES, PLATE_GAP, hiddenPlates, isPlateHidden, layerCheckPlateCenters, plateCenterX, plateCenterZ, plateIndexAt, plateLayoutChangesHistory, plateRowsZ, plateName, plateOfShape, plateOfShapes, plateOverhangs, shapesOnPlate, shapesOnPlateFrame, shapesAfterPlateResize, plateCount as buildPlateCount, freePlates, piecesOntoOwnPlates, plateMiddleOfShapes, shapeMovedBy, shapesOntoFirstPlate } from "@/lib/buildPlates";
 import { plateDisplayLabel, useBuildPlates } from "@/components/workplane/useBuildPlates";
 import { zipSync } from "fflate";
 import { PlateBar } from "@/components/workplane/PlateBar";
@@ -22598,24 +22598,51 @@ export function LayerlingEditor({
     try {
       const single = targets.length === 1 && isIconLayerBody(targets[0]) ? targets[0] : null;
       let outline: SketchProfile;
+      let stampFloor = 0;
+      let stampYaw = 0;
       // A built part is centred on its own outline (its x and z, in the sketch's coordinates); each is put where the wall
       // goes, shifted by how far its middle lies from the wall's - the rim shares the wall's middle, the bridges do not.
       let place: (built: WorkplaneShape, wall: SketchAnchor) => WorkplaneShape;
       if (single) {
         const stretch = sketchBodyStretch(single);
-        outline = stretch ? stretchedSketchProfile(single.sketchProfile, stretch.x, stretch.z) : single.sketchProfile;
-        // Mirrors included (Antigravity round 27); each part keeps its base on the body's, also at its own height. A mirror
-        // along the body's own up axis is left out: it turned each part about its own middle, so the wall stood with its
-        // cutting edge down and the rim and bridges round that edge, not at the foot (Antigravity round 35).
-        const upright = single.mirrorY ? { ...single, mirrorY: undefined } : single;
-        const axes = sketchPartAxes(upright);
-        place = (built, wall) => movedWithEditedOutline(placeSketchShape(built, placementWorkplaneRef.current, upright), upright, wall, { x: built.x, z: built.z }, axes);
+        const stretched = stretch ? stretchedSketchProfile(single.sketchProfile, stretch.x, stretch.z) : single.sketchProfile;
+        if (options.stamp) {
+          // Separate stamp parts stand flat on the workplane ready to print without supports (#3340); reflect the outline
+          // itself if the source sketch body was mirrored horizontally, keep its flat yaw and (unless tilted) base height.
+          const flipX = Boolean(single.mirrorX);
+          const flipZ = Boolean(single.mirrorZ);
+          const reflect = (pt: { x: number; z: number }) => ({ x: flipX ? -pt.x || 0 : pt.x, z: flipZ ? -pt.z || 0 : pt.z });
+          outline = flipX || flipZ
+            ? {
+                ...stretched,
+                points: stretched.points.map((pt) => ({
+                  ...pt,
+                  ...reflect(pt),
+                  ...(pt.handleIn ? { handleIn: reflect(pt.handleIn) } : {}),
+                  ...(pt.handleOut ? { handleOut: reflect(pt.handleOut) } : {}),
+                })),
+              }
+            : stretched;
+          const flat = stampFlatTransform(single);
+          stampFloor = flat.floor;
+          stampYaw = flat.yaw;
+          place = (built, wall) => canonicalizeShape({ ...built, x: single.x + built.x - wall.x, z: single.z + built.z - wall.z, elevation: stampFloor });
+        } else {
+          outline = stretched;
+          // Mirrors included (Antigravity round 27); each part keeps its base on the body's, also at its own height. A mirror
+          // along the body's own up axis is left out: it turned each part about its own middle, so the wall stood with its
+          // cutting edge down and the rim and bridges round that edge, not at the foot (Antigravity round 35).
+          const upright = single.mirrorY ? { ...single, mirrorY: undefined } : single;
+          const axes = sketchPartAxes(upright);
+          place = (built, wall) => movedWithEditedOutline(placeSketchShape(built, placementWorkplaneRef.current, upright), upright, wall, { x: built.x, z: built.z }, axes);
+        }
       } else {
         // Holes only give their own outline (#1055): the outline is taken as from solids, which would leave nothing of them.
         const sources = targets.every((shape) => shape.hole) ? targets.map((shape) => withHoleMode(shape, false)) : targets;
         const found = (await textCutterOutline(sources)) ?? (await footprintOutline(sources));
         if (!found) return fail(t("status.cookieCutterNoOutline"));
         outline = found.profile;
+        stampFloor = found.floor;
         place = (built, wall) => canonicalizeShape({ ...built, x: found.x + built.x - wall.x, z: found.z + built.z - wall.z, elevation: found.floor });
       }
       const profiles = cookieCutterProfiles(outline, options);
@@ -22642,7 +22669,8 @@ export function LayerlingEditor({
       // Instead of the bridges, a plate over the whole outline on the side the hand presses (avxmw, #982).
       if (profiles.plate) parts.push(finish(await extrude(profiles.plate, options.plate), t("cookieCutter.part.plate")));
       // The fillets where the walls stand on the rim, the bridges or the plate: one mesh of fine steps, lifted to where it starts.
-      const fillets = options.fillet > 0 ? cookieCutterFillets(await getManifoldRuntime(), profiles, options) : null;
+      const runtime = options.fillet > 0 || options.stamp ? await getManifoldRuntime() : null;
+      const fillets = options.fillet > 0 && runtime ? cookieCutterFillets(runtime, profiles, options) : null;
       const filletSource = canonicalizeShape({ id: createLocalId("cutter"), name: t("cookieCutter.part.fillets"), kind: "mesh", color, x: 0, z: 0, elevation: 0, size: 1, width: 1, depth: 1, height: 1, rotation: 0 });
       // The 1 mm stand-in has no size or place of its own, so none is taken from it (snap nothing).
       const filletBody = fillets ? shapeFromCadMesh(filletSource, fillets.positions, new Float32Array(0), fillets.indices, "", undefined, { x: false, y: false, z: false }) : null;
@@ -22650,21 +22678,138 @@ export function LayerlingEditor({
         const placed = finish({ ...filletBody, cadBrep: undefined }, t("cookieCutter.part.fillets"));
         // Lifted along the body's own up axis: on a tilted sketch body that is not the world's (Antigravity round 27).
         const lift = filletBody.elevation ?? 0;
-        const up = single ? new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(single)) : new THREE.Vector3(0, 1, 0);
+        const up = single && !options.stamp ? new THREE.Vector3(0, 1, 0).applyQuaternion(quaternionForShape(single)) : new THREE.Vector3(0, 1, 0);
         parts.push(canonicalizeShape({ ...placed, x: placed.x + up.x * lift, z: placed.z + up.z * lift, elevation: (placed.elevation ?? 0) + up.y * lift }));
       }
+
+      // Separate stamp plate(s) and keyed handle (#3340): exact CAD bodies combined into one closed solid each, laid out side by side.
+      let stampObject: WorkplaneShape | null = null;
+      let handleObject: WorkplaneShape | null = null;
+      const statusNotes: string[] = [];
+      const mcpNotes: string[] = [];
+      if (options.stamp && runtime) {
+        const plan = cookieCutterStampPlan(runtime, outline, options);
+        const triLimit = workspaceSettingsRef.current.booleanTriangleLimit;
+        const abortSignal = geometryAbortRef.current?.signal;
+        const builtPlates: WorkplaneShape[] = [];
+        const builtHandles: WorkplaneShape[] = [];
+        for (const platePlan of plan.plates) {
+          const plateBuilt = await extrude(platePlan.plateProfile, options.stampThickness);
+          const plateParts: WorkplaneShape[] = [
+            canonicalizeShape({ ...plateBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPlate"), color, hole: false, elevation: 0 }),
+          ];
+          if (platePlan.patternProfile && options.stampRelief > 0) {
+            const overlap = Math.min(0.05, options.stampThickness * 0.25);
+            const patternBuilt = await extrude(platePlan.patternProfile, options.stampRelief + overlap);
+            plateParts.push(canonicalizeShape({ ...patternBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPattern"), color, hole: false, elevation: options.stampThickness - overlap }));
+          }
+          if (platePlan.pocket) {
+            const pocketBuilt = await extrude(platePlan.pocket.profile, platePlan.pocket.pocketDepth + 0.1);
+            plateParts.push(canonicalizeShape({ ...pocketBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.stampPocket"), color, hole: true, elevation: -0.1 }));
+          }
+          if (plateParts.length === 1) {
+            builtPlates.push(plateParts[0]);
+          } else {
+            const grouped = await buildGroupedShapeOffThread(plateParts, triLimit, abortSignal);
+            const solid = grouped.group ?? groupedShape(plateParts);
+            if (solid) builtPlates.push(canonicalizeShape({ ...solid, id: createLocalId("cutter"), name: t("cookieCutter.part.stamp"), elevation: 0 }));
+          }
+          if (platePlan.pocket) {
+            const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
+            const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null);
+            const pegBuilt = await extrude(peg, platePlan.pocket.pegHeight + 0.1);
+            const knobPart = canonicalizeShape({ ...knobBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.handleKnob"), color, hole: false, x: 0, z: 0, elevation: 0 });
+            const pegPart = canonicalizeShape({ ...pegBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.handlePeg"), color, hole: false, x: 0, z: 0, elevation: metrics.knobHeight - 0.1 });
+            const grouped = await buildGroupedShapeOffThread([knobPart, pegPart], triLimit, abortSignal);
+            const handleSolid = grouped.group ?? groupedShape([knobPart, pegPart]);
+            if (handleSolid) builtHandles.push(canonicalizeShape({ ...handleSolid, id: createLocalId("cutter"), name: t("cookieCutter.part.handle"), elevation: 0 }));
+          }
+        }
+        if (builtPlates.length === 1) {
+          stampObject = canonicalizeShape({ ...builtPlates[0], name: t("cookieCutter.part.stamp") });
+        } else if (builtPlates.length > 1) {
+          const bundled = groupedShape(builtPlates);
+          if (bundled) stampObject = canonicalizeShape({ ...bundled, name: t("cookieCutter.part.stamp"), groupOperation: "bundle" });
+        }
+        if (builtHandles.length === 1) {
+          handleObject = canonicalizeShape({ ...builtHandles[0], name: t("cookieCutter.part.handle") });
+        } else if (builtHandles.length > 1) {
+          let cursorZ = 0;
+          const laidOutHandles = builtHandles.map((handle) => {
+            const box = boundsForShapesOfVertices([handle]);
+            const moved = canonicalizeShape({ ...handle, x: handle.x - (box.minX + box.maxX) / 2, z: handle.z + cursorZ - box.minZ, elevation: (handle.elevation ?? 0) - box.minY });
+            cursorZ += (box.maxZ - box.minZ) + STAMP_LAYOUT_GAP;
+            return moved;
+          });
+          const bundled = groupedShape(laidOutHandles);
+          if (bundled) handleObject = canonicalizeShape({ ...bundled, name: t("cookieCutter.part.handle"), groupOperation: "bundle" });
+        }
+        if (!plan.plates.length) {
+          statusNotes.push(t("status.cookieCutterStampTooSmall"));
+          mcpNotes.push("The outline was too small for a stamp plate after applying clearance; only the cutter was built.");
+        } else {
+          if (!plan.hasPattern) {
+            statusNotes.push(t("status.cookieCutterStampFlat"));
+            mcpNotes.push("The outline has no holes; the stamp is a flat plate without a pattern.");
+          }
+          if (plan.crumbsDropped) {
+            statusNotes.push(t("status.cookieCutterStampCrumbs"));
+            mcpNotes.push("Parts too small to print were left out of the stamp.");
+          }
+          if (plan.handleOmitted) {
+            statusNotes.push(t("status.cookieCutterStampNoHandle"));
+            mcpNotes.push("The plate was too small or thin for the pocket in the back; built without pocket and handle.");
+          } else if (plan.handleShrunk) {
+            statusNotes.push(t("status.cookieCutterStampSmallerPeg"));
+            mcpNotes.push("Used a smaller handle peg to fit inside the stamp plate.");
+          }
+        }
+      }
+
       if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
       if (projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
         return fail(t("status.cookieCutterChanged"));
       }
       const group = groupedShape(parts);
       if (!group) return fail(t("status.cookieCutterNoOutline"));
-      const cutter = withSelectionPivot(canonicalizeShape({ ...group, name: t("cookieCutter.name"), groupOperation: "bundle" }), activeRotationPivot);
+      const cutter = withSelectionPivot(canonicalizeShape({
+        ...group,
+        name: t("cookieCutter.name"),
+        groupOperation: "bundle",
+        ...(options.stamp && stampYaw ? { rotation: stampYaw } : {}),
+      }), activeRotationPivot);
+      let created: WorkplaneShape[] = [cutter];
+      if (options.stamp) {
+        const rotatedStamp = stampObject && stampYaw
+          ? canonicalizeShape({ ...stampObject, rotation: stampYaw })
+          : stampObject;
+        const row = [cutter, ...(rotatedStamp ? [rotatedStamp] : []), ...(handleObject ? [handleObject] : [])];
+        if (row.length > 1) {
+          const boxes = row.map((obj) => boundsForShapesOfVertices([obj]));
+          const sourceCenterX = (boxes[0].minX + boxes[0].maxX) / 2;
+          const sourceCenterZ = (boxes[0].minZ + boxes[0].maxZ) / 2;
+          const targetsMinX = stampRowOffsets(boxes.map((b) => b.maxX - b.minX), sourceCenterX);
+          created = row.map((obj, index) => {
+            const box = boxes[index];
+            return withSelectionPivot(canonicalizeShape({
+              ...obj,
+              x: obj.x + targetsMinX[index] - box.minX,
+              z: obj.z + sourceCenterZ - (box.minZ + box.maxZ) / 2,
+              elevation: index === 0 ? obj.elevation : (obj.elevation ?? 0) + stampFloor - box.minY,
+            }), activeRotationPivot);
+          });
+        }
+      }
       const consumed = new Set(targets.map((shape) => shape.id));
-      if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), cutter], cutter.id, t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade"))) {
+      const baseStatus = options.stamp
+        ? t(edgeLeftOut ? "status.cookieCutterStampMadeFlat" : "status.cookieCutterStampMade")
+        : t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade");
+      const statusMessage = statusNotes.length ? `${baseStatus} ${statusNotes.join(" ")}` : baseStatus;
+      const selectionIds = created.length === 1 ? created[0].id : created.map((shape) => shape.id);
+      if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), ...created], selectionIds, statusMessage)) {
         return { ok: false as const, message: commitRefusalRef.current ?? t("status.cookieCutterChanged") };
       }
-      return { ok: true as const, id: cutter.id, ...(edgeLeftOut ? { edgeLeftOut } : {}) };
+      return { ok: true as const, id: created[0].id, ids: created.map((shape) => shape.id), ...(edgeLeftOut ? { edgeLeftOut } : {}), ...(mcpNotes.length ? { stampNotes: mcpNotes } : {}) };
     } catch (error) {
       if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
       const message = error instanceof Error && error.message === "cookie-cutter-outline-too-complex"
@@ -22716,16 +22861,19 @@ export function LayerlingEditor({
       setCookieCutterTool(null);
       return;
     }
-    const { support, plate, fillet, imprint, mirror } = cookieCutterTool;
+    const { support, plate, fillet, imprint, mirror, stampClearance, stampThickness, stampRelief, stampPattern, stampHandle, stampPocketFit } = cookieCutterTool;
     try {
-      window.localStorage.setItem(COOKIE_CUTTER_SETTINGS_STORAGE_KEY, JSON.stringify({ support, plate, fillet, imprint, mirror }));
+      window.localStorage.setItem(COOKIE_CUTTER_SETTINGS_STORAGE_KEY, JSON.stringify({ support, plate, fillet, imprint, mirror, stampClearance, stampThickness, stampRelief, stampPattern, stampHandle, stampPocketFit }));
     } catch {
       // Not kept for next time, but built all the same.
     }
     const sourceProjectId = projectInfoRef.current.projectId;
     const run = ++cookieCutterRunRef.current;
     setCookieCutterTool((current) => current ? { ...current, busy: true, error: null } : current);
-    void makeCookieCutter({ plate: support === "plate" ? plate : 0, fillet, imprint, mirror }, targets, () => cookieCutterRunRef.current === run).then((result) => {
+    const cutterOptions = support === "stamp"
+      ? { stamp: true, stampClearance, stampThickness, stampRelief, stampPattern, stampHandle, stampPocketFit, fillet, mirror }
+      : { plate: support === "plate" ? plate : 0, fillet, imprint, mirror };
+    void makeCookieCutter(cutterOptions, targets, () => cookieCutterRunRef.current === run).then((result) => {
       if (droppedUnderHistory(sourceProjectId, cookieCutterRunRef, run)) return;
       if (cookieCutterRunRef.current !== run) return;
       if (result.ok) setCookieCutterTool(null);
@@ -31176,13 +31324,42 @@ export function LayerlingEditor({
         const ids = new Set(mcpObjectIds(params.ids));
         const targets = currentShapes().filter((shape) => ids.has(shape.id));
         if (!targets.length) throw new Error("Pass the ids of the objects to make a cookie cutter from");
-        mcpCheckFiniteNumbers(params, ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet"], { allowNumericString: true });
-        const { mirror, inner, innerEdge } = mcpReadSwitches(params, ["mirror", "inner", "innerEdge"]);
-        const asked = { wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge, mirror, inner, imprint: params.imprint, innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight, plate: params.plate, fillet: params.fillet };
+        mcpCheckFiniteNumbers(params, ["wall", "height", "rim", "rimHeight", "edge", "imprint", "bridgeCount", "bridge", "bridgeHeight", "plate", "fillet", "stampClearance", "stampThickness", "stampRelief", "stampPocketFit"], { allowNumericString: true });
+        const { mirror, inner, innerEdge, stamp, stampHandle } = mcpReadSwitches(params, ["mirror", "inner", "innerEdge", "stamp", "stampHandle"]);
+        const stampPattern = params.stampPattern === undefined ? undefined : String(params.stampPattern);
+        if (stampPattern !== undefined && stampPattern !== "lines" && stampPattern !== "filled") {
+          throw new Error('stampPattern must be "lines" or "filled"');
+        }
+        const asked = {
+          wall: params.wall, height: params.height, rim: params.rim, rimHeight: params.rimHeight, edge: params.edge,
+          mirror, inner, imprint: params.imprint, innerEdge, bridgeCount: params.bridgeCount, bridge: params.bridge, bridgeHeight: params.bridgeHeight,
+          plate: params.plate, fillet: params.fillet,
+          stamp, stampClearance: params.stampClearance, stampThickness: params.stampThickness, stampRelief: params.stampRelief,
+          stampPattern, stampHandle, stampPocketFit: params.stampPocketFit,
+        };
         const result = await makeCookieCutter(asked, targets);
         if (!result.ok) throw new Error(result.message);
-        const cutter = currentShapes().find((shape) => shape.id === result.id);
-        return withMcpLimitNote({ object: cutter ? mcpShapeSummary(cutter) : { id: result.id }, ...(result.edgeLeftOut ? { note: "The outline could not take the cutting edge; the wall has a flat top." } : {}) }, asked, mcpCookieCutterUsed(normalizeCookieCutterOptions(asked)));
+        const now = currentShapes();
+        const cutter = now.find((shape) => shape.id === result.id);
+        const notes = [
+          ...(result.edgeLeftOut ? ["The outline could not take the cutting edge; the wall has a flat top."] : []),
+          ...(result.stampNotes ?? []),
+        ];
+        const normalized = normalizeCookieCutterOptions(asked);
+        const payload = normalized.stamp
+          ? {
+              object: cutter ? mcpShapeSummary(cutter) : { id: result.id },
+              objects: result.ids.map((id) => {
+                const found = now.find((shape) => shape.id === id);
+                return found ? mcpShapeSummary(found) : { id };
+              }),
+              ...(notes.length ? { note: notes.join(" ") } : {}),
+            }
+          : {
+              object: cutter ? mcpShapeSummary(cutter) : { id: result.id },
+              ...(notes.length ? { note: notes.join(" ") } : {}),
+            };
+        return withMcpLimitNote(payload, asked, mcpCookieCutterUsed(normalized));
       }
 
       if (command.action === "make_adapter") {
@@ -33683,7 +33860,7 @@ export function LayerlingEditor({
 
       if (command.action === "build_plates") {
         // The build plates of the design (Discussion #456), as the plate bar handles them. Plates count from 1 here.
-        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show"], "action");
+        mcpCheckEnum(params.action, ["list", "add", "rename", "remove", "move", "move_objects", "arrange", "layout", "show", "hide"], "action");
         const op = params.action === undefined ? "list" : mcpString(params.action, "list");
         const plateArg = (value: unknown, name: string) => {
           const number = mcpCoordinate(value);
@@ -33726,19 +33903,45 @@ export function LayerlingEditor({
           const perRow = mcpCoordinate(params.perRow);
           if (!Number.isInteger(perRow) || perRow < 0 || perRow >= MAX_BUILD_PLATES) throw new Error(`perRow must be a whole number from 0 (all plates in one row) to ${MAX_BUILD_PLATES - 1}`);
           buildPlates.setPerRow(perRow);
+        } else if (op === "hide") {
+          if (params.others !== undefined && typeof params.others !== "boolean") throw new Error("others must be true or false");
+          const index = plateArg(params.plate, "plate");
+          commitRefusalRef.current = null;
+          if (params.others === true) {
+            const result = buildPlates.toggleOtherPlatesHidden(index, true);
+            if (result.noOthers) throw new Error(t("plates.noOtherBodies"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hiddenOthersOf: index + 1, changed: result.changed };
+          } else {
+            const result = buildPlates.setPlateHidden(index, true);
+            if (result.empty) throw new Error(t("plates.hideEmpty"));
+            if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+            extra = { hidden: index + 1, changed: result.changed };
+          }
         } else if (op === "show") {
           const from = params.plate === undefined ? 0 : plateArg(params.plate, "plate");
           const to = params.plate === undefined ? buildPlateCount(workspaceSettingsRef.current) - 1 : from;
-          if (params.plate !== undefined) buildPlates.select(from);
-          else window.layerlingFramePlates?.(from, to);
+          if (params.plate !== undefined) {
+            // Only a plate hidden as a whole: looking at one leaves the bodies hidden on their own alone.
+            if (isPlateHidden(workspaceSettingsRef.current, shapesRef.current, from)) {
+              commitRefusalRef.current = null;
+              const result = buildPlates.setPlateHidden(from, false);
+              if (commitRefusalRef.current) throw new Error(commitRefusalRef.current);
+              extra = { shown: from + 1, changed: result.changed };
+            }
+            buildPlates.select(from);
+          } else {
+            window.layerlingFramePlates?.(from, to);
+          }
         } else if (op !== "list") {
-          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout or show");
+          throw new Error("action must be list, add, rename, remove, move, move_objects, arrange, layout, show or hide");
         }
         const workspaceNow = viewedWorkspace();
         const shapesNow = viewedShapes();
         const count = buildPlateCount(workspaceNow);
         const bed = printerPresetById(workspaceNow.printer);
         const outside = bed ? plateOverhangs(shapesNow, workspaceNow, bed) : [];
+        const hiddenByPlate = hiddenPlates(workspaceNow, shapesNow);
         return {
           ...extra,
           width: workspaceNow.width,
@@ -33751,6 +33954,7 @@ export function LayerlingEditor({
             label: plateDisplayLabel(workspaceNow, index),
             centerX: plateCenterX(workspaceNow, index),
             centerZ: plateCenterZ(workspaceNow, index),
+            hidden: hiddenByPlate[index],
             ids: shapesNow.filter((shape) => plateOfShape(workspaceNow, shape) === index).map((shape) => shape.id),
             outsideIds: outside.filter((overhang) => plateOfShape(workspaceNow, overhang.shape) === index).map((overhang) => overhang.shape.id),
           })),
@@ -38105,6 +38309,8 @@ export function LayerlingEditor({
     onSnap: snapSelected,
     onShowHidden: showHidden,
     onHideOthers: () => { hideOthers(); },
+    onTogglePlateHidden: () => { buildPlates.togglePlateHidden(); },
+    onHideOtherPlates: () => { buildPlates.toggleOtherPlatesHidden(); },
     onInvertSelection: () => { invertSelection(); },
     onSelectSameColor: () => { selectSameColor(); },
     onKeepSelection: keepSelection,
@@ -38300,6 +38506,7 @@ export function LayerlingEditor({
     onRename: buildPlates.rename,
     onMove: (from: number, to: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.move(from, to); },
     onRemove: (index: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.remove(index); },
+    onToggleHidden: (others: boolean) => { if (others) buildPlates.toggleOtherPlatesHidden(); else buildPlates.togglePlateHidden(); },
     onArrange: () => { if (!refusePlateChangeInOpenGroup()) buildPlates.arrange(); },
     onPerRow: (perRow: number) => { if (!refusePlateChangeInOpenGroup()) buildPlates.setPerRow(perRow); },
     onExport: exportActivePlate,
@@ -38320,6 +38527,7 @@ export function LayerlingEditor({
         onRename={plateBarHandlers.onRename}
         onMove={plateBarHandlers.onMove}
         onRemove={plateBarHandlers.onRemove}
+        onToggleHidden={plateBarHandlers.onToggleHidden}
         onArrange={plateBarHandlers.onArrange}
         perRow={buildPlates.perRow}
         onPerRow={plateBarHandlers.onPerRow}
@@ -38341,6 +38549,7 @@ export function LayerlingEditor({
       plateBarHandlers.onRename,
       plateBarHandlers.onMove,
       plateBarHandlers.onRemove,
+      plateBarHandlers.onToggleHidden,
       plateBarHandlers.onArrange,
       plateBarHandlers.onPerRow,
       plateBarHandlers.onExport,
@@ -38547,6 +38756,11 @@ export function LayerlingEditor({
         onSnap={toolbarHandlers.onSnap}
         onShowHidden={toolbarHandlers.onShowHidden}
         onHideOthers={toolbarHandlers.onHideOthers}
+        onTogglePlateHidden={toolbarHandlers.onTogglePlateHidden}
+        canTogglePlateHidden={!plateBarDisabled && buildPlates.count > 1 && (buildPlates.plates[buildPlates.active]?.bodies ?? 0) > 0}
+        activePlateHidden={Boolean(buildPlates.plates[buildPlates.active]?.hidden)}
+        onHideOtherPlates={toolbarHandlers.onHideOtherPlates}
+        canHideOtherPlates={!plateBarDisabled && buildPlates.count > 1 && buildPlates.plates.some((plate, index) => index !== buildPlates.active && plate.bodies > 0)}
         onInvertSelection={toolbarHandlers.onInvertSelection}
         onSelectSameColor={toolbarHandlers.onSelectSameColor}
         onKeepSelection={toolbarHandlers.onKeepSelection}

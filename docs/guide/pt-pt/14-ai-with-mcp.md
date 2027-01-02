@@ -128,7 +128,7 @@ A IA trabalha com as mesmas funções que tu, pelo mesmo caminho que a tua opera
 | `layerling_hull_objects` | envolve os objetos num único corpo convexo, como se estivessem embalados a vácuo (Hull) |
 | `layerling_blend_objects` | faz os objetos passarem suavemente de um para o outro, com um preenchimento arredondado (Fundir) |
 | `layerling_make_adapter` | cria um adaptador entre dois corpos: um novo corpo da extremidade de um até à extremidade do outro, maciço ou com uma passagem (Adaptador) |
-| `layerling_cookie_cutter` | cria um cortador de bolachas a partir dos objetos: uma parede com rebordo cortante e uma aba à volta do contorno espelhado (Cookie cutter) |
+| `layerling_cookie_cutter` | cria um cortador de bolachas a partir dos objetos: uma parede com rebordo cortante e uma aba à volta do contorno espelhado (Cookie cutter); ou um cortador aberto com placa de carimbo separada e pega (`stamp: true`) |
 | `layerling_flexi_joints` | corta um corpo plano em elos com articulações impressas no local que oscilam para os lados ou dobram para cima e para baixo (Flexi joints) |
 | `layerling_jigsaw_puzzle` | corta um corpo plano com qualquer contorno em peças de puzzle, com as suas cores e partes em relevo e, se desejado, com tabuleiro e números no verso (Puzzle) |
 | `layerling_make_lid` | faz uma tampa para um corpo aberto em cima: encaixada por dentro, por cima ou plana, com o ajuste que escolheres e ímanes se quiseres (Lid) |

@@ -27,8 +27,9 @@ describe("browser storage resilience on corrupted or foreign values (audit gp10-
   });
 
   it("normalizes corrupted, foreign, array, or out-of-range cookie cutter settings", () => {
-    // Valid values preserved verbatim.
+    // Valid values preserved verbatim (missing stamp fields filled from defaults).
     expect(normalizeCookieCutterSettings({ support: "plate", plate: 2.5, fillet: 1.5, imprint: 4, mirror: false })).toEqual({
+      ...COOKIE_CUTTER_SETTINGS_DEFAULTS,
       support: "plate",
       plate: 2.5,
       fillet: 1.5,
@@ -40,6 +41,7 @@ describe("browser storage resilience on corrupted or foreign values (audit gp10-
     expect(normalizeCookieCutterSettings(null)).toEqual(COOKIE_CUTTER_SETTINGS_DEFAULTS);
     expect(normalizeCookieCutterSettings(["plate", 2])).toEqual(COOKIE_CUTTER_SETTINGS_DEFAULTS);
     expect(normalizeCookieCutterSettings({ support: "other", plate: null, fillet: "bad", imprint: -5, mirror: "no" })).toEqual({
+      ...COOKIE_CUTTER_SETTINGS_DEFAULTS,
       support: "bridges",
       plate: 1,
       fillet: 1,
@@ -47,6 +49,7 @@ describe("browser storage resilience on corrupted or foreign values (audit gp10-
       mirror: true,
     });
     expect(normalizeCookieCutterSettings({ support: "plate", plate: 99, fillet: 10, imprint: 50, mirror: false })).toEqual({
+      ...COOKIE_CUTTER_SETTINGS_DEFAULTS,
       support: "plate",
       plate: 5,
       fillet: 3,

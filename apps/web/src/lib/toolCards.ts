@@ -86,6 +86,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "view-second-view": { chapter: "02", section: "the-view-bar", key: "camera.secondView", from: "table" },
   "view-scrollbars": { chapter: "02", section: "the-view-bar", key: "camera.showScrollbars", from: "table" },
   "view-plates": { chapter: "02", section: "the-view-bar", key: "camera.hideWorkplane", from: "table" },
+  "view-plate-hide": { chapter: "02", section: "build-plates", key: "plates.hide", sentences: 2 },
   "view-detail": { chapter: "02", section: "the-view-bar", key: "detail.title", from: "table" },
   "view-workplane": { chapter: "02", section: "the-view-bar", key: "camera.placeWorkplane", from: "table" },
   "view-face-sketch": { chapter: "02", section: "the-view-bar", key: "camera.sketchFromFace", from: "table" },

@@ -128,7 +128,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_hull_objects` | verpakt de objecten in één bol lichaam, alsof ze gekrompen zijn in folie (omhulsel) |
 | `layerling_blend_objects` | laat de objecten zacht in elkaar overlopen, met een ronde opvulling ertussen (Samensmelten) |
 | `layerling_make_adapter` | maakt een adapter tussen twee lichamen: een nieuw lichaam van het uiteinde van het ene naar dat van het andere, massief of met een doorgang (Adapter) |
-| `layerling_cookie_cutter` | maakt een uitsteekvorm van de objecten: een wand met snijrand en een rand rond de gespiegelde omtrek (Koekjesvormer) |
+| `layerling_cookie_cutter` | maakt een uitsteekvorm van de objecten: een wand met snijrand en een rand rond de gespiegelde omtrek (Koekjesvormer); of een open uitsteker met losse stempelplaat en handvat (`stamp: true`) |
 | `layerling_flexi_joints` | snijdt een plat lichaam in schakels met ter plekke geprinte scharnieren die zijwaarts bewegen of op en neer klappen (Flexi-scharnieren) |
 | `layerling_jigsaw_puzzle` | snijdt een plat lichaam met een willekeurige omtrek in puzzelstukjes, met zijn kleuren en verhoogde delen, desgewenst met een bak en nummers op de achterkant (Legpuzzel) |
 | `layerling_make_lid` | maakt een deksel voor een lichaam dat bovenaan open is: ingedrukt, eroverheen of plat, met de gekozen passing en desgewenst magneten (Deksel) |

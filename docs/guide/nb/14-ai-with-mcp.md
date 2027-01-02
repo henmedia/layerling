@@ -128,7 +128,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_hull_objects` | pakker objektene inn i ett konvekst legeme, som med krympeplast (Konveks innhylling) |
 | `layerling_blend_objects` | lar objektene gå mykt over i hverandre, med en rund utfylling mellom (Smelt sammen) |
 | `layerling_make_adapter` | lager en adapter mellom to legemer: et nytt legeme fra enden av det ene til enden av det andre, massivt eller med gjennomgang (Adapter) |
-| `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform) |
+| `layerling_cookie_cutter` | lager en pepperkakeform av objektene: en vegg med skjærekant og en kant rundt det speilvendte omrisset (Pepperkakeform); eller en åpen utstikker med egen stempelplate og håndtak (`stamp: true`) |
 | `layerling_flexi_joints` | deler et flatt legeme inn i deler med ledd som skrives ut ferdig på plass og svinger til sidene eller brettes opp og ned (Flexi-ledd) |
 | `layerling_jigsaw_puzzle` | skjærer et flatt legeme med hvilket som helst omriss opp i brikkene til et puslespill, med maling og opphøyde deler, og om ønskelig brett og nummer på baksiden (Puslespill) |
 | `layerling_make_lid` | lager et lokk til et legeme som er åpent øverst: innstikk, over toppen eller flatt, med den passformen du velger og magneter hvis du vil (Lokk) |

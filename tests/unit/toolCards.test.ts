@@ -48,6 +48,7 @@ const UI_FILES_WITH_CARDS = [
   "apps/web/src/components/SketchWorkspace.tsx",
   "apps/web/src/components/workplane/SecondViewCameraBar.tsx",
   "apps/web/src/components/workplane/FocusModeBar.tsx",
+  "apps/web/src/components/workplane/PlateBar.tsx",
   "apps/web/src/components/ThemeSwitch.tsx",
   "apps/web/src/components/AppFooter.tsx",
 ];
