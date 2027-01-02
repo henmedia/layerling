@@ -22863,6 +22863,7 @@ export function LayerlingEditor({
         ...(options.stamp && stampYaw ? { rotation: stampYaw } : {}),
       }), activeRotationPivot);
       let created: WorkplaneShape[] = [cutter];
+      const consumed = new Set(targets.map((shape) => shape.id));
       if (options.stamp) {
         const rotatedStamp = stampObject && stampYaw
           ? canonicalizeShape({ ...stampObject, rotation: stampYaw })
@@ -22872,19 +22873,25 @@ export function LayerlingEditor({
           const boxes = row.map((obj) => boundsForShapesOfVertices([obj]));
           const sourceCenterX = (boxes[0].minX + boxes[0].maxX) / 2;
           const sourceCenterZ = (boxes[0].minZ + boxes[0].maxZ) / 2;
-          const targetsMinX = stampRowOffsets(boxes.map((b) => b.maxX - b.minX), sourceCenterX);
+          const widths = boxes.map((b) => b.maxX - b.minX);
+          // In front of what stands beside the drawing, not over it; where the drawing was when that place is free.
+          const taken = shapesRef.current.filter((shape) => !consumed.has(shape.id) && !shape.hidden && !isNonSolidShape(shape)).map((shape) => meshAabb(shape));
+          const spot = fitTestSpot({
+            width: widths.reduce((sum, width) => sum + width, 0) + STAMP_LAYOUT_GAP * (widths.length - 1),
+            depth: Math.max(...boxes.map((b) => b.maxZ - b.minZ)),
+          }, { x: sourceCenterX, z: sourceCenterZ }, taken);
+          const targetsMinX = stampRowOffsets(widths, spot.x);
           created = row.map((obj, index) => {
             const box = boxes[index];
             return withSelectionPivot(canonicalizeShape({
               ...obj,
               x: obj.x + targetsMinX[index] - box.minX,
-              z: obj.z + sourceCenterZ - (box.minZ + box.maxZ) / 2,
+              z: obj.z + spot.z - (box.minZ + box.maxZ) / 2,
               elevation: index === 0 ? obj.elevation : (obj.elevation ?? 0) + stampFloor - box.minY,
             }), activeRotationPivot);
           });
         }
       }
-      const consumed = new Set(targets.map((shape) => shape.id));
       const baseStatus = options.stamp && stampObject
         ? t(edgeLeftOut ? "status.cookieCutterStampMadeFlat" : "status.cookieCutterStampMade")
         : t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade");
