@@ -94,6 +94,7 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
   "interactive-help": ["help", "interactive", "what is this", "explain", "question mark", "hilfe", "interaktiv", "was ist das", "erklaeren", "erklären", "fragezeichen"],
   "user-guide": ["user guide", "full guide", "manual", "handbook", "documentation", "docs", "help", "anleitung", "handbuch", "hilfe", "dokumentation"],
   logos: ["logo", "logos", "banner", "banners", "badge", "badges", "makerworld", "printables", "brand", "brand kit", "made in", "profile", "watermark", "marke", "profilbanner", "abzeichen", "wasserzeichen"],
+  pdfs: ["pdf", "pdfs", "cheat sheet", "cheatsheet", "reference card", "print", "printable", "print out", "handout", "handbook", "manual", "quick start", "shape catalogue", "classroom", "school", "spickzettel", "drucken", "ausdrucken", "druckvorlage", "merkblatt", "handbuch", "nachschlagen", "kurzstart", "formenkatalog", "schule", "unterricht"],
   guide: ["guide", "help", "manual", "tutorial", "anleitung", "hilfe", "kurzanleitung"],
   "whats-new": ["what's new", "whats new", "news", "updates", "update", "changes", "changelog", "release notes", "new features", "was ist neu", "neuerungen", "neu", "aenderungen", "änderungen", "neue funktionen"],
   "view-bar-guide": ["view bar", "viewbar", "camera bar", "left bar", "bar on the left", "view buttons", "icons", "cheat sheet", "cheatsheet", "ansichtsleiste", "leiste links", "linke leiste", "kameraleiste", "symbole", "spickzettel"],
