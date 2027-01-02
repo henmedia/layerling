@@ -33012,7 +33012,7 @@ export function LayerlingEditor({
         if (typeof params.clearance === "number" && (params.clearance < 0 || params.clearance > MAX_PUNCH_CLEARANCE)) throw new Error(`clearance must be from 0 to ${MAX_PUNCH_CLEARANCE} mm`);
         if (params.removeLoose !== undefined && params.removeLoose !== null && typeof params.removeLoose !== "boolean") throw new Error("removeLoose must be true or false");
         // As in the other tools' parameters, z is up: the scene's y.
-        const given = typeof params.direction === "string" ? params.direction.toLowerCase() : "";
+        const given = typeof params.direction === "string" ? params.direction.trim().toLowerCase() : "";
         const axis: SectionPlaneAxis = given === "x" ? "x" : given === "y" ? "z" : given === "z" ? "y" : madeToKeep(() => punchAxisBetween(meshForShape(punch), meshForShape(target)));
         const clearance = Math.min(MAX_PUNCH_CLEARANCE, Math.max(0, mcpNumber(params.clearance, 0)));
         const depth = typeof params.depth === "number" ? params.depth : undefined;
@@ -33233,7 +33233,7 @@ export function LayerlingEditor({
         // des Schnitts ein, der zweite bevorzugt im rechten Winkel zur Wand.
         mcpCheckFiniteNumbers(params, ["offset", "snapRadius"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
-        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
+        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").trim().toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
         const axis = (axisParam ?? current?.axis ?? "x") as SectionPlaneAxis;
@@ -33292,6 +33292,7 @@ export function LayerlingEditor({
       if (command.action === "show_overhangs") {
         // Wie "Ueberhaenge zeigen" im Sichtbarkeitsmenue, dazu die Flaechen je Koerper.
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
+        if (params.enabled !== undefined && typeof params.enabled !== "boolean") throw new Error("enabled must be true or false");
         if (params.angle !== undefined) {
           if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
           mcpCheckFiniteNumbers(params, ["angle"]);
@@ -33315,12 +33316,12 @@ export function LayerlingEditor({
             steepestOverhangAngle: found.steepestDegrees === null ? null : Number(found.steepestDegrees.toFixed(1)),
           };
         });
-        return {
+        return withMcpLimitNote({
           enabled: overhangsVisibleRef.current,
           angle,
           objects,
           note: "Faces lying on the plate do not count, nor faces that lie inside another visible body or rest on one (they print as its inside). Holes inside groups are already taken off.",
-        };
+        }, params, { angle });
       }
 
       if (command.action === "add_reference_points") {
@@ -33444,6 +33445,9 @@ export function LayerlingEditor({
       if (command.action === "add_note") {
         const text = typeof params.text === "string" ? params.text.trim() : "";
         if (!text) throw new Error("text must be the note's words");
+        if (params.forAi !== undefined && params.forAi !== null && typeof params.forAi !== "boolean") throw new Error("forAi must be true or false");
+        if (params.objectId !== undefined && params.objectId !== null && typeof params.objectId !== "string") throw new Error("objectId must be an object id");
+        if (params.at !== undefined && params.at !== null && (typeof params.at !== "object" || Array.isArray(params.at))) throw new Error("at must be { x, z, elevation }");
         if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes, points and lines as it can (${NOTE_COUNT_LIMIT})`);
         const objectId = typeof params.objectId === "string" ? params.objectId : "";
         const target = objectId ? currentShapes().find((shape) => shape.id === objectId) : undefined;
@@ -33472,6 +33476,9 @@ export function LayerlingEditor({
         const id = typeof params.id === "string" ? params.id : "";
         const existing = notesRef.current.find((note) => note.id === id && !isConstructionNote(note));
         if (!existing) throw new Error("No note has this id; layerling_list_notes lists them");
+        if (params.text !== undefined && params.text !== null && typeof params.text !== "string") throw new Error("text must be a string");
+        if (params.reply !== undefined && params.reply !== null && typeof params.reply !== "string") throw new Error("reply must be a string");
+        if (params.forAi !== undefined && params.forAi !== null && typeof params.forAi !== "boolean") throw new Error("forAi must be true or false");
         const patch: Partial<WorkplaneNote> = {};
         if (typeof params.text === "string") patch.text = params.text;
         if (typeof params.reply === "string") patch.reply = params.reply;
@@ -33485,7 +33492,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "remove_notes") {
-        const ids = mcpStringArray(params.ids ?? params.id);
+        const ids = mcpExplicitIds(params.ids ?? params.id, "note ids");
         if (ids.length === 0) throw new Error("Name the notes to delete with ids");
         const current = notesRef.current;
         const targets = current.filter((note) => !isConstructionNote(note) && ids.includes(note.id));
@@ -33931,18 +33938,21 @@ export function LayerlingEditor({
 
       if (command.action === "set_section_view") {
         if (!window.layerlingSectionView) throw new Error("The section view is not available in this editor");
+        for (const key of ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"] as const) {
+          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
+        }
         mcpCheckFiniteNumbers(params, ["offset"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         mcpCheckEnum(params.orientation, ["world", "workplane", "view"], "orientation", { caseInsensitive: true });
         mcpCheckEnum(params.cutFace, SECTION_CUT_FACES, "cutFace", { caseInsensitive: true });
-        const axis = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
+        const axis = params.axis === undefined ? undefined : mcpString(params.axis, "x").trim().toLowerCase();
         if (axis !== undefined && axis !== "x" && axis !== "y" && axis !== "z") throw new Error("axis must be x, y or z");
         const offset = params.offset === undefined ? undefined : mcpNumber(params.offset, 0);
-        const orientation = params.orientation === undefined ? undefined : mcpString(params.orientation, "world").toLowerCase();
+        const orientation = params.orientation === undefined ? undefined : mcpString(params.orientation, "world").trim().toLowerCase();
         if (orientation !== undefined && orientation !== "world" && orientation !== "workplane" && orientation !== "view") {
           throw new Error("orientation must be world, workplane or view");
         }
-        const cutFace = params.cutFace === undefined ? undefined : mcpString(params.cutFace, "hatch").toLowerCase();
+        const cutFace = params.cutFace === undefined ? undefined : mcpString(params.cutFace, "hatch").trim().toLowerCase();
         if (cutFace !== undefined && !SECTION_CUT_FACES.includes(cutFace as SectionCutFace)) throw new Error("cutFace must be hatch, fill or open");
         const result = window.layerlingSectionView({
           ...(typeof params.enabled === "boolean" ? { enabled: params.enabled } : {}),
@@ -34157,7 +34167,7 @@ export function LayerlingEditor({
         // Schnittansicht selbst bleibt dabei unberuehrt.
         mcpCheckFiniteNumbers(params, ["offset"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
-        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
+        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").trim().toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
         const axis = (axisParam ?? current?.axis ?? "x") as SectionPlaneAxis;
@@ -34265,7 +34275,7 @@ export function LayerlingEditor({
         // The cut's outlines as a sketch on the cut (#1022), the plane resolved as for the section SVG.
         mcpCheckFiniteNumbers(params, ["offset", "height"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
-        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").toLowerCase();
+        const axisParam = params.axis === undefined ? undefined : mcpString(params.axis, "x").trim().toLowerCase();
         if (axisParam !== undefined && axisParam !== "x" && axisParam !== "y" && axisParam !== "z") throw new Error("axis must be x, y or z");
         const current = window.layerlingSectionView?.({}).settings;
         const axis = (axisParam ?? current?.axis ?? "x") as SectionPlaneAxis;
@@ -34312,7 +34322,7 @@ export function LayerlingEditor({
         // bores, from the same bodies as the export. ids limit it to those objects (holes still cut).
         const ids = mcpObjectIds(params.ids, "ids", viewedShapes());
         mcpCheckEnum(params.format, ["svg", "pdf"], "format", { caseInsensitive: true });
-        const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").toLowerCase();
+        const format = params.format === undefined ? "svg" : mcpString(params.format, "svg").trim().toLowerCase();
         if (format !== "svg" && format !== "pdf") throw new Error("format must be svg or pdf");
         const all = viewedShapes();
         const chosen = ids.length ? all.filter((shape) => ids.includes(shape.id)) : all;
@@ -34373,12 +34383,12 @@ export function LayerlingEditor({
         mcpCheckEnum(params.format, ["stl", "3mf", "obj", "svg", "dxf", "step"], "format", { caseInsensitive: true });
         mcpCheckEnum(params.view, ["silhouette", "footprint", "edges", "current"], "view", { caseInsensitive: true });
         mcpCheckEnum(params.lines, ["edges", "hidden", "outline", "mesh"], "lines", { caseInsensitive: true });
-        const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").toLowerCase();
+        const format = params.format === undefined ? "stl" : mcpString(params.format, "stl").trim().toLowerCase();
         if (format !== "stl" && format !== "3mf" && format !== "obj" && format !== "svg" && format !== "dxf" && format !== "step") throw new Error("format must be stl, 3mf, obj, svg, dxf or step");
-        const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").toLowerCase();
+        const svgView = params.view === undefined ? "silhouette" : mcpString(params.view, "silhouette").trim().toLowerCase();
         if (svgView !== "silhouette" && svgView !== "footprint" && svgView !== "edges" && svgView !== "current") throw new Error("view must be silhouette, footprint, edges or current");
         if (format === "dxf" && svgView === "current") throw new Error("A DXF for laser cutting has no current view: it is drawn from above. Use silhouette or footprint");
-        const viewLines = params.lines === undefined ? "edges" : mcpString(params.lines, "edges").toLowerCase();
+        const viewLines = params.lines === undefined ? "edges" : mcpString(params.lines, "edges").trim().toLowerCase();
         if (viewLines !== "edges" && viewLines !== "hidden" && viewLines !== "outline" && viewLines !== "mesh") throw new Error("lines must be edges, hidden, outline or mesh");
         if (format === "dxf" && svgView === "edges") throw new Error("A DXF for laser cutting has no edges view: inner edges would be cut. Use silhouette or footprint");
         const exportView = historyViewStateRef.current;
