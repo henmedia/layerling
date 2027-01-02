@@ -471,6 +471,13 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   export_mesh: ["keepOverlaps"],
   perforate_face: ["corners", "toCenter", "headOnFarSide", "centerHole", "rack", "topLayerColor"],
   make_lid: MCP_LID_SWITCH_KEYS,
+  make_mold: [
+    "kind", "dieMode", "dieDetail", "direction", "castMaterial", "outer", "output", "pieces", "pour", "boxShape", "moldMaterial",
+    "wall", "gap", "floor", "above", "parting", "openTilt", "openTurn", "shrinkage", "density", "allowance", "mixA", "mixB", "price",
+    "draftLimit", "keySize", "keyFit", "sprueDiameter", "ventDiameter", "sprueShiftX", "sprueShiftY", "wickDiameter", "boltDiameter",
+    "screwDiameter", "drainDiameter", "material", "base", "depth", "rounding", "pinDiameter", "pinFit",
+    "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins", "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
+  ],
   align_objects: ["middleOnSide", "anchorId"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();

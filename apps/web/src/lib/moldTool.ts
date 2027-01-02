@@ -18,6 +18,7 @@ import type { MeasurementAccuracy, WorkplaneShape, WorkplaneWorkspaceSettings } 
 import { PRINTER_PRESETS } from "@/lib/printerPresets.generated";
 import { SLIP_CLIPS, SLIP_MAKES, slipMold, type SlipClips, type SlipMake, type SlipPartName, type SlipReport } from "@/lib/slipMold";
 import { freeManifold, noteManifoldFault } from "@/lib/manifoldHandle";
+import { mcpReadSwitches } from "@/lib/mcpLimits";
 
 /**
  * Molds and dies made from a part, the master, in one step (asked for in the Layerling User Group on Facebook):
@@ -320,9 +321,19 @@ function clamp(value: unknown, [min, max]: readonly [number, number], fallback: 
   const number = typeof value === "number" ? value : typeof value === "string" && value.trim() !== "" ? Number(value) : Number.NaN;
   return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
 }
+export const MOLD_SWITCH_KEYS = [
+  "autoParting", "keys", "sprue", "vents", "ears", "prySlots", "pins",
+  "screws", "bands", "wick", "seal", "shellSplit", "drain", "ownOpenings",
+] as const;
+
 function flag(value: unknown, fallback: boolean) {
-  if (value === true || value === "true") return true;
-  if (value === false || value === "false") return false;
+  if (value === true) return true;
+  if (value === false) return false;
+  if (typeof value === "string") {
+    const word = value.trim().toLowerCase();
+    if (word === "true") return true;
+    if (word === "false") return false;
+  }
   return fallback;
 }
 
@@ -354,7 +365,8 @@ export function normalizeMoldOpenings(value: unknown): MoldOpening[] {
  * out-of-range numbers or falling back on wrong types. Undefined and null count as omitted.
  */
 export function validateMoldMcpParams(raw: Record<string, unknown>) {
-  if (raw.kind !== undefined && raw.kind !== null && (typeof raw.kind !== "string" || !(MOLD_KINDS as readonly string[]).includes(raw.kind))) {
+  const blank = (value: unknown) => typeof value === "string" && !value.trim();
+  if (raw.kind !== undefined && raw.kind !== null && !blank(raw.kind) && (typeof raw.kind !== "string" || !(MOLD_KINDS as readonly string[]).includes(raw.kind))) {
     throw new Error(`kind must be one of ${MOLD_KINDS.join(", ")}`);
   }
   if (raw.slipSides !== undefined && raw.slipSides !== null) {
@@ -370,7 +382,6 @@ export function validateMoldMcpParams(raw: Record<string, unknown>) {
       throw new Error(`${key} must be a number from ${min} to ${max}`);
     }
   }
-  const blank = (value: unknown) => typeof value === "string" && !value.trim();
   // Words nobody knows and numbers that are none made the mold with the default, without a word.
   const words: Record<string, readonly string[]> = {
     dieMode: MOLD_DIE_MODES, dieDetail: MOLD_DIE_DETAILS, direction: MOLD_DIRECTIONS, castMaterial: MOLD_CAST_MATERIALS, outer: MOLD_OUTERS, output: MOLD_OUTPUTS, pieces: MOLD_PIECES, pour: MOLD_POURS, boxShape: MOLD_BOX_SHAPES, moldMaterial: MOLD_MATERIALS,
@@ -383,6 +394,7 @@ export function validateMoldMcpParams(raw: Record<string, unknown>) {
     const value = raw[key];
     if (value !== undefined && value !== null && !blank(value) && !Number.isFinite(typeof value === "string" && value.trim() ? Number(value) : value)) throw new Error(`${key} must be a number`);
   }
+  mcpReadSwitches(raw, MOLD_SWITCH_KEYS);
   for (const key of ["slipBase", "slipAuto", "slipFitTest", "slipStraps", "slipSpout", "slipThickBase"] as const) {
     const value = raw[key];
     if (value !== undefined && value !== null && typeof value !== "boolean") {
