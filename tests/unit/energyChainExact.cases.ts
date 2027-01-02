@@ -1,8 +1,11 @@
+// The tests of energyChainExact.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import ManifoldModule from "manifold-3d";
 import { OcctKernel } from "occt-wasm";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 2, 3, 4]);
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { cadModifierEnergyChainForShape, cadProfileExpectation } from "@/lib/cadProfileExtrusion";
 import { cadProfileSolidMismatch } from "@/lib/cadProfileSolid";

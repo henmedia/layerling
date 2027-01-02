@@ -1,7 +1,9 @@
-// @vitest-environment jsdom
+// The tests of audit-gp34-77-mcp-real-editor.part1.test.ts to part3.test.ts, which share them out via partOfTests.ts.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 13, 25]);
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
 /*
