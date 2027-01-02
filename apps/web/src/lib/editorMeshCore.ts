@@ -1195,6 +1195,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         threadBoltClearance: shape.threadBoltClearance,
         threadAxialClearance: shape.threadAxialClearance,
         threadStarts: shape.threadStarts,
+        threadStartAngle: shape.threadStartAngle,
         threadDepth: shape.threadDepth,
         threadFlankAngle: shape.threadFlankAngle,
         threadQuality: shape.threadQuality,

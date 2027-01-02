@@ -104,6 +104,7 @@ La IA trabaja con las mismas funciones que tú, por el mismo camino que sigues c
 | `layerling_import_mesh` | trae una malla de triángulos al diseño |
 | `layerling_update_object` | cambia las medidas, la posición, el color, el nombre, si es sólido u orificio y todo lo demás que define la forma, incluido el canto de las letras de un texto; la carpeta de la lista de objetos |
 | `layerling_align_objects` | alinea objetos entre sí |
+| `layerling_match_threads` | ajusta el ángulo de inicio de una de dos roscas complementarias (o grupos que las contengan) para que ambas piezas engranen apretadas en su posición actual |
 | `layerling_scale_objects` | escala objetos en un porcentaje, juntos o cada uno en su sitio, o a una escala de modelismo como 1:87 |
 | `layerling_lay_flat` | apoya un objeto sobre la placa por una de sus caras |
 | `layerling_place_on_face` | posa objetos sobre una cara de otro, aunque esté inclinada, como la tecla C |

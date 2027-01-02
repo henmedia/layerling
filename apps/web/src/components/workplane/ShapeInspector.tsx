@@ -116,6 +116,7 @@ import {
   normalizeThreadBoltClearance,
   normalizeThreadAxialClearance,
   normalizeThreadStarts,
+  normalizeThreadStartAngle,
   normalizeThreadDepth,
   normalizeThreadFlankAngle,
   threadDepthLimits,
@@ -171,6 +172,7 @@ import {
   threadsPerInchToPitch,
   type ThreadSettings, threadNutShape, threadGripFields, threadGripSettings, threadKnobNotchLimits, threadNutSizeLimits, threadWingWidthLimits } from "@/lib/threadGeometry";
 import { threadMeasuredText } from "@/lib/threadCounterpart";
+import { planThreadMatch, threadMatchFailureKey } from "@/lib/threadMatch";
 import { MAX_KNOB_LOBES, MIN_KNOB_LOBES } from "@/lib/threadOutline";
 import {
   DEFAULT_STAR_INNER_SIZE,
@@ -1517,7 +1519,7 @@ function formatPropertyNumber(value: number, accuracy: MeasurementAccuracy, step
 }
 
 const RELATIVE_SIZE_PROPERTY_IDS = new Set(["width", "height", "length", "diameter", "starOuterSize", "eggWidth", "eggHeight"]);
-const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth"]);
+const ROTATION_PROPERTY_IDS = new Set(["rotateX", "rotateY", "rotateZ", "sectorAngle", "arrowAngle", "torusAngle", "torusRingAngle", "cylinderAngle", "pulleyGrooveAngle", "boreRotation", "frenchCleatAngle", "pipeFittingAngle", "panelScaleAngle", "panelScaleRotation", "lithophane.angle", "lithophaneStand.lean", "vaseShade.around", "tyreTreadAngle", "rimSpokeTwist", "vasePot.drainStartAngle", "vaseFloor.drainStartAngle", "vaseFloor.rubberFootStartAngle", "taperAngleWidth", "taperAngleDepth", "threadStartAngle"]);
 /** How long after the last turn of the wheel a field is kept under the pointer. */
 const WHEEL_ANCHOR_MS = 600;
 
@@ -10640,6 +10642,7 @@ function getShapePropertiesWithAppLimits(
       next.axialClearance = normalizeThreadAxialClearance(next.axialClearance, next.pitch);
       // A size from the menu is one thread (#1348); otherwise the starts stay, as far as the new measures allow.
       next.starts = normalizeThreadStarts(patch.starts ?? (patch.taper || next.taper ? 1 : next.starts), next.diameter, next.pitch, next.taper);
+      next.startAngle = normalizeThreadStartAngle(next.startAngle);
       // The own profile keeps its proportions when the pitch changes: the depth goes with it, unless it is set in the same step.
       if (patch.pitch !== undefined && patch.depth === undefined && settings.profile === "custom") next.depth = settings.depth * (next.pitch / settings.pitch);
       next.flankAngle = normalizeThreadFlankAngle(next.flankAngle);
@@ -10701,6 +10704,7 @@ function getShapePropertiesWithAppLimits(
         threadDiameter: next.diameter,
         threadPitch: next.pitch,
         threadStarts: next.starts > 1 ? next.starts : undefined,
+        threadStartAngle: next.startAngle > 0 ? next.startAngle : undefined,
         threadClearance: next.clearance,
         threadBoltClearance: next.boltClearance,
         threadAxialClearance: next.axialClearance,
@@ -11008,6 +11012,16 @@ function getShapePropertiesWithAppLimits(
           : t("thread.startsHint"),
         onChange: (starts: number) => applyThread({ starts: Math.round(starts) }),
       }]),
+      {
+        id: "threadStartAngle",
+        label: t("prop.threadStartAngle"),
+        value: settings.startAngle,
+        min: 0,
+        max: 359.99,
+        step: 1,
+        hint: t("thread.startAngleHint"),
+        onChange: (startAngle: number) => applyThread({ startAngle: normalizeThreadStartAngle(startAngle) }),
+      },
       {
         type: "select",
         id: "threadHand",
@@ -13340,7 +13354,7 @@ export function ShapeInspector({
   // A building part's own width, height and relief follow the switch too (Discussion #2855), so it stands under them.
   const keepProportionsAfter = primaryProperties.reduce((last, property, index) => (["height", "width", "length", "diameter", "outerDiameter", "starOuterSize", "screwHoleLengthBelowHead", "archPartWidth", "archPartHeight", "archPartRelief", "eggWidth", "eggHeight", "bearingOuterDiameter", "bearingWidth"].includes(property.id) ? index : last), -1) + 1;
   const threadProperties = isThread
-    ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
+    ? properties.filter((property) => ["pitch", "threadsPerInch", "threadStarts", "threadStartAngle", "threadHand", "threadProfile", "threadTaper", "threadFlankAngle", "threadDepth", "threadCoreDiameter", "clearance", "axialClearance", "boltClearance", "chamfer", "chamferBottom", "quality"].includes(property.id))
     : [];
   const gearTeethProperties = shape.kind === "gear"
     ? properties.filter((property) => ["gearProfile", "teeth", "gearModule", "gearPressureAngle", "gearBacklash", "gearRim", "wormStarts", "wormDiameterFactor", "wormHand", "wormThroated", "ratchetToothDepth", "ratchetDirection", "toothSize", "toothWidth"].includes(property.id))
@@ -20708,6 +20722,8 @@ export function RangeProperty({
   const freePosition = id === "positionX" || id === "positionY" || id === "positionZ" || id === "pivotX" || id === "pivotY" || id === "pivotZ";
   // A turn goes round: 216 typed is the same turn as -144, and the wheel carries on past 180 (Discussion #1842).
   const fullTurn = id === "rotateX" || id === "rotateY" || id === "rotateZ";
+  // A helix start angle goes round 0 to 359.99: -10 wraps to 350, 35+5 gives 40, and the wheel carries on past 360.
+  const wrapFullCircle = id === "threadStartAngle";
   const actualValue = freePosition && Number.isFinite(value) ? value : Math.max(minTyped, Number.isFinite(value) ? value : safeMin);
   const controlValue = isLength ? millimetersToDisplay(actualValue, workspace) : actualValue;
   const controlMin = isLength ? millimetersToDisplay(safeMin, workspace) : safeMin;
@@ -20777,7 +20793,7 @@ export function RangeProperty({
     // The formula rides along with the value it set, in the same change; a plain number clears it.
     onFormula?.(formulaToRemember(currentDraft));
     // A size typed beyond the slider stops where a typed position does (100 m, #425): only a guard against a typo such as 1e9.
-    onChange(fullTurn ? signedDegrees(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped));
+    onChange(fullTurn ? signedDegrees(nextModelValue) : wrapFullCircle ? normalizeThreadStartAngle(nextModelValue) : freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped));
     onFormula?.(undefined);
     openedWithRef.current = currentDraft;
     return true;
@@ -20808,9 +20824,9 @@ export function RangeProperty({
   // The wheel stops at the field's lower limit, also for the figure shown: it went on below it, into negative sizes, which the body
   // then kept at the limit and the field showed again as 0.01 only when it was left (#576, prmod3d). Returns the figure to show.
   const setSteppedValue = (turned: number, from: number) => {
-    const crossed = fullTurn ? signedDegrees(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
-    const snapMin = !fullTurn && !freePosition && crossed < from && crossed <= controlTypedMin + STEP_LIMIT_EPS;
-    const snapMax = !fullTurn && !freePosition && crossed > from && crossed >= controlTypedMax - STEP_LIMIT_EPS;
+    const crossed = fullTurn ? signedDegrees(turned) : wrapFullCircle ? normalizeThreadStartAngle(turned) : freePosition ? turned : Math.max(acrossGap(turned, from), controlTypedMin);
+    const snapMin = !fullTurn && !wrapFullCircle && !freePosition && crossed < from && crossed <= controlTypedMin + STEP_LIMIT_EPS;
+    const snapMax = !fullTurn && !wrapFullCircle && !freePosition && crossed > from && crossed >= controlTypedMax - STEP_LIMIT_EPS;
     const nextModelValue = snapMin ? minTyped : snapMax ? maxTyped : toModelValue(crossed);
     const clampedModel = freePosition ? clamp(nextModelValue, -POSITION_TYPED_LIMIT, POSITION_TYPED_LIMIT) : clamp(nextModelValue, minTyped, maxTyped);
     onChange(clampedModel);
@@ -20821,8 +20837,8 @@ export function RangeProperty({
   const controlTypedMin = isLength ? millimetersToDisplay(minTyped, workspace) : minTyped;
   const controlTypedMax = isLength ? millimetersToDisplay(maxTyped, workspace) : maxTyped;
   const controlPosLimit = isLength ? millimetersToDisplay(POSITION_TYPED_LIMIT, workspace) : POSITION_TYPED_LIMIT;
-  const stepLowerLimit = fullTurn ? -Infinity : freePosition ? -controlPosLimit : controlTypedMin;
-  const stepUpperLimit = fullTurn ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
+  const stepLowerLimit = fullTurn || wrapFullCircle ? -Infinity : freePosition ? -controlPosLimit : controlTypedMin;
+  const stepUpperLimit = fullTurn || wrapFullCircle ? Infinity : freePosition ? controlPosLimit : controlTypedMax;
   const readStepStart = () => {
     if (disabled) return { ok: false as const, value: Number.NaN, canDecrease: false, canIncrease: false };
     let current = controlValue;
@@ -21743,6 +21759,7 @@ export function SelectionInspector({
   onUpdateShapes,
   onResizeParts,
   onAlignBaseline,
+  onMatchThreads,
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
@@ -21781,6 +21798,8 @@ export function SelectionInspector({
   onResizeParts?: (changes: readonly SelectionPartChange[]) => void;
   /** Two or more texts selected: put them on one baseline. */
   onAlignBaseline?: () => void;
+  /** Two threads (or groups holding threads) selected: set one start angle so they mesh tightly in place. */
+  onMatchThreads?: () => void;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
@@ -22016,6 +22035,27 @@ export function SelectionInspector({
       {(() => {
         const pairWarning = threadPairPlayWarning(shapes, workspace);
         return pairWarning ? <p className="selection-gear-pair property-warning" role="status" data-testid="selection-thread-play-warning">{pairWarning}</p> : null;
+      })()}
+      {(() => {
+        if (!onMatchThreads || shapes.length !== 2) return null;
+        const plan = planThreadMatch(shapes);
+        if (!plan.ok && plan.reason === "noThread") return null;
+        const reason = plan.ok ? undefined : t(threadMatchFailureKey(plan.reason));
+        return (
+          <div className="selection-match-threads" data-testid="selection-match-threads">
+            <button
+              type="button"
+              className="inspector-action-button"
+              disabled={!plan.ok}
+              title={reason ?? t("inspector.matchThreadsHint")}
+              {...settingHintProps(t("inspector.matchThreads"), t("inspector.matchThreadsHint"), "match-threads")}
+              onClick={onMatchThreads}
+            >
+              {t("inspector.matchThreads")}
+            </button>
+            {reason ? <p className="selection-gear-pair" role="status">{reason}</p> : null}
+          </div>
+        );
       })()}
       {gearPair ? (
         <p className="selection-gear-pair" role="status">

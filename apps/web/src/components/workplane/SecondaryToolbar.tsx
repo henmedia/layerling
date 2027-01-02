@@ -499,6 +499,9 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   onScalePercent,
   canAlignBaseline = false,
   onAlignBaseline,
+  canMatchThreads = false,
+  matchThreadsReason = null,
+  onMatchThreads,
   onCarryOntoFace,
   scalePercentActive,
   onSplit,
@@ -771,6 +774,9 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
   /** Two or more texts selected: put them on one baseline (command search and keys of your own). */
   canAlignBaseline?: boolean;
   onAlignBaseline?: () => void;
+  canMatchThreads?: boolean;
+  matchThreadsReason?: string | null;
+  onMatchThreads?: () => void;
   onCarryOntoFace: () => void;
   scalePercentActive: boolean;
   onSplit: () => void;
@@ -1773,6 +1779,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),
       // After the tools of the group: a search for "align" finds Align first.
       ...(onAlignBaseline ? [plain("alignBaseline", t("inspector.alignBaseline"), t("editor.group.arrange"), canAlignBaseline, onAlignBaseline, { icon: Baseline })] : []),
+      ...(onMatchThreads ? [plain("matchThreads", t("inspector.matchThreads"), t("editor.group.arrange"), canMatchThreads, onMatchThreads, { keywords: t("palette.matchThreadsKeywords").split(/\s+/).filter(Boolean), reason: canMatchThreads ? null : matchThreadsReason ?? t("matchThreads.selectTwo") })] : []),
       ...printTools.map((tool) => fromTool(tool, t("editor.group.print"))),
       ...(onAlignFrame ? [plain("alignFrame", t("inspector.alignFrame"), t("editor.group.arrange"), canAlignFrame, onAlignFrame, { icon: ToolbarLayFlatIcon, active: alignFrameActive })] : []),
       plain("note", t("editor.tool.note"), visibilityGroup, true, onNoteTool, { icon: ToolbarNoteIcon, active: noteMode }),

@@ -345,6 +345,8 @@ export type CadModifierThreadPart = {
   pitch: number;
   /** Threads side by side (#1348), each `pitch` from the next, each climbing `pitch * starts` a turn; 1 when absent. */
   starts?: number;
+  /** Start angle of the helix in degrees (0 to 359.99, positive turns counter-clockwise seen from above); 0 when absent. */
+  startAngle?: number;
   /** 1: the thread climbs as the angle from +x towards +z grows, a left-hand thread about +y; -1 the other way, a right-hand one. */
   hand: 1 | -1;
   /** Worm gear (Discussion #2603): straight bore through the worm along +y, 0 or absent for none. */

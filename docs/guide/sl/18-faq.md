@@ -642,6 +642,12 @@ Da. Razdelek [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled) p
 
 Več: [Vse oblike na en pogled](chapter:shapes#vse-oblike-na-en-pogled)
 
+### Kako dosežem, da sta dva privita dela ob zategnitvi poravnana?
+
+Oba dela postavi na delovno ravnino natanko tako, kot morata stati, ko sta tesno privita, z poravnanima oznakama in čelnima ploskvama v stiku. Izberi oba dela in zaženi {{ui:inspector.matchThreads}} iz okna lastnosti, priročnega menija ali iskanja ukazov: layerling prilagodi {{ui:prop.threadStartAngle}} enega navoja tako, da se nosilni boki ob pobrani zračnosti lepo dotikajo. Po kratkem poskusnem tisku po potrebi natančno popravi {{ui:prop.threadStartAngle}} za preostale stopinje, če natisnjene ploskve ali slonja noga rahlo premaknejo naslon.
+
+Več: [Navoji za 3D-tisk](chapter:threads-and-mechanics#navoji-za-3d-tisk)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?

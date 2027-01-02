@@ -642,6 +642,12 @@ Yes. The section [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
 
 More: [All shapes at a glance](chapter:shapes#all-shapes-at-a-glance)
 
+### How do I make two screwed parts line up when they are tight?
+
+Place both parts on the workplane exactly as they should sit when screwed tight, with their marks in line and their end faces touching. Select both parts and run {{ui:inspector.matchThreads}} from the properties panel, the context menu or the command search: layerling adjusts {{ui:prop.threadStartAngle}} on one thread so the loaded flanks meet cleanly with the play taken up. After a short test print, fine-tune {{ui:prop.threadStartAngle}} by the remaining degrees if printed faces or elephant's foot shift the stop slightly.
+
+More: [Threads for 3D printing](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Printing and export
 
 ### STL, 3MF, OBJ or STEP: which one?

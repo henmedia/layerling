@@ -230,6 +230,7 @@ export const shapeSettingSchema = {
   threadDiameter: { type: "number", description: "Thread only, in millimetres: 6 is an M6, 20.955 a G1/2 pipe thread. Width and depth follow it, they are not set separately. For a standard size, threadSize is simpler." },
   threadPitch: { type: "number", description: "Thread only, in millimetres: an M6 runs 1.0 as standard. With threadStarts above 1 it is the distance from one thread to the next (it sets the profile's depth); each thread then climbs threadPitch times threadStarts a turn." },
   threadStarts: { type: "integer", description: "Thread only (#1348): threads side by side, as on a lead screw, 1 (default) to 8, and a lead (threadPitch times this) of at most the circumference, so a thread rises at most 45 degrees at its outer diameter (Discussion #2770). A T8x8 lead screw is threadDiameter 8, threadPitch 2, threadStarts 4, threadProfile trapezoidal; a T8x2 is the same with 1. A standard size (threadSize) and a tapered thread have one start: threadSize sets it back to 1 unless the call sets it." },
+  threadStartAngle: { type: "number", description: "Thread only: start angle of the helix in degrees (0 to 359.99, default 0; values outside wrap round). Turns only the helix about the thread's axis (positive turns counter-clockwise seen from above); head, drive, collar, nut body and position stay." },
   threadClearance: { type: "number", description: "Thread only, for nuts and tapped holes: how much room the thread leaves so a printed pair still turns, across the diameter (0.4, or twice the printer's play when one is set with layerling_printer_play)." },
   threadAxialClearance: { type: "number", description: "Thread only, for nuts and tapped holes: extra play along the axis (mm, 0 to 1 but at most a fifth of the pitch, default 0): each tooth of the part gets this much thinner while the diameter stays. Add it to a small threadClearance for a thread that turns freely without rattling sideways." },
   threadDepth: { type: "number", description: "Thread only, with threadProfile \"custom\": the thread depth in millimetres, outer minus core radius, so the core diameter is threadDiameter minus twice this. Default is the V thread's depth at the pitch (0.54 of it); at least a tenth of the pitch, at most 40 % of the diameter, and not so deep that the two flanks would take more than nine tenths of the pitch at the flank angle." },
@@ -1448,6 +1449,17 @@ export const tools = [
         mode: { type: "string", enum: ["position", "size", "spread", "baseline"], description: "position (default) moves the objects; size stretches them to the reference instead; spread gives them equal gaps along the axis; baseline puts straight texts on one line of writing, as the editor's Align on baseline does (axis, target, gap and middleOnSide are not used; anchorId stays, or else of the texts that are not hidden a locked one or the first id; texts turned or mirrored another way are skipped)." },
         middleOnSide: { type: "boolean", description: "Only with mode position and target min or max: puts the middle of each moving object onto that side of the reference instead of lining up the same side (like Ctrl + click on a side dot in the editor)." },
         gap: { type: "number", minimum: 0, description: "Only with mode spread: the gap between the objects in mm, instead of spreading them evenly." },
+      },
+    },
+  },
+  {
+    name: "layerling_match_threads",
+    description: "Match two mating threads so that two parts placed in their tightened position (marks lined up, faces touching) really mesh tightly in that exact position. Takes two object ids (or the current selection of two): each may be a plain thread or a group (also nested) holding threads. Finds the single coaxial, overlapping external/internal pair with the same pitch, starts, profile, world-space hand and fitting diameter (refuses tapered threads, which wedge). Keeps the first object unchanged (unless the second is locked, in which case the first changes; refuses if both are locked) and sets threadStartAngle on the other thread (rebuilding its group cleanly when inside a rebuildable group). Accounts for half the axial play (diameter clearance plus axialClearance) towards the external thread's head side, or uses centred meshing for a rod wholly inside or sticking out on both sides with no group. One undo step; idempotent.",
+    inputSchema: {
+      ...editorTargetSchema,
+      properties: {
+        ...editorTargetSchema.properties,
+        ids: { type: "array", items: { type: "string" }, description: "Two object ids (first stays, second changes unless locked). If omitted, uses the current selection." },
       },
     },
   },

@@ -104,6 +104,7 @@ AI pracuje tymi samymi funkcjami co Ty, tą samą drogą co Twoja praca w edytor
 | `layerling_import_mesh` | wprowadza siatkę trójkątów do projektu |
 | `layerling_update_object` | zmienia wymiary, pozycję, kolor, nazwę, bryłę albo otwór i wszystko inne, co tworzy kształt, także krawędź liter tekstu; folder na liście obiektów |
 | `layerling_align_objects` | wyrównuje obiekty względem siebie |
+| `layerling_match_threads` | ustawia kąt początkowy jednego z dwóch pasujących gwintów (lub grup z gwintem), aby obie części zazębiały się ciasno w obecnym położeniu |
 | `layerling_scale_objects` | skaluje obiekty o procent, razem albo każdy w miejscu albo do skali modelarskiej, np. 1:87 |
 | `layerling_lay_flat` | kładzie obiekt jedną ścianą na płycie |
 | `layerling_place_on_face` | odkłada obiekty na ścianę innego, także skośną, jak klawisz C |

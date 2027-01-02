@@ -642,6 +642,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [모든 도형 한눈에 보기](chapter:shapes#all-shapes-at-a-glance)
 
+### 나사로 결합되는 두 부품이 조였을 때 일직선으로 맞게 하려면 어떻게 하나요?
+
+두 부품을 단단히 조였을 때 놓여야 할 위치 그대로 작업 평면에 배치해 표시를 일직선으로 맞추고 끝면을 맞댑니다. 두 부품을 선택해 속성 패널, 컨텍스트 메뉴 또는 명령 검색에서 {{ui:inspector.matchThreads}}를 실행하면 layerling이 한쪽 나사의 {{ui:prop.threadStartAngle}}을 조정해 유격이 빠진 상태에서 하중을 받는 측면이 정확히 맞닿게 합니다. 짧은 테스트 출력 후 출력면이나 코끼리발 때문에 멈추는 지점이 약간 어긋나면 남은 각도만큼 {{ui:prop.threadStartAngle}}을 미세 조정하세요.
+
+자세히 보기: [3D 프린팅용 나사산](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## 출력 및 내보내기
 
 ### STL, 3MF, OBJ, STEP 중 무엇을 써야 하나요?

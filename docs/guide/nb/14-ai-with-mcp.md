@@ -104,6 +104,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_import_mesh` | legger et trekantnett inn i designet |
 | `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter i forhold til hverandre |
+| `layerling_match_threads` | setter startvinkelen på én av to sammenpassende gjenger (eller grupper med gjenger) slik at begge delene griper stramt inn i hverandre i nåværende posisjon |
 | `layerling_scale_objects` | skalerer objekter med en prosentverdi, samlet eller hvert på stedet, eller til en modellskala som 1:87 |
 | `layerling_lay_flat` | legger et objekt med én flate ned på platen |
 | `layerling_place_on_face` | setter objekter ned på en flate på et annet, også skrå flater, som tasten C |

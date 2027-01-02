@@ -104,6 +104,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |
 | `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan; kappaleluettelon kansio |
 | `layerling_align_objects` | tasaa kohteita toisiinsa nähden |
+| `layerling_match_threads` | asettaa toisen kahdesta yhteensopivasta kierteestä (tai kierteen sisältävästä ryhmästä) aloituskulman niin, että osat lukittuvat tiiviisti nykyisessä asennossaan |
 | `layerling_scale_objects` | skaalaa kohteita prosenttiarvolla, yhdessä tai kunkin paikallaan, tai pienoismallin mittakaavaan kuten 1:87 |
 | `layerling_lay_flat` | asettaa kohteen yhdellä pinnallaan tulostusalustalle |
 | `layerling_place_on_face` | asettaa kohteet toisen kohteen pinnalle, myös vinoille pinnoille, kuten näppäin C |

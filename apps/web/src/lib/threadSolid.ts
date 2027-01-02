@@ -605,6 +605,8 @@ function buildThreadPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierT
   // A thread that climbs with the angle from +x towards +z (hand 1) is a
   // left-hand one; the turn up to y maps it to clockwise about +z seen from above.
   const counterClockwise = part.hand !== 1;
+  // Positive startAngle turns the helix counter-clockwise seen from above in y-up; Z_TO_Y_UP maps +z rotation directly to +y rotation.
+  const startAngleRad = part.startAngle && Number.isFinite(part.startAngle) ? (part.startAngle * Math.PI) / 180 : 0;
   let solid: ShapeHandle;
   if (role === "rod" || role === "screw") {
     // A screw's thread reaches a little into its head, so the two overlap
@@ -613,11 +615,13 @@ function buildThreadPartSolid(cad: OcctKernel, own: OwnShape, part: CadModifierT
     const into = head ? Math.min(pitch, (shaftBottom - (head.socketDepth > 0 ? head.socketDepth : 0)) * 0.5) : 0;
     const bottom = shaftBottom - into;
     solid = outsideThread(cad, own, part, bottom, shaftBottom, counterClockwise);
+    if (startAngleRad !== 0) solid = own(cad.rotate(solid, AXIS, startAngleRad));
     if (head) solid = oneSolid(cad, own, own(cad.fuse(screwHead(cad, own, head, part.tiers), solid)), "screw");
   } else {
     // A nut or a tapped hole: the thread as the tap that cuts it, reaching
     // past both faces, and the chamfer cones that widen its mouths.
-    const tap = helicalSolid(cad, own, part, -pitch, height + pitch, 0, counterClockwise);
+    let tap = helicalSolid(cad, own, part, -pitch, height + pitch, 0, counterClockwise);
+    if (startAngleRad !== 0) tap = own(cad.rotate(tap, AXIS, startAngleRad));
     const cones = [
       ...(part.chamferBottom && part.chamferLow > 0 ? [insideChamferCone(cad, own, part, 0, 1, part.chamferLow)] : []),
       ...(part.chamfer > 0 ? [insideChamferCone(cad, own, part, height, -1, part.chamfer)] : []),

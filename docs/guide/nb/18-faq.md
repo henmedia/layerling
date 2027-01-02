@@ -642,6 +642,12 @@ Ja. Avsnittet [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
 
 Mer: [Alle former på ett sted](chapter:shapes#alle-former-pa-ett-sted)
 
+### Hvordan får jeg to sammenskrudde deler til å flukte når de er strammet?
+
+Plasser begge delene på arbeidsflaten nøyaktig slik de skal sitte når de er skrudd stramt sammen, med merkene på linje og endeflatene mot hverandre. Velg begge delene og kjør {{ui:inspector.matchThreads}} fra egenskapspanelet, kontekstmenyen eller kommandosøket: layerling justerer {{ui:prop.threadStartAngle}} på den ene gjengen slik at de bærende flankene møtes med slakken tatt opp. Etter en kort prøvetrykk kan du finjustere {{ui:prop.threadStartAngle}} med de siste gradene hvis utskrevne flater eller elefantfot forskyver stoppet litt.
+
+Mer: [Gjenger for 3D-utskrift](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Utskrift og eksport
 
 ### STL, 3MF, OBJ eller STEP: hva bør jeg velge?

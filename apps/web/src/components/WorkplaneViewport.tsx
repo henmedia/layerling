@@ -403,6 +403,7 @@ type WorkplaneViewportProps = {
   onSelectionUpdateShapes?: (changes: readonly { id: string; patch: Partial<WorkplaneShape> }[], message?: string) => void;
   /** Puts the selected texts on one baseline. */
   onSelectionAlignBaseline?: () => void;
+  onSelectionMatchThreads?: () => void;
   /** Fits the selected baseplate into the outline of the other selected shape (#1061). */
   onSelectionFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onSelectionLock?: () => void;
@@ -2877,6 +2878,7 @@ export function WorkplaneViewport({
   onSelectionColor,
   onSelectionUpdateShapes,
   onSelectionAlignBaseline,
+  onSelectionMatchThreads,
   onSelectionFitGridfinityOutline,
   onSelectionLock,
   onSelectionHide,
@@ -15188,6 +15190,7 @@ export function WorkplaneViewport({
           onSetColor={onSelectionColor}
           onUpdateShapes={onSelectionUpdateShapes}
           onAlignBaseline={onSelectionAlignBaseline}
+          onMatchThreads={onSelectionMatchThreads}
           onResizeParts={onSelectionUpdateShapes ? (parts) => {
             clearMoveDimensions();
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned. The card has no

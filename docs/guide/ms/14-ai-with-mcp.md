@@ -104,6 +104,7 @@ AI berfungsi menggunakan fungsi yang sama seperti anda, melalui laluan yang sama
 | `layerling_import_mesh` | membawa jejaring segi tiga ke dalam reka bentuk |
 | `layerling_update_object` | menukar dimensi, kedudukan, warna, nama, pepejal atau lubang dan segala perkara lain yang membentuk bentuk itu, termasuk tepi huruf bagi teks; folder dalam senarai objek |
 | `layerling_align_objects` | menjajarkan objek antara satu sama lain |
+| `layerling_match_threads` | menetapkan sudut mula bagi salah satu daripada dua ulir sepadan (atau kumpulan yang mengandungi ulir) supaya kedua-dua bahagian bersambung ketat pada kedudukan semasanya |
 | `layerling_scale_objects` | menskalakan objek mengikut peratusan, secara bersama atau setiap satu di tempatnya, atau kepada skala model seperti 1:87 |
 | `layerling_lay_flat` | meletakkan objek dengan satu permukaan rata di atas plat |
 | `layerling_place_on_face` | meletakkan objek di atas satu permukaan objek lain, termasuk permukaan condong, seperti kekunci C |

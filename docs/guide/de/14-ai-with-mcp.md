@@ -104,6 +104,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_import_mesh` | bringt ein Dreiecksnetz in den Entwurf |
 | `layerling_update_object` | ändert Maße, Lage, Farbe, Name, Körper oder Aussparung und alles, was die Form sonst ausmacht, bei einem Text auch die Buchstabenkante; der Ordner in der Objektliste |
 | `layerling_align_objects` | richtet Objekte aneinander aus |
+| `layerling_match_threads` | setzt den Startwinkel an einem von zwei zusammenpassenden Gewinden (oder Gruppen mit Gewinde), damit beide Teile in ihrer jetzigen Lage stramm ineinandergreifen |
 | `layerling_scale_objects` | skaliert Objekte um einen Prozentwert, zusammen oder jedes für sich, oder auf einen Modellbau-Maßstab wie 1:87 |
 | `layerling_lay_flat` | legt ein Objekt mit einer Fläche auf die Platte |
 | `layerling_place_on_face` | setzt Objekte auf eine Fläche eines anderen, auch schräg, wie die Taste C |

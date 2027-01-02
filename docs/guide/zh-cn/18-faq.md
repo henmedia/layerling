@@ -642,6 +642,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[全部形状一览](chapter:shapes#all-shapes-at-a-glance)
 
+### 如何让两个旋合的零件在拧紧后对齐？
+
+先将两个零件在工作平面上摆放在拧紧后的准确位置，使标记对齐、端面贴合。同时选中两个零件并从属性面板、右键菜单或命令搜索中运行 {{ui:inspector.matchThreads}}：layerling 会调整其中一个螺纹的 {{ui:prop.threadStartAngle}}，使消除间隙后的受力牙侧准确贴合。短时间试打后，如果打印端面或象脚效应让止位略有偏差，再按相差的角度微调 {{ui:prop.threadStartAngle}} 即可。
+
+更多：[3D 打印用的螺纹](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？

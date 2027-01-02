@@ -104,6 +104,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
 | `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text; dosarul din lista de obiecte |
 | `layerling_align_objects` | aliniază obiectele între ele |
+| `layerling_match_threads` | setează unghiul de pornire al unuia dintre două filete complementare (sau grupuri cu filet) astfel încât ambele piese să se îmbine strâns în poziția actuală |
 | `layerling_scale_objects` | scalează obiecte cu un procent, împreună sau fiecare pe loc, sau la o scară de model precum 1:87 |
 | `layerling_lay_flat` | așază un obiect cu o față pe platformă |
 | `layerling_place_on_face` | pune obiecte pe o față a altuia, și pe cele înclinate, ca tasta C |

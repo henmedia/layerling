@@ -642,6 +642,12 @@ Ja. Afsnittet [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang) 
 
 Mere: [Alle former på én gang](chapter:shapes#alle-former-pa-en-gang)
 
+### Hvordan får jeg to sammenskruede dele til at flugte, når de er spændt?
+
+Stil begge dele på arbejdsfladen præcis som de skal sidde, når de er skruet stramt sammen, med mærkerne på linje og endefladerne mod hinanden. Vælg begge dele og kør {{ui:inspector.matchThreads}} fra egenskabspanelet, kontekstmenuen eller kommandosøgningen: layerling justerer {{ui:prop.threadStartAngle}} på det ene gevind, så de bærende flanker mødes med slør optaget. Efter et kort prøveprint kan du finjustere {{ui:prop.threadStartAngle}} med de sidste grader, hvis printede flader eller elefantfod forskyder stoppet en smule.
+
+Mere: [Gevind til 3D-print](chapter:threads-and-mechanics#gevind-til-3d-print)
+
 ## Print og eksport
 
 ### STL, 3MF, OBJ eller STEP: hvilken skal jeg vælge?

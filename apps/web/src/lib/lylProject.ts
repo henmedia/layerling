@@ -2959,6 +2959,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const threadStarts = finiteNumber(definition.threadStarts, `${label}.threadStarts`);
       if (!Number.isInteger(threadStarts) || threadStarts < 1 || threadStarts > 8) throw new Error(`${label}.threadStarts is outside the supported range`);
     }
+    if (definition.threadStartAngle !== undefined) {
+      const threadStartAngle = finiteNumber(definition.threadStartAngle, `${label}.threadStartAngle`);
+      if (threadStartAngle < 0 || threadStartAngle >= 360) throw new Error(`${label}.threadStartAngle is outside the supported range`);
+    }
     if (definition.threadDepth !== undefined) {
       const threadDepth = finiteNumber(definition.threadDepth, `${label}.threadDepth`);
       if (threadDepth <= 0 || threadDepth > 3 * MAX_THREAD_DIAMETER) throw new Error(`${label}.threadDepth is outside the supported range`);

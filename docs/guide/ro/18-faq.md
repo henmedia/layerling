@@ -642,6 +642,12 @@ Da. Secțiunea [Toate formele dintr-o privire](chapter:shapes#toate-formele-dint
 
 Mai mult: [Toate formele dintr-o privire](chapter:shapes#toate-formele-dintr-o-privire)
 
+### Cum fac două piese înșurubate să se alinieze când sunt strânse?
+
+Așază ambele piese pe planul de lucru exact așa cum trebuie să stea când sunt înșurubate strâns, cu marcajele aliniate și fețele în contact. Selectează ambele piese și rulează {{ui:inspector.matchThreads}} din panoul de proprietăți, meniul contextual sau căutarea de comenzi: layerling reglează {{ui:prop.threadStartAngle}} pe unul dintre filete astfel încât flancurile active să se atingă cu jocul preluat. După o scurtă imprimare de probă, ajustează fin {{ui:prop.threadStartAngle}} cu gradele rămase dacă fețele imprimate sau piciorul de elefant deplasează ușor oprirea.
+
+Mai mult: [Filete pentru printare 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Printare și export
 
 ### STL, 3MF, OBJ sau STEP: pe care să-l aleg?

@@ -642,6 +642,12 @@ Igen. A(z) [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-
 
 Bővebben: [Minden alakzat egy pillantással](chapter:shapes#minden-alakzat-egy-pillantassal)
 
+### Hogyan állíthatok be két összecsavarozott alkatrészt úgy, hogy szorosra húzva egy vonalba essenek?
+
+Helyezd mindkét alkatrészt a munkasíkra pontosan úgy, ahogyan szorosra húzva állniuk kell, egy vonalba eső jelölésekkel és összeérő homlokfelületekkel. Jelöld ki mindkét részt, és futtasd a {{ui:inspector.matchThreads}} parancsot a tulajdonságpanelről, a helyi menüből vagy a parancskeresőből: a layerling az egyik menet {{ui:prop.threadStartAngle}} értékét úgy állítja be, hogy a teherviselő oldalak a holtjáték felvétele után pontosan felfeküdjenek. Egy rövid próbanyomat után finomhangold a {{ui:prop.threadStartAngle}} értékét a fennmaradó fokokkal, ha a nyomtatott felületek vagy az elefántláb kissé eltolja a megállási pontot.
+
+Bővebben: [Menetek 3D nyomtatáshoz](chapter:threads-and-mechanics#menetek-3d-nyomtatashoz)
+
 ## Nyomtatás és exportálás
 
 ### STL, 3MF, OBJ vagy STEP: melyiket válasszam?

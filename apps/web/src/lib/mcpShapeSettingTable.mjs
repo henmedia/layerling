@@ -146,6 +146,7 @@ export const settingKinds = {
   threadDiameter: ["thread"],
   threadPitch: ["thread"],
   threadStarts: ["thread"],
+  threadStartAngle: ["thread"],
   threadClearance: ["thread"],
   threadAxialClearance: ["thread"],
   threadDepth: ["thread"],

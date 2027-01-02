@@ -642,6 +642,12 @@ Ja. Het onderdeel [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in
 
 Meer: [Alle vormen in één oogopslag](chapter:shapes#alle-vormen-in-een-oogopslag)
 
+### Hoe zorg ik dat twee op elkaar geschroefde delen strak aangedraaid uitlijnen?
+
+Zet beide delen op het werkvlak precies zoals ze vastgedraaid moeten zitten, met de markeringen op één lijn en de kopvlakken tegen elkaar. Selecteer beide delen en voer {{ui:inspector.matchThreads}} uit via het eigenschappenpaneel, het contextmenu of de opdrachtzoeker: layerling past {{ui:prop.threadStartAngle}} op één draad aan zodat de dragende flanken met opgenomen speling aansluiten. Stel {{ui:prop.threadStartAngle}} na een korte proefprint eventueel enkele graden bij als geprinte vlakken of olifantenvoet de aanslag licht verschuiven.
+
+Meer: [Schroefdraad voor 3D-printen](chapter:threads-and-mechanics#schroefdraad-voor-3d-printen)
+
 ## Printen en exporteren
 
 ### STL, 3MF, OBJ of STEP: welke kies ik?

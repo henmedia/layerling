@@ -104,6 +104,7 @@ AI:n arbetar med samma funktioner som du, via samma väg som din användning i r
 | `layerling_import_mesh` | tar in ett triangelnät i designen |
 | `layerling_update_object` | ändrar mått, position, färg, namn, solid eller hål och allt annat som utgör formen, inklusive en texts bokstavskant; mappen i objektlistan |
 | `layerling_align_objects` | riktar in objekt mot varandra |
+| `layerling_match_threads` | ställer in startvinkeln på en av två passande gängor (eller grupper med gänga) så att båda delarna griper in tätt i sitt nuvarande läge |
 | `layerling_scale_objects` | skalar objekt med en procentsats, tillsammans eller vart och ett på sin plats, eller till en modellskala som 1:87 |
 | `layerling_lay_flat` | lägger ett objekt med en yta mot plattan |
 | `layerling_place_on_face` | sätter ner objekt på en yta av ett annat objekt, även lutande ytor, som C-tangenten |

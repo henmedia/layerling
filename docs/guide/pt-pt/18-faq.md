@@ -642,6 +642,12 @@ Sim. A secção [Todas as formas num relance](chapter:shapes#todas-as-formas-num
 
 Mais informações: [Todas as formas num relance](chapter:shapes#todas-as-formas-num-relance)
 
+### Como alinhar duas peças roscadas quando estão apertadas?
+
+Coloque ambas as peças no plano de trabalho exatamente como devem ficar quando apertadas, com as marcas alinhadas e as faces a tocar-se. Selecione ambas as peças e execute {{ui:inspector.matchThreads}} a partir do painel de propriedades, do menu de contexto ou da pesquisa de comandos: o layerling ajusta {{ui:prop.threadStartAngle}} numa das roscas para que os flancos de carga se toquem com a folga eliminada. Após uma breve impressão de teste, afine {{ui:prop.threadStartAngle}} pelos graus restantes se as faces impressas ou o pé de elefante deslocarem ligeiramente o batente.
+
+Mais informações: [Roscas para impressão 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?

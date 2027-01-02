@@ -642,6 +642,12 @@ Ja. Im Abschnitt [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-ei
 
 Mehr dazu: [Alle Formen auf einen Blick](chapter:shapes#alle-formen-auf-einen-blick)
 
+### Wie richte ich zwei verschraubte Teile so aus, dass sie festgezogen fluchten?
+
+Stelle beide Teile auf der Arbeitsfläche genau so zusammen, wie sie festgezogen sitzen sollen, mit fluchtenden Markierungen und aneinanderliegenden Stirnflächen. Wähle beide Teile aus und starte {{ui:inspector.matchThreads}} im Eigenschaftenfenster, im Kontextmenü oder in der Befehlssuche: layerling setzt {{ui:prop.threadStartAngle}} an einem Gewinde so, dass die tragenden Flanken mit aufgebrauchtem Spiel sauber anliegen. Nach einem kurzen Probedruck lässt sich {{ui:prop.threadStartAngle}} um die letzten Grad fein nachstellen, falls gedruckte Flächen oder Elefantenfuß den Anschlag leicht versetzen.
+
+Mehr dazu: [Gewinde für den 3D-Druck](chapter:threads-and-mechanics#gewinde-fuer-den-3d-druck)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?

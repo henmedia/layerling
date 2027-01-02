@@ -642,6 +642,12 @@ Ya. Bahagian [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-l
 
 Lagi: [Semua bentuk sepintas lalu](chapter:shapes#semua-bentuk-sepintas-lalu)
 
+### Bagaimanakah cara menjadikan dua bahagian berulir sejajar apabila diketatkan?
+
+Letakkan kedua-dua bahagian di atas satah kerja tepat seperti kedudukan semasa diskru ketat, dengan tanda sejajar dan muka hujung bersentuhan. Pilih kedua-dua bahagian dan jalankan {{ui:inspector.matchThreads}} daripada panel sifat, menu konteks atau carian arahan: layerling melaraskan {{ui:prop.threadStartAngle}} pada satu ulir supaya sisi beban bertaut kemas selepas kelegaan diambil. Selepas cetakan ujian ringkas, laraskan {{ui:prop.threadStartAngle}} mengikut baki darjah jika muka cetakan atau kaki gajah mengalihkan hentian sedikit.
+
+Lagi: [Ulir untuk percetakan 3D](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Pencetakan dan eksport
 
 ### STL, 3MF, OBJ atau STEP: yang mana satu?

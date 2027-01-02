@@ -634,6 +634,18 @@ export const settingScenes = Object.fromEntries([
   settingScene("centre-to-opening",
     (ctx) => make(ctx, "pipeFitting", { pipeFittingType: "elbow", pipeFittingEndADiameter: 32, pipeFittingEndBDiameter: 32, pipeFittingEndALength: 16, pipeFittingEndBLength: 16 }),
     (ctx, id) => ctx.mcp("update_object", { id, pipeFittingEndACentre: 120, color: ORANGE }), { face: "front-right-top", frame: 150 }),
+  settingScene("thread-start-angle",
+    (ctx) => make(ctx, "thread", { threadRole: "screw", threadHead: "hex", threadDiameter: 18, threadPitch: 4, height: 32, threadStartAngle: 0 }),
+    (ctx, id) => ctx.mcp("update_object", { id, threadStartAngle: 180, color: ORANGE }), { face: "front", frame: 58 }),
+  settingScene("match-threads",
+    async (ctx) => {
+      const body = await make(ctx, "thread", { threadRole: "nut", threadHead: "hex", threadDiameter: 18, threadPitch: 4, height: 14, elevation: 12, color: BLUE });
+      const screw = await make(ctx, "thread", { threadRole: "screw", threadHead: "hex", threadDiameter: 18, threadPitch: 4, height: 32, elevation: 0, color: ORANGE });
+      return { body, screw };
+    },
+    async (ctx, { body, screw }) => {
+      await ctx.mcp("match_threads", { ids: [body, screw] });
+    }, { face: "front-right-top", frame: 60 }),
 ]);
 
 Object.assign(toolScenes, diagramScenes);

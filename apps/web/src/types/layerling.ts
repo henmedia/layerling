@@ -574,6 +574,8 @@ export type ShapeCustomization = {
   threadAxialClearance?: number;
   /** Starts (#1348): threads side by side, each a pitch from the next; 1 when absent. */
   threadStarts?: number;
+  /** Start angle of the helix in degrees (0 to 359.99, positive turns the helix counter-clockwise seen from above); 0 when absent. */
+  threadStartAngle?: number;
   /** Own profile: the thread depth in mm (outer minus core radius) and the included flank angle in degrees. */
   threadDepth?: number;
   threadFlankAngle?: number;
@@ -2640,6 +2642,8 @@ export type WorkplaneShape = {
   threadAxialClearance?: number;
   /** Starts (#1348): threads side by side, each a pitch from the next; 1 when absent. */
   threadStarts?: number;
+  /** Start angle of the helix in degrees (0 to 359.99, positive turns the helix counter-clockwise seen from above); 0 when absent. */
+  threadStartAngle?: number;
   /** Own profile: the thread depth in mm (outer minus core radius) and the included flank angle in degrees. */
   threadDepth?: number;
   threadFlankAngle?: number;

@@ -104,6 +104,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_import_mesh` | brengt een driehoeksmesh in het ontwerp |
 | `layerling_update_object` | wijzigt maten, positie, kleur, naam, lichaam of gat en al het andere wat de vorm bepaalt, de letterrand van een tekst inbegrepen; de map in de objectlijst |
 | `layerling_align_objects` | lijnt objecten ten opzichte van elkaar uit |
+| `layerling_match_threads` | stelt de starthoek van een van twee passende schroefdraden (of groepen met draad) in zodat beide delen in hun huidige stand strak in elkaar grijpen |
 | `layerling_scale_objects` | schaalt objecten met een percentage, samen of elk op zijn plek, of naar een modelschaal zoals 1:87 |
 | `layerling_lay_flat` | legt een object met één vlak op de plaat |
 | `layerling_place_on_face` | zet objecten neer op een vlak van een ander, ook op schuine, zoals de C-toets |

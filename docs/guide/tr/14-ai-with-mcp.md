@@ -104,6 +104,7 @@ Yapay zekâ, düzenleyicideki kendi kullanımınızla aynı yol üzerinden sizin
 | `layerling_import_mesh` | tasarıma bir üçgen ağ getirir |
 | `layerling_update_object` | boyutları, konumu, rengi, adı, katı veya delik durumunu ve metnin harf kenarı dahil şekli oluşturan diğer her şeyi değiştirir; nesne listesindeki klasör |
 | `layerling_align_objects` | nesneleri birbirine göre hizalar |
+| `layerling_match_threads` | uyumlu iki dişten (veya diş içeren gruplardan) birinin başlangıç açısını, iki parça mevcut konumlarında sıkıca kenetlenecek şekilde ayarlar |
 | `layerling_scale_objects` | nesneleri birlikte veya her birini kendi yerinde yüzdeyle ya da 1:87 gibi bir model ölçeğine göre ölçekler |
 | `layerling_lay_flat` | bir nesneyi bir yüzeyi tabla üzerine gelecek şekilde düz yatırır |
 | `layerling_place_on_face` | C tuşu gibi, nesneleri eğimli olanlar dahil başka bir nesnenin yüzeyine yerleştirir |

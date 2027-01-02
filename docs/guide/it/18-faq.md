@@ -642,6 +642,12 @@ Sì. La sezione [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-form
 
 Per saperne di più: [Tutte le forme a colpo d’occhio](chapter:shapes#tutte-le-forme-a-colpo-d-occhio)
 
+### Come faccio ad allineare due pezzi avvitati quando sono stretti a fondo?
+
+Disponi entrambi i pezzi sul piano di lavoro esattamente come devono stare da avvitati a fondo, con le tacche allineate e le facce a contatto. Seleziona entrambi i pezzi ed esegui {{ui:inspector.matchThreads}} dal pannello delle proprietà, dal menu contestuale o dalla ricerca comandi: layerling regola {{ui:prop.threadStartAngle}} su una filettatura in modo che i fianchi portanti si tocchino a gioco recuperato. Dopo una breve stampa di prova, rifinisci {{ui:prop.threadStartAngle}} dei gradi residui se le facce stampate o il piede d’elefante spostano leggermente la battuta.
+
+Per saperne di più: [Filettature per la stampa 3D](chapter:threads-and-mechanics#filettature-per-la-stampa-3d)
+
 ## Stampa ed esportazione
 
 ### STL, 3MF, OBJ o STEP: quale scelgo?

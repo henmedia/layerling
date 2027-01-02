@@ -642,6 +642,12 @@ Sim. A seção [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-res
 
 Saiba mais: [Todas as formas em resumo](chapter:shapes#todas-as-formas-em-resumo)
 
+### Como fazer duas peças rosqueadas ficarem alinhadas quando apertadas?
+
+Posicione ambas as peças no plano de trabalho exatamente como devem ficar quando apertadas, com as marcas alinhadas e as faces se tocando. Selecione ambas as peças e execute {{ui:inspector.matchThreads}} no painel de propriedades, no menu de contexto ou na busca de comandos: o layerling ajusta {{ui:prop.threadStartAngle}} em uma rosca para que os flancos de carga se encostem com a folga eliminada. Após um breve teste de impressão, faça o ajuste fino de {{ui:prop.threadStartAngle}} pelos graus restantes se as faces impressas ou o pé de elefante deslocarem um pouco o batente.
+
+Saiba mais: [Roscas para impressão 3D](chapter:threads-and-mechanics#roscas-para-impressao-3d)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual usar?

@@ -104,6 +104,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_import_mesh` | traz uma malha de triângulos para o projeto |
 | `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou buraco e tudo o mais que compõe a forma, incluindo a borda das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
+| `layerling_match_threads` | define o ângulo inicial de uma de duas roscas complementares (ou grupos com rosca) para que ambas as peças se encaixem firmes na posição atual |
 | `layerling_scale_objects` | redimensiona objetos por uma porcentagem, juntos ou cada um no lugar, ou para uma escala de modelo como 1:87 |
 | `layerling_lay_flat` | deita um objeto com uma face sobre a mesa de impressão |
 | `layerling_place_on_face` | apoia objetos sobre uma face de outro, inclusive faces inclinadas, como a tecla C |

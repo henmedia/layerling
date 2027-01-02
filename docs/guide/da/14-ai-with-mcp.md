@@ -104,6 +104,7 @@ AI'en arbejder med de samme funktioner som dig, gennem den samme vej som din han
 | `layerling_import_mesh` | bringer et trekantsmesh ind i designet |
 | `layerling_update_object` | ændrer dimensioner, position, farve, navn, solid eller hul og alt andet der udgør formen, en teksts bogstavkant inkluderet; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter med hinanden |
+| `layerling_match_threads` | indstiller startvinklen på et af to sammenpassende gevind (eller grupper med gevind), så begge dele griber stramt ind i hinanden i deres nuværende stilling |
 | `layerling_scale_objects` | skalerer objekter med en procent, sammen eller hver på stedet, eller til en modelskala som 1:87 |
 | `layerling_lay_flat` | lægger et objekt med én flade på pladen |
 | `layerling_place_on_face` | sætter objekter ned på en flade af en anden, også skrå, som C-tasten |

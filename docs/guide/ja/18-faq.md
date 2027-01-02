@@ -642,6 +642,12 @@ STL、OBJ、3MF には三角形のデータしか入っておらず、エッジ�
 
 くわしくは：[すべてのシェイプ一覧](chapter:shapes#all-shapes-at-a-glance)
 
+### ねじ込む 2 つの部品を締めたときに印がそろうようにするには？
+
+両方の部品を、しっかり締めたときの通りの位置に作業平面上へ並べ、印をそろえて端面を接触させます。両方を選択してプロパティパネル・コンテキストメニュー・コマンド検索から {{ui:inspector.matchThreads}} を実行すると、layerling が片方のねじの {{ui:prop.threadStartAngle}} を調整し、遊びを詰めた状態で荷重を受けるフランク同士がきれいに当たるようにします。短いテスト印刷のあと、印刷面の潰れやエレファントフットでわずかにずれる場合は、残りの角度だけ {{ui:prop.threadStartAngle}} を微調整してください。
+
+くわしくは：[3D プリント用のねじ](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## プリントとエクスポート
 
 ### STL、3MF、OBJ、STEP：どれを選べばよいですか？

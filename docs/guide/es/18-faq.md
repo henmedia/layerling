@@ -642,6 +642,12 @@ Sí. La sección [Todas las formas de un vistazo](chapter:shapes#todas-las-forma
 
 Más información: [Todas las formas de un vistazo](chapter:shapes#todas-las-formas-de-un-vistazo)
 
+### ¿Cómo hago que dos piezas roscadas queden alineadas al apretarlas?
+
+Coloca ambas piezas en el plano de trabajo exactamente como deben quedar al estar apretadas, con sus marcas alineadas y sus caras en contacto. Selecciona ambas piezas y ejecuta {{ui:inspector.matchThreads}} desde el panel de propiedades, el menú contextual o la búsqueda de comandos: layerling ajusta {{ui:prop.threadStartAngle}} en una de las roscas para que los flancos cargados se apoyen limpiamente con el juego absorbido. Tras una breve prueba de impresión, afina {{ui:prop.threadStartAngle}} en los grados restantes si las caras impresas o la pata de elefante desplazan ligeramente el tope.
+
+Más información: [Roscas para impresión 3D](chapter:threads-and-mechanics#roscas-para-impresion-3d)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?

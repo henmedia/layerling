@@ -139,6 +139,7 @@ import {
   normalizeThreadBoltClearance,
   normalizeThreadAxialClearance,
   normalizeThreadStarts,
+  normalizeThreadStartAngle,
   DEFAULT_THREAD_BOLT_CLEARANCE,
   DEFAULT_THREAD_AXIAL_CLEARANCE,
   normalizeThreadDiameter,
@@ -1806,6 +1807,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     threadBoltClearance: shape.threadBoltClearance,
     threadAxialClearance: shape.threadAxialClearance,
     threadStarts: shape.threadStarts,
+    threadStartAngle: shape.threadStartAngle,
     threadDepth: shape.threadDepth,
     threadFlankAngle: shape.threadFlankAngle,
     threadQuality: shape.threadQuality,
@@ -2483,6 +2485,7 @@ export function makeShapeFromAsset(
     threadBoltClearance: customization.threadBoltClearance,
     threadAxialClearance: customization.threadAxialClearance,
     threadStarts: customization.threadStarts,
+    threadStartAngle: customization.threadStartAngle,
     threadDepth: customization.threadDepth,
     threadFlankAngle: customization.threadFlankAngle,
     threadQuality: customization.threadQuality,
@@ -3159,6 +3162,9 @@ export function makeShapeFromAsset(
     threadBoltClearance: normalizeThreadBoltClearance(customization.threadBoltClearance ?? DEFAULT_THREAD_BOLT_CLEARANCE),
     threadStarts: customization.threadStarts !== undefined
       ? normalizeThreadStarts(customization.threadStarts, threadDiameter ?? DEFAULT_THREAD_DIAMETER, normalizeThreadPitch(customization.threadPitch ?? DEFAULT_THREAD_PITCH, threadDiameter ?? DEFAULT_THREAD_DIAMETER), customization.threadTaper === true)
+      : undefined,
+    threadStartAngle: customization.threadStartAngle !== undefined
+      ? (normalizeThreadStartAngle(customization.threadStartAngle) || undefined)
       : undefined,
     threadAxialClearance: normalizeThreadAxialClearance(customization.threadAxialClearance ?? DEFAULT_THREAD_AXIAL_CLEARANCE, normalizeThreadPitch(customization.threadPitch ?? DEFAULT_THREAD_PITCH, threadDiameter ?? DEFAULT_THREAD_DIAMETER)),
     threadDepth: customization.threadDepth,

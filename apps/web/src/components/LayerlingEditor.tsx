@@ -502,6 +502,7 @@ import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
 import { pipeTestRings, pipeTestRingsShape } from "@/lib/pipeTestRings";
 import { threadCounterpartShape } from "@/lib/threadCounterpart";
+import { applyThreadStartAngleAtPath, planThreadMatch, threadMatchFailureKey } from "@/lib/threadMatch";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -3773,6 +3774,7 @@ function applyMcpThreadSettings(
     threadPitch: settings.pitch,
     // Starts (#1348): one stays unset, as it always was.
     threadStarts: settings.starts > 1 ? settings.starts : undefined,
+    threadStartAngle: settings.startAngle > 0 ? settings.startAngle : undefined,
     threadClearance: settings.clearance,
     threadBoltClearance: settings.boltClearance,
     threadAxialClearance: settings.axialClearance,
@@ -11183,6 +11185,72 @@ export function LayerlingEditor({
     if (result.moved) commitShapes(result.nextShapes, ids, message);
     else setNotice(message);
   }, [commitShapes]);
+
+  /** Sets the start angle of one of two selected threads (or groups holding them) so they mesh tightly in place. */
+  const matchThreadsByIds = useCallback(async (ids: readonly string[]) => {
+    const current = shapesRef.current;
+    const selected = ids.map((id) => current.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+    const plan = planThreadMatch(selected);
+    if (!plan.ok) {
+      const reason = t(threadMatchFailureKey(plan.reason));
+      setNotice(reason);
+      return { ok: false as const, reason: plan.reason, message: reason };
+    }
+    const targetShape = selected[plan.targetIndex];
+    const partName = displayShapeName(targetShape);
+    const angleText = String(Number(plan.newAngle.toFixed(2)));
+    if (!plan.changed) {
+      const message = t("status.matchThreadsAlreadyMatched", { part: partName, angle: angleText });
+      setNotice(message);
+      return {
+        ok: true as const,
+        changed: false,
+        centered: plan.centered,
+        targetId: targetShape.id,
+        previousAngle: plan.previousAngle,
+        newAngle: plan.newAngle,
+        halfAxialPlayMm: plan.halfAxialPlayMm,
+        message,
+        object: targetShape,
+      };
+    }
+    const sourceFingerprint = projectShapesFingerprint(current);
+    const sourceProjectId = projectInfoRef.current.projectId;
+    const updatedTarget = await applyThreadStartAngleAtPath(
+      targetShape,
+      plan.targetPath,
+      plan.newAngle,
+      (parts) => buildGroupedShapeOffThread(parts, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal),
+    );
+    if (!updatedTarget) {
+      const message = t("matchThreads.groupCannotRebuild");
+      setNotice(message);
+      return { ok: false as const, reason: "groupCannotRebuild" as const, message };
+    }
+    if (projectInfoRef.current.projectId !== sourceProjectId || projectShapesFingerprint(shapesRef.current) !== sourceFingerprint) {
+      const message = t("status.cutOutChanged");
+      setNotice(message);
+      return { ok: false as const, reason: "groupCannotRebuild" as const, message };
+    }
+    const nextShapes = shapesRef.current.map((shape) => (shape.id === targetShape.id ? updatedTarget : shape));
+    const message = t(plan.centered ? "status.matchThreadsDoneCentered" : "status.matchThreadsDone", { part: partName, angle: angleText });
+    commitShapes(nextShapes, [...ids], message);
+    return {
+      ok: true as const,
+      changed: true,
+      centered: plan.centered,
+      targetId: targetShape.id,
+      previousAngle: plan.previousAngle,
+      newAngle: plan.newAngle,
+      halfAxialPlayMm: plan.halfAxialPlayMm,
+      message,
+      object: updatedTarget,
+    };
+  }, [commitShapes]);
+
+  const matchSelectedThreads = useCallback(() => {
+    void matchThreadsByIds(selectedIdsRef.current);
+  }, [matchThreadsByIds]);
 
   /** Changes to several shapes in one undo step, from the panel of a selection - "Fit module" for two gears (#645). */
   const updateShapesTogether = useCallback(
@@ -28808,6 +28876,7 @@ export function LayerlingEditor({
             threadBoltClearance: threaded.threadBoltClearance,
             threadAxialClearance: threaded.threadAxialClearance,
             threadStarts: threaded.threadStarts,
+            threadStartAngle: threaded.threadStartAngle,
             threadDepth: threaded.threadDepth,
             threadFlankAngle: threaded.threadFlankAngle,
             threadQuality: threaded.threadQuality,
@@ -30458,6 +30527,22 @@ export function LayerlingEditor({
           selectedIds: validIds,
           anchorId,
           objects: nextShapes.filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+        };
+      }
+
+      if (command.action === "match_threads") {
+        const requestedIds = Array.isArray(params.ids) && params.ids.length > 0 ? mcpObjectIds(params.ids) : selectedIdsRef.current;
+        const result = await matchThreadsByIds(requestedIds);
+        if (!result.ok) throw new Error(result.message);
+        return {
+          changed: result.changed,
+          centered: result.centered,
+          targetId: result.targetId,
+          previousAngle: result.previousAngle,
+          newAngle: result.newAngle,
+          halfAxialPlayMm: result.halfAxialPlayMm,
+          message: result.message,
+          object: mcpShapeSummary(result.object),
         };
       }
 
@@ -38268,6 +38353,8 @@ export function LayerlingEditor({
     const canAlign = selectedShapes.length >= 2 && !allLocked;
     if (canAlign) items.push({ key: "align", label: t("editor.tool.align"), shortcut: "L", separated: true, onSelect: toggleAlignMode });
     if (selectionTakesBaseline(selectedShapes)) items.push({ key: "alignBaseline", label: t("inspector.alignBaseline"), title: t("inspector.alignBaselineHint"), onSelect: alignSelectedBaselines });
+    const contextMatchPlan = selectedShapes.length === 2 ? planThreadMatch(selectedShapes) : null;
+    if (contextMatchPlan?.ok) items.push({ key: "matchThreads", label: t("inspector.matchThreads"), title: t("inspector.matchThreadsHint"), onSelect: matchSelectedThreads });
     const canMirrorMenu = selectedShapes.length > 0 && selectedShapes.some((shape) => !bodyLocked(shape));
     if (canMirrorMenu) {
       items.push({ key: "mirror", label: t("editor.tool.mirror"), shortcut: "M", separated: !canAlign, onSelect: toggleMirrorMode });
@@ -38554,6 +38641,7 @@ export function LayerlingEditor({
     onArray: toggleArrayTool,
     onScalePercent: toggleScalePercentTool,
     onAlignBaseline: alignSelectedBaselines,
+    onMatchThreads: matchSelectedThreads,
     onCarryOntoFace: startCarry,
     onSplit: toggleSplitMode,
     onPaste: () => void pasteShape(),
@@ -38999,6 +39087,12 @@ export function LayerlingEditor({
         onScalePercent={toolbarHandlers.onScalePercent}
         canAlignBaseline={selectionTakesBaseline(selectedShapes)}
         onAlignBaseline={toolbarHandlers.onAlignBaseline}
+        canMatchThreads={selectedShapes.length === 2 && planThreadMatch(selectedShapes).ok}
+        matchThreadsReason={(() => {
+          const plan = selectedShapes.length === 2 ? planThreadMatch(selectedShapes) : null;
+          return plan && !plan.ok && plan.reason !== "noThread" ? t(threadMatchFailureKey(plan.reason)) : null;
+        })()}
+        onMatchThreads={toolbarHandlers.onMatchThreads}
         onCarryOntoFace={toolbarHandlers.onCarryOntoFace}
         scalePercentActive={Boolean(scalePercentTool)}
         rotationPivotActive={pivotPickMode || Boolean(activeRotationPivot)}
@@ -39331,6 +39425,7 @@ export function LayerlingEditor({
           onSelectionColor={setSelectionColor}
           onSelectionUpdateShapes={updateShapesTogether}
           onSelectionAlignBaseline={alignSelectedBaselines}
+          onSelectionMatchThreads={matchSelectedThreads}
           onSelectionFitGridfinityOutline={fitGridfinityOutline}
           onSelectionLock={toggleLocked}
           onSelectionHide={toggleHidden}

@@ -817,6 +817,16 @@ export function threadLead(settings: Pick<ThreadSettings, "pitch" | "starts">) {
   return settings.pitch * settings.starts;
 }
 
+/** Start angle of the helix in degrees, 0 to 359.99; values outside wrap round, positive turns counter-clockwise seen from above. */
+export const DEFAULT_THREAD_START_ANGLE = 0;
+
+export function normalizeThreadStartAngle(value?: number) {
+  const raw = finite(value, DEFAULT_THREAD_START_ANGLE);
+  const wrapped = ((raw % 360) + 360) % 360;
+  const rounded = Math.round(wrapped * 100) / 100;
+  return rounded >= 360 || rounded === 0 ? 0 : rounded;
+}
+
 /**
  * The most play a thread can have. A nut's bore is wider than its thread by the play, and a small free size (1 to
  * 1.8 mm, 2.2 mm) is narrower across its flats than thread plus 1.5 mm: there the bore came out through the flats and
@@ -1010,6 +1020,8 @@ export type ThreadShapeFields = {
   threadPitch?: number;
   /** Starts (#1348): threads side by side, each one pitch from the next; 1 when absent. */
   threadStarts?: number;
+  /** Start angle of the helix in degrees (0 to 359.99); 0 when absent. */
+  threadStartAngle?: number;
   threadClearance?: number;
   threadBoltClearance?: number;
   threadAxialClearance?: number;
@@ -1046,6 +1058,8 @@ export type ThreadSettings = {
   pitch: number;
   /** Threads side by side (#1348), 1 to 8. */
   starts: number;
+  /** Start angle of the helix in degrees (0 to 359.99). */
+  startAngle: number;
   clearance: number;
   boltClearance: number;
   /** Play along the axis for a nut or tapped hole, in mm (#256). */
@@ -1103,6 +1117,7 @@ export function threadSettings(shape: ThreadShapeFields): ThreadSettings {
     profile,
     taper: shape.threadTaper === true,
     starts: normalizeThreadStarts(shape.threadStarts, head.diameter, head.pitch, shape.threadTaper === true),
+    startAngle: normalizeThreadStartAngle(shape.threadStartAngle),
     clearance,
     boltClearance: normalizeThreadBoltClearance(shape.threadBoltClearance),
     axialClearance: normalizeThreadAxialClearance(shape.threadAxialClearance, head.pitch),
@@ -2407,6 +2422,7 @@ export function threadWall(
   bandHeight: number,
   profilePoints: readonly ThreadProfilePoint[],
   starts = 1,
+  startAngleDegrees = 0,
 ) {
   const profileRadii = profilePoints.map((point) => minor + (major - minor) * point.level);
   const turns = (topY - bottomY) / pitch;
@@ -2417,15 +2433,20 @@ export function threadWall(
    * the bottom and above the top, hence the turns before and after grow with the starts.
    */
   const lead = pitch * Math.max(1, starts);
-  const firstTurn = -1 - Math.max(1, starts);
-  const lastTurn = Math.ceil(turns) + Math.max(1, starts);
+  // A positive start angle turns the helix counter-clockwise seen from above (same as a positive Y turn),
+  // which moves what was at `angle + startAngle` onto column `angle`. Taken modulo one pitch so the turn
+  // window grows by at most one pitch; when 0, the indices and vertices stay bit-for-bit identical.
+  const startAngle = normalizeThreadStartAngle(startAngleDegrees);
+  const startAdvance = startAngle > 0 ? handSign * (((startAngle / 360) * Math.max(1, starts)) % 1) * pitch : 0;
+  const firstTurn = -1 - Math.max(1, starts) - (startAdvance > 0 ? 1 : 0);
+  const lastTurn = Math.ceil(turns) + Math.max(1, starts) + (startAdvance < 0 ? 1 : 0);
   const columns: number[][] = [];
   const bottomEdge: number[] = [];
   const topEdge: number[] = [];
 
   for (let column = 0; column < angles.length; column += 1) {
     const angle = angles[column];
-    const advance = handSign * (column / (angles.length - 1)) * lead;
+    const advance = handSign * (column / (angles.length - 1)) * lead + startAdvance;
     const bottomRadius = limitRadius(bottomY, profileRadius(-advance / pitch, major, minor, profilePoints));
     const topRadius = limitRadius(topY, profileRadius((topY - bottomY - advance) / pitch, major, minor, profilePoints));
     const bottomVertex = pushVertex(builder, angle, bottomRadius, bottomY);
@@ -2653,6 +2674,7 @@ export function threadFootprintPatch(shape: ThreadShapeFields & { width?: number
     threadPitch: scaled.pitch,
     // One start stays unset, as it always was.
     ...(scaled.starts > 1 || shape.threadStarts !== undefined ? { threadStarts: scaled.starts } : {}),
+    ...(scaled.startAngle > 0 || shape.threadStartAngle !== undefined ? { threadStartAngle: scaled.startAngle } : {}),
     threadClearance: scaled.clearance,
     threadBoltClearance: scaled.boltClearance,
     threadAxialClearance: scaled.axialClearance,
@@ -2713,6 +2735,7 @@ export function threadWithDiameter(shape: ThreadShapeFields, diameter: number): 
     threadDiameter: resolved.diameter,
     threadPitch: resolved.pitch,
     ...(resolved.starts > 1 || shape.threadStarts !== undefined ? { threadStarts: resolved.starts } : {}),
+    ...(resolved.startAngle > 0 || shape.threadStartAngle !== undefined ? { threadStartAngle: resolved.startAngle } : {}),
     threadClearance: resolved.clearance,
     threadBoltClearance: resolved.boltClearance,
     threadAxialClearance: resolved.axialClearance,
@@ -2931,7 +2954,7 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
 
   if (settings.role === "nut" && plan.tiers) {
     const { bottom, top } = tierWalls(builder, plan.tiers);
-    const bore = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, true, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
+    const bore = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, true, limitRadius, subdivisions, bandHeight, profile.points, settings.starts, settings.startAngle);
     zipOrFillRings(builder, bore.bottomEdge, columnOrder, bottom.ring, bottom.order);
     if (plan.collarHeight > 0) {
       // The nut's collar (#1175): a step in from the body's top, its wall, and the top face round the bore.
@@ -2944,7 +2967,7 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       zipOrFillRings(builder, bore.topEdge, columnOrder, top.ring, top.order, true);
     }
   } else if (settings.role === "screw" && plan.tiers) {
-    const shaft = threadWall(builder, angles, shaftBottom, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
+    const shaft = threadWall(builder, angles, shaftBottom, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts, settings.startAngle);
     capFan(builder, shaft.topEdge, height, true);
     const { bottom, top } = tierWalls(builder, plan.tiers);
     zipOrFillRings(builder, shaft.bottomEdge, columnOrder, top.ring, top.order, true);
@@ -2983,7 +3006,7 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
     } else {
       wall(builder, outerBottom, outerTop);
     }
-    const bore = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, true, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
+    const bore = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, true, limitRadius, subdivisions, bandHeight, profile.points, settings.starts, settings.startAngle);
     capRing(builder, bore.bottomEdge, outerBottom, false);
     if (plan.collarHeight > 0) {
       // The nut's collar (#1175), as the screw's: a step in from the top face, its wall, the face round the bore.
@@ -2996,7 +3019,7 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       capRing(builder, bore.topEdge, outerTop, true);
     }
   } else if (settings.role === "screw") {
-    const shaft = threadWall(builder, angles, shaftBottom, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
+    const shaft = threadWall(builder, angles, shaftBottom, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts, settings.startAngle);
     capFan(builder, shaft.topEdge, height, true);
 
     const headRadiusAt = (angle: number, y: number) => {
@@ -3070,7 +3093,7 @@ export function createThreadGeometry(options: ThreadGeometryOptions) {
       capFan(builder, headBottom, 0, false);
     }
   } else {
-    const rod = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts);
+    const rod = threadWall(builder, angles, 0, height, major, minor, settings.pitch, handSign, false, limitRadius, subdivisions, bandHeight, profile.points, settings.starts, settings.startAngle);
     capFan(builder, rod.bottomEdge, 0, false);
     capFan(builder, rod.topEdge, height, true);
   }

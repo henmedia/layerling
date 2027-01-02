@@ -642,6 +642,12 @@ Evet. [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s) bö
 
 Daha fazla bilgi: [Tüm şekillere bir bakış](chapter:shapes#tuem-sekillere-bir-bak-s)
 
+### Vidalı iki parçanın sıkıldığında hizalanmasını nasıl sağlarım?
+
+Her iki parçayı çalışma düzleminde sıkıldığında durmaları gereken konuma, işaretleri hizalı ve alın yüzeyleri temas halinde olacak şekilde yerleştirin. İki parçayı birden seçip özellikler panelinden, bağlam menüsünden veya komut aramadan {{ui:inspector.matchThreads}} komutunu çalıştırın: layerling bir dişteki {{ui:prop.threadStartAngle}} değerini, boşluk alındığında yük taşıyan yanaklar temizce temas edecek şekilde ayarlar. Kısa bir deneme baskısından sonra basılan yüzeyler veya fil ayağı durma noktasını biraz kaydırırsa {{ui:prop.threadStartAngle}} değerini kalan derece kadar ince ayarlayın.
+
+Daha fazla bilgi: [3B baskı için vida dişleri](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Yazdırma ve dışa aktarma
 
 ### STL, 3MF, OBJ veya STEP: hangisi?

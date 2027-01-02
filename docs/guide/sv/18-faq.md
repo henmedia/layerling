@@ -642,6 +642,12 @@ Ja. Avsnittet [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeve
 
 Mer: [Alla former i en överblick](chapter:shapes#alla-former-i-en-oeverblick)
 
+### Hur får jag två hopskruvade delar att linjera när de är åtdragna?
+
+Placera båda delarna på arbetsplanet exakt som de ska sitta när de är åtdragna, med markeringarna i linje och ändytorna mot varandra. Markera båda delarna och kör {{ui:inspector.matchThreads}} från egenskapspanelen, snabbmenyn eller kommandosökningen: layerling justerar {{ui:prop.threadStartAngle}} på ena gängan så att de bärande flankerna möts med spelet upptaget. Efter en kort provutskrift kan du finjustera {{ui:prop.threadStartAngle}} med de sista graderna om utskrivna ytor eller elefantfot flyttar stoppet något.
+
+Mer: [Gängor för 3D-utskrift](chapter:threads-and-mechanics#gaengor-foer-3d-utskrift)
+
 ## Utskrift och export
 
 ### STL, 3MF, OBJ eller STEP: vilken ska jag välja?

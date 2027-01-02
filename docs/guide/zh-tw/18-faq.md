@@ -642,6 +642,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[全部形狀一覽](chapter:shapes#all-shapes-at-a-glance)
 
+### 如何讓兩個旋合的零件在鎖緊後對齊？
+
+先將兩個零件在工作平面上擺放在鎖緊後的準確位置，使標記對齊、端面貼合。同時選取兩個零件並從屬性面板、右鍵選單或命令搜尋中執行 {{ui:inspector.matchThreads}}：layerling 會調整其中一個螺紋的 {{ui:prop.threadStartAngle}}，使消除間隙後的受力牙側準確貼合。短時間試印後，如果列印端面或象腳效應讓止位略有偏差，再按相差的角度微調 {{ui:prop.threadStartAngle}} 即可。
+
+更多：[3D 列印用的螺紋](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## 列印與匯出
 
 ### STL、3MF、OBJ 還是 STEP：該選哪一個？

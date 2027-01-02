@@ -642,6 +642,12 @@ Tak. Sekcja [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksz
 
 Więcej: [Wszystkie kształty na jednym arkuszu](chapter:shapes#wszystkie-ksztalty-na-jednym-arkuszu)
 
+### Jak sprawić, by dwie skręcane części pokrywały się po dokręceniu?
+
+Ustaw obie części na płaszczyźnie roboczej dokładnie tak, jak mają siedzieć po dokręceniu, ze znakami w jednej linii i stykającymi się czołami. Zaznacz obie części i uruchom {{ui:inspector.matchThreads}} z panelu właściwości, menu kontekstowego lub wyszukiwarki poleceń: layerling dostosuje {{ui:prop.threadStartAngle}} jednego gwintu tak, aby nośne boki zwojów stykały się po skasowaniu luzu. Po krótkim wydruku próbnym skoryguj {{ui:prop.threadStartAngle}} o pozostałe stopnie, jeśli wydrukowane powierzchnie lub stopa słonia lekko przesuną opór.
+
+Więcej: [Gwinty do druku 3D](chapter:threads-and-mechanics#gwinty-do-druku-3d)
+
 ## Druk i eksport
 
 ### STL, 3MF, OBJ czy STEP: co wybrać?

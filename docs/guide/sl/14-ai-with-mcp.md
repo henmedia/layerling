@@ -104,6 +104,7 @@ Umetna inteligenca dela z istimi funkcijami kot ti, teče po isti poti kot tvoje
 | `layerling_import_mesh` | prinese mrežo trikotnikov v načrt |
 | `layerling_update_object` | spremeni mere, lego, barvo, ime, telo ali luknjo in vse, kar oblika še ima, pri besedilu tudi rob črk; mapa na seznamu predmetov |
 | `layerling_align_objects` | poravna objekte drug z drugim |
+| `layerling_match_threads` | nastavi začetni kot enega od dveh ujemajočih se navojev (ali skupin z navojem), da se oba dela v trenutnem položaju tesno ujameta |
 | `layerling_scale_objects` | poveča objekte za odstotno vrednost, skupaj ali vsak zase ali v modelarsko merilo, npr. 1:87 |
 | `layerling_lay_flat` | položi objekt s ploskvijo na ploščo |
 | `layerling_place_on_face` | postavi objekte na ploskev drugega, tudi poševno, kot tipka C |

@@ -104,6 +104,7 @@ L'IA fonctionne avec les mêmes fonctions que vous, via le même chemin que votr
 | `layerling_import_mesh` | apporte un maillage triangulaire dans le design |
 | `layerling_update_object` | change les dimensions, la position, la couleur, le nom, le solide ou le trou et tout ce qui constitue la forme, le bord d'une lettre de texte inclus; le dossier de la liste des objets |
 | `layerling_align_objects` | aligne les objets les uns avec les autres |
+| `layerling_match_threads` | règle l’angle de départ de l’un de deux filetages complémentaires (ou groupes en contenant) afin que les deux pièces s’emboîtent serrées dans leur position actuelle |
 | `layerling_scale_objects` | met à l'échelle les objets selon un pourcentage, ensemble ou chacun en place, ou à une échelle de modélisme comme 1:87 |
 | `layerling_lay_flat` | pose un objet avec une face sur la plaque |
 | `layerling_place_on_face` | pose des objets sur une face d'une autre, également inclinée, comme la touche C |

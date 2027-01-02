@@ -642,6 +642,12 @@ Oui. La section [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-f
 
 Pour en savoir plus : [Toutes les formes d'un coup d'œil](chapter:shapes#toutes-les-formes-d-un-coup-d-il)
 
+### Comment aligner deux pièces vissées lorsqu’elles sont serrées à fond ?
+
+Placez les deux pièces sur le plan de travail exactement comme elles doivent se trouver une fois vissées à fond, repères alignés et faces en contact. Sélectionnez les deux pièces et lancez {{ui:inspector.matchThreads}} depuis le panneau des propriétés, le menu contextuel ou la recherche de commandes : layerling ajuste {{ui:prop.threadStartAngle}} sur l’un des filetages afin que les flancs porteurs se touchent jeu rattrapé. Après un court essai d’impression, affinez {{ui:prop.threadStartAngle}} des quelques degrés restants si les faces imprimées ou le pied d’éléphant décalent légèrement la butée.
+
+Pour en savoir plus : [Filetages pour l'impression 3D](chapter:threads-and-mechanics#filetages-pour-l-impression-3d)
+
 ## Impression et export
 
 ### STL, 3MF, OBJ ou STEP : lequel choisir ?

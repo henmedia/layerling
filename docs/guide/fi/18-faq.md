@@ -642,6 +642,12 @@ Kyllä. Osiossa [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-mu
 
 Lisätietoja: [Kaikki muodot yhdellä silmäyksellä](chapter:shapes#kaikki-muodot-yhdellae-silmaeyksellae)
 
+### Miten saan kaksi yhteen ruuvattavaa osaa kohdakkain kiristettynä?
+
+Aseta molemmat osat työtasolle juuri siihen asentoon, jossa niiden pitää olla kiristettynä, merkit samassa linjassa ja päätypinnat vastakkain. Valitse molemmat osat ja suorita {{ui:inspector.matchThreads}} ominaisuuspaneelista, pikavalikosta tai komentohausta: layerling säätää toisen kierteen {{ui:prop.threadStartAngle}}-arvon niin, että kuormitetut kyljet kohtaavat välyksen poistuessa. Hienosäädä {{ui:prop.threadStartAngle}}-arvoa lyhyen koetulosteen jälkeen jäljelle jäävien asteiden verran, jos tulostetut pinnat tai elefantinjalka siirtävät pysähdyskohtaa hieman.
+
+Lisätietoja: [Kierteet 3D-tulostukseen](chapter:threads-and-mechanics#threads-for-3d-printing)
+
 ## Tulostaminen ja vienti
 
 ### STL, 3MF, OBJ vai STEP: minkä valitsen?

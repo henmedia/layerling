@@ -104,6 +104,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_import_mesh` | 삼각형 메시를 디자인으로 가져옵니다 |
 | `layerling_update_object` | 치수, 위치, 색상, 이름, 솔리드/구멍 전환, 텍스트의 글자 모서리 등 도형을 구성하는 모든 속성을 변경합니다; 개체 목록의 폴더 |
 | `layerling_align_objects` | 개체들을 서로 맞춥니다(정렬) |
+| `layerling_match_threads` | 맞물리는 두 나사(또는 나사가 포함된 그룹) 중 하나의 시작 각도를 설정해 현재 위치에서 두 부품이 단단히 맞물리도록 합니다 |
 | `layerling_scale_objects` | 개체 크기를 백분율로 한꺼번에 또는 각자 제자리에서 조절하거나 1:87 같은 모형 축척으로 맞춥니다 |
 | `layerling_lay_flat` | 개체의 한 면을 빌드 플레이트에 평평하게 놓습니다 |
 | `layerling_place_on_face` | C 키 기능처럼 다른 개체의 면(경사진 면 포함) 위에 개체를 올려놓습니다 |

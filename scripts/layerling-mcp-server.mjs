@@ -182,6 +182,8 @@ async function callTool(name, args) {
       return bridgeCommand("update_object", flatSettings(name, args, await kindForUnknownSettings(name, args)), 120000);
     case "layerling_align_objects":
       return bridgeCommand("align_objects", args, 30000);
+    case "layerling_match_threads":
+      return bridgeCommand("match_threads", args, 120000);
     case "layerling_scale_objects":
       return bridgeCommand("scale_objects", args, 30000);
     case "layerling_lay_flat":
