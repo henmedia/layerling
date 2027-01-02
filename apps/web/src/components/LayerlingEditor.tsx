@@ -8774,7 +8774,7 @@ export function LayerlingEditor({
     const write = () => {
       // Once it is stored there is nothing more to write, or leaving the page would always ask; one the browser refused stays due.
       const written = () => {
-        if (sketchDraftWriteRef.current === write && !hasUnstoredSketchDrafts()) sketchDraftWriteRef.current = null;
+        if (sketchDraftWriteRef.current === write && !hasUnstoredSketchDrafts(projectId)) sketchDraftWriteRef.current = null;
       };
       if (!sketchHasWork(sketchProfile)) {
         void deleteSketchDraft(projectId).then(written, written);

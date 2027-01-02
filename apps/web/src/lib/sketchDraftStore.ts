@@ -128,9 +128,9 @@ export function deferSketchDraftDeletion(id: string, upTo: number): void {
   trackDesignWrite(deferredDeleteUpTo, id, prev === undefined ? upTo : Math.max(prev, upTo));
 }
 
-/** Whether this page alone has the open sketch of a design. */
-export function hasUnstoredSketchDrafts(): boolean {
-  return unstored.size > 0;
+/** Whether this page alone has an unstored open sketch (of `id`, or of any design when omitted). */
+export function hasUnstoredSketchDrafts(id?: string): boolean {
+  return id === undefined ? unstored.size > 0 : unstored.has(id);
 }
 
 /** Whether an open sketch draft is currently being written to IndexedDB (so update reloads wait for it). */
