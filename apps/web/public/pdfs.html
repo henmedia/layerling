@@ -51,6 +51,20 @@
         --chip-bg: #282c35;
         --chip-ink: #f0a442;
       }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          color-scheme: dark;
+          --ink: #f3ece2;
+          --muted: #b7a690;
+          --ground: #18130e;
+          --card: #221b14;
+          --edge: #382d22;
+          --chip-bg: #2f251b;
+          --chip-ink: #f0a442;
+          --accent: #d97c0b;
+          --accent-ink: #18130e;
+        }
+      }
       * { box-sizing: border-box; }
       body {
         margin: 0;
@@ -191,7 +205,50 @@
     <main>
       <h1 id="h1">Printable PDF Guides & Cheat Sheets</h1>
       <p class="intro" id="intro">Every PDF is generated directly from layerling’s live code in your language. Save them for offline use, print the 2-page cheat sheets for your desk, or hand them out in classrooms and workshops.</p>
-      <div class="grid" id="grid"></div>
+      <div class="grid" id="grid">
+        <article class="pdf-card">
+          <span class="pdf-meta">2 pages · Desk card</span>
+          <h2>Shortcuts &amp; Mouse Cheat Sheet</h2>
+          <p>The essential keyboard shortcuts, mouse-wheel tricks and sketch keys on one double-sided sheet to keep beside your keyboard.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-cheatsheet.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">2 pages · Practice guide</span>
+          <h2>3D Printing &amp; Clearances Guide</h2>
+          <p>Built-in clearances for threads, hinges, dovetails, bearings and magnets, plus overhangs, teardrop holes and Print Check.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-3dprint.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">2–3 pages · 2D to 3D</span>
+          <h2>Sketch Mode Quick Guide</h2>
+          <p>Drawing tools, Bezier handles, construction lines, reference images, SVG import, Extrude / Revolve / Sweep and sketch shortcuts.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-sketch.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">2 pages · First part in 10 minutes</span>
+          <h2>Quick Start &amp; Classroom Guide</h2>
+          <p>Step-by-step introduction for beginners, schools and workshops: basic shapes, holes, grouping, aligning, STL/3MF export and Simple Mode.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-quickstart.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">3–4 pages · Caliper companion</span>
+          <h2>Hardware &amp; Standards Reference</h2>
+          <p>Built-in standard dimensions straight from the code: DIN screws &amp; washers, heat-set inserts, bearings, NEMA-17 steppers, ports and Gridfinity.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-hardware.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">~22 pages · Complete reference</span>
+          <h2>Tools, Settings &amp; Shortcuts</h2>
+          <p>All nine sections of Workspace settings, common property cards, 3D/view/sketch tools and every keyboard shortcut.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-tools.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+        <article class="pdf-card">
+          <span class="pdf-meta">~125 pages · Complete reference</span>
+          <h2>Shape Catalogue</h2>
+          <p>Every library shape with icon, defaults, value ranges, choices and hints — straight from the Properties panel.</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-shapes.pdf" target="_blank" rel="noopener noreferrer">Download PDF</a>
+        </article>
+      </div>
       <div class="foot-actions">
         <span id="badge">28 languages</span>
         <a href="/" id="openEditor">Open layerling</a>
@@ -212,6 +269,10 @@
           var norm = String(raw).trim().toLowerCase().replace(/_/g, "-");
           if (has(norm)) return norm;
           var parts = norm.split("-");
+          /* The spellings a browser uses for the languages kept apart by region, as in support.html. */
+          if (parts[0] === "no" || parts[0] === "nn") return "nb";
+          if (parts[0] === "zh") return /-(?:hant|tw|hk|mo)(?:-|$)/.test(norm) ? "zh-tw" : "zh-cn";
+          if (parts[0] === "pt") return parts[1] === "br" ? "pt-br" : "pt-pt";
           if (parts.length >= 2 && has(parts[0] + "-" + parts[1])) return parts[0] + "-" + parts[1];
           if (has(parts[0])) return parts[0];
           return null;
@@ -242,6 +303,8 @@
           document.documentElement.lang = safeLang;
           document.documentElement.dir = Object.prototype.hasOwnProperty.call(RTL, safeLang) ? "rtl" : "ltr";
           document.title = t.pageTitle;
+          var description = document.querySelector('meta[name="description"]');
+          if (description) description.setAttribute("content", t.metaDescription);
           document.getElementById("claim").textContent = t.claim;
           document.getElementById("h1").textContent = t.h1;
           document.getElementById("intro").textContent = t.intro;
@@ -282,6 +345,20 @@
         });
 
         render(pickLang());
+        var now = new Date();
+        var month = now.getMonth();
+        var day = now.getDate();
+        var seasonalLogo = (month === 11 && day === 31) || (month === 0 && day === 1)
+          ? "/assets/layerling/layerling-logo-newyear.svg"
+          : month === 11
+            ? "/assets/layerling/layerling-logo-xmas.svg"
+            : "";
+        if (seasonalLogo) {
+          var icon = document.querySelector('link[rel="icon"]');
+          if (icon) icon.setAttribute("href", seasonalLogo);
+          var logo = document.querySelector('header img[src="/assets/layerling/layerling-logo.svg"]');
+          if (logo) logo.setAttribute("src", seasonalLogo);
+        }
       })();
     </script>
   </body>

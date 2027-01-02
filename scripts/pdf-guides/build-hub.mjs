@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { escape } from "../catalogue-print/layout.mjs";
 import { readGuideUi, root } from "./load.mjs";
 
 const LANGUAGES = [
@@ -28,6 +29,16 @@ export function buildHubHtml() {
   }
   const en = dict.en;
   const langOptions = LANGUAGES.map(([code, name]) => `          <option value="${code}">${name}</option>`).join("\n");
+  // The English cards stand in the page itself: without JavaScript the downloads are still there.
+  const staticCards = CARD_ORDER.map((id) => {
+    const card = en.cards[id];
+    return `        <article class="pdf-card">
+          <span class="pdf-meta">${escape(card.meta)}</span>
+          <h2>${escape(card.title)}</h2>
+          <p>${escape(card.desc)}</p>
+          <a class="pdf-btn" href="https://layerling.com/downloads/layerling-${id}.pdf" target="_blank" rel="noopener noreferrer">${escape(en.download)}</a>
+        </article>`;
+  }).join("\n");
   const jsonBlob = JSON.stringify(dict).replace(/<\//g, "<\\/");
 
   return `<!doctype html>
@@ -82,6 +93,20 @@ export function buildHubHtml() {
         --edge: #313640;
         --chip-bg: #282c35;
         --chip-ink: #f0a442;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme]) {
+          color-scheme: dark;
+          --ink: #f3ece2;
+          --muted: #b7a690;
+          --ground: #18130e;
+          --card: #221b14;
+          --edge: #382d22;
+          --chip-bg: #2f251b;
+          --chip-ink: #f0a442;
+          --accent: #d97c0b;
+          --accent-ink: #18130e;
+        }
       }
       * { box-sizing: border-box; }
       body {
@@ -196,7 +221,9 @@ ${langOptions}
     <main>
       <h1 id="h1">${en.h1}</h1>
       <p class="intro" id="intro">${en.intro}</p>
-      <div class="grid" id="grid"></div>
+      <div class="grid" id="grid">
+${staticCards}
+      </div>
       <div class="foot-actions">
         <span id="badge">${en.badgeAllLangs}</span>
         <a href="/" id="openEditor">${en.openEditor}</a>
@@ -217,6 +244,10 @@ ${langOptions}
           var norm = String(raw).trim().toLowerCase().replace(/_/g, "-");
           if (has(norm)) return norm;
           var parts = norm.split("-");
+          /* The spellings a browser uses for the languages kept apart by region, as in support.html. */
+          if (parts[0] === "no" || parts[0] === "nn") return "nb";
+          if (parts[0] === "zh") return /-(?:hant|tw|hk|mo)(?:-|$)/.test(norm) ? "zh-tw" : "zh-cn";
+          if (parts[0] === "pt") return parts[1] === "br" ? "pt-br" : "pt-pt";
           if (parts.length >= 2 && has(parts[0] + "-" + parts[1])) return parts[0] + "-" + parts[1];
           if (has(parts[0])) return parts[0];
           return null;
@@ -247,6 +278,8 @@ ${langOptions}
           document.documentElement.lang = safeLang;
           document.documentElement.dir = Object.prototype.hasOwnProperty.call(RTL, safeLang) ? "rtl" : "ltr";
           document.title = t.pageTitle;
+          var description = document.querySelector('meta[name="description"]');
+          if (description) description.setAttribute("content", t.metaDescription);
           document.getElementById("claim").textContent = t.claim;
           document.getElementById("h1").textContent = t.h1;
           document.getElementById("intro").textContent = t.intro;
@@ -287,6 +320,20 @@ ${langOptions}
         });
 
         render(pickLang());
+        var now = new Date();
+        var month = now.getMonth();
+        var day = now.getDate();
+        var seasonalLogo = (month === 11 && day === 31) || (month === 0 && day === 1)
+          ? "/assets/layerling/layerling-logo-newyear.svg"
+          : month === 11
+            ? "/assets/layerling/layerling-logo-xmas.svg"
+            : "";
+        if (seasonalLogo) {
+          var icon = document.querySelector('link[rel="icon"]');
+          if (icon) icon.setAttribute("href", seasonalLogo);
+          var logo = document.querySelector('header img[src="/assets/layerling/layerling-logo.svg"]');
+          if (logo) logo.setAttribute("src", seasonalLogo);
+        }
       })();
     </script>
   </body>
