@@ -772,7 +772,7 @@ Lagi: [Menggunakan layerling di sekolah dan bilik darjah](chapter:offline-and-in
 
 ### Bagaimanakah cara melaporkan pepijat atau membuat permintaan?
 
-{{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi dan pelayar; tiada maklumat peribadi di dalamnya. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
+{{ui:editor.bugReport}} di bahagian footer menyimpan fail ZIP bersama reka bentuk serta teks ringkas mengenai versi, alamat web dan pelayar; tiada maklumat peribadi di dalamnya, kecuali alamat web jika anda menjalankan salinan anda sendiri. Lampirkannya di forum atau dalam perbincangan di GitHub. Soalan dan cadangan amat dialu-alukan di kedua-duanya.
 
 Lagi: [Melaporkan pepijat](chapter:files-and-saving#reporting-a-bug) dan [Bantuan dan maklum balas](chapter:offline-and-install#help-and-feedback)
 

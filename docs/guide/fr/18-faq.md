@@ -772,7 +772,7 @@ Pour en savoir plus : [Utiliser layerling à l'école et en classe](chapter:offl
 
 ### Comment signaler un bug ou demander quelque chose ?
 
-{{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version et le navigateur ; il ne contient rien de personnel. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
+{{ui:editor.bugReport}}, dans le pied de page, enregistre un ZIP contenant le design et un court texte sur la version, l'adresse web et le navigateur ; il ne contient rien de personnel, hormis l'adresse web si vous utilisez votre propre copie. Joignez-le sur le forum ou dans les discussions sur GitHub. Les questions et les souhaits sont les bienvenus aux deux endroits.
 
 Pour en savoir plus : [Signaler un bug](chapter:files-and-saving#signaler-un-bug) et [Aide et commentaires](chapter:offline-and-install#aide-et-commentaires)
 

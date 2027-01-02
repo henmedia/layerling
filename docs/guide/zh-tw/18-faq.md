@@ -772,7 +772,7 @@ layerling 是採用 AGPL-3.0 授權的自由軟體，不需要帳號。這項授
 
 ### 怎樣回報錯誤或提出需求？
 
-頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本與瀏覽器的簡短文字；其中沒有任何個人資料。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
+頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本、網址與瀏覽器的簡短文字；其中沒有個人資料，但如果你使用的是自己的副本，報告中會包含其網址。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
 
 更多：[回報問題](chapter:files-and-saving#reporting-a-bug)和[說明與回饋](chapter:offline-and-install#help-and-feedback)
 

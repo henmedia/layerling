@@ -772,7 +772,7 @@ Daha fazla bilgi: [layerling'i okullarda ve sınıflarda kullanma](chapter:offli
 
 ### Nasıl hata bildiririm veya bir şey talep ederim?
 
-Alt bilgideki {{ui:editor.bugReport}}, tasarımı ve sürüm ile tarayıcı hakkında kısa bir metni içeren bir ZIP dosyası kaydeder; içinde kişisel hiçbir bilgi yoktur. Bunu forumda veya GitHub üzerindeki tartışmalarda ekleyin. Her ikisinde de sorular ve istekler memnuniyetle karşılanır.
+Alt bilgideki {{ui:editor.bugReport}}, tasarımı ve sürüm, web adresi ile tarayıcı hakkında kısa bir metni içeren bir ZIP dosyası kaydeder; kendi kopyanızı kullanıyorsanız onun web adresi dışında içinde kişisel hiçbir bilgi yoktur. Bunu forumda veya GitHub üzerindeki tartışmalarda ekleyin. Her ikisinde de sorular ve istekler memnuniyetle karşılanır.
 
 Daha fazla bilgi: [Hata bildirme](chapter:files-and-saving#reporting-a-bug) ve [Yardım ve geri bildirim](chapter:offline-and-install#help-and-feedback)
 

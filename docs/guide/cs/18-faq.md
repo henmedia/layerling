@@ -772,7 +772,7 @@ Více: [Použití layerlingu ve školách a ve výuce](chapter:offline-and-insta
 
 ### Jak nahlásím chybu nebo o něco požádám?
 
-{{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi a prohlížeči; nic osobního v něm není. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
+{{ui:editor.bugReport}} v zápatí uloží ZIP s návrhem a krátkým textem o verzi, webové adrese a prohlížeči; nic osobního v něm není, u vlastní kopie je v něm však její webová adresa. Přiložte ho na fóru nebo v diskusích na GitHubu. Dotazy i přání jsou vítány na obou místech.
 
 Více: [Hlášení chyby](chapter:files-and-saving#hlaseni-chyby) a [Pomoc a zpětná vazba](chapter:offline-and-install#pomoc-a-zpetna-vazba)
 

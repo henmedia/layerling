@@ -772,7 +772,7 @@ Mer: [Bruke layerling i skolen og i klasserommet](chapter:offline-and-install#us
 
 ### Hvordan melder jeg inn en feil eller kommer med et ønske?
 
-Knappen {{ui:editor.bugReport}} i bunnteksten lagrer en ZIP-fil med designet og en kort tekst om versjon og nettleser; det ligger ingenting personlig i den. Legg den ved i forumet eller i diskusjonene på GitHub. Spørsmål og ønsker er velkomne begge steder.
+Knappen {{ui:editor.bugReport}} i bunnteksten lagrer en ZIP-fil med designet og en kort tekst om versjon, nettadresse og nettleser; det ligger ingenting personlig i den, bortsett fra nettadressen hvis du kjører din egen kopi. Legg den ved i forumet eller i diskusjonene på GitHub. Spørsmål og ønsker er velkomne begge steder.
 
 Mer: [Melde inn en feil](chapter:files-and-saving#reporting-a-bug) og [Hjelp og tilbakemelding](chapter:offline-and-install#help-and-feedback)
 

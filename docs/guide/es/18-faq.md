@@ -772,7 +772,7 @@ Más información: [Usar layerling en colegios y clases](chapter:offline-and-ins
 
 ### ¿Cómo informo de un error o pido algo?
 
-{{ui:editor.bugReport}}, en la barra inferior, guarda un ZIP con el diseño y un breve texto sobre la versión y el navegador; no contiene nada personal. Adjúntalo en el foro o en las discusiones de GitHub. En ambos sitios son bienvenidas las preguntas y las peticiones.
+{{ui:editor.bugReport}}, en la barra inferior, guarda un ZIP con el diseño y un breve texto sobre la versión, la dirección web y el navegador; no contiene nada personal, salvo la dirección web si usas tu propia copia. Adjúntalo en el foro o en las discusiones de GitHub. En ambos sitios son bienvenidas las preguntas y las peticiones.
 
 Más información: [Informar de un error](chapter:files-and-saving#informar-de-un-error) y [Ayuda y comentarios](chapter:offline-and-install#ayuda-y-comentarios)
 

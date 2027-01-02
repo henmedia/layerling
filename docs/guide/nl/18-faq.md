@@ -772,7 +772,7 @@ Meer: [layerling gebruiken op school en in de klas](chapter:offline-and-install#
 
 ### Hoe meld ik een fout of vraag ik om iets?
 
-{{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie en de browser; er staat niets persoonlijks in. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
+{{ui:editor.bugReport}} in de voettekst slaat een ZIP-bestand op met het ontwerp en een korte tekst over de versie, het webadres en de browser; er staat niets persoonlijks in, behalve het webadres als je een eigen kopie draait. Voeg het toe op het forum of in de discussies op GitHub. Vragen en wensen zijn op beide plekken welkom.
 
 Meer: [Een fout melden](chapter:files-and-saving#een-fout-melden) en [Hulp en feedback](chapter:offline-and-install#hulp-en-feedback)
 

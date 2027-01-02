@@ -210,9 +210,9 @@ For et lite nett med runde flater, opptil 4000 trekanter, gjør kantverktøyene 
 
 ## Rapportere en feil
 
-= Lagrer designet og tekniske detaljer (versjon, nettleser, skjermstørrelse, siste meldinger og feil) som en ZIP-fil til å legge ved i forumet eller på GitHub.
+= Lagrer designet og tekniske detaljer (versjon, nettadresse, nettleser, skjermstørrelse, siste meldinger og feil) som en ZIP-fil til å legge ved i forumet eller på GitHub.
 
-Hvis layerling gjør noe uventet, kan du lagre en {{ui:editor.bugReport}}: lenken ligger i bunnteksten nederst. Det er en ZIP-fil, fordi GitHub og mange forum avviser en ren .lyl-fil: inni ligger designet ditt som en .lyl-fil og en kort tekstfil med versjon, nettleser, skjermstørrelse, de siste meldingene og eventuelle feil. Startsiden åpner ZIP-filen som en sikkerhetskopi, eller så pakker du den ut og åpner .lyl-filen. Ingenting personlig ligger i den. Legg filen ved innlegget ditt i forumet eller på GitHub, slik at problemet kan følges med nøyaktig ditt design.
+Hvis layerling gjør noe uventet, kan du lagre en {{ui:editor.bugReport}}: lenken ligger i bunnteksten nederst. Det er en ZIP-fil, fordi GitHub og mange forum avviser en ren .lyl-fil: inni ligger designet ditt som en .lyl-fil og en kort tekstfil med versjon, nettadressen du bruker layerling på, nettleser, skjermstørrelse, de siste meldingene og eventuelle feil. Startsiden åpner ZIP-filen som en sikkerhetskopi, eller så pakker du den ut og åpner .lyl-filen. Ingenting personlig ligger i den, men hvis du kjører din egen kopi av layerling, står nettadressen dens i rapporten. Legg filen ved innlegget ditt i forumet eller på GitHub, slik at problemet kan følges med nøyaktig ditt design.
 
 Hvis layerling stopper med en feil, vises et vindu med feilmeldingen i stedet for en tom side. Derfra kan du lagre tilstanden av designet som sist ble lagret i nettleseren som en .lyl-fil, gå tilbake til oversikten eller starte et nytt design. Feilmeldingen fra vinduet og den lagrede filen hjelper når du melder fra om feilen.
 

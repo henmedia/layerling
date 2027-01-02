@@ -772,7 +772,7 @@ Bővebben: [A layerling használata iskolákban és tanórákon](chapter:offline
 
 ### Hogyan jelenthetek hibát, vagy kérhetek valamit?
 
-A láblécben lévő {{ui:editor.bugReport}} egy ZIP-et ment a tervvel és egy rövid szöveggel a verzióról és a böngészőről; személyes adat nincs benne. Csatold a fórumon vagy a GitHub beszélgetéseiben. Mindkét helyen szívesen látják a kérdéseket és kéréseket.
+A láblécben lévő {{ui:editor.bugReport}} egy ZIP-et ment a tervvel és egy rövid szöveggel a verzióról, a webcímről és a böngészőről; személyes adat nincs benne, de saját példány esetén annak a webcíme szerepel benne. Csatold a fórumon vagy a GitHub beszélgetéseiben. Mindkét helyen szívesen látják a kérdéseket és kéréseket.
 
 Bővebben: [Hiba jelentése](chapter:files-and-saving#hiba-jelentese) és [Segítség és visszajelzés](chapter:offline-and-install#segitseg-es-visszajelzes)
 

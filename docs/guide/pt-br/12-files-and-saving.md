@@ -210,9 +210,9 @@ Para uma malha pequena com faces redondas, até 4.000 triângulos, as ferramenta
 
 ## Relatando um erro
 
-= Salva o projeto e os dados técnicos (versão, navegador, tamanho da tela, mensagens recentes e erros) em um arquivo ZIP para anexar no fórum ou no GitHub.
+= Salva o projeto e os dados técnicos (versão, endereço web, navegador, tamanho da tela, mensagens recentes e erros) em um arquivo ZIP para anexar no fórum ou no GitHub.
 
-Se o layerling fizer algo inesperado, salve um arquivo com {{ui:editor.bugReport}}: o link fica no rodapé embaixo. É um arquivo ZIP, porque o GitHub e muitos fóruns recusam um .lyl avulso: dentro estão o seu projeto em .lyl e um arquivo de texto curto com a versão, o navegador, o tamanho da tela, as últimas mensagens e quaisquer erros. A página inicial abre o ZIP como um backup, ou você o descompacta e abre o .lyl. Não há nada pessoal nele. Anexe o arquivo à sua postagem no fórum ou no GitHub, para que o problema possa ser acompanhado exatamente com o seu projeto.
+Se o layerling fizer algo inesperado, salve um arquivo com {{ui:editor.bugReport}}: o link fica no rodapé embaixo. É um arquivo ZIP, porque o GitHub e muitos fóruns recusam um .lyl avulso: dentro estão o seu projeto em .lyl e um arquivo de texto curto com a versão, o endereço web em que você usa o layerling, o navegador, o tamanho da tela, as últimas mensagens e quaisquer erros. A página inicial abre o ZIP como um backup, ou você o descompacta e abre o .lyl. Não há nada pessoal nele, mas se você usa uma cópia própria do layerling, o endereço web dela aparece no relato. Anexe o arquivo à sua postagem no fórum ou no GitHub, para que o problema possa ser acompanhado exatamente com o seu projeto.
 
 Se o layerling parar com um erro, uma janela com a mensagem de erro aparece no lugar de uma página em branco. A partir dela, você pode salvar o último estado do projeto guardado no navegador como um arquivo .lyl, voltar para a visão geral ou começar um novo projeto. A mensagem de erro da janela e o arquivo salvo ajudam quando você relata o problema.
 

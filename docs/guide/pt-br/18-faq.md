@@ -772,7 +772,7 @@ Saiba mais: [Usando o layerling em escolas e turmas](chapter:offline-and-install
 
 ### Como relato um erro ou peço alguma coisa?
 
-{{ui:editor.bugReport}}, no rodapé, salva um ZIP com o projeto e um texto curto sobre a versão e o navegador; não há nada pessoal nele. Anexe-o no fórum ou nas discussões do GitHub. Perguntas e pedidos são bem-vindos nos dois lugares.
+{{ui:editor.bugReport}}, no rodapé, salva um ZIP com o projeto e um texto curto sobre a versão, o endereço web e o navegador; não há nada pessoal nele, exceto o endereço web se você usa uma cópia própria. Anexe-o no fórum ou nas discussões do GitHub. Perguntas e pedidos são bem-vindos nos dois lugares.
 
 Saiba mais: [Relatando um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#ajuda-e-feedback)
 

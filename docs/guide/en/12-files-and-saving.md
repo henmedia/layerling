@@ -210,9 +210,9 @@ For a small mesh with round faces, up to 4,000 triangles, the edge tools do this
 
 ## Reporting a bug
 
-= Saves the design and technical details (version, browser, screen size, recent messages and errors) as a ZIP file to attach in the forum or on GitHub.
+= Saves the design and technical details (version, web address, browser, screen size, recent messages and errors) as a ZIP file to attach in the forum or on GitHub.
 
-If layerling does something unexpected, save a {{ui:editor.bugReport}}: the link sits in the footer at the bottom. It is a ZIP file, because GitHub and many forums refuse a bare .lyl: inside are your design as a .lyl and a short text file with the version, browser, screen size, the last messages and any errors. The start page opens the ZIP like a backup, or you unpack it and open the .lyl. Nothing personal is in it. Attach the file to your post in the forum or on GitHub, so the problem can be followed with exactly your design.
+If layerling does something unexpected, save a {{ui:editor.bugReport}}: the link sits in the footer at the bottom. It is a ZIP file, because GitHub and many forums refuse a bare .lyl: inside are your design as a .lyl and a short text file with the version, the web address you use layerling at, browser, screen size, the last messages and any errors. The start page opens the ZIP like a backup, or you unpack it and open the .lyl. Nothing personal is in it, though if you run your own copy of layerling its web address is in the report. Attach the file to your post in the forum or on GitHub, so the problem can be followed with exactly your design.
 
 If layerling stops with an error, a window with the error message shows instead of a blank page. From it you can save the state of the design last stored in the browser as a .lyl file, go back to the overview, or start a new design. The error message from the window and the saved file help when you report it.
 

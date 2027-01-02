@@ -772,7 +772,7 @@ Mehr dazu: [layerling in Schule und Unterricht](chapter:offline-and-install#laye
 
 ### Wie melde ich einen Fehler oder wünsche mir etwas?
 
-{{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version und Browser; Persönliches steht nicht darin. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
+{{ui:editor.bugReport}} in der Fußzeile speichert eine ZIP-Datei mit dem Entwurf und einem kurzen Text zu Version, Webadresse und Browser; Persönliches steht nicht darin, bei einer eigenen Kopie allerdings deren Webadresse. Hänge sie im Forum oder in den Diskussionen auf GitHub an. Fragen und Wünsche sind an beiden Orten willkommen.
 
 Mehr dazu: [Einen Fehler melden](chapter:files-and-saving#einen-fehler-melden) und [Hilfe und Rückmeldung](chapter:offline-and-install#hilfe-und-rueckmeldung)
 

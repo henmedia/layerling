@@ -772,7 +772,7 @@ Več: [Uporaba programa layerling v šolah in pri pouku](chapter:offline-and-ins
 
 ### Kako prijavim napako ali kaj predlagam?
 
-{{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici in brskalniku; osebnih podatkov v njej ni. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
+{{ui:editor.bugReport}} v nogi strani shrani datoteko ZIP z načrtom in kratkim besedilom o različici, spletnem naslovu in brskalniku; osebnih podatkov v njej ni, pri lastni kopiji pa je v njem njen spletni naslov. Priloži jo na forumu ali v razpravah na GitHubu. Vprašanja in želje so dobrodošli na obeh mestih.
 
 Več: [Poročilo o napaki](chapter:files-and-saving#porocilo-o-napaki) in [Pomoč in povratne informacije](chapter:offline-and-install#pomoc-in-povratne-informacije)
 

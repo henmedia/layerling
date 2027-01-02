@@ -210,9 +210,9 @@ Con una malla pequeña con caras redondas, de hasta 4000 triángulos, las herram
 
 ## Informar de un error
 
-= Guarda el diseño y los datos técnicos (versión, navegador, tamaño de pantalla, últimos mensajes y errores) en un archivo ZIP para adjuntarlo en el foro o en GitHub.
+= Guarda el diseño y los datos técnicos (versión, dirección web, navegador, tamaño de pantalla, últimos mensajes y errores) en un archivo ZIP para adjuntarlo en el foro o en GitHub.
 
-Si layerling hace algo inesperado, guarda un {{ui:editor.bugReport}}: el enlace está abajo, en el pie de página. Es un archivo ZIP, porque GitHub y muchos foros rechazan un .lyl suelto: dentro van tu diseño como .lyl y un breve archivo de texto con la versión, el navegador, el tamaño de pantalla, los últimos mensajes y los errores que haya habido. La página de inicio abre el ZIP como una copia de seguridad, o puedes descomprimirlo y abrir el .lyl. No contiene nada personal. Adjunta el archivo a tu mensaje en el foro o en GitHub, para que se pueda reproducir el problema exactamente con tu diseño.
+Si layerling hace algo inesperado, guarda un {{ui:editor.bugReport}}: el enlace está abajo, en el pie de página. Es un archivo ZIP, porque GitHub y muchos foros rechazan un .lyl suelto: dentro van tu diseño como .lyl y un breve archivo de texto con la versión, la dirección web desde la que usas layerling, el navegador, el tamaño de pantalla, los últimos mensajes y los errores que haya habido. La página de inicio abre el ZIP como una copia de seguridad, o puedes descomprimirlo y abrir el .lyl. No contiene nada personal, aunque si usas tu propia copia de layerling, su dirección web aparece en el informe. Adjunta el archivo a tu mensaje en el foro o en GitHub, para que se pueda reproducir el problema exactamente con tu diseño.
 
 Si layerling se detiene por un error, en lugar de una página en blanco aparece una ventana con el mensaje de error. Desde ella puedes guardar como archivo .lyl el último estado del diseño guardado en el navegador, volver a la página de inicio o empezar un diseño nuevo. El mensaje de error de la ventana y el archivo guardado te ayudarán cuando informes del fallo.
 

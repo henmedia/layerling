@@ -772,7 +772,7 @@ Mai mult: [Folosirea layerling în școli și la clasă](chapter:offline-and-ins
 
 ### Cum raportez o eroare sau cer o funcție?
 
-{{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune și browser; nu conține nimic personal. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
+{{ui:editor.bugReport}} din subsol salvează un ZIP cu proiectul și un scurt text despre versiune, adresa web și browser; nu conține nimic personal, cu excepția adresei web dacă rulezi propria ta copie. Atașează-l pe forum sau în discuțiile de pe GitHub. Întrebările și dorințele sunt binevenite în ambele locuri.
 
 Mai mult: [Raportarea unei erori](chapter:files-and-saving#reporting-a-bug) și [Ajutor și feedback](chapter:offline-and-install#help-and-feedback)
 

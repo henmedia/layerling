@@ -772,7 +772,7 @@ More: [Using layerling in schools and classes](chapter:offline-and-install#using
 
 ### How do I report a bug or ask for something?
 
-{{ui:editor.bugReport}} in the footer saves a ZIP with the design and a short text about version and browser; nothing personal is in it. Attach it in the forum or in the discussions on GitHub. Questions and wishes are welcome in both.
+{{ui:editor.bugReport}} in the footer saves a ZIP with the design and a short text about version, web address and browser; nothing personal is in it, except the web address if you run your own copy. Attach it in the forum or in the discussions on GitHub. Questions and wishes are welcome in both.
 
 More: [Reporting a bug](chapter:files-and-saving#reporting-a-bug) and [Help and feedback](chapter:offline-and-install#help-and-feedback)
 

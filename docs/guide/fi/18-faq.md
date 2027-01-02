@@ -772,7 +772,7 @@ Lisätietoja: [layerlingin käyttö kouluissa ja oppitunneilla](chapter:offline-
 
 ### Miten ilmoitan virheestä tai esitän toiveen?
 
-Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta ja selaimesta; mitään henkilökohtaista ei ole mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
+Alatunnisteen toiminto {{ui:editor.bugReport}} tallentaa ZIP-tiedoston, joka sisältää suunnitelman sekä lyhyen tekstin versiosta, verkko-osoitteesta ja selaimesta; mitään henkilökohtaista ei ole mukana, mutta oman kopion kohdalla sen verkko-osoite on mukana. Liitä se viestiin foorumilla tai GitHub-keskusteluissa. Kysymykset ja toiveet ovat tervetulleita molemmissa.
 
 Lisätietoja: [Virheestä ilmoittaminen](chapter:files-and-saving#reporting-a-bug) ja [Ohje ja palaute](chapter:offline-and-install#help-and-feedback)
 

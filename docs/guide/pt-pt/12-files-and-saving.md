@@ -210,9 +210,9 @@ Para uma malha pequena com faces redondas, até 4000 triângulos, as ferramentas
 
 ## Reportar um erro
 
-= Guarda o projeto e os dados técnicos (versão, navegador, tamanho do ecrã, mensagens recentes e erros) num ficheiro ZIP para anexar no fórum ou no GitHub.
+= Guarda o projeto e os dados técnicos (versão, endereço web, navegador, tamanho do ecrã, mensagens recentes e erros) num ficheiro ZIP para anexar no fórum ou no GitHub.
 
-Se o layerling fizer algo inesperado, guarda um {{ui:editor.bugReport}}: a ligação encontra-se no rodapé em baixo. É um ficheiro ZIP, porque o GitHub e muitos fóruns recusam um .lyl simples: lá dentro estão o teu projeto como .lyl e um pequeno ficheiro de texto com a versão, o navegador, o tamanho do ecrã, as últimas mensagens e eventuais erros. A página inicial abre o ZIP como uma cópia de segurança, ou podes descompactá-lo e abrir o .lyl. Não contém nada pessoal. Anexa o ficheiro à tua publicação no fórum ou no GitHub, para que o problema possa ser acompanhado exatamente com o teu projeto.
+Se o layerling fizer algo inesperado, guarda um {{ui:editor.bugReport}}: a ligação encontra-se no rodapé em baixo. É um ficheiro ZIP, porque o GitHub e muitos fóruns recusam um .lyl simples: lá dentro estão o teu projeto como .lyl e um pequeno ficheiro de texto com a versão, o endereço web onde usas o layerling, o navegador, o tamanho do ecrã, as últimas mensagens e eventuais erros. A página inicial abre o ZIP como uma cópia de segurança, ou podes descompactá-lo e abrir o .lyl. Não contém nada pessoal, embora, se usares a tua própria cópia do layerling, o endereço web dela apareça no relatório. Anexa o ficheiro à tua publicação no fórum ou no GitHub, para que o problema possa ser acompanhado exatamente com o teu projeto.
 
 Se o layerling parar com um erro, é mostrada uma janela com a mensagem de erro em vez de uma página em branco. A partir dela podes guardar o último estado do projeto armazenado no navegador como um ficheiro .lyl, voltar à vista geral ou iniciar um novo projeto. A mensagem de erro da janela e o ficheiro guardado ajudam quando o reportares.
 

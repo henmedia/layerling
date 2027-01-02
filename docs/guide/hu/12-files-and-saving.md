@@ -210,9 +210,9 @@ Kerek lapokat tartalmazó kis hálónál, legfeljebb 4000 háromszögig, az éls
 
 ## Hiba jelentése
 
-= ZIP-fájlba menti a tervet és a technikai adatokat (verzió, böngésző, képernyőméret, legutóbbi üzenetek és hibák) a fórumhoz vagy a GitHubhoz való csatoláshoz.
+= ZIP-fájlba menti a tervet és a technikai adatokat (verzió, webcím, böngésző, képernyőméret, legutóbbi üzenetek és hibák) a fórumhoz vagy a GitHubhoz való csatoláshoz.
 
-Ha a layerling valami váratlant csinál, ments egy {{ui:editor.bugReport}} fájlt: a link alul, a láblécben van. ZIP-fájl, mert a GitHub és sok fórum elutasítja a puszta .lyl fájlt: benne van a terved .lyl-ként és egy rövid szövegfájl a verzióval, a böngészővel, a képernyőmérettel, az utolsó üzenetekkel és az esetleges hibákkal. A kezdőlap úgy nyitja meg a ZIP-et, mint egy biztonsági mentést, vagy kicsomagolod, és megnyitod a .lyl-t. Nincs benne semmi személyes. Csatold a fájlt a fórumban vagy a GitHubon írt bejegyzésedhez, hogy a hibát pontosan a te terveddel lehessen követni.
+Ha a layerling valami váratlant csinál, ments egy {{ui:editor.bugReport}} fájlt: a link alul, a láblécben van. ZIP-fájl, mert a GitHub és sok fórum elutasítja a puszta .lyl fájlt: benne van a terved .lyl-ként és egy rövid szövegfájl a verzióval, a webcímmel, ahol a layerlinget használod, a böngészővel, a képernyőmérettel, az utolsó üzenetekkel és az esetleges hibákkal. A kezdőlap úgy nyitja meg a ZIP-et, mint egy biztonsági mentést, vagy kicsomagolod, és megnyitod a .lyl-t. Nincs benne semmi személyes, bár ha saját layerling-példányt használsz, annak a webcíme szerepel a jelentésben. Csatold a fájlt a fórumban vagy a GitHubon írt bejegyzésedhez, hogy a hibát pontosan a te terveddel lehessen követni.
 
 Ha a layerling hibával leáll, üres oldal helyett egy ablak jelenik meg a hibaüzenettel. Innen elmentheted .lyl fájlként a terv utoljára a böngészőben tárolt állapotát, visszamehetsz az áttekintéshez, vagy új tervet kezdhetsz. Az ablakban lévő hibaüzenet és a mentett fájl segít, amikor jelented.
 

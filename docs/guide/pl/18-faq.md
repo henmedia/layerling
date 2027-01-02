@@ -772,7 +772,7 @@ Więcej: [layerling w szkołach i na zajęciach](chapter:offline-and-install#usi
 
 ### Jak zgłosić błąd albo o coś poprosić?
 
-{{ui:editor.bugReport}} w stopce zapisuje plik ZIP z projektem i krótkim tekstem o wersji i przeglądarce; nie ma w nim nic osobistego. Dołącz go na forum albo w dyskusjach na GitHubie. Pytania i życzenia są mile widziane w obu miejscach.
+{{ui:editor.bugReport}} w stopce zapisuje plik ZIP z projektem i krótkim tekstem o wersji, adresie strony i przeglądarce; nie ma w nim nic osobistego, poza adresem strony, jeśli korzystasz z własnej kopii. Dołącz go na forum albo w dyskusjach na GitHubie. Pytania i życzenia są mile widziane w obu miejscach.
 
 Więcej: [Zgłaszanie błędu](chapter:files-and-saving#zglaszanie-bledu) i [Pomoc i opinie](chapter:offline-and-install#pomoc-i-opinie)
 

@@ -772,7 +772,7 @@ Mere: [Brug af layerling på skoler og i undervisningen](chapter:offline-and-ins
 
 ### Hvordan rapporterer jeg en fejl eller ønsker mig noget?
 
-{{ui:editor.bugReport}} i sidefoden gemmer en ZIP-fil med designet og en kort tekst om version og browser; der er intet personligt i den. Vedhæft den i forummet eller i diskussionerne på GitHub. Spørgsmål og ønsker er velkomne begge steder.
+{{ui:editor.bugReport}} i sidefoden gemmer en ZIP-fil med designet og en kort tekst om version, webadresse og browser; der er intet personligt i den, dog står webadressen der, hvis du kører din egen kopi. Vedhæft den i forummet eller i diskussionerne på GitHub. Spørgsmål og ønsker er velkomne begge steder.
 
 Mere: [Fejlrapportering](chapter:files-and-saving#fejlrapportering) og [Hjælp og feedback](chapter:offline-and-install#hj-lp-og-feedback)
 

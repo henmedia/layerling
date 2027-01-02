@@ -772,7 +772,7 @@ layerling은 계정 없이 사용할 수 있는 AGPL-3.0 라이선스 기반의 
 
 ### 버그를 신고하거나 기능을 요청하려면 어떻게 하나요?
 
-바닥글의 {{ui:editor.bugReport}} 버튼을 누르면 현재 디자인과 버전 및 브라우저에 대한 짧은 텍스트가 담긴 ZIP 파일이 저장되며, 개인 정보는 포함되지 않습니다. 이 파일을 포럼이나 GitHub의 Discussions에 첨부해 올려 주세요. 질문과 요청 모두 언제든 환영합니다.
+바닥글의 {{ui:editor.bugReport}} 버튼을 누르면 현재 디자인과 버전, 웹 주소 및 브라우저에 대한 짧은 텍스트가 담긴 ZIP 파일이 저장됩니다. 개인 정보는 포함되지 않지만 직접 호스팅한 사본을 사용하는 경우 해당 웹 주소가 포함됩니다. 이 파일을 포럼이나 GitHub의 Discussions에 첨부해 올려 주세요. 질문과 요청 모두 언제든 환영합니다.
 
 자세히 보기: [버그 리포트](chapter:files-and-saving#reporting-a-bug) 및 [도움말 및 피드백](chapter:offline-and-install#help-and-feedback)
 

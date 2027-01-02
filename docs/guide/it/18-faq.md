@@ -772,7 +772,7 @@ Per saperne di più: [Usare layerling a scuola e in classe](chapter:offline-and-
 
 ### Come segnalo un problema o chiedo qualcosa?
 
-{{ui:editor.bugReport}}, nella barra in basso, salva uno ZIP con il progetto e un breve testo su versione e browser; non contiene nulla di personale. Allegalo nel forum o nelle discussioni su GitHub. Domande e richieste sono benvenute in entrambi i posti.
+{{ui:editor.bugReport}}, nella barra in basso, salva uno ZIP con il progetto e un breve testo su versione, indirizzo web e browser; non contiene nulla di personale, salvo l'indirizzo web se usi una tua copia. Allegalo nel forum o nelle discussioni su GitHub. Domande e richieste sono benvenute in entrambi i posti.
 
 Per saperne di più: [Segnalare un problema](chapter:files-and-saving#segnalare-un-problema) e [Aiuto e commenti](chapter:offline-and-install#aiuto-e-commenti)
 

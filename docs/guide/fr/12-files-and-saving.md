@@ -210,9 +210,9 @@ Pour un petit maillage avec des faces rondes, jusqu'à 4 000 triangles, les outi
 
 ## Signaler un bug
 
-= Enregistre le design et les informations techniques (version, navigateur, taille d'écran, derniers messages et erreurs) dans un fichier ZIP à joindre sur le forum ou sur GitHub.
+= Enregistre le design et les informations techniques (version, adresse web, navigateur, taille d'écran, derniers messages et erreurs) dans un fichier ZIP à joindre sur le forum ou sur GitHub.
 
-Si layerling fait quelque chose d'inattendu, enregistrez un {{ui:editor.bugReport}} : le lien se trouve dans le pied de page en bas. Il s'agit d'un fichier ZIP, car GitHub et de nombreux forums refusent un simple .lyl : à l'intérieur se trouvent votre design au format .lyl et un court fichier texte avec la version, le navigateur, la taille de l'écran, les derniers messages et les éventuelles erreurs. La page d'accueil ouvre le ZIP comme une sauvegarde, ou vous le décompressez et ouvrez le .lyl. Il n'y a rien de personnel dedans. Joignez le fichier à votre message sur le forum ou sur GitHub, afin que le problème puisse être suivi exactement avec votre design.
+Si layerling fait quelque chose d'inattendu, enregistrez un {{ui:editor.bugReport}} : le lien se trouve dans le pied de page en bas. Il s'agit d'un fichier ZIP, car GitHub et de nombreux forums refusent un simple .lyl : à l'intérieur se trouvent votre design au format .lyl et un court fichier texte avec la version, l'adresse web où vous utilisez layerling, le navigateur, la taille de l'écran, les derniers messages et les éventuelles erreurs. La page d'accueil ouvre le ZIP comme une sauvegarde, ou vous le décompressez et ouvrez le .lyl. Il n'y a rien de personnel dedans, mais si vous utilisez votre propre copie de layerling, son adresse web figure dans le rapport. Joignez le fichier à votre message sur le forum ou sur GitHub, afin que le problème puisse être suivi exactement avec votre design.
 
 Si layerling s'arrête avec une erreur, une fenêtre avec le message d'erreur s'affiche à la place d'une page vierge. À partir de là, vous pouvez enregistrer l'état du dernier design stocké dans le navigateur sous forme de fichier .lyl, revenir à l'aperçu ou démarrer un nouveau design. Le message d'erreur de la fenêtre et le fichier enregistré vous aident lorsque vous le signalez.
 

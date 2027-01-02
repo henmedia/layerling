@@ -210,9 +210,9 @@ U malé sítě s kulatými plochami, do 4 000 trojúhelníků, to nástroje hran
 
 ## Hlášení chyby
 
-= Uloží návrh a technické údaje (verzi, prohlížeč, velikost obrazovky, poslední hlášení a chyby) jako soubor ZIP k přiložení na fórum nebo GitHub.
+= Uloží návrh a technické údaje (verzi, webovou adresu, prohlížeč, velikost obrazovky, poslední hlášení a chyby) jako soubor ZIP k přiložení na fórum nebo GitHub.
 
-Při nečekaném chování použijte {{ui:editor.bugReport}}: odkaz je dole v zápatí. Vznikne ZIP, protože GitHub a některá fóra nepřijímají samotný `.lyl`. Obsahuje projekt a krátký text s verzí, prohlížečem, rozlišením a posledními hlášeními a chybami. Úvodní stránka ZIP otevře jako zálohu nebo jej rozbalte a otevřete `.lyl`. Diagnostika neobsahuje osobní údaje. Přiložením k hlášení na fóru či GitHubu umožníte problém zopakovat na stejném modelu.
+Při nečekaném chování použijte {{ui:editor.bugReport}}: odkaz je dole v zápatí. Vznikne ZIP, protože GitHub a některá fóra nepřijímají samotný `.lyl`. Obsahuje projekt a krátký text s verzí, webovou adresou, na které layerling používáte, prohlížečem, rozlišením a posledními hlášeními a chybami. Úvodní stránka ZIP otevře jako zálohu nebo jej rozbalte a otevřete `.lyl`. Diagnostika neobsahuje osobní údaje, ale pokud používáte vlastní kopii layerlingu, je v hlášení uvedena její webová adresa. Přiložením k hlášení na fóru či GitHubu umožníte problém zopakovat na stejném modelu.
 
 Při chybě, která aplikaci zastaví, se místo prázdné stránky objeví chybové okno. Nabízí stažení posledního stavu projektu uloženého v prohlížeči do `.lyl`, návrat na přehled nebo nový projekt. Hlášení a uložený soubor pomáhají při hledání příčiny.
 
