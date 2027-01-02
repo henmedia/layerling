@@ -11,11 +11,12 @@ const PIPE_GAP = 0.5;
 
 /** The edges a gutter goes along by itself: the low, level edges of sloping roofs, and the rim of a flat roof on top of the body. */
 export function eaveEdgeIds(cad: OcctKernel, body: ShapeHandle, edges: readonly { id: number; points: number[]; faceIds?: number[]; selectable: boolean }[]): number[] {
-  const top = cad.getBoundingBox(body).ymax;
-  const faces = cad.getSubShapes(body, "face"), handles = cad.getSubShapes(body, "edge");
-  const made: ShapeHandle[] = [];
-  const own: OwnShape = (handle) => { made.push(handle); return handle; };
+  const made = new Set<ShapeHandle>();
+  const own: OwnShape = (handle) => { made.add(handle); return handle; };
   try {
+    const top = cad.getBoundingBox(body).ymax;
+    const faces = cad.getSubShapes(body, "face").map(own);
+    const handles = cad.getSubShapes(body, "edge").map(own);
     return edges.filter(({ id, points, faceIds, selectable }) => {
       // Most edges of a house are not level: those cost no question to the kernel.
       if (!selectable || faceIds?.length !== 2 || points.some((value, index) => index % 3 === 1 && Math.abs(value - points[1]) > 1e-3)) return false;
@@ -29,8 +30,12 @@ export function eaveEdgeIds(cad: OcctKernel, body: ShapeHandle, edges: readonly 
       // Uphill from the edge, and not askew on the slope: there the water runs along it or away from it.
       return found.uphill > 0 && Math.abs(found.roof.x * tangent.x + found.roof.z * tangent.z) < 0.02;
     }).map(({ id }) => id);
+  } catch (error) {
+    // A trapped kernel is discarded by the worker. Never call it again during cleanup.
+    if (isKernelMemoryFault(error)) made.clear();
+    throw error;
   } finally {
-    for (const handle of [...made, ...faces, ...handles]) cad.release(handle);
+    for (const handle of made) cad.release(handle);
   }
 }
 
@@ -181,7 +186,9 @@ function downpipe(cad: OcctKernel, body: ShapeHandle, full: ShapeHandle, { point
     const solids = sound === undefined ? [] : cad.getSubShapes(sound, "solid").map(own);
     // Whatever else the house has on its way, the pipe never runs through it.
     if (solids.length !== 1 || cad.getVolume(own(cad.common(solids[0], near))) > 1e-3) continue;
-    return { pipe: cad.transform(solids[0], back), bore: bore === null ? null : own(cad.transform(bore, back)), lines };
+    // Transform the bore first so the unowned pipe handle is only allocated once nothing else here can throw.
+    const worldBore = bore === null ? null : own(cad.transform(bore, back));
+    return { pipe: cad.transform(solids[0], back), bore: worldBore, lines };
   }
   return null;
 }

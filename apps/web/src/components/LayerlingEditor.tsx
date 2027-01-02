@@ -913,6 +913,7 @@ type EdgeModifierSession = {
   moulding?: MouldingSettings;
   // A roof gutter (Discussion #3130): the edges it goes along by itself, its downpipes beside `preview`, and how many found no wall.
   eaveEdgeIds?: number[];
+  eavesAutoPicked?: boolean;
   gutterPipes?: WorkplaneShape[];
   missingPipes?: number;
   quality: CadModifierQuality;
@@ -5364,6 +5365,8 @@ export function LayerlingEditor({
         busy: false,
         prepared: false,
         preview: null,
+        gutterPipes: [],
+        missingPipes: undefined,
         error: message,
       } : current);
       setNotice(cadModifierUserErrorMessage(message) ?? message);
@@ -5399,7 +5402,7 @@ export function LayerlingEditor({
       cadModifierLatestPreviewRef.current = requestId;
       if (cadModifierBaseShapeRef.current) {
         const message = cadModifierWorkerFailureMessage();
-        setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
+        setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
         setNotice(cadModifierUserErrorMessage(message) ?? message);
       }
     };
@@ -5497,7 +5500,8 @@ export function LayerlingEditor({
           // Judged here and not on the ref: the answer can come before the session is drawn.
           const { edgeIds: presetEdgeIds, values: presetValues } = cadModifierPresetValues(preset, current.kind, existingEdgeIds);
           const sharpAngle = sharpAngleForEdges(message.edges, presetEdgeIds, gesenkteSchwelle ?? current.sharpAngle);
-          const pickedEdgeIds = current.moulding?.profile === "gutter" ? pickableEaves(message.edges, message.eaveEdgeIds, sharpAngle) : presetEdgeIds;
+          const autoEaves = current.moulding?.profile === "gutter" ? pickableEaves(message.edges, message.eaveEdgeIds, sharpAngle) : [];
+          const pickedEdgeIds = current.moulding?.profile === "gutter" ? autoEaves : presetEdgeIds;
           return {
             ...current,
             edges: message.edges,
@@ -5510,11 +5514,14 @@ export function LayerlingEditor({
               : {}),
             sharpAngle,
             eaveEdgeIds: message.eaveEdgeIds,
+            eavesAutoPicked: autoEaves.length > 0,
             selectedEdgeIds: pickedEdgeIds,
             ...(presetValues ?? {}),
             busy: pickedEdgeIds.length > 0,
             prepared: true,
             preview: null,
+            gutterPipes: [],
+            missingPipes: undefined,
             componentPreviews: [],
             workingEdgeIds: [],
             failedEdgeIds: [],
@@ -5538,9 +5545,10 @@ export function LayerlingEditor({
         }
         const base = cadModifierBaseShapeRef.current;
         const sourceParts = cadModifierSourcePartsRef.current.length ? cadModifierSourcePartsRef.current : (base ? [base] : []);
+        const asked = cadPreviewSentRef.current;
         const laysMoulding = edgeModifierRef.current?.kind === "moulding";
         const rawPreview = base && !laysMoulding ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
-        const [laidMoulding = null, ...gutterPipes] = base && laysMoulding ? mouldingShapes(base, message, edgeModifierRef.current?.moulding, (index) => `moulding-preview${index || ""}`) : [];
+        const [laidMoulding = null, ...gutterPipes] = base && laysMoulding ? mouldingShapes(base, message, asked?.moulding, (index) => `moulding-preview${index || ""}`) : [];
         const preview = laysMoulding ? laidMoulding : rawPreview ? {
           ...rawPreview,
           cadDisplayEdges: cadDisplayEdgesForShape(rawPreview, message.displayEdges),
@@ -5549,18 +5557,19 @@ export function LayerlingEditor({
         const componentPreviews = laysMoulding ? [] : cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined, true);
         // The short corner edges the worker took along join the picked ones, drawn and kept with them (#1178).
         const cornerEdgeIds = preview ? message.cornerEdgeIds ?? [] : [];
-        const asked = cadPreviewSentRef.current;
         const stillWanted = Boolean(edgeModifierRef.current && cadPreviewStillWanted(asked, edgeModifierRef.current));
+        const askedGutter = asked?.moulding?.profile === "gutter";
         setEdgeModifier((current) => {
           if (!current) return current;
           // Edges cannot be toggled while a preview runs, so this is the selection it was made with.
           const selectedEdgeIds = cornerEdgeIds.length ? [...current.selectedEdgeIds, ...cornerEdgeIds.filter((edgeId) => !current.selectedEdgeIds.includes(edgeId))] : current.selectedEdgeIds;
+          const wantedGutter = askedGutter && cadPreviewStillWanted(asked, current);
           return {
             ...current,
             selectedEdgeIds,
             preview,
-            gutterPipes,
-            missingPipes: message.missingPipes,
+            gutterPipes: wantedGutter ? gutterPipes : [],
+            missingPipes: wantedGutter ? message.missingPipes : undefined,
             componentPreviews,
             // A size set since is asked for in a moment: until its own answer is here there is nothing to apply.
             busy: !cadPreviewStillWanted(asked, current),
@@ -5576,7 +5585,7 @@ export function LayerlingEditor({
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
         else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
         else if (preview && message.openCorners) setNotice(mouldingOpenCornersNotice(message.openCorners), true);
-        else if (preview && message.missingPipes) setNotice(t("status.gutterNoWall", { count: message.missingPipes }), true);
+        else if (preview && stillWanted && askedGutter && message.missingPipes) setNotice(t("status.gutterNoWall", { count: message.missingPipes }), true);
         else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t(laysMoulding ? "status.mouldingPreviewReady" : "status.edgePreviewReady"));
         return;
       }
@@ -5589,7 +5598,7 @@ export function LayerlingEditor({
         if (message.staleSession) {
           cadPreviewQueueRef.current.settle(message.requestId);
           // An older preview still shown is not the one of this size: nothing to apply until a change asks again.
-          setEdgeModifier((current) => current?.busy ? { ...current, busy: false, preview: null } : current);
+          setEdgeModifier((current) => current?.busy ? { ...current, busy: false, preview: null, gutterPipes: [], missingPipes: undefined } : current);
           return;
         }
         if (message.resetSession) {
@@ -5614,6 +5623,8 @@ export function LayerlingEditor({
           ...current,
           busy: false,
           preview: null,
+          gutterPipes: [],
+          missingPipes: undefined,
           error: shownError,
           // A refusal for the size offers the search for the largest one that fits (Discussion #1635).
           sizeRefusedError: message.tightestBend !== undefined || cadModifierSizeRefusal(message.message) ? shownError : null,
@@ -6230,7 +6241,7 @@ export function LayerlingEditor({
     const ids = pick(current.edges, modifierAvailableEdgeIds);
     const selectedEdgeIds = add ? [...new Set([...current.selectedEdgeIds, ...ids])] : ids;
     const quickKeys = add ? [...new Set([...(current.quickKeys ?? []), key])] : [key];
-    return { ...current, selectedEdgeIds, quickKeys, preview: null, busy: selectedEdgeIds.length > 0, error: selectedEdgeIds.length ? null : t(noneKey) };
+    return { ...current, selectedEdgeIds, quickKeys, eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: selectedEdgeIds.length > 0, error: selectedEdgeIds.length ? null : t(noneKey) };
   });
   // Alle grundsaetzlich verrundbaren Kanten, unabhaengig von der Schwelle -
   // damit eine feinere Kante im 3D-Bild sicht- und anklickbar bleibt, statt
@@ -6296,7 +6307,7 @@ export function LayerlingEditor({
     const next = new Set(current.selectedEdgeIds);
     const remove = ids.every((edgeId) => next.has(edgeId));
     ids.forEach((edgeId) => remove ? next.delete(edgeId) : next.add(edgeId));
-    setEdgeModifier((latest) => latest ? { ...latest, sharpAngle, selectedEdgeIds: [...next], preview: null, busy: next.size > 0, error: next.size ? null : t("edge.selectAtLeastOne") } : latest);
+    setEdgeModifier((latest) => latest ? { ...latest, sharpAngle, selectedEdgeIds: [...next], eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: next.size > 0, error: next.size ? null : t("edge.selectAtLeastOne") } : latest);
     if (notice) setNotice(notice, true);
   }, []);
   const pickModifierFaceEdges = useCallback((faceId: number, shift: boolean, ctrl = false) => {
@@ -6315,7 +6326,10 @@ export function LayerlingEditor({
       ...latest,
       selectedEdgeIds: result.edgeIds,
       quickKeys: undefined,
+      eavesAutoPicked: false,
       preview: null,
+      gutterPipes: [],
+      missingPipes: undefined,
       busy: result.edgeIds.length > 0,
       error: result.edgeIds.length ? null : t("edge.selectAtLeastOne"),
     } : latest);
@@ -13021,7 +13035,7 @@ export function LayerlingEditor({
         );
         if (foreignPanel) {
           const message = cadModifierTimeoutMessage("preview");
-          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
+          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, searchingLargest: false, error: message } : current);
           setNotice(cadModifierUserErrorMessage(message) ?? message);
         } else {
           const hadPanel = cadModifierBaseShapeRef.current !== null;
@@ -13059,7 +13073,7 @@ export function LayerlingEditor({
         cadModifierPrepareRef.current = invalidationId;
         if (cadModifierBaseShapeRef.current !== null) {
           const message = cadModifierUserErrorMessage(CAD_WORKER_RESTARTED_MESSAGE) ?? CAD_WORKER_RESTARTED_MESSAGE;
-          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
+          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, searchingLargest: false, error: message } : current);
         }
         cadModifierWorkerRestartRef.current();
       };
@@ -13674,10 +13688,10 @@ export function LayerlingEditor({
     if (typeof params.sharpAngle === "number" && (params.sharpAngle < 1 || params.sharpAngle > CAD_MODIFIER_MAX_SHARP_ANGLE)) {
       throw new Error(`sharpAngle must be from 1 to ${CAD_MODIFIER_MAX_SHARP_ANGLE} degrees`);
     }
-    validateMouldingParams(params);
+    const gutter = params.profile === "gutter" ? gutterFromParams(params) : undefined;
+    if (!gutter) validateMouldingParams(params);
     const eaves = params.edgeIds === "eaves";
     if (!eaves) mcpValidateEdgeIds(params.edgeIds);
-    const gutter = params.profile === "gutter" ? gutterFromParams(params) : undefined;
     const gutterOnly = gutter ? undefined : GUTTER_PARAMS.find((key) => params[key] !== undefined && params[key] !== null);
     if (gutterOnly) throw new Error(`${gutterOnly} goes with profile "gutter" only`);
     if (params.sketchId !== undefined && params.sketchId !== null && (typeof params.sketchId !== "string" || !params.sketchId.trim())) {
@@ -18302,13 +18316,29 @@ export function LayerlingEditor({
     if (moulding.profile === "gutter") moulding.gutter = normalizeGutter(moulding.gutter);
     // Choosing the gutter picks the foot of the roof, unless edges were picked by hand before.
     const eaves = patch.profile === "gutter" && current.selectedEdgeIds.length === 0 ? pickableEaves(current.edges, current.eaveEdgeIds, current.sharpAngle) : [];
+    // Leaving the gutter without having touched its auto-picked eaves clears them again.
+    const dropAutoEaves = current.moulding.profile === "gutter" && moulding.profile !== "gutter" && current.eavesAutoPicked === true;
     // The same value again changes nothing and asks for no preview (#204).
-    if (!eaves.length && JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
+    if (!eaves.length && !dropAutoEaves && JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
     writeMouldingSettings(moulding);
     setEdgeModifier((latest) => {
       if (!latest) return latest;
-      const selectedEdgeIds = eaves.length ? eaves : latest.selectedEdgeIds;
-      return { ...latest, moulding, selectedEdgeIds, ...(eaves.length ? { quickKeys: undefined } : {}), amount: Math.min(moulding.width, moulding.height), preview: null, missingPipes: undefined, busy: selectedEdgeIds.length > 0, error: null };
+      const dropping = latest.moulding?.profile === "gutter" && moulding.profile !== "gutter" && latest.eavesAutoPicked === true;
+      const selectedEdgeIds = eaves.length ? eaves : dropping ? [] : latest.selectedEdgeIds;
+      const eavesAutoPicked = eaves.length ? true : dropping ? false : latest.eavesAutoPicked;
+      return {
+        ...latest,
+        moulding,
+        selectedEdgeIds,
+        eavesAutoPicked,
+        ...(eaves.length || dropping ? { quickKeys: undefined } : {}),
+        amount: Math.min(moulding.width, moulding.height),
+        preview: null,
+        gutterPipes: [],
+        missingPipes: undefined,
+        busy: selectedEdgeIds.length > 0,
+        error: null,
+      };
     });
   }, []);
 
@@ -18367,7 +18397,7 @@ export function LayerlingEditor({
     const requestId = postCadModifierRequest({ ...payload, sessionId: cadModifierPrepareRef.current });
     if (requestId === null) {
       const message = cadModifierWorkerFailureMessage();
-      setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
+      setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
       setNotice(cadModifierUserErrorMessage(message) ?? message);
       return null;
     }
@@ -18430,7 +18460,7 @@ export function LayerlingEditor({
       } catch (error) {
         discardPendingCadPreviews();
         const message = cadModifierUserErrorMessage(error instanceof Error ? error.message : String(error));
-        setEdgeModifier((current) => current ? { ...current, busy: false, preview: null, error: message } : current);
+        setEdgeModifier((current) => current ? { ...current, busy: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
         return;
       }
       cadPreviewQueueRef.current.request({
@@ -40374,7 +40404,7 @@ export function LayerlingEditor({
             const outward = current.outward && kind !== "chamfillet";
             return { ...current, kind, chamferAngle, outward, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
-          onQualityChange={(quality) => { keepEdgeSetting({ quality }); setEdgeModifier((current) => !current?.prepared || quality === current.quality ? current : { ...current, quality, preview: null, busy: current.selectedEdgeIds.length > 0, error: null }); }}
+          onQualityChange={(quality) => { keepEdgeSetting({ quality }); setEdgeModifier((current) => !current?.prepared || quality === current.quality ? current : { ...current, quality, preview: null, gutterPipes: [], missingPipes: undefined, busy: current.selectedEdgeIds.length > 0, error: null }); }}
           onSharpAngleChange={(sharpAngle) => { keepEdgeSetting({ sharpAngle: Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, sharpAngle)) }); setEdgeModifier((current) => {
             if (!current?.prepared) return current;
             const nextAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, sharpAngle));
@@ -40386,7 +40416,10 @@ export function LayerlingEditor({
               ...current,
               sharpAngle: nextAngle,
               selectedEdgeIds,
+              eavesAutoPicked: current.eavesAutoPicked === true && selectedEdgeIds.length > 0,
               preview: null,
+              gutterPipes: [],
+              missingPipes: undefined,
               busy: selectedEdgeIds.length > 0,
               error: availableIds.size === 0 ? t("edge.noEdgeAtThreshold") : selectedEdgeIds.length ? null : t("edge.selectAtLeastOne"),
             };
@@ -40394,7 +40427,7 @@ export function LayerlingEditor({
           onTangentChainChange={(tangentChain) => setEdgeModifier((current) => current?.prepared ? { ...current, tangentChain } : current)}
           onOnlyVisibleEdgesChange={(onlyVisibleEdges) => { keepEdgeSetting({ onlyVisibleEdges }); setEdgeModifier((current) => current?.prepared ? { ...current, onlyVisibleEdges } : current); }}
           onPreserveEdgeSizeChange={(preserveEdgeSize) => setEdgeModifier((current) => current?.prepared ? { ...current, preserveEdgeSize } : current)}
-          onSelectAll={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: modifierAvailableEdgeIds, preview: null, busy: modifierAvailableEdgeIds.length > 0, error: modifierAvailableEdgeIds.length ? null : current.error } : current)}
+          onSelectAll={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: modifierAvailableEdgeIds, eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: modifierAvailableEdgeIds.length > 0, error: modifierAvailableEdgeIds.length ? null : current.error } : current)}
           onSelectTop={(add) => selectQuickEdges("top", topCadModifierEdgeIds, "edge.noTopEdges", add)}
           onSelectBottom={(add) => selectQuickEdges("bottom", bottomCadModifierEdgeIds, "edge.noBottomEdges", add)}
           onSelectVertical={(add) => selectQuickEdges("vertical", verticalCadModifierEdgeIds, "edge.noVerticalEdges", add)}
@@ -40407,7 +40440,7 @@ export function LayerlingEditor({
             setEdgeModifier((current) => current?.prepared && current.faceMesh ? { ...current, facePickMode: active } : current);
             if (active) setNotice(t("edge.pickFaceHelp"), true);
           }}
-          onClear={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: [], preview: null, busy: false, error: t("edge.selectAtLeastOne") } : current)}
+          onClear={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: [], eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: false, error: t("edge.selectAtLeastOne") } : current)}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
           onApply={applyEdgeModifier}

@@ -3,11 +3,13 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MouldingFields } from "@/components/workplane/MouldingFields";
+import { eaveEdgeIds } from "@/lib/cadGutter";
 import { GUTTER_EDGE_MESSAGE } from "@/lib/cadMoulding";
 import { cadModifierUserErrorMessage } from "@/lib/cadModifierRuntime";
 import { GUTTER_DEFAULTS, GUTTER_PARAMS, GUTTER_PIPES, GUTTER_SHAPES, gutterFromParams, gutterLimits, normalizeGutter } from "@/lib/gutter";
 import { setLanguage } from "@/lib/i18n";
-import { mouldingRequest, normalizeMouldingSettings, readMouldingSettings, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
+import { mouldingRequest, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
+import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 
@@ -55,7 +57,49 @@ describe("the settings of a roof gutter", () => {
       [{ pipes: "front" }, /pipes must be one of/],
       [{ hollowPipe: "yes" }, /hollowPipe must be true or false/],
       [{ pipeBrackets: 2 }, /pipeBrackets must be true or false/],
+      [{ otherFace: true }, /otherFace cannot be used with profile "gutter"/],
+      [{ otherFace: "yes" }, /otherFace must be true or false/],
+      [{ gutterShape: "round", height: 0.5 }, /round gutter/],
+      [{ gutterShape: "round", height: 10 }, /round gutter/],
+      [{ width: 8, height: 3 }, /round gutter/],
+      [{ gutterShape: "box", height: 0.5 }, /height must be from 1\.5 to 200 mm/],
     ] as const) expect(() => gutterFromParams(bad)).toThrow(message);
+    // A round gutter accepts height only when it matches half its width, and otherFace: false/null is ignored.
+    expect(gutterFromParams({ gutterShape: "round", width: 8, height: 4, otherFace: false })).toMatchObject({ shape: "round", width: 8 });
+    expect(gutterFromParams({ height: 3, otherFace: null })).toMatchObject({ shape: "round", width: 6 });
+    // validateMouldingParams uses the gutter's own limits and refusals when profile is "gutter".
+    expect(() => validateMouldingParams({ profile: "gutter", width: 0.1 })).toThrow(/width must be from 3 to 200 mm/);
+    expect(() => validateMouldingParams({ profile: "gutter", otherFace: true })).toThrow(/otherFace cannot be used with profile "gutter"/);
+    expect(() => validateMouldingParams({ profile: "gutter", gutterShape: "round", height: 10 })).toThrow(/round gutter/);
+    expect(() => validateMouldingParams({ profile: "gutter", gutterShape: "round", width: 8, height: 4 })).not.toThrow();
+  });
+
+  it("releases fetched face handles on error in eaveEdgeIds, and releases none after a kernel memory fault", () => {
+    const released: number[] = [];
+    const faceHandles = [101, 102] as unknown as ShapeHandle[];
+    const edgeHandles = [201] as unknown as ShapeHandle[];
+    const body = 1 as unknown as ShapeHandle;
+
+    const failEdges = {
+      getBoundingBox: () => ({ xmin: 0, xmax: 10, ymin: 0, ymax: 10, zmin: 0, zmax: 10 }),
+      getSubShapes: (_shape: ShapeHandle, kind: string) => {
+        if (kind === "face") return faceHandles;
+        throw new Error("edge exploration failed");
+      },
+      release: (handle: ShapeHandle) => released.push(handle as unknown as number),
+    } as unknown as OcctKernel;
+    expect(() => eaveEdgeIds(failEdges, body, [])).toThrow("edge exploration failed");
+    expect(released).toEqual([101, 102]);
+
+    released.length = 0;
+    const faultKernel = {
+      getBoundingBox: () => ({ xmin: 0, xmax: 10, ymin: 0, ymax: 10, zmin: 0, zmax: 10 }),
+      getSubShapes: (_shape: ShapeHandle, kind: string) => (kind === "face" ? faceHandles : edgeHandles),
+      curveParameters: () => { throw new Error("memory access out of bounds"); },
+      release: (handle: ShapeHandle) => released.push(handle as unknown as number),
+    } as unknown as OcctKernel;
+    expect(() => eaveEdgeIds(faultKernel, body, [{ id: 0, points: [0, 10, 0, 10, 10, 0], faceIds: [0, 1], selectable: true }])).toThrow(/memory access out of bounds/);
+    expect(released).toEqual([]);
   });
 
   it("stand in the MCP tool as in the panel", () => {

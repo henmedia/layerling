@@ -2924,7 +2924,7 @@ export const tools = [
         pipeDiameter: { type: "number", minimum: 1, maximum: 200, description: "Gutter only: in mm, up to width minus twice wall; hollow from twice wall plus 0.2. Default 3 or the nearest that fits." },
         hollowPipe: { type: "boolean", description: "Gutter only. Default false." },
         pipeBrackets: { type: "boolean", description: "Gutter only: up to two small wall brackets on each pipe. Default false." },
-        otherFace: { type: "boolean", description: "Lay it on the other of the two faces at each edge, such as on top of a roof's edge instead of under it." },
+        otherFace: { type: "boolean", description: "Lay it on the other of the two faces at each edge, such as on top of a roof's edge instead of under it. Not for a gutter." },
         sharpAngle: { type: "number", minimum: 1, maximum: 90, description: "Only edges at least this sharp count, in degrees (1 to 90). Default 25." },
       },
     },

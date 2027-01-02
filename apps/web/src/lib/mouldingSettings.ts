@@ -1,4 +1,4 @@
-import { gutterProfiles, normalizeGutter, type GutterSettings } from "@/lib/gutter";
+import { gutterFromParams, gutterProfiles, normalizeGutter, type GutterSettings } from "@/lib/gutter";
 import { MOULDING_PROFILES, mouldingProfile, mouldingProfileFromSketch, type CadMouldingRequest, type MouldingProfileId } from "@/lib/mouldingProfile";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -24,6 +24,10 @@ export const clampMouldingSize = (value: number) => Math.min(MOULDING_SIZE.max, 
 
 /** Refuses moulding sizes outside the tool's bounds and a non-boolean `otherFace`, for MCP input. */
 export function validateMouldingParams(params: Record<string, unknown>) {
+  if (params.profile === "gutter") {
+    gutterFromParams(params);
+    return;
+  }
   for (const key of ["width", "height"] as const) {
     const raw = params[key];
     if (raw === undefined || raw === null) continue;

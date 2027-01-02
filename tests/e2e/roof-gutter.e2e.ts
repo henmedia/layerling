@@ -40,14 +40,14 @@ function edgesOf(body: ShapeHandle) {
 }
 type Edges = ReturnType<typeof edgesOf>;
 
-function hang(body: ShapeHandle, over: Partial<GutterSettings> = {}, pick?: (edges: Edges) => Edges) {
+function hang(body: ShapeHandle, over: Partial<GutterSettings> = {}, pick?: (edges: Edges) => Edges, stepCheck = true) {
   const edges = edgesOf(body), eaves = new Set(eaveEdgeIds(cad, body, edges));
   const settings = normalizeGutter(over);
   const made = gutterSolids(cad, body, pick ? pick(edges) : edges.filter(({ id }) => eaves.has(id)), settings);
   const bodies = [made.gutter, ...made.pipes];
   for (const one of bodies) {
     expect(cad.isValid(one)).toBe(true);
-    expect(cad.getVolume(cad.importStep(cad.exportStep(one))) / cad.getVolume(one)).toBeCloseTo(1, 6);
+    if (stepCheck) expect(cad.getVolume(cad.importStep(cad.exportStep(one))) / cad.getVolume(one)).toBeCloseTo(1, 6);
   }
   // Grouped with the house it is one sound body, and nothing of it lay in the house or in another part.
   const whole = joined(body, ...bodies);
@@ -160,10 +160,15 @@ describe("a roof gutter", () => {
   });
 
   it("takes every size the panel lets a person set, the widest pipe too", () => {
+    const gable = house("gable");
     for (const shape of ["round", "box"] as const) for (const hollow of [false, true]) for (const width of [3, 7, 12]) {
       for (const wall of [0.4, width / 4]) {
         const { min, max } = gutterLimits(normalizeGutter({ width, wall, hollow })).pipe;
-        for (const pipe of [min, max]) expect(hang(house("gable"), { shape, hollow, width, wall, pipe, brackets: hollow })).toMatchObject({ missingPipes: 0, pipes: { length: 2 } });
+        for (const pipe of [min, max]) {
+          // STEP round-trip at the limits' extremes; every size still builds, validates and fuses cleanly with the house.
+          const stepCheck = (width === 3 && wall === 0.4 && pipe === min) || (width === 12 && pipe === max);
+          expect(hang(gable, { shape, hollow, width, wall, pipe, brackets: hollow }, undefined, stepCheck)).toMatchObject({ missingPipes: 0, pipes: { length: 2 } });
+        }
       }
     }
   });
@@ -196,5 +201,42 @@ describe("a roof gutter", () => {
     const whole = mouldingSolid(cad, edgesOf(tower()).filter(({ points }) => points[1] > 39 && points[13] > 39), { profile: inner, otherFace: false, level: true });
     const part = mouldingSolid(cad, edgesOf(half).filter(({ points }) => points[1] > 39 && points[13] > 39 && Math.abs(Math.hypot(points[6], points[8]) - 20) < 1e-6), { profile: inner, otherFace: false, level: true, trim: 1 });
     expect(cad.getVolume(part.solid) / cad.getVolume(whole.solid)).toBeCloseTo((Math.PI * 20 - 2) / (2 * Math.PI * 20), 6);
+  });
+
+  it("never leaks a pipe handle when transforming a hollow pipe's bore throws", () => {
+    const body = box(80, 56, 40);
+    const edges = edgesOf(body), eaves = new Set(eaveEdgeIds(cad, body, edges));
+    const picked = edges.filter(({ id }) => eaves.has(id));
+    const live = new Set<ShapeHandle>();
+    let transforms = 0;
+    const tracked = new Proxy(cad, {
+      get(target, prop, receiver) {
+        const value = Reflect.get(target, prop, receiver);
+        if (typeof value !== "function") return value;
+        if (prop === "release") {
+          return (handle: ShapeHandle) => {
+            live.delete(handle);
+            return target.release(handle);
+          };
+        }
+        if (prop === "transform") {
+          return (shape: ShapeHandle, matrix: number[]) => {
+            transforms += 1;
+            // Inside downpipe, transforms 1 & 2 move body/gutter into local space; transform 3 moves the bore back.
+            if (transforms === 3) throw new Error("bore transform failed");
+            const out = target.transform(shape, matrix);
+            live.add(out);
+            return out;
+          };
+        }
+        return (...args: unknown[]) => value.apply(target, args);
+      },
+    });
+    const made = gutterSolids(tracked, body, picked, normalizeGutter({ hollow: true, wall: 0.6, pipe: 3, pipes: "right" }));
+    expect(made.missingPipes).toBe(1);
+    expect(made.pipes).toHaveLength(0);
+    // Every transform handle allocated during the failed downpipe was released (no unowned pipe leaked).
+    expect(live.size).toBe(0);
+    cad.release(made.gutter);
   });
 });

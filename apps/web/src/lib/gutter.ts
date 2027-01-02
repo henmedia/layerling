@@ -78,6 +78,7 @@ export function gutterFromParams(params: Record<string, unknown>): GutterSetting
     if (value !== undefined && value !== null && typeof value !== "boolean") throw new Error(`${key} must be true or false`);
     return value;
   };
+  if (flag("otherFace") === true) throw new Error('otherFace cannot be used with profile "gutter"; a roof gutter always hangs under the edge');
   const asked: Record<string, unknown> = { shape: choice("gutterShape", GUTTER_SHAPES), pipes: choice("pipes", GUTTER_PIPES), hollow: flag("hollowPipe"), brackets: flag("pipeBrackets") };
   for (const key of SIZES) asked[key] = params[MCP_NAMES[key]];
   const settings = normalizeGutter(asked);
@@ -85,6 +86,13 @@ export function gutterFromParams(params: Record<string, unknown>): GutterSetting
   for (const key of SIZES) {
     const value = asked[key];
     if (value === undefined || value === null) continue;
+    if (key === "height" && settings.shape === "round") {
+      const half = settings.width / 2;
+      if (!isSize(value) || Math.abs(value - half) > 1e-6) {
+        throw new Error(`height cannot be set on a round gutter (it is always half the width, ${Number(half.toFixed(3))} mm); use gutterShape "box" to set height`);
+      }
+      continue;
+    }
     const { min, max } = limits[key];
     if (!isSize(value) || value < min - 1e-9 || value > max + 1e-9) {
       const why = key === "pipe" ? " for this gutter: no wider than its opening, and a hollow pipe needs its walls" : key === "wall" ? " for this width" : "";
