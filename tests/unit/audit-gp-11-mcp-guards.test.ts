@@ -20,8 +20,8 @@ describe("Audit gp-11: MCP async guards in LayerlingEditor", () => {
 
     const toolInsert = sliceBetween('if (command.action === "create_tool_insert") {', 'if (command.action === "create_qr_code") {');
     expect(toolInsert).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
-    // After the photo, the PDF, the outlines of the design's own objects and the finished insert.
-    expect(toolInsert.match(/projectInfoRef\.current\.projectId !== sourceProjectId/g)?.length).toBe(4);
+    // After the photo, the PDF, the outlines of the design's own objects, label fonts and the finished insert.
+    expect(toolInsert.match(/projectInfoRef\.current\.projectId !== sourceProjectId/g)?.length).toBe(5);
 
     const qr = sliceBetween('if (command.action === "create_qr_code") {', 'if (command.action === "create_sbc_board") {');
     expect(qr).toContain("const sourceProjectId = projectInfoRef.current.projectId;");
