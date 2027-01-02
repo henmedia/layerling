@@ -2,6 +2,7 @@
 // commit 8728f4d7a36fd965d362eb4d6d76b32d96e04391 (AGPL-3.0).
 import * as THREE from "three";
 import { MeshBVH } from "three-mesh-bvh";
+import { downwardRays } from "@/lib/downwardRays";
 import { EdgeTable } from "@/lib/edgeTable";
 import { GridWelder } from "@/lib/gridWeld";
 
@@ -304,7 +305,7 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const bvh = new MeshBVH(geometry, { targetLeafSize: 8 });
     const tolerance = Math.max(0.0001, size.length() * 1e-6);
     const top = bounds.max.z - center[2] + size.length() + 1;
-    const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+    const lookDown = downwardRays(bvh, geometry);
     // A surface seen nearly edge-on is hit well above its own edge, its corners being rounded to 32 bits in the BVH: a
     // point lying on that very surface is not behind it, and what else stands above it is looked for further down the
     // ray. Only where the surface leans far enough to show: seen exactly along it, its lower edge lies under its upper one.
@@ -316,19 +317,18 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
       return Math.abs(normal.z) > 1e-6 && Math.abs(planeV.subVectors(p, corner).dot(normal)) < onFace;
     };
     const hidden = (p: THREE.Vector3) => {
-      ray.origin.set(p.x - center[0], p.y - center[1], top);
+      const x = p.x - center[0], y = p.y - center[1];
       const depth = top - (p.z - center[2]);
-      let hit = bvh.raycastFirst(ray, THREE.DoubleSide);
+      let hit = lookDown(x, y, top);
       for (let passed = 0; hit && hit.distance < depth - tolerance; passed += 1) {
-        if (passed === 16 || !hit.face || !liesOn(p, hit.face)) return true;
-        hit = bvh.raycastFirst(ray, THREE.DoubleSide, hit.distance + tolerance * 0.01);
+        if (passed === 16 || !liesOn(p, hit)) return true;
+        hit = lookDown(x, y, top, hit.distance + tolerance * 0.01);
       }
       return false;
     };
     // The mesh one sees first looking down at (x, y), or null where the view passes the design.
     const seenAt = (x: number, y: number) => {
-      ray.origin.set(x - center[0], y - center[1], top);
-      const face = bvh.raycastFirst(ray, THREE.DoubleSide)?.face;
+      const face = lookDown(x - center[0], y - center[1], top);
       if (!face || !precise) return null;
       return triangleNumbers ? triangleSource![triangleNumbers.id(face.a, face.b, face.c)] : 0;
     };
@@ -336,7 +336,8 @@ export function projectDrawingMeshes(meshes: readonly DrawingMesh[], rotation: D
     const emit = (a: THREE.Vector3, b: THREE.Vector3, source: number, isHidden: boolean, sides?: [number | null, number | null]) => {
       const p = project(a), q = project(b);
       if (Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-6) return;
-      const key = [p, q].map((point) => point.map((v) => Math.round(v * 100000)).join(",")).sort().join(":");
+      const one = `${Math.round(p[0] * 100000)},${Math.round(p[1] * 100000)}`, other = `${Math.round(q[0] * 100000)},${Math.round(q[1] * 100000)}`;
+      const key = one < other ? `${one}:${other}` : `${other}:${one}`;
       if (lines.has(key) && isHidden) return;
       lines.set(key, { a: p, b: q, hidden: isHidden, source, ...(sides ? { sides } : {}) });
     };
