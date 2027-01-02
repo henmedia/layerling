@@ -344,7 +344,7 @@ import { carryShapePivot, heightPatchKeepingBase, pivotAfterJoin, shapeIsTurned,
 import { createLocalId } from "@/lib/localIds";
 import { canEditGroupAtLevel, mcpOpenGroupSummary, openGroupLevelsStillOpen, openGroupPartOrder, trackOpenGroupLevels, type OpenGroupLevel } from "@/lib/openGroupParts";
 import type { TapeMeasurementsAnswer, TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
-import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
+import { distinctServerPlateBaseName, exportNameAsksForNewFile, exportNameWithAddition, exportNameWithoutEnding, plateExportName, plateNameEndings, projectExportFileName, projectNameWithSuffix, shortenPickerFileName, sliceStartSafe } from "@/lib/exportNames";
 import { useEditorNotice } from "@/components/workplane/useEditorNotice";
 import { rotateSketchPoints, selectedClosedSketchPoints } from "@/lib/sketchRotation";
 import { PROJECT_THUMBNAIL_IDLE_MS, projectThumbnailSceneChanged, type ProjectThumbnailSceneKey } from "@/lib/projectThumbnail";
@@ -35359,7 +35359,7 @@ export function LayerlingEditor({
           setNotice(t("status.fileNotWritable", { name: linked.name }), true);
           return;
         }
-        const requestedFileName = projectExportFileName(exportName, format);
+        const requestedFileName = projectExportFileName(exportNameWithoutEnding(exportName, format), format);
         const picked = linked ?? await pickExportFileToSave(requestedFileName, format);
         // Closed without a choice: nothing is written, and the status line says so. The browser reports a folder it
         // would not hand over the same way, and on some PCs that is every folder: a download still works (Discussion #1449).
@@ -35398,9 +35398,9 @@ export function LayerlingEditor({
     await meshExportFileOffThread(sourceShapes, format, exportName.trim() || projectName, await exportThumbnail(format, source.shapes), { keepOverlaps: exportKeepOverlapsRef.current && !plateRun?.plain, filaments: workspaceSettingsRef.current.filaments })
       .then(async ({ bytes, merged: verschmolzen, failed: gescheitert, splinters }) => {
         if (format === "stl") {
-          await writeExport(projectExportFileName(exportName, "stl"), bytes, "model/stl");
+          await writeExport(projectExportFileName(exportNameWithoutEnding(exportName, "stl"), "stl"), bytes, "model/stl");
         } else if (format === "3mf") {
-          await writeExport(projectExportFileName(exportName, "3mf"), bytes, THREE_MF_MEDIA_TYPE);
+          await writeExport(projectExportFileName(exportNameWithoutEnding(exportName, "3mf"), "3mf"), bytes, THREE_MF_MEDIA_TYPE);
         } else {
           await deliver(projectExportFileName(exportName, "obj"), new Blob([bytes as BlobPart], { type: "model/obj" }), "model/obj");
         }
