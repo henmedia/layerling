@@ -961,7 +961,7 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "内側の穴がないため、スタンプは平らな板になります。",
   "status.cookieCutterStampCrumbs": "印刷できないほど小さい部分はスタンプから省きました。",
   "status.cookieCutterStampNoHandle": "板が小さすぎるか薄すぎるため裏面のくぼみを作れません。くぼみと持ち手なしで作成しました。",
-  "status.cookieCutterStampSomeNoHandle": "一部のパーツは小さすぎて持ち手を付けられないため、持ち手なしで作成しました。",
+  "status.cookieCutterStampSomeNoHandle": "一部のパーツは小さすぎて持ち手を付けられないため、それらは持ち手なしで作成しました。",
   "status.cookieCutterStampSmallerPeg": "板に収まるよう小さめの持ち手軸を使いました。",
   "editor.tool.flexi": "フレキシジョイント",
   "flexi.title": "フレキシジョイント",

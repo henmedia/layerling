@@ -953,7 +953,7 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "내부 구멍이 없어 스탬프가 평평한 판으로 만들어집니다.",
   "status.cookieCutterStampCrumbs": "출력하기에 너무 작은 조각은 스탬프에서 제외했습니다.",
   "status.cookieCutterStampNoHandle": "판이 너무 작거나 얇아 뒷면 홈을 만들 수 없습니다. 홈과 손잡이 없이 만들었습니다.",
-  "status.cookieCutterStampSomeNoHandle": "일부 부품은 손잡이를 달기에 너무 작아 손잡이 없이 만들었습니다.",
+  "status.cookieCutterStampSomeNoHandle": "일부 부품은 손잡이를 달기에 너무 작아 해당 부품은 손잡이 없이 만들었습니다.",
   "status.cookieCutterStampSmallerPeg": "판에 맞도록 더 작은 손잡이 핀을 사용했습니다.",
   "editor.tool.flexi": "플렉시 관절",
   "flexi.title": "플렉시 관절",
