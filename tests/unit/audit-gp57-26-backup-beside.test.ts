@@ -190,4 +190,10 @@ describe("a backup of all designs", () => {
     const bytes = await backedUp(stored, () => writeTape("p1", null));
     expect(Buffer.from(bytes).equals(Buffer.from(stored))).toBe(true);
   });
+
+  it("does not pack a design anew for a habit of this browser, which its card carries as well", async () => {
+    const stored = await packed();
+    const bytes = await backedUp(stored, () => undefined, { ...DEFAULT_WORKPLANE_WORKSPACE, flushFaces: !DEFAULT_WORKPLANE_WORKSPACE.flushFaces, viewCubeSideLock: !DEFAULT_WORKPLANE_WORKSPACE.viewCubeSideLock });
+    expect(Buffer.from(bytes).equals(Buffer.from(stored))).toBe(true);
+  });
 });

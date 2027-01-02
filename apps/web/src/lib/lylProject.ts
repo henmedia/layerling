@@ -1909,11 +1909,13 @@ export type LylBesideBodies = { projectId: string; workspace: unknown; snapGrid:
 
 /**
  * What of it a package does not have as it is here. What is here no more stays in the package: it may be all there is of it.
- * The camera is left out, which every look at a design moves, and the workplane, which is a step of the history.
+ * The camera is left out, which every look at a design moves, the workplane, which is a step of the history, and the view
+ * habits, which are the browser's (lib/viewHabits.ts): a habit changed would have every design packed anew, every time.
  */
 function changedBesideBodies(editor: Record<string, unknown>, { projectId, workspace, snapGrid }: LylBesideBodies): Record<string, unknown> {
+  const { flushFaces, viewCubeSideLock, viewCentredOnOpenArea } = normalizeWorkspaceSettings(editor.workspace);
   const parts: [string, (value: unknown) => unknown, unknown][] = [
-    ["workspace", normalizeWorkspaceSettings, workspace],
+    ["workspace", normalizeWorkspaceSettings, { ...normalizeWorkspaceSettings(workspace), flushFaces, viewCubeSideLock, viewCentredOnOpenArea }],
     ["snapGrid", normalizeSnapGrid, snapGrid],
     ["savedViews", normalizeSavedViews, readSavedViews(projectId)],
     ["selectionSets", normalizeSelectionSets, readSelectionSets(projectId)],
