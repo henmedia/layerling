@@ -3970,7 +3970,7 @@ function mcpFaceSpot(target: WorkplaneShape, params: Record<string, unknown>, ac
   const point = vec3("point");
   const normal = vec3("normal");
   if (normal && normal.lengthSq() < 1e-12) throw new Error(`${action} normal must be a non-zero [x, y, z] vector`);
-  if (Boolean(point) !== Boolean(normal)) throw new Error(`${action} needs both point and normal together, or leave both out to use targetFace`);
+  if (!point && normal) throw new Error(`${action} needs point together with normal, or leave both out to use targetFace`);
   if (point && normal) return { point, normal: normal.normalize(), given: true };
   const [x, y, z] = LAY_FLAT_SIDES[mcpFaceSide(params.targetFace, "top")];
   const facing = nearestFaceNormal(target, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(target)));
