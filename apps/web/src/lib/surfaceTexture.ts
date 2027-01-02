@@ -10885,9 +10885,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     const outline = outlined ? cornered(outlines.get(outlineKey) ?? null, round) : null;
     // "auto" decided for this body: evenly spread on a domed round body for direction-free patterns, round the axis on
     // other round bodies or angular ones standing along it, else all round. Everything below sees the choice.
-    const s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(base, asked, round, domed && evenly, outline) } : asked;
-    // Evenly on a ball the cushions are as wide as high, their seams straight.
-    if (s.pattern === "tufted" && s.projection === "even") Object.assign(s, { tuftHeight: 0, tuftCurve: 0 });
+    let s: SurfaceTextureSettings = asked.projection === "auto" ? { ...asked, projection: resolveAutoProjection(base, asked, round, domed && evenly, outline) } : asked;
+    // Evenly on a ball the cushions are as wide as high, their seams straight (do not mutate `asked`, which fallback reuses).
+    if (s.pattern === "tufted" && s.projection === "even") s = { ...s, tuftHeight: 0, tuftCurve: 0 };
     const preview = Boolean(options.preview);
     const maxTriangles = Math.max(1000, Math.round(options.maxTriangles ?? (preview ? SURFACE_TEXTURE_PREVIEW_TRIANGLES : SURFACE_TEXTURE_MAX_TRIANGLES)));
     const maskFree = maskTest(s.masks);
