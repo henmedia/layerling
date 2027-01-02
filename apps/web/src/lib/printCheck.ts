@@ -267,6 +267,24 @@ export function measureThinWalls(
   const minY = options.minY;
   const belowMinY = (tri: number) => minY !== undefined && Math.max(corners[tri * 9 + 1], corners[tri * 9 + 4], corners[tri * 9 + 7]) < minY;
   const skipped = (tri: number) => belowMinY(tri) || Boolean(options.skipOwners?.size && options.owners && options.skipOwners.has(Number(options.owners[tri]))) || inFoot(tri);
+  // Where a piece is looked at: its middle; or, where that lies below `minY` but the piece reaches well above it (a
+  // tall wall sunk deep has pieces of several millimetres), halfway up what stands above, towards its highest corner.
+  // `shown` is the share of the piece that counts, 0 for none.
+  const spot = { x: 0, y: 0, z: 0, shown: 1 };
+  const spotOf = (a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
+    spot.x = (a0 + b0 + c0) / 3;
+    spot.y = (a1 + b1 + c1) / 3;
+    spot.z = (a2 + b2 + c2) / 3;
+    spot.shown = 1;
+    if (minY === undefined || spot.y >= minY) return;
+    const top = Math.max(a1, b1, c1);
+    spot.shown = top > minY + PRINT_CHECK_TOUCH_MM ? (top - minY) / (top - Math.min(a1, b1, c1)) : 0;
+    if (!spot.shown) return;
+    const up = ((minY + top) / 2 - spot.y) / (top - spot.y);
+    spot.x += ((a1 === top ? a0 : b1 === top ? b0 : c0) - spot.x) * up;
+    spot.z += ((a1 === top ? a2 : b1 === top ? b2 : c2) - spot.z) * up;
+    spot.y = (minY + top) / 2;
+  };
   let target = minimumWall;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     let total = 0;
@@ -314,9 +332,9 @@ export function measureThinWalls(
       const baseOffset = offsets[tri];
       let index = 0;
       const castPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
-        const cy = (a1 + b1 + c1) / 3;
-        if (minY !== undefined && cy < minY) return;
-        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, cy - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
+        spotOf(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+        if (!spot.shown) return;
+        ray.origin.set(spot.x - nx * RAY_OFFSET, spot.y - ny * RAY_OFFSET, spot.z - nz * RAY_OFFSET);
         const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
         if (!hit?.face || hit.faceIndex === local) return;
         // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
@@ -507,7 +525,8 @@ export function measureThinWalls(
     const gatherPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
       const across = thickness[offsets[tri] + pieceIndex];
       if (!across) return;
-      found.areaMm2 += share;
+      spotOf(a0, a1, a2, b0, b1, b2, c0, c1, c2);
+      found.areaMm2 += share * spot.shown;
       const bMin = found.box.min, bMax = found.box.max;
       bMin[0] = Math.min(bMin[0], a0, b0, c0);
       bMin[1] = Math.min(bMin[1], a1, b1, c1);
@@ -517,7 +536,7 @@ export function measureThinWalls(
       bMax[2] = Math.max(bMax[2], a2, b2, c2);
       if (across < found.thinnestMm) {
         found.thinnestMm = across;
-        found.point = [(a0 + b0 + c0) / 3, (a1 + b1 + c1) / 3, (a2 + b2 + c2) / 3];
+        found.point = [spot.x, spot.y, spot.z];
         found.owner = options.owners ? Number(options.owners[tri]) : -1;
       }
     };
