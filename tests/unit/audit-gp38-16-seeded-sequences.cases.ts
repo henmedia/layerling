@@ -1,7 +1,9 @@
-// @vitest-environment jsdom
+// The tests of audit-gp38-16-seeded-sequences.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 3, 5, 7]);
 import { zipSync } from "fflate";
 
 /*

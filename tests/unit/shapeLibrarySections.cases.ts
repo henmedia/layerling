@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of shapeLibrarySections.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 15, 22, 29]);
 import { setLanguage } from "@/lib/i18n";
 import { LANGUAGES } from "@/lib/languages";
 import { libraryShapeAssets, shapeAssetMenuLabel } from "@/lib/shapeCatalog";

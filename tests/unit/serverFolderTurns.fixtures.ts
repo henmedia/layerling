@@ -4,6 +4,7 @@ import { lstatSync, mkdirSync, mkdtempSync, promises as fs, readdirSync, readFil
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
 import { DELETE, POST } from "@/app/api/shared-projects/route";
 import { exportLylProject } from "@/lib/lylProject";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -361,7 +362,7 @@ async function takeTurns(through: typeof throughNode, files: Files, stale: strin
 const ALL_TURNS = Boolean(process.env.GP33_ALL_TURNS);
 
 /** The tests of one of the two servers. Each has a file of its own, so that the two run side by side. */
-export function testFolderTurns(server: "the Node route" | "store.php") {
+export function testFolderTurns(server: "the Node route" | "store.php", starts?: readonly number[]) {
   vi.setConfig({ testTimeout: 180_000, hookTimeout: 30_000 });
   beforeAll(async () => {
     const box = { id: "box-1", name: "Box", kind: "box", x: 0, y: 0, z: 0, size: 20, width: 20, depth: 10, height: 5, rotation: 0, color: "#d84a3a" } as WorkplaneShape;
@@ -384,8 +385,9 @@ export function testFolderTurns(server: "the Node route" | "store.php") {
 
   describe(`gp33-16: a folder and somebody at work in it, turn by turn in ${server}`, () => {
     const [through, installed] = server === "store.php" ? [throughPhp, hasPhp] : [throughNode, true];
-    const run = it.skipIf(!installed);
-    const node = it.skipIf(server !== "the Node route");
+    const runIt = starts ? itOfPart(starts) : it;
+    const run = installed ? runIt : it.skip;
+    const node = server === "the Node route" ? runIt : it.skip;
 
     const pairs: Array<[Deed, Deed, Files?, string[]?]> = [
       [removeAll("Voll"), renameDesign("Voll/a/Box.lyl", "Kiste")],
