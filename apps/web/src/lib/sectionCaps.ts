@@ -31,7 +31,8 @@ function liesOn(outline: readonly SectionPoint[], { u, v }: SectionPoint) {
     // Nearly every side is far off: told by its box, before anything is worked out.
     if ((a.u < u - ON_OUTLINE && b.u < u - ON_OUTLINE) || (a.u > u + ON_OUTLINE && b.u > u + ON_OUTLINE)
       || (a.v < v - ON_OUTLINE && b.v < v - ON_OUTLINE) || (a.v > v + ON_OUTLINE && b.v > v + ON_OUTLINE)) continue;
-    const [du, dv] = [b.u - a.u, b.v - a.v];
+    const du = b.u - a.u;
+    const dv = b.v - a.v;
     const along = Math.min(1, Math.max(0, ((u - a.u) * du + (v - a.v) * dv) / (du * du + dv * dv || 1)));
     if (Math.hypot(a.u + along * du - u, a.v + along * dv - v) < ON_OUTLINE) return true;
   }
@@ -54,13 +55,24 @@ function liesRound(outline: readonly SectionPoint[], inner: readonly SectionPoin
 
 /** The outline without the points it runs out to and straight back from: such a spike holds nothing, but the face was filled beside it. */
 function withoutSpikes(points: readonly SectionPoint[]) {
-  const kept = points.filter((point, index) => {
-    const before = points[(index + points.length - 1) % points.length];
-    const after = points[(index + 1) % points.length];
-    const [du, dv, eu, ev] = [point.u - before.u, point.v - before.v, after.u - point.u, after.v - point.v];
-    return du * eu + dv * ev >= 0 || Math.abs(du * ev - dv * eu) >= ON_OUTLINE * Math.max(Math.hypot(du, dv), Math.hypot(eu, ev));
-  });
-  return kept.length === points.length || kept.length < 3 ? points : kept;
+  const n = points.length;
+  let kept: SectionPoint[] | null = null;
+  for (let index = 0; index < n; index += 1) {
+    const point = points[index];
+    const before = points[index === 0 ? n - 1 : index - 1];
+    const after = points[index === n - 1 ? 0 : index + 1];
+    const du = point.u - before.u;
+    const dv = point.v - before.v;
+    const eu = after.u - point.u;
+    const ev = after.v - point.v;
+    const keep = du * eu + dv * ev >= 0 || Math.abs(du * ev - dv * eu) >= ON_OUTLINE * Math.max(Math.hypot(du, dv), Math.hypot(eu, ev));
+    if (!keep) {
+      if (!kept) kept = points.slice(0, index);
+    } else if (kept) {
+      kept.push(point);
+    }
+  }
+  return !kept || kept.length < 3 ? points : kept;
 }
 
 function loopBox(points: readonly SectionPoint[]) {
@@ -79,17 +91,33 @@ const DRAWN_IN = 1e-3;
 
 type Outline = { points: readonly SectionPoint[]; area: number };
 
+function faceListArea(points: readonly SectionPoint[], faces: readonly number[][]) {
+  let area = 0;
+  for (let index = 0; index < faces.length; index += 1) {
+    const face = faces[index];
+    const a = points[face[0]];
+    const b = points[face[1]];
+    const c = points[face[2]];
+    area += Math.abs((b.u - a.u) * (c.v - a.v) - (b.v - a.v) * (c.u - a.u)) / 2;
+  }
+  return area;
+}
+
 /** The triangles between a rim and its holes, as numbers of their points: the rim's first, then each hole's. */
 function filledFaces(rim: Outline, holes: readonly Outline[]): number[][] {
-  const all = [rim, ...holes].flatMap((outline) => outline.points);
-  const divide = (inner: readonly (readonly SectionPoint[])[]) => {
-    const flat = (points: readonly SectionPoint[]) => points.map((point) => new THREE.Vector2(point.u, point.v));
-    const faces = THREE.ShapeUtils.triangulateShape(flat(rim.points), inner.map(flat));
-    return { faces, off: Math.abs(trianglesArea(all, faces.flat()) - wanted) };
-  };
+  const flat = (points: readonly SectionPoint[]) => points.map((point) => new THREE.Vector2(point.u, point.v));
+  if (!holes.length) return THREE.ShapeUtils.triangulateShape(flat(rim.points), []);
+  const all: SectionPoint[] = [];
+  for (const point of rim.points) all.push(point);
+  for (const hole of holes) for (const point of hole.points) all.push(point);
   const wanted = holes.reduce((area, hole) => area - hole.area, rim.area);
+  const rimFlat = flat(rim.points);
+  const divide = (inner: readonly (readonly SectionPoint[])[]) => {
+    const faces = THREE.ShapeUtils.triangulateShape(rimFlat, inner.map(flat));
+    return { faces, off: Math.abs(faceListArea(all, faces) - wanted) };
+  };
   const plain = divide(holes.map((hole) => hole.points));
-  if (!holes.length || plain.off <= Math.max(1e-3, wanted * 1e-6)) return plain.faces;
+  if (plain.off <= Math.max(1e-3, wanted * 1e-6)) return plain.faces;
   // A hole that touches the rim or another hole in two corners cuts the face in two, which the division does not know of.
   const drawnIn = divide(holes.map((hole) => {
     const turn = Math.sign(loopArea(hole.points));
