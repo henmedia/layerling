@@ -63,6 +63,8 @@ function mockKernel(overrides: Partial<Record<string, unknown>> = {}) {
     uvBounds: () => ({ uMin: 0, uMax: 1, vMin: 0, vMax: 1 }),
     surfaceNormal: () => ({ x: 0, y: 1, z: 0 }),
     reverseShape: () => alloc(),
+    classifyPoint: () => "out",
+    getBoundingBox: () => ({ xmin: 0, ymin: 0, zmin: 0, xmax: 50, ymax: 50, zmax: 50 }),
     isValid: () => true,
     generalTransform: (s: ShapeHandle) => {
       calls.generalTransform.push(s as unknown as number);
