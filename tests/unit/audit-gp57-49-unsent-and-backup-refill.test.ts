@@ -136,6 +136,8 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+/** jsdom's File takes jsdom's blobs only; the ones a response of Node 22 gives are not (the CI runs on it). */
+const withOwnBlob = (response: Response) => Object.assign(response, { blob: async () => new Blob([await response.arrayBuffer()], { type: response.headers.get("content-type") ?? "" }) });
 const pause = (ms = 20) => act(async () => new Promise((done) => setTimeout(done, ms)));
 async function until<T>(ready: () => T | Promise<T>, what: string): Promise<NonNullable<T>> {
   for (let turn = 0; turn < 400; turn += 1) {
@@ -202,10 +204,10 @@ describe("Audit gp57-49 (Item 4): unsentHere without serverBase and empty-card b
       const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
       if (url.includes("/api/shared-projects") && url.includes("fileName=ServerPart.lyl")) {
         const bytes = seen.serverBytes!.slice();
-        return new Response(bytes, {
+        return withOwnBlob(new Response(bytes, {
           status: 200,
           headers: { "content-type": "application/octet-stream", etag: `"${seen.serverRev}"` },
-        });
+        }));
       }
       if (url.includes("/api/shared-projects")) {
         return new Response(JSON.stringify({
