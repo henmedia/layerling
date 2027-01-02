@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of cadEgg.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 10, 15, 20]);
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { OcctKernel, type ShapeHandle } from "occt-wasm";

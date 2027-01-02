@@ -1,8 +1,11 @@
+// The tests of audit-gp57-04-stepHeavyWallTransform.part1.e2e.ts to part2.e2e.ts, which share them out via partOfTests.ts.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2]);
 import Manifold from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";

@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of cadEggCrackBroken.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 3, 5, 7]);
 import type { OcctKernel } from "occt-wasm";
 import { eggPlan, type EggFields } from "@/lib/eggPlan";
 import { eggBodySolid } from "@/lib/eggSolid";
