@@ -9747,7 +9747,7 @@ html[data-theme="dark"] .panel-grip:hover {
 .section-slider-scale {
   min-width: 34px;
   font-size: 11px;
-  color: #8b7d6e;
+  color: #685c4f;
 }
 
 .section-slider {
@@ -9828,7 +9828,7 @@ html[data-theme="dark"] .panel-grip:hover {
 
 .section-unit {
   font-size: 11px;
-  color: #8b7d6e;
+  color: #685c4f;
 }
 
 .section-popover-footer {
@@ -24240,6 +24240,7 @@ html[data-focus-mode="on"] body:has(.history-memory-meter.over-view):has(.plate-
 
 .plate-bar-chips {
   flex: 0 10000 auto;
+  min-width: 96px;
   overflow-x: auto;
   scrollbar-width: thin;
 }

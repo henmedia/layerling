@@ -56,7 +56,7 @@ describe("Audit gp57-39: Panel contrast in IconTag/ToolInsert, Attachments, and 
     expect(contrast(darkColor!, "#35281b")).toBeGreaterThanOrEqual(6.5);
   });
 
-  it("gives light-mode inactive .section-toggle-btn >= 4.5:1 on #f4efe9", () => {
+  it("gives light-mode .section-toggle-btn, .section-unit, and .section-slider-scale >= 4.5:1", () => {
     const rule = globalsCss.match(/\.camera-controls \.section-tool-popover \.section-toggle-btn\s*\{([^}]+)\}/);
     expect(rule).not.toBeNull();
     const fg = rule![1].match(/color:\s*(#[0-9a-fA-F]{3,6})/)?.[1];
@@ -64,5 +64,15 @@ describe("Audit gp57-39: Panel contrast in IconTag/ToolInsert, Attachments, and 
     expect(fg).toBeDefined();
     expect(bg).toBeDefined();
     expect(contrast(fg!, bg!)).toBeGreaterThanOrEqual(4.5);
+
+    const unit = globalsCss.match(/^\.section-unit\s*\{([^}]+)\}/m);
+    expect(unit).not.toBeNull();
+    const unitFg = unit![1].match(/color:\s*(#[0-9a-fA-F]{3,6})/)?.[1];
+    expect(contrast(unitFg!, "#f4efe9")).toBeGreaterThanOrEqual(4.5);
+
+    const scale = globalsCss.match(/^\.section-slider-scale\s*\{([^}]+)\}/m);
+    expect(scale).not.toBeNull();
+    const scaleFg = scale![1].match(/color:\s*(#[0-9a-fA-F]{3,6})/)?.[1];
+    expect(contrast(scaleFg!, "#fffffe")).toBeGreaterThanOrEqual(4.5);
   });
 });

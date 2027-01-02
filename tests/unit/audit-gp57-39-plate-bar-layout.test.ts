@@ -15,7 +15,10 @@ describe("Audit gp57-39: PlateBar main geometry from 1200px, 12-plate chip floor
     expect(match![1]).toContain("max-width: calc(100% - 420px)");
   });
 
-  it("reserves a minimum chip width when 2+ plates exist while letting .plate-bar-tools scroll so 12 plates at 1200px do not crush chips", () => {
+  it("reserves a minimum chip width for 1+ and 2+ plates while letting .plate-bar-tools scroll so narrow widths never crush chips", () => {
+    const chipsRule = globalsCss.match(/^\.plate-bar-chips\s*\{([^}]+)\}/gm);
+    expect(chipsRule).not.toBeNull();
+    expect(chipsRule!.some((rule) => /min-width:\s*\d+px/.test(rule))).toBe(true);
     expect(globalsCss).toMatch(/\.plate-bar-chips:has\(\.plate-bar-chip:nth-of-type\(2\)\)\s*\{[^}]*min-width:\s*\d+px/);
     const toolsRule = globalsCss.match(/^\.plate-bar-tools\s*\{([^}]+)\}/gm);
     expect(toolsRule).not.toBeNull();
