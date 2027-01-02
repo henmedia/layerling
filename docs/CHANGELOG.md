@@ -6,6 +6,8 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+## 2.1.0
+
 - **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.
 
 - **Two tabs: work that was not saved is kept as a copy:** Where the browser could not store a design and another tab stored a newer state of it, the state that was only in the open page was lost without a word. It now stays as a design of its own in the same folder, with "unsaved" and the time in its name, also when a sketch, a group or a drag was still open. The start page marks every design whose newest state is not stored yet with **Not saved**.
