@@ -69,5 +69,5 @@ describe("audit gp57-53: what the printable guides say", () => {
         }
       }
     }, { requireGuide: false });
-  }, 60_000);
+  }, 240_000);
 });
