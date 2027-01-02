@@ -2392,11 +2392,13 @@ export default function Home() {
   const unsentHere = async (project: DashboardProject): Promise<{ state: HeldDesignState; unsure: boolean; beside?: boolean } | null> => {
     const open = serverPartsOf(project.id).holds?.();
     const unsent = open !== undefined && serverPartsOf(project.id).unsent(designPartsOf(open), open.bodies);
+    const hasUnsaved = unsavedProjectsRef.current.has(project.id);
     if (open) {
       const unsure = serverPartsOf(project.id).unsure();
-      if (unsure || (unsent && !serverPartsOf(project.id).onlyShows())) {
+      const unsavedWithoutBase = hasUnsaved && !serverPartsOf(project.id).recorded() && !serverPartsOf(project.id).unnoted;
+      if (unsure || (unsent && !serverPartsOf(project.id).onlyShows()) || unsavedWithoutBase) {
         await keepStoredByOtherTab(project, open);
-        return { state: open, unsure };
+        return { state: open, unsure: unsure || unsavedWithoutBase };
       }
       // Nothing of this tab. Another one can have stored something the editor does not show yet, as a drag is held here;
       // the page may have read it already.
@@ -2413,8 +2415,9 @@ export default function Home() {
     const parts = open ? serverDesignParts(project.id) : serverPartsOf(project.id);
     const mayBeOnlyHere = isOnlyHere(project.id);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);
-    // Without a record only this page can know, where the storage did not take one.
-    if (!parts.recorded() && !parts.unnoted) return null;
+    const unsavedNow = unsavedProjectsRef.current.has(project.id);
+    // Without a record only this page can know, where the storage did not take one (or an unsaved edit lives here).
+    if (!parts.recorded() && !parts.unnoted && !unsavedNow) return null;
     const cached = projectShapesByIdRef.current[project.id];
     // Not to be read: the server's state heals it, as it always did.
     const stored = await loadProjectShapes(project.id).catch(() => null);
@@ -2431,7 +2434,12 @@ export default function Home() {
       }
     }
     const mine = designPartsOf(here);
-    if (!parts.recorded()) return parts.unsent(mine, here.bodies) ? { state: here, unsure: entry !== cached && entry.revision !== newestRequestedRevision.get(project.id) } : null;
+    if (!parts.recorded()) {
+      if (parts.unnoted) {
+        return parts.unsent(mine, here.bodies) ? { state: here, unsure: entry !== cached && entry.revision !== newestRequestedRevision.get(project.id) } : null;
+      }
+      return unsavedNow && entry === cached ? { state: here, unsure: true } : null;
+    }
     const sure = parts.restore(entry.revision, mine, here.bodies);
     if (sure && !parts.unsent(mine, here.bodies)) return null;
     // Stored once more there, and just what the editor shows here.
@@ -6796,8 +6804,14 @@ export default function Home() {
           // A card of this browser whose content is gone (a crash can leave the list with names and counts but empty
           // designs, forum RalphD05) is filled from the backup in place instead of blocking it.
           const emptyCard = cards.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
+          const unsavedEmpty = emptyCard && restored.shapes.length > 0 ? await unsavedEntryOf(emptyCard.id) : undefined;
           const storedHere = emptyCard && restored.shapes.length > 0
-            ? await unsavedEntryOf(emptyCard.id) ?? await loadProjectShapes(emptyCard.id, { inPassing: true }).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
+            ? unsavedEmpty
+              ? { shapes: unsavedEmpty.shapes, notes: designPartsOf(unsavedEmpty).notes, attachments: unsavedEmpty.attachments }
+              : await loadProjectShapes(emptyCard.id, { inPassing: true }).then(
+                  (record) => record ? { shapes: record.shapes, notes: designPartsOf(record).notes, attachments: record.attachments } : null,
+                  () => "unreadable" as const,
+                )
             : undefined;
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
             takeOutOfEditor(emptyCard.id);

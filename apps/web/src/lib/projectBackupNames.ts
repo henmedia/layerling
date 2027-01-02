@@ -218,9 +218,13 @@ export function backupCopiesHere<T extends { name: string; createdAt: number; sh
  * for the card: null when nothing is stored, "unreadable" when it cannot be read, else its shapes. A card that is
  * empty on purpose takes the backup's shapes only when the backup has some.
  */
-export function backupRefillsDesign(stored: { shapes: ReadonlyArray<unknown> } | null | "unreadable", backupShapeCount: number) {
+export function backupRefillsDesign(
+  stored: { shapes: ReadonlyArray<unknown>; notes?: ReadonlyArray<unknown>; attachments?: ReadonlyArray<unknown> } | null | "unreadable",
+  backupShapeCount: number,
+) {
   if (backupShapeCount <= 0) return false;
-  return stored === null || stored === "unreadable" || stored.shapes.length === 0;
+  if (stored === null || stored === "unreadable") return true;
+  return stored.shapes.length === 0 && (stored.notes?.length ?? 0) === 0 && (stored.attachments?.length ?? 0) === 0;
 }
 
 /** The answer for the designs of a backup that are already here with a newer version in it. */
