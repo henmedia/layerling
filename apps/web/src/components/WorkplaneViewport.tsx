@@ -2684,7 +2684,7 @@ function sectionCameraPosition(state: { camera: THREE.Camera; controls: { target
 export function finishPaintDragPointer(args: {
   event: { pointerId: number; pointerType: string; currentTarget: { hasPointerCapture(id: number): boolean; releasePointerCapture(id: number): void } };
   cancelled: boolean;
-  paintBrushRef: { current: { pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null };
+  paintBrushRef: { current: { mode?: PaintToolMode | "pick"; pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null };
   paintLassoRef: { current: { pointerId: number; points: Array<[number, number]>; region?: LayFlatPick } | null };
   touchPointersRef: { current: Map<number, { x: number; y: number }> };
   cameraTouchRef: { current: boolean };
@@ -4070,7 +4070,7 @@ export function WorkplaneViewport({
   // with its width in pixels, for the line drawn over the view until it is laid.
   // With the circle, a press that is not dragged lays one round patch where it landed (`press`). So it does with the fill,
   // whose samples are one for every area the pointer came over (`fill`, paintFillDrag.ts).
-  const paintBrushRef = useRef<{ pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null>(null);
+  const paintBrushRef = useRef<{ mode: PaintToolMode | "pick"; pointerId: number; samples: PaintBrushSample[]; marks: Array<{ x: number; y: number; width: number }>; press?: LayFlatPick; fill?: PaintFillDrag } | null>(null);
   const [paintBrushMarks, setPaintBrushMarks] = useState<Array<{ x: number; y: number; width: number }> | null>(null);
   // The magnetic lasso being laid: its clicks and the line along the edges between them (paintMagnet.ts), and the line
   // ahead to the pointer. The view stays where it is meanwhile, as the clicks are places in it.
@@ -4133,7 +4133,8 @@ export function WorkplaneViewport({
    * press said the editor was busy, so this says it is free again, or undo, Escape and saving stayed blocked.
    */
   const dropPaintStroke = useCallback((which: "brush" | "lasso") => {
-    if (which === "brush" ? !paintBrushRef.current : !paintLassoRef.current) return false;
+    const active = which === "brush" ? paintBrushRef.current : paintLassoRef.current;
+    if (!active) return false;
     if (which === "brush") {
       if (paintBrushRef.current?.fill) {
         clearPaintFillDrag(threeRef.current);
@@ -4145,6 +4146,8 @@ export function WorkplaneViewport({
       paintLassoRef.current = null;
       setPaintLassoPoints(null);
     }
+    const host = hostRef.current;
+    if (host?.hasPointerCapture?.(active.pointerId)) host.releasePointerCapture(active.pointerId);
     const state = threeRef.current;
     if (state) state.controls.enabled = true;
     onInteractionActiveChangeRef.current?.(false);
@@ -4152,7 +4155,7 @@ export function WorkplaneViewport({
   }, []);
   // The tool closed or turned to another mode: a brush line or a magnetic lasso half drawn goes with it.
   useEffect(() => {
-    if (paintBrushRef.current?.fill ? paintPick?.mode !== "fill" : paintPick?.mode !== "brush" && paintPick?.mode !== "circle" && paintPick?.mode !== "smooth") dropPaintStroke("brush");
+    if (paintBrushRef.current && paintBrushRef.current.mode !== paintPick?.mode) dropPaintStroke("brush");
     if (paintPick?.mode !== "magnet" && paintMagnetRef.current) endPaintMagnet(false);
   }, [dropPaintStroke, endPaintMagnet, paintPick?.mode]);
   // What a drag with the fill has lit shows the colour, the angle and the bodies it began with: with others it is thrown away.
@@ -11021,6 +11024,7 @@ export function WorkplaneViewport({
           const pressure = event.pointerType === "pen" ? event.pressure : null;
           dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
+            mode: paintPickRef.current.mode,
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, pressure, shapeId: pick.shapeId }],
             marks: [{ x: event.clientX - rect.left, y: event.clientY - rect.top, width: brushWidthInView(state, pick.point, paint, pressure) }],
@@ -11097,6 +11101,7 @@ export function WorkplaneViewport({
           lightPaintFillArea(state, fill, { shapeIds: paint.shapeIds, color: paint.color ?? null, angle: paint.angle ?? PAINT_DEFAULT_ANGLE, shapes: shapesRef.current }, pick);
           dragButtonBitsRef.current.set(event.pointerId, dragButtonBit(event));
           paintBrushRef.current = {
+            mode: "fill",
             pointerId: event.pointerId,
             samples: [{ point: pick.point, normal: pick.normal, shapeId: pick.shapeId }],
             marks: [],
