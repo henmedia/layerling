@@ -17,7 +17,7 @@ function select(params: Record<string, unknown>) {
   const write = (change: (sets: SelectionSet[]) => SelectionSet[]) => writeSelectionSets("one", change(readSelectionSets("one")));
   return runMcpAction("select_objects", params, {
     readSelectionSets, writeSelectionSets, projectInfoRef: { current: { projectId: "one" } }, workspaceSettingsRef: { current: {} }, selectedIdsRef: { current: [] },
-    currentShapes: () => shapes, mcpObjectIds: (ids: unknown) => (ids === undefined ? [] : [ids].flat()), mcpShapeSummary: (shape: unknown) => shape, buildPlateCount: () => 2,
+    currentShapes: () => shapes, mcpObjectIds: (ids: unknown) => (ids === undefined ? [] : [ids].flat()), mcpShapeSummary: (shape: unknown) => shape, sceneSummary: (shape: unknown) => shape, buildPlateCount: () => 2,
     selectionSets: { remove: (name: string) => kept().includes(name) && write((sets) => sets.filter((set) => set.name !== name)) },
     pickSelectionSet: (name: string) => readSelectionSets("one").find((set) => set.name === name)?.ids ?? null,
     saveSelectionSet: (name: string, ids: string[]) => write((sets) => [...sets, { name, ids }]), selectSetIds: () => undefined, selectSameColor: () => [], setSelectedIds: () => undefined,

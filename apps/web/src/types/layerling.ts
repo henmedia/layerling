@@ -94,9 +94,10 @@ export type BentTubeInnerProfile = Exclude<BentTubeProfile, "rectangle" | "uChan
 /**
  * Bent tube with the U channel profile (Discussion #2929): this tube is the snap-on lid of the channel `of`, laid
  * upside down for printing; it follows that channel's settings. `play` is the gap in mm between the lid's hooks and
- * the channel's ridges. A lid copied without its channel has no `of`: it stays as it is.
+ * the channel's ridges. A lid copied without its channel has no `of`: it stays as it is. With `own` it is still that
+ * channel's lid but does not follow it: it has a length and settings of its own and stays when the channel goes.
  */
-export type BentTubeLid = { of?: string; play: number };
+export type BentTubeLid = { of?: string; play: number; own?: true };
 
 /**
  * A profile bar that fills a slot of a slotted one down to its floor (lib/profileBarFill): `of` is that bar's id while it
@@ -1294,6 +1295,12 @@ export type ShapeCustomization = {
    */
   skadisPieceScrews?: boolean;
   /**
+   * Skådis board: hooks on its back along the top, 40 mm apart, each where its column has no slot, to hang it in the
+   * slots of another pegboard or of a rail (Discussion #3342). They take the place of the screw holes and bosses,
+   * whatever skadisScrewHoles says. Unset or false, none.
+   */
+  skadisBoardHooks?: boolean;
+  /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
    */
@@ -1308,6 +1315,12 @@ export type ShapeCustomization = {
    * comes out with Separate parts.
    */
   skadisDividerInsert?: boolean;
+  /**
+   * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
+   * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
+   * (skadisDividersX); unset or with another count, the dividers across stand evenly.
+   */
+  skadisCompartmentWidths?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -3403,6 +3416,12 @@ export type WorkplaneShape = {
   skadisScrewSize?: number;
   skadisPieceScrews?: boolean;
   /**
+   * Skådis board: hooks on its back along the top, 40 mm apart, each where its column has no slot, to hang it in the
+   * slots of another pegboard or of a rail (Discussion #3342). They take the place of the screw holes and bosses,
+   * whatever skadisScrewHoles says. Unset or false, none.
+   */
+  skadisBoardHooks?: boolean;
+  /**
    * Nordic Box: dividers on its floor, evenly spaced (Discussion #2751). X stands from the back to the front and parts
    * the width, Z from side to side and parts the depth; 0 to 8 each, unset none.
    */
@@ -3417,6 +3436,12 @@ export type WorkplaneShape = {
    * comes out with Separate parts.
    */
   skadisDividerInsert?: boolean;
+  /**
+   * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
+   * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
+   * (skadisDividersX); unset or with another count, the dividers across stand evenly.
+   */
+  skadisCompartmentWidths?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,

@@ -212,6 +212,11 @@ export function uChannelLidHookPlay(size: number, wall: number, play: number) {
   return Math.min(Math.max(0, play), uChannelRidge(size, wall) / 2);
 }
 
+/** The most gap the lid's hooks can have on this channel, in whole hundredths: more would change nothing. */
+export function uChannelLidMaxPlay(size: number, wall: number) {
+  return Math.min(MAX_U_CHANNEL_LID_PLAY, Math.floor(uChannelRidge(size, wall) * 50 + 1e-6) / 100);
+}
+
 /**
  * The U channel's section, counter-clockwise in (u, v) round the centre line (the middle of its box): floor and two
  * sides `wall` thick, open on top, a 45-degree ridge `ridge` deep on the outside of each side just below the top.
@@ -1675,7 +1680,12 @@ export function bentTubeStretched(shape: { width: number; depth: number; height:
  * Any other change (size, wall, profile, quality) leaves the height to the
  * caller, which keeps the body standing on the same floor as before.
  */
-export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, changes: BentTubeShapeFields): Partial<WorkplaneShape> {
+export function bentTubeParameterPatch(
+  shape: Placement & BentTubeShapeFields,
+  changes: BentTubeShapeFields,
+  /** When the caller sets the new size itself (a lid taking its channel's stretch), the start is held at that size. */
+  targetSize?: { width: number; depth: number; height: number },
+): Partial<WorkplaneShape> {
   const current = normalizedBentTubeFields(shape);
   const nextFields = normalizedBentTubeFields({ ...current, ...changes });
   // Turning bellEnd off omits bell fields from normalizedBentTubeFields; emit explicit undefined so callers clear them
@@ -1704,19 +1714,22 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     }
     return mesh;
   };
-  const nextLid = "bentTubeLid" in changes ? changes.bentTubeLid : shape.bentTubeLid;
-  const naturalNow = naturalDimensionsOf(meshFor(shape.bentTubeLid ? { ...current, bentTubeLid: shape.bentTubeLid } : current));
-  const natural = naturalDimensionsOf(meshFor(nextLid ? { ...nextFields, bentTubeLid: nextLid } : nextFields));
-  // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
-  // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
-  const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
-  const stretched = {
-    width: natural.width * stretch(shape.width, naturalNow.width),
-    depth: natural.depth * stretch(shape.depth, naturalNow.depth),
-    height: natural.height * stretch(shape.height, naturalNow.height),
-  };
+  const stretched = targetSize ?? (() => {
+    const nextLid = "bentTubeLid" in changes ? changes.bentTubeLid : shape.bentTubeLid;
+    const naturalNow = naturalDimensionsOf(meshFor(shape.bentTubeLid ? { ...current, bentTubeLid: shape.bentTubeLid } : current));
+    const natural = naturalDimensionsOf(meshFor(nextLid ? { ...nextFields, bentTubeLid: nextLid } : nextFields));
+    // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
+    // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
+    const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
+    return {
+      width: natural.width * stretch(shape.width, naturalNow.width),
+      depth: natural.depth * stretch(shape.depth, naturalNow.depth),
+      height: natural.height * stretch(shape.height, naturalNow.height),
+    };
+  })();
+  const changedLid = "bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {};
   const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
-  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...("bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {}) }, stretched, meshFor);
+  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...changedLid }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.
@@ -1726,6 +1739,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
   return {
     ...clearedBell,
     ...nextFields,
+    ...changedLid,
     width: stretched.width,
     depth: stretched.depth,
     height: stretched.height,

@@ -76,7 +76,7 @@ import { MAX_GEAR_TEETH, MIN_GEAR_TEETH } from "@/lib/gearGeometry";
 import { GRIDFINITY_LABEL_FONTS, GRIDFINITY_LABEL_OUTSIDE_KEYS, GRIDFINITY_LABEL_TEXT_KEYS, MAX_GRIDFINITY_LABEL_TEXT_LENGTH, MAX_GRIDFINITY_OUTLINE_POINTS, normalizeGridfinityLabelOutside, withoutStaleBaseplateMagnets } from "@/lib/gridfinityGeometry";
 import type { PortProfile } from "@/types/layerling";
 import { normalizeSnapGrid, normalizeWorkspaceSettings } from "@/lib/workplaneSettings";
-import { FLARE_KINDS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_SKADIS_HOOK_MARK_ROWS, normalizeSkadisHookMarks } from "@/lib/shapeSettingLimits";
+import { FLARE_KINDS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_SKADIS_DIVIDERS, MAX_SKADIS_HOOK_MARK_ROWS, normalizeSkadisCompartmentWidths, normalizeSkadisHookMarks } from "@/lib/shapeSettingLimits";
 import type { CadDisplayEdge, GridSize, ProjectAsset, ProjectAssetSourceFormat, ProjectAttachment, SketchOperation, SketchRevolveSettings, WorkplaneNote, WorkplaneShape, WorkplaneWorkspaceSettings } from "@/types/layerling";
 
 export const LYL_SCHEMA_ID = "com.layerling.project";
@@ -2468,6 +2468,7 @@ function validateBentTubeDefinition(definition: Record<string, unknown>, label: 
     if (lid.of !== undefined && (typeof lid.of !== "string" || !lid.of)) throw new Error(`${label}.bentTubeLid.of must be the channel's id`);
     const play = finiteNumber(lid.play, `${label}.bentTubeLid.play`);
     if (play < 0 || play > 5) throw new Error(`${label}.bentTubeLid.play is outside the supported range`);
+    if (lid.own !== undefined && lid.own !== true) throw new Error(`${label}.bentTubeLid.own must be true`);
     if (definition.bentTubeProfile !== "uChannel") throw new Error(`${label}.bentTubeLid needs bentTubeProfile uChannel`);
   }
   if (definition.bentTubeInnerProfile !== undefined && definition.bentTubeInnerProfile !== "none" && !BENT_TUBE_INNER_PROFILE_VALUES.has(definition.bentTubeInnerProfile as string)) {
@@ -3998,8 +3999,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
     if (definition.skadisScrewHoles !== undefined && typeof definition.skadisScrewHoles !== "boolean") throw new Error(`${label}.skadisScrewHoles must be true or false`);
     // The label holder, the grip notches and the snap lock: a design saved before them has none, off as it was.
-    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews"] as const) {
+    for (const key of ["skadisLabel", "skadisNotchLeft", "skadisNotchFront", "skadisNotchRight", "skadisDividerInsert", "skadisHookEveryRow", "skadisSnapLock", "skadisPieceScrews", "skadisBoardHooks"] as const) {
       if (definition[key] !== undefined && typeof definition[key] !== "boolean") throw new Error(`${label}.${key} must be true or false`);
+    }
+    // The box's compartment widths (Discussion #3303): a design saved before them has none, its dividers evenly spaced.
+    if (definition.skadisCompartmentWidths !== undefined && normalizeSkadisCompartmentWidths(definition.skadisCompartmentWidths) === null) {
+      throw new Error(`${label}.skadisCompartmentWidths must be numbers above 0 split by spaces, at most ${MAX_SKADIS_DIVIDERS + 1}`);
     }
     // Hooks and pegs placed by hand on the back: a design saved before them places them itself, as it did.
     if (definition.skadisHookMarks !== undefined && normalizeSkadisHookMarks(definition.skadisHookMarks) === null) {

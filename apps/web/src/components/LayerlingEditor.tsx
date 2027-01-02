@@ -164,7 +164,7 @@ import type { EnergyChainSettings } from "@/types/layerling";
 import { FOLDING_HANDLE_DEFAULTS, FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
 import { DEFAULT_FAN, FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH, type FanSettings, type FanType } from "@/lib/fans";
 import { changedPortOfScrewHoleGroup, portOfScrewHoleGroup, portWithScrewHolesGroup } from "@/lib/editorPortScrewHoles";
-import { isUChannel, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
+import { isUChannel, lidFollows, newUChannelLid, uChannelLidOf, uChannelLidPlay, withTheirLids, withLidFollowing, withoutShapesAndTheirLids } from "@/lib/bentTubeLid";
 import { isFollower, withPartsFollowing, withPartsFollowingOne } from "@/lib/followingParts";
 import { isSlottedBar, newProfileBarFill, profileBarFillKind, type ProfileBarFillKind, profileBarFillOf, profileBarFillPlay, profileBarFillPlayPatch, profileBarSnapPatch } from "@/lib/profileBarFill";
 import { profileBarFillBar } from "@/lib/profileBar";
@@ -392,7 +392,7 @@ import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
@@ -22006,6 +22006,17 @@ export function LayerlingEditor({
     commitShapes(shapes.filter((shape) => shape.id !== lid.id), channel ? [channel.id] : [], t("status.uChannelLidRemoved"));
   }, [commitShapes, selectedShape, selectedShapes.length]);
 
+  /** The lid the panel is about, of the selected channel or itself, while it can follow its channel or be on its own. */
+  const shownUChannelLid = selectedShapes.length !== 1 || !selectedShape || historyViewState ? null
+    : isUChannel(selectedShape) ? uChannelLidOf(selectedShape, shapes)
+      : selectedShape.bentTubeLid?.of && isUChannel(shapes.find((shape) => shape.id === selectedShape.bentTubeLid?.of)) ? selectedShape : null;
+  const setUChannelLidFollows = useCallback((follow: boolean) => {
+    const lidId = shownUChannelLid?.id;
+    if (!lidId || !selectedShape) return;
+    const next = withLidFollowing(shapesRef.current, lidId, follow);
+    if (next !== shapesRef.current) commitShapes(next, [selectedShape.id]);
+  }, [commitShapes, selectedShape, shownUChannelLid?.id]);
+
   /**
    * The slotted bar's switches (Discussion #3039), one for the solid fill and one for the strip that snaps in: on the bar
    * each lays its fill for the slots beside it, with the printer's play, or takes it away; on a fill it takes the fill away
@@ -27529,6 +27540,7 @@ export function LayerlingEditor({
     const findShape = (id: unknown) => (typeof id === "string" ? currentShapes().find((shape) => shape.id === id) ?? null : null);
     // Summarize the committed scene shape after commitShapes so folder inheritance (keepListFolders/replaceInFolders) and canonicalization match the scene.
     const committedSummary = (shape: WorkplaneShape) => mcpSceneSummary(findShape(shape.id) ?? shape, currentShapes());
+    const sceneSummary = (shape: WorkplaneShape) => mcpSceneSummary(shape, currentShapes());
 
     try {
       lastMcpErrorRef.current = null;
@@ -27562,7 +27574,7 @@ export function LayerlingEditor({
         deleteSteps: deleteHistorySteps,
         bringBack: historyView.bringBack,
         openGroups: openGroupCount,
-        summary: mcpShapeSummary,
+        summary: committedSummary,
       });
       if (historyResult !== undefined) return historyResult;
 
@@ -27612,7 +27624,7 @@ export function LayerlingEditor({
             const nextIds = pickSelectionSet(params.set);
             if (!nextIds) throw new Error(`No selection is kept under the name ${params.set}`);
             if (nextIds.length === 0) throw new Error(t("selectionSets.nothing", { name: params.set }));
-            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(sceneSummary), ...setResult() };
           }
           if (params.saveAs !== undefined && params.saveAs !== null) {
             if (typeof params.saveAs !== "string" || !params.saveAs.trim()) throw new Error("saveAs must be a non-empty name");
@@ -27621,12 +27633,12 @@ export function LayerlingEditor({
             if (ids.length === 0) throw new Error("saveAs needs ids or a selection");
             if (!saveSelectionSet(params.saveAs, ids)) throw new Error("The selection could not be kept");
             selectSetIds(ids);
-            return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(mcpShapeSummary), ...setResult() };
+            return { selectedIds: ids, objects: currentShapes().filter((shape) => ids.includes(shape.id)).map(sceneSummary), ...setResult() };
           }
           if (invert === true) {
             // Invert selection (Discussion #1472), the editor's own command: every visible object but these.
             const nextIds = invertSelection(params.ids === undefined && params.id === undefined ? undefined : requestedIds);
-            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(sceneSummary) };
           }
           if (params.plate !== undefined && params.plate !== null) {
             // Every visible body on one build plate (Discussion #2133), as the plate bar's button selects them.
@@ -27636,7 +27648,7 @@ export function LayerlingEditor({
             }
             const plate = params.plate;
             const nextIds = selectPlateBodies(plate - 1);
-            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(sceneSummary) };
           }
           if (sameColor === true) {
             // Select same colour (Discussion #1839), the editor's own command: every visible object in the colour of these.
@@ -27644,7 +27656,7 @@ export function LayerlingEditor({
             if (fromIds.length === 0) throw new Error("sameColor needs ids or a selection to take the colour from");
             const nextIds = selectSameColor(fromIds);
             if (nextIds.length === 0) throw new Error("No visible object has this colour");
-            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(mcpShapeSummary) };
+            return { selectedIds: nextIds, objects: currentShapes().filter((shape) => nextIds.includes(shape.id)).map(sceneSummary) };
           }
           const validIds = requestedIds;
           setSelectedIds(validIds);
@@ -27652,7 +27664,7 @@ export function LayerlingEditor({
           setNotice(validIds.length === 0
             ? t("status.mcpCleared")
             : tPlural(validIds.length, "status.mcpSelectedOne", "status.mcpSelectedMany"));
-          return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary) };
+          return { selectedIds: validIds, objects: currentShapes().filter((shape) => validIds.includes(shape.id)).map(sceneSummary) };
         } catch (error) {
           if (params.removeSet !== undefined && params.removeSet !== null) writeSelectionSets(keptProjectId, keptSets);
           throw error;
@@ -27940,6 +27952,8 @@ export function LayerlingEditor({
           }
           // Hooks and pegs placed by hand: a text that is no marks is refused, not quietly left to the part.
           if (shape.kind === "skadis" && params.skadisHookMarks !== undefined) shape = { ...shape, skadisHookMarks: skadisHookMarksSetting(params.skadisHookMarks, shape.skadisPart) };
+          // The box's compartment widths are checked the same way, and its dividers across follow them.
+          if (shape.kind === "skadis" && params.skadisCompartmentWidths !== undefined) shape = { ...shape, ...skadisCompartmentWidthsPatch(skadisCompartmentWidthsSetting(params.skadisCompartmentWidths, shape.skadisPart)) };
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
           if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube" || (shape.kind === "skadis" && shape.skadisPart === "tClipSeat"))) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };
@@ -28774,6 +28788,11 @@ export function LayerlingEditor({
           validateBellEndMcpParams(params);
         }
         if (target.kind === "bentTube") {
+          if (target.bentTubeLid) {
+            const asked = [...MCP_BENT_TUBE_KEYS, "width", "depth", "height", "size"].filter((key) => params[key] !== undefined);
+            if (asked.length && lidFollows(target, shapesRef.current)) throw new Error(`This lid follows its channel: change ${asked.join(", ")} on the channel, or have Lid follows the channel switched off in Properties first`);
+            if (params.bentTubeProfile !== undefined && params.bentTubeProfile !== "uChannel") throw new Error("This is the lid of a U channel: its bentTubeProfile stays uChannel");
+          }
           validateChannelDovetailMcpParams(params);
           validateChannelBranchMcpParams(params);
         }
@@ -29267,7 +29286,7 @@ export function LayerlingEditor({
           return { object: mcpShapeSummary(updated), parts: parts.map(mcpShapeSummary), ...(notPossible.length ? { notPossible } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) };
         }
         const notTaken = [...(followed ? [followed] : []), ...(roundSize.depthNotTaken ? [MCP_ROUND_DEPTH_NOT_TAKEN] : [])];
-        return withMcpLimitNote({ object: mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
+        return withMcpLimitNote({ object: updated.bentTubeLid ? mcpSceneSummary(updated, shapesRef.current) : mcpShapeSummary(updated), ...(notTaken.length ? { notPossible: notTaken } : {}), ...(shapeWarning ? { warning: shapeWarning } : {}) }, params, updated.kind === "slot" ? { slotEndRatio: updated.slotEndRatio ?? 1 } : {});
       }
 
       if (command.action === "open_group") {
@@ -29275,7 +29294,7 @@ export function LayerlingEditor({
         if (!target) throw new Error("open_group needs the id of one group");
         const outcome = openGroupForEditing(target.id);
         if (!outcome.ok) throw new Error(outcome.message);
-        return { partIds: outcome.partIds, objects: currentShapes().filter((shape) => outcome.partIds?.includes(shape.id)).map(mcpShapeSummary) };
+        return { partIds: outcome.partIds, objects: currentShapes().filter((shape) => outcome.partIds?.includes(shape.id)).map(sceneSummary) };
       }
 
       if (command.action === "close_group") {
@@ -29304,7 +29323,7 @@ export function LayerlingEditor({
         const group = outcome.groupId ? findShape(outcome.groupId) : null;
         // A group left with one part is gone: that part comes back in its place.
         const left = !group && outcome.partIds?.[1] ? findShape(outcome.partIds[1]) : null;
-        return { message: outcome.message, object: part ? mcpShapeSummary(part) : null, group: group ? mcpShapeSummary(group) : null, ...(left ? { remainingPart: mcpShapeSummary(left) } : {}) };
+        return { message: outcome.message, object: part ? sceneSummary(part) : null, group: group ? mcpShapeSummary(group) : null, ...(left ? { remainingPart: sceneSummary(left) } : {}) };
       }
 
       if (command.action === "mate_faces" && params.mode === "point") {
@@ -29358,7 +29377,7 @@ export function LayerlingEditor({
           axes: named,
           moved: { x: Number(motion.x.toFixed(4)), z: Number(motion.z.toFixed(4)), elevation: Number(motion.y.toFixed(4)) },
           ...(turns.length ? { turned: turns } : {}),
-          object: mcpShapeSummary(nextShapes.find((shape) => shape.id === mover.id) as WorkplaneShape),
+          object: committedSummary(mover),
         };
       }
 
@@ -29431,7 +29450,7 @@ export function LayerlingEditor({
             mode: "concentric",
             faceAxis: axisSummary(source.axis as NonNullable<FacePick["axis"]>),
             targetAxis: axisSummary(goal.axis as NonNullable<FacePick["axis"]>),
-            object: mcpShapeSummary(nextShapes.find((shape) => shape.id === mover.id) as WorkplaneShape),
+            object: committedSummary(mover),
           };
         }
         const mode: MateMode = params.mode === "flush" ? "flush" : "against";
@@ -29443,7 +29462,7 @@ export function LayerlingEditor({
         if (center && !centres) throw new Error("mate_faces found no flat face to take the middle of");
         const nextShapes = matedShapes(all, movedFace, keptFace, mode, gap, centres);
         commitShapes(nextShapes, [mover.id], t("status.mated"));
-        return { mode, gap, ...(center ? { center } : {}), object: mcpShapeSummary(nextShapes.find((shape) => shape.id === mover.id) as WorkplaneShape) };
+        return { mode, gap, ...(center ? { center } : {}), object: committedSummary(mover) };
       }
 
       if (command.action === "scale_objects") {
@@ -29481,7 +29500,7 @@ export function LayerlingEditor({
           mode,
           skippedLocked: result.skipped,
           ...("zones" in result && result.zones ? { zones: result.zones } : {}),
-          objects: currentShapes().filter((shape) => scaled.has(shape.id)).map(mcpShapeSummary),
+          objects: currentShapes().filter((shape) => scaled.has(shape.id)).map(sceneSummary),
         };
       }
 
@@ -29517,7 +29536,7 @@ export function LayerlingEditor({
         const movedIds = new Set(movable.map((shape) => shape.id));
         return {
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-          objects: nextShapes.filter((shape) => movedIds.has(shape.id)).map(mcpShapeSummary),
+          objects: nextShapes.filter((shape) => movedIds.has(shape.id)).map(committedSummary),
         };
       }
 
@@ -29562,7 +29581,7 @@ export function LayerlingEditor({
         return {
           point: [point.x, point.y, point.z].map((value) => Number(value.toFixed(4))),
           normal: [normal.x, normal.y, normal.z].map((value) => Number(value.toFixed(4))),
-          objects: nextShapes.filter((shape) => ids.has(shape.id)).map(mcpShapeSummary),
+          objects: nextShapes.filter((shape) => ids.has(shape.id)).map(committedSummary),
         };
       }
 
@@ -30232,7 +30251,7 @@ export function LayerlingEditor({
           replacements.length && !requested.length ? t("status.paintReplaced", { from: replacements[0].from.toUpperCase(), to: replacements[0].to.toUpperCase() }) : t(strokes.length ? "status.paintAdded" : "status.paintCleared"));
         const laid = strokes.length ? paintedBodyMesh(painted) : null;
         return {
-          object: mcpShapeSummary(painted),
+          object: committedSummary(painted),
           strokes: strokes.length,
           colors: paintColors(painted),
           ...(replacements.length ? { replaced: replacements.length } : {}),
@@ -30541,7 +30560,7 @@ export function LayerlingEditor({
             frameId: result.frameId,
             selectedIds: validIds,
             anchorId,
-            objects: (result.moved ? result.nextShapes : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+            objects: (result.moved ? result.nextShapes : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(sceneSummary),
           };
         }
         if (!target) throw new Error("align_objects requires target min/center/max");
@@ -30564,7 +30583,7 @@ export function LayerlingEditor({
             skipped: sized.skipped,
             selectedIds: validIds,
             anchorId,
-            objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+            objects: (sized.resized ? currentShapes() : selectedForAlign).filter((shape) => validIds.includes(shape.id)).map(sceneSummary),
           };
         }
         if (params.mode !== undefined && params.mode !== "position") throw new Error("align_objects mode must be position, size, spread or baseline");
@@ -30579,7 +30598,7 @@ export function LayerlingEditor({
             selectedIds: validIds,
             anchorId,
             // Without the plate the selection was aligned to (anchorId "plate"), which is no object of the design.
-            objects: selectedForAlign.filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+            objects: selectedForAlign.filter((shape) => validIds.includes(shape.id)).map(sceneSummary),
           };
         }
         commitShapes(nextShapes, validIds, middleOnSide
@@ -30593,7 +30612,7 @@ export function LayerlingEditor({
           moved,
           selectedIds: validIds,
           anchorId,
-          objects: nextShapes.filter((shape) => validIds.includes(shape.id)).map(mcpShapeSummary),
+          objects: nextShapes.filter((shape) => validIds.includes(shape.id)).map(sceneSummary),
         };
       }
 
@@ -31629,7 +31648,7 @@ export function LayerlingEditor({
         if (result.empty) {
           // Nothing is shared: the shapes stay, as the toolbar's Intersect leaves them (#372, Antigravity round 35).
           setNotice(t("status.intersectionEmptyKept"));
-          return { empty: true, kept: true, objects: groupable.map(mcpShapeSummary) };
+          return { empty: true, kept: true, objects: groupable.map(sceneSummary) };
         }
         const intersection = canonicalizeShape({ ...result.group!, groupOperation: "intersection" });
         commitShapes([...remainingShapes, intersection], intersection.id, tPlural(groupable.length, "status.intersectedMany", "status.intersectedMany"));
@@ -33014,7 +33033,7 @@ export function LayerlingEditor({
         const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
         const { response } = await prepareCadModifierForMcp(target, sharpAngle);
         const selectableEdgeIds = response.edges.filter((edge) => selectableCadModifierEdge(edge, sharpAngle)).map((edge) => edge.id);
-        return withMcpLimitNote({ object: mcpShapeSummary(target), sharpAngle, selectableEdgeIds, edges: response.edges }, params, { sharpAngle });
+        return withMcpLimitNote({ object: mcpSceneSummary(target, viewedShapes()), sharpAngle, selectableEdgeIds, edges: response.edges }, params, { sharpAngle });
       }
 
       if (command.action === "list_faces") {
@@ -33031,7 +33050,7 @@ export function LayerlingEditor({
           ...(face.normal ? { normal: [face.normal.x, face.normal.y, face.normal.z] } : {}),
           ...(isThinFace(face) ? { thin: true } : {}),
         }));
-        return { object: mcpShapeSummary(target), faces };
+        return { object: mcpSceneSummary(target, viewedShapes()), faces };
       }
 
       if (command.action === "delete_faces") {
@@ -39551,6 +39570,8 @@ export function LayerlingEditor({
           onPortPresetWithScrewHoles={selectedShapes.length === 1 && (selectedShape?.kind === "port" || portOfScrewHoleGroup(selectedShape)) && !historyViewState ? choosePortPresetWithScrewHoles : undefined}
           uChannelHasLid={selectedShapes.length !== 1 || !selectedShape ? undefined : isUChannel(selectedShape) ? Boolean(uChannelLidOf(selectedShape, shapes)) : selectedShape.bentTubeLid?.of ? shapes.some((shape) => shape.id === selectedShape.bentTubeLid?.of) : undefined}
           onUChannelLid={selectedShapes.length === 1 && (isUChannel(selectedShape) || selectedShape?.bentTubeLid) && !historyViewState ? setUChannelLid : undefined}
+          uChannelLidFollows={shownUChannelLid?.kind === "bentTube" && !shownUChannelLid.edgeTreatments?.length ? lidFollows(shownUChannelLid) : undefined}
+          onUChannelLidFollows={shownUChannelLid && !bodyLocked(shownUChannelLid) ? setUChannelLidFollows : undefined}
           profileBarFill={profileBarFillControls("solid")}
           profileBarSnap={profileBarFillControls("snap")}
           textLayerStack={selectedNameTag}

@@ -2,6 +2,7 @@ import * as THREE from "three";
 import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
+  bentTubeSegmentsEqual,
   DEFAULT_U_CHANNEL_LID_PLAY,
   MAX_U_CHANNEL_LID_PLAY,
   normalizedBentTubeFields,
@@ -35,6 +36,15 @@ export function isUChannel(shape: WorkplaneShape | null | undefined) {
   return Boolean(shape && !shape.bentTubeLid && shape.bentTubeProfile === "uChannel" && tubeOf(shape));
 }
 
+/**
+ * Whether this is a lid that takes its settings from its channel: not one on its own. With the shapes around it, only
+ * while its channel is among them: deleted, grouped or with its edges worked on, that sets no lid any more.
+ */
+export function lidFollows(shape: WorkplaneShape | null | undefined, shapes?: readonly WorkplaneShape[]) {
+  const of = shape?.bentTubeLid?.of;
+  return Boolean(of && !shape?.bentTubeLid?.own && (!shapes || isUChannel(shapes.find((other) => other.id === of))));
+}
+
 /** The lid of this channel among the shapes, if it has one, also one whose edges were worked on since. */
 export function uChannelLidOf(channel: WorkplaneShape, shapes: readonly WorkplaneShape[]) {
   return shapes.find((shape) => shape.bentTubeLid?.of === channel.id) ?? null;
@@ -56,7 +66,7 @@ export function selectionHoldsFollowingLid(
   const lids: WorkplaneShape[] = [];
   const walk = (shape: WorkplaneShape) => {
     pulled.add(shape.id);
-    if (tubeOf(shape)?.bentTubeLid) lids.push(shape);
+    if (tubeOf(shape) && lidFollows(shape)) lids.push(shape);
     shape.groupedShapes?.forEach(walk);
   };
   for (const id of selectedIds) {
@@ -169,10 +179,11 @@ function lidMatches(lid: WorkplaneShape, fields: BentTubeShapeFields, size: Retu
 export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: string): WorkplaneShape[] {
   // A lid pulled or stretched on its own goes back to its channel's measure: another one would not fit.
   const changed = shapes.find((shape) => shape.id === changedId);
+  if (changed?.bentTubeLid?.own) return shapes;
   const channelId = changed?.bentTubeLid?.of ?? changedId;
   const channel = tubeOf(shapes.find((shape) => shape.id === channelId));
   if (!channel) return shapes;
-  const follows = (shape: WorkplaneShape) => shape.bentTubeLid?.of === channelId && !bodyLocked(shape);
+  const follows = (shape: WorkplaneShape) => shape.bentTubeLid?.of === channelId && lidFollows(shape) && !bodyLocked(shape);
   if (!shapes.some(follows)) return shapes;
   // Turned into another profile, the channel has no lid any more: the lid goes.
   if (channel.bentTubeProfile !== "uChannel") return shapes.filter((shape) => !follows(shape));
@@ -190,7 +201,7 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
     if (!turnedOver && lidMatches(shape, fields, size)) return shape;
     moved = true;
     const lid = turnedOver ? { ...shape, mirrorX: shape.mirrorX ? undefined : true } : shape;
-    const patch = bentTubeParameterPatch(lid, fields);
+    const patch = bentTubeParameterPatch(lid, fields, size);
     // It stays lying where it lay: on its floor, also when tilted, not lifted to keep its start's height.
     const elevation = lid.rotationX || lid.rotationZ
       ? (lid.elevation ?? 0) + (lid.height - size.height) / 2 + reachBelowMiddle(lid, size) - reachBelowMiddle(lid, lid)
@@ -198,6 +209,16 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
     return { ...lid, ...patch, ...fields, ...size, elevation, color: lid.color } as WorkplaneShape;
   });
   return moved ? next : shapes;
+}
+
+/** What makes a lid one of its own when it is changed without a channel. Not its size: scaled with the group its channel is in, it still fits. */
+const OWN_LID_SETTINGS = ["bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality",
+  "channelBranch", "channelBranchLength"] as const;
+
+function ownLidSettingChanged(was: WorkplaneShape, lid: WorkplaneShape) {
+  return OWN_LID_SETTINGS.some((key) => was[key] !== lid[key])
+    || !bentTubeSegmentsEqual(was.bentTubeSegments, lid.bentTubeSegments)
+    || was.bentTubeLid?.play !== lid.bentTubeLid?.play;
 }
 
 /** Whether two states of a tube differ in anything a lid takes from its channel, or a channel asks of its lid. */
@@ -208,9 +229,10 @@ function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
 
 /**
  * The lids whose channel got another id from a group round it (grouping and ungrouping give new ones, on the same base)
- * linked to it again, or the lid would be nobody's once the group is opened. The same array when none is.
+ * linked to it again, or the lid would be nobody's once the group is opened. A lid on its own stays when its channel is
+ * deleted: it is linked only to one that comes back in this step, not to a copy that was there. The same array when none is.
  */
-function withLidsLinkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
+function withLidsLinkedAgain(before: readonly WorkplaneShape[], shapes: WorkplaneShape[]): WorkplaneShape[] {
   const present = new Set(shapes.map((shape) => shape.id));
   if (!shapes.some((shape) => shape.bentTubeLid?.of && !present.has(shape.bentTubeLid.of))) return shapes;
   const channels = shapes.filter(isUChannel);
@@ -219,7 +241,7 @@ function withLidsLinkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
     const of = shape.bentTubeLid?.of;
     if (!of || present.has(of)) return shape;
     const own = channels.filter((channel) => localIdBase(channel.id) === localIdBase(of));
-    if (own.length !== 1) return shape;
+    if (own.length !== 1 || (shape.bentTubeLid!.own && before.some((other) => other.id === own[0].id))) return shape;
     linked = true;
     return { ...shape, bentTubeLid: { ...shape.bentTubeLid!, of: own[0].id } };
   });
@@ -232,8 +254,8 @@ function withLidsLinkedAgain(shapes: WorkplaneShape[]): WorkplaneShape[] {
  */
 export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], asked: WorkplaneShape[]): WorkplaneShape[] {
   if (!asked.some((shape) => shape.bentTubeLid?.of)) return asked;
-  const next = withLidsLinkedAgain(asked);
-  const lids = next.filter((shape) => shape.bentTubeLid?.of);
+  const next = withLidsLinkedAgain(before, asked);
+  const lids = next.filter((shape) => lidFollows(shape));
   const wanted = new Set<string>();
   for (const lid of lids) {
     wanted.add(lid.id);
@@ -256,6 +278,11 @@ export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], ask
   };
   return lids.reduce((shapes, lid) => {
     const channelId = lid.bentTubeLid!.of!;
+    // Changed while no channel sets it, it keeps that: back from a group, the channel does not take it away.
+    const was = old.get(lid.id);
+    if (!isUChannel(now.get(channelId)) && was && tubeOf(lid) && ownLidSettingChanged(was, lid)) {
+      return shapes.map((shape) => (shape.id === lid.id ? { ...shape, bentTubeLid: { ...lid.bentTubeLid!, own: true as const } } : shape));
+    }
     if (changed(channelId) || (!old.has(channelId) && now.has(channelId))) return withUChannelLidFollowing(shapes, channelId);
     return !old.has(lid.id) || changed(lid.id) ? withUChannelLidFollowing(shapes, lid.id) : shapes;
   }, next);
@@ -263,15 +290,28 @@ export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], ask
 
 /** The shapes taken away by `withoutShapesAndTheirLids`, in their order: those picked and the lids that go with their channels. */
 export function withTheirLids(shapes: readonly WorkplaneShape[], picked: ReadonlySet<string>): WorkplaneShape[] {
-  return shapes.filter((shape) => picked.has(shape.id) || goesWithChannel(shape, picked));
+  return shapes.filter((shape) => picked.has(shape.id) || goesWithChannel(shape, shapes, picked));
 }
 
-/** A lid belongs to its channel, unless it is locked. */
-function goesWithChannel(shape: WorkplaneShape, removed: ReadonlySet<string>) {
-  return Boolean(shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape));
+/** A lid belongs to its channel, unless it is locked or does not follow it. */
+function goesWithChannel(shape: WorkplaneShape, shapes: readonly WorkplaneShape[], removed: ReadonlySet<string>) {
+  return Boolean(shape.bentTubeLid && lidFollows(shape, shapes) && shape.bentTubeLid?.of && removed.has(shape.bentTubeLid.of) && !bodyLocked(shape));
 }
 
 /** The shapes without those removed, and without the lids of the channels removed: a lid belongs to its channel, unless it is locked. */
 export function withoutShapesAndTheirLids(shapes: WorkplaneShape[], removed: ReadonlySet<string>): WorkplaneShape[] {
-  return shapes.filter((shape) => !removed.has(shape.id) && !goesWithChannel(shape, removed));
+  return shapes.filter((shape) => !removed.has(shape.id) && !goesWithChannel(shape, shapes, removed));
+}
+
+/**
+ * The shapes with this channel's lid following it or not. Left alone it keeps what it is, with settings of its own;
+ * following again it takes the channel's. The same array for a lid that is locked or cannot be built again.
+ */
+export function withLidFollowing(shapes: WorkplaneShape[], lidId: string, follow: boolean): WorkplaneShape[] {
+  const lid = shapes.find((shape) => shape.id === lidId);
+  const channelId = lid?.bentTubeLid?.of;
+  if (!lid?.bentTubeLid || !channelId || !tubeOf(lid) || bodyLocked(lid) || lidFollows(lid) === follow || !isUChannel(shapes.find((shape) => shape.id === channelId))) return shapes;
+  const { own: _own, ...linked } = lid.bentTubeLid;
+  const next = shapes.map((shape) => (shape.id === lidId ? { ...shape, bentTubeLid: follow ? linked : { ...linked, own: true as const } } : shape));
+  return follow ? withUChannelLidFollowing(next, channelId) : next;
 }
