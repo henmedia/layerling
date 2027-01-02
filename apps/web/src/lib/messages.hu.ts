@@ -11894,5 +11894,6 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "A kivágásként beállított menetes szár vagy csavar holtjáték nélküli belső menetet vág. Először alakítsd menetes furattá.",
   "matchThreads.holeGroup": "A kivágásként beállított csoport nem illeszthető közvetlenül. Először tedd tömör testté, vagy használj menetes furatot.",
   "matchThreads.threadHasEdgeTreatments": "A célmenet élkezeléseket tartalmaz, és elvesztésük nélkül nem módosítható.",
+  "matchThreads.groupDistorted": "Az egyik menetet tartalmazó csoport nyújtott, deformált vagy feltekert, ezért a menetének emelkedése már nem a beállított.",
   "matchThreads.groupCannotRebuild": "A célcsoport nem építhető újra a megmunkálásai vagy alakja elvesztése nélkül.",
 };

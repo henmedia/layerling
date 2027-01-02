@@ -11922,5 +11922,6 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "matchThreads.rodOrScrewHole": "Eine Gewindestange oder Schraube als Aussparung schneidet ein Innengewinde ohne Spiel. Wandle sie zuerst in ein Gewindeloch um.",
   "matchThreads.holeGroup": "Eine Gruppe als Aussparung lässt sich nicht direkt abstimmen. Mach sie zuerst zu einem Körper oder verwende ein Gewindeloch.",
   "matchThreads.threadHasEdgeTreatments": "Das Zielgewinde hat Kantenbearbeitungen und lässt sich nicht ändern, ohne sie zu verlieren.",
+  "matchThreads.groupDistorted": "Eine Gruppe mit einem der Gewinde ist gestreckt, verformt oder gewickelt; ihr Gewinde hat deshalb nicht mehr die eingestellte Steigung.",
   "matchThreads.groupCannotRebuild": "Die Zielgruppe lässt sich nicht neu aufbauen, ohne Bearbeitungen oder Form zu verlieren.",
 };

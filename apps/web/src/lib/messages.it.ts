@@ -11900,5 +11900,6 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "Una barra filettata o una vite impostata come foro taglia una filettatura interna senza gioco. Trasformala prima in un foro filettato.",
   "matchThreads.holeGroup": "Un gruppo impostato come foro non può essere allineato direttamente. Rendilo prima solido o usa un foro filettato.",
   "matchThreads.threadHasEdgeTreatments": "La filettatura di destinazione ha lavorazioni sui bordi e non può essere modificata senza perderle.",
+  "matchThreads.groupDistorted": "Un gruppo che contiene una delle filettature è stirato, deformato o avvolto, quindi la sua filettatura non ha più il passo impostato.",
   "matchThreads.groupCannotRebuild": "Il gruppo di destinazione non può essere ricostruito senza perdere le lavorazioni o la forma.",
 };

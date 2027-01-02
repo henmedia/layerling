@@ -12197,5 +12197,6 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.rodOrScrewHole": "O tijă filetată sau un șurub setat ca decupaj taie un filet interior fără joc. Transformă-l mai întâi în gaură filetată.",
   "matchThreads.holeGroup": "Un grup setat ca decupaj nu poate fi potrivit direct. Fă-l mai întâi solid sau folosește o gaură filetată.",
   "matchThreads.threadHasEdgeTreatments": "Filetul țintă are prelucrări de muchii și nu poate fi modificat fără a le pierde.",
+  "matchThreads.groupDistorted": "Un grup care conține unul dintre filete este întins, deformat sau înfășurat, așa că filetul lui nu mai are pasul setat.",
   "matchThreads.groupCannotRebuild": "Grupul țintă nu poate fi reconstruit fără a-și pierde prelucrările sau forma.",
 };

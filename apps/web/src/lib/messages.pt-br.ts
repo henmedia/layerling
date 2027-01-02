@@ -11894,5 +11894,6 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "Uma haste roscada ou parafuso definido como furo corta uma rosca interna sem folga. Transforme-o primeiro em furo roscado.",
   "matchThreads.holeGroup": "Um grupo definido como furo não pode ser alinhado diretamente. Torne-o sólido primeiro ou use um furo roscado.",
   "matchThreads.threadHasEdgeTreatments": "A rosca de destino tem tratamentos de borda e não pode ser alterada sem perdê-los.",
+  "matchThreads.groupDistorted": "Um grupo que contém uma das roscas está esticado, deformado ou enrolado, por isso a rosca não tem mais o passo definido.",
   "matchThreads.groupCannotRebuild": "O grupo de destino não pode ser reconstruído sem perder seus acabamentos ou forma.",
 };

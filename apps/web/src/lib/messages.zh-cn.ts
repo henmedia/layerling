@@ -11904,5 +11904,6 @@ export const MESSAGES_ZH_CN: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "设为孔的螺杆或螺钉会切出没有间隙的内螺纹。请先将其改为螺纹孔。",
   "matchThreads.holeGroup": "设为孔的组无法直接对齐螺纹。请先将其改为实体，或使用螺纹孔。",
   "matchThreads.threadHasEdgeTreatments": "目标螺纹带有倒角或圆角处理，无法在不丢失这些处理的情况下修改。",
+  "matchThreads.groupDistorted": "包含其中一个螺纹的组合已被拉伸、变形或卷绕，因此其螺距不再等于设定值。",
   "matchThreads.groupCannotRebuild": "无法在不丢失编辑处理或形状的情况下重建目标组合。",
 };

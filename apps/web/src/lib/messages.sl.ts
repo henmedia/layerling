@@ -12737,5 +12737,6 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.rodOrScrewHole": "Navojna palica ali vijak, nastavljen kot izrez, vreže notranji navoj brez zračnosti. Najprej ga spremeni v navojno luknjo.",
   "matchThreads.holeGroup": "Skupine, nastavljene kot izrez, ni mogoče neposredno uskladiti. Najprej jo spremeni v telo ali uporabi navojno luknjo.",
   "matchThreads.threadHasEdgeTreatments": "Ciljni navoj ima obdelave robov in ga ni mogoče spremeniti, ne da bi se izgubile.",
+  "matchThreads.groupDistorted": "Skupina z enim od navojev je raztegnjena, preoblikovana ali ovita, zato njen navoj nima več nastavljenega koraka.",
   "matchThreads.groupCannotRebuild": "Ciljne skupine ni mogoče znova sestaviti brez izgube njenih obdelav ali oblike.",
 };

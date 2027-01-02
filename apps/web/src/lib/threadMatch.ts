@@ -43,6 +43,7 @@ export type ThreadMatchFailureReason =
   | "rodOrScrewHole"
   | "holeGroup"
   | "threadHasEdgeTreatments"
+  | "groupDistorted"
   | "groupCannotRebuild";
 
 const FAILURE_MESSAGE_KEYS: Record<ThreadMatchFailureReason, MessageKey> = {
@@ -63,6 +64,7 @@ const FAILURE_MESSAGE_KEYS: Record<ThreadMatchFailureReason, MessageKey> = {
   rodOrScrewHole: "matchThreads.rodOrScrewHole",
   holeGroup: "matchThreads.holeGroup",
   threadHasEdgeTreatments: "matchThreads.threadHasEdgeTreatments",
+  groupDistorted: "matchThreads.groupDistorted",
   groupCannotRebuild: "matchThreads.groupCannotRebuild",
 };
 
@@ -115,6 +117,8 @@ type ExtractedThread = {
   origin: THREE.Vector3;
   /** True if every enclosing group along `path` can be safely rebuilt without losing treatments or deformations. */
   canRebuild: boolean;
+  /** True if an enclosing group is stretched, deformed or wrapped, so the thread drawn no longer has its set pitch and size. */
+  distorted: boolean;
   /** True if the thread leaf itself has edge treatments that would be lost if its start angle changed. */
   hasEdgeTreatments: boolean;
   /** Set when a rod/screw is used as a hole or sits inside a group that is itself a hole. */
@@ -187,6 +191,7 @@ function extractThreads(
   path: number[],
   canRebuildSoFar: boolean,
   insideHoleGroup: boolean,
+  distortedSoFar: boolean,
   out: ExtractedThread[],
 ): void {
   if (shape.hidden) return;
@@ -258,6 +263,7 @@ function extractThreads(
       axisZ: pz.normalize(),
       origin,
       canRebuild: canRebuildSoFar,
+      distorted: distortedSoFar,
       hasEdgeTreatments: Boolean(shape.edgeTreatments?.length),
       holeInvalid,
     });
@@ -269,8 +275,9 @@ function extractThreads(
     const nextParent = parentMatrix.clone().multiply(matrix);
     const nextRebuild = canRebuildSoFar && groupOwnFlagsCanRebuild(shape) && (shape.groupOperation === "bundle" || !stretched);
     const nextInsideHoleGroup = insideHoleGroup || Boolean(shape.hole);
+    const nextDistorted = distortedSoFar || stretched || shapeHasShapeDeform(shape) || Boolean(shape.cylinderWrap);
     shape.groupedShapes.forEach((child, index) => {
-      extractThreads(child, topIndex, topShape, nextParent, [...path, index], nextRebuild, nextInsideHoleGroup, out);
+      extractThreads(child, topIndex, topShape, nextParent, [...path, index], nextRebuild, nextInsideHoleGroup, nextDistorted, out);
     });
   }
 }
@@ -451,6 +458,9 @@ type PairCheckResult =
     };
 
 function checkPair(a: ExtractedThread, b: ExtractedThread): PairCheckResult {
+  if (a.distorted || b.distorted) {
+    return { ok: false, reason: "groupDistorted", priority: 4 };
+  }
   if (a.holeInvalid || b.holeInvalid) {
     return { ok: false, reason: (a.holeInvalid ?? b.holeInvalid)!, priority: 4 };
   }
@@ -568,8 +578,8 @@ export function planThreadMatch(shapes: readonly WorkplaneShape[]): ThreadMatchP
   const identity = new THREE.Matrix4();
   const threads0: ExtractedThread[] = [];
   const threads1: ExtractedThread[] = [];
-  extractThreads(shapes[0], 0, shapes[0], identity, [], true, false, threads0);
-  extractThreads(shapes[1], 1, shapes[1], identity, [], true, false, threads1);
+  extractThreads(shapes[0], 0, shapes[0], identity, [], true, false, false, threads0);
+  extractThreads(shapes[1], 1, shapes[1], identity, [], true, false, false, threads1);
 
   if (threads0.length === 0 || threads1.length === 0) {
     return { ok: false, reason: "noThread" };

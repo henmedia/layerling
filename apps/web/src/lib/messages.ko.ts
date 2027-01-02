@@ -11888,5 +11888,6 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "구멍으로 설정된 나사봉이나 나사는 유격 없는 암나사를 깎습니다. 먼저 탭 구멍으로 바꾸세요.",
   "matchThreads.holeGroup": "구멍으로 설정된 그룹은 직접 맞출 수 없습니다. 먼저 솔리드로 바꾸거나 탭 구멍을 사용하세요.",
   "matchThreads.threadHasEdgeTreatments": "대상 나사에 모서리 처리가 있어 이를 잃지 않고는 변경할 수 없습니다.",
+  "matchThreads.groupDistorted": "나사산 하나가 들어 있는 그룹이 늘어나거나 변형되거나 감겨 있어 나사산의 피치가 더 이상 설정값과 같지 않습니다.",
   "matchThreads.groupCannotRebuild": "대상 그룹은 처리나 형태를 잃지 않고 다시 생성할 수 없습니다.",
 };

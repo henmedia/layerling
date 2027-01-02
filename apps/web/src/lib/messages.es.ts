@@ -11925,5 +11925,6 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "Una varilla o tornillo definido como hueco corta una rosca interna sin holgura. Conviértelo primero en un orificio roscado.",
   "matchThreads.holeGroup": "Un grupo definido como hueco no se puede alinear directamente. Conviértelo primero en sólido o usa un orificio roscado.",
   "matchThreads.threadHasEdgeTreatments": "La rosca de destino tiene tratamientos de bordes y no puede cambiarse sin perderlos.",
+  "matchThreads.groupDistorted": "Un grupo que contiene una de las roscas está estirado, deformado o enrollado, por lo que su rosca ya no tiene el paso ajustado.",
   "matchThreads.groupCannotRebuild": "El grupo de destino no puede reconstruirse sin perder sus tratamientos o su forma.",
 };

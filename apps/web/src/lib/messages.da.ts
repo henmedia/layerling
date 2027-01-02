@@ -11897,5 +11897,6 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "En gevindstang eller skrue sat som hul skærer et indvendigt gevind uden slør. Lav den til et gevindhul først.",
   "matchThreads.holeGroup": "En gruppe sat som hul kan ikke afstemmes direkte. Gør den til et emne først eller brug et gevindhul.",
   "matchThreads.threadHasEdgeTreatments": "Målgevindet har kantbearbejdninger og kan ikke ændres uden at miste dem.",
+  "matchThreads.groupDistorted": "En gruppe med et af gevindene er strakt, deformeret eller viklet, så gevindet har ikke længere den indstillede stigning.",
   "matchThreads.groupCannotRebuild": "Målgruppen kan ikke genopbygges uden at miste sine bearbejdninger eller form.",
 };

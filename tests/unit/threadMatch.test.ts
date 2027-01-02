@@ -248,6 +248,18 @@ describe("threadMatch", () => {
     expect(planThreadMatch([screw, { ...nut, hole: false }]).ok).toBe(true);
   });
 
+  it("refuses a stretched, deformed or wrapped group on either side, also when it is the part that stays", () => {
+    const body = makeSimpleGroup("body", [makeBox({ width: 30, depth: 30, height: 20, elevation: 0 }), makeThread({ id: "h", threadRole: "bore", hole: true, threadClearance: 0.4, height: 14, elevation: 6 })]);
+    const cap = makeSimpleGroup("cap", [makeBox({ width: 30, depth: 30, height: 8, elevation: 20 }), makeThread({ id: "r", threadRole: "rod", height: 12, elevation: 8 })]);
+    expect(planThreadMatch([body, cap]).ok).toBe(true);
+    const taller = { ...body, groupedBaseWidth: body.width, groupedBaseDepth: body.depth, groupedBaseHeight: body.height, height: body.height * 1.1 };
+    expect(planThreadMatch([taller, cap])).toEqual({ ok: false, reason: "groupDistorted" });
+    expect(planThreadMatch([cap, taller])).toEqual({ ok: false, reason: "groupDistorted" });
+    const stretchedBundle = { ...taller, groupOperation: "bundle" as const };
+    expect(planThreadMatch([cap, stretchedBundle])).toEqual({ ok: false, reason: "groupDistorted" });
+    expect(planThreadMatch([{ ...body, extrudeTwist: 30 }, cap])).toEqual({ ok: false, reason: "groupDistorted" });
+  });
+
   it("proves the guide correction rule: turning the target part clockwise from above by d adds d when upright (including hanging rod) and subtracts d when turned upside down", () => {
     const d = 20; // clockwise seen from above => rotation decreases by d in Three.js (+rotation is CCW from above)
     for (const hand of ["right", "left"] as const) {

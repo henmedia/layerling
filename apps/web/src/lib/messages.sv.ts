@@ -11917,5 +11917,6 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "En gängstång eller skruv satt som hål skär en innergänga utan spel. Gör den till ett gängat hål först.",
   "matchThreads.holeGroup": "En grupp satt som hål kan inte passas in direkt. Gör den till en kropp först eller använd ett gängat hål.",
   "matchThreads.threadHasEdgeTreatments": "Målgängan har kantbearbetningar och kan inte ändras utan att förlora dem.",
+  "matchThreads.groupDistorted": "En grupp med en av gängorna är sträckt, deformerad eller lindad, så gängan har inte längre den inställda stigningen.",
   "matchThreads.groupCannotRebuild": "Målgruppen kan inte byggas om utan att förlora sina bearbetningar eller form.",
 };

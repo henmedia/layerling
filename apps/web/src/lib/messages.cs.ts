@@ -12210,5 +12210,6 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "matchThreads.rodOrScrewHole": "Závitová tyč nebo šroub nastavený jako otvor vyřízne vnitřní závit bez vůle. Nejprve jej změň na závitový otvor.",
   "matchThreads.holeGroup": "Skupinu nastavenou jako otvor nelze přímo sladit. Nejprve ji změň na těleso nebo použij závitový otvor.",
   "matchThreads.threadHasEdgeTreatments": "Cílový závit má úpravy hran a nelze jej změnit bez jejich ztráty.",
+  "matchThreads.groupDistorted": "Skupina s jedním ze závitů je roztažená, deformovaná nebo navinutá, takže její závit už nemá nastavené stoupání.",
   "matchThreads.groupCannotRebuild": "Cílovou skupinu nelze znovu sestavit bez ztráty jejích úprav nebo tvaru.",
 };

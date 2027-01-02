@@ -12484,5 +12484,6 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.rodOrScrewHole": "Pręt gwintowany lub śruba ustawiona jako otwór wycina gwint wewnętrzny bez luzu. Najpierw zamień ją na otwór gwintowany.",
   "matchThreads.holeGroup": "Grupy ustawionej jako otwór nie można bezpośrednio dopasować. Najpierw zamień ją na bryłę lub użyj otworu gwintowanego.",
   "matchThreads.threadHasEdgeTreatments": "Docelowy gwint ma obróbki krawędzi i nie można go zmienić bez ich utraty.",
+  "matchThreads.groupDistorted": "Grupa zawierająca jeden z gwintów jest rozciągnięta, odkształcona lub owinięta, więc jej gwint nie ma już ustawionego skoku.",
   "matchThreads.groupCannotRebuild": "Nie można przebudować grupy docelowej bez utraty jej obróbek lub kształtu.",
 };

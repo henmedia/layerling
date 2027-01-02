@@ -11923,6 +11923,7 @@ export const MESSAGES_EN = {
   "matchThreads.rodOrScrewHole": "A rod or screw set as a hole cuts an internal thread without play. Turn it into a tapped hole first.",
   "matchThreads.holeGroup": "A group set as a hole cannot be matched directly. Make it a solid first or use a tapped hole.",
   "matchThreads.threadHasEdgeTreatments": "The target thread has edge treatments and cannot be changed without losing them.",
+  "matchThreads.groupDistorted": "A group holding one of the threads is stretched, deformed or wrapped, so its thread no longer has the pitch it was set to.",
   "matchThreads.groupCannotRebuild": "The target group cannot be rebuilt without losing its treatments or shape.",
 } as const;
 

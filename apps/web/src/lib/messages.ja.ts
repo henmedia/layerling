@@ -11896,5 +11896,6 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "穴に設定されたねじ棒やねじは遊びのないめねじを切ります。先にねじ穴に変えてください。",
   "matchThreads.holeGroup": "穴に設定されたグループは直接合わせられません。先にソリッドにするか、ねじ穴を使ってください。",
   "matchThreads.threadHasEdgeTreatments": "対象のねじにはエッジ処理があるため、失わずに変更することはできません。",
+  "matchThreads.groupDistorted": "一方のねじを含むグループが引き伸ばし、変形、または巻き付けされているため、ねじのピッチが設定値と異なります。",
   "matchThreads.groupCannotRebuild": "対象のグループは、エッジ処理や形状を失わずに再構築できません。",
 };

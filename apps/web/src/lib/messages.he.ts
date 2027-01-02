@@ -12178,5 +12178,6 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.rodOrScrewHole": "מוט הברגה או בורג המוגדר כחור חותך הברגה פנימית ללא מרווח. הפוך אותו תחילה לחור מוברג.",
   "matchThreads.holeGroup": "לא ניתן להתאים ישירות קבוצה המוגדרת כחור. הפוך אותה תחילה לגוף מוצק או השתמש בחור מוברג.",
   "matchThreads.threadHasEdgeTreatments": "להברגת היעד יש עיבודי קצוות ולא ניתן לשנות אותה בלי לאבד אותם.",
+  "matchThreads.groupDistorted": "קבוצה שמכילה אחת מההברגות נמתחה, עוותה או נכרכה, ולכן לפסיעת ההברגה שלה אין עוד הערך שנקבע.",
   "matchThreads.groupCannotRebuild": "לא ניתן לבנות מחדש את קבוצת היעד בלי לאבד את העיבודים או הצורה שלה.",
 };

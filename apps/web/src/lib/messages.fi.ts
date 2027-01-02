@@ -11888,5 +11888,6 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "matchThreads.rodOrScrewHole": "Reiäksi asetettu kierretanko tai ruuvi leikkaa sisäkierteen ilman välystä. Muuta se ensin kierteitetyksi reiäksi.",
   "matchThreads.holeGroup": "Reiäksi asetettua ryhmää ei voi kohdistaa suoraan. Muuta se ensin kappaleeksi tai käytä kierteitettyä reikää.",
   "matchThreads.threadHasEdgeTreatments": "Kohdekierteessä on reunakäsittelyjä, eikä sitä voi muuttaa menettämättä niitä.",
+  "matchThreads.groupDistorted": "Ryhmää, jossa toinen kierteistä on, on venytetty, muotoiltu tai kierretty, joten sen kierteellä ei enää ole asetettua nousua.",
   "matchThreads.groupCannotRebuild": "Kohderyhmää ei voi rakentaa uudelleen menettämättä sen muokkauksia tai muotoa.",
 };
