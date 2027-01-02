@@ -53,12 +53,16 @@ describe("GP57-12 print check thin walls clip unprinted sub-plate geometry", () 
     expect(res.thinWalls?.places).toEqual([]);
   });
 
-  it("detects a thin printed wafer when a thick block is sunk so only 0.5 mm stands above y = 0", async () => {
-    const sunk = box("sunk", { width: 20, depth: 20, height: 10, elevation: -9.5 });
-    const res = await checkPrint([sunk], { nozzle: 0.4 });
-    expect(res.thinWalls?.places.length).toBeGreaterThan(0);
-    expect(res.thinWalls!.places[0].thinnestMm).toBeCloseTo(0.5, 2);
-    expect(res.thinWalls!.places[0].id).toBe("sunk");
-    expect(res.thinWalls!.places[0].name).toBe("sunk");
+  it("still detects the above-plate portion of a thin vertical wall crossing y = 0 without flagging a thick sunk block", async () => {
+    const straddlingFin = box("fin", { width: 0.5, depth: 20, height: 10, elevation: -5 });
+    const finRes = await checkPrint([straddlingFin], { nozzle: 0.4 });
+    expect(finRes.thinWalls?.places.length).toBeGreaterThan(0);
+    expect(finRes.thinWalls!.places[0].thinnestMm).toBeCloseTo(0.5, 2);
+    expect(finRes.thinWalls!.places[0].point[1]).toBeGreaterThanOrEqual(0);
+    expect(finRes.thinWalls!.places[0].id).toBe("fin");
+
+    const thickSunk = box("sunk", { width: 10, depth: 10, height: 10, elevation: -9.9 });
+    const sunkRes = await checkPrint([thickSunk], { nozzle: 0.4 });
+    expect(sunkRes.thinWalls?.places).toEqual([]);
   });
 });

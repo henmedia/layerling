@@ -211,7 +211,7 @@ export function measureThinWalls(
   positions: ArrayLike<number>,
   indices: ArrayLike<number>,
   minimumWall: number,
-  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number>; bridgeLayers?: readonly BridgeLayer[] } = {},
+  options: { owners?: ArrayLike<number>; minArea?: number; rayBudget?: number; skipOwners?: ReadonlySet<number>; footOwners?: ReadonlySet<number>; bridgeLayers?: readonly BridgeLayer[]; minY?: number } = {},
 ): ThinWallMeasurement {
   const minArea = options.minArea ?? PRINT_CHECK_MIN_THIN_AREA_MM2;
   const budget = options.rayBudget ?? PRINT_CHECK_RAY_BUDGET;
@@ -263,8 +263,10 @@ export function measureThinWalls(
     const top = footTop.get(Number(options.owners[tri]));
     return top !== undefined && Math.max(corners[tri * 9 + 1], corners[tri * 9 + 4], corners[tri * 9 + 7]) <= top;
   };
-  // Triangles of an owner that is thin on purpose (a support rib) get no rays: they are never a thin place.
-  const skipped = (tri: number) => Boolean(options.skipOwners?.size && options.owners && options.skipOwners.has(Number(options.owners[tri]))) || inFoot(tri);
+  // Triangles wholly below `minY` (unprinted sub-plate geometry) or of an owner that is thin on purpose get no rays.
+  const minY = options.minY;
+  const belowMinY = (tri: number) => minY !== undefined && Math.max(corners[tri * 9 + 1], corners[tri * 9 + 4], corners[tri * 9 + 7]) < minY;
+  const skipped = (tri: number) => belowMinY(tri) || Boolean(options.skipOwners?.size && options.owners && options.skipOwners.has(Number(options.owners[tri]))) || inFoot(tri);
   let target = minimumWall;
   for (let attempt = 0; attempt < 8; attempt += 1) {
     let total = 0;
@@ -278,6 +280,7 @@ export function measureThinWalls(
   }
   const offsets = new Uint32Array(triangles + 1);
   for (let tri = 0; tri < triangles; tri += 1) offsets[tri + 1] = offsets[tri] + splits[tri] * splits[tri];
+  if (offsets[triangles] === 0) return empty;
 
   const posArray = positions instanceof Float32Array ? positions : new Float32Array(positions);
   const idxArray = indices instanceof Uint32Array ? indices : new Uint32Array(indices);
@@ -311,7 +314,9 @@ export function measureThinWalls(
       const baseOffset = offsets[tri];
       let index = 0;
       const castPiece = (pieceIndex: number, a0: number, a1: number, a2: number, b0: number, b1: number, b2: number, c0: number, c1: number, c2: number) => {
-        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, (a1 + b1 + c1) / 3 - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
+        const cy = (a1 + b1 + c1) / 3;
+        if (minY !== undefined && cy < minY) return;
+        ray.origin.set((a0 + b0 + c0) / 3 - nx * RAY_OFFSET, cy - ny * RAY_OFFSET, (a2 + b2 + c2) / 3 - nz * RAY_OFFSET);
         const hit = bvh.raycastFirst(ray, THREE.DoubleSide, RAY_OFFSET, minimumWall);
         if (!hit?.face || hit.faceIndex === local) return;
         // The far face leaves the material (it faces along the ray) and runs nearly parallel to this one.
@@ -855,63 +860,11 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     const whole = clusterSolids.length === 1 ? clusterSolids[0] : runtime.Manifold.compose(clusterSolids);
     if (whole !== clusterSolids[0]) created.push(whole);
 
-    // Only what lies above the plate (y >= 0) is printed: clip bodies that reach below it before measuring thin walls,
-    // keeping each body's original id on its trimmed cap face so thin places still name the body they belong to.
-    let printable: ManifoldSolid | null = whole;
-    let thinOwners: ReadonlyMap<number, number> = ownerOf;
-    if (solidBounds.some((box) => box.minY < -TOUCH_TOLERANCE)) {
-      const aboveSolids: ManifoldSolid[] = [];
-      const aboveBounds: ExportBounds[] = [];
-      const aboveOwners = new Map<number, number>();
-      for (let i = 0; i < solids.length; i += 1) {
-        const box = solidBounds[i];
-        if (box.maxY <= TOUCH_TOLERANCE) continue;
-        if (box.minY < -TOUCH_TOLERANCE) {
-          const trimmed = solids[i].trimByPlane([0, 1, 0], 0);
-          created.push(trimmed);
-          if (trimmed.status() !== "NoError" || trimmed.numTri() === 0) continue;
-          const clipped = trimmed.asOriginal();
-          created.push(clipped);
-          aboveOwners.set(clipped.originalID(), i);
-          aboveSolids.push(clipped);
-          const clippedBox = clipped.boundingBox();
-          aboveBounds.push({ minX: clippedBox.min[0], minY: clippedBox.min[1], minZ: clippedBox.min[2], maxX: clippedBox.max[0], maxY: clippedBox.max[1], maxZ: clippedBox.max[2] });
-        } else {
-          aboveOwners.set(solids[i].originalID(), i);
-          aboveSolids.push(solids[i]);
-          aboveBounds.push(box);
-        }
-      }
-      thinOwners = aboveOwners;
-      if (!aboveSolids.length) {
-        printable = null;
-      } else {
-        const aboveClusters = aboveSolids.length === 1 ? [[0]] : overlappingExportClusters(aboveBounds);
-        const aboveClusterSolids: ManifoldSolid[] = [];
-        for (const cluster of aboveClusters) {
-          if (cluster.length === 1) {
-            aboveClusterSolids.push(aboveSolids[cluster[0]]);
-            continue;
-          }
-          const group = cluster.map((index) => aboveSolids[index]);
-          let joined = runtime.Manifold.union(group);
-          created.push(joined);
-          if (joined.status() !== "NoError" || joined.numTri() === 0) {
-            joined = runtime.Manifold.compose(group);
-            created.push(joined);
-          }
-          aboveClusterSolids.push(joined);
-        }
-        printable = aboveClusterSolids.length === 1 ? aboveClusterSolids[0] : runtime.Manifold.compose(aboveClusterSolids);
-        if (printable !== aboveClusterSolids[0]) created.push(printable);
-      }
-    }
-
-    result.wallTriangles = printable ? printable.numTri() : 0;
+    result.wallTriangles = whole.numTri();
     if (result.wallTriangles > PRINT_CHECK_WALL_TRIANGLE_LIMIT) {
       result.thinWalls = null;
-    } else if (printable && result.wallTriangles > 0) {
-      const mesh = printable.getMesh();
+    } else if (result.wallTriangles > 0) {
+      const mesh = whole.getMesh();
       try {
         const positions = mesh.numProp === 3
           ? new Float32Array(mesh.vertProperties)
@@ -926,7 +879,8 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const ribs = new Set(owners.flatMap((shape, index) => (isSupportRib(shape) ? [index] : [])));
         // A breakaway base's socket floor is one layer thick, on purpose (#1633).
         const onBase = new Set(owners.flatMap((shape, index) => (standsOnBreakawayBase(shape) ? [index] : [])));
-        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, thinOwners), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source) });
+        // Only faces at or above the plate (y >= 0) print; skip thin-wall rays on sub-plate geometry.
+        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source), minY: -TOUCH_TOLERANCE });
         result.thinWalls = {
           places: measured.places.map((place) => {
             const shape = owners[place.owner];
