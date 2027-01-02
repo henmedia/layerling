@@ -1131,16 +1131,25 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
     const chosenByHand = byHand.some((spots) => spots.length);
     // A bar holds its letters together: the first and the last carry it.
     const carriers = built.map((_, index) => index).filter((index) => !base || index === 0 || index === built.length - 1);
+    const lugReach = wide + LUG_RIM + LUG_CLEAR + 1;
+    const lugReachZ = Math.max(wide, screwHole + (settings.mount === "keyholes" ? slot : 0)) + LUG_RIM + LUG_CLEAR + 1;
     built.forEach((letter, index) => {
       if (chosenByHand ? !byHand[index].length : !carriers.includes(index)) return;
       // The hole lies just off the wall, and off every other letter as far as its rim reaches.
-      const others = built.filter((_, other) => other !== index).map(({ region }) => region);
       const near = kept(letter.region, LUG_CLEAR);
-      const blocked = others.length ? kept(tools.union(others), LUG_RIM + LUG_CLEAR) : null;
+      const nearBox = near.bounds();
+      const others = built
+        .filter((other, otherIndex) => otherIndex !== index
+          && other.box.maxX + lugReach >= nearBox.min[0]
+          && other.box.minX - lugReach <= nearBox.max[0]
+          && other.box.maxZ + lugReachZ >= nearBox.min[1]
+          && other.box.minZ - lugReach <= nearBox.max[1])
+        .map(({ region }) => region);
+      const blockedRings = others.length ? tools.rings(kept(tools.union(others), LUG_RIM + LUG_CLEAR)) : null;
       const edge = tools.rings(near).flatMap((ring) => {
         const line: LightRing = [...ring, ring[0]];
         return placesAlong(line, 2).map(({ x, z }) => ({ x, z }));
-      }).filter(({ x, z }) => !blocked || !insideRings(tools.rings(blocked), x, z));
+      }).filter(({ x, z }) => !blockedRings || !insideRings(blockedRings, x, z));
       if (!edge.length) {
         withoutMount.push(letter.label);
         return;
