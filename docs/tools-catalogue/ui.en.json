@@ -21,7 +21,7 @@
     ],
     [
       "Numbers and formulas in every field",
-      "Every number field is a small calculator: type arithmetic like (40+2)/2, percentages like 50%, or values with units like 5/8 in. In a focused field, the mouse wheel steps by 1 (10× with Shift, 0.1× with Ctrl, 0.01× with Alt)."
+      "Every number field is a small calculator: type arithmetic like (40+2)/2, percentages like 50%, or values with units like 5/8 in. In a focused field, the mouse wheel moves by the field’s step (Shift coarser, Ctrl 0.1×, Alt 0.01×)."
     ],
     [
       "Mac and iPad keyboards",

@@ -21,7 +21,7 @@
     ],
     [
       "Rechnen in jedem Zahlenfeld",
-      "Jedes Zahlenfeld rechnet mit: Tippe Formeln wie (40+2)/2, Prozentwerte wie 50% oder fremde Einheiten wie 5/8 in. Im angeklickten Feld dreht das Mausrad um 1 weiter (mit Umschalt 10×, mit Strg 0,1×, mit Alt 0,01×)."
+      "Jedes Zahlenfeld rechnet mit: Tippe Formeln wie (40+2)/2, Prozentwerte wie 50% oder fremde Einheiten wie 5/8 in. Im angeklickten Feld dreht das Mausrad um die Schrittweite des Felds weiter (Umschalt gröber, Strg 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- und iPad-Tastaturen",

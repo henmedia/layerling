@@ -20,13 +20,13 @@ a { color: inherit; text-decoration: none; }
 .cover h1 { margin: 26mm 0 5mm; font-size: 46pt; line-height: 1.02; letter-spacing: -0.02em; }
 .cover h1 span { display: block; color: #965204; }
 .cover p { margin: 0; max-width: 140mm; font-size: 13pt; line-height: 1.5; color: #6f5c48; }
-.chips { margin-top: 8mm; display: flex; gap: 3mm; flex-wrap: wrap; }
+.chips { margin-top: 8mm; display: flex; gap: 3mm; }
 .chips span { padding: 1.6mm 4mm; border-radius: 99px; background: #f6ecd9; color: #965204; font-size: 9.5pt; font-weight: 700; }
 h2.title { margin: 0 0 4mm; font-size: 22pt; letter-spacing: -0.01em; }
 .lead { margin: 0 0 4mm; font-size: 10pt; line-height: 1.5; color: #6f5c48; }
 .card { margin: 0 0 3mm; padding: 3.2mm 4mm; border: 0.6pt solid #ede4d4; border-radius: 2.5mm; background: #fbf8f0; font-size: 9.2pt; line-height: 1.45; }
 .card b { display: block; margin-bottom: 0.6mm; font-size: 10pt; }
-.toc { display: flex; align-items: baseline; gap: 3mm; padding: 2.1mm 0; border-bottom: 0.4pt solid #ede4d4; font-size: 11pt; }
+.toc { display: flex; align-items: baseline; gap: 3mm; padding: 2.1mm 0; border-bottom: 0.6pt solid #ede4d4; font-size: 11pt; }
 .toc .no { width: 8mm; font-weight: 700; color: #965204; }
 .toc .count { margin-inline-start: auto; font-size: 8.5pt; color: #6f5c48; }
 .toc .at { width: 10mm; text-align: end; font-weight: 700; }

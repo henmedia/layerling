@@ -7,6 +7,7 @@ import { escape, RIGHT_TO_LEFT, renderCatalogueHtml } from "../catalogue-print/l
 export { RIGHT_TO_LEFT };
 
 const TOOLS_STYLE = `
+.chips { flex-wrap: wrap; }
 .group-head { padding: 2.2mm 0 1.4mm; border-top: 1.4pt solid #965204; margin-top: 3mm; }
 .group-head h3, .group-head .again { margin: 0; font-size: 12pt; font-weight: 700; }
 .chapter-note { margin: 0 0 3mm; padding: 2.4mm 3.5mm; border-radius: 2mm; background: #fbf8f0; border: 0.6pt solid #ede4d4; font-size: 8.5pt; color: #6f5c48; }
@@ -45,7 +46,8 @@ function tableFor(group) {
 
 function renderRow(group, row) {
   if (group.kind === "settings") {
-    return el("tr", "", '<td class="name">' + esc(row.label) + "</td><td>" + isolated(row.start, row.kind) + "</td><td>" + isolated(row.values, row.kind) + '</td><td class="hint">' + esc(row.hint) + "</td>");
+    const labelHtml = row.kind === "ltr" ? isolated(row.label, "ltr") : esc(row.label);
+    return el("tr", "", '<td class="name">' + labelHtml + "</td><td>" + isolated(row.start, row.kind) + "</td><td>" + isolated(row.values, row.kind) + '</td><td class="hint">' + esc(row.hint) + "</td>");
   }
   if (group.kind === "tools") {
     return el("tr", "", '<td class="name">' + esc(row.name) + '</td><td class="hint">' + esc(row.hint) + "</td>");

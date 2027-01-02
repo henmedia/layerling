@@ -45,47 +45,65 @@ describe("tools catalogue UI translations", () => {
 });
 
 describe("tools catalogue content & rendering", () => {
-  it("collects all 4 chapters in English and German without broken values or duplicates", async () => {
+  it("collects all 4 chapters in English, German, French and Arabic without broken values or duplicates", async () => {
     await withToolsCatalogue(async (collectLanguage) => {
       const en = await collectLanguage("en");
       const de = await collectLanguage("de");
+      const fr = await collectLanguage("fr");
+      const ar = await collectLanguage("ar");
 
       expect(en.chapters.map((c: { id: string }) => c.id)).toEqual(["workspace", "properties", "tools", "shortcuts"]);
       expect(en.counts.settings).toBeGreaterThanOrEqual(90);
       expect(en.counts.tools).toBeGreaterThanOrEqual(80);
       expect(en.counts.shortcuts).toBeGreaterThanOrEqual(150);
 
-      // All 9 workspace sections including backups & ribbon must be present.
-      const wsIds = en.chapters[0].groups.map((g: { id: string }) => g.id);
-      expect(wsIds).toContain("ws-appearance");
-      expect(wsIds).toContain("ws-backups");
-      expect(wsIds).toContain("ws-ribbon");
+      // All 9 workspace sections including backups & ribbon must be present, with settings in the right section.
+      const wsGroups = new Map(en.chapters[0].groups.map((g: { id: string; rows: { id: string; start: string; values: string }[] }) => [g.id, g.rows]));
+      expect([...wsGroups.keys()]).toContain("ws-appearance");
+      expect([...wsGroups.keys()]).toContain("ws-backups");
+      expect([...wsGroups.keys()]).toContain("ws-ribbon");
+      expect(wsGroups.get("ws-appearance")?.some((r) => r.id === "workspace.simpleMode")).toBe(true);
+      expect(wsGroups.get("ws-measurement")?.some((r) => r.id === "workspace.customSnapGrids")).toBe(true);
+      expect(wsGroups.get("ws-history")?.some((r) => r.id === "workspace.simpleMode" || r.id === "workspace.customSnapGrids")).toBe(false);
+
+      // Spot-check critical defaults against live editor constants.
+      const byId = new Map(en.chapters[0].groups.flatMap((g: { rows: { id: string; start: string; values: string }[] }) => g.rows.map((r) => [r.id, r])));
+      expect(byId.get("workspace.cruise")?.start).toBe("On");
+      expect(byId.get("workspace.showOriginDimensions")?.start).toBe("On");
+      expect(byId.get("workspace.confirmTabClose")?.start).toBe("Off");
+      expect(byId.get("backups.snapshotMinutes")?.start).toContain("10");
 
       // No unstringified objects anywhere in the collected data.
       expect(JSON.stringify(en)).not.toContain("[object Object]");
       expect(JSON.stringify(de)).not.toContain("[object Object]");
 
-      // German catalogue must actually load German UI strings, not English fallback.
+      // German catalogue must localize section names, units and decimal separators.
       expect(de.chapters[0].groups[0].title).toBe("Darstellung");
       expect(de.chapters[0].groups[0].rows[0].label).toBe("Schnellmodus");
+      const deById = new Map(de.chapters[0].groups.flatMap((g: { rows: { id: string; start: string }[] }) => g.rows.map((r) => [r.id, r])));
+      expect(deById.get("workspace.units")?.start).not.toBe("Metric");
+      expect(deById.get("workspace.units")?.start).not.toBe("Metric (Default)");
+      expect(JSON.stringify(de.chapters[1])).toContain("0,5×");
 
       // Shape library entries belong in layerling-shapes.pdf, not in chapter 3 here.
       const toolIds = en.chapters[2].groups.flatMap((g: { rows: { id: string }[] }) => g.rows.map((r) => r.id));
       expect(toolIds.some((id: string) => id.startsWith("shape-"))).toBe(false);
 
-      // Sketch mode heading must not duplicate itself as "Sketch mode · Sketch mode".
-      const shortcutTitles = en.chapters[3].groups.map((g: { title: string }) => g.title);
-      expect(shortcutTitles.some((title: string) => title.includes("Sketch mode · Sketch mode"))).toBe(false);
+      // Sketch mode heading must not duplicate itself in any language (including FR & AR).
+      for (const cat of [en, de, fr, ar]) {
+        const titles = cat.chapters[3].groups.map((g: { title: string }) => g.title);
+        expect(titles.some((title: string) => title.includes(" · "))).toBe(false);
+      }
 
-      // Render HTML for LTR and RTL and verify direction & <bdi> isolation.
+      // Render HTML for LTR and RTL and verify direction & <bdi> isolation on shortcuts & formulas.
       const enHtml = renderPage({ ...en, wordmark: "data:image/svg+xml;base64," });
       expect(enHtml).toContain('dir="ltr"');
       expect(enHtml).toContain('<bdi dir="ltr">');
 
-      const ar = await collectLanguage("ar");
       expect(RIGHT_TO_LEFT.has("ar")).toBe(true);
       const arHtml = renderPage({ ...ar, wordmark: "data:image/svg+xml;base64," });
       expect(arHtml).toContain('dir="rtl"');
-    });
+      expect(arHtml).toContain('isolated(row.label, "ltr")');
+    }, { requireGuide: false });
   }, 60_000);
 });

@@ -25,11 +25,16 @@ function readUi(language) {
   return { ...fallback, ...readJsonFile(root, "docs/tools-catalogue", `ui.${language}.json`) };
 }
 
-function readToolCards(language) {
+function readToolCards(language, requireGuide) {
   const candidate = language === "en"
     ? path.join(root, "apps/web/public/guide/tool-cards.json")
     : path.join(root, "apps/web/public/guide", language, "tool-cards.json");
-  if (!existsSync(candidate)) return {};
+  if (!existsSync(candidate)) {
+    if (requireGuide) {
+      throw new Error(`Tools catalogue: missing ${path.relative(root, candidate)}. Run "npm run guide" first.`);
+    }
+    return {};
+  }
   return readJsonFile(candidate);
 }
 
@@ -37,13 +42,13 @@ function readToolCards(language) {
  * Reads workspace settings, common properties, editing/view/sketch tools and keyboard shortcuts from the editor's
  * own TypeScript sources in one language at a time through a shared Vite SSR server.
  */
-export async function withToolsCatalogue(use) {
+export async function withToolsCatalogue(use, { requireGuide = true } = {}) {
   const version = readShownVersion(root);
   return await withCatalogueServer(root, async (server) => {
     const module = await server.ssrLoadModule("/scripts/tools-catalogue/collect.ts");
     const { LANGUAGES } = await server.ssrLoadModule("@/lib/languages");
     return await use(async (language) => ({
-      ...(await module.collect(language, readUi(language), version, root, readToolCards(language))),
+      ...(await module.collect(language, readUi(language), version, root, readToolCards(language, requireGuide))),
       language,
       version,
     }), LANGUAGES);
