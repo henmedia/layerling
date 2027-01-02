@@ -205,15 +205,37 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
   let handedOn = false;
   let failed = false;
   try {
-    if (!cad.isSolid(shape)) return null;
-    const faces = cad.getSubShapes(shape, "face");
+    let target = shape;
+    let wrappedInCompound = false;
+    if (!cad.isSolid(shape)) {
+      if (
+        typeof cad.isCompound !== "function"
+        || typeof cad.makeCompound !== "function"
+        || !cad.isCompound(shape)
+        || cad.subShapeCount(shape, "solid") !== 1
+      ) {
+        return null;
+      }
+      const solids = cad.getSubShapes(shape, "solid");
+      owned.push(...solids);
+      if (solids.length !== 1 || cad.subShapeCount(solids[0], "face") !== cad.subShapeCount(shape, "face")) return null;
+      target = solids[0];
+      wrappedInCompound = true;
+    }
+    // sewAndSolidify only builds a single-shell solid; bail out early on cavity solids before rebuilding faces.
+    if (cad.subShapeCount(target, "shell") !== 1) return null;
+
+    const faces = cad.getSubShapes(target, "face");
     owned.push(...faces);
+    const canAddHoles = typeof cad.addHolesInFace === "function" && typeof cad.isSame === "function";
     const heavyData = faces.map((face) => {
       if (cad.surfaceType(face) !== "bspline") return null;
+      const wireCount = cad.subShapeCount(face, "wire");
+      if (wireCount < 1 || (wireCount > 1 && !canAddHoles)) return null;
       const data = cad.surfaceData(face);
       if (data.kind !== "bspline") return null;
       const poleCount = data.bspline.poles.length * (data.bspline.poles[0]?.length ?? 0);
-      return poleCount >= HEAVY_BSPLINE_POLES ? data.bspline : null;
+      return poleCount >= HEAVY_BSPLINE_POLES ? { bspline: data.bspline, wireCount } : null;
     });
     if (!heavyData.some((entry) => entry !== null)) return null;
 
@@ -232,11 +254,12 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
     const outFaces: ShapeHandle[] = [];
     for (let i = 0; i < faces.length; i += 1) {
       const face = faces[i];
-      const bspline = heavyData[i];
-      if (!bspline || cad.subShapeCount(face, "wire") !== 1) {
+      const heavy = heavyData[i];
+      if (!heavy) {
         outFaces.push(own(cad.generalTransform(face, transform)));
         continue;
       }
+      const { bspline, wireCount } = heavy;
       const poles = bspline.poles.map((row) =>
         row.map((p) => ({
           x: transform[0] * p.x + transform[1] * p.y + transform[2] * p.z + transform[3],
@@ -248,9 +271,21 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
       const wire = own(cad.outerWire(face));
       const movedWire = own(cad.generalTransform(wire, transform));
       const fixedWire = own(cad.fixWireOnFace(movedWire, surf, 1e-4));
-      const made = own(cad.makeFaceOnSurface(surf, fixedWire));
+      let made = own(cad.makeFaceOnSurface(surf, fixedWire));
+      if (wireCount > 1) {
+        const allWires = cad.getSubShapes(face, "wire");
+        owned.push(...allWires);
+        const holeWires: ShapeHandle[] = [];
+        for (const candidate of allWires) {
+          if (cad.isSame(candidate, wire)) continue;
+          const movedHole = own(cad.generalTransform(candidate, transform));
+          holeWires.push(own(cad.fixWireOnFace(movedHole, surf, 1e-4)));
+        }
+        if (holeWires.length !== wireCount - 1) return null;
+        made = own(cad.addHolesInFace(made, holeWires));
+      }
       let healed = own(cad.healFace(made, 1e-4));
-      if (!cad.isValid(healed)) return null;
+      if (!cad.isValid(healed) || cad.subShapeCount(healed, "wire") !== wireCount) return null;
       const { uMin, uMax, vMin, vMax } = cad.uvBounds(face);
       const uMid = (uMin + uMax) / 2;
       const vMid = (vMin + vMax) / 2;
@@ -268,6 +303,11 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
     result = cad.sewAndSolidify(outFaces, 1e-4);
     if (!cad.isSolid(result) || !cad.isValid(result) || cad.subShapeCount(result, "face") !== faces.length) {
       return null;
+    }
+    if (wrappedInCompound) {
+      const solid = own(result);
+      result = null;
+      result = cad.makeCompound([solid]);
     }
     handedOn = true;
     return result;
@@ -296,7 +336,7 @@ export function applyCadTransform(cad: OcctKernel, shape: ShapeHandle, transform
     return cad.transform(shape, transform);
   } catch (error) {
     if (isKernelMemoryFault(error)) throw error;
-    return cad.generalTransform(shape, transform);
+    return generalTransformPreservingHeavyWalls(cad, shape, transform) ?? cad.generalTransform(shape, transform);
   }
 }
 
