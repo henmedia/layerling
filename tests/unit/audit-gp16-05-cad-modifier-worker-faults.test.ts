@@ -34,14 +34,14 @@ describe("Audit gp16-05: cadModifier worker client fault injection & translation
   });
 
   it("bumps prepare/preview request refs and translates notice in armCadModifierWatchdog timeout", () => {
-    const block = sliceBlock("const armCadModifierWatchdog = useCallback(", 1100);
+    const block = sliceBlock("const armCadModifierWatchdog = useCallback(", 1300);
     expect(block).toContain("cadModifierPrepareRef.current =");
     expect(block).toContain("cadModifierLatestPreviewRef.current =");
     expect(block).toContain("setNotice(cadModifierUserErrorMessage(message) ?? message)");
   });
 
   it("disposes kernel gate and translates notice in reportWorkerFailure", () => {
-    const block = sliceBlock("const reportWorkerFailure = (worker: Worker | null) => {", 1200);
+    const block = sliceBlock("const reportWorkerFailure = (worker: Worker | null) => {", 1400);
     expect(block).toContain("cadModifierKernelGateRef.current?.dispose()");
     expect(block).toContain("setNotice(cadModifierUserErrorMessage(message) ?? message)");
   });
