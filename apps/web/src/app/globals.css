@@ -18838,6 +18838,15 @@ html[data-theme="dark"] .split-panel-target {
   border-color: #53412f;
 }
 
+html[data-theme="dark"] .split-axis-control legend,
+html[data-theme="dark"] .split-position-control > span > strong {
+  color: #d4c0ab;
+}
+
+html[data-theme="dark"] .split-position-value small {
+  color: #c3ae97;
+}
+
 html[data-theme="dark"] .split-connector-summary {
   color: #e7c896;
 }
