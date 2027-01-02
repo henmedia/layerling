@@ -2563,21 +2563,23 @@ export default function Home() {
   const keepOwnVersion = async (source: DashboardProject, own: HeldDesignState, { into, beside, whatever = false, onTrimmed }: { into?: DashboardProject; beside?: Map<string, string | null>; whatever?: boolean; onTrimmed?: (trimmed: { kept: number; total: number }) => void } = {}) => {
     const now = into ? await claimStoredWriteRevision(into.id, Date.now()) : Date.now();
     let claimStored = false;
-    const { sharedProject: _bound, ...carried } = source;
-    const copy: DashboardProject = into ? { ...into, updatedAt: now, revision: now, shapes: own.shapes.length } : {
-      ...carried,
-      id: createLocalId("project"),
-      name: duplicateName(source.name, projectsRef.current.map((project) => project.name), duplicateNamePatterns(), PROJECT_NAME_LIMIT),
-      createdAt: now,
-      updatedAt: now,
-      revision: now,
-      shapes: own.shapes.length,
-      folderId: null,
-      thumbnailUrl: null,
-      thumbnailVersion: undefined,
-    };
-    const entry = projectShapeCacheEntryFromEditor(now, own.shapes, own.history, own.historyIndex, own.assets, own.attachments);
+    let copy: DashboardProject | undefined;
+    let entry: ProjectShapeCacheEntry | undefined;
     try {
+      const { sharedProject: _bound, ...carried } = source;
+      copy = into ? { ...into, updatedAt: now, revision: now, shapes: own.shapes.length } : {
+        ...carried,
+        id: createLocalId("project"),
+        name: duplicateName(source.name, projectsRef.current.map((project) => project.name), duplicateNamePatterns(), PROJECT_NAME_LIMIT),
+        createdAt: now,
+        updatedAt: now,
+        revision: now,
+        shapes: own.shapes.length,
+        folderId: null,
+        thumbnailUrl: null,
+        thumbnailVersion: undefined,
+      };
+      entry = projectShapeCacheEntryFromEditor(now, own.shapes, own.history, own.historyIndex, own.assets, own.attachments);
       if (!into) {
         if (beside) writeDesignStorageValues(beside, { from: source.id, as: copy.id });
         else copyDesignSidecars(source.id, copy.id);
@@ -2586,15 +2588,17 @@ export default function Home() {
       claimStored = true;
       markEntryStored(entry, saved);
       if (saved.historyTrimmed) onTrimmed?.(saved.historyTrimmed);
-      updateProjectsNow((list) => (into ? list.map((project) => (project.id === copy.id ? { ...project, updatedAt: now, revision: now, shapes: copy.shapes } : project)) : [copy, ...list]));
+      updateProjectsNow((list) => (into ? list.map((project) => (project.id === copy!.id ? { ...project, updatedAt: now, revision: now, shapes: copy!.shapes } : project)) : [copy!, ...list]));
       if (!into && !storeProjectListNow()) throw new Error(t("notice.projectListSaveFailed"));
     } catch (error) {
-      if (!whatever) await dropOwnVersion(source, copy);
-      else {
-        // The browser asks before the page is closed.
-        updateProjectsNow((list) => (list.some((project) => project.id === copy.id) ? list : [copy, ...list]));
-        setProjectShapesById((current) => ({ ...current, [copy.id]: entry }));
-        unsavedProjectsRef.current.set(copy.id, now);
+      if (copy && entry) {
+        if (!whatever) await dropOwnVersion(source, copy);
+        else {
+          // The browser asks before the page is closed.
+          updateProjectsNow((list) => (list.some((project) => project.id === copy!.id) ? list : [copy!, ...list]));
+          setProjectShapesById((current) => ({ ...current, [copy!.id]: entry! }));
+          unsavedProjectsRef.current.set(copy.id, now);
+        }
       }
       throw error;
     } finally {
@@ -3891,8 +3895,10 @@ export default function Home() {
         return result;
       }
       // Time has passed since it was refused: where a newer state of another tab stands by now, nothing was written.
-      if (!again || !(await newerProjectShapesStored(projectId, revision).catch(() => true))) return result;
-      return { ...result, overtaken: true as const };
+      if (!again) return result;
+      const newer = await newerProjectShapesStored(projectId, revision).catch(() => "error" as const);
+      if (newer === false) return result;
+      return { ...result, overtaken: true as const, ...(newer === "error" ? { overtakenUnknown: true as const } : {}) };
     });
     projectShapeSaveQueuesRef.current[projectId] = queuedSave;
 
@@ -3903,7 +3909,7 @@ export default function Home() {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
         if (result?.skipped || isDeleted()) return;
         if (result?.overtaken && (again || isServerDesign())) {
-          overtakenUnsavedRef.current.set(projectId, revision);
+          if (!("overtakenUnknown" in result && result.overtakenUnknown)) overtakenUnsavedRef.current.set(projectId, revision);
           // Not stored after all. Where the newer one was not taken over yet (and this entry is still held), this page alone has it.
           if (!tookNewer() && Boolean(projectShapesByIdRef.current[projectId])) unsavedProjectsRef.current.set(projectId, revision);
           return;
@@ -4399,8 +4405,9 @@ export default function Home() {
       }
       // Deleted in this tab, or marked as deleted by another one.
       const deleted = isDesignDeleted(deletedProjectIdsRef.current);
-      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
-      if (existing && !deleted(existing.id)) openClaim = { id: existing.id, rev: writeRevision, ok: false };
+      const claimId = existing && !deleted(existing.id) ? existing.id : null;
+      const writeRevision = claimId ? await claimStoredWriteRevision(claimId, now) : now;
+      if (claimId) openClaim = { id: claimId, rev: writeRevision, ok: false };
       // If the working copy was deleted while opening the server file, bind to a fresh local id so future saves are not dropped as deleted.
       const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
@@ -4976,30 +4983,33 @@ export default function Home() {
       // Deleted in this tab, or marked as deleted by another one.
       const deleted = isDesignDeleted(deletedProjectIdsRef.current);
       const claimedId = existing && !deleted(existing.id) ? existing.id : null;
-      const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      const writeRevision = claimedId ? await claimStoredWriteRevision(claimedId, now) : now;
       let claimStored = false;
       // If the working copy was deleted while fetching/reading the server file, bind to a fresh local id so localStorage does not drop it before DELETE.
-      const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
-      const project: DashboardProject = {
-        ...(activeExisting ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
-        createdAt: restored.createdAt,
-        updatedAt: writeRevision,
-        revision: writeRevision,
-        shapes: state.shapes.length,
-        workspace: sides.workspace,
-        snapGrid: sides.snapGrid,
-        placementElevation: sides.placementElevation,
-        placementWorkplane: sides.workplane,
-        sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
-        thumbnailUrl: picture,
-        folderId: null,
-        sharedProject: undefined,
-      };
-      const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
+      let activeExisting: DashboardProject | undefined;
+      let project!: DashboardProject;
+      let entry!: ProjectShapeCacheEntry;
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
       let saved: ProjectShapesSaveResult;
       try {
+        activeExisting = existing && !deleted(existing.id) ? existing : undefined;
+        project = {
+          ...(activeExisting ?? newProject(sharedProject.name, projectsRef.current.length, restored.shapes.length, null)),
+          createdAt: restored.createdAt,
+          updatedAt: writeRevision,
+          revision: writeRevision,
+          shapes: state.shapes.length,
+          workspace: sides.workspace,
+          snapGrid: sides.snapGrid,
+          placementElevation: sides.placementElevation,
+          placementWorkplane: sides.workplane,
+          sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+          thumbnailUrl: picture,
+          folderId: null,
+          sharedProject: undefined,
+        };
+        entry = { ...state, revision: writeRevision };
         if (!activeExisting) {
           putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
           if (restored.view) writeDesignView(project.id, restored.view);
