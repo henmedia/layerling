@@ -4,7 +4,7 @@ import { ChevronUp, Contrast, FlipVertical2, ImageUp, RotateCw } from "lucide-re
 import { useEffect, useRef, useState, type Dispatch, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction } from "react";
 import { t } from "@/lib/i18n";
 import { capturePointer } from "@/lib/pointerCapture";
-import { lithophanePhotoFit, photoFromPixels, type LithophanePhoto } from "@/lib/lithophane/photo";
+import { LITHOPHANE_PHOTO_SIZE, lithophanePhotoFit, photoFromPixels, type LithophanePhoto } from "@/lib/lithophane/photo";
 import { lithophaneIsLamp, lithophaneMirrored, lithophaneTurned, normalizeLithophaneSettings, type LithophaneSettings } from "@/lib/lithophane/settings";
 import { lithophaneGlow, lithophaneLight, lithophaneThickness, seen } from "@/lib/lithophane/thickness";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -34,7 +34,11 @@ export async function lithophanePhotoFromFile(file: File): Promise<LithophanePho
       return context;
     };
     // The first step is made on the picture itself, which can be larger than a canvas may be.
-    while (Math.max(width / fit.width, height / fit.height) > 2.2) draw(Math.max(fit.width, Math.round(width / 2)), Math.max(fit.height, Math.round(height / 2)));
+    const maxStepSide = LITHOPHANE_PHOTO_SIZE * 4;
+    while (Math.max(width / fit.width, height / fit.height) > 2.2) {
+      const scale = Math.min(0.5, maxStepSide / Math.max(width, height));
+      draw(Math.max(fit.width, Math.round(width * scale)), Math.max(fit.height, Math.round(height * scale)));
+    }
     const photo = photoFromPixels(draw(fit.width, fit.height).getImageData(0, 0, fit.width, fit.height).data, fit.width, fit.height);
     if (!photo) throw new Error("no photo");
     return photo;
