@@ -1301,7 +1301,15 @@ function planned(tools: Tools, input: LightLettersSettings, outline: LightOutlin
   const ribLayer = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "add", rings, from, to });
   const cut = (rings: LightRing[], from: number, to: number): LightLayer => ({ op: "cut", rings, from, to });
   const barred = (letter: Built) => Boolean(letter.tube) && settings.channelFloor === "bars" && settings.base === "letters";
-  const backHoles = (index: number) => [...mountShapes[index].flatMap((shape) => tools.rings(shape)), ...(barred(built[index]) ? [] : cableRings[index])].map((ring) => cut([ring], -1, Math.max(floor, built[index].lugs.length ? LUG_HEIGHT : 0) + 0.5));
+  const backHoles = (index: number) => {
+    // Channel lugs sit outside the channel room, so a thicker bar or stand foot overlapping a lug must be cut through too.
+    const mountTop = Math.max(floor, built[index].lugs.length ? Math.max(LUG_HEIGHT, joined ? settings.baseThickness : 0, footRings[index].length ? feetTo : 0) : 0) + 0.5;
+    const cableTop = Math.max(floor, built[index].lugs.length ? LUG_HEIGHT : 0) + 0.5;
+    return [
+      ...mountShapes[index].flatMap((shape) => tools.rings(shape)).map((ring) => cut([ring], -1, mountTop)),
+      ...(barred(built[index]) ? [] : cableRings[index].map((ring) => cut([ring], -1, cableTop))),
+    ];
+  };
   const lugLayers = (letter: Built) => letter.lugs.map((ring): LightLayer => ({ op: "add", rings: [ring], from: 0, to: Math.min(depth, Math.max(floor, LUG_HEIGHT)) }));
   /** What is left out of the floor of a channel between its bars, its cable holes with it: each bar joins both walls. */
   const floorGaps = (index: number): LightLayer[] => {
