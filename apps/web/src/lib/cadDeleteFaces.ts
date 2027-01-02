@@ -127,13 +127,45 @@ function faceStillOnBody(
 }
 
 /**
+ * Whether a face that is not picked goes on from `face` in the same surface, edge to edge: the one the kernel puts it
+ * together with when it cannot delete it. Without one, a face found where the picked one was has grown over the gap,
+ * as the top of a plate does over the island of a filled ring groove, and the picked face is gone.
+ */
+function goesOnBeside(cad: OcctKernel, solid: ShapeHandle, picked: readonly ShapeHandle[], face: ShapeHandle, kind: string): boolean {
+  const handles: ShapeHandle[] = [];
+  try {
+    const edges = cad.getSubShapes(face, "edge");
+    handles.push(...edges);
+    const edgeHashes = edges.map((edge) => cad.hashCode(edge, HASH_UPPER_BOUND));
+    const faces = cad.getSubShapes(solid, "face");
+    handles.push(...faces);
+    return faces.some((other) => {
+      if (cad.surfaceType(other) !== kind || picked.some((one) => cad.isSame(one, other))) return false;
+      const shared = new Set(cad.subShapeHashes(other, "edge", HASH_UPPER_BOUND));
+      return edges.some((edge, index) => {
+        if (!shared.has(edgeHashes[index])) return false;
+        const range = cad.curveParameters(edge);
+        const point = cad.curvePointAtParam(edge, (range.first + range.last) / 2);
+        const a = orientedFaceNormal(cad, face, point), b = orientedFaceNormal(cad, other, point);
+        return a.x * b.x + a.y * b.y + a.z * b.z > 0.999;
+      });
+    });
+  } catch (error) {
+    if (isKernelMemoryFault(error)) throw error;
+    return true;
+  } finally {
+    releaseAll(cad, handles);
+  }
+}
+
+/**
  * The body without the given faces. Where the faces around them cannot close
  * the gap the kernel does not say so: it hands the body back as it was, or it
  * removes what it can and keeps the rest - a hole picked together with a face
  * that has to stay comes back filled, the other face rebuilt where it was. So
  * the result is accepted only when it is one valid solid and none of the
- * picked faces is still in it, as itself or as a face of the same kind, size
- * and place; otherwise the plain sentence is thrown and nothing changes.
+ * picked faces is still in it, as itself, as a face of the same kind, size
+ * and place, or put together with the face beside it; otherwise the plain sentence is thrown and nothing changes.
  *
  * A round wall that is only part of a ring stands as two faces where the
  * round's seam runs through it, and a hole across that seam cuts both. The
@@ -224,7 +256,7 @@ function facesMerged(cad: OcctKernel, solid: ShapeHandle, picked: ShapeHandle[])
 
 function defeatured(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
   if (faces.length === 0) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
-  const picked = faces.map((face) => ({ shape: faceShape(cad, face), sample: faceInteriorSample(cad, face) }));
+  const picked = faces.map((face) => ({ face, shape: faceShape(cad, face), sample: faceInteriorSample(cad, face) }));
   let result: ShapeHandle;
   try {
     result = cad.defeature(solid, faces, DEFEATURE_TOLERANCE);
@@ -241,7 +273,8 @@ function defeatured(cad: OcctKernel, solid: ShapeHandle, faces: ShapeHandle[]) {
     if (body === null || !shapeIsValid(cad, body)) throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
     remaining = cad.getSubShapes(body, "face");
     const left = remaining.map((face) => faceShape(cad, face));
-    if (picked.some(({ shape, sample }) => left.some((other) => sameFaceShape(shape, other)) || (sample !== null && faceStillOnBody(cad, body, remaining, left, shape.kind, sample)))) {
+    if (picked.some(({ face, shape, sample }) => left.some((other) => sameFaceShape(shape, other)) ||
+      (sample !== null && faceStillOnBody(cad, body, remaining, left, shape.kind, sample) && goesOnBeside(cad, solid, faces, face, shape.kind)))) {
       throw new Error(DELETE_FACES_UNCHANGED_MESSAGE);
     }
     releaseAll(cad, [...remaining, ...(body === result ? [] : [result]), ...solids.filter((other) => other !== body)]);
