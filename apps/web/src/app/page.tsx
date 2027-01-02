@@ -4138,7 +4138,7 @@ export default function Home() {
             unsavedProjectsRef.current.set(projectId, Math.max(unsavedProjectsRef.current.get(projectId) ?? 0, revision));
           }
           const inFlight = "overtakenInFlight" in result && result.overtakenInFlight;
-          if (!unknown && (!again || inFlight) && unsavedProjectsRef.current.has(projectId)) {
+          if (!unknown && wasUnsavedAtQueue && (!again || inFlight) && unsavedProjectsRef.current.has(projectId)) {
             otherTabSavedRevisionRef.current.set(projectId, Math.max(otherTabSavedRevisionRef.current.get(projectId) ?? 0, 1));
             if (projectId === activeProjectIdRef.current) {
               const hold = unsavedSyncGuardRef.current?.();
