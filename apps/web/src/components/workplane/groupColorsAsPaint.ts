@@ -949,6 +949,7 @@ export function coloredGroupAsPaintedBody(shape: WorkplaneShape): WorkplaneShape
  * those forColorFile reads. A `signal` calls off what no one else waits for.
  */
 export async function readyForGroupColors(shapes: readonly WorkplaneShape[], { signal, forFile = false }: { signal?: AbortSignal; forFile?: boolean } = {}): Promise<void> {
+  if (signal?.aborted) return;
   const needed = (shape: WorkplaneShape): boolean => isColoredCutGroup(shape)
     || Boolean(shape.groupedShapes?.length && !shape.importedMesh && !shape.hole && groupShowsPartColors(shape)) || Boolean(shape.groupedShapes?.some(needed))
     // A body that was such a group before a step takes the colours of its new faces from the parts of then (groupBehind).
@@ -1016,7 +1017,8 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   signal?.addEventListener("abort", letLargeGo, { once: true });
   if (signal?.aborted) letLargeGo();
   try {
-    await readyForGroupColors(targets);
+    await readyForGroupColors(targets, { signal });
+    if (signal?.aborted) return { status: "stale" };
     // A stretch moves what lies beyond its plane away from its parts.
     return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, (shape) => madeToKeep(() => coloredGroupAsPaintedBody(shape)), stretch === undefined ? halfInColors : undefined);
   } finally {

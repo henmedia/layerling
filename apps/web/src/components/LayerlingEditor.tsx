@@ -12834,7 +12834,9 @@ export function LayerlingEditor({
       }
       // By colour: a piece per colour, then each piece too large for the plate cut to fit it, all in one undo step.
       if (session.mode === "colors") {
-        await readyForGroupColors(splitTargetShapes);
+        await readyForGroupColors(splitTargetShapes, { signal: splitAbort.signal });
+        if (splitRunRef.current !== runId) return;
+        if (!sourceContextIsCurrent()) return cancelledMeanwhile();
         const made = await splitShapesByColorsOffThread(madeToKeep(() => splitTargetShapes.map(coloredGroupAsPaintedBody)), session.colorDepth, splitAbort.signal);
         if (splitRunRef.current !== runId) return;
         if (!sourceContextIsCurrent()) return cancelledMeanwhile();
@@ -32577,7 +32579,8 @@ export function LayerlingEditor({
           }
           const fitAfter = params.fitPrinter !== false;
           if (!fitAfter && connectorKind !== "none") throw new Error("The colour pieces take no connectors - they go with fitPrinter, for the cuts that make a piece fit the plate");
-          await readyForGroupColors(targets);
+          await readyForGroupColors(targets, { signal: geometryAbortRef.current?.signal });
+          if (geometryAbortRef.current?.signal.aborted) throw new Error("The scene changed while splitting; run the command again");
           const colored = madeToKeep(() => targets.map(coloredGroupAsPaintedBody));
           const source = madeToKeep(() => colorSplitSource(colored));
           if ("refusal" in source) throw new Error(colorSplitRefusalText(source.refusal));
