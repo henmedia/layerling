@@ -29,7 +29,7 @@ describe("Import panel on a low window (#2909)", () => {
 
   it("ends higher below the focus bar and in the preview", () => {
     const focus = readFileSync(new URL("../../apps/web/src/app/focusMode.css", import.meta.url), "utf8");
-    expect(focus).toContain('html[data-focus-bar="over-panels"] .import-action-panel:not(.floating) > .top-action-body {\n  max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);');
-    expect(focus).toContain('html[data-view-mode="preview"] .import-action-panel:not(.floating) > .top-action-body {\n  max-height: calc(100dvh - 140px);');
+    expect(focus).toContain('html[data-focus-bar="over-panels"] .import-action-panel:not(.floating, .tool-insert-large) > .top-action-body {\n  max-height: calc(100dvh - var(--editor-toolbar-height) - 144px);');
+    expect(focus).toContain('html[data-view-mode="preview"] .import-action-panel:not(.floating, .tool-insert-large) > .top-action-body {\n  max-height: calc(100dvh - 140px);');
   });
 });
