@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.
+
+- **Two tabs: work that was not saved is kept as a copy:** Where the browser could not store a design and another tab stored a newer state of it, the state that was only in the open page was lost without a word. It now stays as a design of its own in the same folder, with "unsaved" and the time in its name, also when a sketch, a group or a drag was still open. The start page marks every design whose newest state is not stored yet with **Not saved**.
+
+- **Reloading no longer says that a design did not open:** With the same design open in two tabs, reloading one of them could lead to the start page with the note that the design did not open last time, though nothing was wrong. Each tab now keeps its own record.
+
+- **Roof gutter and matching threads, small corrections:** The bends of a downpipe that stands only a little off the gutter no longer fold into themselves. **Match the threads** leaves a part with a locked shape alone, works whichever part was selected first, and an assistant that names parts that do not exist is told so.
+
 - **FAQ: thin pins and screw holes that hold (Discussion #3327, idea by uninteressant2026):** A new question explains how very narrow slots inside a part make the slicer lay extra walls where a pin or a screw hole would break, how far they should stay from the outside and why they must end inside the part. In every language of the guide.
 
 - **Heart: the tip points to the front:** A newly inserted heart lay with its tip at the back of the workplane, upside down seen from the front. It now comes in the right way round, and its palette icon shows it so. Hearts already in saved designs stay as they are.
