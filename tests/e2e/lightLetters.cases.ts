@@ -1,6 +1,9 @@
+// The tests of lightLetters.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, vi } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 4, 7, 13]);
 import { JSDOM } from "jsdom";
 import "./helpers/realSketchWorkerHarness";
 import type { ManifoldToplevel } from "manifold-3d";
