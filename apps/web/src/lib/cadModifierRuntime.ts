@@ -165,7 +165,8 @@ function releaseOwnedHandles(cad: OcctKernel, handles: readonly ShapeHandle[], i
 
 /** Whether a solid is inside out: a point far outside its box then counts as inside. It is valid all the same, and a hole cut into it comes out wrong. */
 function solidInsideOut(cad: OcctKernel, solid: ShapeHandle) {
-  const box = cad.getBoundingBox(solid);
+  // Loose box: on heavy B-spline walls the exact extremum box takes ~5 s while any point beyond the control-point hull is already far outside.
+  const box = cad.getBoundingBox(solid, { precise: false });
   const reach = 1 + 2 * (box.xmax - box.xmin + box.ymax - box.ymin + box.zmax - box.zmin);
   return cad.classifyPoint(solid, { x: box.xmax + reach, y: box.ymax + reach * 0.7, z: box.zmax + reach * 0.4 }, 1e-7) === "in";
 }
