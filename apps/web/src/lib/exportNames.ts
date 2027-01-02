@@ -292,9 +292,14 @@ export function rememberExportName(
   fallback?: readonly string[],
 ): string[] {
   const cleaned = cleanRecentExportName(name);
-  const target = storage === undefined
-    ? (typeof window !== "undefined" ? window.localStorage : null)
-    : storage;
+  let target = storage ?? null;
+  if (storage === undefined && typeof window !== "undefined") {
+    try {
+      target = window.localStorage;
+    } catch {
+      // A browser that blocks storage throws on the access itself.
+    }
+  }
   let stored: string[] = [];
   let readable = false;
   if (target) {
