@@ -30574,7 +30574,12 @@ export function LayerlingEditor({
           const mimeType = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", bmp: "image/bmp" }[extension];
           if (!mimeType) throw new Error("fileName must end in .png, .jpg, .jpeg, .webp, .gif or .bmp");
           if (params.width !== undefined && !(finite(params.width) && params.width >= 1 && params.width <= 2000)) throw new Error("width must be 1 to 2000 mm");
-          const bytes = Uint8Array.from(atob(params.base64), (char) => char.charCodeAt(0));
+          let bytes: Uint8Array;
+          try {
+            bytes = Uint8Array.from(atob(params.base64.replace(/\s+/g, "")), (char) => char.charCodeAt(0));
+          } catch {
+            throw new Error("base64 must be a base64-encoded PNG, JPG, WebP, GIF or BMP picture");
+          }
           const prepared = await prepareImportedImage(new File([bytes], fileName, { type: mimeType }));
           if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while preparing the reference image");
           const name = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : fileName.replace(/\.[^.]+$/, "");
@@ -30878,6 +30883,7 @@ export function LayerlingEditor({
         const labels = params.labels === undefined ? [] : mcpToolInsertLabels(params.labels, outline.rings, order);
         const labelled = { ...draft, labels };
         await loadToolInsertLabelFonts(labels);
+        if (projectInfoRef.current.projectId !== sourceProjectId) throw new Error("The project changed while creating the tool insert");
         // With labels the insert is larger, and its middle, from which the grips are given, lies elsewhere.
         const { plan } = toolInsertLayout(outline, labelled);
         // Grips are given from the insert's middle, as the finished body is measured; the picture counts from its corner.
@@ -32726,10 +32732,11 @@ export function LayerlingEditor({
           );
           // Where the plane went through a keep-shape zone, the stretch was made beside it: the position it was made at.
           const besideZones = zoneClear?.moved ? { stretchedBesideZonesAt: (stretchMinus || swapSides) ? -mcpStretchPlane.position : mcpStretchPlane.position } : {};
-          return {
+          const rotationFields = Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]]));
+          return withMcpLimitNote({
             ...besideZones,
             axis: splitAxisLabel(axis).toLowerCase(),
-            ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
+            ...rotationFields,
             position: plane.position,
             min: plane.min,
             max: plane.max,
@@ -32740,7 +32747,7 @@ export function LayerlingEditor({
             stretchedIds: [...outcome.replacements.keys()],
             ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
             objects: parts.map(committedSummary),
-          };
+          }, params, rotationFields);
         }
         commitShapes(
           replaceInFolders(currentShapes(), outcome.replacements),
@@ -32749,9 +32756,10 @@ export function LayerlingEditor({
             ? tPlural(parts.length, "status.splitOne", "status.splitOne")
             : tPlural(outcome.splitCount, "status.splitOne", "status.splitMany", { bodies: parts.length }), outcome.closedHoles), connectors.kind, outcome.connectors, filamentDowels(connectors) ? filamentDowelLength(connectors) : undefined, Boolean(plane.others?.length), workspaceSettingsRef.current),
         );
-        return {
+        const rotationFields = Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]]));
+        return withMcpLimitNote({
           axis: splitAxisLabel(axis).toLowerCase(),
-          ...Object.fromEntries(rotationAxes.map((rotationAxis, index) => [`rotation${splitAxisLabel(rotationAxis)}`, rotation[index]])),
+          ...rotationFields,
           position: plane.position,
           ...(swapSides ? { swapSides: true } : {}),
           ...(plane.others?.length ? { pieces, positions: [plane, ...plane.others].map((each) => each.position) } : {}),
@@ -32761,7 +32769,7 @@ export function LayerlingEditor({
           ...(outcome.closedHoles ? { closedHoles: outcome.closedHoles } : {}),
           ...connectorAnswer(outcome.connectors),
           objects: parts.map(committedSummary),
-        };
+        }, params, rotationFields);
       }
 
       // The walls of a hollow body resized just before are made again first, or its edges and faces are those of the stretched one.
