@@ -502,7 +502,7 @@ import { withKeptBrickFit } from "@/lib/brickFit";
 import { brickFitTestBricks, brickFitTestShape } from "@/lib/brickFitTest";
 import { pipeTestRings, pipeTestRingsShape } from "@/lib/pipeTestRings";
 import { threadCounterpartShape } from "@/lib/threadCounterpart";
-import { applyThreadStartAngleAtPath, planThreadMatch, threadMatchFailureKey } from "@/lib/threadMatch";
+import { applyThreadStartAngleAtPath, planThreadMatch, shapesInPickedOrder, threadMatchFailureKey } from "@/lib/threadMatch";
 import { BRAILLE_KEYS, normalizeBrailleGrade } from "@/lib/braille";
 import { brailleCreatePatch, brailleUpdatePatch, fillMissingGrade2BrailleCells, hasMissingGrade2BrailleCells, missingGrade2BrailleKey } from "@/lib/brailleEdit";
 import { isLiblouisLoaded, loadLiblouis, onLiblouisReady } from "@/lib/brailleLiblouis";
@@ -11196,7 +11196,7 @@ export function LayerlingEditor({
       return { ok: false as const, reason: "busy" as const, message: t("status.computing") };
     }
     const current = shapesRef.current;
-    const selected = ids.map((id) => current.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+    const selected = shapesInPickedOrder(current, ids);
     const plan = planThreadMatch(selected);
     if (!plan.ok) {
       const reason = t(threadMatchFailureKey(plan.reason));
@@ -38529,8 +38529,9 @@ export function LayerlingEditor({
   const noticeRaisedLimit = notice ? raisedTriangleLimit(notice, workspaceSettings.booleanTriangleLimit) : null;
 
   // Memoized once on the two selected shapes so context menu, toolbar, and inspector never recompute planThreadMatch per render.
-  const selectedThreadMatchShape0 = selectedShapes.length === 2 ? selectedShapes[0] : null;
-  const selectedThreadMatchShape1 = selectedShapes.length === 2 ? selectedShapes[1] : null;
+  const selectedThreadMatchPair = selectedShapes.length === 2 ? shapesInPickedOrder(selectedShapes, selectedIds) : [];
+  const selectedThreadMatchShape0 = selectedThreadMatchPair[0] ?? null;
+  const selectedThreadMatchShape1 = selectedThreadMatchPair[1] ?? null;
   const selectedThreadMatchPlan = useMemo(
     () => (selectedThreadMatchShape0 && selectedThreadMatchShape1 ? planThreadMatch([selectedThreadMatchShape0, selectedThreadMatchShape1]) : null),
     [selectedThreadMatchShape0, selectedThreadMatchShape1],
