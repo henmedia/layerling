@@ -40,6 +40,7 @@ function makeUpdateHarness(initial: WorkplaneShape[]) {
       writeOwnPivotRef: { current: () => undefined },
       setShapes,
       setNotice: () => undefined,
+      dismissNotice: () => undefined,
       settleVases: () => undefined,
       commitShapes: () => true,
       scheduleRevolveShapeUpdate: () => undefined,
