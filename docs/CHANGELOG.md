@@ -6,6 +6,14 @@ code still carries it - so a lower number further down is older, not newer.
 
 ## Unreleased
 
+- **Printable PDFs corrected:** The standard parts PDF listed counterbore and countersink sizes for screws that have none, such as an M24 countersink; these rows now show a dash. The 3D printing PDF names the range for a bearing's clearance. In Arabic and Hebrew, formulas, shortcuts and units read in the right order, and Thai uses the right word for a dovetail. These PDFs were replaced on layerling.com without a release.
+
+- **Easier to read:** Stronger contrast for **Back up now**, for the labels of the selection fields and for the unit at a sketch's corner size, buttons that stayed white in the dark look, and a visible focus ring in the command search.
+
+- **Small gaps in inches:** The gap of a U channel's own lid and the bridge layer of a counterbore showed as 0 in a workplane in inches. They now show their value, such as 0.0079.
+
+- **AI tools, small corrections:** New number settings of 2.1 refuse text instead of ignoring it, an object named twice counts once, a light sign changed from an outline to text takes the middle of the strokes again, settings that do not fit the kind of sign are named in the answer, and a cancelled thread match says so.
+
 ## 2.1.0
 
 - **Printable PDFs in 28 languages, on a page of their own:** Six new PDFs join the shape catalogue: **Tools, Settings & Shortcuts**, a two-page shortcut and mouse card, 3D printing and clearances, sketch mode, a quick start for beginners and schools, and standard parts with their sizes. They are written from the program's own texts and values, so they match the version in use. The page is linked as **PDFs** in the footer of the start page and of the user guide and found by the command search; the settings and the keyboard shortcuts have a button for theirs. Every PDF opens in a new tab, from the user guide as well.
