@@ -860,14 +860,12 @@ export function checkedHoleCut(
   const isValid = knownValidity(validity, merges);
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
-    // Read anew for the first cut that only a mesh measures in time (measuredByMesh).
-    if (!cachedRef || (!cachedRef.meshed && knownMoved(cad, candidate, merges))) {
-      try {
-        cachedRef = readCutReference(cad, body, hole, merges, candidate);
-      } catch (error) {
-        if (isMemoryFault(error)) throw error;
-        return false;
-      }
+    try {
+      // Read anew for the first cut that only a mesh measures in time (measuredByMesh).
+      if (!cachedRef || (!cachedRef.meshed && knownMoved(cad, candidate, merges))) cachedRef = readCutReference(cad, body, hole, merges, candidate);
+    } catch (error) {
+      if (isMemoryFault(error)) throw error;
+      return false;
     }
     return cutLooksRight(cad, body, hole, candidate, isValid, cachedRef, merges);
   };
