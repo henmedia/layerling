@@ -102,6 +102,23 @@ describe("deleting faces of an exact body", () => {
     expect(cad.getVolume(deleteFacesSolid(cad, body, bore))).toBeCloseTo(Math.PI * (64 * 5 + 16 * 5), 3);
   });
 
+  it("takes a rod's end poking out of another rod off only with its side picked too, as the message says", () => {
+    // A rod of radius 10 along x, and one of radius 6 from below that ends 10 mm past its far side.
+    const thick = cad.translate(cad.rotate(cad.makeCylinder(10, 80), { point: { x: 0, y: 0, z: 0 }, direction: { x: 0, y: 1, z: 0 } }, Math.PI / 2), -40, 0, 0);
+    const joined = (top: number) => {
+      const body = cad.unifySameDomain(cad.fuse(thick, cad.translate(cad.makeCylinder(6, 40 + top), 0, 0, -40)));
+      return cad.isSolid(body) ? body : cad.getSubShapes(body, "solid")[0];
+    };
+    const crossed = joined(20);
+    const end = facesWhere(crossed, (bb) => bb.zmin > 19.99);
+    expect(end).toHaveLength(1);
+    expect(() => deleteFacesSolid(cad, crossed, end)).toThrow(DELETE_FACES_UNCHANGED_MESSAGE);
+    const stub = facesWhere(crossed, (bb) => bb.zmax > 19.99);
+    expect(stub.length).toBeGreaterThan(1);
+    // What is left is the same as if the rod had ended inside the thick one.
+    expect(cad.getVolume(deleteFacesSolid(cad, crossed, stub))).toBeCloseTo(cad.getVolume(joined(0)), 3);
+  });
+
   it("turns a pocket into a hole straight through when only its floor is deleted", () => {
     const pocket = cad.cut(box(), cad.translate(cad.makeBox(10, 10, 12), 15, 10, 8));
     expect(cad.getVolume(pocket)).toBeCloseTo(22800, 3);
