@@ -30832,7 +30832,7 @@ export function LayerlingEditor({
         return {
           object: mcpShapeSummary(shape),
           parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
-          ...(channel ? { tubeLength: Math.round(plan.stripLength), tubePieces: plan.tubes.map((piece) => ({ letter: piece.label, length: Math.floor(piece.length * 10) / 10 })) } : { stripLength: Math.round(plan.stripLength) }),
+          ...(channel ? { tubeLength: Math.round(plan.stripLength), tubePieces: plan.tubes.map((piece) => ({ letter: piece.label, length: Math.floor(piece.length * 10 + 1e-6) / 10 })) } : { stripLength: Math.round(plan.stripLength) }),
           ...(settings.stripPlace === "back" && !channel && settings.cover !== "none" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
           ...(plan.withoutTube.length ? { tooShortForTube: plan.withoutTube } : {}),
           ...(tight.length ? { [channel ? "tubeTooTightFor" : "stripTooWideFor"]: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
