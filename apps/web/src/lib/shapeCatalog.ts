@@ -625,6 +625,19 @@ export const frenchCleatAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * The drawer cabinet (Discussion #3322): a cabinet of flat walls that slot together, and the drawers that fit it. The
+ * library entry places the default walls and a drawer as they are printed; the kind only names its picture.
+ */
+export const drawerCabinetAsset: ToolbarShapeAsset = {
+  id: "drawerCabinet",
+  name: "Drawer cabinet",
+  src: "assets/editor/shape-icons-gray/drawerCabinet.png",
+  menuIcon: "assets/editor/shape-icons-gray/drawerCabinet.png",
+  kind: "box",
+  color: "#4f8a8b",
+};
+
+/**
  * The energy chain (cable chain): closed links printed in one piece, lying on their side in a spiral with no supports,
  * with its end pieces and their doors. The library entry places the default 10 x 15 chain; the kind only names its picture.
  */
@@ -1007,7 +1020,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset, drawerCabinetAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -3570,6 +3583,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Linear carriage": "shape.linearCarriage",
   "Folding handle": "shape.foldingHandle",
   "French cleat": "shape.frenchCleat",
+  "Drawer cabinet": "shape.drawerCabinet",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",
@@ -3621,6 +3635,12 @@ const PART_NAME_KEYS: Record<string, MessageKey> = {
   Rail: "frenchCleat.part.rail",
   Bevel: "frenchCleat.part.bevel",
   "Screw hole": "frenchCleat.part.screwHole",
+  "Top or base": "drawerCabinet.part.deck",
+  Side: "drawerCabinet.part.side",
+  Back: "drawerCabinet.part.back",
+  Shelf: "drawerCabinet.part.shelf",
+  Divider: "drawerCabinet.part.divider",
+  Drawer: "drawerCabinet.part.drawer",
   Plate: "cookieCutter.part.plate",
   Corner: "sketch.corner",
   Hole: "outliner.hole",

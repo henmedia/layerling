@@ -283,6 +283,10 @@
   "about": "Uma calha porta-cabos impressa no lugar, enrolada em espiral.",
   "example": "Guiar os cabos de uma cabeça de impressão em movimento."
  },
+ "drawerCabinet": {
+  "about": "Um armário de paredes planas que encaixam, com gavetas à medida.",
+  "example": "Arrumar parafusos e componentes eletrónicos."
+ },
  "marbleTrack": {
   "about": "Uma peça de uma pista de berlindes.",
   "example": "Uma curva para uma pista na mesa da cozinha."

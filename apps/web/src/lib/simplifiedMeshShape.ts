@@ -80,6 +80,7 @@ export function simplifiedMeshShape(shape: WorkplaneShape, positions: number[]):
     linearCarriage: undefined,
     foldingHandle: undefined,
     frenchCleat: undefined,
+    drawerCabinet: undefined,
     sbcBoard: undefined,
     toolInsert: undefined,
     lightLetters: undefined,

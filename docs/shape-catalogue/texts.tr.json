@@ -283,6 +283,10 @@
   "about": "Spiral biçiminde sarılmış, yerinde basılan bir kablo zinciri.",
   "example": "Hareketli bir baskı kafasının kablolarını yönlendirmek."
  },
+ "drawerCabinet": {
+  "about": "Birbirine geçen düz duvarlardan bir dolap ve içine uyan çekmeceler.",
+  "example": "Vidaları ve elektronik parçaları ayırmak."
+ },
  "marbleTrack": {
   "about": "Bir misket yolu parçası.",
   "example": "Mutfak masasındaki bir parkur için viraj."

@@ -476,6 +476,16 @@ Print den i PETG: i PLA knækker leddenes plader af, når du skiller dem ad. Led
 
 ![Hvor supporten skal males: til venstre rundt om tappen under sidste led; til højre under den øverste væg på et endestykkes U-beslag.](still:energy-chain-support-paint)
 
+## Skuffeskab
+
+{{ui:shape.drawerCabinet}} under {{ui:library.section.systems}} er et skab til skruer, elektronikdele og andre små ting. Væggene printes liggende og sættes ind i hinanden. Du vælger det udvendige mål, og hvor mange skuffer der sidder ved siden af og over hinanden, og Layerling laver væggene med deres noter og de skuffer, der passer. Kortet viser, hvor mange skuffer du skal printe, og hvor meget plads der er i hver.
+
+![Delene til et skuffeskab ligger fladt på pladen med én skuffe, og kortet med mål, skuffer og spil.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} lægger alle vægge fladt med noterne opad og én skuffe ved siden af: Print skuffen én gang for hvert rum. Intet kræver støtte. Opløs gruppen for at få delene enkeltvis, for eksempel for at fordele dem på flere plader. {{ui:drawerCabinet.part.assembled}} viser det færdige skab og er kun til at se på.
+
+Skub begge sider på bunden bagfra, til de støder imod. Sæt hylder og skillevægge sammen på kryds, og skub dem ind mellem siderne, også bagfra. Sæt bagvæggen i oppefra, og skub toppen på forfra. Siderne sidder i underskårne noter, så de kan ikke løftes af; glider toppen for let, holder en dråbe lim den fast. {{ui:frenchCleat.play}} er pladsen på hver side af en del i dens not: Gør det større, hvis delene er svære at skubbe sammen. Print først én side og bunden for at prøve pasningen.
+
 ## Flexi-led
 
 {{ui:editor.tool.flexi}} gør et fladt legeme til en figur der kan bevæge sig, for eksempel en fisk, en slange eller en drage, printet i ét stykke (print-in-place). Legemet tegner eller bygger du selv, for eksempel ud fra en skitse eller en SVG, du ekstruderer. Værktøjet skærer det på tværs af længden i stykker og sætter et led ved hvert snit: ét stykke bærer et oprejst led, der er tykkere i midten end i enderne, og det næste stykke omslutter det med spillerum. Så holder leddet uden at smelte sammen, og alle skråflader er på 45°, så det printer uden støtte. Mellem stykkerne står en kile åben, så bred som stykkerne skal svinge til siden.

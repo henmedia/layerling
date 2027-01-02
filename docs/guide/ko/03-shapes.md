@@ -28,7 +28,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 - **{{ui:library.section.enclosure}}:** 열삽입 인서트 및 셀프 태핑 나사용 {{ui:shape.screwBoss}}, 걸쇠가 포함된 {{ui:shape.snapFit}}, {{ui:shape.latch}}, 보강용 {{ui:shape.rib}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.mechanics}}:** {{ui:shape.spring}}, {{ui:shape.gear}}, {{ui:shape.wormGearSet}}, {{ui:shape.hirth}}, {{ui:shape.pulley}}, {{ui:shape.ropePulley}}, 손잡이 미끄럼 방지용 {{ui:shape.knurl}} 및 {{ui:shape.bearing}}.
 - **{{ui:library.section.machineParts}}:** {{ui:shape.stepperMotor}} 도형은 마운트나 케이스를 설계할 때 사용할 수 있는 실제 치수의 NEMA 17 모터입니다. {{ui:shape.linearRail}}은 캐리지가 함께 있는 실제 치수의 MGN9 또는 MGN12 레일입니다.
-- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
+- **{{ui:library.section.systems}}:** {{ui:shape.gridfinity}} 수납함 및 베이스플레이트, {{ui:shape.toolInsert}}, 케이스 제작을 위해 실제 크기로 구현된 싱글 보드 컴퓨터 모델인 {{ui:shape.sbcBoard}}, 나사 구멍과 통풍구가 벽을 관통하도록 구성할 수 있는 {{ui:shape.fan}}(블로워 팬 및 축류 팬), {{ui:shape.vesaPlate75}}, {{ui:shape.energyChain}}, {{ui:shape.drawerCabinet}}, 그리고 구슬 굴리기용 {{ui:shape.marbleTrack}}.
 - **{{ui:library.section.wallSystem}}:** 5 × 15 mm 슬롯이 40 mm 격자로 배치된 타공판용 {{ui:shape.skadis}}, {{ui:shape.skadisBin}}, {{ui:shape.skadisCup}}, {{ui:shape.skadisBoard}}, 그리고 {{ui:shape.skadisRail}}, {{ui:shape.skadisRailPeg}}, {{ui:shape.skadisOpenGrid}}, {{ui:shape.skadisOpenGridSnap}}, {{ui:shape.skadisOpenGridConnector}}, {{ui:shape.skadisTClip}}, {{ui:shape.skadisTClipSeat}}, {{ui:shape.skadisJoiner}}, {{ui:shape.skadisEdgeJoiner}} 및 {{ui:shape.skadisSnapPeg}}, 그리고 어느 벽에나 쓸 수 있는 {{ui:shape.frenchCleat}} 및 {{ui:shape.shelfConnector}}. 자세한 내용은 [나사산과 기구 설계](chapter:threads-and-mechanics)를 참고하세요.
 - **{{ui:library.section.lettering}}:** 원형 호나 직접 그린 곡선을 따라 배치할 수도 있는 {{ui:shape.text}}, {{ui:shape.braille}}, {{ui:shape.nameTag}}, {{ui:shape.iconTag}}, {{ui:shape.qrCode}} 및 빛나는 간판의 부품인 {{ui:shape.lightLetters}}. 자세한 내용은 [텍스트](chapter:text)를 참고하세요.
 - **{{ui:library.section.decorative}}:** {{ui:shape.star}}, {{ui:shape.heart}}, {{ui:shape.crescent}}, 스텐실과 스탬프용 패턴 판인 {{ui:shape.patties}}, {{ui:shape.pictureFrame}}. {{ui:shape.lithophane}}은 빛을 비추면 사진이 나타나는 판이고, {{ui:shape.lithophaneStand}}는 그 판을 세워 줍니다.
@@ -175,6 +175,7 @@ layerling의 모든 파트는 도형에서 시작합니다. 도형을 조합하�
 | {{ui:shape.fan}} | 덕트와 거치대용 5015 블로워나 4010 축류 팬 등의 실물 크기 템플릿입니다. {{ui:fan.inletReach}} 및 {{ui:fan.outletReach}} 값을 주어 {{ui:inspector.hole}} 상태로 설정하면 공기 구멍과 나사 구멍을 파냅니다. |
 | {{ui:shape.vesaPlate}} | 모니터와 미니 PC용 75 × 75 mm 또는 100 × 100 mm VESA 4홀 규격을 갖춘 평판 마운트입니다. 배열은 {{ui:vesaPlate.pattern}} 항목에서 고릅니다. |
 | {{ui:shape.energyChain}} | 움직이는 케이블을 안내하는 나선형 말림 구조의 일체형 출력 케이블 체인이며, 양 끝 마운트도 붙일 수 있습니다. {{ui:energyChain.size}} 항목을 고르고 마디가 잘 움직이도록 {{ui:energyChain.pinPlay}} 유격을 조절하세요. |
+| {{ui:shape.drawerCabinet}} | 눕혀서 출력해 서로 끼우는 벽과 꼭 맞는 서랍으로 이루어진 작은 부품용 서랍장입니다. 바깥 크기와 서랍 수를 고르고, {{ui:drawerCabinet.part}}에서 출력할 항목을 고르세요. |
 | {{ui:shape.marbleTrack}} | 구슬 굴리기나 작은 장난감 자동차용 직선, 곡선, 나선형 트랙 조각으로, 필라멘트 규격의 정렬 핀 구멍이 있습니다. |
 
 **{{ui:library.section.wallSystem}}**

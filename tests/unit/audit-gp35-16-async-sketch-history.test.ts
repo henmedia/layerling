@@ -20,6 +20,7 @@ describe("Audit gp35-16: async library placers and boolean ops say so when the H
       ["const placeSbcBoard = useCallback(", "placeSbcBoardRef.current = placeSbcBoard;"],
       ["const placeFan = useCallback(", "placeFanRef.current = placeFan;"],
       ["const placeFrenchCleat = useCallback(", "placeFrenchCleatRef.current = placeFrenchCleat;"],
+      ["const placeDrawerCabinet = useCallback(", "placeDrawerCabinetRef.current = placeDrawerCabinet;"],
       ["const placeEnergyChain = useCallback(", "placeEnergyChainRef.current = placeEnergyChain;"],
       ["const placeTestPiece = useCallback(", "const placeFitTest = useCallback("],
     ]) {
@@ -45,7 +46,8 @@ describe("Audit gp35-16: async library placers and boolean ops say so when the H
     for (const [start, end] of [
       ["const regenerateSelectedSbcBoard = useCallback(", "const regenerateSelectedFan = useCallback("],
       ["const regenerateSelectedFan = useCallback(", "const fanControls = useMemo("],
-      ["const regenerateSelectedFrenchCleat = useCallback(", "const regenerateSelectedEnergyChain = useCallback("],
+      ["const regenerateSelectedFrenchCleat = useCallback(", "const regenerateSelectedDrawerCabinet = useCallback("],
+      ["const regenerateSelectedDrawerCabinet = useCallback(", "const regenerateSelectedEnergyChain = useCallback("],
       ["const regenerateSelectedEnergyChain = useCallback(", "const energyChainControls = useMemo("],
       ["const addReferenceImageFile = useCallback(", "}, [droppedUnderHistory, commitShapes]);"],
       ["const groupSelected = useCallback(async () => {", "const bundleSelected = useCallback("],

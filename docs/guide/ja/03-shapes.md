@@ -28,7 +28,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 - **{{ui:library.section.enclosure}}：** ヒートセットインサートやタッピンねじ用の{{ui:shape.screwBoss}}、受け側とセットの{{ui:shape.snapFit}}、{{ui:shape.latch}}、{{ui:shape.rib}}や三角リブ。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、持ち手用の{{ui:shape.knurl}}、{{ui:shape.bearing}}。
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}}は、マウントやケースをまわりに作るための実寸のNEMA 17モーターです。{{ui:shape.linearRail}}は、キャリッジ付きの実寸のMGN9またはMGN12レールです。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}}のビンとベースプレート、{{ui:shape.toolInsert}}、ケースを作るための実寸のシングルボードコンピューター{{ui:shape.sbcBoard}}、ねじ穴や風の通り道を壁に貫通させられるシロッコファンや軸流ファンの{{ui:shape.fan}}、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、{{ui:shape.drawerCabinet}}、ビー玉転がし用の{{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** 5 × 15 mm の穴が 40 mm 間隔で並ぶ有孔ボード用の{{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}}、{{ui:shape.skadisBoard}}、さらに{{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}}、{{ui:shape.skadisSnapPeg}}、そしてどんな壁にも使える{{ui:shape.frenchCleat}}と{{ui:shape.shelfConnector}}。くわしくは[ねじ、歯車、その他の部品](chapter:threads-and-mechanics)を見てください。
 - **{{ui:library.section.lettering}}：** 円弧や自分の曲線にそわせることもできる{{ui:shape.text}}、{{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}}、そして光る看板のパーツを作る{{ui:shape.lightLetters}}。くわしくは[テキスト](chapter:text)を見てください。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、ステンシルやスタンプ用の模様入りプレート{{ui:shape.patties}}、{{ui:shape.pictureFrame}}。{{ui:shape.lithophane}}は光を透かすと写真が浮かび上がる板で、{{ui:shape.lithophaneStand}}はそれを立てておく台です。
@@ -175,6 +175,7 @@ layerling でのパーツ作りは、どれもシェイプから始まります�
 | {{ui:shape.fan}} | ダクトやマウント設計用の、5015や4010などのシロッコファン・軸流ファン実寸テンプレートです。{{ui:fan.inletReach}}と{{ui:fan.outletReach}}を指定して{{ui:inspector.hole}}にすると、通気口とねじ穴をくり抜けます。 |
 | {{ui:shape.vesaPlate}} | モニターやミニPC用の75 × 75 mmまたは100 × 100 mmのVESA 4つ穴配置を備えた平らな取付プレートです。規格は{{ui:vesaPlate.pattern}}で選びます。 |
 | {{ui:shape.energyChain}} | 動くケーブルを保護・案内する渦巻き配置の一体印刷ケーブルキャリアで、両端のマウントも付けられます。{{ui:energyChain.size}}を選び、リンクがスムーズに動くよう{{ui:energyChain.pinPlay}}を調整してください。 |
+| {{ui:shape.drawerCabinet}} | 平らにプリントして差し込む壁と、それに合う引き出しからなる小物用のキャビネットです。外寸と引き出しの数を選び、{{ui:drawerCabinet.part}}でプリントするものを選びます。 |
 | {{ui:shape.marbleTrack}} | ビー玉コースターやミニカー用の直線・カーブ・スパイラルレールで、位置合わせピン穴はフィラメントが通るサイズになっています。 |
 
 **{{ui:library.section.wallSystem}}**

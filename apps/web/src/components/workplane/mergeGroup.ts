@@ -28,6 +28,7 @@ const NO_GROUP = {
   fan: undefined,
   foldingHandle: undefined,
   frenchCleat: undefined,
+  drawerCabinet: undefined,
   sbcBoard: undefined,
   stepperMotor: undefined,
   linearRail: undefined,

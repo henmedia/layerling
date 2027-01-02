@@ -283,6 +283,10 @@
   "about": "Une chaîne porte-câbles imprimée en place, enroulée en spirale.",
   "example": "Guider les câbles d'une tête d'impression mobile."
  },
+ "drawerCabinet": {
+  "about": "Un casier aux parois plates qui s'emboîtent, avec ses tiroirs.",
+  "example": "Trier vis et composants électroniques."
+ },
  "marbleTrack": {
   "about": "Un élément de circuit à billes.",
   "example": "Un virage pour un circuit sur la table de la cuisine."

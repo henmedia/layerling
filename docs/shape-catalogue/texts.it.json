@@ -283,6 +283,10 @@
   "about": "Una catena portacavi stampata già montata, avvolta a spirale.",
   "example": "Guidare i cavi di una testina di stampa in movimento."
  },
+ "drawerCabinet": {
+  "about": "Una cassettiera di pareti piane che si incastrano, con i suoi cassetti.",
+  "example": "Ordinare viti e componenti elettronici."
+ },
  "marbleTrack": {
   "about": "Un tratto di pista per biglie.",
   "example": "Una curva per una pista sul tavolo della cucina."

@@ -1420,6 +1420,7 @@ function libraryTileScene(name, key) {
 }
 libraryTileScene("energy-chain", "shape.energyChain");
 libraryTileScene("french-cleat", "shape.frenchCleat");
+libraryTileScene("drawer-cabinet", "shape.drawerCabinet");
 libraryTileScene("linear-rail", "shape.linearRail");
 libraryTileScene("stepper-motor", "shape.stepperMotor");
 libraryTileScene("fan", "shape.fan");

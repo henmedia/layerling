@@ -476,6 +476,16 @@ Tipărește-l din PETG: din PLA plăcile zalelor se rup când le desfaci. Zalele
 
 ![Unde se pictează suporturile: în stânga, în jurul bolțului sub ultima zală; în dreapta, sub peretele de sus al suportului în U al unui capăt.](still:energy-chain-support-paint)
 
+## Dulap cu sertare
+
+{{ui:shape.drawerCabinet}} din {{ui:library.section.systems}} este un dulap pentru șuruburi, piese electronice și alte lucruri mici. Pereții lui se printează culcați și se îmbină. Alegi dimensiunea exterioară și câte sertare stau unul lângă altul și unul peste altul, iar Layerling face pereții cu canelurile lor și sertarele potrivite. Cardul spune câte sertare trebuie să printezi și cât loc este în fiecare.
+
+![Piesele unui dulap cu sertare culcate pe placă, cu un sertar, și cardul lui cu dimensiuni, sertare și joc.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} așază toți pereții culcați, cu canelurile în sus și un sertar alături: printează sertarul o dată pentru fiecare compartiment. Nimic nu are nevoie de suporturi. Degrupează dulapul ca să ai piesele una câte una, de exemplu ca să le împarți pe mai multe plăci. {{ui:drawerCabinet.part.assembled}} arată dulapul gata făcut și este doar pentru privit.
+
+Ca să-l asamblezi, împinge ambele părți laterale pe bază din spate până se opresc. Încrucișează rafturile și despărțitoarele și împinge-le între părțile laterale, tot din spate. Introdu spatele de sus și împinge capacul din față. Părțile laterale sunt ținute în caneluri cu degajare, deci nu pot fi ridicate; dacă capacul alunecă prea ușor, o picătură de lipici îl ține. {{ui:frenchCleat.play}} este spațiul de fiecare parte a unei piese în canelura ei: mărește-l dacă piesele se îmbină greu. Printează întâi o parte laterală și baza, ca să încerci potrivirea.
+
 ## Articulații flexi
 
 {{ui:editor.tool.flexi}} transformă un corp plat într-o figură care se mișcă, cum ar fi un pește, un șarpe sau un dragon, printată dintr-o bucată (print in place). Corpul îl desenezi sau îl construiești tu, de exemplu dintr-o schiță sau dintr-un SVG pe care îl extrudezi. Unealta îl taie transversal pe lungime în zale și pune o articulație la fiecare tăietură: o zală poartă un segment vertical mai gros la mijloc decât la capete, următoarea îl înconjoară cu joc. Astfel articulația ține fără să se lipească, iar fiecare pantă este la 45°, deci se printează fără suport. Între zale rămâne deschisă o pană, la fel de lată cât trebuie să se miște zalele într-o parte.

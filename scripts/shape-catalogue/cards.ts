@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import { normalizeEnergyChain } from "@/lib/energyChain";
 import { DEFAULT_FAN, normalizeFanSettings } from "@/lib/fans";
 import { normalizeFoldingHandleSettings } from "@/lib/foldingHandle";
+import { normalizeDrawerCabinetSettings } from "@/lib/drawerCabinet";
 import { normalizeFrenchCleatSettings } from "@/lib/frenchCleat";
 import { DEFAULT_LINEAR_RAIL, linearRailHoles, normalizeLinearRailSettings } from "@/lib/linearRails";
 import { DEFAULT_SBC_BOARD, normalizeSbcBoardSettings } from "@/lib/sbcBoards";
@@ -38,6 +39,7 @@ const CARDS: Record<string, { card: string; controls: () => Record<string, unkno
   stepperMotor: { card: "StepperMotorCard", controls: () => ({ settings: normalizeStepperMotorSettings({ motor: DEFAULT_STEPPER_MOTOR, clearance: 0 }), onRegenerate: nothing }) },
   linearRail: { card: "LinearRailCard", controls: () => ({ settings: normalizeLinearRailSettings(DEFAULT_LINEAR_RAIL), hole: false, carriages: 1, onChange: () => {}, onCarriage: () => {} }) },
   energyChain: { card: "EnergyChainCard", controls: () => ({ settings: normalizeEnergyChain({}), footprint: plate, plate, onRegenerate: nothing }) },
+  drawerCabinet: { card: "DrawerCabinetCard", controls: () => ({ settings: normalizeDrawerCabinetSettings({}), onRegenerate: nothing }) },
   frenchCleat: { card: "FrenchCleatCard", controls: () => ({ settings: normalizeFrenchCleatSettings({}), onRegenerate: nothing }) },
   foldingHandle: { card: "FoldingHandleCard", controls: () => ({ settings: normalizeFoldingHandleSettings({}), onRegenerate: nothing }) },
 };

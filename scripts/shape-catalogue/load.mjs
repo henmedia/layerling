@@ -6,7 +6,7 @@ import { shownVersion } from "../../apps/web/src/lib/shownVersion.mjs";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-const CARD_NAMES = ["SbcBoardCard", "FanCard", "StepperMotorCard", "LinearRailCard", "EnergyChainCard", "FrenchCleatCard", "FoldingHandleCard", "GEAR_TYPE_OPTIONS"];
+const CARD_NAMES = ["SbcBoardCard", "FanCard", "StepperMotorCard", "LinearRailCard", "EnergyChainCard", "FrenchCleatCard", "DrawerCabinetCard", "FoldingHandleCard", "GEAR_TYPE_OPTIONS"];
 /** For the catalogue only: lets cards.ts reach the inspector's cards and see the rows they build. */
 function shapeInspectorPlugin() {
   const inspector = /[\\/]ShapeInspector\.tsx$/;

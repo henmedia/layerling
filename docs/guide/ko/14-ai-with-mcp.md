@@ -165,6 +165,7 @@ AI는 사용자가 에디터에서 조작하는 것과 동일한 경로와 기�
 | `layerling_create_folding_handle` | 도형 라이브러리의 {{ui:shape.foldingHandle}} 도형처럼 러그와 핀이 일체형으로 출력되는 접이식 운반 손잡이를 면 위나 전용 매립 트레이 안에 배치합니다 |
 | `layerling_create_french_cleat` | 도형 라이브러리의 {{ui:shape.frenchCleat}} 도형처럼 프렌치 클리트를 배치합니다: 벽용 레일, 물건용 레일 또는 둘 다이며, 경사면과 접시머리 나사 구멍이 있습니다 |
 | `layerling_create_energy_chain` | 도형 라이브러리의 {{ui:shape.energyChain}}처럼 케이블 체인을 놓습니다: 링크를 나선형으로 한 번에 출력하며, 10 × 15 또는 15 × 20, 원하면 끝 부품과 문을 포함합니다 |
+| `layerling_create_drawer_cabinet` | 도형 라이브러리의 {{ui:shape.drawerCabinet}}처럼 서랍장을 배치합니다. 서로 끼우는 평평한 벽과 꼭 맞는 서랍, 또는 보기 위해 모두 조립된 모습 |
 | `layerling_reference_image` | {{ui:import.referenceImage}} 기능처럼 사진에서 참조 이미지를 추가하거나, 이동, 회전, 보정(그림의 두 점과 실제 거리 지정), 투명도 조절 및 잠금을 수행합니다. 참조 이미지는 내보내기나 출력에 포함되지 않는 가이드입니다. `trace` 옵션은 이미지의 어둡거나 밝은 영역을 따라 그 위에 서 있는 스케치 바디를 생성합니다; `paint`를 쓰면 이미지를 바디에 칠합니다 |
 | `layerling_measure_section` | 절단 평면 위에서 윤곽선에 스냅되는 두 점 사이의 거리(벽 두께, 틈, 결합 유격 등)를 측정합니다 |
 | `layerling_show_overhangs` | 오버행 빗금 표시를 켜거나 끄고 각도를 설정하며, 각 바디별로 서포트가 필요한 면적을 보고합니다 |

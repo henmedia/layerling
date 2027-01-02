@@ -283,6 +283,10 @@
   "about": "En kabelkæde printet samlet, oprullet som en spiral.",
   "example": "Føring af kablerne til et printhoved i bevægelse."
  },
+ "drawerCabinet": {
+  "about": "Et skab af flade vægge, der sættes sammen, med skuffer, der passer.",
+  "example": "Sortering af skruer og elektronikdele."
+ },
  "marbleTrack": {
   "about": "Et stykke kuglebane.",
   "example": "Et sving til en bane på køkkenbordet."

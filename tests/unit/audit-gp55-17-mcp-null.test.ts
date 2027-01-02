@@ -5,7 +5,7 @@ import { runMcpAction } from "./helpers/mcpActionHarness";
 // Some assistants send null for every field they do not use: it counts as left out, also where a tool looked only for undefined.
 describe("null for a field left out", () => {
   it.each([
-    ["create_qr_code", "width"], ["create_sbc_board", "clearance"], ["create_fan", "inletReach"], ["create_linear_rail", "length"], ["create_linear_carriage", "x"], ["create_folding_handle", "width"], ["create_french_cleat", "width"],
+    ["create_qr_code", "width"], ["create_sbc_board", "clearance"], ["create_fan", "inletReach"], ["create_linear_rail", "length"], ["create_linear_carriage", "x"], ["create_folding_handle", "width"], ["create_french_cleat", "width"], ["create_drawer_cabinet", "width"],
     ["create_energy_chain", "lengthMm"], ["split_objects", "pieces"], ["push_face", "direction"], ["save_project", "history"], ["focus_mode", "on"], ["show_workplane", "visible"], ["detail_level", "level"], ["printer_play", "play"],
     ["hollow_object", "openWallCell"], ["measure_section", "offset"], ["export_drawing", "drawnBy"], ["build_plates", "perRow"], ["select_objects", "ids"],
   ])("%s takes %s", (action, field) => {

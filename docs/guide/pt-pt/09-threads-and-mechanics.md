@@ -476,6 +476,16 @@ Imprime em PETG: em PLA as placas dos elos partem ao desmontá-los. Os elos impr
 
 ![Onde pintar os suportes: à esquerda, à volta do pino sob o último elo; à direita, sob a parede superior do suporte em U de um terminal.](still:energy-chain-support-paint)
 
+## Armário de gavetas
+
+O {{ui:shape.drawerCabinet}} em {{ui:library.section.systems}} é um armário para parafusos, componentes eletrónicos e outras coisas pequenas. As paredes são impressas deitadas e encaixam umas nas outras. Escolhes o tamanho exterior e quantas gavetas ficam lado a lado e umas sobre as outras, e o Layerling cria as paredes com as ranhuras e as gavetas que lá cabem. O cartão diz quantas gavetas tens de imprimir e quanto espaço há em cada uma.
+
+![As peças de um armário de gavetas deitadas na placa com uma gaveta, e o cartão com tamanho, gavetas e folga.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} deita todas as paredes, com as ranhuras para cima e uma gaveta ao lado: imprime a gaveta uma vez por cada compartimento. Nada precisa de suportes. Desagrupa o armário para teres as peças uma a uma, por exemplo para as distribuíres por várias placas. {{ui:drawerCabinet.part.assembled}} mostra o armário pronto e serve só para ver.
+
+Para o montar, faz deslizar os dois lados sobre a base a partir de trás até pararem. Cruza as prateleiras e as divisórias e fá-las deslizar entre os lados, também a partir de trás. Mete o fundo por cima e faz deslizar o tampo pela frente. Os lados ficam presos em ranhuras em contrassaída, por isso não se conseguem levantar; se o tampo deslizar com demasiada facilidade, uma gota de cola segura-o. {{ui:frenchCleat.play}} é o espaço de cada lado de uma peça na sua ranhura: aumenta-a se for difícil encaixar as peças. Imprime primeiro um lado e a base para experimentares o encaixe.
+
 ## Articulações flexíveis
 
 {{ui:editor.tool.flexi}} transforma um corpo plano numa figura móvel, como um peixe, uma cobra ou um dragão, impressa numa só peça (print-in-place). Desenhas ou constróis tu mesmo o corpo, por exemplo a partir de um esboço ou de um SVG que extrudas. A ferramenta corta-o transversalmente ao longo do comprimento em elos e coloca uma articulação em cada corte: um elo tem um nó vertical mais grosso ao centro do que nas extremidades e o seguinte envolve-o com folga. Assim a articulação segura sem fundir, e todas as inclinações são de 45°, para imprimir sem suportes. Entre os elos fica uma abertura em cunha com a amplitude que os elos devem oscilar para os lados.

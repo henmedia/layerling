@@ -475,6 +475,16 @@ Tiskněte z PETG: z PLA se destičky článků při rozebírání ulomí. Člán
 
 ![Kam namalovat podpěry: vlevo kolem čepu pod posledním článkem, vpravo pod horní stěnu držáku U koncového dílu.](still:energy-chain-support-paint)
 
+## Skříňka se zásuvkami
+
+{{ui:shape.drawerCabinet}} v části {{ui:library.section.systems}} je skříňka na šrouby, elektronické součástky a jiné drobnosti. Její stěny se tisknou naležato a zasouvají do sebe. Zvolíte vnější rozměr a kolik zásuvek bude vedle sebe a nad sebou a Layerling vytvoří stěny s drážkami i zásuvky, které do nich pasují. Karta uvádí, kolik zásuvek vytisknout a kolik je v každé místa.
+
+![Díly skříňky se zásuvkami leží naplocho na podložce s jednou zásuvkou a karta s rozměry, zásuvkami a vůlí.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} položí všechny stěny naplocho, drážkami nahoru, a vedle nich jednu zásuvku: zásuvku vytiskněte jednou pro každou přihrádku. Nic nepotřebuje podpěry. Rozdělením skupiny získáte jednotlivé díly, třeba abyste je rozložili na více podložek. {{ui:drawerCabinet.part.assembled}} ukazuje hotovou skříňku a slouží jen k prohlížení.
+
+Při skládání nasuňte oba boky zezadu na dno až na doraz. Police a přepážky spojte do kříže a zasuňte je mezi boky, také zezadu. Zadní stěnu spusťte shora a vrch nasuňte zepředu. Boky drží v podříznutých drážkách, takže je nelze zvednout; pokud vrch klouže příliš snadno, podrží ho kapka lepidla. {{ui:frenchCleat.play}} je místo na každé straně dílu v jeho drážce: zvětšete ji, pokud jdou díly do sebe ztuha. Nejprve vytiskněte jeden bok a dno a vyzkoušejte, jak pasují.
+
 ## Flexi klouby
 
 Nástrojem {{ui:editor.tool.flexi}} uděláte z plochého tělesa pohyblivou figurku, třeba rybu, hada nebo draka, která se vytiskne vcelku (print-in-place). Těleso si nakreslíte nebo postavíte sami, například z náčrtu nebo z SVG, které vytáhnete. Nástroj ho rozdělí napříč délky na články a do každého řezu vloží kloub: jeden článek nese svislý čep, který je uprostřed silnější než nahoře a dole, další ho obepíná s vůlí. Kloub tak drží a nesroste, a všechny šikminy jsou pod 45°, takže se tiskne bez podpěr. Mezi články zůstane otevřený klín, tak široký, jak daleko se mají články natáčet do stran.

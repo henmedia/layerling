@@ -476,6 +476,16 @@ Skriv den ut i PETG: i PLA brekker leddenes plater av når du tar dem fra hveran
 
 ![Hvor støtten skal males: til venstre rundt tappen under siste ledd; til høyre under den øvre veggen på et endestykkes U-brakett.](still:energy-chain-support-paint)
 
+## Skuffeskap
+
+{{ui:shape.drawerCabinet}} under {{ui:library.section.systems}} er et skap til skruer, elektronikkdeler og andre små ting. Veggene skrives ut liggende og settes inn i hverandre. Du velger utvendig mål og hvor mange skuffer som står ved siden av og over hverandre, og Layerling lager veggene med sporene og skuffene som passer. Kortet viser hvor mange skuffer du må skrive ut, og hvor mye plass det er i hver.
+
+![Delene til et skuffeskap ligger flatt på platen med én skuff, og kortet med mål, skuffer og spillerom.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} legger alle veggene flatt med sporene opp og én skuff ved siden av: Skriv ut skuffen én gang for hvert rom. Ingenting trenger støtte. Løs opp gruppen for å få delene enkeltvis, for eksempel for å fordele dem på flere plater. {{ui:drawerCabinet.part.assembled}} viser det ferdige skapet og er bare til å se på.
+
+Skyv begge sidene på bunnen bakfra til de stopper. Sett hyllene og skilleveggene sammen i kryss, og skyv dem inn mellom sidene, også bakfra. Sett bakveggen i ovenfra, og skyv toppen på forfra. Sidene sitter i underskårne spor, så de kan ikke løftes av; glir toppen for lett, holder en dråpe lim den på plass. {{ui:frenchCleat.play}} er plassen på hver side av en del i sporet: Gjør det større hvis delene er vanskelige å skyve sammen. Skriv først ut én side og bunnen for å prøve passformen.
+
 ## Flexi-ledd
 
 Verktøyet {{ui:editor.tool.flexi}} gjør et flatt legeme om til en figur som kan bevege seg, som en fisk, en slange eller en drage, skrevet ut i ett stykke (print in place). Du tegner eller bygger legemet selv, for eksempel fra en skisse eller en SVG du ekstruderer. Verktøyet skjærer det på tvers av lengden inn i deler og legger inn et ledd i hvert kutt: én del bærer et stående ledd som er tykkere på midten enn i endene, mens den neste griper rundt det med klaring. Slik holder leddet sammen uten å smelte fast, og hver skråning er på 45°, så det skrives ut uten støtte. Mellom delene står en kileformet åpning åpen, like vid som delene skal kunne svinge til siden.

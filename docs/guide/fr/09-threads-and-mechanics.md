@@ -475,6 +475,16 @@ Imprimez-la en PETG : en PLA, les flasques des maillons cassent quand on les dé
 
 ![Où peindre les supports : à gauche, autour de l'axe sous le dernier maillon ; à droite, sous la paroi supérieure du support en U d'un embout.](still:energy-chain-support-paint)
 
+## Casier à tiroirs
+
+Le {{ui:shape.drawerCabinet}} dans {{ui:library.section.systems}} est un casier pour vis, composants électroniques et autres petits objets. Ses parois s'impriment à plat et s'emboîtent. Vous choisissez la taille extérieure et le nombre de tiroirs côte à côte et superposés, et Layerling crée les parois avec leurs rainures et les tiroirs qui s'y ajustent. La carte indique combien de tiroirs imprimer et la place dans chacun.
+
+![Les pièces d'un casier à tiroirs à plat sur le plateau avec un tiroir, et sa carte avec taille, tiroirs et jeu.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} pose toutes les parois à plat, rainures vers le haut, avec un tiroir à côté : imprimez le tiroir une fois par case. Rien n'a besoin de supports. Dégroupez le casier pour obtenir les pièces une à une, par exemple pour les répartir sur plusieurs plateaux. {{ui:drawerCabinet.part.assembled}} montre le casier terminé et ne sert qu'à le regarder.
+
+Pour l'assembler, glissez les deux côtés sur le fond par l'arrière jusqu'à la butée. Croisez les étagères et les séparations et glissez-les entre les côtés, aussi par l'arrière. Insérez le dos par le haut et glissez le dessus par l'avant. Les côtés sont tenus dans des rainures en contre-dépouille et ne peuvent donc pas se soulever ; si le dessus glisse trop facilement, une goutte de colle le tient. {{ui:frenchCleat.play}} est l'espace de chaque côté d'une pièce dans sa rainure : augmentez-le si les pièces s'emboîtent difficilement. Imprimez d'abord un côté et le fond pour essayer l'ajustement.
+
 ## Articulations flexi
 
 {{ui:editor.tool.flexi}} transforme un corps plat en une figurine articulée, un poisson, un serpent ou un dragon par exemple, imprimée d'une seule pièce (print-in-place). Le corps, vous le dessinez ou le construisez vous-même, par exemple à partir d'une esquisse ou d'un SVG extrudé. L'outil le découpe en travers de sa longueur en maillons et place une articulation à chaque coupe : un maillon porte un pivot vertical plus épais au milieu qu'aux extrémités, le suivant l'entoure avec du jeu. L'articulation tient ainsi sans se souder, et toutes les pentes sont à 45° : elle s'imprime sans supports. Entre les maillons reste un coin ouvert, aussi large que le pivotement voulu sur les côtés.

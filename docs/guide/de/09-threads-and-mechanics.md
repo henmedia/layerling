@@ -477,6 +477,16 @@ Drucke sie in PETG: In PLA brechen die Laschen der Glieder beim Auseinandernehme
 
 ![Wo die Stützen hinkommen: links rund um den Bolzen unter dem letzten Glied, rechts unter die obere Wand des U-Halters eines Endstücks.](still:energy-chain-support-paint)
 
+## Schubladenschrank
+
+Der {{ui:shape.drawerCabinet}} unter {{ui:library.section.systems}} ist ein Schrank für Schrauben, Elektronikteile und andere kleine Dinge. Seine Wände werden flach gedruckt und zusammengesteckt. Du wählst das Außenmaß und wie viele Schubladen nebeneinander und übereinander sitzen, und Layerling macht die Wände mit ihren Nuten und die passenden Schubladen. Die Karte sagt, wie viele Schubladen du drucken musst und wie viel Platz in jeder ist.
+
+![Die Teile eines Schubladenschranks liegen flach auf der Platte, daneben eine Schublade und die Karte mit Größe, Schubladen und Spiel.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} legt alle Wände flach hin, die Nuten nach oben, mit einer Schublade daneben: Drucke die Schublade einmal für jedes Fach. Nichts davon braucht Stützen. Löse die Gruppe auf, um die Teile einzeln zu bekommen, zum Beispiel um sie auf mehrere Druckplatten zu verteilen. {{ui:drawerCabinet.part.assembled}} zeigt den fertigen Schrank und ist nur zum Ansehen da.
+
+Zum Zusammenbauen schiebst du beide Seiten von hinten auf den Boden, bis sie anstoßen. Stecke die Fachböden und Trennwände über Kreuz zusammen und schiebe sie zwischen die Seiten, auch von hinten. Setze die Rückwand von oben ein und schiebe den Deckel von vorn auf. Die Seiten sitzen in hinterschnittenen Nuten und lassen sich deshalb nicht abheben; rutscht der Deckel zu leicht, hält ihn ein Tropfen Kleber. {{ui:frenchCleat.play}} ist der Platz auf jeder Seite eines Teils in seiner Nut: Mach es größer, wenn sich die Teile schwer zusammenschieben lassen. Drucke zuerst eine Seite und den Boden, um zu prüfen, ob sie passen.
+
 ## Flexi-Gelenke
 
 Mit {{ui:editor.tool.flexi}} machst du aus einem flachen Körper eine bewegliche Figur, etwa einen Fisch, eine Schlange oder einen Drachen, die in einem Stück gedruckt wird (print-in-place). Den Körper zeichnest oder baust du selbst, zum Beispiel aus einer Skizze oder einem SVG, das du hochziehst. Das Werkzeug teilt ihn quer zu seiner Länge in Glieder und setzt an jeden Schnitt ein Gelenk: Ein Glied trägt einen senkrechten Knöchel, der in der Mitte dicker ist als oben und unten, das nächste umschließt ihn mit Spiel. So hält das Gelenk, ohne zu verwachsen, und alle Schrägen stehen bei 45°, es druckt also ohne Stützen. Zwischen den Gliedern bleibt ein Keil offen, so weit, wie die Glieder zur Seite schwenken sollen.

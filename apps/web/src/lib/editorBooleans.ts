@@ -7790,6 +7790,7 @@ function withMulticolorGroupsOpened(selection: WorkplaneShape[]): WorkplaneShape
       || shape.linearCarriage
       || shape.foldingHandle
       || shape.frenchCleat
+      || shape.drawerCabinet
       || shape.energyChain
       || shape.toolInsert
       || shape.lightLetters

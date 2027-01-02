@@ -283,6 +283,10 @@
   "about": "Valmiiksi koottuna tulostettava kaapeliketju, kierrettynä spiraaliksi.",
   "example": "Liikkuvan tulostuspään kaapeleiden ohjaaminen."
  },
+ "drawerCabinet": {
+  "about": "Toisiinsa liitettävistä tasaisista seinistä koottava laatikosto.",
+  "example": "Ruuvien ja elektroniikan osien lajittelu."
+ },
  "marbleTrack": {
   "about": "Kuularadan osa.",
   "example": "Mutka keittiön pöydälle rakennettavaan rataan."

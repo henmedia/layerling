@@ -283,6 +283,10 @@
   "about": "Energetický řetěz tištěný v jednom kuse, stočený do spirály.",
   "example": "Vedení kabelů pohyblivé tiskové hlavy."
  },
+ "drawerCabinet": {
+  "about": "Skříňka z plochých stěn, které se zasouvají do sebe, se zásuvkami.",
+  "example": "Třídění šroubů a elektronických součástek."
+ },
  "marbleTrack": {
   "about": "Díl kuličkové dráhy.",
   "example": "Zatáčka dráhy na kuchyňském stole."

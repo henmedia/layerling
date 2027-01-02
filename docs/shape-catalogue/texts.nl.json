@@ -283,6 +283,10 @@
   "about": "Een kabelrups die in zijn geheel geprint wordt, opgerold als spiraal.",
   "example": "De kabels van een bewegende printkop geleiden."
  },
+ "drawerCabinet": {
+  "about": "Een kastje van platte wanden die in elkaar schuiven, met passende lades.",
+  "example": "Schroeven en elektronica-onderdelen sorteren."
+ },
  "marbleTrack": {
   "about": "Een stuk knikkerbaan.",
   "example": "Een bocht voor een baan op de keukentafel."

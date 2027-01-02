@@ -614,6 +614,7 @@ import type { EnergyChainSettings, EnergyChainSize } from "@/types/layerling";
 import type { LightLettersSettings } from "@/lib/lightLetters";
 import type { ToolInsertSettings } from "@/lib/toolInsert";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS, foldingHandleMaxPin, foldingHandleMinReach, foldingHandleMinThickness, foldingHandleSize, normalizeFoldingHandleSettings, type FoldingHandleSettings } from "@/lib/foldingHandle";
+import { DRAWER_CABINET_HANDLES, DRAWER_CABINET_LIMITS, DRAWER_CABINET_PARTS, drawerCabinetMaxColumns, drawerCabinetMaxRows, drawerCabinetSizes, normalizeDrawerCabinetSettings, type DrawerCabinetNumber, type DrawerCabinetSettings } from "@/lib/drawerCabinet";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS, frenchCleatMaxHead, frenchCleatMaxScrews, frenchCleatMinHeight, frenchCleatSize, normalizeFrenchCleatSettings, type FrenchCleatSettings } from "@/lib/frenchCleat";
 import {
   LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_LABELS, LINEAR_RAIL_LENGTH_STEP, LINEAR_RAIL_ORDER, linearCarriageLabel, linearFirstHoleRange, linearRailHoles, MAX_LINEAR_CLEARANCE, MAX_LINEAR_RAIL_LENGTH,
@@ -12863,6 +12864,7 @@ export function ShapeInspector({
   linearCarriage,
   foldingHandle,
   frenchCleat,
+  drawerCabinet,
   energyChain,
   toolInsert,
   lightLetters,
@@ -13012,6 +13014,7 @@ export function ShapeInspector({
   /** The folding handle card's wiring (Discussion #1897), for a folding handle; null for anything else. */
   foldingHandle?: FoldingHandleControls | null;
   frenchCleat?: FrenchCleatControls | null;
+  drawerCabinet?: DrawerCabinetControls | null;
   /** The energy chain card's wiring, for an energy chain; null for anything else. */
   energyChain?: EnergyChainControls | null;
   /** The tool insert card's wiring (Discussion #2427), for a tool insert; null for anything else. */
@@ -13061,7 +13064,7 @@ export function ShapeInspector({
   // here (a cut group shows one mesh, so only groups whose parts stay apart). Up to a dozen, so the card stays short.
   // A name tag's or an icon tag's layers have their colours in the tag's own card (#215): not shown twice. A fan's
   // parts are its openings and screw holes drawn on it, coloured to show them: nothing to pick there (Discussion #1962).
-  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.stepperMotor && !shape.linearRail && !shape.linearCarriage && !shape.foldingHandle && !shape.frenchCleat && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
+  const partColors = !shape.hole && !shape.layeredText && !shape.layeredIcon && !shape.fan && !shape.stepperMotor && !shape.linearRail && !shape.linearCarriage && !shape.foldingHandle && !shape.frenchCleat && !shape.drawerCabinet && !shape.energyChain && groupShowsPartColors(shape) && (shape.groupOperation === "bundle" || !shape.importedMesh)
     ? (shape.groupedShapes ?? [])
         .filter((part) => !part.hole && !isNonSolidShape(part))
         .slice(0, PART_COLOR_LIMIT + 1)
@@ -13956,6 +13959,7 @@ export function ShapeInspector({
       {toolInsert ? <ToolInsertCard key={`tool-insert-${shape.id}`} shapeId={shape.id} controls={toolInsert} workspace={workspace} disabled={frozen} /> : null}
       {foldingHandle ? <FoldingHandleCard key={`folding-handle-${shape.id}`} shapeId={shape.id} controls={foldingHandle} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {frenchCleat ? <FrenchCleatCard key={`french-cleat-${shape.id}`} shapeId={shape.id} controls={frenchCleat} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
+      {drawerCabinet ? <DrawerCabinetCard key={`drawer-cabinet-${shape.id}`} shapeId={shape.id} controls={drawerCabinet} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {shape.kind === "archPart" ? <ArchPartCard key={`arch-part-${shape.id}`} shape={shape} disabled={frozen} onUpdate={onUpdate} onAddCutout={onArchPartCutout} /> : null}
       {fan ? <FanCard key={`fan-${shape.id}`} shapeId={shape.id} controls={fan} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
       {stepperMotor ? <StepperMotorCard key={`stepper-motor-${shape.id}`} shapeId={shape.id} controls={stepperMotor} workspace={workspace} disabled={frozen} onInteractionActiveChange={onInteractionActiveChange} /> : null}
@@ -17043,6 +17047,120 @@ function FrenchCleatCard({ shapeId, controls, workspace, disabled, onInteraction
           {settings.screws > 0 ? field("screwShaft", "frenchCleat.screwShaft") : null}
           {settings.screws > 0 ? field("screwHead", "frenchCleat.screwHead") : null}
           {busy ? <p className="name-tag-hint">{t("frenchCleat.building")}</p> : null}
+          {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export type DrawerCabinetControls = {
+  settings: DrawerCabinetSettings;
+  onRegenerate: (settings: DrawerCabinetSettings) => Promise<void>;
+};
+
+const DRAWER_CABINET_HANDLE_LABELS: Record<DrawerCabinetSettings["handle"], MessageKey> = {
+  pull: "drawerCabinet.handle.pull",
+  notch: "shell.trayKnob.notch",
+  none: "lid.handle.none",
+};
+
+/**
+ * The drawer cabinet card (Discussion #3322), open and first: what of it is made, its size, its compartments, its
+ * joints and its drawers. Any change makes the cabinet again where it lies.
+ */
+function DrawerCabinetCard({ shapeId, controls, workspace, disabled, onInteractionActiveChange }: {
+  shapeId: string;
+  controls: DrawerCabinetControls;
+  workspace: WorkplaneWorkspaceSettings;
+  disabled: boolean;
+  onInteractionActiveChange?: (active: boolean) => void;
+}) {
+  const [open, setOpen] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const settings = controls.settings;
+  const regenerate = (patch: Partial<DrawerCabinetSettings>) => {
+    const next = normalizeDrawerCabinetSettings({ ...settings, ...patch });
+    if (busy || disabled || !next || JSON.stringify(next) === JSON.stringify(settings)) return;
+    setBusy(true);
+    setError("");
+    controls.onRegenerate(next)
+      .catch((reason) => setError(reason instanceof Error ? localizedError(reason.message) : String(reason)))
+      .finally(() => setBusy(false));
+  };
+  const unit = lengthDisplayUnit(workspace).label;
+  const field = (key: Exclude<DrawerCabinetNumber, "columns" | "rows">, label: MessageKey) => (
+    <label className={`select-property drawer-cabinet-${key}`}>
+      <span>{t(label)} ({unit})</span>
+      <CompactMeasureField
+        label={t(label)}
+        narrow={key === "play" || key === "gap"}
+        value={settings[key]}
+        min={DRAWER_CABINET_LIMITS[key].min}
+        max={DRAWER_CABINET_LIMITS[key].max}
+        workspace={workspace}
+        disabled={disabled || busy}
+        onChange={(value) => regenerate({ [key]: value })}
+        onInteractionActiveChange={onInteractionActiveChange}
+      />
+    </label>
+  );
+  const count = (key: "columns" | "rows", label: MessageKey, most: number) => (
+    <SelectProperty
+      type="select"
+      label={t(label)}
+      value={String(settings[key])}
+      options={Array.from({ length: most }, (_, index) => ({ value: String(index + 1), label: String(index + 1) }))}
+      disabled={disabled || busy}
+      onChange={(value) => regenerate({ [key]: Number(value) })}
+    />
+  );
+  const { room, drawers } = drawerCabinetSizes(settings);
+  const unitSuffix = ` ${unit}`;
+  const lengthNum = (value: number) => {
+    const text = formatLengthWithUnit(value, workspace);
+    return text.endsWith(unitSuffix) ? text.slice(0, -unitSuffix.length) : text;
+  };
+  return (
+    <div className={`property-card name-tag-card drawer-cabinet-card ${open ? "" : "collapsed"}`}>
+      <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`drawer-cabinet-${shapeId}`} onClick={() => setOpen((current) => !current)}>
+        <span>{t("shape.drawerCabinet")}</span>
+        <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
+      </button>
+      {open ? <p className="name-tag-hint">{t("drawerCabinet.cardHint")}</p> : null}
+      {open ? (
+        <div className="property-list name-tag-body" id={`drawer-cabinet-${shapeId}`} data-testid="drawer-cabinet-card">
+          <SelectProperty
+            type="select"
+            label={t("drawerCabinet.part")}
+            value={settings.part}
+            options={DRAWER_CABINET_PARTS.map((part) => ({ value: part, label: t(`drawerCabinet.part.${part}`) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ part: value as DrawerCabinetSettings["part"] })}
+          />
+          <p className="name-tag-hint">{t(settings.part === "assembled" ? "drawerCabinet.assembledHint" : "drawerCabinet.flatHint")}</p>
+          {field("width", "prop.width")}
+          {field("height", "prop.height")}
+          {field("depth", "drawerCabinet.depth")}
+          {count("columns", "drawerCabinet.columns", drawerCabinetMaxColumns(settings))}
+          {count("rows", "drawerCabinet.rows", drawerCabinetMaxRows(settings))}
+          <p className="name-tag-hint">{t("drawerCabinet.drawers", { count: drawers, width: lengthNum(room.width), depth: lengthNum(room.depth), height: formatLengthWithUnit(room.height, workspace) })}</p>
+          <SelectProperty
+            type="select"
+            label={t("lid.handle")}
+            value={settings.handle}
+            options={DRAWER_CABINET_HANDLES.map((handle) => ({ value: handle, label: t(DRAWER_CABINET_HANDLE_LABELS[handle]) }))}
+            disabled={disabled || busy}
+            onChange={(value) => regenerate({ handle: value as DrawerCabinetSettings["handle"] })}
+          />
+          {field("wall", "drawerCabinet.wall")}
+          {field("divider", "drawerCabinet.divider")}
+          {field("drawerWall", "drawerCabinet.drawerWall")}
+          {field("gap", "drawerCabinet.gap")}
+          {field("play", "frenchCleat.play")}
+          <p className="name-tag-hint">{t("drawerCabinet.playHint")}</p>
+          {busy ? <p className="name-tag-hint">{t("drawerCabinet.building")}</p> : null}
           {error ? <p className="name-tag-hint icon-tag-card-error" role="alert">{error}</p> : null}
         </div>
       ) : null}

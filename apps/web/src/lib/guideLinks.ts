@@ -107,6 +107,7 @@ export const GUIDE_SECTIONS = {
   threads: { chapter: "threads", "pt-br": "roscas", de: "gewinde", en: "threads", nl: "schroefdraad", ru: "rezba", cs: "zavity", sl: "navoj", hu: "menetek", es: "roscas", sv: "gaengor", uk: "rizbi" },
   gears: { chapter: "threads", "pt-br": "engrenagens", de: "zahnraeder", en: "gears", nl: "tandwielen", ru: "shesterni", cs: "ozubena-kola", sl: "zobniki", hu: "fogaskerekek", es: "engranajes", sv: "kugghjul", uk: "shesterni" },
   energyChain: { chapter: "threads", ar: "energy-chain", cs: "energeticky-retez", da: "kabelk-de", de: "energiekette", en: "energy-chain", es: "cadena-portacables", fi: "kaapeliketju", fr: "chaine-porte-cables", he: "energy-chain", hu: "energialanc", it: "catena-portacavi", ja: "energy-chain", ko: "energy-chain", ms: "rantai-kabel", nb: "kabelkjede", nl: "kabelrups", pl: "prowadnik-kabli", "pt-br": "esteira-porta-cabos", "pt-pt": "calha-porta-cabos", ro: "lant-portcablu", ru: "gibkiy-kabel-kanal", sl: "energijska-veriga", sv: "kabelkedja", th: "energy-chain", tr: "kablo-zinciri", "zh-cn": "energy-chain", "zh-tw": "energy-chain", uk: "kabelniy-lantsyug" },
+  drawerCabinet: { chapter: "threads", ar: "drawer-cabinet", cs: "skrinka-se-zasuvkami", da: "skuffeskab", de: "schubladenschrank", en: "drawer-cabinet", es: "cajonera", fi: "laatikosto", fr: "casier-a-tiroirs", he: "drawer-cabinet", hu: "fiokos-szekreny", it: "cassettiera", ja: "drawer-cabinet", ko: "drawer-cabinet", ms: "kabinet-laci", nb: "skuffeskap", nl: "ladekastje", pl: "szafka-z-szufladami", "pt-br": "gaveteiro", "pt-pt": "armario-de-gavetas", ro: "dulap-cu-sertare", ru: "shkafchik-s-yashchikami", sl: "predalnik", sv: "ladskap", th: "drawer-cabinet", tr: "cekmeceli-dolap", uk: "shafka-z-shukhlyadami", "zh-cn": "drawer-cabinet", "zh-tw": "drawer-cabinet" },
   springs: { chapter: "threads", "pt-br": "molas", de: "federn", en: "springs", nl: "veren", ru: "pruzhiny", cs: "pruziny", sl: "vzmeti", hu: "rugok", es: "muelles", sv: "fjaedrar", uk: "pruzhini" },
   bentTubes: { chapter: "threads", "pt-br": "tubos-curvados", de: "gebogene-rohre", en: "bent-tubes", nl: "gebogen-buizen", ru: "izognutye-truby", cs: "ohnute-trubky", sl: "ukrivljene-cevi", hu: "hajlitott-csoevek", es: "tubos-curvados", sv: "boejda-roer", uk: "gnuti-trubi" },
   pipeFitting: { chapter: "threads", en: "pipe-fittings", de: "rohrfittings", cs: "potrubni-tvarovky", da: "r-rfittings", es: "accesorios-de-tuberia", fi: "putkiliittimet", fr: "raccords-de-tuyauterie", hu: "csoidomok", it: "raccordi-per-tubi", ms: "penyambung-paip", nb: "r-rdeler", nl: "buiskoppelingen", pl: "zlaczki-rurowe", "pt-br": "conexoes-de-tubo", "pt-pt": "acessorios-de-tubagem", ro: "fitinguri-de-teava", ru: "fitingi-dlya-trub", sl: "cevni-fitingi", sv: "roerkopplingar", tr: "boru-baglant-parcalar", uk: "fitingi-dlya-trub" },
@@ -271,6 +272,7 @@ type GuideShape = {
   foldingHandle?: unknown;
   frenchCleat?: unknown;
   energyChain?: unknown;
+  drawerCabinet?: unknown;
   lightLetters?: unknown;
 };
 
@@ -298,6 +300,7 @@ export function guideSectionForShape(shape: GuideShape): GuideSection {
   // A French cleat (Discussion #1625) is explained with the other parts for a wall.
   if (shape.frenchCleat) return "skadis";
   if (shape.energyChain) return "energyChain";
+  if (shape.drawerCabinet) return "drawerCabinet";
   if (shape.groupedShapes?.length) {
     if (shape.groupOperation === "bundle") return "bundling";
     // A loft between two sketches is explained next to the hull and the cookie cutter.

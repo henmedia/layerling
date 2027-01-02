@@ -1605,6 +1605,41 @@ describe("palette icon of the French cleat", () => {
   });
 });
 
+describe("palette icon of the drawer cabinet", () => {
+  it("renders a small cabinet put together, one drawer pulled out", async () => {
+    const runtime = await manifoldModule();
+    runtime.setup();
+    const { Manifold } = runtime;
+    const { DRAWER_CABINET_DEFAULTS, drawerCabinetMeasures } = await import("@/lib/drawerCabinet");
+    // Few compartments and thick walls, so that they are large enough to be read in an icon.
+    const settings = { ...DRAWER_CABINET_DEFAULTS, width: 100, height: 90, depth: 60, columns: 2, rows: 2, wall: 6, divider: 5, gap: 1.5 };
+    const { cell, drawer, room } = drawerCabinetMeasures(settings);
+    const block = (size: [number, number, number], at: [number, number, number]) => Manifold.cube(size, true).translate(at);
+    const { width, height, depth, wall, divider } = settings;
+    let solid = block([width - wall, height, depth], [0, height / 2, 0]).add(block([width, wall, depth], [0, wall / 2, 0])).add(block([width, wall, depth], [0, height - wall / 2, 0]));
+    for (const column of [-1, 1]) for (const row of [0, 1]) {
+      const x = (column * (cell.width + divider)) / 2;
+      const y = wall + row * (cell.height + divider) + cell.height / 2;
+      solid = solid.subtract(block([cell.width, cell.height, depth], [x, y, wall]));
+      const out = column > 0 && row > 0 ? 26 : 0;
+      const box = block([drawer.width, drawer.height, drawer.depth], [x, y, out])
+        .subtract(block([room.width - 4, drawer.height, room.depth - 4], [x, y + 4, out]))
+        .add(block([drawer.width / 2, 5, 9], [x, y + drawer.height / 2 - 6, out + drawer.depth / 2 + 4]));
+      solid = solid.add(box);
+    }
+    const geometry = await kernelGeometry(solid);
+    geometry.computeBoundingBox();
+    render({
+      name: "apps/web/public/assets/editor/shape-icons-gray/drawerCabinet.png",
+      height: geometry.boundingBox!.max.y,
+      lay: false,
+      azimuth: 30,
+      elevation: 24,
+      build: () => geometry,
+    });
+  });
+});
+
 describe("palette icon of the picture frame", () => {
   it("renders the frame upright, its face towards the viewer", () => {
     const natural = pictureFrameNaturalSize({});

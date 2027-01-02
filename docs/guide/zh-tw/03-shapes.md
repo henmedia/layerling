@@ -28,7 +28,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 - **{{ui:library.section.enclosure}}：** 用於熱熔螺母與自攻螺絲的 {{ui:shape.screwBoss}}、附卡座的 {{ui:shape.snapFit}}、{{ui:shape.latch}}，以及 {{ui:shape.rib}} 或角撐板。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.mechanics}}：** {{ui:shape.spring}}、{{ui:shape.gear}}、{{ui:shape.wormGearSet}}、{{ui:shape.hirth}}、{{ui:shape.pulley}}、{{ui:shape.ropePulley}}、用於握持的 {{ui:shape.knurl}} 與 {{ui:shape.bearing}}。
 - **{{ui:library.section.machineParts}}：** {{ui:shape.stepperMotor}} 是依實際尺寸製作的 NEMA 17 馬達，可圍繞它設計支架或外殼。{{ui:shape.linearRail}} 是依實際尺寸製作的 MGN9 或 MGN12 滑軌，附有滑塊。
-- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}，以及用來拼搭彈珠滑道的 {{ui:shape.marbleTrack}}。
+- **{{ui:library.section.systems}}：** {{ui:shape.gridfinity}} 收納盒與底板、{{ui:shape.toolInsert}}、{{ui:shape.sbcBoard}}（一塊依實際尺寸製作的單板電腦，用來圍繞它設計外殼）、{{ui:shape.fan}}（離心與軸流風扇，其螺絲孔和風口可以穿過壁）、{{ui:shape.vesaPlate75}}、{{ui:shape.energyChain}}、{{ui:shape.drawerCabinet}}，以及用來拼搭彈珠滑道的 {{ui:shape.marbleTrack}}。
 - **{{ui:library.section.wallSystem}}：** {{ui:shape.skadis}}、{{ui:shape.skadisBin}}、{{ui:shape.skadisCup}} 和 {{ui:shape.skadisBoard}}，用於槽為 5 × 15 mm、間距 40 mm 的洞洞板，以及 {{ui:shape.skadisRail}}、{{ui:shape.skadisRailPeg}}、{{ui:shape.skadisOpenGrid}}、{{ui:shape.skadisOpenGridSnap}}、{{ui:shape.skadisOpenGridConnector}}、{{ui:shape.skadisTClip}}、{{ui:shape.skadisTClipSeat}}、{{ui:shape.skadisJoiner}}、{{ui:shape.skadisEdgeJoiner}} 和 {{ui:shape.skadisSnapPeg}}，還有適用於任何牆面的 {{ui:shape.frenchCleat}}和{{ui:shape.shelfConnector}}。更多內容見[螺紋與機械件](chapter:threads-and-mechanics)。
 - **{{ui:library.section.lettering}}：** {{ui:shape.text}}，也可沿圓弧或自繪曲線排列，以及 {{ui:shape.braille}}、{{ui:shape.nameTag}}、{{ui:shape.iconTag}}、{{ui:shape.qrCode}} 與用來製作發光招牌零件的 {{ui:shape.lightLetters}}。更多內容見[文字](chapter:text)。
 - **{{ui:library.section.decorative}}：** {{ui:shape.star}}、{{ui:shape.heart}}、{{ui:shape.crescent}}、{{ui:shape.patties}}（一塊用於鏤空模板和印章的圖案板），以及 {{ui:shape.pictureFrame}}。{{ui:shape.lithophane}} 在光線透過時顯出照片，{{ui:shape.lithophaneStand}} 讓它穩穩立住。
@@ -175,6 +175,7 @@ layerling 的每個零件都從一個形狀開始。其餘一切都是由形狀�
 | {{ui:shape.fan}} | 用於風道與固定架的鼓風機及軸流風扇（例如5015或4010）實寸樣板。設為帶有{{ui:fan.inletReach}}與{{ui:fan.outletReach}}的{{ui:inspector.hole}}，即可切出進排風口與螺絲孔。 |
 | {{ui:shape.vesaPlate}} | 具有75 × 75 mm或100 × 100 mm VESA四孔配置的平面安裝板，適用於螢幕與迷你主機，孔距在{{ui:vesaPlate.pattern}}中選擇。 |
 | {{ui:shape.energyChain}} | 盤成螺旋狀一體列印的拖鏈，用來整理並保護移動中的線材，兩端可選配固定接頭。選擇{{ui:energyChain.size}}並調整{{ui:energyChain.pinPlay}}讓鏈節靈活擺動。 |
+| {{ui:shape.drawerCabinet}} | 用來放小零件的櫃子，櫃壁平放列印後互相插接，並配有合適的抽屜。選擇外部尺寸和抽屜數量，並在 {{ui:drawerCabinet.part}} 中選擇要列印的內容。 |
 | {{ui:shape.marbleTrack}} | 給彈珠軌道或小玩具車使用的直線、彎道與螺旋軌道段，兩端附有適用耗材絲的對齊插銷孔。 |
 
 **{{ui:library.section.wallSystem}}**

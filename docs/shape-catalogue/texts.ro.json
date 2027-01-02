@@ -283,6 +283,10 @@
   "about": "Un lanț portcablu imprimat gata asamblat, înfășurat în spirală.",
   "example": "Ghidarea cablurilor unui cap de imprimare în mișcare."
  },
+ "drawerCabinet": {
+  "about": "Un dulap din pereți plați care se îmbină, cu sertare potrivite.",
+  "example": "Sortarea șuruburilor și a pieselor electronice."
+ },
  "marbleTrack": {
   "about": "O piesă de pistă pentru bile.",
   "example": "O curbă pentru o pistă pe masa din bucătărie."

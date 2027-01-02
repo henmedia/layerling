@@ -3784,6 +3784,11 @@ export type WorkplaneShape = {
    */
   frenchCleat?: FrenchCleatSettings;
   /**
+   * A drawer cabinet (Discussion #3322): its size, compartments and joints, so the properties panel can make it again.
+   * On the group that holds its flat walls and its drawer, each a group of its own (lib/drawerCabinet.ts).
+   */
+  drawerCabinet?: DrawerCabinetSettings;
+  /**
    * An energy chain (cable chain): its size, links, windows and end pieces, so the properties panel can make it again.
    * On the group that holds its links laid out in a spiral for printing (lib/energyChain.ts).
    */
@@ -4257,6 +4262,35 @@ export type FrenchCleatSettings = {
   /** The holes' diameter, and that of the countersunk head. */
   screwShaft: number;
   screwHead: number;
+};
+
+/** What of a drawer cabinet is made (Discussion #3322): walls and a drawer to print, one of them, or all of it put together to look at. */
+export type DrawerCabinetPart = "all" | "walls" | "drawer" | "assembled";
+
+/** What a drawer is pulled out by: a lip in front of it, a notch in its front wall, or nothing. */
+export type DrawerCabinetHandle = "pull" | "notch" | "none";
+
+/** A drawer cabinet's measures in mm (drawerCabinet.ts). */
+export type DrawerCabinetSettings = {
+  part: DrawerCabinetPart;
+  handle: DrawerCabinetHandle;
+  /** The whole cabinet outside, without the drawers' pulls. */
+  width: number;
+  height: number;
+  depth: number;
+  /** Compartments side by side, and above each other. */
+  columns: number;
+  rows: number;
+  /** The thickness of the base, the top and the sides. */
+  wall: number;
+  /** The thickness of the shelves, the dividers and the back. */
+  divider: number;
+  /** The room on each side of a part in its groove or slot. */
+  play: number;
+  /** The room round each drawer. */
+  gap: number;
+  /** The thickness of the drawers' walls and floor. */
+  drawerWall: number;
 };
 
 export type FanSettings = {

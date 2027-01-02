@@ -477,6 +477,16 @@ Print it in PETG: in PLA the links' plates break off when you take them apart. T
 
 ![Where to paint the supports: left, round the pin under the last link; right, under the top wall of an end piece's U bracket.](still:energy-chain-support-paint)
 
+## Drawer cabinet
+
+The {{ui:shape.drawerCabinet}} in {{ui:library.section.systems}} is a cabinet for screws, electronic parts and other small things. Its walls are printed flat and slotted together. You choose the outside size and how many drawers sit side by side and above each other, and Layerling makes the walls with their grooves and the drawers that fit. The card says how many drawers to print and how much room there is in each.
+
+![The parts of a drawer cabinet lying flat on the plate with one drawer, and its card with size, drawers and play.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} lays all walls flat, their grooves up, with one drawer beside them: print the drawer once for each compartment. Nothing needs supports. Ungroup the cabinet to get the parts one by one, for example to spread them over several plates. {{ui:drawerCabinet.part.assembled}} shows the finished cabinet and is only meant for looking at.
+
+To put it together, push both sides onto the base from behind until they stop. Cross the shelves and dividers and push them between the sides, also from behind. Let the back in from above, and slide the top on from the front. The sides are held in undercut grooves, so they cannot be lifted off; if the top slides too easily, a drop of glue holds it. {{ui:frenchCleat.play}} is the room on each side of a part in its groove: make it larger if the parts are hard to push together. Print one side and the base first to try the fit.
+
 ## Flexi joints
 
 {{ui:editor.tool.flexi}} turns a flat body into a figure that moves, such as a fish, a snake or a dragon, printed in one piece (print in place). You draw or build the body yourself, for instance from a sketch or an SVG you extrude. The tool cuts it across its length into links and puts a joint at every cut: one link carries an upright knuckle that is thicker in the middle than at its ends, the next one wraps round it with clearance. So the joint holds without fusing, and every slope is at 45°, so it prints without support. Between the links a wedge stays open, as wide as the links should swing to the side.

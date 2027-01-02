@@ -476,6 +476,16 @@ Imprímela en PETG: en PLA las placas de los eslabones se rompen al desmontarlos
 
 ![Dónde pintar los soportes: a la izquierda, alrededor del pasador bajo el último eslabón; a la derecha, bajo la pared superior del soporte en U de un terminal.](still:energy-chain-support-paint)
 
+## Cajonera
+
+La {{ui:shape.drawerCabinet}} en {{ui:library.section.systems}} es un mueble para tornillos, componentes electrónicos y otras cosas pequeñas. Sus paredes se imprimen planas y se encajan. Eliges el tamaño exterior y cuántos cajones van uno al lado del otro y uno encima del otro, y Layerling crea las paredes con sus ranuras y los cajones que encajan. La tarjeta dice cuántos cajones hay que imprimir y cuánto espacio hay en cada uno.
+
+![Las piezas de una cajonera planas sobre la placa con un cajón, y su tarjeta con tamaño, cajones y holgura.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} coloca todas las paredes planas, con las ranuras hacia arriba y un cajón al lado: imprime el cajón una vez por cada hueco. Nada necesita soportes. Desagrupa la cajonera para tener las piezas una a una, por ejemplo para repartirlas en varias placas. {{ui:drawerCabinet.part.assembled}} muestra la cajonera terminada y sirve solo para verla.
+
+Para montarla, desliza los dos lados sobre la base desde atrás hasta el tope. Cruza los estantes y los separadores y deslízalos entre los lados, también desde atrás. Mete la trasera desde arriba y desliza la tapa desde delante. Los lados quedan sujetos en ranuras con destalonado, así que no se pueden levantar; si la tapa se desliza con demasiada facilidad, una gota de pegamento la sujeta. {{ui:frenchCleat.play}} es el espacio a cada lado de una pieza en su ranura: auméntala si cuesta encajar las piezas. Imprime primero un lado y la base para probar el ajuste.
+
 ## Articulaciones flexi
 
 {{ui:editor.tool.flexi}} convierte un cuerpo plano en una figura articulada, como un pez, una serpiente o un dragón, que se imprime de una pieza (print-in-place). El cuerpo lo dibujas o construyes tú, por ejemplo a partir de un boceto o de un SVG que extruyes. La herramienta lo corta de través en eslabones a lo largo de su longitud y coloca una articulación en cada corte: un eslabón lleva un pivote vertical más grueso en el centro que en los extremos, y el siguiente lo rodea con holgura. Así la articulación sujeta sin soldarse, y todas las pendientes están a 45°, de modo que se imprime sin soportes. Entre los eslabones queda abierta una cuña tan ancha como lo que deben girar los eslabones hacia los lados.

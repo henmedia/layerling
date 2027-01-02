@@ -477,6 +477,16 @@ Stampala in PETG: in PLA le piastre delle maglie si rompono quando le smonti. Le
 
 ![Dove dipingere i supporti: a sinistra attorno al perno sotto l'ultima maglia; a destra sotto la parete superiore della staffa a U di un terminale.](still:energy-chain-support-paint)
 
+## Cassettiera
+
+La {{ui:shape.drawerCabinet}} in {{ui:library.section.systems}} è un mobiletto per viti, componenti elettronici e altre piccole cose. Le sue pareti si stampano in piano e si incastrano. Scegli la misura esterna e quanti cassetti stanno affiancati e sovrapposti, e Layerling crea le pareti con le loro scanalature e i cassetti adatti. La scheda dice quanti cassetti stampare e quanto spazio c'è in ognuno.
+
+![I pezzi di una cassettiera in piano sul piatto con un cassetto, e la sua scheda con misure, cassetti e gioco.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} dispone tutte le pareti in piano, con le scanalature verso l'alto e un cassetto accanto: stampa il cassetto una volta per ogni vano. Niente ha bisogno di supporti. Separa il gruppo per avere i pezzi uno a uno, per esempio per distribuirli su più piatti. {{ui:drawerCabinet.part.assembled}} mostra la cassettiera finita e serve solo per guardarla.
+
+Per montarla, infila i due fianchi sulla base da dietro fino all'arresto. Incrocia i ripiani e i divisori e infilali tra i fianchi, sempre da dietro. Inserisci lo schienale dall'alto e infila il piano superiore dal davanti. I fianchi sono tenuti in scanalature a sottosquadro, quindi non si possono sollevare; se il piano superiore scorre troppo facilmente, una goccia di colla lo tiene fermo. {{ui:frenchCleat.play}} è lo spazio su ogni lato di un pezzo nella sua scanalatura: aumentalo se i pezzi si incastrano a fatica. Stampa prima un fianco e la base per provare l'accoppiamento.
+
 ## Snodi flexi
 
 {{ui:editor.tool.flexi}} trasforma un corpo piatto in una figura snodata, come un pesce, un serpente o un drago, stampata in un unico pezzo (print-in-place). Il corpo lo disegni o lo costruisci tu, per esempio da uno schizzo o da un SVG estruso. Lo strumento lo taglia in maglie trasversalmente alla lunghezza e mette un giunto a ogni taglio: una maglia porta un perno verticale più spesso al centro che alle estremità, la successiva lo avvolge con gioco. Così il giunto tiene senza saldarsi, e tutte le pendenze sono a 45°, quindi si stampa senza supporti. Tra le maglie resta aperto un cuneo, largo quanto devono ruotare le maglie verso i lati.

@@ -283,6 +283,10 @@
   "about": "En kabelsläpkedja utskriven på plats, hoprullad i en spiral.",
   "example": "Leda kablarna till ett rörligt skrivarhuvud."
  },
+ "drawerCabinet": {
+  "about": "Ett skåp av platta väggar som skjuts ihop, med lådor som passar.",
+  "example": "Sortera skruvar och elektronikdelar."
+ },
  "marbleTrack": {
   "about": "En del till en kulbana.",
   "example": "En kurva till en bana på köksbordet."

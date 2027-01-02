@@ -283,6 +283,10 @@
   "about": "A drag chain printed in place, coiled as a spiral.",
   "example": "Guiding the cables of a moving print head."
  },
+ "drawerCabinet": {
+  "about": "A cabinet of flat walls that slot together, with drawers that fit.",
+  "example": "Sorting screws and electronic parts."
+ },
  "marbleTrack": {
   "about": "A piece of marble run.",
   "example": "A curve for a track on the kitchen table."

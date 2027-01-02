@@ -283,6 +283,10 @@
   "about": "Prowadnik kablowy drukowany w jednym kawałku, zwinięty w spiralę.",
   "example": "Prowadzenie przewodów ruchomej głowicy drukującej."
  },
+ "drawerCabinet": {
+  "about": "Szafka z płaskich ścianek wsuwanych jedna w drugą, z szufladami.",
+  "example": "Sortowanie śrub i części elektronicznych."
+ },
  "marbleTrack": {
   "about": "Odcinek toru kulkowego.",
   "example": "Zakręt toru na kuchennym stole."

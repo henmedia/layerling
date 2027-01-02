@@ -475,6 +475,16 @@ Natisni jo iz PETG: iz PLA se ploščice členov pri razstavljanju odlomijo. Čl
 
 ![Kam narisati podpore: levo okoli zatiča pod zadnjim členom, desno pod zgornjo steno nosilca U končnika.](still:energy-chain-support-paint)
 
+## Predalnik
+
+{{ui:shape.drawerCabinet}} v razdelku {{ui:library.section.systems}} je omarica za vijake, elektronske dele in druge drobnarije. Njene stene se natisnejo leže in vtaknejo druga v drugo. Izbereš zunanjo mero in koliko predalov je drug ob drugem in drug nad drugim, Layerling pa naredi stene z utori in predale, ki se prilegajo. Kartica pove, koliko predalov moraš natisniti in koliko prostora je v vsakem.
+
+![Deli predalnika ležijo plosko na plošči z enim predalom, ob njih kartica z merami, predali in zračnostjo.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} položi vse stene plosko, z utori navzgor, in ob njih en predal: predal natisni enkrat za vsak prekat. Nič ne potrebuje podpor. Razdruži skupino, da dobiš posamezne dele, na primer da jih razporediš na več plošč. {{ui:drawerCabinet.part.assembled}} pokaže končan predalnik in je samo za ogled.
+
+Za sestavljanje potisni obe stranici od zadaj na dno, dokler se ne ustavita. Police in pregrade sestavi navzkriž in jih potisni med stranici, prav tako od zadaj. Hrbtišče spusti od zgoraj in vrh potisni od spredaj. Stranici sta v spodrezanih utorih, zato ju ni mogoče dvigniti; če vrh drsi prelahko, ga zadrži kapljica lepila. {{ui:frenchCleat.play}} je prostor na vsaki strani dela v njegovem utoru: povečaj jo, če dele težko potisneš skupaj. Najprej natisni eno stranico in dno, da preizkusiš prileganje.
+
 ## Flexi zgibi
 
 Z orodjem {{ui:editor.tool.flexi}} iz ploščatega telesa narediš gibljivo figuro, na primer ribo, kačo ali zmaja, ki se natisne v enem kosu (print-in-place). Telo narišeš ali zgradiš sam, recimo iz skice ali SVG-ja, ki ga izvlečeš. Orodje ga prečno na dolžino razdeli v člene in pri vsakem rezu doda zgib: en člen nosi pokončen čep, ki je na sredini debelejši kot zgoraj in spodaj, naslednji ga objame z zračnostjo. Tako zgib drži in se ne zraste, vse poševnine pa so pod 45°, zato se tiska brez podpor. Med členi ostane odprt klin, tako širok, kot daleč naj se členi obračajo vstran.

@@ -283,6 +283,10 @@
   "about": "Helyben nyomtatott, spirálba tekert energialánc.",
   "example": "Egy mozgó nyomtatófej kábeleinek vezetése."
  },
+ "drawerCabinet": {
+  "about": "Egymásba illő lapos falakból álló szekrény, beleillő fiókokkal.",
+  "example": "Csavarok és elektronikai alkatrészek rendezése."
+ },
  "marbleTrack": {
   "about": "Egy golyópálya-elem.",
   "example": "Kanyar egy pályához a konyhaasztalon."

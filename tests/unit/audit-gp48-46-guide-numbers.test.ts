@@ -141,7 +141,7 @@ const ALLOWED_EXCEPTIONS: Record<string, { langs: string[]; reason: string }> = 
     langs: ["fr", "nl"],
     reason: "Written as 'demi-tour' / 'halve slag' (half turn) instead of 180°",
   },
-  "09-threads-and-mechanics.md#22:0": {
+  "09-threads-and-mechanics.md#23:0": {
     langs: ["cs"],
     reason: "Written as Czech word ('nula')",
   },

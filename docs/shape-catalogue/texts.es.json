@@ -283,6 +283,10 @@
   "about": "Una cadena portacables impresa ya montada, enrollada en espiral.",
   "example": "Guiar los cables de un cabezal de impresión en movimiento."
  },
+ "drawerCabinet": {
+  "about": "Una cajonera de paredes planas que se encajan, con sus cajones.",
+  "example": "Ordenar tornillos y componentes electrónicos."
+ },
  "marbleTrack": {
   "about": "Un tramo de circuito de canicas.",
   "example": "Una curva para un circuito sobre la mesa de la cocina."

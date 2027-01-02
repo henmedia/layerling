@@ -224,6 +224,7 @@ export const TOOL_CARDS: Record<string, ToolCardSource> = {
   "shape-skadisEdgeJoiner": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.skadisEdgeJoiner", from: "table" },
   "shape-skadisSnapPeg": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.skadisSnapPeg", from: "table" },
   "shape-frenchCleat": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.frenchCleat", from: "table" },
+  "shape-drawerCabinet": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.drawerCabinet", from: "table" },
   "shape-shelfConnector": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.shelfConnector", from: "table" },
   "shape-text": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.text", from: "table" },
   "shape-braille": { chapter: "03", section: "all-shapes-at-a-glance", key: "shape.braille", from: "table" },

@@ -26,13 +26,13 @@ export function partsUntouched(group: WorkplaneShape, parts: readonly WorkplaneS
 /**
  * What a made group knows about itself and Done in Edit Bundle must not forget (Discussion #1692):
  * a name tag (`layeredText`) or icon tag (`layeredIcon`) bundle, a QR code (`qrCode`) or an SBC board
- * (`sbcBoard`) or a fan (`fan`) or a stepper motor (`stepperMotor`) or a folding handle (`foldingHandle`) or a French cleat (`frenchCleat`) or an energy chain (`energyChain`) or a tool insert (`toolInsert`, Discussion #2427) or a sign of light letters (`lightLetters`). Built again from its parts without these, the group lost its card in the properties
+ * (`sbcBoard`) or a fan (`fan`) or a stepper motor (`stepperMotor`) or a folding handle (`foldingHandle`) or a French cleat (`frenchCleat`) or a drawer cabinet (`drawerCabinet`) or an energy chain (`energyChain`) or a tool insert (`toolInsert`, Discussion #2427) or a sign of light letters (`lightLetters`). Built again from its parts without these, the group lost its card in the properties
  * panel and showed only the bundle's. The cards read their layers back from the parts, so a tag whose
  * parts no longer make a stack simply shows no card, as before. A linear rail and its carriage are not among them: they are
  * made anew whenever their box does not fit their settings, so with changed parts they are an ordinary group, or the
  * edit would be lost. With none changed (`partsUntouched`) the group itself comes back.
  */
-export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "layeredText" | "layeredIcon" | "qrCode" | "sbcBoard" | "fan" | "stepperMotor" | "foldingHandle" | "frenchCleat" | "energyChain" | "toolInsert" | "lightLetters"> {
+export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "layeredText" | "layeredIcon" | "qrCode" | "sbcBoard" | "fan" | "stepperMotor" | "foldingHandle" | "frenchCleat" | "drawerCabinet" | "energyChain" | "toolInsert" | "lightLetters"> {
   const bundle = original.groupOperation === "bundle";
   return {
     ...(bundle && original.layeredText ? { layeredText: true } : {}),
@@ -43,6 +43,7 @@ export function groupMarksOf(original: WorkplaneShape): Pick<WorkplaneShape, "la
     ...(original.stepperMotor ? { stepperMotor: structuredClone(original.stepperMotor) } : {}),
     ...(original.foldingHandle ? { foldingHandle: structuredClone(original.foldingHandle) } : {}),
     ...(original.frenchCleat ? { frenchCleat: structuredClone(original.frenchCleat) } : {}),
+    ...(original.drawerCabinet ? { drawerCabinet: structuredClone(original.drawerCabinet) } : {}),
     ...(original.energyChain ? { energyChain: structuredClone(original.energyChain) } : {}),
     ...(original.toolInsert ? { toolInsert: structuredClone(original.toolInsert) } : {}),
     ...(original.lightLetters ? { lightLetters: structuredClone(original.lightLetters) } : {}),

@@ -476,6 +476,16 @@ Skriv ut den i PETG: i PLA bryts länkarnas plattor av när du tar isär dem. L�
 
 ![Var stödet ska målas: till vänster runt tappen under sista länken; till höger under övre väggen på ett ändstyckes U-fäste.](still:energy-chain-support-paint)
 
+## Lådskåp
+
+{{ui:shape.drawerCabinet}} under {{ui:library.section.systems}} är ett skåp för skruvar, elektronikdelar och andra små saker. Väggarna skrivs ut liggande och skjuts ihop. Du väljer yttermåttet och hur många lådor som sitter bredvid och ovanför varandra, och Layerling gör väggarna med deras spår och lådorna som passar. Kortet visar hur många lådor du ska skriva ut och hur mycket plats det finns i varje.
+
+![Delarna till ett lådskåp ligger platt på plattan med en låda, och kortet med mått, lådor och spel.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} lägger alla väggar platt med spåren uppåt och en låda bredvid: skriv ut lådan en gång för varje fack. Ingenting behöver stöd. Lös upp gruppen för att få delarna en och en, till exempel för att fördela dem på flera plattor. {{ui:drawerCabinet.part.assembled}} visar det färdiga skåpet och är bara till för att titta på.
+
+Skjut på båda sidorna på botten bakifrån tills det tar stopp. Sätt ihop hyllorna och mellanväggarna i kors och skjut in dem mellan sidorna, också bakifrån. Sätt i bakstycket uppifrån och skjut på toppen framifrån. Sidorna sitter i underskurna spår och kan därför inte lyftas av; glider toppen för lätt håller en droppe lim den på plats. {{ui:frenchCleat.play}} är utrymmet på varje sida av en del i dess spår: gör det större om delarna är svåra att skjuta ihop. Skriv först ut en sida och botten för att prova passformen.
+
 ## Flexileder
 
 {{ui:editor.tool.flexi}} förvandlar en platt kropp till en figur som kan röra sig, som en fisk, en orm eller en drake, utskriven i ett stycke (print-in-place). Du ritar eller bygger kroppen själv, exempelvis från en skiss eller en SVG som du extruderar. Verktyget skär av den längs sin längd i länkar och lägger en led vid varje snitt: ena länken bär en upprättstående ledtapp som är tjockare på mitten än i ändarna, nästa sluter runt den med spelrum. På så vis håller leden utan att smälta ihop, och alla lutningar är 45° så att den skrivs ut utan stöd. Mellan länkarna lämnas en kilformad öppning, så bred som länkarna ska kunna svänga i sidled.

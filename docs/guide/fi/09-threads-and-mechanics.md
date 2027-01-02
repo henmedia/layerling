@@ -476,6 +476,16 @@ Tulosta se PETG:stä: PLA:sta lenkkien levyt katkeavat, kun ne irrotetaan toisis
 
 ![Mihin tuet maalataan: vasemmalla tapin ympärille viimeisen lenkin alle; oikealla päätekappaleen U-kiinnikkeen yläseinän alle.](still:energy-chain-support-paint)
 
+## Laatikosto
+
+{{ui:shape.drawerCabinet}} ryhmässä {{ui:library.section.systems}} on kaappi ruuveille, elektroniikan osille ja muille pikkutavaroille. Sen seinät tulostetaan vaakatasossa ja liitetään toisiinsa. Valitset ulkomitat ja sen, montako laatikkoa on vierekkäin ja päällekkäin, ja Layerling tekee seinät urineen ja niihin sopivat laatikot. Kortti kertoo, montako laatikkoa tulostetaan ja paljonko tilaa kussakin on.
+
+![Laatikoston osat vaakatasossa alustalla yhden laatikon kanssa, ja kortti, jossa ovat mitat, laatikot ja välys.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} asettaa kaikki seinät vaakatasoon urat ylöspäin ja yhden laatikon niiden viereen: tulosta laatikko kerran jokaista lokeroa kohden. Mikään ei tarvitse tukia. Pura ryhmä, niin saat osat yksitellen, esimerkiksi jakaaksesi ne usealle alustalle. {{ui:drawerCabinet.part.assembled}} näyttää valmiin laatikoston ja on vain katselua varten.
+
+Kokoa laatikosto työntämällä molemmat sivut pohjan päälle takaa, kunnes ne pysähtyvät. Liitä hyllyt ja väliseinät ristiin ja työnnä ne sivujen väliin, myös takaa. Laske takaseinä paikalleen ylhäältä ja työnnä kansi päälle edestä. Sivut ovat alta leventyvissä urissa, joten niitä ei voi nostaa irti; jos kansi liukuu liian helposti, pisara liimaa pitää sen paikallaan. {{ui:frenchCleat.play}} on tila osan kummallakin puolella urassaan: suurenna sitä, jos osat on vaikea työntää yhteen. Tulosta ensin yksi sivu ja pohja, niin voit kokeilla sopivuutta.
+
 ## Flexi-nivelet
 
 {{ui:editor.tool.flexi}} muuttaa litteän kappaleen liikkuvaksi hahmoksi, kuten kalaksi, käärmeeksi tai lohikäärmeeksi, joka tulostetaan yhtenä kappaleena (paikoillaan tulostuva). Piirrät tai rakennat kappaleen itse, esimerkiksi luonnoksesta tai pursotetusta SVG:stä. Työkalu leikkaa sen pituussuunnassa poikki paloiksi ja lisää jokaiseen leikkauskohtaan nivelen: yhdessä palassa on pystysuora nivel, joka on keskeltä paksumpi kuin päistään, ja seuraava pala kiertyy sen ympärille välyksellä. Näin nivel pitää sulautumatta yhteen, ja jokainen viiste on 45°:n kulmassa, joten se tulostuu ilman tukia. Palojen väliin jää kiilamainen rako niin leveänä kuin palojen halutaan kääntyvän sivulle.

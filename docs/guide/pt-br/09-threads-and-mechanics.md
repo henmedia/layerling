@@ -476,6 +476,16 @@ Imprima em PETG: em PLA as placas dos elos quebram ao desmontá-los. Os elos imp
 
 ![Onde pintar os suportes: à esquerda, em volta do pino sob o último elo; à direita, sob a parede superior do suporte em U de um terminal.](still:energy-chain-support-paint)
 
+## Gaveteiro
+
+O {{ui:shape.drawerCabinet}} em {{ui:library.section.systems}} é um móvel para parafusos, componentes eletrônicos e outras coisas pequenas. As paredes são impressas deitadas e se encaixam. Você escolhe o tamanho externo e quantas gavetas ficam lado a lado e empilhadas, e o Layerling cria as paredes com as ranhuras e as gavetas que cabem nelas. O cartão diz quantas gavetas imprimir e quanto espaço há em cada uma.
+
+![As peças de um gaveteiro deitadas na mesa com uma gaveta, e o cartão com tamanho, gavetas e folga.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} deita todas as paredes, com as ranhuras para cima e uma gaveta ao lado: imprima a gaveta uma vez para cada compartimento. Nada precisa de suportes. Desagrupe o gaveteiro para ter as peças uma a uma, por exemplo para distribuí-las em várias mesas de impressão. {{ui:drawerCabinet.part.assembled}} mostra o gaveteiro pronto e serve só para ver.
+
+Para montar, deslize as duas laterais sobre a base por trás até pararem. Cruze as prateleiras e as divisórias e deslize-as entre as laterais, também por trás. Encaixe o fundo por cima e deslize o tampo pela frente. As laterais ficam presas em ranhuras com rebaixo, então não podem ser levantadas; se o tampo deslizar fácil demais, uma gota de cola o segura. {{ui:frenchCleat.play}} é o espaço de cada lado de uma peça na sua ranhura: aumente-a se for difícil encaixar as peças. Imprima primeiro uma lateral e a base para testar o encaixe.
+
 ## Articulações flexi
 
 {{ui:editor.tool.flexi}} transforma um sólido plano em uma figura que se move, como um peixe, uma cobra ou um dragão, impressos em uma peça só (print in place). Você mesmo desenha ou monta o sólido, por exemplo a partir de um esboço ou de um SVG extrudado. A ferramenta o corta ao longo do comprimento em elos e coloca uma articulação em cada corte: um elo carrega um pino em pé mais grosso no meio do que nas pontas, e o seguinte o envolve com folga. Assim a articulação segura sem fundir, e toda inclinação fica a 45°, para imprimir sem suporte. Entre os elos fica aberta uma cunha, tão larga quanto os elos devem girar para o lado.

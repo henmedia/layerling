@@ -478,6 +478,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     ...(shape.energyChain ? { energyChain: shape.energyChain } : {}),
     ...(shape.foldingHandle ? { foldingHandle: shape.foldingHandle } : {}),
     ...(shape.frenchCleat ? { frenchCleat: shape.frenchCleat } : {}),
+    ...(shape.drawerCabinet ? { drawerCabinet: shape.drawerCabinet } : {}),
     // The settings only: the pockets' outlines are long and say nothing a caller needs.
     ...(shape.toolInsert ? { toolInsert: { settings: shape.toolInsert.settings, pockets: shape.toolInsert.pockets.rings.length } } : {}),
     // A glowing sign: its settings; an outline it was made from is long too, so only whether there is one.

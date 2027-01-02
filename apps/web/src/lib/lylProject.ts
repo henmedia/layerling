@@ -50,6 +50,7 @@ import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
 import { LINEAR_CARRIAGE_TYPES, LINEAR_RAIL_ORDER, linearFirstHoleRange, MAX_LINEAR_CLEARANCE, MAX_LINEAR_SLOT_GAP, MIN_LINEAR_SLOT_GAP, MAX_LINEAR_RAIL_LENGTH, MAX_LINEAR_REACH, MIN_LINEAR_RAIL_LENGTH } from "@/lib/linearRails";
 import { MAX_STEPPER_CLEARANCE, MAX_STEPPER_CONNECTOR_CLEARANCE, MAX_STEPPER_REACH, MAX_STEPPER_SHAFT, MIN_STEPPER_SHAFT, STEPPER_MOTOR_ORDER } from "@/lib/stepperMotors";
 import { FOLDING_HANDLE_LIMITS, FOLDING_HANDLE_MOUNTS } from "@/lib/foldingHandle";
+import { DRAWER_CABINET_HANDLES, DRAWER_CABINET_LIMITS, DRAWER_CABINET_PARTS } from "@/lib/drawerCabinet";
 import { FRENCH_CLEAT_LIMITS, FRENCH_CLEAT_PARTS } from "@/lib/frenchCleat";
 import { pattiesSettingsProblem } from "@/lib/pattiesSettings";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
@@ -2805,6 +2806,22 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       const value = cleat[key];
       if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max || (key === "screws" && !Number.isInteger(value))) {
         throw new Error(`${label}.frenchCleat.${key} is outside the supported range`);
+      }
+    }
+  }
+  // A drawer cabinet's settings (Discussion #3322): known parts and handle, every measure within its limits, whole compartments.
+  if (definition.drawerCabinet !== undefined) {
+    const cabinet = definition.drawerCabinet as Record<string, unknown> | null;
+    if (!cabinet || typeof cabinet !== "object" || !DRAWER_CABINET_PARTS.includes(cabinet.part as never)) {
+      throw new Error(`${label}.drawerCabinet.part must be one of ${DRAWER_CABINET_PARTS.join(", ")}`);
+    }
+    if (!DRAWER_CABINET_HANDLES.includes(cabinet.handle as never)) {
+      throw new Error(`${label}.drawerCabinet.handle must be one of ${DRAWER_CABINET_HANDLES.join(", ")}`);
+    }
+    for (const [key, limits] of Object.entries(DRAWER_CABINET_LIMITS)) {
+      const value = cabinet[key];
+      if (typeof value !== "number" || !Number.isFinite(value) || value < limits.min || value > limits.max || ((key === "columns" || key === "rows") && !Number.isInteger(value))) {
+        throw new Error(`${label}.drawerCabinet.${key} is outside the supported range`);
       }
     }
   }

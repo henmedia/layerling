@@ -283,6 +283,10 @@
   "about": "Energijska veriga, natisnjena v enem kosu in zvita v spiralo.",
   "example": "Vodenje kablov gibljive tiskalne glave."
  },
+ "drawerCabinet": {
+  "about": "Omarica iz ploskih sten, ki se vtaknejo druga v drugo, s predali.",
+  "example": "Razvrščanje vijakov in elektronskih delov."
+ },
  "marbleTrack": {
   "about": "Kos steze za frnikole.",
   "example": "Ovinek steze na kuhinjski mizi."

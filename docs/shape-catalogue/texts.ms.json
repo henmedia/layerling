@@ -283,6 +283,10 @@
   "about": "Rantai kabel yang dicetak siap terpasang, digulung sebagai lingkaran.",
   "example": "Memandu kabel kepala cetak yang bergerak."
  },
+ "drawerCabinet": {
+  "about": "Kabinet daripada dinding rata yang disambung, dengan laci yang muat.",
+  "example": "Mengasingkan skru dan komponen elektronik."
+ },
  "marbleTrack": {
   "about": "Sekeping landasan guli.",
   "example": "Selekoh untuk landasan di atas meja dapur."

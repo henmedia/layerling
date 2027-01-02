@@ -476,6 +476,16 @@ PETG ile basın: PLA'da baklaların plakaları sökülürken kırılır. Baklala
 
 ![Desteğin boyanacağı yerler: solda son baklanın altında pimin çevresi; sağda bir uç parçanın U braketinin üst duvarının altı.](still:energy-chain-support-paint)
 
+## Çekmeceli dolap
+
+{{ui:library.section.systems}} içindeki {{ui:shape.drawerCabinet}}; vidalar, elektronik parçalar ve başka küçük şeyler için bir dolaptır. Duvarları yatık yazdırılır ve birbirine geçirilir. Dış ölçüyü ve kaç çekmecenin yan yana ve üst üste duracağını siz seçersiniz; Layerling yuvalarıyla birlikte duvarları ve içine uyan çekmeceleri yapar. Kart, kaç çekmece yazdıracağınızı ve her birinde ne kadar yer olduğunu söyler.
+
+![Çekmeceli dolabın parçaları bir çekmeceyle birlikte tablada yatıyor; yanında ölçü, çekmece ve oynama payı kartı.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} bütün duvarları yuvaları yukarı bakacak şekilde yatırır, yanlarına da bir çekmece koyar: çekmeceyi her göz için bir kez yazdırın. Hiçbiri destek gerektirmez. Parçaları tek tek almak, örneğin birkaç tablaya dağıtmak için grubu çözün. {{ui:drawerCabinet.part.assembled}} bitmiş dolabı gösterir ve yalnızca bakmak içindir.
+
+Birleştirmek için iki yanı da arkadan tabana, durana kadar sürün. Rafları ve bölmeleri çapraz geçirin ve yine arkadan yanların arasına itin. Arkalığı yukarıdan indirin ve üstü önden sürün. Yanlar alttan genişleyen yuvalarda durur, bu yüzden kaldırılıp çıkarılamaz; üst çok kolay kayıyorsa bir damla yapıştırıcı onu tutar. {{ui:frenchCleat.play}}, bir parçanın yuvasında her iki yanında kalan boşluktur: parçalar zor geçiyorsa büyütün. Uyumu denemek için önce bir yanı ve tabanı yazdırın.
+
 ## Esnek eklemler
 
 {{ui:editor.tool.flexi}}, düz bir gövdeyi tek parça halinde hareketli basılabilen (print-in-place) balık, yılan veya ejderha gibi bir figüre dönüştürür. Gövdeyi kendiniz çizer veya oluşturursunuz — örneğin bir eskizden ya da ekstrüde ettiğiniz bir SVG dosyasından. Araç, gövdeyi uzunluğu boyunca keserek halkalara böler ve her kesime bir eklem yerleştirir: bir halka ortası uçlarından daha kalın olan dikey bir boğum taşır, bir sonraki halka ise boşluk bırakarak bunun etrafını sarar. Böylece eklem kaynamadan birbirini tutar ve her eğim 45° olduğundan desteksiz basılır. Halkalar arasında, halkaların yana doğru salınması gereken açı kadar açık bir kama boşluğu kalır.

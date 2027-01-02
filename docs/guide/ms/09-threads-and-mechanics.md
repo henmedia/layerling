@@ -476,6 +476,16 @@ Cetak dengan PETG: dalam PLA plat mata rantai patah apabila dileraikan. Mata ran
 
 ![Tempat mengecat sokongan: kiri, sekeliling pin di bawah mata rantai terakhir; kanan, di bawah dinding atas pendakap U kepingan hujung.](still:energy-chain-support-paint)
 
+## Kabinet laci
+
+{{ui:shape.drawerCabinet}} dalam {{ui:library.section.systems}} ialah kabinet untuk skru, komponen elektronik dan barang kecil lain. Dindingnya dicetak rata dan disambung antara satu sama lain. Anda memilih saiz luar dan berapa banyak laci sebelah-menyebelah dan bertingkat, dan Layerling membina dinding dengan alurnya serta laci yang muat. Kad menunjukkan berapa banyak laci perlu dicetak dan ruang dalam setiap satu.
+
+![Bahagian kabinet laci terletak rata di atas plat dengan satu laci, dan kadnya dengan saiz, laci dan kelegaan.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} meletakkan semua dinding secara rata, alurnya menghadap ke atas, dengan satu laci di sebelahnya: cetak laci sekali untuk setiap petak. Tiada apa-apa memerlukan penyokong. Nyahkumpulkan kabinet untuk mendapatkan bahagian satu demi satu, contohnya untuk membahagikannya kepada beberapa plat. {{ui:drawerCabinet.part.assembled}} menunjukkan kabinet yang siap dan hanya untuk dilihat.
+
+Untuk memasangnya, tolak kedua-dua sisi ke atas tapak dari belakang hingga berhenti. Silangkan rak dan pembahagi dan tolak di antara sisi, juga dari belakang. Masukkan panel belakang dari atas dan tolak bahagian atas dari hadapan. Sisi dipegang dalam alur yang melebar di bawah, jadi ia tidak boleh diangkat keluar; jika bahagian atas menggelongsor terlalu mudah, setitik gam akan menahannya. {{ui:frenchCleat.play}} ialah ruang pada setiap sisi bahagian di dalam alurnya: besarkan jika bahagian sukar ditolak masuk. Cetak satu sisi dan tapak dahulu untuk mencuba padanannya.
+
 ## Sendi fleksi
 
 {{ui:editor.tool.flexi}} menukar jasad rata menjadi figura yang boleh bergerak, seperti ikan, ular atau naga, yang dicetak sebagai satu bahagian (cetak di tempatnya). Anda melukis atau membina jasad itu sendiri, contohnya daripada lakaran atau SVG yang disemperitkan. Alat ini memotongnya merentasi panjangnya kepada beberapa ruas dan meletakkan sendi pada setiap potongan: satu ruas membawa buku engsel tegak yang lebih tebal di tengah berbanding di hujungnya, manakala ruas seterusnya membalutinya dengan kelegaan. Dengan itu sendi memegang tanpa melekat, dan setiap cerun bersudut 45°, jadi ia dicetak tanpa penyokong. Di antara ruas, ruang berbentuk baji kekal terbuka seluas julat hayunan sisi yang diperlukan oleh ruas tersebut.

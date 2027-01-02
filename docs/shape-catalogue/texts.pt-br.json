@@ -283,6 +283,10 @@
   "about": "Uma esteira porta-cabos impressa já montada, enrolada em espiral.",
   "example": "Guiar os cabos de um cabeçote de impressão em movimento."
  },
+ "drawerCabinet": {
+  "about": "Um gaveteiro de paredes planas que se encaixam, com gavetas sob medida.",
+  "example": "Organizar parafusos e componentes eletrônicos."
+ },
  "marbleTrack": {
   "about": "Uma peça de pista de bolinhas de gude.",
   "example": "Uma curva para uma pista na mesa da cozinha."

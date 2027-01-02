@@ -283,6 +283,10 @@
   "about": "En kabelkjede skrevet ut på plass, rullet opp i en spiral.",
   "example": "Føre kablene til et skrivehode som beveger seg."
  },
+ "drawerCabinet": {
+  "about": "Et skap av flate vegger som settes sammen, med skuffer som passer.",
+  "example": "Sortering av skruer og elektronikkdeler."
+ },
  "marbleTrack": {
   "about": "En del til en kulebane.",
   "example": "En sving til en bane på kjøkkenbordet."

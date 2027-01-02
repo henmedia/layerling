@@ -283,6 +283,10 @@
   "about": "Eine an Ort und Stelle gedruckte Energiekette, als Spirale aufgerollt.",
   "example": "Die Kabel eines bewegten Druckkopfs führen."
  },
+ "drawerCabinet": {
+  "about": "Ein Schrank aus flachen Wänden zum Zusammenstecken, mit passenden Schubladen.",
+  "example": "Schrauben und Elektronikteile sortieren."
+ },
  "marbleTrack": {
   "about": "Ein Stück Murmelbahn.",
   "example": "Eine Kurve für eine Bahn auf dem Küchentisch."

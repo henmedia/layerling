@@ -475,6 +475,16 @@ Print hem in PETG: in PLA breken de platen van de schakels af als je ze uit elka
 
 ![Waar de support komt: links rond de pen onder de laatste schakel; rechts onder de bovenwand van de U-beugel van een eindstuk.](still:energy-chain-support-paint)
 
+## Ladekastje
+
+Het {{ui:shape.drawerCabinet}} in {{ui:library.section.systems}} is een kastje voor schroeven, elektronica-onderdelen en andere kleine dingen. De wanden worden plat geprint en in elkaar geschoven. Je kiest de buitenmaat en hoeveel lades er naast elkaar en boven elkaar zitten, en Layerling maakt de wanden met hun groeven en de lades die erin passen. De kaart zegt hoeveel lades je moet printen en hoeveel ruimte er in elke lade is.
+
+![De delen van een ladekastje plat op de plaat met één lade, en de kaart met maat, lades en speling.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} legt alle wanden plat neer, met de groeven naar boven en één lade ernaast: print de lade één keer voor elk vak. Niets heeft ondersteuning nodig. Hef de groep op om de losse delen te krijgen, bijvoorbeeld om ze over meer printplaten te verdelen. {{ui:drawerCabinet.part.assembled}} toont het kastje zoals het klaar is en is alleen om te bekijken.
+
+Schuif om het in elkaar te zetten beide zijkanten van achteren op de bodem tot ze stuiten. Steek de legplanken en tussenwanden kruislings in elkaar en schuif ze tussen de zijkanten, ook van achteren. Laat de achterwand van boven zakken en schuif de bovenkant er van voren op. De zijkanten zitten in ondersneden groeven en kunnen er dus niet af worden getild; schuift de bovenkant te makkelijk, dan houdt een druppel lijm hem vast. {{ui:frenchCleat.play}} is de ruimte aan elke kant van een deel in zijn groef: maak die groter als de delen moeilijk in elkaar schuiven. Print eerst één zijkant en de bodem om de passing te proberen.
+
 ## Flexi-scharnieren
 
 Met {{ui:editor.tool.flexi}} maak je van een plat lichaam een beweegbare figuur, zoals een vis, een slang of een draak, die in één stuk geprint wordt (print-in-place). Het lichaam teken of bouw je zelf, bijvoorbeeld uit een schets of een SVG die je extrudeert. Het gereedschap verdeelt het dwars op zijn lengte in schakels en zet bij elke snede een scharnier: de ene schakel draagt een rechtopstaande knokkel die in het midden dikker is dan aan de uiteinden, de volgende omsluit die met speling. Zo houdt het scharnier zonder vast te groeien, en alle schuine vlakken staan op 45°, dus het print zonder ondersteuning. Tussen de schakels blijft een wig open, zo ver als de schakels opzij moeten draaien.

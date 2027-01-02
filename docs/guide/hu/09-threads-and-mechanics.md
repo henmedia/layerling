@@ -478,6 +478,16 @@ A végelemekhez támasz kell, ezt a szeletelőben kézzel kell rájuk festeni: m
 
 ![Hová kell a támaszt festeni: balra az utolsó szemnél alul a csap köré, jobbra a végelemnél a U tartó felső fala alá.](still:energy-chain-support-paint)
 
+## Fiókos szekrény
+
+A {{ui:shape.drawerCabinet}} a {{ui:library.section.systems}} csoportban csavarok, elektronikai alkatrészek és más apróságok tárolására való. A falai fektetve nyomtathatók és egymásba illenek. Te választod ki a külső méretet és azt, hány fiók legyen egymás mellett és egymás felett, a Layerling pedig elkészíti a falakat a hornyaikkal és a beléjük illő fiókokat. A kártya megmondja, hány fiókot kell nyomtatni, és mennyi hely van mindegyikben.
+
+![Egy fiókos szekrény részei fektetve a tálcán egy fiókkal, és a kártyája mérettel, fiókokkal és hézaggal.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} minden falat lefektet, hornyaikkal felfelé, mellettük egy fiókkal: a fiókot rekeszenként egyszer nyomtasd ki. Semmihez nem kell támasz. Bontsd fel a csoportot, hogy az alkatrészeket egyenként megkapd, például hogy több tálcára oszd el őket. {{ui:drawerCabinet.part.assembled}} a kész szekrényt mutatja, és csak megnézésre való.
+
+Az összerakáshoz told mindkét oldalt hátulról az aljra, amíg meg nem akadnak. Illeszd keresztbe a polcokat és a válaszfalakat, és told be őket az oldalak közé, szintén hátulról. Engedd be a hátlapot felülről, és told rá a tetőt elölről. Az oldalakat alámetszett hornyok tartják, ezért nem emelhetők le; ha a tető túl könnyen csúszik, egy csepp ragasztó megfogja. {{ui:frenchCleat.play}} a hely egy alkatrész mindkét oldalán a hornyában: növeld, ha az alkatrészeket nehéz összetolni. Először egy oldalt és az aljat nyomtasd ki, hogy kipróbáld az illeszkedést.
+
 ## Flexi csuklók
 
 A {{ui:editor.tool.flexi}} egy lapos testből mozgatható figurát készít, például halat, kígyót vagy sárkányt, amely egy darabban nyomtatódik (print-in-place). A testet te rajzolod vagy építed meg, például egy vázlatból vagy egy kihúzott SVG-ből. Az eszköz a hosszára merőlegesen tagokra vágja, és minden vágásba csuklót tesz: az egyik tag egy függőleges csapot hordoz, amely középen vastagabb, mint fent és lent, a következő hézaggal körülöleli. Így a csukló tart, de nem nő össze, és minden ferde felület 45°-os, tehát támasz nélkül nyomtatható. A tagok között nyitott ék marad, olyan széles, amennyire a tagoknak oldalra kell fordulniuk.

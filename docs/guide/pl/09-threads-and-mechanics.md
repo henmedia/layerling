@@ -476,6 +476,16 @@ Drukuj z PETG: z PLA płytki ogniw odłamują się przy rozbieraniu. Ogniwa druk
 
 ![Gdzie namalować podpory: po lewej wokół sworznia pod ostatnim ogniwem; po prawej pod górną ścianką uchwytu U końcówki.](still:energy-chain-support-paint)
 
+## Szafka z szufladami
+
+{{ui:shape.drawerCabinet}} w sekcji {{ui:library.section.systems}} to szafka na śruby, części elektroniczne i inne drobiazgi. Jej ścianki drukuje się na płasko i wsuwa jedną w drugą. Wybierasz wymiar zewnętrzny oraz to, ile szuflad jest obok siebie i jedna nad drugą, a Layerling tworzy ścianki z rowkami i pasujące szuflady. Karta podaje, ile szuflad wydrukować i ile miejsca jest w każdej.
+
+![Części szafki z szufladami leżą na płasko na płycie z jedną szufladą oraz karta z wymiarami, szufladami i luzem.](shot:drawer-cabinet)
+
+{{ui:drawerCabinet.part.all}} kładzie wszystkie ścianki na płasko, rowkami do góry, z jedną szufladą obok: wydrukuj szufladę raz na każdą przegródkę. Nic nie wymaga podpór. Rozgrupuj szafkę, aby dostać części osobno, na przykład żeby rozłożyć je na kilka płyt. {{ui:drawerCabinet.part.assembled}} pokazuje gotową szafkę i służy tylko do oglądania.
+
+Aby ją złożyć, wsuń oba boki od tyłu na podstawę aż do oporu. Połącz półki i przegrody na krzyż i wsuń je między boki, także od tyłu. Opuść tył od góry i nasuń wierzch od przodu. Boki trzymają się w podciętych rowkach, więc nie da się ich unieść; jeśli wierzch przesuwa się zbyt łatwo, przytrzyma go kropla kleju. {{ui:frenchCleat.play}} to miejsce z każdej strony części w jej rowku: zwiększ go, jeśli części trudno zsunąć razem. Najpierw wydrukuj jeden bok i podstawę, aby sprawdzić pasowanie.
+
 ## Przeguby flexi
 
 {{ui:editor.tool.flexi}} zamienia płaską bryłę w ruchomą figurkę, na przykład rybę, węża albo smoka, drukowaną w jednym kawałku (print-in-place). Bryłę rysujesz lub budujesz sam, na przykład ze szkicu albo z wyciągniętego SVG. Narzędzie tnie ją w poprzek długości na ogniwa i w każdym cięciu wstawia przegub: jedno ogniwo ma pionowy czop, grubszy pośrodku niż na końcach, a następne obejmuje go z luzem. Dzięki temu przegub trzyma, ale się nie zrasta, a wszystkie skosy mają 45°, więc druk idzie bez podpór. Między ogniwami zostaje otwarty klin, tak szeroki, jak daleko ogniwa mają się wychylać na boki.
