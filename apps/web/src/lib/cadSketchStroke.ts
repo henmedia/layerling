@@ -1,4 +1,4 @@
-import { JoinType, type BoundingBox, type OcctKernel, type ShapeHandle } from "occt-wasm";
+import { JoinType, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { tessellateCappingFlatGaps } from "@/lib/cadRuledStrips";
 import { EdgeTable } from "@/lib/edgeTable";
 import { weldFlatOnGrid } from "@/lib/gridWeld";
@@ -179,6 +179,18 @@ function regionPrism(cad: OcctKernel, region: ReturnType<typeof cadSketchRegions
   return solid;
 }
 
+/** Whether the line round one region reaches into the inside of another. */
+function reachesAnotherInside(cad: OcctKernel, parts: ReadonlyArray<{ outer: ShapeHandle; inner: ShapeHandle | null }>, own: (handle: ShapeHandle) => ShapeHandle): boolean {
+  if (parts.length < 2) return false;
+  const boxes = parts.map(({ outer, inner }) => ({ outer: cad.getBoundingBox(outer, false), inner: inner && cad.getBoundingBox(inner, false) }));
+  return parts.some(({ outer }, index) => parts.some(({ inner }, other) => {
+    const a = boxes[index].outer;
+    const b = boxes[other].inner;
+    if (other === index || !inner || !b || a.xmax <= b.xmin || b.xmax <= a.xmin || a.zmax <= b.zmin || b.zmax <= a.zmin) return false;
+    return cad.getVolume(own(cad.common(outer, inner))) > 1e-6;
+  }));
+}
+
 /**
  * A stroked sketch (#154) or a widened one (#215) as an exact solid: the closed outlines moved
  * in or out by the kernel, so a line stays a plane, an arc a cylinder and a curve a single
@@ -216,27 +228,32 @@ export function buildStrokedSketchSolid(cad: OcctKernel, profile: SketchProfile,
             ? [-stroke.width, null]
             : [stroke.width / 2, -stroke.width / 2];
     const state = { microEdge: false };
-    let result: ShapeHandle | null = null;
-    const pieceBoxes: BoundingBox[] = [];
+    const parts: Array<{ outer: ShapeHandle; inner: ShapeHandle | null }> = [];
     for (const region of regions) {
       const outer = regionPrism(cad, region, outerDelta, join, height, state, own);
       if (!outer) return null;
-      let piece = outer;
+      let inner: ShapeHandle | null = null;
       if (innerDelta !== null) {
-        const inner = regionPrism(cad, region, innerDelta, join, height + 2, state, own);
-        if (!inner) return null;
-        piece = own(cad.cut(outer, own(cad.translate(inner, 0, -1, 0))));
+        const inside = regionPrism(cad, region, innerDelta, join, height + 2, state, own);
+        if (!inside) return null;
+        inner = own(cad.translate(inside, 0, -1, 0));
       }
-      pieceBoxes.push(cad.getBoundingBox(piece, false));
-      result = result ? own(cad.fuse(result, piece)) : piece;
+      parts.push({ outer, inner });
     }
-    if (!result || !cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
+    // Islands closer together than the line is wide: each one's line is cut by every inside, not only by its own, or it
+    // stood in the neighbour's opening. Only then, so islands further apart are built as before.
+    const shared = reachesAnotherInside(cad, parts, own);
+    const pieces = parts.map(({ outer, inner }) => (inner && !shared ? own(cad.cut(outer, inner)) : outer));
+    const pieceBoxes = pieces.map((piece) => cad.getBoundingBox(piece, false));
+    let result = pieces.slice(1).reduce((whole, piece) => own(cad.fuse(whole, piece)), pieces[0]);
+    if (shared) result = parts.reduce((whole, { inner }) => (inner ? own(cad.cut(whole, inner)) : whole), result);
+    if (!cad.isValid(result) || !(cad.getVolume(result) > 1e-9)) return null;
     // Two walls grown into each other can lose one of them in the fuse, and the rest is still a valid solid (#982: the rim of a
     // mirrored "Rb" kept the R alone). The whole has to reach as far as every piece did.
     const box = cad.getBoundingBox(result, false);
     const reach = 1e-3;
     if (pieceBoxes.some((piece) => piece.xmin < box.xmin - reach || piece.xmax > box.xmax + reach || piece.zmin < box.zmin - reach || piece.zmax > box.zmax + reach)) return null;
-    if (state.microEdge && hasCrackedOffsetMesh(cad, result, profile)) return null;
+    if ((state.microEdge || shared) && hasCrackedOffsetMesh(cad, result, profile)) return null;
     returned = result;
     return returned;
   } catch (error) {
