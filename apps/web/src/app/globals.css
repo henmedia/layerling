@@ -9280,6 +9280,11 @@ html[data-theme="dark"] .sketch-shape-options .unit {
   backdrop-filter: blur(14px) saturate(1.15);
 }
 
+/* Keep section/tape popovers inside .camera-controls above .plate-bar (z-index: 11), which comes later in the DOM. */
+.camera-controls:has(.section-tool-popover, .tape-tool-popover) {
+  z-index: 15;
+}
+
 .camera-controls button {
   position: relative;
   display: grid;
@@ -9576,14 +9581,17 @@ html[data-theme="dark"] .panel-grip:hover {
   cursor: pointer;
   transition: all 120ms ease;
   width: auto;
-  height: 24px;
+  min-height: 24px;
+  height: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .camera-controls .section-tool-popover .section-toggle-btn.active {
-  background: #d27009;
-  border-color: #b75e05;
+  background: #b05a06;
+  border-color: #9c4f04;
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(210, 112, 9, 0.35);
+  box-shadow: 0 1px 4px rgba(176, 90, 6, 0.35);
 }
 
 .camera-controls .section-tool-popover .section-popover-close {
@@ -18963,8 +18971,10 @@ html[data-theme="dark"] .section-tool-popover .section-popover-close:hover {
   color: #ffffff;
 }
 
-html[data-theme="dark"] .section-label {
-  color: #a89787;
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .section-unit,
+html[data-theme="dark"] .section-slider-scale {
+  color: #bfaea0;
 }
 
 html[data-theme="dark"] .section-axis-buttons {
@@ -19031,7 +19041,7 @@ html[data-theme="dark"] .section-tool-popover .section-action-btn:hover {
 }
 
 html[data-theme="dark"] .section-checkbox-label {
-  color: #a89787;
+  color: #bfaea0;
 }
 
 html[data-theme="dark"] .section-measure-row {
