@@ -3,7 +3,7 @@
  * ShortcutsModal for the 5 compact printable PDF guides (`npm run guides:pdf`).
  */
 import * as shortcutsModal from "@/components/workplane/ShortcutsModal";
-import { BEARING_PRESETS, DEFAULT_BEARING_CLEARANCE } from "@/lib/bearingGeometry";
+import { BEARING_PRESETS, DEFAULT_BEARING_CLEARANCE, MAX_BEARING_CLEARANCE, MIN_BEARING_CLEARANCE } from "@/lib/bearingGeometry";
 import { DEFAULT_DOVETAIL_CLEARANCE, MAX_DOVETAIL_CLEARANCE } from "@/lib/dovetailGeometry";
 import {
   DEFAULT_GRIDFINITY_WALL_THICKNESS,
@@ -173,7 +173,7 @@ function collect3dPrint(ui: GuideUi, toolCardsJson: ToolCardJson) {
     [
       { text: safeT("shape.bearing") || "Bearing", kind: "name" },
       { text: `${fmt(DEFAULT_BEARING_CLEARANCE)} mm`, kind: "ltr" },
-      { text: "—", kind: "ltr" },
+      { text: `${fmt(MIN_BEARING_CLEARANCE)} – ${fmt(MAX_BEARING_CLEARANCE)} mm`, kind: "ltr" },
       { text: tips.bearing, kind: "hint" },
     ],
     [
