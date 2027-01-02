@@ -989,6 +989,14 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
   });
 
   const widened = (value: number) => (held: Held) => { held.shapes[0] = { ...held.shapes[0], width: value }; };
+  const unsavedCopyNamePattern = new RegExp(
+    t("notice.unsavedCopyName", { name: "Part", time: "__TIME__" })
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace("__TIME__", "[^)]+"),
+  );
+  const unsavedCopyEntry = (state: string) => expect.stringMatching(
+    new RegExp(`^${unsavedCopyNamePattern.source}: ${state.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`),
+  );
   const cards = () => [...document.querySelectorAll(".project-card:not(.shared-project-card)")].map((card) => card.textContent ?? "");
   /** Opened here and changed without a server, while the browser's database takes nothing. */
   async function changedAndRefused() {
@@ -1005,14 +1013,14 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     seen.refuses = false;
     await otherTabStores(widened(40), false, true, noted);
     await pass(3000);
-    expect([here(), await keptVersions(), said()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`], expect.stringContaining(COPY)]);
+    expect([here(), await keptVersions(), said()]).toEqual(["a40 [] []", [unsavedCopyEntry("a30 [] []")], expect.stringMatching(unsavedCopyNamePattern)]);
     const leaving = new Event("beforeunload", { cancelable: true });
     window.dispatchEvent(leaving);
     expect(leaving.defaultPrevented).toBe(false);
     // Told of it once more, nothing is kept twice.
     await otherTabStores(widened(41), false, true, noted);
     await pass(3000);
-    expect([here(), await keptVersions()]).toEqual(["a41 [] []", [`${COPY}: a30 [] []`]]);
+    expect([here(), await keptVersions()]).toEqual(["a41 [] []", [unsavedCopyEntry("a30 [] []")]]);
   });
 
   it("the same with a storage that stays full: it stays in the page, and the browser asks before that is closed", async () => {
@@ -1027,7 +1035,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     server.refuse = null;
     await home();
     await tab("dashboard.tabBrowser");
-    expect(cards()).toEqual([expect.stringContaining(COPY)]);
+    expect(cards()).toEqual([expect.stringMatching(unsavedCopyNamePattern)]);
     await act(async () => [...document.querySelectorAll<HTMLElement>(".project-card:not(.shared-project-card)")][0].querySelector<HTMLButtonElement>(".project-card-open")!.click());
     await pass(3000);
     expect(here()).toBe("a30 [] []");
@@ -1096,7 +1104,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     expect(here()).toBe("a30 [] []");
     await otherTabStores(widened(40));
     await pass(3000);
-    expect([here(), await keptVersions()]).toEqual(["a40 [] []", [`${COPY}: a30 [] []`]]);
+    expect([here(), await keptVersions()]).toEqual(["a40 [] []", [unsavedCopyEntry("a30 [] []")]]);
   });
 
   it("the small storage takes no record at all, and the design is opened again in the same page: what is here stays and goes", async () => {
@@ -1163,7 +1171,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
     await pass(500);
     expect(seen.stored.get(designs()[0].id)!.revision).toBe(before);
   };
-  it.each<[string, string[], (clock: Clock) => Promise<void>]>([
+  it.each<[string, unknown[], (clock: Clock) => Promise<void>]>([
     ["a setting only", [], settingChanged],
     ["a change", [`${COPY}: a35 [] []`], async (clock) => { await width(35); await settingChanged(clock); }],
     ["a change taken back", [`${COPY}: a30 [] []`], async (clock) => {
@@ -1172,7 +1180,7 @@ describe("Audit gp33-53: a design no editor has open any more", () => {
       await width(30);
       await settingChanged(clock);
     }],
-    ["a setting only, after the storage refused the change", [`${COPY}: a35 [] []`], async (clock) => {
+    ["a setting only, after the storage refused the change", [unsavedCopyEntry("a35 [] []")], async (clock) => {
       seen.refuses = true;
       await width(35);
       await finish();
