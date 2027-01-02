@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Vodnik za 3D-tisk in zračnosti",
-        "meta": "2 strani · Praktični vodnik",
+        "meta": "1 stran · Praktični vodnik",
         "desc": "Vgrajene zračnosti za navoje, tečaje, lastovičje repe, ležaje in magnete."
       },
       "sketch": {
         "title": "Hitri vodnik načina skice",
-        "meta": "2–3 strani · 2D v 3D",
+        "meta": "2 strani · 2D v 3D",
         "desc": "Orodja za risanje, Bézierjeve ročice, pomožne črte, predloga, uvoz SVG in bližnjice."
       },
       "quickstart": {
         "title": "Hitri začetek in šolski vodnik",
-        "meta": "2 strani · Prvi kos v 10 min",
+        "meta": "1 stran · Prvi kos v 10 min",
         "desc": "Korak za korakom za začetnike in šole: osnovne oblike, luknje, združevanje, poravnava, STL/3MF in Preprosti način."
       },
       "hardware": {
         "title": "Standardni deli in mere",
-        "meta": "3–4 strani · Ob kljunastem merilu",
+        "meta": "2 strani · Ob kljunastem merilu",
         "desc": "Vgrajene mere: vijaki DIN in podložke, talilni vložki, ležaji, NEMA-17, priključki in Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Magneti Gridfinity",
-        "Ø 6 × 2 mm (13 mm od roba)",
+        "Ø 6 × 2 mm (13 mm od sredine polja)",
         "Izbirne luknje za magnete"
       ],
       [

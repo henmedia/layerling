@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guia de impressão 3D e folgas",
-        "meta": "2 páginas · Guia prático",
+        "meta": "1 página · Guia prático",
         "desc": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímãs."
       },
       "sketch": {
         "title": "Guia rápido do modo esboço",
-        "meta": "2–3 páginas · 2D para 3D",
+        "meta": "2 páginas · 2D para 3D",
         "desc": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem de fundo, SVG e atalhos."
       },
       "quickstart": {
         "title": "Início rápido e sala de aula",
-        "meta": "2 páginas · Primeira peça em 10 min",
+        "meta": "1 página · Primeira peça em 10 min",
         "desc": "Passo a passo para iniciantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples."
       },
       "hardware": {
         "title": "Referência de peças e normas",
-        "meta": "3–4 páginas · Para paquímetro",
+        "meta": "2 páginas · Para paquímetro",
         "desc": "Medidas integradas: parafusos DIN e arruelas, insertos térmicos, rolamentos, NEMA-17, portas e Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Ímãs Gridfinity",
-        "Ø 6 × 2 mm (13 mm do canto)",
+        "Ø 6 × 2 mm (13 mm do centro da célula)",
         "Furos opcionais para ímãs"
       ],
       [

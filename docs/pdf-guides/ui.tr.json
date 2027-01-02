@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3B Baskı ve Boşluk Kılavuzu",
-        "meta": "2 sayfa · Pratik kılavuz",
+        "meta": "1 sayfa · Pratik kılavuz",
         "desc": "Dişler, menteşeler, kırlangıç geçmeler, rulmanlar ve mıknatıslar için yerleşik toleranslar."
       },
       "sketch": {
         "title": "Eskiz Modu Hızlı Kılavuz",
-        "meta": "2–3 sayfa · 2B’den 3B’ye",
+        "meta": "2 sayfa · 2B’den 3B’ye",
         "desc": "Çizim araçları, Bézier tutamaçları, yardımcı çizgiler, şablon görsel, SVG içe aktarma ve kısayollar."
       },
       "quickstart": {
         "title": "Hızlı Başlangıç ve Sınıf Kılavuzu",
-        "meta": "2 sayfa · 10 dakikada ilk parça",
+        "meta": "1 sayfa · 10 dakikada ilk parça",
         "desc": "Yeni başlayanlar ve okullar için adım adım: temel şekiller, delikler, gruplama, hizalama, STL/3MF ve Basit Mod."
       },
       "hardware": {
         "title": "Standart Parça ve Ölçü Referansı",
-        "meta": "3–4 sayfa · Kumpas arkadaşı",
+        "meta": "2 sayfa · Kumpas arkadaşı",
         "desc": "Yerleşik ölçüler: DIN vidalar ve pullar, ısıtmalı somunlar, rulmanlar, NEMA-17, portlar ve Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity mıknatıslar",
-        "Ø 6 × 2 mm (köşeden 13 mm)",
+        "Ø 6 × 2 mm (hücre merkezinden 13 mm)",
         "İsteğe bağlı mıknatıs yuvaları"
       ],
       [

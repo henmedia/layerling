@@ -75,6 +75,37 @@ function toolHint(id: string, key: string | undefined, toolCardsJson: ToolCardJs
   return "";
 }
 
+/** What a short list of the sketch's keys is made of, the most useful first: the editor's own list begins with the general ones. */
+const SKETCH_ESSENTIALS: readonly MessageKey[] = [
+  "shortcuts.sketchTools",
+  "shortcuts.sketchSwitches",
+  "shortcuts.sketchEditKeys",
+  "shortcuts.sketchAngleSnap",
+  "shortcuts.sketchAxisKeys",
+  "shortcuts.sketchTypedLine",
+  "shortcuts.sketchEscape",
+  "shortcuts.sketchDelete",
+  "shortcuts.undo",
+  "shortcuts.redo",
+  "shortcuts.duplicate",
+  "shortcuts.sketchShiftSelect",
+  "shortcuts.sketchNudge",
+  "sketch.addImage",
+  "shortcuts.sketchFocusSelection",
+  "shortcuts.sketchSelectAll",
+];
+
+function sketchEssentials(group: ShortcutGroupDef | undefined, count: number): ShortcutGroupDef["shortcuts"] {
+  return SKETCH_ESSENTIALS.slice(0, count).map((label) => {
+    const found = group?.shortcuts.find((shortcut) => shortcut.label === label);
+    if (!found) throw new Error(`PDF guides: the sketch has no key "${label}" any more.`);
+    return found;
+  });
+}
+
+/** Clicks inside the align mode: they would push Drop to workplane off the sheet. */
+const ALIGN_MODE_CLICKS = new Set<MessageKey>(["shortcuts.alignSize", "shortcuts.alignMiddle", "shortcuts.alignSpread"]);
+
 /** 1. Shortcuts & Mouse Cheat Sheet (2 pages, 2-column desk reference). */
 function collectCheatSheet(ui: GuideUi) {
   const groups = rawShortcutGroups();
@@ -95,8 +126,10 @@ function collectCheatSheet(ui: GuideUi) {
 
   for (const g of groups) {
     if (!keepTitles.has(g.title)) continue;
-    const rows = g.shortcuts
-      .slice(0, g.title === "shortcuts.group.sketch" ? 14 : g.title === "shortcuts.group.view" ? 12 : 12)
+    const chosen = g.title === "shortcuts.group.sketch"
+      ? sketchEssentials(g, 14)
+      : g.shortcuts.filter((s) => !ALIGN_MODE_CLICKS.has(s.label)).slice(0, 12);
+    const rows = chosen
       .map((s) => ({
         combos: s.combos.map((c) => comboLabel(c, false)),
         label: safeT(s.label) || s.label,
@@ -119,7 +152,7 @@ function collectCheatSheet(ui: GuideUi) {
   };
 }
 
-/** 2. 3D Printing & Clearances Guide (2 pages). */
+/** 2. 3D Printing & Clearances Guide (1 page). */
 function collect3dPrint(ui: GuideUi, toolCardsJson: ToolCardJson) {
   const s = ui["3dprint"];
   const tips = s.clearanceTips as Record<string, string>;
@@ -203,7 +236,7 @@ function collect3dPrint(ui: GuideUi, toolCardsJson: ToolCardJson) {
   };
 }
 
-/** 3. Sketch Mode Quick Guide (2–3 pages). */
+/** 3. Sketch Mode Quick Guide (2 pages). */
 function collectSketch(ui: GuideUi, toolCardsJson: ToolCardJson) {
   const s = ui.sketch;
   const extraKeys: Record<string, string> = {
@@ -220,9 +253,7 @@ function collectSketch(ui: GuideUi, toolCardsJson: ToolCardJson) {
     });
 
   const sketchGroup = rawShortcutGroups().find((g) => g.mode === "sketch");
-  const shortcutRows: GuideCell[][] = (sketchGroup?.shortcuts ?? [])
-    .filter((sc) => !["Ctrl+K", "Shift+F1", "Ctrl+Shift+F", "Ctrl+Alt+P", "Ctrl+Alt+F"].includes(sc.combos[0]))
-    .slice(0, 16)
+  const shortcutRows: GuideCell[][] = sketchEssentials(sketchGroup, SKETCH_ESSENTIALS.length)
     .map((sc) => [
       { kind: "kbd", combos: sc.combos.map((c) => comboLabel(c, false)) },
       { text: safeT(sc.label) || sc.label },
@@ -242,7 +273,7 @@ function collectSketch(ui: GuideUi, toolCardsJson: ToolCardJson) {
   };
 }
 
-/** 4. Quick Start & Classroom Guide (2 pages). */
+/** 4. Quick Start & Classroom Guide (1 page). */
 function collectQuickStart(ui: GuideUi) {
   const s = ui.quickstart;
   const starterSpecs: [string[], MessageKey][] = [
@@ -279,7 +310,7 @@ function collectQuickStart(ui: GuideUi) {
   };
 }
 
-/** 5. Hardware & Standards Reference (3–4 pages, read straight from editor norm tables). */
+/** 5. Hardware & Standards Reference (2 pages, read straight from editor norm tables). */
 function collectHardware(ui: GuideUi) {
   const s = ui.hardware;
 
@@ -310,7 +341,7 @@ function collectHardware(ui: GuideUi) {
     ...BEARING_PRESETS.map((b) => [
       { text: `${safeT("shape.bearing") || "Bearing"} ${b.id}`, kind: "name" as const },
       { text: `Ø ${fmt(b.bore)} / ${fmt(b.outerDiameter)} × ${fmt(b.width)} mm`, kind: "ltr" as const },
-      { text: `${fmt(DEFAULT_BEARING_CLEARANCE)} mm`, kind: "hint" as const },
+      { text: `${safeT("prop.bearingClearance")} ${fmt(DEFAULT_BEARING_CLEARANCE)} mm`, kind: "hint" as const },
     ]),
     ...STEPPER_MOTOR_ORDER.map((id) => {
       const m = STEPPER_MOTORS[id];
@@ -318,7 +349,7 @@ function collectHardware(ui: GuideUi) {
       return [
         { text: name, kind: "name" as const },
         { text: `${fmt(m.width)} × ${fmt(m.width)} × ${fmt(m.length)} mm`, kind: "ltr" as const },
-        { text: `Ø ${fmt(m.pilot)} / ${fmt(m.holeSpacing)} mm · Ø ${fmt(m.shaft)} mm`, kind: "hint" as const },
+        { text: `Ø ${fmt(m.pilot)} / ${fmt(m.holeSpacing)} mm · Ø ${fmt(m.shaft)} mm`, kind: "ltr" as const },
       ];
     }),
   ];
@@ -339,7 +370,8 @@ function collectHardware(ui: GuideUi) {
   // Gridfinity / modular systems
   const systemRows: GuideCell[][] = (s.systemsRows as [string, string, string][]).map(([name, dims, notes]) => [
     { text: name, kind: "name" },
-    { text: dims, kind: "ltr" },
+    // Measures with Arabic or Hebrew words between them read from the right; forced to the left their units changed places.
+    { text: dims, kind: /[\u0590-\u08ff]/.test(dims) ? undefined : "ltr" },
     { text: notes, kind: "hint" },
   ]);
 

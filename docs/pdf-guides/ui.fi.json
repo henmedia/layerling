@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-tulostus ja välykset",
-        "meta": "2 sivua · Käytännön opas",
+        "meta": "1 sivu · Käytännön opas",
         "desc": "Sisäänrakennetut välykset kierteille, saranoille, lohenpyrstöille, laakereille ja magneeteille."
       },
       "sketch": {
         "title": "Luonnostilan pikaopas",
-        "meta": "2–3 sivua · 2D:stä 3D:hen",
+        "meta": "2 sivua · 2D:stä 3D:hen",
         "desc": "Piirtotyökalut, Bézier-kahvat, apuviivat, mallikuva, SVG-tuonti ja pikanäppäimet."
       },
       "quickstart": {
         "title": "Pika-aloitus ja kouluopas",
-        "meta": "2 sivua · Ensimmäinen osa 10 min",
+        "meta": "1 sivu · Ensimmäinen osa 10 min",
         "desc": "Vaihe vaiheelta aloittelijoille ja kouluille: perusmuodot, reiät, ryhmittely, tasaus, STL/3MF ja Yksinkertainen tila."
       },
       "hardware": {
         "title": "Normiosat ja mittataulukot",
-        "meta": "3–4 sivua · Työntömitan rinnalle",
+        "meta": "2 sivua · Työntömitan rinnalle",
         "desc": "Sisäänrakennetut mitat: DIN-ruuvit ja aluslevyt, kierreinsertit, laakerit, NEMA-17, liittimet ja Gridfinity."
       }
     }
@@ -163,7 +163,7 @@
     "steps": [
       [
         "1. Aseta perusmuoto",
-        "Vedä Laatikkotai Sylinteri alustalle ja kirjoita tarkat millimetrit."
+        "Vedä Laatikko tai Sylinteri alustalle ja kirjoita tarkat millimetrit."
       ],
       [
         "2. Tee reikä",
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneetit",
-        "Ø 6 × 2 mm (13 mm kulmasta)",
+        "Ø 6 × 2 mm (13 mm ruudun keskeltä)",
         "Valinnaiset magneettireiät alustoihin ja rasioihin"
       ],
       [

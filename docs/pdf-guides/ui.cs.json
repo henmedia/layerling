@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Průvodce 3D tiskem a vůlemi",
-        "meta": "2 strany · Praktický průvodce",
+        "meta": "1 strana · Praktický průvodce",
         "desc": "Vestavěné vůle pro závity, panty, rybiny, ložiska a magnety plus převisy a kontrola tisku."
       },
       "sketch": {
         "title": "Rychlý průvodce režimem skici",
-        "meta": "2–3 strany · 2D do 3D",
+        "meta": "2 strany · 2D do 3D",
         "desc": "Kreslicí nástroje, Bézierovy křivky, pomocné čáry, předloha, import SVG a zkratky."
       },
       "quickstart": {
         "title": "Rychlý start a školní průvodce",
-        "meta": "2 strany · První díl za 10 min",
+        "meta": "1 strana · První díl za 10 min",
         "desc": "Krok za krokem pro začátečníky a školy: základní tvary, otvory, seskupení, zarovnání, STL/3MF a Jednoduchý režim."
       },
       "hardware": {
         "title": "Přehled spojovacího materiálu a norem",
-        "meta": "3–4 strany · K posuvce",
+        "meta": "2 strany · K posuvce",
         "desc": "Vestavěné rozměry: šrouby DIN a podložky, tavné vložky, ložiska, NEMA-17, konektory a Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Magnety Gridfinity",
-        "Ø 6 × 2 mm (13 mm od rohu)",
+        "Ø 6 × 2 mm (13 mm od středu pole)",
         "Volitelné otvory pro magnety"
       ],
       [

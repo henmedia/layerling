@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guía de impresión 3D y holguras",
-        "meta": "2 páginas · Guía práctica",
+        "meta": "1 página · Guía práctica",
         "desc": "Holguras integradas para roscas, bisagras, colas de milano, rodamientos e imanes, más voladizos y revisión."
       },
       "sketch": {
         "title": "Guía rápida del modo boceto",
-        "meta": "2–3 páginas · 2D a 3D",
+        "meta": "2 páginas · 2D a 3D",
         "desc": "Herramientas de dibujo, curvas Bézier, líneas auxiliares, imagen de referencia, SVG y atajos de boceto."
       },
       "quickstart": {
         "title": "Inicio rápido y aula",
-        "meta": "2 páginas · Primera pieza en 10 min",
+        "meta": "1 página · Primera pieza en 10 min",
         "desc": "Guía paso a paso para principiantes y escuelas: formas básicas, huecos, agrupar, alinear, STL/3MF y modo simple."
       },
       "hardware": {
         "title": "Referencia de tornillería y normas",
-        "meta": "3–4 páginas · Para calibre",
+        "meta": "2 páginas · Para calibre",
         "desc": "Medidas estándar integradas: tornillos DIN y arandelas, insertos térmicos, rodamientos, NEMA-17, puertos y Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Imanes Gridfinity",
-        "Ø 6 × 2 mm (13 mm del borde)",
+        "Ø 6 × 2 mm (a 13 mm del centro de la celda)",
         "Alojamientos de imán opcionales"
       ],
       [

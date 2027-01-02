@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Poradnik druku 3D i luzów",
-        "meta": "2 strony · Praktyczny poradnik",
+        "meta": "1 strona · Praktyczny poradnik",
         "desc": "Wbudowane luzy dla gwintów, zawiasów, jaskółczych ogonów, łożysk i magnesów oraz kontrola druku."
       },
       "sketch": {
         "title": "Szybki przewodnik trybu szkicu",
-        "meta": "2–3 strony · 2D do 3D",
+        "meta": "2 strony · 2D do 3D",
         "desc": "Narzędzia rysowania, krzywe Béziera, linie pomocnicze, obraz wzorcowy, import SVG i skróty."
       },
       "quickstart": {
         "title": "Szybki start i przewodnik szkolny",
-        "meta": "2 strony · Pierwsza część w 10 min",
+        "meta": "1 strona · Pierwsza część w 10 min",
         "desc": "Krok po kroku dla początkujących i szkół: kształty, otwory, grupowanie, wyrównanie, STL/3MF i tryb prosty."
       },
       "hardware": {
         "title": "Normy i wymiary osprzętu",
-        "meta": "3–4 strony · Do suwmiarki",
+        "meta": "2 strony · Do suwmiarki",
         "desc": "Wbudowane wymiary: śruby DIN i podkładki, wkładki gwintowane, łożyska, NEMA-17, porty i Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Magnesy Gridfinity",
-        "Ø 6 × 2 mm (13 mm od rogu)",
+        "Ø 6 × 2 mm (13 mm od środka pola)",
         "Opcjonalne gniazda na magnesy"
       ],
       [

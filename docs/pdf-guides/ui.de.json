@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-Druck- & Passungs-Spickzettel",
-        "meta": "2 Seiten · Praxis-Leitfaden",
-        "desc": "Eingebaute Spiele für Gewinde, Scharniere, Schwalbenschwanz, Lager und Magnete sowie Überhänge, Tropfenlöcher und Druck prüfen."
+        "meta": "1 Seite · Praxis-Leitfaden",
+        "desc": "Eingebaute Spiele für Gewinde, Scharniere, Schwalbenschwanz, Lager und Magnete sowie Überhänge, Tropfenbohrungen und Druck prüfen."
       },
       "sketch": {
         "title": "Skizzenmodus-Kurzführer",
-        "meta": "2–3 Seiten · 2D zu 3D",
+        "meta": "2 Seiten · 2D zu 3D",
         "desc": "Zeichenwerkzeuge, Bézier-Griffe, Hilfslinien, Vorlagenbild, SVG-Import, Extrudieren / Rotieren / Pfad und Skizzen-Kürzel."
       },
       "quickstart": {
         "title": "Einsteiger- & Schul-Kurzstart",
-        "meta": "2 Seiten · Erstes Teil in 10 Minuten",
+        "meta": "1 Seite · Erstes Teil in 10 Minuten",
         "desc": "Schritt-für-Schritt-Einstieg für Anfänger, Schulen und Workshops: Grundformen, Aussparungen, Gruppieren, Ausrichten, STL/3MF-Export und Einfacher Modus."
       },
       "hardware": {
         "title": "Normteil- & Maß-Referenz",
-        "meta": "3–4 Seiten · Für den Messschieber",
+        "meta": "2 Seiten · Für den Messschieber",
         "desc": "Eingebaute Normmaße direkt aus dem Programm: DIN-Schrauben & Scheiben, Einschmelzmuttern, Lager, NEMA-17-Motoren, Buchsen und Gridfinity."
       }
     }
@@ -84,7 +84,7 @@
     },
     "rulesTitle": "Praxisregeln für sauberen FDM-Druck",
     "rules": [
-      ["Waagerechte Löcher: Tropfenloch", "Runde waagerechte Löcher hängen oben durch. Das Tropfenloch (45°-Spitze) druckt ohne Stützen maßhaltig."],
+      ["Waagerechte Löcher: Tropfenbohrung", "Runde waagerechte Löcher hängen oben durch. Die Tropfenbohrung (45°-Spitze) druckt ohne Stützen maßhaltig."],
       ["Auf Platte & auf Fläche legen", "Mit D fallen schwebende Teile auf die Platte; „Auf Fläche legen“ dreht die größte ebene Fläche sauber nach unten."],
       ["Schräge Teile: Stützrippe", "Schräg mit 45° gedruckt braucht oft keine Stützen, nur Halt gegen Umkippen – dafür setzt die Stützrippe eine dünne Finne."],
       ["Vor dem Slicen prüfen", "„Spiel prüfen“ kontrolliert bewegliche Teile, „Druck prüfen“ dünne Wände & Überhänge, „Druckanalyse“ jede einzelne Schicht."]
@@ -158,7 +158,7 @@
     "systemsTitle": "Modulare Raster-Standards (Gridfinity & NEMA-17)",
     "systemsRows": [
       ["Gridfinity-Grundraster", "42 × 42 mm · 1U Höhe = 7 mm", "0,25 mm Behälter-Spiel · 0,95 mm Standard-Wand · 1,2 mm Boden"],
-      ["Gridfinity-Magnete", "Ø 6 × 2 mm (13 mm ab Ecke)", "Optionale Magnetlöcher in Grundplatten und Behältern"],
+      ["Gridfinity-Magnete", "Ø 6 × 2 mm (13 mm ab Feldmitte)", "Optionale Magnetlöcher in Grundplatten und Behältern"],
       ["NEMA-17-Flansch", "42,3 × 42,3 mm · 31 mm Lochbild (M3)", "22 mm Zentrierbund · 5 mm D-Welle · Längen 20 / 34 / 40 / 48 / 60 mm"]
     ]
   }

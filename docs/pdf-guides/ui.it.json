@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "Guida stampa 3D e tolleranze",
-        "meta": "2 pagine · Guida pratica",
+        "meta": "1 pagina · Guida pratica",
         "desc": "Giochi integrati per filetti, cerniere, code di rondine, cuscinetti e magneti, più sbalzi e controllo stampa."
       },
       "sketch": {
         "title": "Guida rapida modalità schizzo",
-        "meta": "2–3 pagine · 2D a 3D",
+        "meta": "2 pagine · 2D a 3D",
         "desc": "Strumenti di disegno, curve di Bézier, linee guida, immagine di riferimento, SVG e scorciatoie."
       },
       "quickstart": {
         "title": "Avvio rapido e didattica",
-        "meta": "2 pagine · Primo pezzo in 10 min",
+        "meta": "1 pagina · Primo pezzo in 10 min",
         "desc": "Introduzione passo passo per principianti e scuole: forme base, fori, raggruppa, allinea, STL/3MF e modalità semplice."
       },
       "hardware": {
         "title": "Riferimento bulloneria e norme",
-        "meta": "3–4 pagine · Per calibro",
+        "meta": "2 pagine · Per calibro",
         "desc": "Quote integrate: viti DIN e rondelle, inserti filettati, cuscinetti, NEMA-17, connettori e Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Magneti Gridfinity",
-        "Ø 6 × 2 mm (13 mm dall’angolo)",
+        "Ø 6 × 2 mm (13 mm dal centro della cella)",
         "Sedi magneti opzionali"
       ],
       [

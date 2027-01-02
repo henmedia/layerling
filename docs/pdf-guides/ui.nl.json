@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-print- & speling-gids",
-        "meta": "2 pagina’s · Praktijkgids",
+        "meta": "1 pagina · Praktijkgids",
         "desc": "Ingebouwde spelingen voor schroefdraad, scharnieren, zwaluwstaarten, lagers en magneten."
       },
       "sketch": {
         "title": "Schetsmodus-snelgids",
-        "meta": "2–3 pagina’s · 2D naar 3D",
+        "meta": "2 pagina’s · 2D naar 3D",
         "desc": "Tekengereedschap, Bézier-handgrepen, hulplijnen, voorbeeldafbeelding, SVG-import en sneltoetsen."
       },
       "quickstart": {
         "title": "Snelstart & klaslokaalgids",
-        "meta": "2 pagina’s · Eerste onderdeel in 10 min",
+        "meta": "1 pagina · Eerste onderdeel in 10 min",
         "desc": "Stap-voor-stap start voor beginners en scholen: vormen, gaten, groeperen, uitlijnen, STL/3MF en Eenvoudige modus."
       },
       "hardware": {
         "title": "Normdelen- & matenreferentie",
-        "meta": "3–4 pagina’s · Voor de schuifmaat",
+        "meta": "2 pagina’s · Voor de schuifmaat",
         "desc": "Ingebouwde maten: DIN-schroeven en ringen, smeltmoeren, lagers, NEMA-17, poorten en Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneten",
-        "Ø 6 × 2 mm (13 mm uit hoek)",
+        "Ø 6 × 2 mm (13 mm uit het midden van het vak)",
         "Optionele magneetgaten in grondplaten en bakjes"
       ],
       [

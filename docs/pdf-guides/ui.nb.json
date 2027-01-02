@@ -30,22 +30,22 @@
       },
       "3dprint": {
         "title": "3D-utskrift & klaring-guide",
-        "meta": "2 sider · Praktisk guide",
+        "meta": "1 side · Praktisk guide",
         "desc": "Innebygde klaringer for gjenger, hengsler, svalehaler, kulelager og magneter."
       },
       "sketch": {
         "title": "Hurtigguide for skissemodus",
-        "meta": "2–3 sider · 2D til 3D",
+        "meta": "2 sider · 2D til 3D",
         "desc": "Tegneverktøy, Bézier-håndtak, hjelpelinjer, referansebilde, SVG-import og skissesnarveier."
       },
       "quickstart": {
         "title": "Hurtigstart & klasseromsguide",
-        "meta": "2 sider · Første del på 10 min",
+        "meta": "1 side · Første del på 10 min",
         "desc": "Steg for steg for nybegynnere og skoler: grunnformer, hull, gruppere, justere, STL/3MF og Enkel modus."
       },
       "hardware": {
         "title": "Normdeler & målreferanse",
-        "meta": "3–4 sider · Til skyvelæret",
+        "meta": "2 sider · Til skyvelæret",
         "desc": "Innebygde mål: DIN-skruer og skiver, gjengeinnsatser, lager, NEMA-17, porter og Gridfinity."
       }
     }
@@ -236,7 +236,7 @@
       ],
       [
         "Gridfinity-magneter",
-        "Ø 6 × 2 mm (13 mm fra hjørne)",
+        "Ø 6 × 2 mm (13 mm fra rutens midte)",
         "Valgfrie magnethull i bunnplater og bokser"
       ],
       [
