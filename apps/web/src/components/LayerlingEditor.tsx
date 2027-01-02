@@ -547,7 +547,7 @@ import { releaseIdleVaseWorker, sceneWithVaseAccessories, vaseAccessoryKindName,
 import { ensureVasePatternMaps, onVasePatternLoadError, shapesNeedVasePatternMaps, vaseNeedsPatternMaps } from "@/lib/vasePatternMaps";
 import { clearRegisteredSessionCaches } from "@/lib/sessionCacheRelease";
 import { moveFrame, movesAlongShapeAxes, screenAlignedNudge } from "@/lib/keyboardNudge";
-import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, MCP_LID_SWITCH_KEYS, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpColor, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
+import { LAYERLING_MCP_HEARTBEAT_MS, LAYERLING_MCP_POLL_RETRY_MS, LAYERLING_MCP_ROUTE, MCP_LID_SWITCH_KEYS, mcpCheckEnum, mcpCheckFiniteNumbers, mcpCheckPositiveNumbers, mcpColor, mcpEdgeTreatmentUnchanged, mcpExplicitIds, mcpLiveProjectSaveFields, mcpObjectIdsOrSelection, mcpResolveObjectIds, mcpResolveTargetShape, mcpShapeParams, mcpValidateCheckLayersParams, mcpValidateMakeLidParams, type LayerlingMcpCommand, type LayerlingMcpSceneSummary, type LayerlingMcpViewFace } from "@/lib/layerlingMcpProtocol";
 import { EXACT_MESH_FAILED_MESSAGE, EXACT_MESH_TIME_MESSAGE, exactMeshFreeformShare } from "@/lib/cadMeshExactMessages";
 import type { CadFaceInfo, CadPartGrowth, CadModifierComponentMesh, CadModifierDeflection, CadModifierDisplayEdge, CadModifierEdge, CadModifierEnclosurePart, CadModifierExactReport, CadModifierFaces, CadModifierGridfinityPart, CadModifierHelicalGearPart, CadModifierHirthPart, CadModifierEnergyChainPart, CadModifierKind, CadModifierMeshPart, CadModifierPrimitivePart, CadModifierProfilePart, CadModifierQuality, CadModifierSpringPart, CadModifierThreadPart, CadModifierWorkerRequest, CadModifierWorkerResponse } from "@/lib/cadModifierTypes";
 import { getSectionBounds, sectionAxisLetter, sectionFrameFromWorkplane, sectionMeshInFrame, sectionPlacementWorkplane, sectionPointFromFrame, sectionPointToFrame, type SectionFrame, type SectionOrientation, type SectionPlaneAxis, type SectionPlaneSettings } from "@/lib/sectionView";
@@ -11262,7 +11262,7 @@ export function LayerlingEditor({
       }
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) {
         if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
-        return { ok: false as const, reason: "cancelled" as const, message: "" };
+        return { ok: false as const, reason: "cancelled" as const, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : "status.groupChanged") };
       }
       const message = withLooseHoleHint(localizedThrownError(error), hadHole);
       setNotice(message);
@@ -11277,7 +11277,7 @@ export function LayerlingEditor({
     if (runAbort.signal.aborted || geometryAbortRef.current?.signal.aborted || historyViewStateRef.current) {
       if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
       else if (noticeRef.current === t("status.computing")) dismissNotice();
-      return { ok: false as const, reason: "cancelled" as const, message: "" };
+      return { ok: false as const, reason: "cancelled" as const, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : runAbort.signal.aborted ? "common.cancel" : "status.groupChanged") };
     }
     if (
       projectInfoRef.current.projectId !== sourceProjectId ||
@@ -30598,7 +30598,7 @@ export function LayerlingEditor({
       }
 
       if (command.action === "match_threads") {
-        const requestedIds = Array.isArray(params.ids) && params.ids.length > 0 ? mcpObjectIds(params.ids) : selectedIdsRef.current;
+        const requestedIds = mcpObjectIdsOrSelection(params.ids, currentShapes(), selectedIdsRef.current);
         const result = await matchThreadsByIds(requestedIds);
         if (!result.ok) throw new Error(result.message);
         return {

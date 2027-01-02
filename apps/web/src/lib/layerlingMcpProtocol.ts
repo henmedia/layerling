@@ -411,6 +411,12 @@ export function mcpResolveObjectIds<T extends { id: string }>(value: unknown, po
   return ids;
 }
 
+/** The ids a tool was given, checked as above, or the selection when it was given none. An empty or wrong value is refused. */
+export function mcpObjectIdsOrSelection<T extends { id: string }>(value: unknown, pool: readonly T[], selection: readonly string[]): string[] {
+  const ids = mcpResolveObjectIds(value, pool);
+  return ids.length ? ids : [...selection];
+}
+
 /** The fields of create_shape and update_object for which null is an answer of its own: it takes the pivot, the frame, the edge, the curve or a brick's own fits underneath and wall thickness off. */
 const MCP_NULL_FIELDS = new Set(["rotationPivot", "stroke", "letterEdge", "textPath", "brickPlayUnder", "brickPlayPins", "brickPlayBore", "brickWall"]);
 

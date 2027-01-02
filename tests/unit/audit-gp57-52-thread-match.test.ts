@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import * as protocol from "@/lib/layerlingMcpProtocol";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { threadNaturalFootprint, threadSettings } from "@/lib/threadGeometry";
 import * as threadMatch from "@/lib/threadMatch";
@@ -33,5 +34,22 @@ describe("Match the threads (#3352), gp57-52", () => {
     expect(planThreadMatch(threadMatch.shapesInPickedOrder(scene, ["nut", "screw"])).ok).toBe(true);
     const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
     expect(editor).toContain("shapesInPickedOrder(selectedShapes, selectedIds)");
+  });
+
+  it("refuses wrong ids instead of matching the selection", () => {
+    const pool = [{ id: "a" }, { id: "b" }];
+    const ids = (value: unknown) => protocol.mcpObjectIdsOrSelection(value, pool, ["a", "b"]);
+    expect(ids(undefined)).toEqual(["a", "b"]);
+    expect(ids(["b", "a"])).toEqual(["b", "a"]);
+    for (const wrong of [[], "", "typo", 5, ["typo"]]) expect(() => ids(wrong)).toThrow();
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    const handler = editor.slice(editor.indexOf('command.action === "match_threads"')).slice(0, 400);
+    expect(handler).toContain("mcpObjectIdsOrSelection(params.ids");
+  });
+
+  it("says why a called-off match changed nothing", () => {
+    const editor = readFileSync("apps/web/src/components/LayerlingEditor.tsx", "utf8");
+    const start = editor.indexOf("const matchThreadsByIds = ");
+    expect(editor.slice(start, editor.indexOf("const matchSelectedThreads = "))).not.toContain('message: ""');
   });
 });
