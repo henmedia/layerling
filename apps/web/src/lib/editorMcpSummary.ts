@@ -52,7 +52,8 @@ import { pictureFrameTurnLayout } from "@/lib/pictureFrame/frameHolders";
 import { mcpLithophaneReport, mcpShadePhotosReport } from "@/lib/lithophane/mcp";
 import { pictureFramePair } from "@/lib/pictureFrame/framePair";
 import { normalizePictureFrameSettings } from "@/lib/pictureFrame/frameSettings";
-import { GRIDFINITY_LABEL_FONTS, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
+import { GRIDFINITY_LABEL_FONTS, gridfinityMagnetHole, gridfinityOutlinePoints } from "@/lib/gridfinityGeometry";
+import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { withoutWaitingPart } from "@/lib/ungroupAllLevels";
 import type { ShapeKind, SketchProfile, SketchStroke, WorkplaneShape } from "@/types/layerling";
 
@@ -291,6 +292,20 @@ function mcpShapeSettings(shape: WorkplaneShape): Record<string, string | number
       delete settings.gemTable;
       delete settings.gemFlatBack;
     }
+  }
+  // A Gridfinity part's magnet measures as built (clamped to their limits).
+  if (shape.kind === "gridfinity" && !shape.importedMesh && !shape.groupedShapes?.length) {
+    const hole = gridfinityMagnetHole(shape);
+    if (settings.gridfinityMagnetDiameter !== undefined) settings.gridfinityMagnetDiameter = hole.diameter;
+    if (settings.gridfinityMagnetHeight !== undefined) settings.gridfinityMagnetHeight = hole.height;
+    if (settings.gridfinityMagnetGap !== undefined) settings.gridfinityMagnetGap = hole.gap;
+    if (settings.gridfinityMagnetShape !== undefined) settings.gridfinityMagnetShape = hole.shape;
+  }
+  // A counterbore's bridge layer thickness as built (0.05 to 2 mm and at most half the shaft).
+  if (shape.kind === "counterbore" && !shape.importedMesh && !shape.groupedShapes?.length && settings.screwHoleBridge !== undefined) {
+    const bridge = normalizeScrewHoleBridge(shape.screwHoleBridge, shape.height, shape.screwHoleHeadDepth, shape.kind);
+    if (bridge > 0) settings.screwHoleBridge = bridge;
+    else delete settings.screwHoleBridge;
   }
   // Durchmesser und Steigung sagen einer KI nicht, dass hier ein G1/2 steht;
   // der Name aus dem Groessenmenue sagt es, und er laesst sich zuruecksenden.

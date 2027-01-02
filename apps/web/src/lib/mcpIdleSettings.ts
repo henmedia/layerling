@@ -4,6 +4,8 @@ import { gridfinityLabelOutsideSlot, GRIDFINITY_MAGNET_EXTRA_DEPTH, gridfinityMa
 import { latticeTowerSettings } from "@/lib/latticeTower";
 import { lidStackNoFootFits, type LidType } from "@/lib/lidTool";
 import { settingKinds } from "@/lib/mcpShapeSettingTable.mjs";
+import { mcpLimitNote } from "@/lib/mcpLimits";
+import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
@@ -51,7 +53,12 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     const plan = gridfinityPlan(shape);
     // A plate's separate padding has no holes either, but its floor follows the magnet's height as the plate's does.
     const magnet = ["gridfinityMagnetDiameter", ...(plan.strip && plan.magnets ? [] : ["gridfinityMagnetHeight"]), "gridfinityMagnetGap", "gridfinityMagnetShape"];
-    notes.push(...magnetNotes(params, magnet, plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
+    const hole = plan.magnetHoles.length ? gridfinityMagnetHole(shape) : null;
+    notes.push(...magnetNotes(params, magnet, hole, "this part has no magnet holes, which need gridfinityMagnets: true on a bin or a baseplate without an outline"));
+    if (hole) {
+      const clamped = mcpLimitNote(params, { gridfinityMagnetDiameter: hole.diameter, gridfinityMagnetHeight: hole.height, gridfinityMagnetGap: hole.gap });
+      if (clamped) notes.push(clamped);
+    }
     const sides = ["gridfinityHalfAtEdgeX", "gridfinityHalfAtEdgeZ"] as const;
     if (!plan.halfGrid) say(asked(params, ["gridfinityHalfAtEdge", ...sides]), "it needs a bin with gridfinityHalfGrid: true");
     else if (!plan.halfAtEdge) say(asked(params, sides), "it needs gridfinityHalfAtEdge: true");
@@ -99,6 +106,10 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
     const gap = channelBranchPlan(settings).end === "socket" ? [] : ["channelDovetailGap"];
     if (mode === "none") say(asked(params, ["channelDovetail", ...gap]), "the dovetail ends need bentTubeProfile uChannel without its lid, wide and high enough, and enough straight run at the ends (see channelDovetail)");
     else if (mode === "end") say(asked(params, gap), "only a socket carries the gap (channelDovetail start or both, or channelBranch socket)");
+  }
+  if (shape.kind === "counterbore" && given(params.screwHoleBridge)) {
+    const clamped = mcpLimitNote(params, { screwHoleBridge: normalizeScrewHoleBridge(shape.screwHoleBridge, shape.height, shape.screwHoleHeadDepth, shape.kind) });
+    if (clamped) notes.push(clamped);
   }
   return notes;
 }
