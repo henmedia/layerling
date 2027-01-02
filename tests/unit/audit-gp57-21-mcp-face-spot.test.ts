@@ -50,7 +50,7 @@ describe("audit gp57-21: mcpFaceSpot keeps point with targetFace in drilling_jig
     expect(seenNormal!.toArray()).toEqual([0, 0, 1]);
     expect(recentered).toBe(false);
 
-    await expect(runMcpAction("drilling_jig", { targetId: "b1", normal: [0, 1, 0] }, scope, ["mcpFaceSpot"]))
+    await expect(runMcpAction("drilling_jig", { targetId: "b1", normal: [0, 0, 1] }, scope, ["mcpFaceSpot", "mcpNormalMeansFace"]))
       .rejects.toThrow("drilling_jig needs point together with normal");
   });
 });

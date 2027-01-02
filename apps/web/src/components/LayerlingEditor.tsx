@@ -3959,6 +3959,21 @@ function mcpFaceSide(value: unknown, fallback: LayFlatSide, name = "targetFace")
   return value as LayFlatSide;
 }
 
+/** Whether a normal given without a point leads to the face `found` that targetFace names anyway. */
+function mcpNormalMeansFace(target: WorkplaneShape, normal: THREE.Vector3, found: THREE.Vector3) {
+  return (nearestFaceNormal(target, normal.clone().normalize())?.normalize().dot(found) ?? 0) > 0.9999;
+}
+
+/**
+ * A point or a normal given alone passes where it says what targetFace says anyway: the normal leads to the same face, the
+ * point is the spot found there (with `anyPlace` any point level with it). Another one was passed over without a word.
+ */
+function mcpCheckLoneSpot(action: string, target: WorkplaneShape, lone: { point: THREE.Vector3 | null; normal: THREE.Vector3 | null }, found: { point: THREE.Vector3; normal: THREE.Vector3 }, anyPlace = false) {
+  const away = lone.point?.clone().sub(found.point);
+  if (lone.normal ? mcpNormalMeansFace(target, lone.normal, found.normal) : !away || (anyPlace ? Math.abs(away.dot(found.normal)) : away.length()) < 0.01) return;
+  throw new Error(`${action} needs both point and normal together, or leave both out to use targetFace`);
+}
+
 /** The spot a face command was given on a body: point and normal, or else the side of its own box, whose spot the face's middle takes (`given` false). */
 function mcpFaceSpot(target: WorkplaneShape, params: Record<string, unknown>, action: string) {
   const vec3 = (name: string) => {
@@ -3970,12 +3985,12 @@ function mcpFaceSpot(target: WorkplaneShape, params: Record<string, unknown>, ac
   const point = vec3("point");
   const normal = vec3("normal");
   if (normal && normal.lengthSq() < 1e-12) throw new Error(`${action} normal must be a non-zero [x, y, z] vector`);
-  if (!point && normal) throw new Error(`${action} needs point together with normal, or leave both out to use targetFace`);
   if (point && normal) return { point, normal: normal.normalize(), given: true };
   const [x, y, z] = LAY_FLAT_SIDES[mcpFaceSide(params.targetFace, "top")];
   const facing = nearestFaceNormal(target, new THREE.Vector3(x, y, z).applyQuaternion(quaternionForShape(target)));
   if (!facing) throw new Error(`${action} found no face on that object`);
   const out = facing.clone().normalize();
+  if (!point && normal && !mcpNormalMeansFace(target, normal, out)) throw new Error(`${action} needs point together with normal, or leave both out to use targetFace`);
   const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
   return { point: point ?? center.clone().addScaledVector(out, meshReachAlong(madeToKeep(() => meshForShape(target)), out) - center.dot(out)), normal: out, given: point !== null };
 }
@@ -29429,7 +29444,7 @@ export function LayerlingEditor({
         let point = vec3(params.point);
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("perforate_face normal must be a non-zero [x, y, z] vector");
-        if (Boolean(point) !== Boolean(normal)) throw new Error("perforate_face needs both point and normal together, or leave both out to use targetFace");
+        const lone = Boolean(point) !== Boolean(normal) ? { point, normal } : null;
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29440,6 +29455,7 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          if (lone) mcpCheckLoneSpot("perforate_face", target, lone, { point, normal }, true);
         }
         const form = params.form === undefined ? DEFAULT_HOLE_PATTERN.form : params.form;
         if (form !== "round" && form !== "square" && form !== "rectangle" && form !== "hexagon" && form !== "teardrop" && form !== "slot" && form !== "custom") {
@@ -29630,7 +29646,7 @@ export function LayerlingEditor({
         let point = givenPoint;
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("thread_insert normal must be a non-zero [x, y, z] vector");
-        if (Boolean(point) !== Boolean(normal)) throw new Error("thread_insert needs both point and normal together, or leave both out to use targetFace");
+        const lone = Boolean(point) !== Boolean(normal) ? { point, normal } : null;
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29640,6 +29656,7 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          if (lone) mcpCheckLoneSpot("thread_insert", target, lone, { point, normal });
         }
         const sizeName = params.size === undefined ? THREAD_INSERT_DEFAULT : params.size;
         if (typeof sizeName !== "string" || (sizeName !== CUSTOM_THREAD_INSERT && !THREAD_INSERT_SIZES.some((size) => size.name === sizeName))) {
@@ -29794,7 +29811,7 @@ export function LayerlingEditor({
         let point = givenPoint;
         let normal = vec3(params.normal);
         if (params.normal !== undefined && params.normal !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("magnet_pocket normal must be a non-zero [x, y, z] vector");
-        if (Boolean(point) !== Boolean(normal)) throw new Error("magnet_pocket needs both point and normal together, or leave both out to use targetFace");
+        const lone = Boolean(point) !== Boolean(normal) ? { point, normal } : null;
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "top");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -29804,6 +29821,7 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          if (lone) mcpCheckLoneSpot("magnet_pocket", target, lone, { point, normal });
         }
         for (const field of ["diameter", "height", "gap", "chamfer"] as const) {
           if (params[field] !== undefined && params[field] !== null && !(typeof params[field] === "number" && Number.isFinite(params[field]))) {
@@ -30163,7 +30181,7 @@ export function LayerlingEditor({
         let point = vec3(params.point);
         let normal = vec3(params.normal);
         if ((params.normal ?? null) !== null && (!normal || normal.lengthSq() < 1e-12)) throw new Error("support_rib normal must be a non-zero [x, y, z] vector");
-        if (Boolean(point) !== Boolean(normal)) throw new Error("support_rib needs both point and normal together, or leave both out to use targetFace");
+        const lone = Boolean(point) !== Boolean(normal) ? { point, normal } : null;
         if (!point || !normal || normal.lengthSq() < 1e-12) {
           const side = mcpFaceSide(params.targetFace, "bottom");
           const [x, y, z] = LAY_FLAT_SIDES[side];
@@ -30173,6 +30191,7 @@ export function LayerlingEditor({
           const center = new THREE.Vector3(target.x, (target.elevation ?? 0) + target.height / 2, target.z);
           const reach = meshReachAlong(madeToKeep(() => meshForShape(target)), normal as THREE.Vector3);
           point = center.clone().addScaledVector(normal, reach - center.dot(normal));
+          if (lone) mcpCheckLoneSpot("support_rib", target, lone, { point, normal });
         }
         const given = (key: string) => mcpOptionalNumber(params[key]);
         const settings = normalizeSupportRib({
