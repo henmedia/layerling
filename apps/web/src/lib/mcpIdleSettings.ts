@@ -9,9 +9,9 @@ import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
-import { skadisDividerPlan } from "@/lib/skadisGeometry";
+import { skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
-import { shapeSupportsTaper } from "@/lib/workplaneShapes";
+import { shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -101,6 +101,13 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
   }
   if (shape.kind === "skadis" && params.skadisPieceScrews === true && shape.skadisPieceScrews !== true) {
     notes.push("skadisPieceScrews had no effect: it needs skadisPart board with screw holes, split with skadisSplitBed.");
+  }
+  if (shape.kind === "skadis" && params.skadisBoardHooks === true) {
+    if (shape.skadisBoardHooks !== true) notes.push("skadisBoardHooks had no effect: it needs skadisPart board.");
+    else if (skadisBoardHookPlaces({ ...shape, width: shapeWidth(shape) }).length === 0) notes.push("skadisBoardHooks had no effect: the board has one slot only and no free place beside it for a hook; make it wider or taller.");
+  }
+  if (shape.kind === "skadis" && shape.skadisBoardHooks === true) {
+    say(asked(params, ["skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews"]), "a board with hooks on its back (skadisBoardHooks) has no screw holes");
   }
   if (shape.kind === "bentTube" && asked(params, ["channelDovetail", "channelDovetailGap"]).length) {
     const settings = bentTubeSettings(shape);

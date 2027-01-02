@@ -366,11 +366,15 @@ PDF 會依其頁面標明的尺寸讀入，因此掃描一張用筆描出工具�
 
 {{ui:prop.skadisDividersAcross}} 和 {{ui:prop.skadisDividersAlong}} 把盒子分成格子，就像 {{ui:editor.tool.hollow}} 對抽殼的盒子所做的那樣：盒底上每個方向最多 30 塊隔板，平均分布，橫向的從後到前，縱向的從一側到另一側。它們沿著圓角的前角和標籤夾的口袋走，下面一行顯示有多少格以及每格多大。{{ui:prop.skadisDividerThickness}} 不改時為 1.2 mm，{{ui:prop.skadisDividerHeight}} 不調低時到達盒緣。開啟 {{ui:prop.skadisDividerInsert}} 後，隔板變成一個可單獨取出的托盤，帶有薄底和薄壁，四周比內部小 0.25 mm：它放在盒子裡，{{ui:inspector.separateParts}} 會把它擺好以便列印。指扣缺口也會穿過托盤的壁。
 
+{{ui:prop.skadisCompartmentWidths}}可以在同一個掛架上並排做出不同大小的盒子：從左到右為每個格子輸入一個數字，用空格分開，例如 60 90 30。隔板會移動，使內部按此比例分配，下方一行顯示每個格子的寬度。數字之和等於那裡給出的淨寬時，就會與輸入的完全一致。每個格子至少需要 1 mm。開啟{{ui:prop.skadisNotchFront}}時，這些格子各有自己的缺口，寬度為{{ui:prop.skadisNotchWidth}}的值，或以格子容許的為限。在{{ui:prop.skadisDividersAcross}}中輸入新的數量會讓隔板重新均勻分布，留空也一樣。
+
 洞洞板上的槽為 5 × 15 mm，排成間距 20 mm 的欄，每隔一欄高出 20 mm，同一欄中的槽間距 40 mm，與常見的洞洞板相同，所以商店買的配套掛鉤和形狀庫裡的掛鉤都能掛上。寬度和高度就是洞洞板的尺寸；槽置中填滿整塊板，離邊緣至少 7.5 mm。{{ui:prop.skadisBoard}} 為 5 mm，與常見洞洞板相同。{{ui:prop.skadisScrewHoles}} 會在每個角上、欄中沒有槽的位置開一個用於 4 mm 螺絲的錐形沉頭孔，背後帶一個圓形墊柱，讓洞洞板離開牆面；{{ui:prop.skadisSpacer}} 預設為 8 mm：掛鉤會伸到洞洞板後面約 4 mm，那裡需要留出空間。{{ui:prop.skadisClearance}} 讓每側的槽加大這麼多，因為列印出來的孔會稍小一些。比印表機平台更大的洞洞板，可以用 {{ui:editor.tool.split}} 工具分割。列印洞洞板時正面朝下平放，墊柱朝上。
 
 在大板上，{{ui:prop.skadisScrewSpacing}} 可在四個角之外增加螺絲孔：橫向和縱向大約相隔這麼多公釐，在最外側的欄和列之間均勻分布。每個孔都和角上的一樣，位於所在欄沒有槽的位置，因此不會擋住任何槽。設為 0 時只保留四個角；下面一行顯示板上有多少個螺絲孔。
 
 {{ui:prop.skadisScrewSize}} 選擇孔所配合的木螺絲，直徑 3 到 6 公釐（不改則為 4 公釐）。孔和沉頭孔隨之變化，螺絲頭齊平；大板或重物請用更粗的螺絲。
+
+{{ui:prop.skadisBoardHooks}}讓洞洞板不用鎖在牆上，而是掛在另一塊洞洞板或帶有這種槽的導軌上，厚度約 5 公釐。掛鉤位於背面頂部，間距 40 公釐，在槽與槽之間的位置，因此不會擋住任何槽；下面一行顯示掛鉤數量。它們取代螺絲孔和墊柱；關閉掛鉤後，螺絲孔會恢復。{{ui:prop.skadisClearance}}為掛鉤每側留出相應的空隙。洞洞板平貼另一塊板的地方，它自己的槽後面沒有空間，所以請把東西掛在後面懸空的槽裡。列印時正面朝下，並在掛鉤尖端下加支撐。向上抬起即可取下。
 
 {{ui:prop.skadisBoardPattern}} 讓板輕很多：{{ui:skadis.patternMesh}} 和 {{ui:skadis.patternVoronoi}} 約節省一半線材，{{ui:skadis.patternOctagon}} 約節省三分之一。每個槽孔和螺絲孔周圍保留實心圓環，板的邊緣保留實心邊框，寬度為 {{ui:prop.skadisPatternRib}} 的 1.5 倍（不修改時為 3 mm），所以掛鉤和螺絲和實心板一樣牢固。圖案跟隨槽孔和螺絲孔，改變尺寸或螺絲孔時會自動重新排布。
 

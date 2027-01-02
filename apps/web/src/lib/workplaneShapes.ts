@@ -1801,11 +1801,13 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.skadisScrewSpacing === b.skadisScrewSpacing &&
     a.skadisScrewSize === b.skadisScrewSize &&
     a.skadisPieceScrews === b.skadisPieceScrews &&
+    a.skadisBoardHooks === b.skadisBoardHooks &&
     a.skadisDividersX === b.skadisDividersX &&
     a.skadisDividersZ === b.skadisDividersZ &&
     a.skadisDividerThickness === b.skadisDividerThickness &&
     a.skadisDividerHeight === b.skadisDividerHeight &&
     a.skadisDividerInsert === b.skadisDividerInsert &&
+    a.skadisCompartmentWidths === b.skadisCompartmentWidths &&
     a.skadisOpenEdges === b.skadisOpenEdges &&
     a.skadisRailSlot === b.skadisRailSlot &&
     a.skadisBoardPattern === b.skadisBoardPattern &&

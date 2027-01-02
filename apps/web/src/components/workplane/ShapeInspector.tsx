@@ -473,6 +473,9 @@ import {
   normalizeSkadisDividers,
   normalizeSkadisDividerThickness,
   skadisDividerPlan,
+  skadisCompartmentShares,
+  skadisCompartmentWidthsPatch,
+  normalizeSkadisCompartmentWidths,
   DEFAULT_SKADIS_DIVIDER_THICKNESS,
   SKADIS_INSERT_PLATE,
   SKADIS_INSERT_PLAY,
@@ -509,6 +512,8 @@ import {
   normalizeSkadisPart,
   normalizeSkadisWall,
   SKADIS_PART_START,
+  skadisBoardHasScrews,
+  skadisBoardHookedDepth,
   skadisBoardPlan,
   skadisDepthForHolder,
   skadisDepthForPlate,
@@ -2810,7 +2815,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
       const clearance = normalizeSkadisClearance(shape.skadisClearance ?? DEFAULT_SKADIS_CLEARANCE);
       if (next === "hook") {
         const hookDepth = skadisDepthForPlate(DEFAULT_SKADIS_PLATE, clearance, skadisArmReach({ skadisHookStyle: shape.skadisHookStyle, skadisArm: shape.skadisArm }));
-        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
+        onUpdate({ skadisPart: undefined, width: DEFAULT_SKADIS_WIDTH, height: DEFAULT_SKADIS_HEIGHT, depth: hookDepth, size: resizedShapeSize(DEFAULT_SKADIS_WIDTH, hookDepth), skadisHookMarks: undefined, skadisHookCount: undefined, skadisSlotChamfer: undefined, skadisSplitBed: undefined, skadisScrewSpacing: undefined, skadisScrewSize: undefined, skadisPieceScrews: undefined, skadisBoardHooks: undefined, skadisOpenEdges: undefined, skadisRailSlot: undefined, skadisBoardPattern: undefined, skadisPatternRib: undefined, tubeBoreHole: undefined, tClipSeatWall: undefined });
         return;
       }
       const start = SKADIS_PART_START[next];
@@ -2835,6 +2840,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisScrewSpacing: next === "board" ? shape.skadisScrewSpacing : undefined,
         skadisScrewSize: next === "board" ? shape.skadisScrewSize : undefined,
         skadisPieceScrews: next === "board" ? shape.skadisPieceScrews : undefined,
+        skadisBoardHooks: undefined,
         skadisOpenEdges: next === "board" ? shape.skadisOpenEdges : undefined,
         // So are its open pattern and the pattern's rib.
         skadisBoardPattern: next === "board" ? shape.skadisBoardPattern : undefined,
@@ -2862,6 +2868,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisDividerThickness: next === "bin" ? shape.skadisDividerThickness : undefined,
         skadisDividerHeight: next === "bin" ? shape.skadisDividerHeight : undefined,
         skadisDividerInsert: next === "bin" ? shape.skadisDividerInsert : undefined,
+        skadisCompartmentWidths: next === "bin" ? shape.skadisCompartmentWidths : undefined,
       });
     },
   };
@@ -3187,14 +3194,15 @@ function skadisPartProperties(
 
   if (part === "board") {
     const board = normalizeSkadisBoard(shape.skadisBoard);
-    const screws = shape.skadisScrewHoles !== false;
+    const hooked = shape.skadisBoardHooks === true;
+    const screws = skadisBoardHasScrews(shape);
     const spacer = skadisSpacer({ depth, skadisBoard: board, skadisScrewHoles: screws });
     const open = normalizeSkadisOpenEdges(shape.skadisOpenEdges);
     const screwSpacing = screws ? normalizeSkadisScrewSpacing(shape.skadisScrewSpacing) : 0;
     const pattern = normalizeSkadisBoardPattern(shape.skadisBoardPattern);
     const bed = normalizeSkadisSplitBed(shape.skadisSplitBed);
     const pieceScrews = screws && shape.skadisPieceScrews === true;
-    const { layout, split } = skadisBoardPlan({ width, height: shape.height, bed, clearance, screws, corner: normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, spacing: screwSpacing, pieceScrews });
+    const { layout, split } = skadisBoardPlan({ width, height: shape.height, bed, clearance, screws, corner: normalizeSkadisCornerRadius(shape.skadisCornerRadius), open, spacing: screwSpacing, pieceScrews, hooks: hooked });
     // Open at both ends of a direction (Discussion #1427), the board is a whole number of 40 mm long that way, so its
     // half slots meet any other board's.
     const acrossOpen = open.left && open.right;
@@ -3223,7 +3231,7 @@ function skadisPartProperties(
         hint: t("skadis.boardThicknessHint"),
         onChange: (value) => {
           const next = normalizeSkadisBoard(value);
-          onUpdate({ skadisBoard: next, depth: next + spacer });
+          onUpdate({ skadisBoard: next, depth: hooked ? skadisBoardHookedDepth({ ...shape, width, skadisBoard: next }) : next + spacer });
         },
       },
       {
@@ -3257,7 +3265,7 @@ function skadisPartProperties(
         label: t("prop.skadisScrewHoles"),
         value: screws,
         hint: t("skadis.screwHolesHint"),
-        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, skadisPieceScrews: value ? shape.skadisPieceScrews : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
+        onChange: (value) => onUpdate({ skadisScrewHoles: value ? undefined : false, skadisBoardHooks: undefined, skadisScrewSpacing: value ? shape.skadisScrewSpacing : undefined, skadisScrewSize: value ? shape.skadisScrewSize : undefined, skadisPieceScrews: value ? shape.skadisPieceScrews : undefined, depth: board + (value ? DEFAULT_SKADIS_SPACER : 0) }),
       },
     ];
     if (screws) {
@@ -3302,6 +3310,20 @@ function skadisPartProperties(
         },
       });
     }
+    // Hooks on the back to hang the board in another board or a rail (Discussion #3342), in place of the screw holes. The
+    // screw holes' settings stay, so switched off again the board is as it was.
+    rows.push({
+      type: "toggle",
+      id: "skadisBoardHooks",
+      label: t("prop.skadisBoardHooks"),
+      value: hooked,
+      hint: hooked && layout.hooks.length === 0 ? t("skadis.boardHooksNoRoomHint") : hooked ? t("skadis.boardHooksCountHint", { hooks: layout.hooks.length }) : t("skadis.boardHooksHint"),
+      showHint: hooked && layout.hooks.length === 0,
+      onChange: (value) => onUpdate({
+        skadisBoardHooks: value || undefined,
+        depth: value ? skadisBoardHookedDepth({ ...shape, width, skadisBoardHooks: true }) : board + (shape.skadisScrewHoles !== false ? DEFAULT_SKADIS_SPACER : 0),
+      }),
+    });
     const chamfer = normalizeSkadisSlotChamfer(shape.skadisSlotChamfer, board);
     rows.push({
       id: "skadisSlotChamfer",
@@ -3601,14 +3623,33 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   const countX = normalizeSkadisDividers(shape.skadisDividersX);
   const countZ = normalizeSkadisDividers(shape.skadisDividersZ);
   const plan = skadisDividerPlan({ ...shape, width });
-  const hint = countX + countZ === 0
+  // Compartments with widths of their own (Discussion #3303) show what they come to without the i being pressed.
+  const shares = skadisCompartmentShares(shape);
+  const note = shares && plan
+    ? t("skadis.compartmentsSized", { count: plan.compartments, widths: plan.compartmentWidths.map((each) => formatInspectorLengthNumber(each, workspace)).join(" / "), total: formatInspectorLength(plan.compartmentWidths.reduce((sum, each) => sum + each, 0), workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
+    : undefined;
+  const hint = countX + countZ === 0 || shares
     ? t("skadis.dividersHint")
     : plan
       ? t("skadis.dividersCount", { count: plan.compartments, width: formatInspectorLengthNumber(plan.compartmentWidth, workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
       : t("skadis.dividersNoRoom");
   const rows: ShapePropertyConfig[] = [
-    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined }) },
-    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
+    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined }) },
+    {
+      type: "text",
+      id: "skadisCompartmentWidths",
+      label: t("prop.skadisCompartmentWidths"),
+      value: shares?.join(" ") ?? "",
+      maxLength: 240,
+      hint: t("skadis.compartmentWidthsHint"),
+      // A text that is no widths yet, as while typing the first number, leaves the box as it is; an empty field spaces
+      // the dividers evenly.
+      onChange: (value) => {
+        const widths = normalizeSkadisCompartmentWidths(value);
+        if (widths || !value.trim()) onUpdate(skadisCompartmentWidthsPatch(widths || undefined));
+      },
+    },
+    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
   ];
   if (countX + countZ === 0) return rows;
   const floor = normalizeSkadisFloor(shape.skadisFloor, "bin");
