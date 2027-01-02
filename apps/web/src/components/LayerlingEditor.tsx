@@ -11282,7 +11282,7 @@ export function LayerlingEditor({
     } catch (error) {
       if (runAbort.signal.aborted) {
         if (noticeRef.current === t("status.computing")) dismissNotice();
-        return { ok: false as const, reason: "cancelled" as const, message: t("common.cancel") };
+        return { ok: false as const, reason: "cancelled" as const, message: "Matching threads was cancelled" };
       }
       if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyViewStateRef.current) {
         if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
@@ -11301,7 +11301,7 @@ export function LayerlingEditor({
     if (runAbort.signal.aborted || geometryAbortRef.current?.signal.aborted || historyViewStateRef.current) {
       if (historyViewStateRef.current) setNotice(t("status.historyViewBlocksEdits"), true);
       else if (noticeRef.current === t("status.computing")) dismissNotice();
-      return { ok: false as const, reason: "cancelled" as const, message: t(historyViewStateRef.current ? "status.historyViewBlocksEdits" : runAbort.signal.aborted ? "common.cancel" : "status.groupChanged") };
+      return { ok: false as const, reason: "cancelled" as const, message: historyViewStateRef.current ? t("status.historyViewBlocksEdits") : runAbort.signal.aborted ? "Matching threads was cancelled" : t("status.groupChanged") };
     }
     if (
       projectInfoRef.current.projectId !== sourceProjectId ||
