@@ -24595,6 +24595,7 @@ export function LayerlingEditor({
       // Several layers are made one after the other on the same body, each on the faces it takes (see surfaceTextureLayersToMake).
       let positions: Float64Array = await wholeOnThePage(() => surfaceTextureInputAsync(source));
       for (const layer of surfaceTextureLayersToMake(used, usedLayers)) {
+        if (gone()) return dropped();
         // The architectural parts glued onto the body keep the pattern away from under them (archPartWall.ts).
         const made = await textureSurfaceOffThread(positions, withArchPartRegions(layer, current, shapesRef.current, positions));
         outcomes.push(made);
