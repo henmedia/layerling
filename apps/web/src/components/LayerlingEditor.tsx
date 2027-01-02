@@ -32119,7 +32119,8 @@ export function LayerlingEditor({
           layerSettings = (target.surfaceTextureLayers ?? []).map((layer) => ({ ...surfaceTextureToChange(layer), masks }));
         }
         if (params.brickLoose === true && settings.pattern !== "bricks") throw new Error(`brickLoose is for the pattern bricks, not for ${settings.pattern}`);
-        if (Array.isArray(params.layers) && params.layers.some((layer: { brickLoose?: unknown }) => layer.brickLoose === true)) throw new Error("brickLoose needs the bricks to be the only layer");
+        if (Array.isArray(params.layers) && params.layers.some((layer: { brickLoose?: unknown }) => layer.brickLoose === true || layer.brickLoose === "true")) throw new Error("brickLoose needs the bricks to be the only layer");
+        if (Array.isArray(params.layers) && params.layers.some((layer: { tuftButtonPart?: unknown }) => layer.tuftButtonPart === true || layer.tuftButtonPart === "true")) throw new Error("tuftButtonPart needs the tufting to be the only layer");
         if (params.tuftButtonPart === true) {
           if (settings.pattern !== "tufted") throw new Error(`tuftButtonPart is for the pattern tufted, not for ${settings.pattern}`);
           if (!settings.patternPart) throw new Error("tuftButtonPart needs patternPart true");
