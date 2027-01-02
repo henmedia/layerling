@@ -200,16 +200,39 @@ describe("exact bodies of the grating platform, the entry stairs and the caged l
         expect(pulleyShellPlanOf([{ enclosure: part }]), kind).toEqual({ kind: "refuse" });
         return;
       }
+      // Measure CPU time against a fixed OCCT kernel reference in the same run so parallel worker load
+      // and slower CI runners do not cause false failures, while a stall in shellSolid still fails.
+      const cpuMsOf = (fn: () => void) => {
+        const before = process.cpuUsage();
+        fn();
+        const used = process.cpuUsage(before);
+        return (used.user + used.system) / 1000;
+      };
+      const refCpuMs = cpuMsOf(() => {
+        const refMark = cad.checkpoint();
+        try {
+          for (let i = 0; i < 40; i += 1) {
+            const block = cad.makeBox(20, 20, 20);
+            const bore = cad.translate(cad.makeCylinder(4, 24), 10, -2, 10);
+            cad.cut(block, bore);
+          }
+        } finally {
+          cad.releaseSince(refMark);
+        }
+      });
       const t0 = performance.now();
       let hollow = "refused";
-      try {
-        hollow = cadHasSolidBody(cad, shellSolid(cad, solid, 0.2, "top")) ? "hollowed" : "no body";
-      } catch (error) {
-        hollow = `refused: ${error instanceof Error ? error.message : String(error)}`;
-      }
+      const hollowCpuMs = cpuMsOf(() => {
+        try {
+          hollow = cadHasSolidBody(cad, shellSolid(cad, solid, 0.2, "top")) ? "hollowed" : "no body";
+        } catch (error) {
+          hollow = `refused: ${error instanceof Error ? error.message : String(error)}`;
+        }
+      });
       const ms = Math.round(performance.now() - t0);
-      note(`${kind} hollow: ${hollow} (${ms} ms)`);
-      expect(ms, kind).toBeLessThan(6000);
+      const ratio = hollowCpuMs / Math.max(refCpuMs, 1);
+      note(`${kind} hollow: ${hollow} (${ms} ms wall, ${Math.round(hollowCpuMs)} ms cpu, ref ${Math.round(refCpuMs)} ms cpu, ratio ${ratio.toFixed(2)})`);
+      expect(ratio, `${kind} hollow cpu ratio (${Math.round(hollowCpuMs)} ms / ${Math.round(refCpuMs)} ms)`).toBeLessThan(20);
     } finally {
       cad.releaseSince(mark);
     }
