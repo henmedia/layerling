@@ -31,12 +31,12 @@
       "3dprint": {
         "title": "Guida stampa 3D e tolleranze",
         "meta": "1 pagina · Guida pratica",
-        "desc": "Giochi integrati per filetti, cerniere, code di rondine, cuscinetti e magneti, più sbalzi e controllo stampa."
+        "desc": "Giochi integrati per filetti, cerniere, code di rondine, cuscinetti e magneti, più sporgenze e controllo stampa."
       },
       "sketch": {
         "title": "Guida rapida modalità schizzo",
         "meta": "2 pagine · 2D a 3D",
-        "desc": "Strumenti di disegno, curve di Bézier, linee guida, immagine di riferimento, SVG e scorciatoie."
+        "desc": "Strumenti di disegno, curve di Bézier, linee di costruzione, immagine di riferimento, SVG e scorciatoie."
       },
       "quickstart": {
         "title": "Avvio rapido e didattica",
@@ -84,7 +84,7 @@
   },
   "3dprint": {
     "title": "Guida stampa 3D e tolleranze",
-    "subtitle": "Giochi integrati per filetti, cerniere, code di rondine, cuscinetti e magneti, più sbalzi e controllo stampa.",
+    "subtitle": "Giochi integrati per filetti, cerniere, code di rondine, cuscinetti e magneti, più sporgenze e controllo stampa.",
     "badge": "Stampa 3D",
     "clearancesTitle": "Giochi e tolleranze integrati",
     "colPart": "Funzione / parte",
@@ -98,7 +98,7 @@
       "dovetail": "Aggiunto su ogni lato in modalità Foro affinché la controparte scorra bene.",
       "gridfinity": "Gioco standard 0,25 mm su griglia 42 mm; parete predefinita 0,95 mm.",
       "magnet": "Aggiunge 0,2 mm di profondità e 1 mm di pozzetto colla; regola il gioco a piacere.",
-      "overhang": "Le facce più ripide di questo angolo vengono segnalate in Controllo stampa."
+      "overhang": "Le facce più ripide di questo angolo vengono segnalate in Controlla la stampa."
     },
     "rulesTitle": "Regole pratiche per stampa FDM",
     "rules": [
@@ -108,7 +108,7 @@
       ],
       [
         "Appoggia piano e sul piatto",
-        "Premi D per appoggiare parti sospese, oppure Appoggia su faccia per la base più ampia."
+        "Premi D per appoggiare parti sospese, oppure Appoggia una faccia sul piano per la base più ampia."
       ],
       [
         "Pezzi inclinati: nervatura di supporto",
@@ -116,24 +116,24 @@
       ],
       [
         "Controlla prima dello slicer",
-        "Usa Controlla gioco, Controllo stampa e Analisi stampa strato per strato."
+        "Usa Controlla il gioco, Controlla la stampa e Analisi di stampa strato per strato."
       ]
     ],
     "checksTitle": "Strumenti di controllo integrati"
   },
   "sketch": {
     "title": "Guida rapida modalità schizzo",
-    "subtitle": "Strumenti di disegno, curve di Bézier, linee guida, immagine di riferimento, SVG e scorciatoie.",
+    "subtitle": "Strumenti di disegno, curve di Bézier, linee di costruzione, immagine di riferimento, SVG e scorciatoie.",
     "badge": "2D a 3D",
     "workflowTitle": "Dallo schizzo 2D al solido 3D",
     "workflow": [
       [
         "1. Avvia uno schizzo",
-        "Scegli Estrudi, Rivoluzione o Sweep, oppure Schizzo da faccia su una faccia piana."
+        "Scegli Estrudi schizzo, Ruota schizzo o Estrusione lungo un percorso, oppure Schizzo da faccia su una faccia piana."
       ],
       [
         "2. Disegna e rifinisci",
-        "Linea, Arco, Curva di Bézier, Curva morbida o forme. Linea guida (6) e dal centro (7)."
+        "Linea, Arco, Curva di Bézier, Curva uniforme o forme. Linea di costruzione (6) e dal centro (7)."
       ],
       [
         "3. Ricalca o importa",
@@ -159,7 +159,7 @@
     "steps": [
       [
         "1. Posiziona una forma",
-        "Trascina un Parallelepipedo o Cilindro sul piatto e imposta i millimetri esatti."
+        "Trascina un Cubo o Cilindro sul piatto e imposta i millimetri esatti."
       ],
       [
         "2. Crea un foro",
@@ -174,8 +174,8 @@
         "Premi Ctrl+G (Raggruppa) per scavare il foro. Doppio clic per modificare in seguito."
       ],
       [
-        "5. Smussa o aggiungi testo",
-        "Premi B (Raccordo) o Maiusc+B (Smusso), oppure aggiungi Testo in rilievo o inciso."
+        "5. Arrotonda o aggiungi testo",
+        "Premi B (Arrotonda) o Maiusc+B (Smusso), oppure aggiungi Testo in rilievo o inciso."
       ],
       [
         "6. Esporta per la stampa",
@@ -198,7 +198,7 @@
       ],
       [
         "Sicurezza integrata",
-        "Backup automatici durante il lavoro e Controllo stampa prima dell’esportazione."
+        "Backup automatici durante il lavoro e Controlla la stampa prima dell’esportazione."
       ]
     ],
     "keysTitle": "Le 12 scorciatoie principali",

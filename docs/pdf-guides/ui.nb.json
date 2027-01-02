@@ -36,7 +36,7 @@
       "sketch": {
         "title": "Hurtigguide for skissemodus",
         "meta": "2 sider · 2D til 3D",
-        "desc": "Tegneverktøy, Bézier-håndtak, hjelpelinjer, referansebilde, SVG-import og skissesnarveier."
+        "desc": "Tegneverktøy, Bézier-håndtak, konstruksjonslinjer, referansebilde, SVG-import og skissesnarveier."
       },
       "quickstart": {
         "title": "Hurtigstart & klasseromsguide",
@@ -104,8 +104,8 @@
     },
     "rules": [
       [
-        "Vannrette hull: dråpehull",
-        "Runde vannrette hull siger i toppen. Bruk Dråpehull (45°-tak) uten støtte."
+        "Vannrette hull: dråpeformet hull",
+        "Runde vannrette hull siger i toppen. Bruk Dråpeformet hull (45°-tak) uten støtte."
       ],
       [
         "Legg flatt & på platen",
@@ -117,13 +117,13 @@
       ],
       [
         "Sjekk før slicing",
-        "Bruk Sjekk klaring, Utskriftskontroll og Utskriftsanalyse lag for lag."
+        "Bruk Kontroller klaring, Utskriftskontroll og Utskriftsanalyse lag for lag."
       ]
     ]
   },
   "sketch": {
     "title": "Hurtigguide for skissemodus",
-    "subtitle": "Tegneverktøy, Bézier-håndtak, hjelpelinjer, referansebilde, SVG-import og skissesnarveier.",
+    "subtitle": "Tegneverktøy, Bézier-håndtak, konstruksjonslinjer, referansebilde, SVG-import og skissesnarveier.",
     "badge": "2D → 3D",
     "workflowTitle": "Fra 2D-skisse til 3D-kropp",
     "toolsTitle": "Skisseverktøy",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Start en skisse",
-        "Velg Ekstrudér, Rotér eller Sveip, eller klikk Skisse fra flate på en plan flate."
+        "Velg Ekstruder skisse, Roter skisse eller Sveip skisse, eller klikk Skisse fra flate på en plan flate."
       ],
       [
         "2. Tegn & finjuster",
-        "Linje, Bue, Bézier-kurve, Myk kurve eller skisseformer. Hjelpelinje (6) og fra midten (7)."
+        "Linje, Bue, Bézier-kurve, Jevn kurve eller skisseformer. Konstruksjonslinje (6) og fra midten (7)."
       ],
       [
         "3. Tegn av eller SVG",
@@ -174,8 +174,8 @@
         "Merk begge, trykk L (Juster) og klikk på midtpunktene."
       ],
       [
-        "4. Gruppér til én kropp",
-        "Trykk Ctrl+G (Gruppér) for å skjære ut hullet. Dobbeltklikk for å redigere senere."
+        "4. Grupper til én kropp",
+        "Trykk Ctrl+G (Grupper) for å skjære ut hullet. Dobbeltklikk for å redigere senere."
       ],
       [
         "5. Rund kanter eller legg til tekst",

@@ -104,12 +104,12 @@
     },
     "rules": [
       [
-        "Vaakareiät: pisarareikä",
-        "Pyöreä vaakareikä painuu ylhäältä. Käytä Pisarareikää (45° katto) ilman tukia."
+        "Vaakareiät: pisaranmuotoinen reikä",
+        "Pyöreä vaakareikä painuu ylhäältä. Käytä Pisaranmuotoista reikää (45° katto) ilman tukia."
       ],
       [
         "Tasaiselle pinnalle & levylle",
-        "Paina D laskeaksesi ilmassa olevat osat levylle tai käytä Aseta pinnalle."
+        "Paina D laskeaksesi ilmassa olevat osat levylle tai käytä Aseta pinnalleen."
       ],
       [
         "Kaltevat osat: tukiripa",
@@ -117,7 +117,7 @@
       ],
       [
         "Tarkista ennen viipalointia",
-        "Käytä Tarkista välys, Tulostustarkistus ja Tulostusanalyysi kerros kerrokselta."
+        "Käytä Tarkista väljyys, Tulostustarkistus ja Tulostusanalyysi kerros kerrokselta."
       ]
     ]
   },
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Aloita luonnos",
-        "Valitse Pursota, Pyöräytä tai Pyyhkäise, tai napsauta Luonnos pinnasta tasaisella pinnalla."
+        "Valitse Pursota luonnos, Pyöräytä luonnos tai Pyyhkäise luonnos, tai napsauta Luonnos pinnasta tasaisella pinnalla."
       ],
       [
         "2. Piirrä & tarkenna",
-        "Viiva, Kaari, Bézier-käyrä, Pehmeä käyrä tai valmiit muodot. Apuviiva (6) ja keskeltä (7)."
+        "Viiva, Kaari, Bézier-käyrä, Tasainen käyrä tai valmiit muodot. Apuviiva (6) ja keskeltä (7)."
       ],
       [
         "3. Jäljennä tai tuo SVG",

@@ -31,17 +31,17 @@
       "3dprint": {
         "title": "Guia de impressão 3D e folgas",
         "meta": "1 página · Guia prático",
-        "desc": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímãs."
+        "desc": "Folgas integradas para roscas, dobradiças, rabos de andorinha, rolamentos e ímãs."
       },
       "sketch": {
         "title": "Guia rápido do modo esboço",
         "meta": "2 páginas · 2D para 3D",
-        "desc": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem de fundo, SVG e atalhos."
+        "desc": "Ferramentas de desenho, curvas de Bézier, linhas de construção, imagem de fundo, SVG e atalhos."
       },
       "quickstart": {
         "title": "Início rápido e sala de aula",
         "meta": "1 página · Primeira peça em 10 min",
-        "desc": "Passo a passo para iniciantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples."
+        "desc": "Passo a passo para iniciantes e escolas: formas, buracos, agrupar, alinhar, STL/3MF e Modo simplificado."
       },
       "hardware": {
         "title": "Referência de peças e normas",
@@ -84,7 +84,7 @@
   },
   "3dprint": {
     "title": "Guia de impressão 3D e folgas",
-    "subtitle": "Folgas integradas para roscas, dobradiças, caudas de andorinha, rolamentos e ímãs.",
+    "subtitle": "Folgas integradas para roscas, dobradiças, rabos de andorinha, rolamentos e ímãs.",
     "badge": "Guia prático",
     "clearancesTitle": "Folgas e tolerâncias integradas",
     "colPart": "Recurso / peça",
@@ -97,22 +97,22 @@
       "thread": "Folga XY entre rosca externa e interna. 0,25 mm para ajuste firme, 0,5 mm em impressoras mais antigas.",
       "hinge": "Folga ao redor do pino em dobradiças impressas em uma peça. 0,4 mm solta bem em FDM.",
       "bearing": "Folga radial entre anéis do rolamento impresso. Aumente um pouco se grudarem.",
-      "dovetail": "Somada em cada lado ao virar Furo para o encaixe deslizar bem.",
+      "dovetail": "Somada em cada lado ao virar Buraco para o encaixe deslizar bem.",
       "gridfinity": "Folga padrão de 0,25 mm na grade de 42 mm; parede padrão de 0,95 mm.",
       "magnet": "Adiciona 0,2 mm de profundidade e 1 mm de poço de cola; ajuste a folga conforme o encaixe.",
-      "overhang": "Faces mais inclinadas que este ângulo são destacadas na Verificação de impressão."
+      "overhang": "Faces mais inclinadas que este ângulo são destacadas em Verificar impressão."
     },
     "rules": [
       [
         "Furos horizontais: gota",
-        "Um furo redondo horizontal cede no topo. Use o furo em Gota (teto 45°) sem suportes."
+        "Um furo redondo horizontal cede no topo. Use o Furo em gota (teto 45°) sem suportes."
       ],
       [
         "Apoiar plano e na mesa",
-        "Pressione D para baixar peças flutuantes ou use Apoiar em face."
+        "Pressione D para baixar peças flutuantes ou use Deitar sobre a face."
       ],
       [
-        "Peças inclinadas: nervura de apoio",
+        "Peças inclinadas: nervura de suporte",
         "A 45°, uma fina aleta removível estabiliza a peça sem suportes completos."
       ],
       [
@@ -123,7 +123,7 @@
   },
   "sketch": {
     "title": "Guia rápido do modo esboço",
-    "subtitle": "Ferramentas de desenho, curvas Bézier, linhas auxiliares, imagem de fundo, SVG e atalhos.",
+    "subtitle": "Ferramentas de desenho, curvas de Bézier, linhas de construção, imagem de fundo, SVG e atalhos.",
     "badge": "2D → 3D",
     "workflowTitle": "Do esboço 2D ao sólido 3D",
     "toolsTitle": "Ferramentas de esboço",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Iniciar um esboço",
-        "Escolha Extrudar, Revolução ou Varredura, ou clique em Esboço a partir de face."
+        "Escolha Extrusão do esboço, Revolução do esboço ou Varredura do esboço, ou clique em Esboço a partir da face."
       ],
       [
         "2. Desenhar e ajustar",
-        "Linha, Arco, Curva Bézier, Curva suave ou formas prontas. Linha auxiliar (6) e do centro (7)."
+        "Linha, Arco, Curva de Bézier, Curva suave ou formas prontas. Linha de construção (6) e do centro (7)."
       ],
       [
         "3. Contornar ou importar SVG",
@@ -153,7 +153,7 @@
   },
   "quickstart": {
     "title": "Início rápido e sala de aula",
-    "subtitle": "Passo a passo para iniciantes e escolas: formas, furos, agrupar, alinhar, STL/3MF e Modo simples.",
+    "subtitle": "Passo a passo para iniciantes e escolas: formas, buracos, agrupar, alinhar, STL/3MF e Modo simplificado.",
     "badge": "Primeira peça em 10 min",
     "stepsTitle": "Primeira peça em 6 passos",
     "classroomTitle": "Bom saber para escolas e iniciantes",
@@ -166,8 +166,8 @@
         "Arraste uma Caixa ou Cilindro para a mesa e digite os milímetros exatos."
       ],
       [
-        "2. Fazer um furo",
-        "Adicione outra forma, pressione H (Furo) e posicione onde deseja cortar."
+        "2. Fazer um buraco",
+        "Adicione outra forma, pressione H (Buraco) e posicione onde deseja cortar."
       ],
       [
         "3. Alinhar com precisão",
@@ -175,11 +175,11 @@
       ],
       [
         "4. Agrupar em um sólido",
-        "Pressione Ctrl+G (Agrupar) para cortar o furo. Clique duas vezes para editar depois."
+        "Pressione Ctrl+G (Grupo de união) para cortar o buraco. Clique duas vezes para editar depois."
       ],
       [
         "5. Arredondar ou pôr texto",
-        "Pressione B (Arredondar) ou Shift+B (Chanfro), ou adicione Texto da biblioteca."
+        "Pressione B (Arredondamento) ou Shift+B (Chanfro), ou adicione Texto da biblioteca."
       ],
       [
         "6. Exportar para impressão 3D",
@@ -192,7 +192,7 @@
         "Projetos ficam no navegador ou em arquivo .lyl — nada vai para a nuvem."
       ],
       [
-        "Modo simples para alunos",
+        "Modo simplificado para alunos",
         "Em Configurações → Aparência: lista curta de formas, botões grandes e tela inicial limpa."
       ],
       [
@@ -201,7 +201,7 @@
       ],
       [
         "Segurança integrada",
-        "Backups automáticos enquanto trabalha e Verificação de impressão antes de exportar."
+        "Backups automáticos enquanto trabalha e Verificar impressão antes de exportar."
       ]
     ]
   },

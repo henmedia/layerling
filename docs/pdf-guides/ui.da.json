@@ -36,7 +36,7 @@
       "sketch": {
         "title": "Hurtigguide til skitsetilstand",
         "meta": "2 sider · 2D til 3D",
-        "desc": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje."
+        "desc": "Tegneværktøjer, Bézier-håndtag, konstruktionslinjer, referencebillede, SVG-import og skitsegenveje."
       },
       "quickstart": {
         "title": "Hurtigstart & klasseværelsesguide",
@@ -100,7 +100,7 @@
       "dovetail": "Tillægges på alle sider som Hul, så modstykket glider let.",
       "gridfinity": "Standard 0,25 mm spillerum på 42 mm gitter; væg starter ved 0,95 mm.",
       "magnet": "Tilføjer 0,2 mm dybde og 1 mm limbrønd; justér spillerum efter pasform.",
-      "overhang": "Flader stejlere end denne vinkel markeres i Printkontrol og Udhæng."
+      "overhang": "Flader stejlere end denne vinkel markeres i Tjek print og Overhæng."
     },
     "rules": [
       [
@@ -117,13 +117,13 @@
       ],
       [
         "Tjek før slicing",
-        "Brug Tjek spillerum, Printkontrol og Printanalyse lag for lag."
+        "Brug Tjek spillerum, Tjek print og Printanalyse lag for lag."
       ]
     ]
   },
   "sketch": {
     "title": "Hurtigguide til skitsetilstand",
-    "subtitle": "Tegneværktøjer, Bézier-håndtag, hjælpelinjer, referencebillede, SVG-import og skitsegenveje.",
+    "subtitle": "Tegneværktøjer, Bézier-håndtag, konstruktionslinjer, referencebillede, SVG-import og skitsegenveje.",
     "badge": "2D → 3D",
     "workflowTitle": "Fra 2D-skitse til 3D-emne",
     "toolsTitle": "Skitseværktøjer",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Start en skitse",
-        "Vælg Ekstrudér, Rotér eller Fej, eller klik Skitse fra flade på en plan flade."
+        "Vælg Ekstrudér, Revolvér eller Sweep-skitse, eller klik Skitse fra flade på en plan flade."
       ],
       [
         "2. Tegn & tilpas",
-        "Linje, Bue, Bézier-kurve, Blød kurve eller skitseformer. Hjælpelinje (6) og fra midten (7)."
+        "Linje, Bue, Bézier-kurve, Glat kurve eller skitseformer. Konstruktionslinje (6) og fra midten (7)."
       ],
       [
         "3. Tegn efter eller SVG",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Rund kanter eller tilføj tekst",
-        "Tryk B (Afrunding) eller Shift+B (Fas), eller tilføj Tekst."
+        "Tryk B (Rund) eller Shift+B (Fas), eller tilføj Tekst."
       ],
       [
         "6. Eksportér til 3D-print",
@@ -201,7 +201,7 @@
       ],
       [
         "Indbygget sikkerhed",
-        "Automatiske sikkerhedskopier og Printkontrol inden eksport."
+        "Automatiske sikkerhedskopier og Tjek print inden eksport."
       ]
     ]
   },

@@ -31,7 +31,7 @@
       "3dprint": {
         "title": "3B Baskı ve Boşluk Kılavuzu",
         "meta": "1 sayfa · Pratik kılavuz",
-        "desc": "Dişler, menteşeler, kırlangıç geçmeler, rulmanlar ve mıknatıslar için yerleşik toleranslar."
+        "desc": "Dişler, menteşeler, kırlangıç kuyrukları, rulmanlar ve mıknatıslar için yerleşik toleranslar."
       },
       "sketch": {
         "title": "Eskiz Modu Hızlı Kılavuz",
@@ -84,7 +84,7 @@
   },
   "3dprint": {
     "title": "3B Baskı ve Boşluk Kılavuzu",
-    "subtitle": "Dişler, menteşeler, kırlangıç geçmeler, rulmanlar ve mıknatıslar için yerleşik toleranslar.",
+    "subtitle": "Dişler, menteşeler, kırlangıç kuyrukları, rulmanlar ve mıknatıslar için yerleşik toleranslar.",
     "badge": "Pratik kılavuz",
     "clearancesTitle": "Yerleşik boşluklar ve toleranslar",
     "colPart": "Özellik / parça",
@@ -108,12 +108,12 @@
         "Yuvarlak yatay delik üstte sarkar. Desteksiz baskı için Damla delik (45° tepe) kullanın."
       ],
       [
-        "Yüzeye yatır & tablaya indir",
-        "Havada kalan parçaları D ile indirin veya Yüzeye yatır ile en geniş yüzeyi alta alın."
+        "Yüzey üstüne yatır & tablaya indir",
+        "Havada kalan parçaları D ile indirin veya Yüzey üstüne yatır ile en geniş yüzeyi alta alın."
       ],
       [
-        "Eğik parçalar: destek kaburgası",
-        "45° baskıda tam destek yerine ince kırılabilir Destek kaburgası çoğu zaman yeterlidir."
+        "Eğik parçalar: destek nervürü",
+        "45° baskıda tam destek yerine ince kırılabilir Destek nervürü çoğu zaman yeterlidir."
       ],
       [
         "Dilimlemeden önce kontrol et",
@@ -135,7 +135,7 @@
     "workflow": [
       [
         "1. Eskiz başlat",
-        "Ekstrüzyon, Döndürme veya Süpürme seçin ya da düz bir yüzde Yüzeyden eskiz’e tıklayın."
+        "Eskizi uzat, Eskizi döndür veya Süpürme eskizi seçin ya da düz bir yüzde Yüzeyden eskiz’e tıklayın."
       ],
       [
         "2. Çiz ve düzenle",
@@ -179,7 +179,7 @@
       ],
       [
         "5. Kenar yuvarla veya yazı ekle",
-        "B (Yuvarlatma) veya Shift+B (Pah) kullanın ya da kitaplıktan Metin ekleyin."
+        "B (Yuvarlat) veya Shift+B (Pah kır) kullanın ya da kitaplıktan Metin ekleyin."
       ],
       [
         "6. 3B baskı için dışa aktar",

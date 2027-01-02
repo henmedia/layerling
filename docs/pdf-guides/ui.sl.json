@@ -36,7 +36,7 @@
       "sketch": {
         "title": "Hitri vodnik načina skice",
         "meta": "2 strani · 2D v 3D",
-        "desc": "Orodja za risanje, Bézierjeve ročice, pomožne črte, predloga, uvoz SVG in bližnjice."
+        "desc": "Orodja za risanje, Bézierove ročice, konstrukcijske črte, predloga, uvoz SVG in bližnjice."
       },
       "quickstart": {
         "title": "Hitri začetek in šolski vodnik",
@@ -100,12 +100,12 @@
       "dovetail": "Doda se na vsaki strani v načinu Luknja, da se protikos gladko vstavi.",
       "gridfinity": "Privzeta zračnost 0,25 mm na 42 mm mreži; privzeta stena 0,95 mm.",
       "magnet": "Doda 0,2 mm globine in 1 mm vdolbine za lepilo; zračnost prilagodi glede na vgradnjo.",
-      "overhang": "Ploskve, strmejše od tega kota, označi Preverjanje tiska."
+      "overhang": "Ploskve, strmejše od tega kota, označi Preveri tisk."
     },
     "rules": [
       [
-        "Vodoravne luknje: kapljica",
-        "Okrogla vodoravna luknja se zgoraj posede. Uporabi Kapljičasto luknjo (45° vrh) brez podpor."
+        "Vodoravne luknje: solzasta luknja",
+        "Okrogla vodoravna luknja se zgoraj posede. Uporabi Solzasto luknjo (45° vrh) brez podpor."
       ],
       [
         "Položi ravno in na ploščo",
@@ -117,13 +117,13 @@
       ],
       [
         "Preveri pred rezanjem",
-        "Zaženi Preveri zračnost, Preverjanje tiska in Analiza tiska sloj za slojem."
+        "Zaženi Preveri zračnost, Preveri tisk in Analiza tiska sloj za slojem."
       ]
     ]
   },
   "sketch": {
     "title": "Hitri vodnik načina skice",
-    "subtitle": "Orodja za risanje, Bézierjeve ročice, pomožne črte, predloga, uvoz SVG in bližnjice.",
+    "subtitle": "Orodja za risanje, Bézierove ročice, konstrukcijske črte, predloga, uvoz SVG in bližnjice.",
     "badge": "2D → 3D",
     "workflowTitle": "Od 2D-skice do 3D-telesa",
     "toolsTitle": "Orodja za skico",
@@ -135,11 +135,11 @@
     "workflow": [
       [
         "1. Začni skico",
-        "Izberi Izvleci, Zavrti ali Povleci po poti, ali klikni Skica s ploskve."
+        "Izberi Iztisni skico, Zavrti skico ali Skica vzdolž poti, ali klikni Skica iz ploskve."
       ],
       [
         "2. Riši in uredi",
-        "Črta, Lok, Bézierjeva krivulja, Gladka krivulja ali oblike. Pomožna črta (6) in iz sredine (7)."
+        "Daljica, Lok, Bézierova krivulja, Gladka krivulja ali oblike. Konstrukcijska črta (6) in iz sredine (7)."
       ],
       [
         "3. Preriši ali uvozi SVG",
@@ -147,7 +147,7 @@
       ],
       [
         "4. Ustvari in uredi kadarkoli",
-        "Dokončaj skico ustvari 3D-telo. Dvoklik na telo skico znova odpre."
+        "Zaključi skico ustvari 3D-telo. Dvoklik na telo skico znova odpre."
       ]
     ]
   },
@@ -175,7 +175,7 @@
       ],
       [
         "4. Združi v eno telo",
-        "Pritisni Ctrl+G (Združi) za izrez luknje. Dvoklik skupino kasneje odpre."
+        "Pritisni Ctrl+G (Združi v skupino) za izrez luknje. Dvoklik skupino kasneje odpre."
       ],
       [
         "5. Zaokroži ali dodaj besedilo",
@@ -201,7 +201,7 @@
       ],
       [
         "Vgrajene varovalke",
-        "Samodejne varnostne kopije med delom in Preverjanje tiska pred izvozom."
+        "Samodejne varnostne kopije med delom in Preveri tisk pred izvozom."
       ]
     ]
   },
