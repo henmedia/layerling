@@ -163,6 +163,13 @@ function releaseOwnedHandles(cad: OcctKernel, handles: readonly ShapeHandle[], i
   }
 }
 
+/** Whether a solid is inside out: a point far outside its box then counts as inside. It is valid all the same, and a hole cut into it comes out wrong. */
+function solidInsideOut(cad: OcctKernel, solid: ShapeHandle) {
+  const box = cad.getBoundingBox(solid);
+  const reach = 1 + 2 * (box.xmax - box.xmin + box.ymax - box.ymin + box.zmax - box.zmin);
+  return cad.classifyPoint(solid, { x: box.xmax + reach, y: box.ymax + reach * 0.7, z: box.zmax + reach * 0.4 }, 1e-7) === "in";
+}
+
 /**
  * Applies an affine 3x4 transform to a solid that holds a heavy B-spline wall (such as an offset wall written out at
  * degree 14 with thousands of poles) by transforming the heavy B-spline's control points directly — NURBS surfaces are
@@ -186,6 +193,8 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
     || typeof cad.uvBounds !== "function"
     || typeof cad.surfaceNormal !== "function"
     || typeof cad.reverseShape !== "function"
+    || typeof cad.classifyPoint !== "function"
+    || typeof cad.getBoundingBox !== "function"
     || typeof cad.isValid !== "function"
   ) {
     return null;
@@ -303,6 +312,12 @@ function generalTransformPreservingHeavyWalls(cad: OcctKernel, shape: ShapeHandl
     result = cad.sewAndSolidify(outFaces, 1e-4);
     if (!cad.isSolid(result) || !cad.isValid(result) || cad.subShapeCount(result, "face") !== faces.length) {
       return null;
+    }
+    // Mirrored, generalTransform turns some of the light faces over and others not, and the sewn solid follows the first.
+    if (solidInsideOut(cad, result) && !solidInsideOut(cad, target)) {
+      const turned = own(result);
+      result = null;
+      result = cad.reverseShape(turned);
     }
     if (wrappedInCompound) {
       const solid = own(result);
