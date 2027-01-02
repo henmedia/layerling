@@ -1,9 +1,10 @@
-// @vitest-environment jsdom
+// The tests of toolCards.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts and set the jsdom environment.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
 import {
   GUIDE_LANGUAGES, loadMessages, readChapters, renderBlocks, renderCard, sectionCards, sectionLeads, sectionTableRows, sectionTexts, sentencesOf,
   TOOL_CARD_LENGTH, toolCards, toolCardText, toolPictureName,
@@ -23,7 +24,28 @@ import { VIEW_BAR_BUTTONS } from "@/lib/viewBarHidden";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const it = itOfPart([1, 14, 21, 28]);
+
 const root = process.cwd();
+const chaptersCache = new Map<string, ReturnType<typeof readChapters>>();
+const messagesCache = new Map<string, ReturnType<typeof loadMessages>>();
+const cachedChapters = (language: string) => {
+  let pending = chaptersCache.get(language);
+  if (!pending) {
+    pending = readChapters(language);
+    chaptersCache.set(language, pending);
+  }
+  return pending;
+};
+const cachedMessages = (language: string) => {
+  let pending = messagesCache.get(language);
+  if (!pending) {
+    pending = loadMessages(language);
+    messagesCache.set(language, pending);
+  }
+  return pending;
+};
+
 /** 3D ribbon tools that say all with their name. */
 const RIBBON_WITHOUT_CARD = new Set([
   "attachments", "cat-view", "center", "copy", "delete", "duplicate", "export", "import", "outliner", "paste", "redo", "shapes-panel",
@@ -117,33 +139,34 @@ describe("the table of help cards", () => {
     }
   });
 
-  it("finds the words of every tool in every language", async () => {
-    const english = await readChapters("en");
-    for (const language of Object.keys(GUIDE_LANGUAGES)) {
-      const [chapters, messages] = await Promise.all([readChapters(language), loadMessages(language)]);
-      const cards = toolCards({ cards: TOOL_CARDS, chapters, english, messages, language, imageSrc: () => null, imageSize: () => null });
-      expect(Object.keys(cards).sort(), language).toEqual(Object.keys(TOOL_CARDS).sort());
-      for (const [id, card] of Object.entries(cards) as [string, { t: string; u: string }][]) {
-        expect(card.t.length, `${language}: ${id}`).toBeGreaterThanOrEqual(3);
-        expect(card.t.length, `${language}: ${id}`).toBeLessThanOrEqual(TOOL_CARD_LENGTH * 2 + 60);
-        expect(card.t, `${language}: ${id}`).not.toMatch(/\{\{|\]\(|<\w|\*\*/);
-        expect(card.u, `${language}: ${id}`).toContain("#");
-        expect(card.t, `${language}: ${id}`).not.toMatch(/[?？؟]$/);
-      }
-      // Two headings of the same words (French has both as "Regroupement") still have an address each.
-      expect(cards.bundle.u, language).not.toBe(cards.group.u);
-      // No two card ids share the same text in any language (except the pre-existing 3D chamfer/fillet pair whose opening explains both).
-      const byText = new Map<string, string[]>();
-      for (const [id, card] of Object.entries(cards) as [string, { t: string }][]) {
-        const list = byText.get(card.t) ?? [];
-        list.push(id);
-        byText.set(card.t, list);
-      }
-      const shared = [...byText.entries()]
-        .filter(([, ids]) => ids.length > 1)
-        .filter(([, ids]) => !(ids.length === 2 && ids.includes("chamfer") && ids.includes("fillet")));
-      expect(shared, `${language}: duplicate card texts`).toEqual([]);
+  it.each(Object.keys(GUIDE_LANGUAGES))("finds the words of every tool in every language (%s)", async (language) => {
+    const [english, chapters, messages] = await Promise.all([
+      cachedChapters("en"),
+      cachedChapters(language),
+      cachedMessages(language),
+    ]);
+    const cards = toolCards({ cards: TOOL_CARDS, chapters, english, messages, language, imageSrc: () => null, imageSize: () => null });
+    expect(Object.keys(cards).sort(), language).toEqual(Object.keys(TOOL_CARDS).sort());
+    for (const [id, card] of Object.entries(cards) as [string, { t: string; u: string }][]) {
+      expect(card.t.length, `${language}: ${id}`).toBeGreaterThanOrEqual(3);
+      expect(card.t.length, `${language}: ${id}`).toBeLessThanOrEqual(TOOL_CARD_LENGTH * 2 + 60);
+      expect(card.t, `${language}: ${id}`).not.toMatch(/\{\{|\]\(|<\w|\*\*/);
+      expect(card.u, `${language}: ${id}`).toContain("#");
+      expect(card.t, `${language}: ${id}`).not.toMatch(/[?？؟]$/);
     }
+    // Two headings of the same words (French has both as "Regroupement") still have an address each.
+    expect(cards.bundle.u, language).not.toBe(cards.group.u);
+    // No two card ids share the same text in any language (except the pre-existing 3D chamfer/fillet pair whose opening explains both).
+    const byText = new Map<string, string[]>();
+    for (const [id, card] of Object.entries(cards) as [string, { t: string }][]) {
+      const list = byText.get(card.t) ?? [];
+      list.push(id);
+      byText.set(card.t, list);
+    }
+    const shared = [...byText.entries()]
+      .filter(([, ids]) => ids.length > 1)
+      .filter(([, ids]) => !(ids.length === 2 && ids.includes("chamfer") && ids.includes("fillet")));
+    expect(shared, `${language}: duplicate card texts`).toEqual([]);
   }, 30_000);
 
   it("uses only real shape-settings {{ui:...}} keys (or listed cross-references) in all 156 shape library rows across all languages", async () => {
@@ -171,9 +194,10 @@ describe("the table of help cards", () => {
       settingsSource.includes(`'${key}'`) ||
       dynamicPrefixes.some((prefix) => key.startsWith(prefix));
 
-    const messagesEn = await loadMessages("en");
-    const enShapes = (await readChapters("en")).find((c: { number: string }) => c.number === "03")!;
-    const enRows = sectionTableRows(enShapes.body, 1);
+    const shapeChapterBody = (language: string) =>
+      readFileSync(join(root, "docs/guide", language, "03-shapes.md"), "utf8").replace(/^---[\s\S]*?---\r?\n/, "");
+    const messagesEn = await cachedMessages("en");
+    const enRows = sectionTableRows(shapeChapterBody("en"), 1);
     expect(enRows).toHaveLength(156);
     const enRowKeys = enRows.map((row: string[], index: number) => {
       const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
@@ -189,8 +213,7 @@ describe("the table of help cards", () => {
 
     for (const language of Object.keys(GUIDE_LANGUAGES)) {
       if (language === "en") continue;
-      const ch = (await readChapters(language)).find((c: { number: string }) => c.number === "03")!;
-      const rows = sectionTableRows(ch.body, 1);
+      const rows = sectionTableRows(shapeChapterBody(language), 1);
       expect(rows, `${language}: row count`).toHaveLength(156);
       rows.forEach((row: string[], index: number) => {
         const keys = [...new Set([...row[1].matchAll(/\{\{ui:([\w.]+)\}\}/g)].map((m) => m[1]))].sort();
