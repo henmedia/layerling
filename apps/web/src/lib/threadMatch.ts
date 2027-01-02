@@ -11,6 +11,7 @@ import {
   threadSettings,
   type ThreadSettings,
 } from "@/lib/threadGeometry";
+import { bodyLocked } from "@/lib/shapeLock";
 import { mirrorSign, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import type { MessageKey } from "@/lib/i18n";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -604,11 +605,13 @@ export function planThreadMatch(shapes: readonly WorkplaneShape[]): ThreadMatchP
 
   const pair = validPairs[0];
 
-  // Convention: a locked shape never changes; otherwise first selected stays and second selected changes.
-  if (shapes[0].locked && shapes[1].locked) {
+  // Convention: a locked shape never changes, nor does one whose shape is locked or that holds such a part (Ctrl+Shift+L);
+  // otherwise first selected stays and second selected changes.
+  const secondLocked = bodyLocked(shapes[1]);
+  if (secondLocked && bodyLocked(shapes[0])) {
     return { ok: false, reason: "bothLocked" };
   }
-  const targetIndex: 0 | 1 = shapes[1].locked ? 0 : 1;
+  const targetIndex: 0 | 1 = secondLocked ? 0 : 1;
   const targetThread = pair.ext.topIndex === targetIndex ? pair.ext : pair.int;
   if (targetThread.hasEdgeTreatments) {
     return { ok: false, reason: "threadHasEdgeTreatments" };
