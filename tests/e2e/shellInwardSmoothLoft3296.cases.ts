@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of shellInwardSmoothLoft3296.part1.e2e.ts to part3.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 2, 3]);
 import type { OcctKernel } from "occt-wasm";
 import { shellSolid } from "@/lib/cadShell";
 import { initOffsetSidewaysKernel } from "./helpers/offsetSidewaysHarness";
