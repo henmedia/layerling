@@ -392,7 +392,7 @@ import { nameForNewGroup } from "@/lib/groupName";
 import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
-import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
+import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
 import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
@@ -27805,6 +27805,8 @@ export function LayerlingEditor({
           }
           // Hooks and pegs placed by hand: a text that is no marks is refused, not quietly left to the part.
           if (shape.kind === "skadis" && params.skadisHookMarks !== undefined) shape = { ...shape, skadisHookMarks: skadisHookMarksSetting(params.skadisHookMarks, shape.skadisPart) };
+          // The box's compartment widths are checked the same way, and its dividers across follow them.
+          if (shape.kind === "skadis" && params.skadisCompartmentWidths !== undefined) shape = { ...shape, ...skadisCompartmentWidthsPatch(skadisCompartmentWidthsSetting(params.skadisCompartmentWidths, shape.skadisPart)) };
           if (shape.kind === "cove" && params.coveLand !== undefined) shape = { ...shape, coveLand: mcpCoveLand(params.coveLand, shapeWidth(shape), shape.height) };
           if (shape.kind === "cove" && params.coveRadius !== undefined) shape = { ...shape, coveRadius: mcpCoveRadius(params.coveRadius, shapeWidth(shape), shape.height, shape.coveLand ?? 0) };
           if (typeof params.tubeBoreHole === "boolean" && (shape.kind === "tube" || shape.kind === "ring" || shape.kind === "bentTube" || (shape.kind === "skadis" && shape.skadisPart === "tClipSeat"))) shape = { ...shape, tubeBoreHole: params.tubeBoreHole || undefined };

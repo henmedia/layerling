@@ -48,6 +48,9 @@ const boxes: Options[] = [
   { width: 110, height: 60, skadisHookMarks: "HP-/P-H", skadisNotchFront: true, skadisNotchLeft: true, skadisNotchRight: true, skadisNotchWidth: 24, skadisNotchDepth: 12 },
   { skadisDividersX: 2, skadisDividersZ: 1, skadisNotchFront: true, skadisNotchLeft: true, skadisCornerRadius: 12 },
   { skadisDividersX: 1, skadisDividersZ: 1, skadisDividerInsert: true, skadisDividerThickness: 2.4, skadisDividerHeight: 30, skadisNotchLeft: true, skadisNotchFront: true, skadisNotchDepth: 30 },
+  // Compartments of different widths, each with its own notch (Discussion #3303), fixed and as a loose insert.
+  { width: 150, skadisDividersX: 2, skadisCompartmentWidths: "60 90 30", skadisNotchFront: true, skadisNotchWidth: 40 },
+  { width: 150, skadisDividersX: 2, skadisCompartmentWidths: "30 90 60", skadisDividerInsert: true, skadisNotchFront: true, skadisNotchDepth: 25 },
   { width: 80, skadisLabel: true, skadisLabelThickness: 1.5, skadisDividersX: 3 },
   { holder: 5, skadisWall: 6 },
   { skadisSnapLock: true },

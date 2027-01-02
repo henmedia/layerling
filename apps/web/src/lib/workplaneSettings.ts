@@ -108,6 +108,7 @@ import {
   PORT_PROFILES,
   MAX_T_CLIP_SEAT_WALL,
   T_CLIP_SEAT_THICKNESS,
+  normalizeSkadisCompartmentWidths,
   normalizeSkadisHookMarks,
   normalizeSkadisHookCount,
   ratchetDirectionOf,
@@ -1358,6 +1359,11 @@ export function normalizeShapeCustomizations(value: unknown, fallback: ShapeCust
       }
       entry.skadisDividerThickness = optionalShapeNumber(source.skadisDividerThickness, fallbackEntry?.skadisDividerThickness, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
       entry.skadisDividerHeight = optionalShapeNumber(source.skadisDividerHeight, fallbackEntry?.skadisDividerHeight, MIN_SKADIS_DIVIDER_HEIGHT, MAX_CUSTOM_SHAPE_DIMENSION);
+      // Widths of their own for the compartments (Discussion #3303); a text that is no widths is left out. The dividers
+      // across follow them, and saved widths give way to another number of dividers asked for.
+      const widths = normalizeSkadisCompartmentWidths(source.skadisCompartmentWidths ?? (source.skadisDividersX === undefined ? fallbackEntry?.skadisCompartmentWidths : undefined)) ?? undefined;
+      entry.skadisCompartmentWidths = widths;
+      if (widths) entry.skadisDividersX = widths.split(" ").length - 1;
       // The board's slot chamfer and its split for a print bed (Discussion #2478): 0 is none and not split.
       entry.skadisSlotChamfer = optionalShapeNumber(source.skadisSlotChamfer, fallbackEntry?.skadisSlotChamfer, 0, MAX_SKADIS_SLOT_CHAMFER);
       entry.skadisSplitBed = optionalShapeNumber(source.skadisSplitBed, fallbackEntry?.skadisSplitBed, 0, MAX_SKADIS_SPLIT_BED);

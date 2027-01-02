@@ -5,9 +5,9 @@ import { freeManifold, loadedManifoldRuntime, requestManifoldRuntime } from "@/l
 import type { WorkplaneShape } from "@/types/layerling";
 import { normalizeSkadisBoardPattern, skadisPatternCells, skadisPatternRing, SKADIS_PATTERN_CORNER, SKADIS_PATTERN_MIN_OPENING } from "@/lib/skadisBoardPattern";
 import { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
-import { MAX_SKADIS_FILLET, normalizeSkadisHookMarks, normalizeSkadisHookCount, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
+import { MAX_SKADIS_COMPARTMENT_SHARE, MAX_SKADIS_FILLET, normalizeSkadisCompartmentWidths, normalizeSkadisHookMarks, normalizeSkadisHookCount, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS, MAX_T_CLIP_SEAT_WALL, T_CLIP_SEAT_THICKNESS, SKADIS_SLOT_WIDTH, SKADIS_LIP_THICKNESS, SKADIS_TAB_HEIGHT, SKADIS_TOP_MARGIN } from "@/lib/shapeSettingLimits";
 
-export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, normalizeSkadisHookMarks, normalizeSkadisHookCount, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS } from "@/lib/shapeSettingLimits";
+export { MAX_SKADIS_FILLET, MAX_SKADIS_ROUND, SKADIS_SLOT_WIDTH, normalizeSkadisHookMarks, normalizeSkadisHookCount, normalizeSkadisCompartmentWidths, MAX_SKADIS_HOOK_MARK_ROWS, MAX_SKADIS_HOOK_MARK_COLUMNS } from "@/lib/shapeSettingLimits";
 export { MIN_SKADIS_ARM, MAX_SKADIS_ARM, MIN_SKADIS_ARM_THICKNESS, MAX_SKADIS_ARM_THICKNESS, MAX_SKADIS_TIP, MIN_SKADIS_OPENING, MAX_SKADIS_OPENING, MIN_SKADIS_FORK_GAP, MAX_SKADIS_FORK_GAP, MIN_SKADIS_LABEL, MIN_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL_THICKNESS, MAX_SKADIS_LABEL, MIN_SKADIS_NOTCH_WIDTH, MAX_SKADIS_NOTCH_WIDTH, MIN_SKADIS_NOTCH_DEPTH, MAX_SKADIS_NOTCH_DEPTH, MAX_SKADIS_SLOT_CHAMFER, MAX_SKADIS_SPLIT_BED, MIN_SKADIS_SCREW_SPACING, MAX_SKADIS_SCREW_SPACING, MIN_SKADIS_SCREW_SIZE, MAX_SKADIS_SCREW_SIZE, MAX_SKADIS_DIVIDERS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_HEIGHT } from "@/lib/shapeSettingLimits";
 
 /*
@@ -841,7 +841,7 @@ export type SkadisGeometryOptions = Pick<
  * The bin's label holder and dividers, the bin's and cup's grip notches and hooks in every row, and the board's slot
  * chamfer and split.
  */
-export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisPieceScrews" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
+export type SkadisExtraKey = "tClipSeatCut" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisNotchLeft" | "skadisNotchFront" | "skadisNotchRight" | "skadisNotchWidth" | "skadisNotchDepth" | "skadisSlotChamfer" | "skadisSplitBed" | "skadisOpenEdges" | "skadisRailSlot" | "skadisScrewSpacing" | "skadisScrewSize" | "skadisPieceScrews" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisCompartmentWidths" | "skadisHookEveryRow" | "skadisHookMarks" | "skadisHookCount" | "skadisBoardPattern" | "skadisPatternRib";
 
 /*
  * The parts beside the hook: a bin, a round cup and the pegboard itself, as SKÅPA and Skrädda make
@@ -1942,7 +1942,8 @@ export function skadisHasLabel(options: Pick<SkadisGeometryOptions, "skadisPart"
 /*
  * Grip notches: a U-shaped cut down from the rim with a round bottom, in the middle of the left, front or right wall
  * of a bin or cup, to reach in for paper or small parts. A cut from the top, so it prints without support. The front
- * of a bin with a label holder has none: the pocket is there.
+ * of a bin with a label holder has none: the pocket is there. A bin whose compartments have widths of their own has one
+ * in front of each.
  */
 export const DEFAULT_SKADIS_NOTCH_WIDTH = 20;
 export const DEFAULT_SKADIS_NOTCH_DEPTH = 15;
@@ -1988,7 +1989,21 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
     const sideFrom = plateBack + back + 1;
     const sideTo = front - Math.max(corner, wall) - 1;
     for (const side of ["left", "right"] as const) if (options[side === "left" ? "skadisNotchLeft" : "skadisNotchRight"] === true) add(side, sideTo - sideFrom, (sideFrom + sideTo) / 2);
-    if (options.skadisNotchFront === true && !label) add("front", width - 2 * Math.max(corner, wall) - 2, 0);
+    if (options.skadisNotchFront === true && !label) {
+      const flat = width / 2 - Math.max(corner, wall) - 1;
+      const dividers = skadisCompartmentShares(options) ? skadisDividerPlan(options) : null;
+      if (!dividers) add("front", 2 * flat, 0);
+      // Compartments with widths of their own are boxes side by side (Discussion #3303): each has its own notch, in its
+      // middle, or as near to it as a rounded front corner lets one this wide be; one too narrow for a notch has none.
+      let left = dividers?.x0 ?? 0;
+      for (const each of dividers?.compartmentWidths ?? []) {
+        const from = Math.max(left + 1, -flat);
+        const to = Math.min(left + each - 1, flat);
+        const half = Math.min(normalizeSkadisNotchWidth(options.skadisNotchWidth), to - from) / 2;
+        add("front", to - from, clamp(left + each / 2, from + half, Math.max(from + half, to - half)));
+        left += each + dividers!.thickness;
+      }
+    }
     return notches;
   }
   if (width / 2 - wall < 0.25 || holder / 2 - wall < 0.25) return [];
@@ -2002,6 +2017,7 @@ export function skadisNotches(options: SkadisGeometryOptions): SkadisNotch[] {
 /*
  * The bin's dividers (Discussion #2751): walls on its floor, evenly spaced, as the Hollow tool puts into a hollowed box.
  * "Across" ones stand from the back to the front and part the width, "along" ones from side to side and part the depth.
+ * The across ones stand unevenly where the compartments have widths of their own (Discussion #3303).
  * They follow the bin's inside, its rounded front corners and a label holder's pocket too, and end in its walls. As a
  * loose insert they stand on a thin plate of their own inside a thin wall, 0.25 mm smaller all round than the bin's
  * inside, as the Hollow tool's insert is, and lie in the bin as one more body that Separate parts lays out for printing.
@@ -2024,7 +2040,34 @@ export function normalizeSkadisDividerThickness(value?: number) {
   return clamp(Number.isFinite(value) ? (value as number) : DEFAULT_SKADIS_DIVIDER_THICKNESS, MIN_SKADIS_DIVIDER_THICKNESS, MAX_SKADIS_DIVIDER_THICKNESS);
 }
 
-type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert">;
+/**
+ * The compartment widths a box of these settings goes by (skadisCompartmentWidths, Discussion #3303), as numbers from
+ * left to right, or null when its dividers across stand evenly: without widths, or when there are not as many of them as
+ * compartments, as after the number of dividers was changed elsewhere.
+ */
+export function skadisCompartmentShares(options: Partial<Pick<WorkplaneShape, "skadisPart" | "skadisDividersX" | "skadisCompartmentWidths">>): number[] | null {
+  if (normalizeSkadisPart(options.skadisPart) !== "bin") return null;
+  const shares = normalizeSkadisCompartmentWidths(options.skadisCompartmentWidths)?.split(" ").map(Number);
+  return shares && shares.length === normalizeSkadisDividers(options.skadisDividersX) + 1 ? shares : null;
+}
+
+/** The settings that give a box these compartment widths: the dividers across follow them. None leaves the dividers evenly spaced. */
+export function skadisCompartmentWidthsPatch(widths: string | undefined): Pick<WorkplaneShape, "skadisCompartmentWidths"> & Partial<Pick<WorkplaneShape, "skadisDividersX">> {
+  return widths ? { skadisCompartmentWidths: widths, skadisDividersX: widths.split(" ").length - 1 } : { skadisCompartmentWidths: undefined };
+}
+
+/**
+ * The widths as a request sets them (create_shape, update_object): a text that is no widths is refused, so a typing error
+ * does not quietly leave the compartments even, and so is a single number; "" takes them away, and a part other than the
+ * box keeps none.
+ */
+export function skadisCompartmentWidthsSetting(value: unknown, part?: string | null): string | undefined {
+  const widths = normalizeSkadisCompartmentWidths(value);
+  if (widths === null || (widths === undefined && typeof value === "string" && value.trim())) throw new Error(`skadisCompartmentWidths must be 2 to ${MAX_SKADIS_DIVIDERS + 1} numbers above 0 and up to ${MAX_SKADIS_COMPARTMENT_SHARE} split by spaces, one for each compartment from left to right, or "" for even ones`);
+  return normalizeSkadisPart(part) === "bin" ? widths : undefined;
+}
+
+type SkadisDividerOptions = Pick<SkadisGeometryOptions, "width" | "height" | "depth" | "skadisPart" | "skadisWall" | "skadisFloor" | "skadisCornerRadius" | "skadisClearance" | "skadisSnapLock" | "skadisLabel" | "skadisLabelWidth" | "skadisLabelHeight" | "skadisLabelThickness" | "skadisDividersX" | "skadisDividersZ" | "skadisDividerThickness" | "skadisDividerHeight" | "skadisDividerInsert" | "skadisCompartmentWidths">;
 
 export type SkadisDividerPlan = {
   /** The room the dividers stand in, in the floor plane: x across, z from the back to the front, and its rounded front corners. */
@@ -2046,6 +2089,8 @@ export type SkadisDividerPlan = {
   compartments: number;
   compartmentWidth: number;
   compartmentDepth: number;
+  /** The clear width of every compartment across, from left to right: all the same unless widths are set. */
+  compartmentWidths: number[];
 };
 
 /** The dividers a bin of these settings gets, or null when it has none or no room for them. */
@@ -2087,6 +2132,11 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
   if (highest < lowest) return null;
   const given = Number.isFinite(options.skadisDividerHeight) ? (options.skadisDividerHeight as number) : highest;
   const top = floor + clamp(given, lowest, highest);
+  // Compartments with widths of their own share out what the dividers leave; each still keeps its millimetre.
+  const shares = skadisCompartmentShares(options);
+  const total = shares?.reduce((sum, share) => sum + share, 0) ?? 0;
+  const widths = Array.from({ length: nx + 1 }, (_, index) => (shares ? (shares[index] / total) * (roomX - nx * thickness) : (roomX - nx * thickness) / (nx + 1)));
+  if (widths.some((each) => each < 1 - 1e-9)) return null;
   const spread = (from: number, to: number, count: number) => Array.from({ length: count }, (_, index) => from + ((index + 1) * (to - from)) / (count + 1));
   return {
     x0,
@@ -2094,7 +2144,7 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
     z0,
     z1,
     corner: inner,
-    xs: spread(x0, x1, nx),
+    xs: shares ? widths.slice(0, -1).map((_, index) => x0 + widths.slice(0, index + 1).reduce((sum, each) => sum + each, 0) + (index + 0.5) * thickness) : spread(x0, x1, nx),
     zs: spread(z0, z1, nz),
     thickness,
     bottom,
@@ -2103,6 +2153,7 @@ export function skadisDividerPlan(options: SkadisDividerOptions): SkadisDividerP
     compartments: (nx + 1) * (nz + 1),
     compartmentWidth: (roomX - nx * thickness) / (nx + 1),
     compartmentDepth: (roomZ - nz * thickness) / (nz + 1),
+    compartmentWidths: widths,
   };
 }
 

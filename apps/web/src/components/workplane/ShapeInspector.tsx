@@ -469,6 +469,9 @@ import {
   normalizeSkadisDividers,
   normalizeSkadisDividerThickness,
   skadisDividerPlan,
+  skadisCompartmentShares,
+  skadisCompartmentWidthsPatch,
+  normalizeSkadisCompartmentWidths,
   DEFAULT_SKADIS_DIVIDER_THICKNESS,
   SKADIS_INSERT_PLATE,
   SKADIS_INSERT_PLAY,
@@ -2853,6 +2856,7 @@ function skadisPartChoice(shape: WorkplaneShape, onUpdate: ShapeInspectorUpdate,
         skadisDividerThickness: next === "bin" ? shape.skadisDividerThickness : undefined,
         skadisDividerHeight: next === "bin" ? shape.skadisDividerHeight : undefined,
         skadisDividerInsert: next === "bin" ? shape.skadisDividerInsert : undefined,
+        skadisCompartmentWidths: next === "bin" ? shape.skadisCompartmentWidths : undefined,
       });
     },
   };
@@ -3592,14 +3596,33 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   const countX = normalizeSkadisDividers(shape.skadisDividersX);
   const countZ = normalizeSkadisDividers(shape.skadisDividersZ);
   const plan = skadisDividerPlan({ ...shape, width });
-  const hint = countX + countZ === 0
+  // Compartments with widths of their own (Discussion #3303) show what they come to without the i being pressed.
+  const shares = skadisCompartmentShares(shape);
+  const note = shares && plan
+    ? t("skadis.compartmentsSized", { count: plan.compartments, widths: plan.compartmentWidths.map((each) => formatInspectorLengthNumber(each, workspace)).join(" / "), total: formatInspectorLength(plan.compartmentWidths.reduce((sum, each) => sum + each, 0), workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
+    : undefined;
+  const hint = countX + countZ === 0 || shares
     ? t("skadis.dividersHint")
     : plan
       ? t("skadis.dividersCount", { count: plan.compartments, width: formatInspectorLengthNumber(plan.compartmentWidth, workspace), depth: formatInspectorLength(plan.compartmentDepth, workspace) })
       : t("skadis.dividersNoRoom");
   const rows: ShapePropertyConfig[] = [
-    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined }) },
-    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
+    { id: "skadisDividersX", label: t("prop.skadisDividersAcross"), value: countX, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, onChange: (value) => onUpdate({ skadisDividersX: normalizeSkadisDividers(value) || undefined, skadisCompartmentWidths: undefined }) },
+    {
+      type: "text",
+      id: "skadisCompartmentWidths",
+      label: t("prop.skadisCompartmentWidths"),
+      value: shares?.join(" ") ?? "",
+      maxLength: 240,
+      hint: t("skadis.compartmentWidthsHint"),
+      // A text that is no widths yet, as while typing the first number, leaves the box as it is; an empty field spaces
+      // the dividers evenly.
+      onChange: (value) => {
+        const widths = normalizeSkadisCompartmentWidths(value);
+        if (widths || !value.trim()) onUpdate(skadisCompartmentWidthsPatch(widths || undefined));
+      },
+    },
+    { id: "skadisDividersZ", label: t("prop.skadisDividersAlong"), value: countZ, min: 0, max: MAX_SKADIS_DIVIDERS, step: 1, hint, note, warning: shares && !plan ? t("skadis.dividersNoRoom") : undefined, onChange: (value) => onUpdate({ skadisDividersZ: normalizeSkadisDividers(value) || undefined }) },
   ];
   if (countX + countZ === 0) return rows;
   const floor = normalizeSkadisFloor(shape.skadisFloor, "bin");

@@ -1307,6 +1307,12 @@ export type ShapeCustomization = {
    */
   skadisDividerInsert?: boolean;
   /**
+   * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
+   * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
+   * (skadisDividersX); unset or with another count, the dividers across stand evenly.
+   */
+  skadisCompartmentWidths?: string;
+  /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
@@ -3411,6 +3417,12 @@ export type WorkplaneShape = {
    * comes out with Separate parts.
    */
   skadisDividerInsert?: boolean;
+  /**
+   * Nordic Box: how wide its compartments are from left to right (Discussion #3303), two or more numbers split by spaces
+   * such as "60 90 30", shared out over the inside in that ratio. They count with one divider across less than numbers
+   * (skadisDividersX); unset or with another count, the dividers across stand evenly.
+   */
+  skadisCompartmentWidths?: string;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
