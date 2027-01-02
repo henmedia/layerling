@@ -22834,7 +22834,7 @@ export function LayerlingEditor({
           statusNotes.push(t("status.cookieCutterStampTooSmall"));
           mcpNotes.push("The outline was too small for a stamp plate after applying clearance; only the cutter was built.");
         } else {
-          if (!plan.hasPattern) {
+          if (!plan.hasPattern && options.stampRelief > 0) {
             statusNotes.push(t("status.cookieCutterStampFlat"));
             mcpNotes.push("The outline has no holes; the stamp is a flat plate without a pattern.");
           }
@@ -22887,7 +22887,7 @@ export function LayerlingEditor({
         }
       }
       const consumed = new Set(targets.map((shape) => shape.id));
-      const baseStatus = options.stamp
+      const baseStatus = options.stamp && stampObject
         ? t(edgeLeftOut ? "status.cookieCutterStampMadeFlat" : "status.cookieCutterStampMade")
         : t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade");
       const statusMessage = statusNotes.length ? `${baseStatus} ${statusNotes.join(" ")}` : baseStatus;
