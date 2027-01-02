@@ -25350,6 +25350,10 @@ html[data-theme="dark"] .layer-check-remedy {
   color: #f0b46c;
 }
 
+html[data-theme="dark"] .layer-check-clear {
+  color: #5fd47c;
+}
+
 .tool-plain-section > strong {
   display: block;
   margin-bottom: 6px;
