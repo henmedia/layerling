@@ -185,6 +185,14 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
     }
     if (notes.length) return notes.join(" ");
   }
+  if (action === "add_moulding" && params.profile === "gutter" && (answer as { pipes?: unknown }).pipes === "none") {
+    const idle = [
+      ...(given(params.pipeDiameter) ? ["pipeDiameter"] : []),
+      ...(on(params.hollowPipe) ? ["hollowPipe"] : []),
+      ...(on(params.pipeBrackets) ? ["pipeBrackets"] : []),
+    ];
+    if (idle.length) return `${idle.join(", ")} had no effect: this gutter has no downpipes (pipes is "none").`;
+  }
   if (action === "create_shape" || action === "update_object") {
     const notes: string[] = [];
     const shape = shapes.find((candidate) => candidate.id === object?.id);

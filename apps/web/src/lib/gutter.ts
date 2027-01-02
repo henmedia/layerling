@@ -30,12 +30,13 @@ type Size = "width" | "height" | "wall" | "pipe";
  * The sizes that go with the others set: at least half of the width stays open between the walls, and a pipe is never
  * wider than that opening, as one almost as wide as the gutter cannot be joined to it.
  */
-export function gutterLimits({ width, wall, hollow }: Pick<GutterSettings, "width" | "wall" | "hollow">): Record<Size, { min: number; max: number }> {
+export function gutterLimits({ width, wall, hollow, pipes }: Pick<GutterSettings, "width" | "wall" | "hollow"> & Partial<Pick<GutterSettings, "pipes">>): Record<Size, { min: number; max: number }> {
+  const hollowPipe = hollow && pipes !== "none";
   return {
     width: { min: 3, max: 200 },
-    wall: { min: 0.4, max: Math.min(10, (width - (hollow ? 0.2 : 0)) / 4) },
+    wall: { min: 0.4, max: Math.min(10, (width - (hollowPipe ? 0.2 : 0)) / 4) },
     height: { min: Math.max(1.5, wall * 1.5), max: 200 },
-    pipe: { min: hollow ? wall * 2 + 0.2 : 1, max: width - 2 * wall },
+    pipe: { min: hollowPipe ? wall * 2 + 0.2 : 1, max: width - 2 * wall },
   };
 }
 
