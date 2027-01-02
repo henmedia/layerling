@@ -3216,7 +3216,10 @@ export default function Home() {
       const onScreen = viewRef.current === "editor" && gone.find((id) => id === activeProjectIdRef.current && !deletedProjectIdsRef.current.has(id));
       const openGone = onScreen ? projectsRef.current.find((project) => project.id === onScreen) : undefined;
       if (openGone) setDashboardNotice(t("notice.deletedInOtherTab", { name: openGone.name }), true);
-      gone.forEach((projectId) => seenStoredDesigns.delete(projectId));
+      gone.forEach((projectId) => {
+        seenStoredDesigns.delete(projectId);
+        void deleteSketchDraft(projectId).catch(() => undefined);
+      });
       forgetUnsavedDesigns(gone);
       updateProjectsNow((list) => list.filter((project) => !gone.includes(project.id)));
     };
@@ -3265,6 +3268,7 @@ export default function Home() {
           deletedProjectIdsRef.current.add(id);
           unsavedProjectsRef.current.delete(id);
           trimmedHistoryToldRef.current.delete(id);
+          void deleteSketchDraft(id).catch(() => undefined);
         });
         setUnsavedDesignsById((current) => {
           let changed = false;
