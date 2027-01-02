@@ -1018,7 +1018,7 @@ export async function splitShapesByPlaneInColors(...[targets, plane, stillCurren
   if (signal?.aborted) letLargeGo();
   try {
     await readyForGroupColors(targets, { signal });
-    if (signal?.aborted) return { status: "stale" };
+    if (signal?.aborted) return { status: "stale" as const };
     // A stretch moves what lies beyond its plane away from its parts.
     return await splitShapesByPlaneOffThread(targets, plane, stillCurrent, signal, connectors, stretch, rebuildGroup, stretchOptions, (shape) => madeToKeep(() => coloredGroupAsPaintedBody(shape)), stretch === undefined ? halfInColors : undefined);
   } finally {
