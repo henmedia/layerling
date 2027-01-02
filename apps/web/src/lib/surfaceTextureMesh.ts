@@ -304,7 +304,8 @@ export class EdgeTable {
   }
 
   set(p: number, q: number, value: number) {
-    const [a, b] = p < q ? [p, q] : [q, p];
+    const a = p < q ? p : q;
+    const b = p < q ? q : p;
     let h = this.slot(a, b);
     if (this.keysA[h] === -1) {
       if ((this.size + 1) * 2 > this.keysA.length) {
@@ -1656,7 +1657,7 @@ export function flipSmoother(flat: ArrayLike<number>, vertices: ArrayLike<number
   const T = I.length / 3;
   // Per corner k of a triangle the corner across its edge (k, k + 1), -1 where that is not one triangle's.
   const twin = new Int32Array(I.length).fill(-1);
-  const open = new EdgeTable(I.length);
+  const open = new EdgeTable(Math.max(16, I.length >> 1));
   for (let h = 0; h < I.length; h += 1) {
     const a = I[h], b = I[h - (h % 3) + ((h + 1) % 3)];
     const other = open.get(a, b);
@@ -1723,10 +1724,13 @@ export function flipSmoother(flat: ArrayLike<number>, vertices: ArrayLike<number
     const bc = next(h), ca = next(bc), ad = next(g), db = next(ad);
     const a = I[h], b = I[bc], c = I[ca], d = I[db];
     if (c === d) continue;
+    const beside = (e: number) => (twin[e] < 0 ? -1 : (twin[e] - (twin[e] % 3)) / 3);
+    const nbc = beside(bc), nca = beside(ca), nad = beside(ad), ndb = beside(db);
+    if (nbc < 0 || nca < 0 || nad < 0 || ndb < 0) continue;
     // 0, 1: the two before they were moved; 2, 3: turned over, there; 4, 5: turned over, moved.
     normal(flat, a, b, c, M, 0);
     normal(flat, b, a, d, M, 1);
-    const ab = far(a, b), cd = far(c, d), lbc = far(b, c), lca = far(c, a), lad = far(a, d), ldb = far(d, b);
+    const ab = far(a, b);
     // A triangle with its three points all but in a line faces nowhere: it goes by the one beside it.
     const line1 = M[3] < FACES_NOWHERE * ab, line2 = M[7] < FACES_NOWHERE * ab;
     if ((line1 && line2) || (!line1 && !line2 && dot(M, 0, M, 1) < bend)) continue;
@@ -1734,14 +1738,12 @@ export function flipSmoother(flat: ArrayLike<number>, vertices: ArrayLike<number
     normal(flat, d, b, c, M, 3);
     if (!line1 && (dot(M, 2, M, 0) < bend || dot(M, 3, M, 0) < bend)) continue;
     if (!line2 && (dot(M, 2, M, 1) < bend || dot(M, 3, M, 1) < bend)) continue;
+    const cd = far(c, d), lbc = far(b, c), lca = far(c, a), lad = far(a, d), ldb = far(d, b);
     normal(vertices, a, d, c, M, 4);
     normal(vertices, d, b, c, M, 5);
     const thin = Math.min(N[f1 * 4 + 3] / Math.max(ab, lbc, lca), N[f2 * 4 + 3] / Math.max(ab, lad, ldb));
     const thinner = Math.min(M[19] / Math.max(lad, cd, lca), M[23] / Math.max(ldb, lbc, cd));
     if (thinner < Math.min(thin, SURFACE_MIN_EDGE)) continue;
-    const beside = (e: number) => (twin[e] < 0 ? -1 : (twin[e] - (twin[e] % 3)) / 3);
-    const nbc = beside(bc), nca = beside(ca), nad = beside(ad), ndb = beside(db);
-    if (nbc < 0 || nca < 0 || nad < 0 || ndb < 0) continue;
     const before = bends(ab, N, f1, N, f2) + bends(lbc, N, f1, N, nbc) + bends(lca, N, f1, N, nca) + bends(lad, N, f2, N, nad) + bends(ldb, N, f2, N, ndb);
     const after = bends(cd, M, 4, M, 5) + bends(lbc, M, 5, N, nbc) + bends(lca, M, 4, N, nca) + bends(lad, M, 4, N, nad) + bends(ldb, M, 5, N, ndb);
     if (!(after < before - 1e-6 - 1e-3 * before) || joined(ca, c, d)) continue;

@@ -94,6 +94,7 @@ import {
   refinePlanar,
   SURFACE_MIN_EDGE,
   surfaceFaceNormals,
+  surfaceMeshReport,
   sliceByField,
   subdivide,
   type Adjacency,
@@ -3296,17 +3297,8 @@ export function surfaceTextureBeadAt(x: number, y: number, z: number, nAx: numbe
 
 /** How many edges are not shared by exactly two triangles. */
 function badEdges(indices: Uint32Array) {
-  const count = new Map<number, number>();
-  for (let t = 0; t < indices.length; t += 3) {
-    for (let k = 0; k < 3; k += 1) {
-      const a = indices[t + k], b = indices[t + ((k + 1) % 3)];
-      const key = Math.min(a, b) * 67108864 + Math.max(a, b);
-      count.set(key, (count.get(key) ?? 0) + 1);
-    }
-  }
-  let bad = 0;
-  for (const n of count.values()) if (n !== 2) bad += 1;
-  return bad;
+  const { openEdges, nonManifoldEdges } = surfaceMeshReport(indices, 0, false);
+  return openEdges + nonManifoldEdges;
 }
 
 /** The pattern's value with a border over it (see surfaceTextureBeadAt). */
@@ -8847,7 +8839,8 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
    * by cutting bumps' rims (three corners on a line) came out folded when cut again along the border.
    */
   function soundOr(before: SurfaceMesh, after: SurfaceMesh) {
-    return badEdges(after.indices) > badEdges(before.indices) ? before : after;
+    const bad = badEdges(after.indices);
+    return bad > 0 && bad > badEdges(before.indices) ? before : after;
   }
 
   /**
@@ -8942,7 +8935,9 @@ export function createSurfaceTextureSession(positions: ArrayLike<number>) {
     // bark's levels onto the end - which turned over there.
     const sliced = Uint8Array.from({ length: I.length / 3 }, (_, f) => (skip[mesh.parents[f]] || crease[I[f * 3]] || crease[I[f * 3 + 1]] || crease[I[f * 3 + 2]] ? 0 : 1));
     const cut = sliceByField(mesh, F, (i, j) => F[j] - F[i], 1e6, levels, sliced, null, true);
-    if (cut.indices.length / 3 > maxTriangles || badEdges(cut.indices) > badEdges(mesh.indices)) return { mesh, values: null };
+    if (cut.indices.length / 3 > maxTriangles) return { mesh, values: null };
+    const cutBad = badEdges(cut.indices);
+    if (cutBad > 0 && cutBad > badEdges(mesh.indices)) return { mesh, values: null };
     return { mesh: cut, values: Float32Array.from(cut.field!) };
   }
 
