@@ -205,7 +205,7 @@ describe("Audit gp24-04: page.tsx unsaved tracking, queued background saves, and
     const restore = sectionBetween("const restoreBackup = useCallback(", "const { ask: askHeightColours");
     expect(restore).toContain("restoreBusyRef.current");
     const settleIdx = restore.indexOf("settledProjectSaves(projectShapeSaveQueuesRef.current, card.id)");
-    const keepIdx = restore.indexOf("keepBeforeReplacing(card)");
+    const keepIdx = restore.indexOf("keepBeforeReplacing(card, ");
     expect(settleIdx).toBeGreaterThan(-1);
     expect(keepIdx).toBeGreaterThan(settleIdx);
   });

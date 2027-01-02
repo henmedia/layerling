@@ -660,14 +660,13 @@ function loadLylProject() {
 
 /**
  * Keeps the stored version of a design among its earlier versions before a restore replaces it, whatever the settings
- * say about states while working. False when it could not be kept; the design is then not replaced.
+ * say about states while working. False when it could not be kept; the design is then not replaced. `unsaved` as in
+ * `projectPackageBytes`.
  */
-async function keepBeforeReplacing(project: Pick<DashboardProject, "id" | "name">) {
+async function keepBeforeReplacing(project: DashboardProject, unsaved?: ProjectShapeCacheEntry) {
   try {
-    const stored = await loadProjectPackage(project.id);
-    if (!stored) return false;
-    const { withLylProjectName } = await loadLylProject();
-    const bytes = await withLylProjectName(stored, project.name, readDesignDescription(project.id));
+    if (!unsaved && !(await loadProjectPackage(project.id))) return false;
+    const { bytes } = await projectPackageBytes(project, unsaved);
     // One larger than this goes into a backup folder only, never into the browser.
     if (bytes.byteLength > BACKUP_STORE_LIMIT_BYTES / 2) return false;
     await addFileBackup({ kind: "snapshot", bytes, projectId: project.id, projectName: project.name });
@@ -6180,7 +6179,7 @@ export default function Home() {
           // designs, forum RalphD05) is filled from the backup in place instead of blocking it.
           const emptyCard = cards.find((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           const storedHere = emptyCard && restored.shapes.length > 0
-            ? await loadProjectShapes(emptyCard.id, { inPassing: true }).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
+            ? await unsavedEntryOf(emptyCard.id) ?? await loadProjectShapes(emptyCard.id, { inPassing: true }).then((record) => record ? { shapes: record.shapes } : null, () => "unreadable" as const)
             : undefined;
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
             takeOutOfEditor(emptyCard.id);
@@ -6242,13 +6241,14 @@ export default function Home() {
           let difference: ReturnType<typeof backupDifference> = "same";
           let matchedVersion: DashboardProject | null = null;
           for (const [position, version] of versions.entries()) {
-            const stored = await loadProjectShapes(version.id, { inPassing: true }).catch(() => null);
+            const unsaved = await unsavedEntryOf(version.id);
+            const stored = unsaved ?? await loadProjectShapes(version.id, { inPassing: true }).catch(() => null);
             // One that cannot be read is left as it is, and does not count as backed up.
             if (!stored) {
               difference = "same";
               break;
             }
-            const found = backupDifference({ content: designContentFingerprint(stored), revision: version.revision ?? version.updatedAt }, fromBackup);
+            const found = backupDifference({ content: designContentFingerprint(stored), revision: unsaved?.revision ?? version.revision ?? version.updatedAt }, fromBackup);
             if (found === "same") {
               difference = "same";
               matchedVersion = version;
@@ -6365,7 +6365,7 @@ export default function Home() {
           if (choice === "replace") {
             takeOutOfEditor(card.id);
             await settledProjectSaves(projectShapeSaveQueuesRef.current, card.id);
-            if (!(await keepBeforeReplacing(card))) {
+            if (!(await keepBeforeReplacing(card, await unsavedEntryOf(card.id)))) {
               notKept += 1;
               continue;
             }
@@ -6529,7 +6529,7 @@ export default function Home() {
       restoreBusyRef.current = false;
       setRestoreRunning(false);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, newDesignsGoToServer, placeNewDesign, refreshSharedProjects, serverAnswer, updateProjectSnapshot]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, newDesignsGoToServer, placeNewDesign, refreshSharedProjects, serverAnswer, unsavedEntryOf, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();

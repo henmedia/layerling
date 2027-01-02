@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { unzipSync } from "fflate";
+import { unzipSync, zipSync } from "fflate";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -24,6 +24,8 @@ const seen = vi.hoisted(() => ({
   editor: null as unknown,
   stored: new Map<string, { id: string; revision: number; updatedAt: number; lylPackage: Uint8Array }>(),
   refuses: false,
+  /** The versions put under "Earlier versions". */
+  kept: [] as { bytes: Uint8Array }[],
   /** Packing a body of this width runs out of memory. */
   unpackable: 0,
 }));
@@ -48,6 +50,10 @@ vi.mock("@/lib/lylProject", async (original) => {
     },
   };
 });
+vi.mock("@/lib/fileBackups", async (original) => ({
+  ...(await original<object>()),
+  addFileBackup: async (version: { bytes: Uint8Array }) => void seen.kept.push(version),
+}));
 vi.mock("@/lib/projectShapesDb", async (original) => ({
   ...(await original<object>()),
   openProjectShapesDatabase: async () => ({
@@ -114,6 +120,7 @@ beforeEach(() => {
   seen.stored.clear();
   seen.editor = null;
   seen.refuses = false;
+  seen.kept = [];
   seen.unpackable = 0;
   downloads = [];
   forgetProjectPackingCaches();
@@ -255,5 +262,57 @@ describe("the same design put on the server", () => {
     await act(async () => (await until(() => document.querySelector<HTMLButtonElement>("button[title='" + t("dashboard.sendAllToServerTitle") + "']"), "the way to the server")).click());
     const packed = await until(() => sent[0], `the upload (${notices()})`);
     expect(await widths(await bytesOf(packed))).toEqual([77]);
+  });
+});
+
+describe("a backup restored over the same design", () => {
+  async function restore(width: number, modifiedAt: number) {
+    const zip = zipSync({
+      "Part.lyl": await exportLylProject({
+        projectId: "p1", projectName: "Part", createdAt: 1_700_000_000_000, modifiedAt, shapes: [box(width)], history: [], historyIndex: 0,
+        assets: [], workspace: DEFAULT_WORKPLANE_WORKSPACE, snapGrid: DEFAULT_SNAP_GRID, placementElevation: 0, compressionLevel: 1,
+      }),
+    });
+    const file = new File([zip as BlobPart], "layerling backup 2026-12-28 12-00-00.zip");
+    Object.defineProperty(file, "arrayBuffer", { value: async () => zip.slice().buffer, configurable: true });
+    const input = host!.querySelector<HTMLInputElement>("input.hidden-file-input[multiple]")!;
+    Object.defineProperty(input, "files", { value: [file], configurable: true });
+    await act(async () => void input.dispatchEvent(new Event("change", { bubbles: true })));
+  }
+  /** What the editor shows when the design is opened again. */
+  async function reopened() {
+    await act(async () => host!.querySelector<HTMLButtonElement>(".project-card button")!.click());
+    await pause(100);
+    return editor().initialShapes.map((shape) => shape.width);
+  }
+
+  it("does not put an older version over a state that was never stored", async () => {
+    await leaveUnsaved({ stored: false });
+    seen.refuses = false;
+    await restore(50, OLD);
+    await until(() => /is already here|Restored 1/.test(notices()), "the answer");
+    expect(seen.stored.has("p1")).toBe(false);
+    expect(await reopened()).toEqual([77]);
+  });
+
+  it("knows that the state here is newer than the backup, though the stored one is older", async () => {
+    await leaveUnsaved();
+    seen.refuses = false;
+    await restore(50, OLD + 1000);
+    await until(() => document.querySelector("[aria-labelledby='backup-differs-title']") || /is already here/.test(notices()), "the answer");
+    expect(document.querySelector("[aria-labelledby='backup-differs-title']")).toBeNull();
+    expect(await reopened()).toEqual([77]);
+  });
+
+  it("keeps the state here among the earlier versions when a newer one takes its place", async () => {
+    await leaveUnsaved();
+    seen.refuses = false;
+    await restore(50, Date.now() + 3_600_000);
+    const dialog = await until(() => document.querySelector("[aria-labelledby='backup-differs-title']"), "the question");
+    await act(async () => dialog.querySelector<HTMLButtonElement>(".dashboard-confirm-save")!.click());
+    const kept = await until(() => seen.kept[0], "the version kept");
+    expect(await widths(kept.bytes)).toEqual([77]);
+    await until(() => (seen.stored.get("p1")?.revision ?? 0) > OLD, "the version of the backup");
+    expect(await widths(seen.stored.get("p1")!.lylPackage)).toEqual([50]);
   });
 });
