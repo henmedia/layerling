@@ -1,4 +1,6 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of surfaceTextureTufted.part1.test.ts to part3.test.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
 import {
   createSurfaceTextureSession,
   insideToScreenPositions,
@@ -21,6 +23,8 @@ import { tools } from "../../scripts/layerling-mcp-tools.mjs";
  * Tufted upholstery: cushions sewn down along seams, with or without buttons, whose faces can have a surface of their own.
  * Checked through the value the texture lays (0 the surface, 1 its full depth) and through the meshes made.
  */
+
+const it = itOfPart([1, 7, 12]);
 
 type Vec3 = [number, number, number];
 type Settings = Partial<SurfaceTextureSettings>;
@@ -84,6 +88,115 @@ function volume(at: (corner: number) => Vec3, corners: number) {
 }
 const soupVolume = (p: ArrayLike<number>) => volume((c) => [p[c * 3], p[c * 3 + 1], p[c * 3 + 2]], p.length / 3);
 const meshVolume = ({ vertices: v, indices: I }: { vertices: Float64Array; indices: Uint32Array }) => volume((c) => [v[I[c] * 3], v[I[c] * 3 + 1], v[I[c] * 3 + 2]], I.length);
+
+describe("tufting made on bodies", () => {
+  // Build each body lazily on demand so each split part only constructs the bodies its tests inspect (zero duplicates across parts).
+  const made = new Map<string, ReturnType<typeof layoutOf>>();
+  const madeOf = (name: string) => {
+    let result = made.get(name);
+    if (!result) {
+      result = layoutOf(BODIES[name], {});
+      made.set(name, result);
+    }
+    return result;
+  };
+  const expectUprightPrint = (name: string) => {
+    const { vertices: v, indices: I } = madeOf(name);
+    let hanging = 0, all = 0;
+    for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
+      const p = [0, 1, 2].map((k) => v[b + k] - v[a + k]), q = [0, 1, 2].map((k) => v[c + k] - v[a + k]);
+      const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+      const area = Math.hypot(...n) / 2;
+      all += area;
+      // What lies on the bed does not hang.
+      if (v[a + 1] + v[b + 1] + v[c + 1] > 0.3 && n[1] / (2 * area || 1) < -Math.sin(Math.PI / 3)) hanging += area;
+    }
+    expect(hanging / all, name).toBeLessThan(0.01);
+  };
+
+  // Part 1 (tests 1..6): box and cylinder shared across closed, bounds/volume, overhang, and button-part checks.
+  it.each(["box", "cylinder"] as const)("leaves every body closed: %s", (name) => {
+    expect(surfaceMeshReport(madeOf(name).indices), name).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it("never goes further out than its depth, nor into the body, and adds to it", () => {
+    for (const name of ["box", "cylinder"]) {
+      const { vertices: v, indices: I } = madeOf(name);
+      const half = name === "box" ? 20 : 18;
+      for (const i of new Set(I)) {
+        const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
+        expect(name === "box" ? Math.max(Math.abs(x), Math.abs(z)) : Math.hypot(x, z)).toBeLessThan(half + 2 + 1e-3);
+        expect(y).toBeGreaterThan(-1e-3);
+        expect(y).toBeLessThan(40 + 1e-3);
+      }
+      expect(meshVolume(madeOf(name)), name).toBeGreaterThan(soupVolume(BODIES[name]) * 1.05);
+    }
+  }, 60_000);
+
+  it.each(["box", "cylinder"] as const)("prints on upright walls without supports: hardly any of it hangs over further than 60 degrees (%s)", (name) => {
+    expectUprightPrint(name);
+  }, 60_000);
+
+  it("makes only the buttons a part: it fills the seats in the cushions exactly, and both are closed", () => {
+    for (const name of ["box", "cylinder"] as const) {
+      const whole = madeOf(name);
+      const apart = layoutOf(BODIES[name], { patternPart: true, tuftButtonPart: true });
+      expect(apart.under).toBeTruthy();
+      expect(apart.part).toBeTruthy();
+      const total = meshVolume(whole), buttons = meshVolume(apart.part!), cushions = meshVolume(apart.under!);
+      expect(buttons).toBeGreaterThan(10);
+      expect(Math.abs(buttons + cushions - total) / total).toBeLessThan(0.002);
+      for (const { indices } of [apart.part!, apart.under!]) expect(surfaceMeshReport(indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+    }
+  }, 60_000);
+
+  // Part 2 (tests 7..11): octagon, lampshade (closed + overhang) and ball.
+  it.each(["octagon", "lampshade"] as const)("leaves every body closed: %s", (name) => {
+    expect(surfaceMeshReport(madeOf(name).indices), name).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it.each(["octagon", "lampshade"] as const)("prints on upright walls without supports: hardly any of it hangs over further than 60 degrees (%s)", (name) => {
+    expectUprightPrint(name);
+  }, 60_000);
+
+  it("leaves every body closed: ball", () => {
+    expect(surfaceMeshReport(madeOf("ball").indices), "ball").toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  // Part 3 (tests 12..33): pyramid, cup, cone, plus settings, cushions, mesh helpers and budget checks.
+  it("leaves every body closed: pyramid", () => {
+    expect(surfaceMeshReport(madeOf("pyramid").indices), "pyramid").toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it("leaves a plain frame along a pyramid's slanted edges, where the cushions of two sides would meet", () => {
+    const { vertices: v, indices: I } = madeOf("pyramid");
+    // Along the edges from the corners to the tip, 40 up: points close to it stay on the pyramid's faces.
+    let near = 0;
+    for (const i of new Set(I)) {
+      const [x, y, z] = [Math.abs(v[i * 3]), v[i * 3 + 1], Math.abs(v[i * 3 + 2])];
+      if (y < 2 || y > 36) continue;
+      const side = 22 * (1 - y / 40);
+      if (Math.abs(x - side) > 0.4 || Math.abs(z - side) > 0.4) continue;
+      near += 1;
+      expect(Math.max(x, z) - side).toBeLessThan(0.02);
+    }
+    expect(near).toBeGreaterThan(10);
+  }, 60_000);
+
+  it("leaves every body closed: cup", () => {
+    expect(surfaceMeshReport(madeOf("cup").indices), "cup").toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
+  }, 60_000);
+
+  it("has no buttons where the tufting runs out towards a cone's tip: they were left as empty rings", () => {
+    const cone = lathe([[0, 0], [24, 0], [0, 50]]);
+    const { part } = layoutOf(cone, { patternPart: true, tuftButtonPart: true });
+    const radii = [...new Set(part!.indices)].map((i) => Math.hypot(part!.vertices[i * 3], part!.vertices[i * 3 + 2]));
+    expect(Math.max(...radii)).toBeGreaterThan(20);
+    // Half the mean width, and half a button on the slope above it.
+    expect(Math.min(...radii)).toBeGreaterThan(5);
+  }, 60_000);
+});
 
 describe("the tufted pattern's settings", () => {
   it("is a pattern of its own with a name for every choice, and starts raised with buttons", () => {
@@ -231,85 +344,6 @@ describe("the tufted pattern's cushions", () => {
       }
     }
   });
-});
-
-describe("tufting made on bodies", () => {
-  const made = new Map<string, ReturnType<typeof layoutOf>>();
-  beforeAll(() => {
-    for (const [name, positions] of Object.entries(BODIES)) made.set(name, layoutOf(positions, {}));
-  }, 120_000);
-
-  it("leaves every body closed: box, cylinder, cup, ball, lampshade, octagon and pyramid", () => {
-    for (const [name, result] of made) expect(surfaceMeshReport(result.indices), name).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
-  });
-
-  it("never goes further out than its depth, nor into the body, and adds to it", () => {
-    for (const name of ["box", "cylinder"]) {
-      const { vertices: v, indices: I } = made.get(name)!;
-      const half = name === "box" ? 20 : 18;
-      for (const i of new Set(I)) {
-        const [x, y, z] = [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
-        expect(name === "box" ? Math.max(Math.abs(x), Math.abs(z)) : Math.hypot(x, z)).toBeLessThan(half + 2 + 1e-3);
-        expect(y).toBeGreaterThan(-1e-3);
-        expect(y).toBeLessThan(40 + 1e-3);
-      }
-      expect(meshVolume(made.get(name)!), name).toBeGreaterThan(soupVolume(BODIES[name]) * 1.05);
-    }
-  });
-
-  it("prints on upright walls without supports: hardly any of it hangs over further than 60 degrees", () => {
-    for (const name of ["box", "cylinder", "octagon", "lampshade"]) {
-      const { vertices: v, indices: I } = made.get(name)!;
-      let hanging = 0, all = 0;
-      for (let t = 0; t < I.length; t += 3) {
-        const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3];
-        const p = [0, 1, 2].map((k) => v[b + k] - v[a + k]), q = [0, 1, 2].map((k) => v[c + k] - v[a + k]);
-        const n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
-        const area = Math.hypot(...n) / 2;
-        all += area;
-        // What lies on the bed does not hang.
-        if (v[a + 1] + v[b + 1] + v[c + 1] > 0.3 && n[1] / (2 * area || 1) < -Math.sin(Math.PI / 3)) hanging += area;
-      }
-      expect(hanging / all, name).toBeLessThan(0.01);
-    }
-  });
-
-  it("leaves a plain frame along a pyramid's slanted edges, where the cushions of two sides would meet", () => {
-    const { vertices: v, indices: I } = made.get("pyramid")!;
-    // Along the edges from the corners to the tip, 40 up: points close to it stay on the pyramid's faces.
-    let near = 0;
-    for (const i of new Set(I)) {
-      const [x, y, z] = [Math.abs(v[i * 3]), v[i * 3 + 1], Math.abs(v[i * 3 + 2])];
-      if (y < 2 || y > 36) continue;
-      const side = 22 * (1 - y / 40);
-      if (Math.abs(x - side) > 0.4 || Math.abs(z - side) > 0.4) continue;
-      near += 1;
-      expect(Math.max(x, z) - side).toBeLessThan(0.02);
-    }
-    expect(near).toBeGreaterThan(10);
-  });
-
-  it("has no buttons where the tufting runs out towards a cone's tip: they were left as empty rings", () => {
-    const cone = lathe([[0, 0], [24, 0], [0, 50]]);
-    const { part } = layoutOf(cone, { patternPart: true, tuftButtonPart: true });
-    const radii = [...new Set(part!.indices)].map((i) => Math.hypot(part!.vertices[i * 3], part!.vertices[i * 3 + 2]));
-    expect(Math.max(...radii)).toBeGreaterThan(20);
-    // Half the mean width, and half a button on the slope above it.
-    expect(Math.min(...radii)).toBeGreaterThan(5);
-  });
-
-  it("makes only the buttons a part: it fills the seats in the cushions exactly, and both are closed", () => {
-    for (const positions of [BODIES.box, BODIES.cylinder]) {
-      const whole = layoutOf(positions, {});
-      const apart = layoutOf(positions, { patternPart: true, tuftButtonPart: true });
-      expect(apart.under).toBeTruthy();
-      expect(apart.part).toBeTruthy();
-      const total = meshVolume(whole), buttons = meshVolume(apart.part!), cushions = meshVolume(apart.under!);
-      expect(buttons).toBeGreaterThan(10);
-      expect(Math.abs(buttons + cushions - total) / total).toBeLessThan(0.002);
-      for (const { indices } of [apart.part!, apart.under!]) expect(surfaceMeshReport(indices)).toMatchObject({ openEdges: 0, nonManifoldEdges: 0 });
-    }
-  }, 60_000);
 });
 
 describe("what tufting needs of the mesh", () => {
