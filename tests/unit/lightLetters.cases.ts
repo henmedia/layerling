@@ -1,5 +1,8 @@
+// The tests of lightLetters.part1.test.ts to part4.test.ts, which share them out via partOfTests.ts.
 import manifoldModule, { type CrossSection, type ManifoldToplevel } from "manifold-3d";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 21, 60, 61]);
 import { tools } from "../../scripts/layerling-mcp-tools.mjs";
 import {
   LIGHT_LETTER_LIMITS,
@@ -26,7 +29,7 @@ import { loadTextFonts, registerCustomFont, resetCustomFontsForTests } from "@/l
 /*
  * Light letters worked out seen from above, by the real 2D kernel: the walls as thick as asked, the covers with their
  * clearance, the openings from letter to letter, the holes, and what the window says about the LED strip. The bodies made
- * of these plans are in tests/e2e/lightLetters.e2e.ts.
+ * of these plans are in tests/e2e/lightLetters.part*.e2e.ts.
  */
 
 let runtime: ManifoldToplevel;
