@@ -1,6 +1,8 @@
+import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
 import type { SketchProfile } from "@/types/layerling";
 import { EdgeTable } from "@/lib/edgeTable";
+import { quaternionForShape } from "@/lib/geometryRotation";
 import { weldOnGrid } from "@/lib/gridWeld";
 import { cadSketchRegions, orderedCadSketchPaths, silhouetteSketchProfile, type OrderedCadSketchPath } from "@/lib/sketchCadProfile";
 import { sampledPath } from "@/lib/sketchStroke";
@@ -983,8 +985,51 @@ export const STAMP_MAX_POCKET_DEPTH = 5.0;
 /** Pieces smaller in area than this (mm²) or narrower than twice STAMP_MIN_PLATE_HALF_WIDTH are crumbs too small to print. */
 export const STAMP_MIN_PLATE_AREA = 9;
 export const STAMP_MIN_PLATE_HALF_WIDTH = 0.6;
+/** Remaining silhouette piece area (mm²) after growing kept plates back by clearance + tolerance that counts as a dropped part. */
+export const STAMP_DROPPED_PIECE_AREA = 2;
+const STAMP_RECOVER_TOLERANCE = 0.15;
 /** Gap between cutter, stamp plate and handle laid out side by side on the print bed, in mm. */
 export const STAMP_LAYOUT_GAP = 8;
+
+/**
+ * When laying a single sketch body flat for separate-stamp mode (#3340): returns the remaining yaw about the vertical
+ * axis (degrees), whether the body was tilted, and the floor elevation to place the parts on (0 when tilted, else the
+ * source body's base height).
+ */
+export function stampFlatTransform(shape: { rotation: number; rotationX?: number; rotationZ?: number; elevation?: number }): { yaw: number; tilted: boolean; floor: number } {
+  const q = quaternionForShape(shape);
+  const up = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+  const tilted = up.y < 1 - 1e-5;
+  const qFlat = up.y < -1 + 1e-6
+    ? new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI)
+    : new THREE.Quaternion().setFromUnitVectors(up, new THREE.Vector3(0, 1, 0));
+  const laidFlat = qFlat.multiply(q);
+  const xAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(laidFlat);
+  const rawYaw = THREE.MathUtils.radToDeg(Math.atan2(-xAxis.z, xAxis.x));
+  const yaw = Math.round(rawYaw * 100) / 100;
+  return {
+    yaw: Object.is(yaw, -0) ? 0 : yaw,
+    tilted,
+    floor: tilted ? 0 : (shape.elevation ?? 0),
+  };
+}
+
+/** Target minX positions for laying out cutter, stamp and handle side by side, centred on `centerX`. */
+export function stampRowOffsets(widths: readonly number[], centerX: number, gap = STAMP_LAYOUT_GAP): number[] {
+  if (!widths.length) return [];
+  const totalWidth = widths.reduce((sum, w) => sum + w, 0) + gap * (widths.length - 1);
+  let cursor = centerX - totalWidth / 2;
+  return widths.map((w) => {
+    const minX = cursor;
+    cursor += w + gap;
+    return minX;
+  });
+}
+
+/** Minimum neck height so the knob's flared slope stays above the cutter when the plate is pushed down to the table. */
+export function stampHandleNeckHeight(cutterHeight: number, stampThickness: number): number {
+  return Math.min(40, Math.max(4, Math.round((cutterHeight - stampThickness) * 10) / 10));
+}
 
 /**
  * The keyed peg's cross-section: a square of `pegSize` mm centred on (0, 0) with one corner cut off at 45°, so the handle
@@ -1022,15 +1067,16 @@ export function stampPocketPolygon(pegSize: number, fit: number): Array<[number,
 
 /**
  * Dimensions of the separate stamp's handle (#3340): printed standing on its wide base with no supports (every slope
- * steeper than 45°) and the keyed peg on top of its narrow neck.
+ * steeper than 45°) and the peg on top of its narrow neck. The neck is tall enough (`minNeckHeight`, 4..40 mm) that
+ * the knob's flared slope stays above the cutter when the plate is pushed down to the table.
  */
-export function stampHandleMetrics(pegSize: number, pegHeight: number) {
+export function stampHandleMetrics(pegSize: number, pegHeight: number, minNeckHeight = 4) {
   const baseRadius = Math.round((7 + pegSize * 0.75) * 10) / 10;
   const neckRadius = Math.round((pegSize * 0.72 + 1.0) * 10) / 10;
   const baseHeight = 10;
   // Rise strictly greater than radial run keeps every slope steeper than 45° from horizontal.
   const taperRise = Math.max(4, Math.ceil((baseRadius - neckRadius) * 1.15 * 10) / 10);
-  const neckHeight = 4;
+  const neckHeight = Math.min(40, Math.max(4, Math.round(minNeckHeight * 10) / 10));
   const knobHeight = Math.round((baseHeight + taperRise + neckHeight) * 10) / 10;
   const totalHeight = Math.round((knobHeight + pegHeight) * 10) / 10;
   return { baseRadius, neckRadius, baseHeight, taperRise, neckHeight, knobHeight, pegSize, pegHeight, totalHeight };
@@ -1063,13 +1109,13 @@ function polygonsToSketchProfile(polygons: ReadonlyArray<ReadonlyArray<[number, 
   return profile.segments.length ? profile : null;
 }
 
-/** Exact sketch profiles for the handle: a revolved knob (left of the revolve axis, z <= 0) and an extruded keyed peg. */
-export function stampHandleProfiles(pegSize: number, pegHeight: number): {
+/** Exact sketch profiles for the handle: a revolved knob (left of the revolve axis, z <= 0) and an extruded peg. */
+export function stampHandleProfiles(pegSize: number, pegHeight: number, minNeckHeight = 4): {
   knob: SketchProfile;
   peg: SketchProfile;
   metrics: ReturnType<typeof stampHandleMetrics>;
 } {
-  const metrics = stampHandleMetrics(pegSize, pegHeight);
+  const metrics = stampHandleMetrics(pegSize, pegHeight, minNeckHeight);
   const { baseRadius, neckRadius, baseHeight, taperRise, knobHeight } = metrics;
   const knobCoords: Array<[number, number]> = [
     [0, 0],
@@ -1132,6 +1178,7 @@ export type StampPocketPlan = {
   pegSize: number;
   pocketDepth: number;
   pegHeight: number;
+  neckHeight: number;
   x: number;
   z: number;
 };
@@ -1157,6 +1204,7 @@ function findStampPocket(
   plate: InstanceType<ManifoldToplevel["CrossSection"]>,
   fit: number,
   pocketDepth: number,
+  neckHeight: number,
   keep: <T extends { delete(): void }>(item: T) => T,
 ): StampPocketPlan | null {
   const safeZone = keep(plate.offset(-STAMP_POCKET_MARGIN, "Round", 2, 32));
@@ -1167,15 +1215,31 @@ function findStampPocket(
   const pegHeight = Math.round(Math.max(0.6, pocketDepth - 0.2) * 1000) / 1000;
 
   for (const pegSize of STAMP_PEG_SIZES) {
+    const { neckRadius } = stampHandleMetrics(pegSize, pegHeight, neckHeight);
+    // The round handle neck goes down into the cutter with the plate, so it must stay wholly inside the plate too.
+    const neckSafe = keep(plate.offset(-neckRadius, "Round", 2, 32));
+    if (neckSafe.isEmpty()) continue;
+
     const poly = stampPocketPolygon(pegSize, fit);
     const pocketBase = keep(new runtime.CrossSection([poly], "NonZero"));
+    const neckCircle: Array<[number, number]> = Array.from({ length: 48 }, (_, i) => {
+      const a = (i / 48) * Math.PI * 2;
+      return [Math.cos(a) * neckRadius, Math.sin(a) * neckRadius];
+    });
+    const neckBase = keep(new runtime.CrossSection([neckCircle], "NonZero"));
     const fitsAt = (px: number, pz: number) => {
-      const shifted = pocketBase.translate([px, pz]);
-      const outside = shifted.subtract(safeZone);
-      const ok = outside.area() <= 1e-5;
-      outside.delete();
-      shifted.delete();
-      return ok;
+      const shiftedPocket = pocketBase.translate([px, pz]);
+      const pocketOutside = shiftedPocket.subtract(safeZone);
+      const pocketOk = pocketOutside.area() <= 1e-5;
+      pocketOutside.delete();
+      shiftedPocket.delete();
+      if (!pocketOk) return false;
+      const shiftedNeck = neckBase.translate([px, pz]);
+      const neckOutside = shiftedNeck.subtract(plate);
+      const neckOk = neckOutside.area() <= 1e-5;
+      neckOutside.delete();
+      shiftedNeck.delete();
+      return neckOk;
     };
 
     const makePlan = (px: number, pz: number): StampPocketPlan => {
@@ -1185,6 +1249,7 @@ function findStampPocket(
         pegSize,
         pocketDepth,
         pegHeight,
+        neckHeight,
         x: Math.round(px * 1e5) / 1e5,
         z: Math.round(pz * 1e5) / 1e5,
       };
@@ -1194,8 +1259,10 @@ function findStampPocket(
 
     const half = pegSize / 2 + fit;
     const core = keep(safeZone.offset(-half, "Round", 2, 16));
-    const searchPolys = core.isEmpty() ? safePolys : core.toPolygons();
-    const searchBounds = core.isEmpty() ? safeBounds : core.bounds();
+    const combinedCore = keep(core.isEmpty() ? safeZone.intersect(neckSafe) : core.intersect(neckSafe));
+    const searchRegion = combinedCore.isEmpty() ? neckSafe : combinedCore;
+    const searchPolys = searchRegion.isEmpty() ? safePolys : searchRegion.toPolygons();
+    const searchBounds = searchRegion.isEmpty() ? safeBounds : searchRegion.bounds();
     const candidates: Array<{ x: number; z: number; d2: number }> = [];
     const addCandidate = (x: number, z: number) => {
       const dx = x - centroid.x;
@@ -1277,8 +1344,6 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
     if (!silhouette || silhouette.isEmpty()) {
       return { plates: [], crumbsDropped: false, hasPattern: false, handleOmitted: false, handleShrunk: false };
     }
-    const originalIslands = silhouette.decompose();
-    originalIslands.forEach(keep);
     const shrunk = options.stampClearance > 0 ? keep(silhouette.offset(-options.stampClearance, "Round", 2, 48)) : silhouette;
     const rawComponents = shrunk.isEmpty() ? [] : shrunk.decompose();
     rawComponents.forEach(keep);
@@ -1290,7 +1355,31 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
       if (core.isEmpty()) continue;
       keptComponents.push(comp);
     }
-    const crumbsDropped = keptComponents.length < rawComponents.length || keptComponents.length < originalIslands.length;
+
+    const keptUnion = keptComponents.length === 0
+      ? null
+      : keptComponents.length === 1
+        ? keptComponents[0]
+        : keep(runtime.CrossSection.union(keptComponents));
+
+    // Compare areas rather than island counts: grow kept plates back by clearance + tolerance and check if any
+    // remaining silhouette piece exceeds STAMP_DROPPED_PIECE_AREA (2 mm²), so thin tails and vanished islands are
+    // caught while sharp star or heart tips do not false-trigger.
+    let crumbsDropped = false;
+    if (!keptUnion) {
+      crumbsDropped = silhouette.area() > STAMP_DROPPED_PIECE_AREA;
+    } else {
+      const growBy = options.stampClearance + STAMP_RECOVER_TOLERANCE;
+      const grown = growBy > 0 ? keep(keptUnion.offset(growBy, "Round", 2, 48)) : keptUnion;
+      const leftover = keep(silhouette.subtract(grown));
+      if (!leftover.isEmpty()) {
+        const pieces = leftover.decompose();
+        pieces.forEach(keep);
+        if (pieces.some((piece) => piece.area() > STAMP_DROPPED_PIECE_AREA)) {
+          crumbsDropped = true;
+        }
+      }
+    }
 
     let rawPattern: InstanceType<ManifoldToplevel["CrossSection"]> | null = null;
     if (!source.silhouette && options.stampRelief > 0) {
@@ -1303,7 +1392,22 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
       }
     }
 
+    // Also report if any pattern part fell away completely after clipping to the kept plates.
+    if (!crumbsDropped && rawPattern && !rawPattern.isEmpty()) {
+      const patternParts = rawPattern.decompose();
+      patternParts.forEach(keep);
+      for (const part of patternParts) {
+        if (part.area() <= 1e-4) continue;
+        const surviving = keptUnion ? keep(part.intersect(keptUnion)) : null;
+        if (!surviving || surviving.isEmpty() || surviving.area() <= 1e-4) {
+          crumbsDropped = true;
+          break;
+        }
+      }
+    }
+
     const pocketDepth = Math.min(options.stampThickness - STAMP_MIN_PLATE_ABOVE_POCKET, STAMP_MAX_POCKET_DEPTH);
+    const neckHeight = stampHandleNeckHeight(options.height, options.stampThickness);
     const canPocket = options.stampHandle && pocketDepth >= STAMP_MIN_POCKET_DEPTH;
 
     const plates: StampPlatePlan[] = [];
@@ -1329,7 +1433,7 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
       let pocket: StampPocketPlan | null = null;
       if (options.stampHandle) {
         if (canPocket) {
-          pocket = findStampPocket(runtime, comp, options.stampPocketFit, pocketDepth, keep);
+          pocket = findStampPocket(runtime, comp, options.stampPocketFit, pocketDepth, neckHeight, keep);
           if (!pocket) handleOmitted = true;
           else if (pocket.pegSize < STAMP_PEG_SIZES[0]) handleShrunk = true;
         } else {
@@ -1419,7 +1523,7 @@ export function cookieCutterStampMeshes(runtime: ManifoldToplevel, source: Sketc
       plates.push({ ...extract(combined), plateVolume, patternVolume, pocketVolume });
 
       if (platePlan.pocket) {
-        const { metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight);
+        const { metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
         const revolveSection = keep(new runtime.CrossSection([[
           [0, 0],
           [metrics.baseRadius, 0],

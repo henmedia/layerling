@@ -128,7 +128,7 @@ The AI works with the same functions as you, through the same path as your opera
 | `layerling_hull_objects` | wraps the objects in one convex body, as if shrink-wrapped (Hull) |
 | `layerling_blend_objects` | lets the objects flow smoothly into each other, with a rounded fill between them (Blend) |
 | `layerling_make_adapter` | makes an adapter between two bodies: a new body from the end of the one to the end of the other, solid or with a passage (Adapter) |
-| `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter); or an open cutter with a separate stamp plate and keyed handle (`stamp: true`) |
+| `layerling_cookie_cutter` | makes a cookie cutter from the objects: a wall with a cutting edge and a rim round the mirrored outline (Cookie cutter); or an open cutter with a separate stamp plate and handle (`stamp: true`) |
 | `layerling_flexi_joints` | cuts a flat body into links with joints printed in place that swing to the sides or fold up and down (Flexi joints) |
 | `layerling_jigsaw_puzzle` | cuts a flat body of any outline into the pieces of a jigsaw puzzle, with its paint and raised parts, a tray and numbers on the back if wanted (Jigsaw puzzle) |
 | `layerling_make_lid` | makes a lid for a body open at the top: pushed in, over the top or flat, with the fit you choose and magnets if you like (Lid) |

@@ -130,7 +130,6 @@ export function CookieCutterPanel({
           disabled={busy}
           onChange={(value) => onChange({ stampClearance: value })}
         />
-        <span className="shell-openings-summary">{t("cookieCutter.stampClearanceHint")}</span>
 
         <EdgeModifierSlider
           label={t("cookieCutter.stampThickness")}
@@ -144,7 +143,6 @@ export function CookieCutterPanel({
           disabled={busy}
           onChange={(value) => onChange({ stampThickness: value })}
         />
-        <span className="shell-openings-summary">{t("cookieCutter.stampThicknessHint")}</span>
 
         <EdgeModifierSlider
           label={t("cookieCutter.stampRelief")}
@@ -158,7 +156,6 @@ export function CookieCutterPanel({
           disabled={busy}
           onChange={(value) => onChange({ stampRelief: value })}
         />
-        <span className="shell-openings-summary">{t("cookieCutter.stampReliefHint")}</span>
 
         <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("cookieCutter.stampPattern")}>
           <span {...settingHintProps(t("cookieCutter.stampPattern"), t(patternHintKey))}>{t("cookieCutter.stampPattern")}</span>

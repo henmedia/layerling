@@ -89,7 +89,7 @@ import type { CadLidRequest } from "@/lib/cadLid";
 import { lidHingeDotAnswer } from "@/lib/lidHingeDots";
 import { meshLidLipVolume } from "@/lib/lidLipVolume";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
-import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampHandleProfiles, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
+import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampFlatTransform, stampHandleProfiles, stampRowOffsets, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
@@ -22597,6 +22597,7 @@ export function LayerlingEditor({
       const single = targets.length === 1 && isIconLayerBody(targets[0]) ? targets[0] : null;
       let outline: SketchProfile;
       let stampFloor = 0;
+      let stampYaw = 0;
       // A built part is centred on its own outline (its x and z, in the sketch's coordinates); each is put where the wall
       // goes, shifted by how far its middle lies from the wall's - the rim shares the wall's middle, the bridges do not.
       let place: (built: WorkplaneShape, wall: SketchAnchor) => WorkplaneShape;
@@ -22605,7 +22606,7 @@ export function LayerlingEditor({
         const stretched = stretch ? stretchedSketchProfile(single.sketchProfile, stretch.x, stretch.z) : single.sketchProfile;
         if (options.stamp) {
           // Separate stamp parts stand flat on the workplane ready to print without supports (#3340); reflect the outline
-          // itself if the source sketch body was mirrored horizontally so cutter and stamp keep its visual orientation.
+          // itself if the source sketch body was mirrored horizontally, keep its flat yaw and (unless tilted) base height.
           const flipX = Boolean(single.mirrorX);
           const flipZ = Boolean(single.mirrorZ);
           const reflect = (pt: { x: number; z: number }) => ({ x: flipX ? -pt.x || 0 : pt.x, z: flipZ ? -pt.z || 0 : pt.z });
@@ -22620,7 +22621,10 @@ export function LayerlingEditor({
                 })),
               }
             : stretched;
-          place = (built, wall) => canonicalizeShape({ ...built, x: single.x + built.x - wall.x, z: single.z + built.z - wall.z, elevation: 0 });
+          const flat = stampFlatTransform(single);
+          stampFloor = flat.floor;
+          stampYaw = flat.yaw;
+          place = (built, wall) => canonicalizeShape({ ...built, x: single.x + built.x - wall.x, z: single.z + built.z - wall.z, elevation: stampFloor });
         } else {
           outline = stretched;
           // Mirrors included (Antigravity round 27); each part keeps its base on the body's, also at its own height. A mirror
@@ -22709,7 +22713,7 @@ export function LayerlingEditor({
             if (solid) builtPlates.push(canonicalizeShape({ ...solid, id: createLocalId("cutter"), name: t("cookieCutter.part.stamp"), elevation: 0 }));
           }
           if (platePlan.pocket) {
-            const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight);
+            const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
             const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null);
             const pegBuilt = await extrude(peg, platePlan.pocket.pegHeight + 0.1);
             const knobPart = canonicalizeShape({ ...knobBuilt, id: createLocalId("cutter"), name: t("cookieCutter.part.handleKnob"), color, hole: false, x: 0, z: 0, elevation: 0 });
@@ -22744,7 +22748,7 @@ export function LayerlingEditor({
         } else {
           if (!plan.hasPattern) {
             statusNotes.push(t("status.cookieCutterStampFlat"));
-            mcpNotes.push("The outline has no holes; the stamp is a flat pusher plate without a pattern.");
+            mcpNotes.push("The outline has no holes; the stamp is a flat plate without a pattern.");
           }
           if (plan.crumbsDropped) {
             statusNotes.push(t("status.cookieCutterStampCrumbs"));
@@ -22752,7 +22756,7 @@ export function LayerlingEditor({
           }
           if (plan.handleOmitted) {
             statusNotes.push(t("status.cookieCutterStampNoHandle"));
-            mcpNotes.push("The plate was too small or thin for the peg pocket; built without pocket and handle.");
+            mcpNotes.push("The plate was too small or thin for the pocket in the back; built without pocket and handle.");
           } else if (plan.handleShrunk) {
             statusNotes.push(t("status.cookieCutterStampSmallerPeg"));
             mcpNotes.push("Used a smaller handle peg to fit inside the stamp plate.");
@@ -22766,36 +22770,44 @@ export function LayerlingEditor({
       }
       const group = groupedShape(parts);
       if (!group) return fail(t("status.cookieCutterNoOutline"));
-      const cutter = withSelectionPivot(canonicalizeShape({ ...group, name: t("cookieCutter.name"), groupOperation: "bundle" }), activeRotationPivot);
-      const created: WorkplaneShape[] = [cutter];
+      const cutter = withSelectionPivot(canonicalizeShape({
+        ...group,
+        name: t("cookieCutter.name"),
+        groupOperation: "bundle",
+        ...(options.stamp && stampYaw ? { rotation: stampYaw } : {}),
+      }), activeRotationPivot);
+      let created: WorkplaneShape[] = [cutter];
       if (options.stamp) {
-        const cutterBox = boundsForShapesOfVertices([cutter]);
-        let nextMinX = cutterBox.maxX + STAMP_LAYOUT_GAP;
-        const centerZ = (cutterBox.minZ + cutterBox.maxZ) / 2;
-        const placeBeside = (obj: WorkplaneShape) => {
-          const box = boundsForShapesOfVertices([obj]);
-          const moved = withSelectionPivot(canonicalizeShape({
-            ...obj,
-            x: obj.x + nextMinX - box.minX,
-            z: obj.z + centerZ - (box.minZ + box.maxZ) / 2,
-            elevation: (obj.elevation ?? 0) + stampFloor - box.minY,
-          }), activeRotationPivot);
-          nextMinX += (box.maxX - box.minX) + STAMP_LAYOUT_GAP;
-          return moved;
-        };
-        if (stampObject) created.push(placeBeside(stampObject));
-        if (handleObject) created.push(placeBeside(handleObject));
+        const rotatedStamp = stampObject && stampYaw
+          ? canonicalizeShape({ ...stampObject, rotation: stampYaw })
+          : stampObject;
+        const row = [cutter, ...(rotatedStamp ? [rotatedStamp] : []), ...(handleObject ? [handleObject] : [])];
+        if (row.length > 1) {
+          const boxes = row.map((obj) => boundsForShapesOfVertices([obj]));
+          const sourceCenterX = (boxes[0].minX + boxes[0].maxX) / 2;
+          const sourceCenterZ = (boxes[0].minZ + boxes[0].maxZ) / 2;
+          const targetsMinX = stampRowOffsets(boxes.map((b) => b.maxX - b.minX), sourceCenterX);
+          created = row.map((obj, index) => {
+            const box = boxes[index];
+            return withSelectionPivot(canonicalizeShape({
+              ...obj,
+              x: obj.x + targetsMinX[index] - box.minX,
+              z: obj.z + sourceCenterZ - (box.minZ + box.maxZ) / 2,
+              elevation: index === 0 ? obj.elevation : (obj.elevation ?? 0) + stampFloor - box.minY,
+            }), activeRotationPivot);
+          });
+        }
       }
       const consumed = new Set(targets.map((shape) => shape.id));
       const baseStatus = options.stamp
         ? t(edgeLeftOut ? "status.cookieCutterStampMadeFlat" : "status.cookieCutterStampMade")
         : t(edgeLeftOut ? "status.cookieCutterMadeFlat" : "status.cookieCutterMade");
       const statusMessage = statusNotes.length ? `${baseStatus} ${statusNotes.join(" ")}` : baseStatus;
-      const selectionIds = created.length === 1 ? cutter.id : created.map((shape) => shape.id);
+      const selectionIds = created.length === 1 ? created[0].id : created.map((shape) => shape.id);
       if (!commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), ...created], selectionIds, statusMessage)) {
         return { ok: false as const, message: commitRefusalRef.current ?? t("status.cookieCutterChanged") };
       }
-      return { ok: true as const, id: cutter.id, ids: created.map((shape) => shape.id), ...(edgeLeftOut ? { edgeLeftOut } : {}), ...(mcpNotes.length ? { stampNotes: mcpNotes } : {}) };
+      return { ok: true as const, id: created[0].id, ids: created.map((shape) => shape.id), ...(edgeLeftOut ? { edgeLeftOut } : {}), ...(mcpNotes.length ? { stampNotes: mcpNotes } : {}) };
     } catch (error) {
       if (geometryAbortRef.current?.signal.aborted || (stillWanted && !stillWanted())) return { ok: false as const, message: "" };
       const message = error instanceof Error && error.message === "cookie-cutter-outline-too-complex"

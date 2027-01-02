@@ -13,10 +13,13 @@ import {
   cookieCutterStampMeshes,
   cookieCutterStampPlan,
   normalizeCookieCutterOptions,
+  stampFlatTransform,
   stampHandleMetrics,
+  stampHandleNeckHeight,
   stampHandleProfiles,
   stampPegPolygon,
   stampPocketPolygon,
+  stampRowOffsets,
 } from "@/lib/cookieCutter";
 import { COOKIE_CUTTER_SETTINGS_DEFAULTS, normalizeCookieCutterSettings } from "@/components/workplane/panelDefaults";
 import { EdgeTable } from "@/lib/edgeTable";
@@ -259,10 +262,11 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
       expect(handleCheck.signedVolume).toBeGreaterThan(0);
       expect(handle.ok).toBe(true);
       expect(handleCheck.minY).toBeCloseTo(0, 3);
-      const metrics = stampHandleMetrics(handle.pegSize, handle.pegHeight);
+      const metrics = stampHandleMetrics(handle.pegSize, handle.pegHeight, pocket.neckHeight);
       expect(handleCheck.maxY).toBeCloseTo(metrics.totalHeight, 2);
       // Every slope on the handle knob is >= 45 deg (rise >= radial run).
       expect(metrics.taperRise).toBeGreaterThanOrEqual(metrics.baseRadius - metrics.neckRadius);
+      expect(metrics.neckHeight).toBeGreaterThanOrEqual(options.height - options.stampThickness);
     }
   });
 
@@ -412,5 +416,185 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
     const editorSource = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/LayerlingEditor.tsx"), "utf8");
     expect(editorSource).toContain("commitShapes([...shapesRef.current.filter((shape) => !consumed.has(shape.id)), ...created], selectionIds, statusMessage)");
     expect(editorSource).toContain("objects: result.ids.map");
+    expect(editorSource).toContain("stampFlatTransform(single)");
+    expect(editorSource).toContain("stampRowOffsets(");
+  });
+
+  it("keeps flat yaw and base height of a single sketch body, and drops to floor 0 when tilted (round 2 #1)", () => {
+    // Turned 30° about vertical axis, standing at elevation 5 -> keeps yaw 30 and floor 5.
+    const turned = stampFlatTransform({ rotation: 30, elevation: 5 });
+    expect(turned.yaw).toBeCloseTo(30, 2);
+    expect(turned.tilted).toBe(false);
+    expect(turned.floor).toBe(5);
+
+    // Tilted by 25° around X and turned 30° around Y -> keeps remaining flat yaw 30, floor drops to 0.
+    const tilted = stampFlatTransform({ rotation: 30, rotationX: 25, elevation: 5 });
+    expect(tilted.yaw).toBeCloseTo(30, 2);
+    expect(tilted.tilted).toBe(true);
+    expect(tilted.floor).toBe(0);
+
+    // Pure tilt around Z with no yaw -> yaw 0, tilted true, floor 0.
+    const tiltedZ = stampFlatTransform({ rotation: 0, rotationZ: 40, elevation: 8 });
+    expect(tiltedZ.yaw).toBeCloseTo(0, 2);
+    expect(tiltedZ.tilted).toBe(true);
+    expect(tiltedZ.floor).toBe(0);
+  });
+
+  it("keeps handle neck inside the plate and above the cutter wall for strip, star and concave shape (round 2 #2)", () => {
+    // Neck height clamp: [4, 40], at least height - stampThickness.
+    expect(stampHandleNeckHeight(15, 4)).toBe(11);
+    expect(stampHandleNeckHeight(6, 4)).toBe(4);
+    expect(stampHandleNeckHeight(60, 4)).toBe(40);
+
+    const strip = rings([[-30, -5.85], [30, -5.85], [30, 5.85], [-30, 5.85]]); // 60 x 11.7 mm
+    const star = rings(starLoop(0, 0, 32, 16, 5));
+    const concave = rings(concaveCShape());
+
+    const options = normalizeCookieCutterOptions({ stamp: true, height: 15, stampThickness: 4, stampClearance: 0.4, mirror: false });
+
+    // Strip is 10.9 mm wide after clearance -> 8 mm peg's 13.6 mm neck cannot fit, so a smaller peg is chosen.
+    const stripPlan = cookieCutterStampPlan(runtime, strip, options);
+    expect(stripPlan.plates).toHaveLength(1);
+    expect(stripPlan.plates[0].pocket).not.toBeNull();
+    expect(stripPlan.plates[0].pocket!.pegSize).toBeLessThan(8);
+    expect(stripPlan.handleShrunk).toBe(true);
+
+    // 3D collision check: place the plate at the bottom of the cutter (z_man = 0..stampThickness) and plug the
+    // inverted handle into its pocket -> handle must not intersect the cutter wall or rim.
+    for (const [name, source] of [["strip", strip], ["star", star], ["concave", concave]] as const) {
+      const plan = cookieCutterStampPlan(runtime, source, options);
+      expect(plan.plates).toHaveLength(1);
+      const pocket = plan.plates[0].pocket!;
+      expect(pocket, name).not.toBeNull();
+
+      const silLoop = orderedCadSketchPaths(silhouetteSketchProfile(source))
+        .filter((p) => p.closed)
+        .map((p) => sampledPath(p).map((pt) => [pt.x, pt.z] as [number, number]));
+      const silSec = new runtime.CrossSection(silLoop, "EvenOdd");
+      const wallSec = silSec.offset(options.wall, "Round", 2, 48).subtract(silSec);
+      const rimSec = silSec.offset(options.wall + options.rim, "Round", 2, 48).subtract(silSec);
+      const cutterSolid = wallSec.extrude(options.height).add(rimSec.extrude(options.rimHeight));
+
+      const metrics = stampHandleMetrics(pocket.pegSize, pocket.pegHeight, pocket.neckHeight);
+      const revSec = new runtime.CrossSection([[
+        [0, 0],
+        [metrics.baseRadius, 0],
+        [metrics.baseRadius, metrics.baseHeight],
+        [metrics.neckRadius, metrics.baseHeight + metrics.taperRise],
+        [metrics.neckRadius, metrics.knobHeight],
+        [0, metrics.knobHeight],
+      ]], "NonZero");
+      const knobSolid = revSec.revolve(64, 360);
+      const pegSec = new runtime.CrossSection([stampPegPolygon(pocket.pegSize)], "NonZero");
+      const pegSolid = pegSec.extrude(pocket.pegHeight + 0.1).translate([0, 0, metrics.knobHeight - 0.1]);
+      const handleUpright = knobSolid.add(pegSolid);
+
+      // Flip handle upside down so knobHeight sits at z = stampThickness (top of plate at bottom of cutter),
+      // peg points down into the pocket and knob flares out above the cutter top (z >= height).
+      const handleSeated = handleUpright
+        .rotate([180, 0, 0])
+        .translate([pocket.x, pocket.z, options.stampThickness + metrics.knobHeight]);
+
+      const overlap = cutterSolid.intersect(handleSeated);
+      expect(overlap.volume(), `${name} handle vs cutter overlap`).toBeLessThan(1e-6);
+
+      overlap.delete();
+      handleSeated.delete();
+      handleUpright.delete();
+      pegSolid.delete();
+      pegSec.delete();
+      knobSolid.delete();
+      revSec.delete();
+      cutterSolid.delete();
+      rimSec.delete();
+      wallSec.delete();
+      silSec.delete();
+    }
+  });
+
+  it("reports vanished parts and pattern drops by area without false-triggering on star or heart tips (round 2 #3)", () => {
+    const options = normalizeCookieCutterOptions({ stamp: true, stampClearance: 0.4, mirror: false });
+
+    // 1. Star and heart tips must NOT trigger crumbsDropped.
+    const star = rings(starLoop(0, 0, 32, 16, 5));
+    expect(cookieCutterStampPlan(runtime, star, options).crumbsDropped).toBe(false);
+
+    const heartPoints: Array<[number, number]> = Array.from({ length: 64 }, (_, i) => {
+      const t = (i / 64) * Math.PI * 2;
+      const x = 16 * Math.sin(t) ** 3;
+      const z = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      return [x * 2, z * 2];
+    });
+    expect(cookieCutterStampPlan(runtime, rings(heartPoints), options).crumbsDropped).toBe(false);
+
+    // 2. A thin 0.7 mm wide tail sticking out of a plate disappears completely -> must report crumbsDropped.
+    const circleWithThinTail = rings([
+      [-15, -15], [15, -15], [15, -0.35], [27, -0.35], [27, 0.35], [15, 0.35], [15, 15], [-15, 15],
+    ]);
+    const tailPlan = cookieCutterStampPlan(runtime, circleWithThinTail, options);
+    expect(tailPlan.plates).toHaveLength(1);
+    expect(tailPlan.crumbsDropped).toBe(true);
+
+    // 3. One outline splits into 2 plates while a separate 3x3 mm island vanishes (same piece count 2 == 2) -> must report crumbsDropped.
+    const dumbbellAndCrumb = rings(
+      [[-25, -10], [-5, -10], [-5, -0.25], [5, -0.25], [5, -10], [25, -10], [25, 10], [5, 10], [5, 0.25], [-5, 0.25], [-5, 10], [-25, 10]],
+      [[35, -1.5], [38, -1.5], [38, 1.5], [35, 1.5]],
+    );
+    const splitPlan = cookieCutterStampPlan(runtime, dumbbellAndCrumb, options);
+    expect(splitPlan.plates).toHaveLength(2);
+    expect(splitPlan.crumbsDropped).toBe(true);
+
+    // 4. A pattern part that falls away completely (hole sitting inside a thin region that vanishes) -> must report crumbsDropped.
+    const patternDrops = rings(
+      [[-20, -20], [20, -20], [20, 20], [-20, 20]],
+      [[19.65, -4], [19.95, -4], [19.95, 4], [19.65, 4]],
+    );
+    const patDropPlan = cookieCutterStampPlan(runtime, patternDrops, normalizeCookieCutterOptions({ stamp: true, stampClearance: 0.5, stampPattern: "filled", mirror: false }));
+    expect(patDropPlan.plates).toHaveLength(1);
+    expect(patDropPlan.hasPattern).toBe(false);
+    expect(patDropPlan.crumbsDropped).toBe(true);
+  });
+
+  it("centres the cutter-stamp-handle row on the source position so wide shapes stay on a 200 mm bed (round 2 #4)", () => {
+    // 70 mm wide heart: cutter ~80.4 mm, stamp ~69.2 mm, handle ~26 mm -> total ~191.6 mm.
+    const widths = [80.4, 69.2, 26];
+    const offsets = stampRowOffsets(widths, 0);
+    expect(offsets).toHaveLength(3);
+    const rowMinX = offsets[0];
+    const rowMaxX = offsets[2] + widths[2];
+    expect((rowMinX + rowMaxX) / 2).toBeCloseTo(0, 6);
+    expect(rowMinX).toBeGreaterThan(-100);
+    expect(rowMaxX).toBeLessThan(100);
+    expect(offsets[1] - (offsets[0] + widths[0])).toBeCloseTo(STAMP_LAYOUT_GAP, 6);
+    expect(offsets[2] - (offsets[1] + widths[1])).toBeCloseTo(STAMP_LAYOUT_GAP, 6);
+
+    // Non-zero source centerX = 25 -> row centred on 25.
+    const shifted = stampRowOffsets(widths, 25);
+    expect((shifted[0] + shifted[2] + widths[2]) / 2).toBeCloseTo(25, 6);
+  });
+
+  it("uses plain hobby-friendly wording and keeps slider hints in the help card only (round 2 #5)", () => {
+    const panelSource = readFileSync(path.resolve(__dirname, "../../apps/web/src/components/workplane/CookieCutterPanel.tsx"), "utf8");
+    expect(panelSource).not.toContain('shell-openings-summary">{t("cookieCutter.stampClearanceHint")}');
+    expect(panelSource).not.toContain('shell-openings-summary">{t("cookieCutter.stampThicknessHint")}');
+    expect(panelSource).not.toContain('shell-openings-summary">{t("cookieCutter.stampReliefHint")}');
+
+    const enMsgs = readFileSync(path.resolve(__dirname, "../../apps/web/src/lib/messages.en.ts"), "utf8");
+    const deMsgs = readFileSync(path.resolve(__dirname, "../../apps/web/src/lib/messages.de.ts"), "utf8");
+    for (const stiff of ["blind pocket", "keyed peg", "pusher plate", "child-friendly"]) {
+      expect(enMsgs).not.toContain(stiff);
+    }
+    for (const stiff of ["Sackloch-Tasche", "Zapfentasche", "kinderfreundlicher", "Drückplatte"]) {
+      expect(deMsgs).not.toContain(stiff);
+    }
+
+    for (const lang of ["en", "de"]) {
+      const guide = readFileSync(path.resolve(__dirname, `../../docs/guide/${lang}/05-solids-and-holes.md`), "utf8");
+      const stampLine = guide.split(/\r?\n/).find((line) => line.includes("{{ui:cookieCutter.support.stamp}}"))!;
+      expect(stampLine).toBeDefined();
+      expect(stampLine).not.toContain("—");
+      expect(stampLine).not.toContain("–");
+      expect(stampLine).not.toContain(" - ");
+    }
   });
 });
