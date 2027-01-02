@@ -230,7 +230,9 @@ function toCadZUp(brep: Brep, solid: BrepSolid): BrepSolid {
       if (typeof body.kernel.subShapeCount === "function" && hasWrittenOutWall(body.kernel, [body.id])) {
         mark = body.kernel.checkpoint();
         const turned = body.kernel.transform(body.id, CAD_Z_UP_TRANSFORM);
-        if (body.kernel.isValid(turned)) text = body.kernel.toBREP(turned);
+        if (body.kernel.isValid(turned) || (!body.kernel.isValid(body.id) && body.kernel.subShapeCount(turned, "face") > 0)) {
+          text = body.kernel.toBREP(turned);
+        }
       }
     } catch (error) {
       throwIfKernelBroken(error);
@@ -243,6 +245,152 @@ function toCadZUp(brep: Brep, solid: BrepSolid): BrepSolid {
     }
   }
   return brep.rotate(solid, 90, { axis: [1, 0, 0] });
+}
+
+function cosSinDegrees(degrees: number): [number, number] {
+  const norm = ((degrees % 360) + 360) % 360;
+  if (Math.abs(norm) < 1e-12 || Math.abs(norm - 360) < 1e-12) return [1, 0];
+  if (Math.abs(norm - 90) < 1e-12) return [0, 1];
+  if (Math.abs(norm - 180) < 1e-12) return [-1, 0];
+  if (Math.abs(norm - 270) < 1e-12) return [0, -1];
+  const rad = (degrees * Math.PI) / 180;
+  return [Math.cos(rad), Math.sin(rad)];
+}
+
+function mulAffine3x4(a: readonly number[], b: readonly number[]): number[] {
+  return [
+    a[0] * b[0] + a[1] * b[4] + a[2] * b[8],
+    a[0] * b[1] + a[1] * b[5] + a[2] * b[9],
+    a[0] * b[2] + a[1] * b[6] + a[2] * b[10],
+    a[0] * b[3] + a[1] * b[7] + a[2] * b[11] + a[3],
+    a[4] * b[0] + a[5] * b[4] + a[6] * b[8],
+    a[4] * b[1] + a[5] * b[5] + a[6] * b[9],
+    a[4] * b[2] + a[5] * b[6] + a[6] * b[10],
+    a[4] * b[3] + a[5] * b[7] + a[6] * b[11] + a[7],
+    a[8] * b[0] + a[9] * b[4] + a[10] * b[8],
+    a[8] * b[1] + a[9] * b[5] + a[10] * b[9],
+    a[8] * b[2] + a[9] * b[6] + a[10] * b[10],
+    a[8] * b[3] + a[9] * b[7] + a[10] * b[11] + a[11],
+  ];
+}
+
+function eulerXYZMatrix3x4(rotZ: number, rotY: number, rotX: number): number[] {
+  let m = [...IDENTITY_CAD_TRANSFORM];
+  if (rotZ) {
+    const [c, s] = cosSinDegrees(rotZ);
+    m = mulAffine3x4([c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0], m);
+  }
+  if (rotY) {
+    const [c, s] = cosSinDegrees(rotY);
+    m = mulAffine3x4([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0], m);
+  }
+  if (rotX) {
+    const [c, s] = cosSinDegrees(rotX);
+    m = mulAffine3x4([1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0], m);
+  }
+  return m;
+}
+
+/**
+ * Places a heavy-walled solid (degree-14 offset wall with thousands of poles) through its
+ * non-uniform scale, mirroring, rotation, and world translation without brep.applyMatrix (which
+ * bypasses generalTransformPreservingHeavyWalls, taking 10-40 s and corrupting the walls on STEP
+ * read-back) and without stacking TopLoc_Location wrappers from brep.translate/brep.rotate.
+ * Step 1 applies the axis-aligned scale/mirror (plus final translation when unrotated) through
+ * applyCadTransform so sewAndSolidify runs without oblique rotation jitter; Step 2 applies any
+ * proper rigid rotation + world translation in one kernel.transform call.
+ * Returns null for ordinary bodies (no heavy wall) or on non-memory error so callers keep their
+ * exact brep.* path.
+ */
+function placeNonUniformHeavyWall(
+  brep: Brep,
+  solid: BrepSolid,
+  shape: WorkplaneShape,
+  stretch: readonly [number, number, number],
+): BrepSolid | null {
+  const body = kernelBodyOf(solid);
+  if (!body) return null;
+  let text: string | null = null;
+  let mark: number | null = null;
+  try {
+    if (typeof body.kernel.subShapeCount !== "function" || !hasWrittenOutWall(body.kernel, [body.id])) return null;
+    const [sx, sy, sz] = stretch;
+    const h = shape.height;
+    const mx = shape.mirrorX ? -1 : 1;
+    const my = shape.mirrorY ? -1 : 1;
+    const mz = shape.mirrorZ ? -1 : 1;
+    const rotZ = shape.rotationZ ?? 0;
+    const rotY = shapeYawDegrees(shape);
+    const rotX = shape.rotationX ?? 0;
+    const tx = shape.x;
+    const ty = (shape.elevation ?? 0) + h / 2;
+    const tz = shape.z;
+
+    mark = body.kernel.checkpoint();
+    let placed: ShapeHandle;
+    if (!rotZ && !rotY && !rotX) {
+      const axisAligned = [
+        mx * sx, 0, 0, tx,
+        0, my * sy, 0, ty - (my * h) / 2,
+        0, 0, mz * sz, tz,
+      ];
+      placed = applyCadTransform(body.kernel, body.id, axisAligned);
+    } else {
+      const axisAligned = [
+        mx * sx, 0, 0, 0,
+        0, my * sy, 0, (-my * h) / 2,
+        0, 0, mz * sz, 0,
+      ];
+      const scaled = applyCadTransform(body.kernel, body.id, axisAligned);
+      const rigid = eulerXYZMatrix3x4(rotZ, rotY, rotX);
+      rigid[3] += tx;
+      rigid[7] += ty;
+      rigid[11] += tz;
+      placed = body.kernel.transform(scaled, rigid);
+    }
+    if (body.kernel.subShapeCount(placed, "face") > 0) text = body.kernel.toBREP(placed);
+  } catch (error) {
+    throwIfKernelBroken(error);
+  } finally {
+    if (mark !== null && occtKernel() === body.kernel) releaseKernelSince(body.kernel, mark);
+  }
+  if (text === null) return null;
+  const restored = orThrowBroken(brep.fromBREP(text));
+  return restored.ok ? (restored.value as unknown as BrepSolid) : null;
+}
+
+/**
+ * Rotates a body around world Z, Y, X using an exact 3x4 matrix (exact 0/±1 on quarter turns) when
+ * it holds a heavy written-out wall and kernel.transform keeps it valid, avoiding brep.rotate's
+ * cos(pi/2) ~= 6.12e-17 drift on 90°/180° X turns. Ordinary bodies go straight to brep.rotate.
+ */
+function rotateBodyXYZ(brep: Brep, solid: BrepSolid, rotZ: number, rotY: number, rotX: number): BrepSolid {
+  if (!rotZ && !rotY && !rotX) return solid;
+  const body = kernelBodyOf(solid);
+  if (body) {
+    let text: string | null = null;
+    let mark: number | null = null;
+    try {
+      if (typeof body.kernel.subShapeCount === "function" && hasWrittenOutWall(body.kernel, [body.id])) {
+        mark = body.kernel.checkpoint();
+        const turned = body.kernel.transform(body.id, eulerXYZMatrix3x4(rotZ, rotY, rotX));
+        if (body.kernel.isValid(turned)) text = body.kernel.toBREP(turned);
+      }
+    } catch (error) {
+      throwIfKernelBroken(error);
+    } finally {
+      if (mark !== null && occtKernel() === body.kernel) releaseKernelSince(body.kernel, mark);
+    }
+    if (text !== null) {
+      const restored = orThrowBroken(brep.fromBREP(text));
+      if (restored.ok) return restored.value as unknown as BrepSolid;
+    }
+  }
+  let out = solid;
+  if (rotZ) out = brep.rotate(out, rotZ, { axis: [0, 0, 1] });
+  if (rotY) out = brep.rotate(out, rotY, { axis: [0, 1, 0] });
+  if (rotX) out = brep.rotate(out, rotX, { axis: [1, 0, 0] });
+  return out;
 }
 
 // Place a STEP-imported body (stored in its normalized local frame: x/z-centred,
@@ -277,7 +425,9 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<
   if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
     if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
   } else {
-    const scaled = brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] });
+    const placed = placeNonUniformHeavyWall(brep, body, shape, [sx, sy, sz]);
+    if (placed) return { solid: placed };
+    const scaled = orThrowBroken(brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] }));
     if (!scaled.ok) {
       return { skip: `non-uniform scale failed: ${String(scaled.error.message ?? scaled.error)}` };
     }
@@ -288,12 +438,7 @@ async function buildImportedBody(brep: Brep, shape: WorkplaneShape, cache?: Map<
   if (shape.mirrorX) body = brep.mirror(body, { normal: [1, 0, 0] });
   if (shape.mirrorY) body = brep.mirror(body, { normal: [0, 1, 0] });
   if (shape.mirrorZ) body = brep.mirror(body, { normal: [0, 0, 1] });
-  const rotZ = shape.rotationZ ?? 0;
-  const rotY = shapeYawDegrees(shape);
-  const rotX = shape.rotationX ?? 0;
-  if (rotZ) body = brep.rotate(body, rotZ, { axis: [0, 0, 1] });
-  if (rotY) body = brep.rotate(body, rotY, { axis: [0, 1, 0] });
-  if (rotX) body = brep.rotate(body, rotX, { axis: [1, 0, 0] });
+  body = rotateBodyXYZ(brep, body, shape.rotationZ ?? 0, shapeYawDegrees(shape), shape.rotationX ?? 0);
   body = brep.translate(body, [shape.x, (shape.elevation ?? 0) + h / 2, shape.z]);
   return { solid: body };
 }
@@ -1432,8 +1577,10 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
   if (Math.abs(sx - sy) < 1e-6 && Math.abs(sy - sz) < 1e-6) {
     if (Math.abs(sx - 1) > 1e-6) body = brep.scale(body, sx);
   } else {
+    const placed = placeNonUniformHeavyWall(brep, body, group, stretch);
+    if (placed) return placed;
     try {
-      const scaled = brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] });
+      const scaled = orThrowBroken(brep.applyMatrix(body, { linear: [sx, 0, 0, 0, sy, 0, 0, 0, sz], translation: [0, 0, 0] }));
       if (!scaled.ok) return null;
       body = scaled.value as unknown as BrepSolid;
     } catch (error) {
@@ -1447,12 +1594,7 @@ function transformGroupSolid(brep: Brep, solid: BrepSolid, group: WorkplaneShape
   if (group.mirrorX) body = brep.mirror(body, { normal: [1, 0, 0] });
   if (group.mirrorY) body = brep.mirror(body, { normal: [0, 1, 0] });
   if (group.mirrorZ) body = brep.mirror(body, { normal: [0, 0, 1] });
-  const rotZ = group.rotationZ ?? 0;
-  const rotY = shapeYawDegrees(group);
-  const rotX = group.rotationX ?? 0;
-  if (rotZ) body = brep.rotate(body, rotZ, { axis: [0, 0, 1] });
-  if (rotY) body = brep.rotate(body, rotY, { axis: [0, 1, 0] });
-  if (rotX) body = brep.rotate(body, rotX, { axis: [1, 0, 0] });
+  body = rotateBodyXYZ(brep, body, group.rotationZ ?? 0, shapeYawDegrees(group), group.rotationX ?? 0);
   return brep.translate(body, [group.x, (group.elevation ?? 0) + h / 2, group.z]);
 }
 
