@@ -523,6 +523,7 @@ describe("palette icons", () => {
         height: 10,
         heartTipFillet: 0,
         heartQuality: 32,
+        heartTipFront: true,
       }),
     });
     render({

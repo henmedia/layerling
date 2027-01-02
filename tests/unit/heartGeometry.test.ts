@@ -8,6 +8,13 @@ import {
   normalizeHeartTipFillet,
   heartSettings,
 } from "@/lib/heartGeometry";
+import { heartProfileLoops } from "@/lib/cadProfileExtrusion";
+import { profileLoopBounds } from "@/lib/cadProfileSolid";
+import { libraryShapeAssets, makeShapeFromAsset, sceneShape } from "@/lib/shapeCatalog";
+import { workplaneShapesEqual } from "@/lib/workplaneShapes";
+import { shapeGeometrySignature, tapeShapeTopologyKey } from "@/components/workplane/viewportShapeObjects";
+import { exportLylProject, importLylProject } from "@/lib/lylProject";
+import { DEFAULT_WORKPLANE_WORKSPACE } from "@/lib/workplaneSettings";
 
 function edgeUseCounts(position: { count: number; getX: (index: number) => number; getY: (index: number) => number; getZ: (index: number) => number }) {
   const uses = new Map<string, number>();
@@ -139,5 +146,123 @@ describe("heart geometry", () => {
     const v2 = points.map((p) => new THREE.Vector2(p.x, p.y));
     const faces = THREE.ShapeUtils.triangulateShape(v2, []);
     expect(faces.length).toBe(points.length - 2);
+  });
+
+  it("places a newly created heart with its tip at +Z (mesh and CAD profile), watertight with positive volume", () => {
+    const asset = libraryShapeAssets.find((entry) => entry.kind === "heart");
+    expect(asset).toBeDefined();
+    const created = makeShapeFromAsset(asset!);
+    expect(created.heartTipFront).toBe(true);
+    expect(created.rotation).toBe(0);
+    expect(sceneShape(created).heartTipFront).toBe(true);
+
+    const legacy = sceneShape({ ...created, heartTipFront: undefined });
+    expect(legacy.heartTipFront).toBeUndefined();
+    expect(workplaneShapesEqual(created, legacy)).toBe(false);
+    expect(shapeGeometrySignature(created)).not.toBe(shapeGeometrySignature(legacy));
+    expect(tapeShapeTopologyKey(created)).not.toBe(tapeShapeTopologyKey(legacy));
+
+    for (const heartTipFillet of [0, 4]) {
+      const frontGeom = createHeartGeometry({
+        width: 40,
+        depth: 40,
+        height: 10,
+        heartTipFillet,
+        heartQuality: 32,
+        heartTipFront: true,
+      });
+      const frontPos = frontGeom.getAttribute("position");
+      expect(signedVolume(frontPos)).toBeGreaterThan(0);
+      expect([...edgeUseCounts(frontPos).values()].every((uses) => uses === 2)).toBe(true);
+
+      // Tip at +Z: vertices near maxZ sit near x = 0 (single tip / narrow fillet); vertices near minZ are the two lobes (|x| > 5).
+      const frontMaxZ = frontGeom.boundingBox!.max.z;
+      const frontMinZ = frontGeom.boundingBox!.min.z;
+      let maxAbsXAtFrontMaxZ = 0;
+      let maxAbsXAtFrontMinZ = 0;
+      for (let i = 0; i < frontPos.count; i += 1) {
+        const z = frontPos.getZ(i);
+        const absX = Math.abs(frontPos.getX(i));
+        if (Math.abs(z - frontMaxZ) < 0.05) maxAbsXAtFrontMaxZ = Math.max(maxAbsXAtFrontMaxZ, absX);
+        if (Math.abs(z - frontMinZ) < 0.05) maxAbsXAtFrontMinZ = Math.max(maxAbsXAtFrontMinZ, absX);
+      }
+      expect(maxAbsXAtFrontMaxZ).toBeLessThan(heartTipFillet > 0 ? 3 : 0.05);
+      expect(maxAbsXAtFrontMinZ).toBeGreaterThan(5);
+
+      // Legacy heart without heartTipFront stays unchanged: tip at -Z, lobes at +Z.
+      const legacyGeom = createHeartGeometry({
+        width: 40,
+        depth: 40,
+        height: 10,
+        heartTipFillet,
+        heartQuality: 32,
+      });
+      const legacyPos = legacyGeom.getAttribute("position");
+      const legacyMaxZ = legacyGeom.boundingBox!.max.z;
+      const legacyMinZ = legacyGeom.boundingBox!.min.z;
+      let maxAbsXAtLegacyMinZ = 0;
+      let maxAbsXAtLegacyMaxZ = 0;
+      for (let i = 0; i < legacyPos.count; i += 1) {
+        const z = legacyPos.getZ(i);
+        const absX = Math.abs(legacyPos.getX(i));
+        if (Math.abs(z - legacyMinZ) < 0.05) maxAbsXAtLegacyMinZ = Math.max(maxAbsXAtLegacyMinZ, absX);
+        if (Math.abs(z - legacyMaxZ) < 0.05) maxAbsXAtLegacyMaxZ = Math.max(maxAbsXAtLegacyMaxZ, absX);
+      }
+      expect(maxAbsXAtLegacyMinZ).toBeLessThan(heartTipFillet > 0 ? 3 : 0.05);
+      expect(maxAbsXAtLegacyMaxZ).toBeGreaterThan(5);
+
+      // Exact CAD profile matches the orientation: tip at +Z when heartTipFront, -Z when unset, positive arc radii.
+      const frontLoops = heartProfileLoops(40, 40, { heartTipFillet, heartTipFront: true });
+      const legacyLoops = heartProfileLoops(40, 40, { heartTipFillet });
+      for (const seg of frontLoops[0].segments) {
+        if (seg.kind === "arc") {
+          expect(seg.rx).toBeGreaterThan(0);
+          expect(seg.rz).toBeGreaterThan(0);
+        }
+      }
+      const [, frontProfMinZ, , frontProfMaxZ] = profileLoopBounds(frontLoops[0]);
+      const [, legacyProfMinZ, , legacyProfMaxZ] = profileLoopBounds(legacyLoops[0]);
+      expect(frontProfMaxZ).toBeCloseTo(-legacyProfMinZ, 6);
+      expect(frontProfMinZ).toBeCloseTo(-legacyProfMaxZ, 6);
+
+      const sampledFront: Array<{ x: number; z: number }> = [{ x: frontLoops[0].x, z: frontLoops[0].z }];
+      for (const seg of frontLoops[0].segments) {
+        if (seg.kind === "arc") {
+          for (let step = 0; step <= 24; step += 1) {
+            const angle = seg.start + ((seg.end - seg.start) * step) / 24;
+            sampledFront.push({ x: seg.cx + seg.rx * Math.cos(angle), z: seg.cz + seg.rz * Math.sin(angle) });
+          }
+        } else {
+          sampledFront.push({ x: seg.x, z: seg.z });
+        }
+      }
+      const frontTipPoints = sampledFront.filter((p) => Math.abs(p.z - frontProfMaxZ) < 0.05);
+      const frontLobePoints = sampledFront.filter((p) => Math.abs(p.z - frontProfMinZ) < 0.05);
+      expect(Math.max(...frontTipPoints.map((p) => Math.abs(p.x)))).toBeLessThan(heartTipFillet > 0 ? 3 : 0.05);
+      expect(Math.max(...frontLobePoints.map((p) => Math.abs(p.x)))).toBeGreaterThan(5);
+    }
+  });
+
+  it("round-trips heartTipFront through .lyl project export and import", async () => {
+    const asset = libraryShapeAssets.find((entry) => entry.kind === "heart")!;
+    const frontHeart = makeShapeFromAsset(asset, { x: 0, z: 0 });
+    const legacyHeart = sceneShape({ ...makeShapeFromAsset(asset, { x: 50, z: 0 }), id: "legacy-heart", heartTipFront: undefined });
+    const bytes = await exportLylProject({
+      projectName: "Heart orientation",
+      createdAt: 1700000000000,
+      modifiedAt: 1700000000000,
+      shapes: [frontHeart, legacyHeart],
+      history: [],
+      historyIndex: 0,
+      assets: [],
+      workspace: DEFAULT_WORKPLANE_WORKSPACE,
+      snapGrid: 1,
+      placementElevation: 0,
+    });
+    const restored = await importLylProject(bytes);
+    const restoredFront = restored.shapes.find((s) => s.id === frontHeart.id);
+    const restoredLegacy = restored.shapes.find((s) => s.id === legacyHeart.id);
+    expect(restoredFront?.heartTipFront).toBe(true);
+    expect(restoredLegacy?.heartTipFront).toBeUndefined();
   });
 });

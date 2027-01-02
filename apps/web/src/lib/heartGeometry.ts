@@ -38,6 +38,7 @@ export type HeartGeometryOptions = {
   height: number;
   heartTipFillet?: number;
   heartQuality?: number;
+  heartTipFront?: boolean;
 };
 
 type Point2D = { x: number; y: number };
@@ -77,6 +78,7 @@ export function buildHeartContourPoints(
   depth: number,
   requestedTipFillet = DEFAULT_HEART_TIP_FILLET,
   quality = DEFAULT_HEART_QUALITY,
+  tipFront = false,
 ): Point2D[] {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
@@ -161,54 +163,54 @@ export function buildHeartContourPoints(
   }));
 
   // 3. Spitzenverrundung (Tip Fillet) anwenden, falls gefordert
-  if (fillet <= 0.01) {
-    return scaledPoints;
+  let result = scaledPoints;
+  if (fillet > 0.01) {
+    // Vertex 0 ist die Spitze. Vorheriger Punkt ist das Ende der linken Flanke, nächster Punkt ist Start der rechten Flanke.
+    const P = scaledPoints[0];
+    const prev = scaledPoints[scaledPoints.length - 1];
+    const next = scaledPoints[1];
+
+    const edgeLen = Math.hypot(next.x - P.x, next.y - P.y);
+    const { sinAlpha, tanAlpha } = cornerAngles(prev, P, next);
+    const maxTangent = edgeLen * 0.45;
+    const t = Math.min(maxTangent, fillet / tanAlpha);
+    const r = t * tanAlpha;
+
+    if (t > 0.01 && r > 0.01) {
+      const u1 = { x: (prev.x - P.x) / Math.hypot(prev.x - P.x, prev.y - P.y), y: (prev.y - P.y) / Math.hypot(prev.x - P.x, prev.y - P.y) };
+      const u2 = { x: (next.x - P.x) / Math.hypot(next.x - P.x, next.y - P.y), y: (next.y - P.y) / Math.hypot(next.x - P.x, next.y - P.y) };
+      const bx = u1.x + u2.x;
+      const by = u1.y + u2.y;
+      const bLen = Math.hypot(bx, by) || 1;
+      const b = { x: bx / bLen, y: by / bLen };
+
+      const distToCenter = r / sinAlpha;
+      const C = { x: P.x + distToCenter * b.x, y: P.y + distToCenter * b.y };
+
+      const T1 = { x: P.x + t * u1.x, y: P.y + t * u1.y };
+      const T2 = { x: P.x + t * u2.x, y: P.y + t * u2.y };
+
+      const phi1 = Math.atan2(T1.y - C.y, T1.x - C.x);
+      const phi2 = Math.atan2(T2.y - C.y, T2.x - C.x);
+      const deltaPhi = shortestAngleDelta(phi1, phi2);
+
+      const filletSteps = Math.max(4, Math.round(steps / 4));
+      const filletArc: Point2D[] = [];
+      for (let s = 0; s <= filletSteps; s += 1) {
+        const fraction = s / filletSteps;
+        const phi = phi1 + fraction * deltaPhi;
+        filletArc.push({
+          x: C.x + r * Math.cos(phi),
+          y: C.y + r * Math.sin(phi),
+        });
+      }
+
+      result = [...filletArc, ...scaledPoints.slice(1)];
+    }
   }
 
-  // Vertex 0 ist die Spitze. Vorheriger Punkt ist das Ende der linken Flanke, nächster Punkt ist Start der rechten Flanke.
-  const P = scaledPoints[0];
-  const prev = scaledPoints[scaledPoints.length - 1];
-  const next = scaledPoints[1];
-
-  const edgeLen = Math.hypot(next.x - P.x, next.y - P.y);
-  const { sinAlpha, tanAlpha } = cornerAngles(prev, P, next);
-  const maxTangent = edgeLen * 0.45;
-  const t = Math.min(maxTangent, fillet / tanAlpha);
-  const r = t * tanAlpha;
-
-  if (t <= 0.01 || r <= 0.01) {
-    return scaledPoints;
-  }
-
-  const u1 = { x: (prev.x - P.x) / Math.hypot(prev.x - P.x, prev.y - P.y), y: (prev.y - P.y) / Math.hypot(prev.x - P.x, prev.y - P.y) };
-  const u2 = { x: (next.x - P.x) / Math.hypot(next.x - P.x, next.y - P.y), y: (next.y - P.y) / Math.hypot(next.x - P.x, next.y - P.y) };
-  const bx = u1.x + u2.x;
-  const by = u1.y + u2.y;
-  const bLen = Math.hypot(bx, by) || 1;
-  const b = { x: bx / bLen, y: by / bLen };
-
-  const distToCenter = r / sinAlpha;
-  const C = { x: P.x + distToCenter * b.x, y: P.y + distToCenter * b.y };
-
-  const T1 = { x: P.x + t * u1.x, y: P.y + t * u1.y };
-  const T2 = { x: P.x + t * u2.x, y: P.y + t * u2.y };
-
-  const phi1 = Math.atan2(T1.y - C.y, T1.x - C.x);
-  const phi2 = Math.atan2(T2.y - C.y, T2.x - C.x);
-  const deltaPhi = shortestAngleDelta(phi1, phi2);
-
-  const filletSteps = Math.max(4, Math.round(steps / 4));
-  const filletArc: Point2D[] = [];
-  for (let s = 0; s <= filletSteps; s += 1) {
-    const fraction = s / filletSteps;
-    const phi = phi1 + fraction * deltaPhi;
-    filletArc.push({
-      x: C.x + r * Math.cos(phi),
-      y: C.y + r * Math.sin(phi),
-    });
-  }
-
-  return [...filletArc, ...scaledPoints.slice(1)];
+  // 180°-Drehung um die Hochachse (x und z negiert), damit Umlaufsinn und Normalen gleich bleiben.
+  return tipFront ? result.map((p) => ({ x: -p.x, y: -p.y })) : result;
 }
 
 /**
@@ -220,6 +222,7 @@ export function createHeartGeometry({
   height,
   heartTipFillet,
   heartQuality,
+  heartTipFront,
 }: HeartGeometryOptions): THREE.BufferGeometry {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
@@ -228,7 +231,7 @@ export function createHeartGeometry({
   const tipFillet = normalizeHeartTipFillet(heartTipFillet);
   const quality = normalizeHeartQuality(heartQuality);
 
-  const contour2D = buildHeartContourPoints(safeWidth, safeDepth, tipFillet, quality);
+  const contour2D = buildHeartContourPoints(safeWidth, safeDepth, tipFillet, quality, Boolean(heartTipFront));
   const M = contour2D.length;
 
   const positions: number[] = [];

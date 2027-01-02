@@ -1617,6 +1617,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     a.starQuality === b.starQuality &&
     a.heartTipFillet === b.heartTipFillet &&
     a.heartQuality === b.heartQuality &&
+    Boolean(a.heartTipFront) === Boolean(b.heartTipFront) &&
     a.crescentThickness === b.crescentThickness &&
     a.crescentTipFillet === b.crescentTipFillet &&
     a.crescentQuality === b.crescentQuality &&

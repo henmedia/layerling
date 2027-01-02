@@ -3151,6 +3151,9 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     }
   }
   if (kind === "heart") {
+    if (definition.heartTipFront !== undefined && typeof definition.heartTipFront !== "boolean") {
+      throw new Error(`${label}.heartTipFront must be true or false`);
+    }
     if (definition.heartTipFillet !== undefined) {
       const heartTipFillet = finiteNumber(definition.heartTipFillet, `${label}.heartTipFillet`);
       if (heartTipFillet < 0 || heartTipFillet > 1e6) throw new Error(`${label}.heartTipFillet is outside the supported range`);

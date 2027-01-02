@@ -2685,6 +2685,8 @@ export type WorkplaneShape = {
   starQuality?: number;
   heartTipFillet?: number;
   heartQuality?: number;
+  /** Heart: the tip points forward (+Z) when true; a design saved before this keeps the tip at -Z. */
+  heartTipFront?: boolean;
   crescentThickness?: number;
   crescentTipFillet?: number;
   crescentQuality?: number;

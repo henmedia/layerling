@@ -395,11 +395,31 @@ export function sectorProfileLoops(
   return [Math.abs(scaleZ - 1) <= 1e-9 ? loop : mapLoop(loop, 1, 0, scaleZ, 0)];
 }
 
+/** Rotate a closed profile loop 180° around the vertical axis (x and z negated), keeping winding and arc radii positive. */
+function rotateLoop180(loop: CadModifierProfileLoop): CadModifierProfileLoop {
+  const segments = loop.segments.map((segment): CadModifierProfileSegment => {
+    if (segment.kind === "line") return { kind: "line", x: -segment.x, z: -segment.z };
+    if (segment.kind === "bezier") {
+      return { kind: "bezier", x: -segment.x, z: -segment.z, controls: segment.controls.map((c) => ({ x: -c.x, z: -c.z })) };
+    }
+    return arcSegment({
+      cx: -segment.cx,
+      cz: -segment.cz,
+      rx: segment.rx,
+      rz: segment.rz,
+      start: segment.start + Math.PI,
+      end: segment.end + Math.PI,
+    });
+  });
+  return { x: -loop.x, z: -loop.z, segments };
+}
+
 /** createHeartGeometry / buildHeartContourPoints: two lobes as true arcs, the tip rounded after fitting. */
-export function heartProfileLoops(width: number, depth: number, options: Pick<WorkplaneShape, "heartTipFillet">) {
+export function heartProfileLoops(width: number, depth: number, options: Pick<WorkplaneShape, "heartTipFillet" | "heartTipFront">) {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
   const fillet = normalizeHeartTipFillet(options.heartTipFillet);
+  const orient = (loop: CadModifierProfileLoop) => (options.heartTipFront ? rotateLoop180(loop) : loop);
   const R = 0.28;
   const xc = 0.22;
   const yc = 0.18;
@@ -419,7 +439,7 @@ export function heartProfileLoops(width: number, depth: number, options: Pick<Wo
     { start: profileArcPoint(leftLobe, leftLobe.start), end: profileArcPoint(leftLobe, leftLobe.end), arc: leftLobe },
   ]);
   const fitted = fitLoop(raw, safeWidth, safeDepth);
-  if (fillet <= 0.01) return [fitted];
+  if (fillet <= 0.01) return [orient(fitted)];
 
   // The tip lies between the two straight flanks: the loop starts at the tip,
   // its first segment is the right flank, its last one the left flank.
@@ -430,13 +450,13 @@ export function heartProfileLoops(width: number, depth: number, options: Pick<Wo
   const { sinAlpha, tanAlpha } = cornerAngles(leftStart, tipPoint, rightEnd);
   const t = Math.min(edgeLength * 0.45, fillet / tanAlpha);
   const r = t * tanAlpha;
-  if (t <= 0.01 || r <= 0.01) return [fitted];
+  if (t <= 0.01 || r <= 0.01) return [orient(fitted)];
   const rounded = roundedCorner(leftStart, tipPoint, rightEnd, t, r, sinAlpha);
   const arcs = fitted.segments.filter((segment): segment is Extract<CadModifierProfileSegment, { kind: "arc" }> => segment.kind === "arc");
-  return [loopFromCorners([
+  return [orient(loopFromCorners([
     rounded,
     ...arcs.map((arc) => ({ start: profileArcPoint(arc, arc.start), end: profileArcPoint(arc, arc.end), arc })),
-  ])];
+  ]))];
 }
 
 /**

@@ -56,7 +56,7 @@ function localMesh(source: WorkplaneShape) {
       geometry = createStarGeometry({ width, depth, height, starPoints: source.starPoints, starInnerSize: source.starInnerSize, starOuterFillet: source.starOuterFillet, starInnerFillet: source.starInnerFillet, starQuality: source.starQuality });
       break;
     case "heart":
-      geometry = createHeartGeometry({ width, depth, height, heartTipFillet: source.heartTipFillet, heartQuality: source.heartQuality });
+      geometry = createHeartGeometry({ width, depth, height, heartTipFillet: source.heartTipFillet, heartQuality: source.heartQuality, heartTipFront: source.heartTipFront });
       break;
     case "crescent":
       geometry = createCrescentGeometry({ width, depth, height, crescentThickness: source.crescentThickness, crescentTipFillet: source.crescentTipFillet, crescentQuality: source.crescentQuality });
@@ -212,8 +212,11 @@ describe("exact profile extrusions with the real OCCT kernel", () => {
 
   it("builds a heart from two true lobes, with and without a rounded tip", () => {
     expectExactBody(shape("heart", { width: 40, depth: 40 }), 6);
+    expectExactBody(shape("heart", { width: 40, depth: 40, heartTipFront: true }), 6);
     const rounded = expectExactBody(shape("heart", { width: 50, depth: 36, heartTipFillet: 4 }), 7);
     expectFilletOnTop(rounded, 10, 1, 3);
+    const roundedFront = expectExactBody(shape("heart", { width: 50, depth: 36, heartTipFillet: 4, heartTipFront: true }), 7);
+    expectFilletOnTop(roundedFront, 10, 1, 3);
   });
 
   it("builds a crescent from two circles with its horns rounded as on screen", () => {

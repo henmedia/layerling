@@ -158,14 +158,16 @@ describe("exact profiles for catalog shapes", () => {
 
   it("builds hearts from two lobes, filling width and depth exactly", () => {
     [[40, 40, 0], [50, 36, 4], [25, 60, 20], [40, 40, 0.005]].forEach(([width, depth, heartTipFillet]) => {
-      const loops = heartProfileLoops(width, depth, { heartTipFillet });
-      const [minX, minZ, maxX, maxZ] = profileLoopBounds(loops[0]);
-      expect(maxX - minX).toBeCloseTo(width, 9);
-      // A rounded tip takes a little off the depth, exactly as on the display mesh.
-      if (heartTipFillet <= 0.01) expect(maxZ - minZ).toBeCloseTo(depth, 9);
-      else expect(maxZ - minZ).toBeLessThan(depth);
-      expect(loops[0].segments.filter((segment) => segment.kind === "arc")).toHaveLength(heartTipFillet > 0.01 ? 3 : 2);
-      expectMatchesMesh(loops, createHeartGeometry({ width, depth, height: 10, heartTipFillet, heartQuality: 64 }), 10);
+      for (const heartTipFront of [undefined, true] as const) {
+        const loops = heartProfileLoops(width, depth, { heartTipFillet, heartTipFront });
+        const [minX, minZ, maxX, maxZ] = profileLoopBounds(loops[0]);
+        expect(maxX - minX).toBeCloseTo(width, 9);
+        // A rounded tip takes a little off the depth, exactly as on the display mesh.
+        if (heartTipFillet <= 0.01) expect(maxZ - minZ).toBeCloseTo(depth, 9);
+        else expect(maxZ - minZ).toBeLessThan(depth);
+        expect(loops[0].segments.filter((segment) => segment.kind === "arc")).toHaveLength(heartTipFillet > 0.01 ? 3 : 2);
+        expectMatchesMesh(loops, createHeartGeometry({ width, depth, height: 10, heartTipFillet, heartQuality: 64, heartTipFront }), 10);
+      }
     });
   });
 

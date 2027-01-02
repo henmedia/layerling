@@ -826,6 +826,7 @@ function rawGeometryForShape(shape: WorkplaneShape): THREE.BufferGeometry | null
         height,
         heartTipFillet: shape.heartTipFillet,
         heartQuality: shape.heartQuality,
+        heartTipFront: shape.heartTipFront,
       });
       break;
     case "sector":
