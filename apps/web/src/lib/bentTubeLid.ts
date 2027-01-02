@@ -2,6 +2,7 @@ import * as THREE from "three";
 import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
+  bentTubeSegmentsEqual,
   DEFAULT_U_CHANNEL_LID_PLAY,
   MAX_U_CHANNEL_LID_PLAY,
   normalizedBentTubeFields,
@@ -200,7 +201,7 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
     if (!turnedOver && lidMatches(shape, fields, size)) return shape;
     moved = true;
     const lid = turnedOver ? { ...shape, mirrorX: shape.mirrorX ? undefined : true } : shape;
-    const patch = bentTubeParameterPatch(lid, fields);
+    const patch = bentTubeParameterPatch(lid, fields, size);
     // It stays lying where it lay: on its floor, also when tilted, not lifted to keep its start's height.
     const elevation = lid.rotationX || lid.rotationZ
       ? (lid.elevation ?? 0) + (lid.height - size.height) / 2 + reachBelowMiddle(lid, size) - reachBelowMiddle(lid, lid)
@@ -211,8 +212,14 @@ export function withUChannelLidFollowing(shapes: WorkplaneShape[], changedId: st
 }
 
 /** What makes a lid one of its own when it is changed without a channel. Not its size: scaled with the group its channel is in, it still fits. */
-const OWN_LID_SETTINGS = ["bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality", "bentTubeSegments",
-  "channelBranch", "channelBranchLength", "bentTubeLid"] as const;
+const OWN_LID_SETTINGS = ["bentTubeSize", "bentTubeProfileWidth", "bentTubeWall", "bentTubeQuality",
+  "channelBranch", "channelBranchLength"] as const;
+
+function ownLidSettingChanged(was: WorkplaneShape, lid: WorkplaneShape) {
+  return OWN_LID_SETTINGS.some((key) => was[key] !== lid[key])
+    || !bentTubeSegmentsEqual(was.bentTubeSegments, lid.bentTubeSegments)
+    || was.bentTubeLid?.play !== lid.bentTubeLid?.play;
+}
 
 /** Whether two states of a tube differ in anything a lid takes from its channel, or a channel asks of its lid. */
 function tubeChanged(a: WorkplaneShape, b: WorkplaneShape) {
@@ -273,7 +280,7 @@ export function withUChannelLidsFollowing(before: readonly WorkplaneShape[], ask
     const channelId = lid.bentTubeLid!.of!;
     // Changed while no channel sets it, it keeps that: back from a group, the channel does not take it away.
     const was = old.get(lid.id);
-    if (!isUChannel(now.get(channelId)) && was && tubeOf(lid) && OWN_LID_SETTINGS.some((key) => was[key] !== lid[key])) {
+    if (!isUChannel(now.get(channelId)) && was && tubeOf(lid) && ownLidSettingChanged(was, lid)) {
       return shapes.map((shape) => (shape.id === lid.id ? { ...shape, bentTubeLid: { ...lid.bentTubeLid!, own: true as const } } : shape));
     }
     if (changed(channelId) || (!old.has(channelId) && now.has(channelId))) return withUChannelLidFollowing(shapes, channelId);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lidFollows, newUChannelLid, selectionHoldsFollowingLid, uChannelLidOf, withLidFollowing, withoutShapesAndTheirLids, withUChannelLidsFollowing } from "@/lib/bentTubeLid";
 import { bentTubeEndPatch, bentTubeEnds } from "@/lib/bentTubeEnds";
 import { bentTubeNaturalDimensions, bentTubeParameterPatch, uChannelLidMaxPlay } from "@/lib/bentTubeGeometry";
+import { mcpSceneSummary, mcpShapeSummary } from "@/lib/editorMcpSummary";
 import { canonicalizeShape, cloneWorkplaneShapesWithFreshIds } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -123,6 +124,54 @@ describe("a U channel's lid that does not follow its channel (Discussion #2929)"
     const shapes = together();
     const locked = [shapes[0], { ...shapes[1], locked: true } as WorkplaneShape];
     expect(withLidFollowing(locked, shapes[1].id, false)).toBe(locked);
+  });
+
+  it("does not turn own on a no-op segment or play change while its channel is absent", () => {
+    const [, follower] = together();
+    const sameLength = edit([follower], follower.id, (shape) => bentTubeEndPatch(shape, "tube-end", 60)!.patch);
+    expect(sameLength[0].bentTubeLid).toEqual({ of: "channel", play: 0.2 });
+    const samePlay = edit([follower], follower.id, (shape) => bentTubeParameterPatch(shape, { bentTubeLid: { ...shape.bentTubeLid!, play: 0.2 } }));
+    expect(samePlay[0].bentTubeLid).toEqual({ of: "channel", play: 0.2 });
+  });
+
+  it("reports follows: false in MCP summaries for a lid with edge treatments", () => {
+    const [ch, follower] = together();
+    const worked = { ...follower, kind: "mesh", edgeTreatments: [{ kind: "fillet" }] } as unknown as WorkplaneShape;
+    expect(mcpShapeSummary(worked).uChannelLid?.follows).toBe(false);
+    expect(mcpSceneSummary(worked, [ch, worked]).uChannelLid?.follows).toBe(false);
+    expect(mcpSceneSummary(follower, [ch, follower]).uChannelLid?.follows).toBe(true);
+    expect(mcpSceneSummary(follower, [follower]).uChannelLid?.follows).toBe(false);
+  });
+
+  it("keeps the lid's start fixed when following again with a different stretch, and keeps a tilted lid on its floor", () => {
+    const corner = [{ length: 60, bendAngle: 90, bendRadius: 15, roll: 0 }, { length: 60, bendAngle: 0, bendRadius: 15, roll: 0 }];
+    const bentFields = { ...fields, bentTubeSegments: corner };
+    const bentChannel = { ...bentFields, ...bentTubeNaturalDimensions(bentFields), id: "channel", kind: "bentTube", color: "#fff", x: 0, z: 0, elevation: 0, rotation: 0 } as unknown as WorkplaneShape;
+    const startOf = (shape: WorkplaneShape) => bentTubeEnds({ ...shape, bentTubeLid: { play: 0.2 } }).find((e) => e.key === "tube-start")!.point;
+
+    // 1) Unstretched own lid re-follows a 2x-stretched bent channel.
+    const lid1 = newUChannelLid(bentChannel, 0.2);
+    const own1 = withLidFollowing([bentChannel, lid1], lid1.id, false)[1];
+    const stretchedCh = { ...bentChannel, width: bentChannel.width * 2, depth: bentChannel.depth * 2, height: bentChannel.height * 2, size: Math.max(bentChannel.width, bentChannel.depth) * 2 };
+    const before1 = startOf(own1);
+    const back1 = withLidFollowing([stretchedCh, own1], own1.id, true)[1];
+    const after1 = startOf(back1);
+    expect(Math.hypot(after1.x - before1.x, after1.z - before1.z)).toBeLessThan(1e-6);
+
+    // 2) 2x-stretched straight own lid re-follows an unstretched 90° bent channel.
+    const straightLid = newUChannelLid(channel, 0.2);
+    const own2 = withLidFollowing([channel, straightLid], straightLid.id, false)[1];
+    const stretchedLid = { ...own2, width: own2.width * 2, depth: own2.depth * 2, height: own2.height * 2, size: Math.max(own2.width, own2.depth) * 2 };
+    const before2 = startOf(stretchedLid);
+    const back2 = withLidFollowing([bentChannel, stretchedLid], stretchedLid.id, true)[1];
+    const after2 = startOf(back2);
+    expect(Math.hypot(after2.x - before2.x, after2.z - before2.z)).toBeLessThan(1e-6);
+
+    // 3) Tilted own lid stays on its floor when re-following a 2x-stretched channel.
+    const tiltedLid = { ...own1, rotationX: 90, elevation: own1.depth / 2 - own1.height / 2 };
+    const backTilted = withLidFollowing([stretchedCh, tiltedLid], tiltedLid.id, true)[1];
+    const lowest = backTilted.elevation! + backTilted.height / 2 - backTilted.depth / 2;
+    expect(lowest).toBeCloseTo(0, 6);
   });
 });
 

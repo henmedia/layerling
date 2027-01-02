@@ -354,6 +354,7 @@ import {
   minBentTubeBendRadius,
   normalizedBentTubeFields,
 } from "@/lib/bentTubeGeometry";
+import { lidFollows } from "@/lib/bentTubeLid";
 import { alignBounds } from "@/lib/alignSize";
 import { fullCircleWrapDiameter } from "@/lib/cylinderWrap";
 import type { CylinderWrapPreview } from "@/components/workplane/CylinderWrapPreviewOverlay";
@@ -3686,11 +3687,6 @@ function skadisDividerRows(shape: WorkplaneShape, width: number, onUpdate: Shape
   return rows;
 }
 
-/**
- * A bent tube's opening, from its outer size and its wall: the U channel's width and depth inside, a rectangle's
- * width and height, a regular profile's diameter or width across flats. Nothing for a solid tube, and for one pulled
- * by its handles by different amounts, whose opening is not the same all along.
- */
 /** The settings of a U channel's lid on its own: what it fits, its path, and its gap to the ridges. The height stays its
  * channel's: the lid is the same for every height that leaves room for the ridge. */
 function uChannelOwnLidProperties(
@@ -3729,6 +3725,11 @@ function uChannelOwnLidProperties(
   ];
 }
 
+/**
+ * A bent tube's opening, from its outer size and its wall: the U channel's width and depth inside, a rectangle's
+ * width and height, a regular profile's diameter or width across flats. Nothing for a solid tube, and for one pulled
+ * by its handles by different amounts, whose opening is not the same all along.
+ */
 function bentTubeInnerSizeText(shape: WorkplaneShape, fields: ReturnType<typeof normalizedBentTubeFields>, plainLenText: (value: number) => string) {
   const settings = bentTubeSettings(fields);
   if (settings.profile !== "uChannel" && settings.innerProfile === "none") return undefined;
@@ -6755,7 +6756,7 @@ function getShapePropertiesWithAppLimits(
     hint: t("prop.uChannelLidFollowsHint"),
     onChange: (value: boolean) => view.onUChannelLidFollows?.(value),
   }];
-  if (shape.kind === "bentTube" && view.lidOfChannel) {
+  if (shape.kind === "bentTube" && (view.lidOfChannel ?? lidFollows(shape))) {
     // The U channel's lid (Discussion #2929) follows its channel: its settings are the channel's. One switch takes it
     // away again, the other gives it settings of its own.
     return [{
@@ -21752,12 +21753,14 @@ export type SelectionPartChange = { id: string; patch: Partial<WorkplaneShape>; 
 /** The sizes of several parts of one kind (#2293): a value goes to every one of them, each staying where it stands. */
 function SelectionSizesCard({
   shapes,
+  followingLidIds,
   workspace,
   disabled,
   onResizeParts,
   onInteractionActiveChange,
 }: {
   shapes: readonly WorkplaneShape[];
+  followingLidIds?: ReadonlySet<string>;
   workspace: WorkplaneWorkspaceSettings;
   disabled: boolean;
   onResizeParts: (changes: readonly SelectionPartChange[]) => void;
@@ -21773,9 +21776,10 @@ function SelectionSizesCard({
       shapeWithParametricSource(shape),
       (patch, options) => changesRef.current.push({ id: shape.id, patch, options }),
       workspace,
+      followingLidIds ? { ...NO_PROPERTY_VIEW, lidOfChannel: followingLidIds.has(shape.id) } : NO_PROPERTY_VIEW,
     )))
     : []
-  ), [shapes, workspace, language]);
+  ), [shapes, followingLidIds, workspace, language]);
   if (!fields.length) return null;
   // Each part's field reports into `changes`; what has come together goes to the editor as one change.
   const send = (apply: () => void) => {
@@ -21862,6 +21866,7 @@ function SelectionPivotCard({ shapes, pivot, workspace, disabled, onChange, onRe
 
 export function SelectionInspector({
   shapes,
+  followingLidIds,
   onSetHole,
   onSetColor,
   onUpdateShapes,
@@ -21893,6 +21898,8 @@ export function SelectionInspector({
   onTogglePinned,
 }: {
   shapes: readonly WorkplaneShape[];
+  /** Ids of selected U-channel lids that follow a channel in the scene; omitted falls back to `lidFollows(shape)`. */
+  followingLidIds?: ReadonlySet<string>;
   /** The point the selection turns about, while one is set for it, and where its numbers go. */
   pivot?: PivotPoint | null;
   onPivotChange?: (change: Partial<PivotPoint>) => void;
@@ -22131,7 +22138,7 @@ export function SelectionInspector({
       ) : null}
       {onResizeParts ? (
         <SliderSnapContext.Provider value={snapGridStep(snap)}>
-          <SelectionSizesCard shapes={shapes} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
+          <SelectionSizesCard shapes={shapes} followingLidIds={followingLidIds} workspace={workspace} disabled={anyLocked || shapes.some(holdsShapeLock)} onResizeParts={onResizeParts} onInteractionActiveChange={onInteractionActiveChange} />
         </SliderSnapContext.Provider>
       ) : null}
       {onAlignBaseline && selectionTakesBaseline(shapes) ? (

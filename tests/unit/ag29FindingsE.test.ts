@@ -86,6 +86,6 @@ describe("#14 the list and the multiple selection keep their work between render
 
   it("hands the multiple selection's inspector a memoized list of its parts and memoizes their size fields", () => {
     expect(source("components/WorkplaneViewport.tsx")).toContain("shapes={selectedShapesForInspector}");
-    expect(source("components/workplane/ShapeInspector.tsx")).toContain("), [shapes, workspace, language]);");
+    expect(source("components/workplane/ShapeInspector.tsx")).toContain("), [shapes, followingLidIds, workspace, language]);");
   });
 });

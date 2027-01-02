@@ -8,7 +8,7 @@ import { runMcpAction } from "./helpers/mcpActionHarness";
 
 // Some assistants fill the fields they do not use with an empty text: for an optional field that is the same as leaving it out.
 const body = { id: "a", kind: "box" };
-const scene = { currentShapes: () => [body, { id: "made" }], mcpObjectIds: (ids: unknown) => [ids].flat(), mcpShapeSummary: (shape: unknown) => shape, findViewedShape: () => body };
+const scene = { currentShapes: () => [body, { id: "made" }], viewedShapes: () => [body], mcpObjectIds: (ids: unknown) => [ids].flat(), mcpShapeSummary: (shape: unknown) => shape, mcpSceneSummary: (shape: unknown) => shape, findViewedShape: () => body };
 const blank = (...keys: string[]) => Object.fromEntries(keys.map((key) => [key, ""]));
 
 describe("an empty text for an optional field", () => {

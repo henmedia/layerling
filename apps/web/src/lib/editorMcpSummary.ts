@@ -400,6 +400,11 @@ function uChannelLidGap(shape: WorkplaneShape) {
   return Math.round(uChannelLidHookPlay(size, wall, lidPlay ?? 0) * 1e4) / 1e4;
 }
 
+/** Whether a U channel's lid still follows a channel: once its edges were worked on it cannot be rebuilt from one. */
+function mcpLidFollows(shape: WorkplaneShape, scene?: readonly WorkplaneShape[]) {
+  return shape.kind === "bentTube" && !shape.edgeTreatments?.length && lidFollows(shape, scene);
+}
+
 /**
  * A body as it is among the others: a carriage whose rail is not there (in a group, opened as one) is on none, and a
  * U channel's lid follows no channel that is not there.
@@ -407,7 +412,7 @@ function uChannelLidGap(shape: WorkplaneShape) {
 export function mcpSceneSummary(shape: WorkplaneShape, scene: readonly WorkplaneShape[]): LayerlingMcpShapeSummary {
   if (shape.bentTubeLid) {
     const summary = mcpShapeSummary(shape);
-    return { ...summary, uChannelLid: { ...summary.uChannelLid!, follows: lidFollows(shape, scene) } };
+    return { ...summary, uChannelLid: { ...summary.uChannelLid!, follows: mcpLidFollows(shape, scene) } };
   }
   const of = shape.linearCarriage?.rail?.of;
   if (!of || scene.some((other) => other.id === of)) return mcpShapeSummary(shape);
@@ -452,7 +457,7 @@ function shapeSummary(shape: WorkplaneShape, left: { parts: number }): Layerling
     settings: mcpShapeSettings(shape),
     groupedCount: shape.groupedShapes?.length ?? 0,
     // A U channel's lid (Discussion #2929): its settings are those of the channel it fits.
-    ...(shape.bentTubeLid ? { uChannelLid: { follows: lidFollows(shape), gap: uChannelLidGap(shape) } } : {}),
+    ...(shape.bentTubeLid ? { uChannelLid: { follows: mcpLidFollows(shape), gap: uChannelLidGap(shape) } } : {}),
     // What a group does with its parts when it is resized (Discussion #526).
     ...(offersGroupResize(shape) ? { groupResize: shape.groupResize ?? "stretch" } : {}),
     // A hull: whether its parts' own holes stay open (Discussion #1440).

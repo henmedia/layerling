@@ -14423,6 +14423,13 @@ export function WorkplaneViewport({
     const ids = new Set(selectedIds);
     return shapes.filter((shape) => ids.has(shape.id));
   }, [shapes, selectedIds]);
+  const followingLidIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const shape of selectedShapesForInspector) {
+      if (lidFollows(shape, shapes)) ids.add(shape.id);
+    }
+    return ids;
+  }, [selectedShapesForInspector, shapes]);
   const showStudUnits = useMemo(
     () => shouldShowStudUnit(workspace.units, shapes, selectedShape ? [selectedShape] : selectedShapesForInspector),
     [workspace.units, shapes, selectedShape, selectedShapesForInspector],
@@ -15199,6 +15206,7 @@ export function WorkplaneViewport({
       {selectedIds.length > 1 && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode && !tapeBarMode && onSelectionHole && onSelectionColor && onSelectionLock ? (
         <SelectionInspector
           shapes={selectedShapesForInspector}
+          followingLidIds={followingLidIds}
           onSetHole={onSelectionHole}
           onSetColor={onSelectionColor}
           onUpdateShapes={onSelectionUpdateShapes}

@@ -15,8 +15,8 @@ import { runMcpAction } from "./helpers/mcpActionHarness";
 // A number brought to the limit is named in the answer; what is no number, no switch and no known word is refused by name.
 const body = { id: "a", kind: "box" };
 const onBody = {
-  findShape: () => body, findViewedShape: () => body, currentShapes: () => [body, { id: "made" }], shapesRef: { current: [body] }, mcpObjectIds: (ids: unknown) => [ids].flat(), bodyLocked: () => false, isNonSolidShape: () => false,
-  mcpShapeSummary: (shape: unknown) => shape, committedSummary: (shape: unknown) => shape, commitShapes: () => undefined, statusLength: String, workspaceSettingsRef: { current: {} }, historyViewStateRef: { current: null }, notesRef: { current: [] },
+  findShape: () => body, findViewedShape: () => body, currentShapes: () => [body, { id: "made" }], viewedShapes: () => [body], shapesRef: { current: [body] }, mcpObjectIds: (ids: unknown) => [ids].flat(), bodyLocked: () => false, isNonSolidShape: () => false,
+  mcpShapeSummary: (shape: unknown) => shape, mcpSceneSummary: (shape: unknown) => shape, committedSummary: (shape: unknown) => shape, commitShapes: () => undefined, statusLength: String, workspaceSettingsRef: { current: {} }, historyViewStateRef: { current: null }, notesRef: { current: [] },
   notesOnNewFrame: (notes: unknown) => notes, mcpNonSolidRefusal: () => null, resolveOffsetCopyRole: () => null, lostItsColors: () => false,
 };
 

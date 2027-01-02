@@ -55,7 +55,7 @@ describe("Antigravity round 35, fork I: editor", () => {
     expect(editor.match(/if \(selectedShapes\.some\(holdsShapeLock\)\) \{\s*setNotice\(bodyLockRefusalMessage\(selectedShapes\)\);/g)?.length).toBe(2);
     expect(editor).toContain("if (groupable.some(holdsShapeLock)) throw new Error(bodyLockRefusalMessage(groupable));");
     expect(editor).toContain("if (sources.some(holdsShapeLock)) throw new Error(bodyLockRefusalMessage(sources));");
-    expect(editor).toContain("return { empty: true, kept: true, objects: groupable.map(mcpShapeSummary) };");
+    expect(editor).toContain("return { empty: true, kept: true, objects: groupable.map(sceneSummary) };");
     expect(editor).toContain("bodyLocked: selectionBodyLocked,");
     expect(editor).toContain("canSplit={canSplitSelection && !selectionBodyLocked}");
     expect(editor).toMatch(/const startSimplifyTool[\s\S]{0,200}refuseBodyLockedSelection\(\)/);
