@@ -31497,7 +31497,8 @@ export function LayerlingEditor({
         if (!targets.length) throw new Error("Pass the ids of the objects to make flexi links from");
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         mcpCheckEnum(params.bend, ["side", "fold"], "bend", { caseInsensitive: true });
-        mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size", "start", "end"], { allowNumericString: true });
+        mcpCheckFiniteNumbers(params, ["joints", "clearance", "swing", "size"], { allowNumericString: true });
+        mcpCheckPositiveNumbers(params, ["start", "end"], { allowZero: true, allowNumericString: true });
         const asked = { axis: params.axis, bend: params.bend, joints: params.joints, clearance: params.clearance, swing: params.swing, size: params.size, start: params.start, end: params.end };
         const result = await makeFlexi(asked, targets);
         if (!result.ok) throw new Error(result.message);
