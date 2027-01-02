@@ -1704,8 +1704,9 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     }
     return mesh;
   };
-  const naturalNow = naturalDimensionsOf(meshFor(current));
-  const natural = naturalDimensionsOf(meshFor(nextFields));
+  const nextLid = "bentTubeLid" in changes ? changes.bentTubeLid : shape.bentTubeLid;
+  const naturalNow = naturalDimensionsOf(meshFor(shape.bentTubeLid ? { ...current, bentTubeLid: shape.bentTubeLid } : current));
+  const natural = naturalDimensionsOf(meshFor(nextLid ? { ...nextFields, bentTubeLid: nextLid } : nextFields));
   // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
   // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
   const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
@@ -1715,7 +1716,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
   const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
-  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields }, stretched, meshFor);
+  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...("bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {}) }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.

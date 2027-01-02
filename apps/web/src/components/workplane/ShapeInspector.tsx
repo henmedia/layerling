@@ -13735,6 +13735,7 @@ export function ShapeInspector({
     // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
     if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
     takenBentTubePicks.add(bentTubePick);
+    if (bentTubePick.shapeId === shape.id && shape.kind === "bentTube" && (bentTubePick.index < 0 || bentTubePick.index >= normalizedBentTubeFields(shape).bentTubeSegments.length)) return;
     // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
     commitFocusedField();
     chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);

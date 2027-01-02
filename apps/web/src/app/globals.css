@@ -11732,7 +11732,7 @@ html[data-theme="dark"] .mirror-handle.axis-z, html[data-theme="dark"] .mirror-g
 }
 
 /* A bent tube's open ends: on the tube itself, so light with a ring, to be seen on any colour (Discussion #2929). */
-.transform-handle.height-top.slope-end.tube-end {
+.transform-handle.slope-end.tube-end {
   width: 15px;
   height: 15px;
   background: #fffdf8;

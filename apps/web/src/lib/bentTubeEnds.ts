@@ -40,6 +40,12 @@ export function isBentTubeEndKey(key: string): key is BentTubeEndKey {
   return key === "tube-start" || key === "tube-end" || key === "tube-branch";
 }
 
+/** The existing segment an open end belongs to, or null for the side branch or an end right after a bend. */
+export function bentTubeEndSegment(shape: WorkplaneShape, key: BentTubeEndKey): number | null {
+  const segment = bentTubeEnds(shape).find((entry) => entry.key === key)?.segment ?? null;
+  return segment !== null && segment < bentTubeSettings(shape).segments.length ? segment : null;
+}
+
 /** The ends of a bent tube that can be pulled; none of a lid that follows its channel. */
 export function bentTubeEnds(shape: WorkplaneShape): BentTubeEnd[] {
   if (shape.kind !== "bentTube" || shape.bentTubeLid?.of || shape.edgeTreatments?.length || shape.parametricSource) return [];

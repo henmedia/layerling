@@ -181,7 +181,7 @@ import { latchedDragAxis, type DragAxis } from "@/lib/dragAxisLatch";
 import { moveFrame, movesAlongShapeAxes, shapeGivingAxes, shapeMoveWorkplane } from "@/lib/keyboardNudge";
 import { dragAxisLock, frameBox, frameCoordinates, framePointInWorld, shapeDragFrame, shapeWorkplanePreview, showsShapeWorkplane, snappedFrameMove, turnedAlike, type FrameBox } from "@/lib/shapeAxisDrag";
 import { shapeAxisKeyHeld, useShapeAxisKey, useShapeAxisKeyHeld } from "@/lib/shapeAxisKey";
-import { bentTubeEndPatch, bentTubeEnds, isBentTubeEndKey } from "@/lib/bentTubeEnds";
+import { bentTubeEndPatch, bentTubeEnds, bentTubeEndSegment, isBentTubeEndKey } from "@/lib/bentTubeEnds";
 import { dragHasStarted } from "@/lib/dragStart";
 import { axisLockedPoint, circleOfEdgePoints, perpendicularFootOnSegment, pointAcrossCircle, pointOnCircle, resizedRoundEdge, tapeAxisLengthShift, tapeLengthShift } from "@/lib/tapeCircle";
 import { TAPE_SCENE_AXIS, tapeLengthMcpRefusal, type TapeAxis, type TapeLengthTypedRefusal, type TapeMeasurementsAnswer, type TapeMeasurementsRequest } from "@/lib/tapeLengthEdit";
@@ -8579,7 +8579,7 @@ export function WorkplaneViewport({
     // showed, so its bend angle still turns the same bend.
     if (!transform.hasMoved && isBentTubeEndKey(transform.handleKey)) {
       const { id: shapeId } = transform.startShape;
-      const index = bentTubeEnds(transform.startShape).find((entry) => entry.key === transform.handleKey)?.segment ?? null;
+      const index = bentTubeEndSegment(transform.startShape, transform.handleKey);
       if (index !== null) setBentTubePick((current) => ({ shapeId, index, selected: true, count: (current?.count ?? 0) + 1 }));
     }
     // A turn with Alt is made on the copies, which the editor bakes itself (#2403).
