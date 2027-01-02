@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { ManifoldToplevel } from "manifold-3d";
+import type { MessageKey } from "@/lib/messages.en";
 import type { SketchProfile } from "@/types/layerling";
 import { EdgeTable } from "@/lib/edgeTable";
 import { quaternionForShape } from "@/lib/geometryRotation";
@@ -1195,7 +1196,10 @@ export type CookieCutterStampPlan = {
   plates: StampPlatePlan[];
   crumbsDropped: boolean;
   hasPattern: boolean;
+  /** No plate has a pocket for the handle, though one was asked for. */
   handleOmitted: boolean;
+  /** Some plates have one, others were too small. */
+  handlePartlyOmitted: boolean;
   handleShrunk: boolean;
 };
 
@@ -1342,7 +1346,7 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
     const outline = outlineOf(source, options.mirror);
     const silhouette = regionOf(runtime, silhouetteSketchProfile(outline), keep);
     if (!silhouette || silhouette.isEmpty()) {
-      return { plates: [], crumbsDropped: false, hasPattern: false, handleOmitted: false, handleShrunk: false };
+      return { plates: [], crumbsDropped: false, hasPattern: false, handleOmitted: false, handlePartlyOmitted: false, handleShrunk: false };
     }
     const shrunk = options.stampClearance > 0 ? keep(silhouette.offset(-options.stampClearance, "Round", 2, 48)) : silhouette;
     const rawComponents = shrunk.isEmpty() ? [] : shrunk.decompose();
@@ -1412,7 +1416,6 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
 
     const plates: StampPlatePlan[] = [];
     let hasPattern = false;
-    let handleOmitted = false;
     let handleShrunk = false;
 
     for (const comp of keptComponents) {
@@ -1431,14 +1434,9 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
         }
       }
       let pocket: StampPocketPlan | null = null;
-      if (options.stampHandle) {
-        if (canPocket) {
-          pocket = findStampPocket(runtime, comp, options.stampPocketFit, pocketDepth, neckHeight, keep);
-          if (!pocket) handleOmitted = true;
-          else if (pocket.pegSize < STAMP_PEG_SIZES[0]) handleShrunk = true;
-        } else {
-          handleOmitted = true;
-        }
+      if (canPocket) {
+        pocket = findStampPocket(runtime, comp, options.stampPocketFit, pocketDepth, neckHeight, keep);
+        if (pocket && pocket.pegSize < STAMP_PEG_SIZES[0]) handleShrunk = true;
       }
       const b = comp.bounds();
       plates.push({
@@ -1450,10 +1448,24 @@ export function cookieCutterStampPlan(runtime: ManifoldToplevel, source: SketchP
       });
     }
 
-    return { plates, crumbsDropped, hasPattern, handleOmitted, handleShrunk };
+    const without = options.stampHandle ? plates.filter((plate) => !plate.pocket).length : 0;
+    const handleOmitted = without > 0 && without === plates.length;
+    return { plates, crumbsDropped, hasPattern, handleOmitted, handlePartlyOmitted: without > 0 && !handleOmitted, handleShrunk };
   } finally {
     new Set(made).forEach((item) => item.delete());
   }
+}
+
+/** What to say about the handles of a planned stamp: the editor's status text, and the same for an assistant. */
+export function stampHandleNotes(plan: CookieCutterStampPlan): Array<{ status: MessageKey; mcp: string }> {
+  const notes: Array<{ status: MessageKey; mcp: string }> = [];
+  if (plan.handleOmitted) {
+    notes.push({ status: "status.cookieCutterStampNoHandle", mcp: "The plate was too small or thin for the pocket in the back; built without pocket and handle." });
+  } else if (plan.handlePartlyOmitted) {
+    notes.push({ status: "status.cookieCutterStampSomeNoHandle", mcp: "Some parts of the stamp were too small for a handle; they have no pocket in the back." });
+  }
+  if (plan.handleShrunk) notes.push({ status: "status.cookieCutterStampSmallerPeg", mcp: "Used a smaller handle peg to fit inside the stamp plate." });
+  return notes;
 }
 
 export type StampMeshResult = {

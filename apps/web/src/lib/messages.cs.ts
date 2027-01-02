@@ -1238,6 +1238,7 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "status.cookieCutterStampFlat": "Nebyly nalezeny žádné vnitřní otvory: razítko je hladká deska.",
   "status.cookieCutterStampCrumbs": "Drobné části příliš malé pro tisk byly z razítka vynechány.",
   "status.cookieCutterStampNoHandle": "Deska je příliš malá nebo tenká pro prohlubeň na zadní straně: vytvořena bez prohlubně a rukojeti.",
+  "status.cookieCutterStampSomeNoHandle": "Některé díly jsou na rukojeť příliš malé: vytvořeny bez ní.",
   "status.cookieCutterStampSmallerPeg": "Použit menší čep rukojeti, aby se vešel do desky.",
   "editor.tool.flexi": "Flexi klouby",
   "flexi.title": "Flexi klouby",

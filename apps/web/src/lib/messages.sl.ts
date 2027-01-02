@@ -815,6 +815,7 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Notranjih lukenj ni: žig je gladka plošča.",
   "status.cookieCutterStampCrumbs": "Drobni deli, premajhni za tisk, so bili pri štampiljki izpuščeni.",
   "status.cookieCutterStampNoHandle": "Plošča je premajhna ali pretanka za vdolbino na zadnji strani: narejena brez vdolbine in ročaja.",
+  "status.cookieCutterStampSomeNoHandle": "Nekateri deli so bili premajhni za ročaj: narejeni so brez njega.",
   "status.cookieCutterStampSmallerPeg": "Uporabljen je bil manjši čep ročaja, da se prilega plošči.",
   "editor.tool.flexi": "Flexi zgibi",
   "flexi.title": "Flexi zgibi",

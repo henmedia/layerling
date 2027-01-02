@@ -967,6 +967,7 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "No se encontraron huecos interiores: el sello es una placa lisa.",
   "status.cookieCutterStampCrumbs": "Se omitieron del sello las piezas demasiado pequeñas para imprimir.",
   "status.cookieCutterStampNoHandle": "Placa demasiado pequeña o fina para un hueco trasero: creada sin hueco ni mango.",
+  "status.cookieCutterStampSomeNoHandle": "Algunas piezas eran demasiado pequeñas para un mango: creadas sin él.",
   "status.cookieCutterStampSmallerPeg": "Se usó una espiga más pequeña para que quepa en la placa.",
   "editor.tool.flexi": "Articulaciones flexi",
   "flexi.title": "Articulaciones flexi",

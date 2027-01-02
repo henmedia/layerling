@@ -990,6 +990,7 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Внутрішніх отворів не знайдено: штамп є гладкою пластиною.",
   "status.cookieCutterStampCrumbs": "Занадто дрібні для друку фрагменти вилучено зі штампа.",
   "status.cookieCutterStampNoHandle": "Пластина замала або занадто тонка для заглиблення на звороті: створено без заглиблення та ручки.",
+  "status.cookieCutterStampSomeNoHandle": "Деякі частини замалі для ручки: створено без неї.",
   "status.cookieCutterStampSmallerPeg": "Використано менший шип ручки, щоб він помістився в пластині.",
   "editor.tool.flexi": "Гнучкі шарніри",
   "flexi.title": "Гнучкі шарніри",

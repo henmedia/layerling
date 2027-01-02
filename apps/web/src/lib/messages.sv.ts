@@ -959,6 +959,7 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Inga inre hål hittades: stämpeln är en slät platta.",
   "status.cookieCutterStampCrumbs": "Små bitar som är för små att skriva ut utelämnades från stämpeln.",
   "status.cookieCutterStampNoHandle": "Plattan är för liten eller för tunn för en fördjupning på baksidan: byggd utan fördjupning och handtag.",
+  "status.cookieCutterStampSomeNoHandle": "Vissa delar var för små för ett handtag: byggda utan handtag.",
   "status.cookieCutterStampSmallerPeg": "Använde en mindre handtagstapp för att få plats i plattan.",
   "editor.tool.flexi": "Flexileder",
   "flexi.title": "Flexileder",

@@ -953,6 +953,7 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Tiada lubang dalaman ditemui: cop ialah plat rata.",
   "status.cookieCutterStampCrumbs": "Bahagian yang terlalu kecil untuk dicetak telah dikeluarkan daripada cap.",
   "status.cookieCutterStampNoHandle": "Plat terlalu kecil atau nipis untuk lekuk di bahagian belakang: dibina tanpa lekuk dan pemegang.",
+  "status.cookieCutterStampSomeNoHandle": "Sesetengah bahagian terlalu kecil untuk pemegang: dibina tanpanya.",
   "status.cookieCutterStampSmallerPeg": "Menggunakan pasak pemegang yang lebih kecil agar muat pada plat.",
   "editor.tool.flexi": "Sendi flexi",
   "flexi.title": "Sendi flexi",

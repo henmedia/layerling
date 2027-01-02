@@ -953,6 +953,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "ไม่พบรูด้านใน: แผ่นปั๊มจะเป็นแผ่นเรียบ",
   "status.cookieCutterStampCrumbs": "ตัดชิ้นส่วนที่เล็กเกินกว่าจะพิมพ์ออกจากตัวปั๊มแล้ว",
   "status.cookieCutterStampNoHandle": "แผ่นเล็กหรือบางเกินไปสำหรับช่องเว้าด้านหลัง: สร้างโดยไม่มีช่องเว้าและด้ามจับ",
+  "status.cookieCutterStampSomeNoHandle": "บางชิ้นเล็กเกินไปสำหรับด้ามจับ: สร้างโดยไม่มีด้ามจับ",
   "status.cookieCutterStampSmallerPeg": "ใช้เดือยด้ามจับขนาดเล็กลงเพื่อให้พอดีกับแผ่นปั๊ม",
   "editor.tool.flexi": "ข้อต่อยืดหยุ่น",
   "flexi.title": "ข้อต่อยืดหยุ่น",

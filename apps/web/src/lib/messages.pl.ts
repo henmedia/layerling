@@ -955,6 +955,7 @@ export const MESSAGES_PL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Nie znaleziono wewnętrznych otworów: stempel to gładka płytka.",
   "status.cookieCutterStampCrumbs": "Pominięto w stemplu drobne elementy zbyt małe do druku.",
   "status.cookieCutterStampNoHandle": "Płytka jest za mała lub za cienka na wgłębienie z tyłu: utworzono bez wgłębienia i uchwytu.",
+  "status.cookieCutterStampSomeNoHandle": "Niektóre części były za małe na uchwyt: utworzono je bez uchwytu.",
   "status.cookieCutterStampSmallerPeg": "Użyto mniejszego kołka uchwytu, aby zmieścił się w płytce.",
   "editor.tool.flexi": "Przeguby flexi",
   "flexi.title": "Przeguby flexi",

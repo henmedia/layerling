@@ -89,7 +89,7 @@ import type { CadLidRequest } from "@/lib/cadLid";
 import { lidHingeDotAnswer } from "@/lib/lidHingeDots";
 import { meshLidLipVolume } from "@/lib/lidLipVolume";
 import { PROGRAM_FILE_MISSING_EVENT } from "@/lib/newVersionWatch";
-import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampFlatTransform, stampHandleProfiles, stampRowOffsets, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
+import { STAMP_LAYOUT_GAP, cookieCutterFillets, cookieCutterProfiles, cookieCutterStampPlan, normalizeCookieCutterOptions, outlineFromCurves, outlineFromLoops, sampledCurveLoop, stampFlatTransform, stampHandleNotes, stampHandleProfiles, stampRowOffsets, unitedFootprint, type CookieCutterOptions, type CurveLoop } from "@/lib/cookieCutter";
 import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, ReferenceImageControls, TextLayerPatch } from "@/components/workplane/ShapeInspector";
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
@@ -22843,12 +22843,9 @@ export function LayerlingEditor({
             statusNotes.push(t("status.cookieCutterStampCrumbs"));
             mcpNotes.push("Parts too small to print were left out of the stamp.");
           }
-          if (plan.handleOmitted) {
-            statusNotes.push(t("status.cookieCutterStampNoHandle"));
-            mcpNotes.push("The plate was too small or thin for the pocket in the back; built without pocket and handle.");
-          } else if (plan.handleShrunk) {
-            statusNotes.push(t("status.cookieCutterStampSmallerPeg"));
-            mcpNotes.push("Used a smaller handle peg to fit inside the stamp plate.");
+          for (const note of stampHandleNotes(plan)) {
+            statusNotes.push(t(note.status));
+            mcpNotes.push(note.mcp);
           }
         }
       }

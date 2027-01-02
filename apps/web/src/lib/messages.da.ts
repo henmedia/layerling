@@ -154,6 +154,7 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Ingen indre huller fundet: stemplet er en glat plade.",
   "status.cookieCutterStampCrumbs": "Små dele for små til at printe blev udeladt af stemplet.",
   "status.cookieCutterStampNoHandle": "Pladen er for lille eller tynd til en fordybning på bagsiden: bygget uden fordybning og håndtag.",
+  "status.cookieCutterStampSomeNoHandle": "Nogle dele var for små til et håndtag: bygget uden.",
   "status.cookieCutterStampSmallerPeg": "Brugte en mindre tap til håndtaget, så den passer i pladen.",
   "editor.tool.flexi": "Flexi-led",
   "flexi.title": "Flexi-led",

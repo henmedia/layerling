@@ -971,6 +971,7 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Nu s-au găsit goluri interioare: ștampila este o placă netedă.",
   "status.cookieCutterStampCrumbs": "Părțile prea mici pentru printare au fost omise din ștampilă.",
   "status.cookieCutterStampNoHandle": "Placa este prea mică sau prea subțire pentru o adâncitură pe spate: creată fără adâncitură și mâner.",
+  "status.cookieCutterStampSomeNoHandle": "Unele părți au fost prea mici pentru un mâner: create fără mâner.",
   "status.cookieCutterStampSmallerPeg": "S-a folosit un cep mai mic pentru a încăpea în placă.",
   "editor.tool.flexi": "Articulații flexi",
   "flexi.title": "Articulații flexi",

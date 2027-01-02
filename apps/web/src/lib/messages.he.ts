@@ -982,6 +982,7 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "לא נמצאו חורים פנימיים: החותמת היא לוחית שטוחה.",
   "status.cookieCutterStampCrumbs": "חלקים זעירים שקטנים מדי להדפסה הושמטו מהחותמת.",
   "status.cookieCutterStampNoHandle": "הלוחית קטנה מדי או דקה מדי לשקע בגב: נבנתה ללא שקע וידית.",
+  "status.cookieCutterStampSomeNoHandle": "חלק מהחלקים היו קטנים מדי לידית: הם נבנו בלעדיה.",
   "status.cookieCutterStampSmallerPeg": "נבחר פין ידית קטן יותר כדי שיתאים ללוח.",
   "editor.tool.flexi": "מפרקים גמישים",
   "flexi.title": "מפרקים גמישים",

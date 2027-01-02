@@ -953,6 +953,7 @@ export const MESSAGES_PT_PT: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Não foram encontrados furos interiores: o carimbo é uma placa lisa.",
   "status.cookieCutterStampCrumbs": "Peças pequenas demais para imprimir foram omitidas do carimbo.",
   "status.cookieCutterStampNoHandle": "Placa demasiado pequena ou fina para um rebaixo traseiro: criada sem rebaixo nem pega.",
+  "status.cookieCutterStampSomeNoHandle": "Algumas partes eram demasiado pequenas para uma pega: criadas sem pega.",
   "status.cookieCutterStampSmallerPeg": "Usado um pino mais pequeno para caber na placa.",
   "editor.tool.flexi": "Articulações flexíveis",
   "flexi.title": "Articulações flexíveis",

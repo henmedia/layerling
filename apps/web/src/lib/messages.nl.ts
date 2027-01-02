@@ -964,6 +964,7 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "status.cookieCutterStampFlat": "Geen binnenste gaten gevonden: de stempel is een gladde plaat.",
   "status.cookieCutterStampCrumbs": "Stukjes die te klein zijn om te printen zijn weggelaten uit de stempel.",
   "status.cookieCutterStampNoHandle": "Plaat te klein of te dun voor een uitsparing aan de achterkant: gemaakt zonder uitsparing en handvat.",
+  "status.cookieCutterStampSomeNoHandle": "Sommige delen waren te klein voor een handvat: gemaakt zonder handvat.",
   "status.cookieCutterStampSmallerPeg": "Een kleinere pen gebruikt zodat hij in de plaat past.",
   "editor.tool.flexi": "Flexi-scharnieren",
   "flexi.title": "Flexi-scharnieren",

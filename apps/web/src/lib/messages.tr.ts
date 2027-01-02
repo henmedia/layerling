@@ -953,6 +953,7 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "İç delik bulunamadı: damga düz bir plakadır.",
   "status.cookieCutterStampCrumbs": "Basılamayacak kadar küçük parçalar damgadan çıkarıldı.",
   "status.cookieCutterStampNoHandle": "Plaka arka oyuk için fazla küçük veya ince: oyuk ve sap olmadan oluşturuldu.",
+  "status.cookieCutterStampSomeNoHandle": "Bazı parçalar sap için fazla küçüktü: sapsız oluşturuldu.",
   "status.cookieCutterStampSmallerPeg": "Plakaya sığması için daha küçük sap pimi kullanıldı.",
   "editor.tool.flexi": "Esnek eklemler",
   "flexi.title": "Esnek eklemler",

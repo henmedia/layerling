@@ -959,6 +959,7 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Nem találhatók belső nyílások: a nyomda egy sima lap.",
   "status.cookieCutterStampCrumbs": "A nyomtatáshoz túl apró darabok kimaradtak a bélyegzőből.",
   "status.cookieCutterStampNoHandle": "A lap túl kicsi vagy vékony a hátoldali mélyedéshez: mélyedés és fogantyú nélkül készült el.",
+  "status.cookieCutterStampSomeNoHandle": "Néhány rész túl kicsi volt a fogantyúhoz: ezek fogantyú nélkül készültek el.",
   "status.cookieCutterStampSmallerPeg": "Kisebb fogantyúcsap került rá, hogy elférjen a lapban.",
   "editor.tool.flexi": "Flexi csuklók",
   "flexi.title": "Flexi csuklók",

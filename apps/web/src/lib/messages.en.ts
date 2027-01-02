@@ -965,6 +965,7 @@ export const MESSAGES_EN = {
   "status.cookieCutterStampFlat": "No inner holes found: the stamp is a flat plate.",
   "status.cookieCutterStampCrumbs": "Tiny pieces too small to print were left out of the stamp.",
   "status.cookieCutterStampNoHandle": "Plate too small or thin for a pocket in the back: built without pocket and handle.",
+  "status.cookieCutterStampSomeNoHandle": "Some parts were too small for a handle: built without one.",
   "status.cookieCutterStampSmallerPeg": "Used a smaller handle peg to fit the plate.",
   "editor.tool.flexi": "Flexi joints",
   "flexi.title": "Flexi joints",

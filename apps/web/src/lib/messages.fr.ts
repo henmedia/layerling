@@ -957,6 +957,7 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Aucun trou intérieur trouvé : le tampon est une plaque lisse.",
   "status.cookieCutterStampCrumbs": "Les morceaux trop petits pour être imprimés ont été retirés du tampon.",
   "status.cookieCutterStampNoHandle": "Plaque trop petite ou trop fine pour un creux au dos : créée sans creux ni poignée.",
+  "status.cookieCutterStampSomeNoHandle": "Certaines pièces étaient trop petites pour une poignée : créées sans poignée.",
   "status.cookieCutterStampSmallerPeg": "Un tenon plus petit a été utilisé pour tenir dans la plaque.",
   "editor.tool.flexi": "Articulations flexi",
   "flexi.title": "Articulations flexi",

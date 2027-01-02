@@ -964,6 +964,7 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "status.cookieCutterStampFlat": "Keine inneren Löcher gefunden: Der Stempel ist eine glatte Platte.",
   "status.cookieCutterStampCrumbs": "Winzige Teile, die zu klein zum Drucken sind, wurden beim Stempel weggelassen.",
   "status.cookieCutterStampNoHandle": "Platte zu klein oder zu dünn für eine Vertiefung auf der Rückseite: ohne Vertiefung und Griff gebaut.",
+  "status.cookieCutterStampSomeNoHandle": "Einige Teile waren zu klein für einen Griff: ohne Griff gebaut.",
   "status.cookieCutterStampSmallerPeg": "Kleineren Griffzapfen gewählt, damit er in die Platte passt.",
   "editor.tool.flexi": "Flexi-Gelenke",
   "flexi.title": "Flexi-Gelenke",

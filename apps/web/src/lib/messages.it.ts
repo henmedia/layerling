@@ -957,6 +957,7 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Nessun foro interno trovato: il timbro è una piastra liscia.",
   "status.cookieCutterStampCrumbs": "Le parti troppo piccole per la stampa sono state escluse dal timbro.",
   "status.cookieCutterStampNoHandle": "Piastra troppo piccola o sottile per un incavo sul retro: creata senza incavo né impugnatura.",
+  "status.cookieCutterStampSomeNoHandle": "Alcune parti erano troppo piccole per un'impugnatura: create senza.",
   "status.cookieCutterStampSmallerPeg": "Usato un perno più piccolo per entrare nella piastra.",
   "editor.tool.flexi": "Giunti flessibili",
   "flexi.title": "Giunti flessibili",

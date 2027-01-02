@@ -953,6 +953,7 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "Sisäreikiä ei löytynyt: leimasin on tasainen levy.",
   "status.cookieCutterStampCrumbs": "Tulostettavaksi liian pienet palat jätettiin pois leimasimesta.",
   "status.cookieCutterStampNoHandle": "Levy on liian pieni tai ohut takapuolen syvennykselle: tehty ilman syvennystä ja kahvaa.",
+  "status.cookieCutterStampSomeNoHandle": "Jotkin osat olivat liian pieniä kahvalle: ne tehtiin ilman kahvaa.",
   "status.cookieCutterStampSmallerPeg": "Käytettiin pienempää kahvan tappia, jotta se mahtuu levyyn.",
   "editor.tool.flexi": "Flexi-nivelet",
   "flexi.title": "Flexi-nivelet",

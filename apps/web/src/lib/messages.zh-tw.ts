@@ -921,6 +921,7 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "status.cookieCutterStampFlat": "找不到內部鏤空：壓花板為平整板面。",
   "status.cookieCutterStampCrumbs": "已略去印章中太小而無法列印的碎塊。",
   "status.cookieCutterStampNoHandle": "壓花板太小或太薄，無法開背面凹槽：已不含凹槽與握把建立。",
+  "status.cookieCutterStampSomeNoHandle": "部分零件太小，裝不下握把：已不含握把建立。",
   "status.cookieCutterStampSmallerPeg": "已改用較小的握把插榫以符合底板大小。",
   "editor.tool.flexi": "可撓關節",
   "flexi.title": "可撓關節",

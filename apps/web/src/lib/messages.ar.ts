@@ -1010,6 +1010,7 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "لم يتم العثور على فتحات داخلية: الختم عبارة عن لوحة ملساء.",
   "status.cookieCutterStampCrumbs": "تم استبعاد القطع الصغيرة جداً غير القابلة للطباعة من الختم.",
   "status.cookieCutterStampNoHandle": "اللوحة صغيرة جدًا أو رقيقة جدًا لتجويف في الجهة الخلفية: تم بناؤها بدون تجويف ومقبض.",
+  "status.cookieCutterStampSomeNoHandle": "بعض الأجزاء صغيرة جدًا لمقبض: تم بناؤها بدونه.",
   "status.cookieCutterStampSmallerPeg": "تم استخدام لسان أصغر للمقبض ليناسب اللوح.",
   "editor.tool.flexi": "المفاصل المرنة",
   "flexi.title": "المفاصل المرنة",

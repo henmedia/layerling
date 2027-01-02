@@ -1003,6 +1003,7 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "status.cookieCutterStampFlat": "Внутренних отверстий не найдено: штамп сделан гладкой пластиной.",
   "status.cookieCutterStampCrumbs": "Слишком мелкие для печати фрагменты исключены из штампа.",
   "status.cookieCutterStampNoHandle": "Пластина слишком мала или тонка для углубления с обратной стороны: создана без углубления и ручки.",
+  "status.cookieCutterStampSomeNoHandle": "Некоторые части слишком малы для ручки: созданы без неё.",
   "status.cookieCutterStampSmallerPeg": "Использован меньший шип ручки, чтобы поместиться в пластине.",
   "editor.tool.flexi": "Флекси-шарниры",
   "flexi.title": "Флекси-шарниры",
