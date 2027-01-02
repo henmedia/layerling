@@ -9,7 +9,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
-import { deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { currentSketchDraftWrite, deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
@@ -4181,6 +4181,7 @@ export function LayerlingEditor({
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
+    clearSketchDraftUpTo?: number;
   }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
   /** Whether the design's card has no picture; the editor then takes one once the design is open. */
@@ -7190,6 +7191,8 @@ export function LayerlingEditor({
         projectAssetsRef.current = neededAssets;
         setProjectAssets(neededAssets);
       }
+      const clearSketchDraftUpTo = pendingSketchDraftClearRef.current;
+      pendingSketchDraftClearRef.current = null;
       const sentRevision = onProjectShapesChange({
         projectId,
         ...stateToHandOn(canonicalNext, serialized),
@@ -7201,6 +7204,7 @@ export function LayerlingEditor({
         placementWorkplane: placementWorkplaneRef.current,
         sketchPlacementWorkplane: placementWorkplaneRef.current,
         ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
+        ...(clearSketchDraftUpTo !== null ? { clearSketchDraftUpTo } : {}),
       });
       if (typeof sentRevision === "number" && sentRevision > 0) {
         lastSentRevisionRef.current = Math.max(lastSentRevisionRef.current, sentRevision);
@@ -8712,6 +8716,9 @@ export function LayerlingEditor({
    */
   const sketchDraftOpenForRef = useRef<string | null>(null);
   const sketchDraftWriteRef = useRef<(() => void) | null>(null);
+  /** Set by Finish so the sketch draft stays stored until the committed body itself reaches IndexedDB. */
+  const deferSketchDraftDeleteRef = useRef(false);
+  const pendingSketchDraftClearRef = useRef<number | null>(null);
   const pendingSketchDraftRef = useRef<SketchDraft | null>(null);
   const [sketchDraftLoaded, setSketchDraftLoaded] = useState(0);
   useEffect(() => {
@@ -8740,7 +8747,9 @@ export function LayerlingEditor({
       return;
     }
     if (!sketchActive) {
-      if (sketchDraftOpenForRef.current === projectId) void deleteSketchDraft(projectId);
+      const deferred = deferSketchDraftDeleteRef.current;
+      deferSketchDraftDeleteRef.current = false;
+      if (sketchDraftOpenForRef.current === projectId && !deferred) void deleteSketchDraft(projectId);
       sketchDraftOpenForRef.current = null;
       sketchDraftWriteRef.current = null;
       return;
@@ -9848,6 +9857,10 @@ export function LayerlingEditor({
           return;
         }
         commitRefusalRef.current = earlierRefusal;
+        if (projectId && onProjectShapesChange && owedToPageRef.current) {
+          deferSketchDraftDeleteRef.current = true;
+          pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+        }
       }
       setSketchOpenEnds(null);
       cancelSketch();
@@ -9893,6 +9906,10 @@ export function LayerlingEditor({
       // Refused (History view): the sketch stays open with what was drawn.
       if (commitRefusalRef.current !== null) return;
       commitRefusalRef.current = earlierRefusal;
+      if (projectId && onProjectShapesChange && owedToPageRef.current) {
+        deferSketchDraftDeleteRef.current = true;
+        pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+      }
       closeSketch();
       return;
     }
@@ -9916,6 +9933,10 @@ export function LayerlingEditor({
         // Refused (History view, locked shape): the sketch stays open, as for a drawn one (Antigravity round 34).
         if (commitRefusalRef.current !== null) return;
         commitRefusalRef.current = earlierRefusal;
+        if (projectId && onProjectShapesChange && owedToPageRef.current) {
+          deferSketchDraftDeleteRef.current = true;
+          pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+        }
       } else setNotice(t("status.sketchEmptyClosed"));
       setSketchOpenEnds(null);
       setSketchActive(false);
@@ -10012,8 +10033,8 @@ export function LayerlingEditor({
         setNotice(t("status.buildingSketch"), true);
         // A sweep is built like an extrusion, from the outlines along the construction line (#400).
         const extrusion = sketchOperation === "sweep"
-          ? await cadShapeFromSketchSweep(drawnProfile, existing)
-          : await cadShapeFromSketchProfile(drawnProfile, height, existing);
+          ? await cadShapeFromSketchSweep(drawnProfile, existing, geometryAbortRef.current?.signal)
+          : await cadShapeFromSketchProfile(drawnProfile, height, existing, geometryAbortRef.current?.signal);
         resolved = placeSketchShape(extrusion, activeSketchWorkplane, existing);
         if (existing && resolved) {
           // Put the body where its outline is: it is centred on the new outline, and the edit may have moved that middle.
@@ -10030,6 +10051,7 @@ export function LayerlingEditor({
     } catch (error) {
       // Left meanwhile: its open ends are not marked in the next sketch.
       if (sketchSessionRef.current !== session) return;
+      if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted) return;
       markOpenEnds(error instanceof Error ? localizedError(error.message) : t(sketchOperation === "revolve" ? "status.sketchCannotRevolve" : sketchOperation === "sweep" ? "status.sketchCannotSweep" : "status.sketchCannotExtrude"));
       return;
     } finally {
@@ -10107,6 +10129,10 @@ export function LayerlingEditor({
       if (relay && sketchEdgeRelayRef.current) sketchEdgeRelayRef.current(resolved.id, relay, editedBody);
       else setNotice(withPaintLost(t("status.sketchUpdatedEdgesLost")), true);
     }
+    if (projectId && onProjectShapesChange && owedToPageRef.current) {
+      deferSketchDraftDeleteRef.current = true;
+      pendingSketchDraftClearRef.current = currentSketchDraftWrite(projectId);
+    }
     setSketchActive(false);
     setNoteMode(false);
     setSketchStrokePanelOpen(false);
@@ -10118,7 +10144,7 @@ export function LayerlingEditor({
     sketchEditTurnRef.current = null;
     sketchOperationSwitchRef.current = null;
     setToolbarMode("geometry");
-  }, [activeSketchWorkplane, cancelSketch, commitShapes, editingSketchShapeId, ontoActivePlate, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
+  }, [activeSketchWorkplane, cancelSketch, commitShapes, editingSketchShapeId, onProjectShapesChange, ontoActivePlate, projectId, shapes, sketchOfText, sketchOperation, sketchProfile, sketchRevolveSettings]);
 
   /** What this design has beside its scene right now, as a save packs it. */
   const designSidesNow = () => {
@@ -10774,7 +10800,7 @@ export function LayerlingEditor({
     // Turned as its sketch lay and as high as it was drawn, also when an edge treatment baked that in (GP34): a treated
     // body on a side wall came out lying flat, as high as it reached up.
     const pose = sketchPoseOf(current);
-    const extrusion = await cadShapeFromSketchProfile(source, height ?? pose.height, pose);
+    const extrusion = await cadShapeFromSketchProfile(source, height ?? pose.height, pose, geometryAbortRef.current?.signal);
     const placed = placeSketchShape(extrusion, placementWorkplaneRef.current, pose);
     // A fill that grows the outline on one side (a key ring's eye, a line round it) moves its middle: the body is moved
     // by as much, as finishing a sketch does, so the outline stays where it stood (Antigravity round 31). Only where the
@@ -17888,11 +17914,12 @@ export function LayerlingEditor({
         sketchRebuildBusyRef.current = true;
         const stretched = stretchedSketchProfile(stale.sketchProfile, stretch.x, stretch.z);
         void assertSketchReadAsBuilt(stale)
-          .then(() => cadShapeFromSketchProfile(stretched, stretch.height, stale))
+          .then(() => cadShapeFromSketchProfile(stretched, stretch.height, stale, geometryAbortRef.current?.signal))
           .then((extrusion) => {
             replaceRebuiltShape(stale.id, fingerprint, placeSketchShape(extrusion, placementWorkplaneRef.current, stale));
           })
           .catch((error) => {
+            if (editorClosedRef.current || geometryAbortRef.current?.signal.aborted) return;
             sketchRebuildFailedRef.current.add(fingerprint);
             setNotice(isProgramLoadError(error) ? localizedThrownError(error) : t("status.sketchRebuildFailed"), true);
           })
@@ -34590,10 +34617,14 @@ export function LayerlingEditor({
           throw new Error("The project changed while saving; run the command again");
         }
         const view = historyViewStateRef.current;
+        if (!view) {
+          settleVases();
+          flushPendingNoteCommitRef.current();
+        }
+        const projectShapes = view ? view.shapes : shapesRef.current;
         const exportedHistory = view
           ? editorHistoryBranch(historyRef.current, view.index, historyLimit)
-          : editorHistoryForExport(historyRef.current, historyIndexRef.current, historyLimit);
-        const projectShapes = view ? view.shapes : shapesRef.current;
+          : (({ entries, index }) => editorHistoryForExport(entries, index, historyLimit))(historyToStore(projectShapes));
         const saveFields = mcpLiveProjectSaveFields(
           {
             projectInfo: projectInfoRef.current,
@@ -35698,7 +35729,7 @@ export function LayerlingEditor({
       setNotice(t("status.sharedUnavailable"), true);
       return;
     }
-    if (projectInteractionActiveRef.current) {
+    if (projectInteractionActiveRef.current || vaseBeingDragged()) {
       setNotice(t("status.finishBeforeSave"));
       return;
     }
@@ -35793,9 +35824,10 @@ export function LayerlingEditor({
       const view = historyViewStateRef.current;
       // What this file holds counts as backed up (#3148): a change still on its way to the page would get a later time
       // than the file, and the design would look changed since.
-      if (liveWholeDesign && !view && target !== "shared") {
+      if (!view) {
+        settleVases();
         flushPendingNoteCommitRef.current();
-        handOnWaitingShapesRef.current();
+        if (liveWholeDesign && target !== "shared") handOnWaitingShapesRef.current();
       }
       const packedAt = Math.max(Date.now(), contentRevisionRef.current?.() ?? 0);
       const shapesNow = shapesRef.current;
@@ -35965,7 +35997,7 @@ export function LayerlingEditor({
       saveEnded?.();
       setLylExporting(false);
     }
-  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, lylExporting, snapGrid]);
+  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, lylExporting, settleVases, snapGrid]);
   /**
    * One save at a time, known at once: `lylExporting` is only set after the file dialog and the checks on the file, and
    * a second Ctrl+S in that time started a second write into the same file. A save asked for while one runs is left
@@ -36038,6 +36070,8 @@ export function LayerlingEditor({
       : ownDesignPreview(ownPreviewRef.current, snapshotProjectId) ?? "";
     const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(picture));
     if (projectInfoRef.current.projectId !== snapshotProjectId) return false;
+    if (projectInteractionActiveRef.current || vaseBeingDragged() || historyViewStateRef.current) return false;
+    settleVases();
     const shapesNow = shapesRef.current;
     const notesNow = notesRef.current;
     const assetsNow = projectAssetsRef.current;
@@ -36107,7 +36141,7 @@ export function LayerlingEditor({
       const source = { shapes: shapesRef.current, notes: notesRef.current, attachments: projectAttachmentsRef.current };
       const previous = snapshotSourceRef.current;
       if (previous && derefOrValue(previous.shapes) === source.shapes && derefOrValue(previous.notes) === source.notes && derefOrValue(previous.attachments) === source.attachments) return;
-      if (projectInteractionActiveRef.current || lylExportingRef.current || historyViewStateRef.current) return;
+      if (projectInteractionActiveRef.current || vaseBeingDragged() || lylExportingRef.current || historyViewStateRef.current) return;
       const standing = backupStateRef.current?.();
       const reminder = standing ? takeEditorBackupReminder(standing) : null;
       if (reminder) {
@@ -36175,12 +36209,14 @@ export function LayerlingEditor({
 
   /** Der Entwurf als .lyl samt einer Textdatei, die sagt, wo und womit es passiert ist. */
   const saveBugReport = useCallback(async () => {
-    if (projectInteractionActiveRef.current) {
+    if (projectInteractionActiveRef.current || vaseBeingDragged()) {
       setNotice(t("status.finishBeforeSave"));
       return;
     }
     setNotice(t("status.bugReportBuilding"), true);
     try {
+      settleVases();
+      flushPendingNoteCommitRef.current();
       const currentShapes = shapesRef.current;
       const shapeKinds: Record<string, number> = {};
       currentShapes.forEach((shape) => {
@@ -36269,7 +36305,7 @@ export function LayerlingEditor({
     } catch (error) {
       setNotice(error instanceof Error ? localizedError(error.message) : t("status.saveProjectFailed"));
     }
-  }, [editorLanguage, placementElevation, placementWorkplane, projectCreatedAt, projectName, setNotice, sketchActive, snapGrid]);
+  }, [editorLanguage, placementElevation, placementWorkplane, projectCreatedAt, projectName, setNotice, settleVases, sketchActive, snapGrid]);
 
   /**
    * A project opened from the server keeps working on the fast local copy, and
@@ -36347,7 +36383,7 @@ export function LayerlingEditor({
       stopped: serverSaveStoppedRef.current,
       opening: serverOpeningRef.current,
       running: serverSaveRunningRef.current,
-      held: projectInteractionActiveRef.current && (!allowFocusedField || pointerPressedRef.current),
+      held: (projectInteractionActiveRef.current && (!allowFocusedField || pointerPressedRef.current)) || vaseBeingDragged(),
       gone: editorGone,
     }) ?? "no";
     if (may === "later") scheduleServerSaveRetry(SERVER_SAVE_BUSY_MS, allowFocusedField);
@@ -36393,6 +36429,10 @@ export function LayerlingEditor({
       }
       const extraFiles = lylThumbnailFiles(await projectThumbnailPngBytes(thumbnailDataUrl));
       if (projectInfoRef.current.projectId !== sourceProjectId) return;
+      if (!inHistoryView && !serverSaveEditorGoneRef.current) {
+        settleVases();
+        flushPendingNoteCommitRef.current();
+      }
       const shapesNow = shapesRef.current;
       const notesNow = notesRef.current;
       const assetsNow = projectAssetsRef.current;
@@ -36471,7 +36511,7 @@ export function LayerlingEditor({
       serverSaveRunningRef.current = false;
       saveEnded?.();
     }
-  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, snapGrid]);
+  }, [placementElevation, placementWorkplane, projectCreatedAt, projectName, scheduleServerSaveRetry, serverFileName, settleVases, snapGrid]);
 
   const saveToServerRef = useRef(saveToServerNow);
   saveToServerRef.current = saveToServerNow;
@@ -36651,7 +36691,7 @@ export function LayerlingEditor({
     // Counted on the way out, so the start page can ask about a design left empty. Notes,
     // reference points and an open sketch with drawn work are something in it too.
     const sketchItems = sketchActiveRef.current && sketchHasWork(sketchHistoryRef.current[sketchHistoryIndexRef.current]) ? 1 : 0;
-    return shapesRef.current.length + notesRef.current.length + sketchItems;
+    return shapesRef.current.length + notesRef.current.length + projectAttachmentsRef.current.length + sketchItems;
   }, []);
 
   const leaveEditor = useCallback((afterLeave: (leaving: { itemCount: number; byBack?: boolean }) => void) => {

@@ -183,6 +183,8 @@ describe("Audit gp35-87: 3D sketch fill, revolve settings, and stretch rebuild r
         stretchedSketchProfile: (p: SketchProfile) => p,
         assertSketchReadAsBuilt: async () => undefined,
         cadShapeFromSketchProfile: async () => ({ ...stale, width: 40 }),
+        geometryAbortRef: { current: null },
+        editorClosedRef: { current: false },
         placeSketchShape: (s: WorkplaneShape) => s,
         placementWorkplaneRef: { current: null },
         replaceRebuiltShape: replaced,

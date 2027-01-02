@@ -41,11 +41,22 @@ let sketchCadGate: KernelGate | null = null;
 
 let sketchCadRequestId = 0;
 
-const sketchCadPending = new Map<number, {
+type PendingSketchCad = {
   resolve: (response: SketchCadBuildResponse) => void;
   reject: (error: Error) => void;
   cancelTimer: () => void;
-}>();
+  stopListening?: () => void;
+  message: Record<string, unknown>;
+  timeoutMs: number;
+};
+
+const sketchCadPending = new Map<number, PendingSketchCad>();
+
+function sketchAbortError(): Error {
+  return typeof DOMException !== "undefined"
+    ? new DOMException("Sketch CAD request aborted", "AbortError")
+    : Object.assign(new Error("Sketch CAD request aborted"), { name: "AbortError" });
+}
 
 function ensureSketchCadWorker() {
   if (sketchCadWorker) return sketchCadWorker;
@@ -72,6 +83,7 @@ function ensureSketchCadWorker() {
     const pending = sketchCadPending.get(event.data.requestId);
     if (!pending) return;
     pending.cancelTimer();
+    pending.stopListening?.();
     sketchCadPending.delete(event.data.requestId);
     pending.resolve(event.data);
   };
@@ -82,6 +94,7 @@ function ensureSketchCadWorker() {
     }
     sketchCadPending.forEach((pending) => {
       pending.cancelTimer();
+      pending.stopListening?.();
       // Most often the page outlived an update and its worker file is gone.
       pending.reject(new Error(t("edge.errorWorkerFailed")));
     });
@@ -111,37 +124,91 @@ const SKETCH_SWEEP_TIMEOUT_MS = 120_000;
  * build still waiting on it is answered with the same message; the next one starts a fresh worker.
  * The time counts from when the worker's kernel is loaded, not from its download (#1612).
  */
-function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_CAD_TIMEOUT_MS) {
+function dispatchSketchCad(worker: Worker, gate: KernelGate | null, requestId: number, entry: PendingSketchCad) {
+  const giveUp = () => {
+    const error = new Error(t("sketch.cadTimedOut"));
+    sketchCadPending.forEach((pending) => {
+      pending.cancelTimer();
+      pending.stopListening?.();
+      pending.reject(error);
+    });
+    sketchCadPending.clear();
+    worker.terminate();
+    gate?.dispose();
+    if (sketchCadWorker === worker) {
+      sketchCadWorker = null;
+      sketchCadGate = null;
+    }
+  };
+  entry.cancelTimer = gate ? gate.timeout(giveUp, entry.timeoutMs) : (() => {
+    const timer = window.setTimeout(giveUp, entry.timeoutMs);
+    return () => window.clearTimeout(timer);
+  })();
+  try {
+    worker.postMessage({ ...entry.message, requestId });
+  } catch (error) {
+    entry.cancelTimer();
+    entry.stopListening?.();
+    sketchCadPending.delete(requestId);
+    entry.reject(error instanceof Error ? error : new Error(String(error)));
+  }
+}
+
+function replaceSketchCadWorker() {
+  sketchCadWorker?.terminate();
+  sketchCadGate?.dispose();
+  sketchCadWorker = null;
+  sketchCadGate = null;
+  if (sketchCadPending.size === 0) return;
+  const waiting = [...sketchCadPending.entries()];
+  waiting.forEach(([, entry]) => entry.cancelTimer());
+  let fresh: Worker;
+  try {
+    fresh = ensureSketchCadWorker();
+  } catch (error) {
+    const failure = error instanceof Error ? error : new Error(String(error));
+    waiting.forEach(([id, entry]) => {
+      entry.stopListening?.();
+      sketchCadPending.delete(id);
+      entry.reject(failure);
+    });
+    return;
+  }
+  const freshGate = sketchCadGate;
+  waiting.forEach(([id, entry]) => {
+    if (sketchCadPending.get(id) === entry) dispatchSketchCad(fresh, freshGate, id, entry);
+  });
+}
+
+function requestSketchCad(message: Record<string, unknown>, timeoutMs = SKETCH_CAD_TIMEOUT_MS, signal?: AbortSignal) {
+  if (signal?.aborted) return Promise.reject(sketchAbortError());
   const worker = ensureSketchCadWorker();
   const gate = sketchCadGate;
   const requestId = ++sketchCadRequestId;
   return new Promise<SketchCadBuildResponse>((resolve, reject) => {
-    const giveUp = () => {
-      const error = new Error(t("sketch.cadTimedOut"));
-      sketchCadPending.forEach((pending) => {
-        pending.cancelTimer();
-        pending.reject(error);
-      });
-      sketchCadPending.clear();
-      worker.terminate();
-      gate?.dispose();
-      if (sketchCadWorker === worker) {
-        sketchCadWorker = null;
-        sketchCadGate = null;
-      }
+    const entry: PendingSketchCad = {
+      resolve,
+      reject,
+      cancelTimer: () => undefined,
+      message,
+      timeoutMs,
     };
-    const cancelTimer = gate ? gate.timeout(giveUp, timeoutMs) : (() => {
-      const timer = window.setTimeout(giveUp, timeoutMs);
-      return () => window.clearTimeout(timer);
-    })();
-    sketchCadPending.set(requestId, { resolve, reject, cancelTimer });
-    try {
-      worker.postMessage({ ...message, requestId });
-    } catch (error) {
-      cancelTimer();
+    const onAbort = () => {
+      if (sketchCadPending.get(requestId) !== entry) return;
+      const wasFront = sketchCadPending.keys().next().value === requestId;
+      entry.cancelTimer();
+      entry.stopListening?.();
       sketchCadPending.delete(requestId);
-      reject(error instanceof Error ? error : new Error(String(error)));
+      entry.reject(sketchAbortError());
+      // If this aborted build was at the head (occupying OCCT) or nothing else is pending, terminate immediately so the next design is not blocked.
+      if (wasFront || sketchCadPending.size === 0) replaceSketchCadWorker();
+    };
+    if (signal) {
+      signal.addEventListener("abort", onAbort, { once: true });
+      entry.stopListening = () => signal.removeEventListener("abort", onAbort);
     }
+    sketchCadPending.set(requestId, entry);
+    dispatchSketchCad(worker, gate, requestId, entry);
   });
 }
 
@@ -234,14 +301,15 @@ export function sketchRebuildSnap(profile: SketchProfile, existing: WorkplaneSha
   return { x, y, z };
 }
 
-export async function cadShapeFromSketchProfile(profile: SketchProfile, height: number, existing?: WorkplaneShape | null) {
+export async function cadShapeFromSketchProfile(profile: SketchProfile, height: number, existing?: WorkplaneShape | null, signal?: AbortSignal) {
+  if (signal?.aborted) throw sketchAbortError();
   const safeHeight = Math.max(MIN_SHAPE_DIMENSION, height);
   // A silhouette leaves its holes out first, so its outer line runs round the outside only (#197).
   const buildProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   // A cutting edge (#982) is chamfered onto whatever the stroke is built as, the kernel's own outline or the straight pieces.
   const topChamfer = strokeEdgeChamfer(builtSketchStroke(profile), safeHeight);
   const buildOnWorker = (build: SketchProfile, stroke?: SketchStroke, inset?: SketchInset) =>
-    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) });
+    requestSketchCad({ type: "build", profile: cloneSketchProfile(build), height: safeHeight, ...(stroke ? { stroke } : {}), ...(inset ? { inset } : {}), ...(topChamfer > 0 ? { topChamfer } : {}) }, SKETCH_CAD_TIMEOUT_MS, signal);
   // An icon tag layer laid in flush (#215): the layer above lies in a pocket in its top, which the 2D kernel builds as a mesh.
   // Text on an icon tag's back (tagBack.ts) is cut, or filled, the same way.
   const flushed = profile.flush?.pocket || profile.back ? flushSketchSolid(await getManifoldRuntime(), profile, safeHeight) : null;
@@ -391,7 +459,8 @@ const SWEEP_PROBLEM_MESSAGES: Record<SweepProblem, MessageKey> = {
  * line the path. An exact CAD body like an extruded one, so Fillet, Chamfer and the STEP export work.
  * Throws with a sentence for what is missing or what the kernel cannot sweep.
  */
-export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null) {
+export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?: WorkplaneShape | null, signal?: AbortSignal) {
+  if (signal?.aborted) throw sketchAbortError();
   const planned = sweepPlan(profile);
   if ("problem" in planned) {
     throw new Error(
@@ -400,7 +469,7 @@ export async function cadShapeFromSketchSweep(profile: SketchProfile, existing?:
         : t(SWEEP_PROBLEM_MESSAGES[planned.problem]),
     );
   }
-  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS);
+  const response = await requestSketchCad({ type: "build", profile: cloneSketchProfile(profile), height: MIN_SHAPE_DIMENSION, sweep: true }, SKETCH_SWEEP_TIMEOUT_MS, signal);
   if (response.type === "error") throw new Error(isProgramLoadErrorMessage(response.message) ? response.message : t("sketch.sweepFailed"));
   const source = canonicalizeShape({
     ...(existing ?? {

@@ -459,6 +459,7 @@ function buildOpenLylHarness(overrides: {
     isDesignDeleted: () => () => false,
     deletedProjectIdsRef: { current: new Set() },
     claimStoredWriteRevision: async (_id: string, now: number) => now,
+    releaseStoredWriteClaim: () => undefined,
     newProject: (name: string) => ({ id: "new-id", name, shapes: 0 }),
     openFolderId: null,
     takeBackDesignStorage: () => undefined,

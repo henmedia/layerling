@@ -1010,15 +1010,23 @@ async function projectPackageBytes(project: DashboardProject, unsaved?: ProjectS
     );
     return { bytes: bytes!, missing: false };
   }
-  const stored = await loadProjectPackage(project.id);
+  const storedRecord = await loadProjectShapeRecord(project.id);
+  const rawStored = storedRecord?.lylPackage ?? storedRecord?.skfPackage ?? null;
+  const stored = rawStored && !(rawStored instanceof Uint8Array) ? new Uint8Array(rawStored) : rawStored;
   // Under the card's name: a rename on the start page leaves the old one in the saved package (#689).
   // The description written on the start page goes in the same way (Discussion #2278).
   if (stored) {
     const { withLylProjectName } = await loadLylProject();
     // So does what was changed beside the bodies since: measurements, the title block, the plates. Where a large design
-    // cannot be packed anew for that, it goes without.
+    // cannot be packed anew for that, it goes without. When IndexedDB holds a newer revision (saved by another tab),
+    // do not overwrite its workspace/snapGrid with a stale card's settings.
     const description = readDesignDescription(project.id);
-    const beside = { projectId: project.id, workspace: project.workspace, snapGrid: project.snapGrid };
+    const cardFresh = (storedRecord?.revision ?? 0) <= Math.max(project.revision ?? 0, project.updatedAt ?? 0);
+    const beside = {
+      projectId: project.id,
+      workspace: cardFresh ? project.workspace : undefined,
+      snapGrid: cardFresh ? project.snapGrid : undefined,
+    };
     const bytes = await withLylProjectName(stored, project.name, description, beside).catch(() => withLylProjectName(stored, project.name, description));
     return { bytes, missing: false };
   }
@@ -1094,13 +1102,14 @@ async function saveProjectShapes(
   projectId: string,
   entry: ProjectShapeCacheEntry,
   context: ProjectShapeSaveContext,
-  options?: { superseded?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void },
+  options?: { superseded?: () => boolean; deleted?: () => boolean; retryQuota?: boolean; onQuotaRetryFailed?: () => void },
 ): Promise<ProjectShapesSaveResult> {
   // Too big with the whole history, out of memory packing it (#1652), or refused by the browser (#1728): the newest
   // steps that fit are kept, so the design is saved all the same.
   const superseded = options?.superseded;
+  const deleted = options?.deleted;
   let refused = false;
-  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes).catch((error: unknown) => {
+  const write = (bytes: Uint8Array) => writeProjectPackage(projectId, entry.revision, bytes, deleted).catch((error: unknown) => {
     refused = true;
     throw error;
   });
@@ -1140,14 +1149,23 @@ async function newerProjectShapesStored(projectId: string, revision: number): Pr
 /** Designs whose shapes this tab has seen in the browser: when they are gone from there, the design was deleted. */
 const seenStoredDesigns = new Set<string>();
 
-async function writeProjectPackage(projectId: string, revision: number, lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>): Promise<void> {
+async function writeProjectPackage(
+  projectId: string,
+  revision: number,
+  lylPackage: Awaited<ReturnType<typeof import("@/lib/lylProject").exportLylProject>>,
+  deleted?: () => boolean,
+): Promise<void> {
+  const isDeleted = () => Boolean(deleted?.()) || isDesignDeleted(undefined, readDeletedDesignMarks())(projectId);
+  if (isDeleted()) return;
   const database = await openProjectShapesDb();
+  let wrote = false;
   // A transaction the browser refuses outright throws: the database is closed then as well (Antigravity, 04.12.2026).
   return closingOnFailure(database, new Promise<void>((resolve, reject) => {
     const transaction = database.transaction(PROJECT_SHAPES_STORE_NAME, "readwrite");
     const store = transaction.objectStore(PROJECT_SHAPES_STORE_NAME);
     findNewerRevision(store, projectId, revision, (newer) => {
-      if (newer) return;
+      if (newer || isDeleted()) return;
+      wrote = true;
       store.put({
         id: projectId,
         revision,
@@ -1158,7 +1176,7 @@ async function writeProjectPackage(projectId: string, revision: number, lylPacka
       transaction.abort();
     });
     transaction.oncomplete = () => {
-      seenStoredDesigns.add(projectId);
+      if (wrote) seenStoredDesigns.add(projectId);
       database.close();
       resolve();
     };
@@ -1187,12 +1205,20 @@ function wakeWaitingProjectSaves(projectId: string) {
   [...waiters].forEach((wake) => wake());
 }
 
-function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEntry, context: ProjectShapeSaveContext, immediate = false, retryQuota = true): Promise<ProjectShapesSaveResult | void> {
+function saveProjectShapesWhenIdle(
+  projectId: string,
+  entry: ProjectShapeCacheEntry,
+  context: ProjectShapeSaveContext,
+  immediate = false,
+  retryQuota = true,
+  deleted?: () => boolean,
+): Promise<ProjectShapesSaveResult | void> {
   // Saves of one project run one after another. Each change queues one, so a
   // run of quick changes would otherwise be written once per change, and a
   // dense design takes over a second to write. An older state whose newer one
   // is already waiting is skipped: the newer save holds everything it has.
-  const superseded = () => (newestRequestedRevision.get(projectId) ?? 0) > entry.revision;
+  const isDeleted = () => Boolean(deleted?.());
+  const superseded = () => (newestRequestedRevision.get(projectId) ?? 0) > entry.revision || isDeleted();
   return new Promise<ProjectShapesSaveResult | void>((resolve, reject) => {
     const written = () => projectUnsavedSince.delete(projectId);
     const save = () => {
@@ -1203,7 +1229,8 @@ function saveProjectShapesWhenIdle(projectId: string, entry: ProjectShapeCacheEn
       // Past the longest wait it is written whatever comes in while it is packed, or a dense design worked on without a
       // pause would be packed over and over and never kept.
       const overdue = performance.now() - (projectUnsavedSince.get(projectId) ?? Number.POSITIVE_INFINITY) >= INPUT_PAUSE_MAX_MS;
-      void saveProjectShapes(projectId, entry, context, { ...(overdue ? {} : { superseded }), retryQuota }).then((result) => {
+      const saveOptions = { ...(overdue ? {} : { superseded }), ...(deleted ? { deleted: isDeleted } : {}), retryQuota };
+      void saveProjectShapes(projectId, entry, context, saveOptions).then((result) => {
         if (!result?.skipped) written();
         resolve(result);
       }, (error) => {
@@ -2535,6 +2562,7 @@ export default function Home() {
    */
   const keepOwnVersion = async (source: DashboardProject, own: HeldDesignState, { into, beside, whatever = false, onTrimmed }: { into?: DashboardProject; beside?: Map<string, string | null>; whatever?: boolean; onTrimmed?: (trimmed: { kept: number; total: number }) => void } = {}) => {
     const now = into ? await claimStoredWriteRevision(into.id, Date.now()) : Date.now();
+    let claimStored = false;
     const { sharedProject: _bound, ...carried } = source;
     const copy: DashboardProject = into ? { ...into, updatedAt: now, revision: now, shapes: own.shapes.length } : {
       ...carried,
@@ -2555,6 +2583,7 @@ export default function Home() {
         else copyDesignSidecars(source.id, copy.id);
       }
       const saved = await saveProjectShapes(copy.id, entry, projectShapeSaveContext(copy));
+      claimStored = true;
       markEntryStored(entry, saved);
       if (saved.historyTrimmed) onTrimmed?.(saved.historyTrimmed);
       updateProjectsNow((list) => (into ? list.map((project) => (project.id === copy.id ? { ...project, updatedAt: now, revision: now, shapes: copy.shapes } : project)) : [copy, ...list]));
@@ -2568,6 +2597,8 @@ export default function Home() {
         unsavedProjectsRef.current.set(copy.id, now);
       }
       throw error;
+    } finally {
+      if (into) releaseStoredWriteClaim(into.id, now, claimStored);
     }
     setProjectShapesById((current) => ({ ...current, [copy.id]: entry }));
     ownVersionsRef.current.set(source.id, copy);
@@ -2679,6 +2710,14 @@ export default function Home() {
   // Designs whose newest state could not be stored (#1652): the revision that failed, until a newer save gets through. While
   // one is listed, closing or reloading the tab asks first, and the editor keeps a red note up.
   const unsavedProjectsRef = useRef(new Map<string, number>());
+  /** Revisions already known to be overtaken in IndexedDB by another tab, so retries do not keep repacking them. */
+  const overtakenUnsavedRef = useRef(new Map<string, number>());
+  /** Start-page writes that claimed a revision via `claimStoredWriteRevision` and have not finished storing yet. */
+  const claimedWritesRef = useRef(new Map<string, number>());
+  /** Pending editor saves skipped because a start-page write claimed a higher revision; re-queued if that write fails. */
+  const claimSupersededRef = useRef(new Map<string, { entry: ProjectShapeCacheEntry; saveContext: ProjectShapeSaveContext }>());
+  /** Finished sketch drafts waiting for their committed body revision to land in IndexedDB before deletion. */
+  const pendingSketchDraftClearRef = useRef(new Map<string, { revision: number; upTo: number }>());
   const [unsavedDesignsById, setUnsavedDesignsById] = useState<Record<string, UnsavedDesign>>({});
   const unsavedDesignsByIdRef = useRef(unsavedDesignsById);
   unsavedDesignsByIdRef.current = unsavedDesignsById;
@@ -2692,6 +2731,7 @@ export default function Home() {
     return await newerProjectShapesStored(projectId, held.revision).catch(() => false) ? undefined : held;
   }, []);
   const clearUnsavedProject = useCallback((projectId: string, revision: number) => {
+    if ((overtakenUnsavedRef.current.get(projectId) ?? 0) <= revision) overtakenUnsavedRef.current.delete(projectId);
     const failedAt = unsavedProjectsRef.current.get(projectId);
     if (failedAt !== undefined && failedAt <= revision) {
       unsavedProjectsRef.current.delete(projectId);
@@ -3269,7 +3309,11 @@ export default function Home() {
         deletedElsewhere.forEach((id) => {
           deletedProjectIdsRef.current.add(id);
           unsavedProjectsRef.current.delete(id);
+          overtakenUnsavedRef.current.delete(id);
+          claimSupersededRef.current.delete(id);
+          pendingSketchDraftClearRef.current.delete(id);
           trimmedHistoryToldRef.current.delete(id);
+          wakeWaitingProjectSaves(id);
           void deleteSketchDraft(id).catch(() => undefined);
         });
         setUnsavedDesignsById((current) => {
@@ -3825,11 +3869,24 @@ export default function Home() {
   const queueProjectSave = useCallback((projectId: string, entry: ProjectShapeCacheEntry, saveContext: ProjectShapeSaveContext, { immediate = false, again = false } = {}) => {
     const revision = entry.revision;
     const isServerDesign = () => projectsRef.current.some((project) => project.id === projectId && project.sharedProject);
+    const isDeleted = () => isDesignDeleted(deletedProjectIdsRef.current)(projectId);
     const previousSave = projectShapeSaveQueuesRef.current[projectId] ?? Promise.resolve();
     const queuedSave = previousSave.catch(() => undefined).then(async () => {
-      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate, !again);
+      if (isDeleted()) return { skipped: true as const };
+      // Already overtaken in IndexedDB by another tab: do not repack a large design only for writeProjectPackage to ignore it.
+      if (again && (await newerProjectShapesStored(projectId, revision).catch(() => false))) {
+        return { overtaken: true as const };
+      }
+      const result = await saveProjectShapesWhenIdle(projectId, entry, saveContext, immediate, !again, isDeleted);
+      if (result?.skipped) {
+        if (!isDeleted() && claimedWritesRef.current.has(projectId)) {
+          const prev = claimSupersededRef.current.get(projectId);
+          if (!prev || prev.entry.revision <= revision) claimSupersededRef.current.set(projectId, { entry, saveContext });
+        }
+        return result;
+      }
       // Time has passed since it was refused: where a newer state of another tab stands by now, nothing was written.
-      if (!again || result?.skipped || !(await newerProjectShapesStored(projectId, revision).catch(() => true))) return result;
+      if (!again || !(await newerProjectShapesStored(projectId, revision).catch(() => true))) return result;
       return { ...result, overtaken: true as const };
     });
     projectShapeSaveQueuesRef.current[projectId] = queuedSave;
@@ -3839,10 +3896,11 @@ export default function Home() {
     void queuedSave
       .then((result) => {
         // Skipped for a newer state: nothing was written, so nothing is known to be saved yet. The newer save says it.
-        if (result?.skipped) return;
+        if (result?.skipped || isDeleted()) return;
         if (result?.overtaken && (again || isServerDesign())) {
-          // Not stored after all. Where the newer one was not taken over yet, this page alone has it.
-          if (!tookNewer()) unsavedProjectsRef.current.set(projectId, revision);
+          overtakenUnsavedRef.current.set(projectId, revision);
+          // Not stored after all. Where the newer one was not taken over yet (and this entry is still held), this page alone has it.
+          if (!tookNewer() && Boolean(projectShapesByIdRef.current[projectId])) unsavedProjectsRef.current.set(projectId, revision);
           return;
         }
         serverPartsOf(projectId).stored(revision);
@@ -3856,6 +3914,12 @@ export default function Home() {
         if (!result?.historyTrimmed) storedShapeEntriesRef.current.add(entry);
         // A save that got through holds every change up to its revision, the failed one before it too.
         clearUnsavedProject(projectId, revision);
+        // The body from a finished sketch is now stored in IndexedDB, so its earlier sketch draft can go.
+        const pendingDraftClear = pendingSketchDraftClearRef.current.get(projectId);
+        if (pendingDraftClear && pendingDraftClear.revision <= revision) {
+          pendingSketchDraftClearRef.current.delete(projectId);
+          void deleteSketchDraft(projectId, { ifNotNewerThan: pendingDraftClear.upTo }).catch(() => undefined);
+        }
         // Said once per design and session: the stored copy keeps only the newest steps of a very large history (#475).
         const trimmed = result?.historyTrimmed;
         if (trimmed && !trimmedHistoryToldRef.current.has(projectId)) {
@@ -3947,6 +4011,7 @@ export default function Home() {
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
+    clearSketchDraftUpTo?: number;
   }) => {
     // Deleted meanwhile, here or in another tab: what its editor still hands on would bring its shapes back.
     if (isDesignDeleted(deletedProjectIdsRef.current)(snapshot.projectId)) return;
@@ -3960,6 +4025,10 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(snapshot.projectId, revision);
+    overtakenUnsavedRef.current.delete(snapshot.projectId);
+    if (typeof snapshot.clearSketchDraftUpTo === "number") {
+      pendingSketchDraftClearRef.current.set(snapshot.projectId, { revision, upTo: snapshot.clearSketchDraftUpTo });
+    }
     // Wake any older queued save still waiting in inputPause/rIC so it skips immediately instead of blocking this one.
     wakeWaitingProjectSaves(snapshot.projectId);
     const entry = projectShapeCacheEntryFromEditor(revision, snapshot.shapes, snapshot.history, snapshot.historyIndex, snapshot.assets, snapshot.attachments);
@@ -4009,8 +4078,19 @@ export default function Home() {
     for (const projectId of unsavedProjectsRef.current.keys()) {
       const entry = projectShapesByIdRef.current[projectId];
       const project = projectsRef.current.find((candidate) => candidate.id === projectId);
-      const kind = unsavedDesignsByIdRef.current[projectId]?.kind;
-      if (!entry || !project || projectId in projectShapeSaveQueuesRef.current || kind === "tooLarge" || kind === "partTooLarge" || kind === "outOfMemory") continue;
+      const failure = unsavedDesignsByIdRef.current[projectId];
+      const kind = failure?.kind;
+      if (
+        !entry
+        || !project
+        || projectId in projectShapeSaveQueuesRef.current
+        || claimedWritesRef.current.has(projectId)
+        || overtakenUnsavedRef.current.get(projectId) === entry.revision
+        || failure?.writeRefused
+        || kind === "tooLarge"
+        || kind === "partTooLarge"
+        || kind === "outOfMemory"
+      ) continue;
       if (isDesignDeleted(deletedProjectIdsRef.current)(projectId)) continue;
       // A write from the start page that failed may have asked for a newer revision: this state is the newest all the same.
       newestRequestedRevision.set(projectId, entry.revision);
@@ -4022,15 +4102,17 @@ export default function Home() {
     const shown = () => {
       if (document.visibilityState === "visible") storeUnsavedAgain();
     };
+    const onBackupsChanged = (event: Event) => {
+      if ((event as CustomEvent<{ freed?: boolean } | null>).detail?.freed) storeUnsavedAgain();
+    };
     // Leaving, or "Save and reload": without the wait for a quiet moment.
     const now = () => storeUnsavedAgain(true);
-    const roomMade = () => storeUnsavedAgain();
     window.addEventListener(SAVE_NOW_EVENT, now);
-    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, roomMade);
+    window.addEventListener(FILE_BACKUPS_CHANGED_EVENT, onBackupsChanged);
     document.addEventListener("visibilitychange", shown);
     return () => {
       window.removeEventListener(SAVE_NOW_EVENT, now);
-      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, roomMade);
+      window.removeEventListener(FILE_BACKUPS_CHANGED_EVENT, onBackupsChanged);
       document.removeEventListener("visibilitychange", shown);
     };
   }, [storeUnsavedAgain]);
@@ -4054,11 +4136,37 @@ export default function Home() {
     );
     nextProjectRevisionRef.current = revision;
     newestRequestedRevision.set(projectId, revision);
+    claimedWritesRef.current.set(projectId, revision);
     wakeWaitingProjectSaves(projectId);
     await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
     projectUnsavedSince.delete(projectId);
     return revision;
   }, []);
+
+  /**
+   * Ends a start-page write claim. If the claiming write failed before storing, any editor save it caused to skip is
+   * queued again so the newer state is still written (or marked unsaved if storage still refuses).
+   */
+  const releaseStoredWriteClaim = useCallback((projectId: string, revision: number, stored: boolean) => {
+    if (claimedWritesRef.current.get(projectId) === revision) claimedWritesRef.current.delete(projectId);
+    const skipped = claimSupersededRef.current.get(projectId);
+    if (stored) {
+      claimSupersededRef.current.delete(projectId);
+      return;
+    }
+    if (newestRequestedRevision.get(projectId) !== revision) return;
+    if (skipped && !isDesignDeleted(deletedProjectIdsRef.current)(projectId)) {
+      claimSupersededRef.current.delete(projectId);
+      if (unsavedProjectsRef.current.get(projectId) === revision) return;
+      newestRequestedRevision.set(projectId, skipped.entry.revision);
+      queueProjectSave(projectId, skipped.entry, skipped.saveContext, { immediate: true });
+      return;
+    }
+    if (unsavedProjectsRef.current.has(projectId) && unsavedProjectsRef.current.get(projectId) !== revision) {
+      const held = projectShapesByIdRef.current[projectId];
+      if (held) newestRequestedRevision.set(projectId, held.revision);
+    }
+  }, [queueProjectSave]);
 
   const updateProjectWorkspace = useCallback((snapshot: {
     projectId: string;
@@ -4247,6 +4355,7 @@ export default function Home() {
     // An opening that does not end said nothing at all: "Validating …" stayed and nothing came (#1639). After a while
     // the notice says which step it is on, and so does the bug report, whose last messages are these.
     let step = 1;
+    let openClaim: { id: string; rev: number; ok: boolean } | null = null;
     const startedAt = Date.now();
     const slowTimer = window.setInterval(() => {
       const seconds = Math.round((Date.now() - startedAt) / 1000);
@@ -4292,6 +4401,7 @@ export default function Home() {
       // Deleted in this tab, or marked as deleted by another one.
       const deleted = isDesignDeleted(deletedProjectIdsRef.current);
       const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      if (existing && !deleted(existing.id)) openClaim = { id: existing.id, rev: writeRevision, ok: false };
       // If the working copy was deleted while opening the server file, bind to a fresh local id so future saves are not dropped as deleted.
       const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
@@ -4340,6 +4450,7 @@ export default function Home() {
         putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
       }
       const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+      if (openClaim) openClaim.ok = true;
       if (activeExisting && deleted(project.id)) {
         // Deleted while it was being stored: nothing of it stays, and the file opens as one that has no working copy.
         putBack = null;
@@ -4424,8 +4535,9 @@ export default function Home() {
       return { ok: false, message };
     } finally {
       window.clearInterval(slowTimer);
+      if (openClaim) releaseStoredWriteClaim(openClaim.id, openClaim.rev, openClaim.ok);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, openRecoveredFromBytes, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, openFolderId, openRecoveredFromBytes, refreshSharedProjects, releaseStoredWriteClaim]);
 
   // A .lyl opened from the file manager with the installed app (#605), or an .stl or .3mf (#1287), which
   // becomes a new design as with Import on the start page. Only the first file: a design opens the editor,
@@ -4548,7 +4660,11 @@ export default function Home() {
       // Also for a save still on its way: failing after this, it does not mark the design unsaved again.
       deletedProjectIdsRef.current.add(projectId);
       unsavedProjectsRef.current.delete(projectId);
+      overtakenUnsavedRef.current.delete(projectId);
+      claimSupersededRef.current.delete(projectId);
+      pendingSketchDraftClearRef.current.delete(projectId);
       trimmedHistoryToldRef.current.delete(projectId);
+      wakeWaitingProjectSaves(projectId);
     });
     setUnsavedDesignsById((current) => {
       let changed = false;
@@ -4860,7 +4976,9 @@ export default function Home() {
       if (limit) throw new Error(serverPartsLimitText(limit));
       // Deleted in this tab, or marked as deleted by another one.
       const deleted = isDesignDeleted(deletedProjectIdsRef.current);
+      const claimedId = existing && !deleted(existing.id) ? existing.id : null;
       const writeRevision = existing && !deleted(existing.id) ? await claimStoredWriteRevision(existing.id, now) : now;
+      let claimStored = false;
       // If the working copy was deleted while fetching/reading the server file, bind to a fresh local id so localStorage does not drop it before DELETE.
       const activeExisting = existing && !deleted(existing.id) ? existing : undefined;
       const project: DashboardProject = {
@@ -4881,29 +4999,35 @@ export default function Home() {
       const entry: ProjectShapeCacheEntry = { ...state, revision: writeRevision };
       let undoSides: (() => void) | null = null;
       // Before the save, which packs these values with the design.
-      if (!activeExisting) {
-        putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
-        if (restored.view) writeDesignView(project.id, restored.view);
-        if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
-        if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
-        if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
-        if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
-        if (restored.description) writeDesignDescription(project.id, restored.description);
-        if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
-        if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
-        if (sidesJoined) {
-          writeTape(project.id, sides.tape);
-          writeCornerRulers(project.id, sides.rulers);
-          writeDesignDrawingInfo(project.id, sides.drawing);
-          writePresentationText(project.id, sides.presentation);
+      let saved: ProjectShapesSaveResult;
+      try {
+        if (!activeExisting) {
+          putBack = () => { takeBackDesignStorage(project.id); return dropOwnVersion(existing, ownVersion); };
+          if (restored.view) writeDesignView(project.id, restored.view);
+          if (restored.savedViews) writeSavedViews(project.id, restored.savedViews);
+          if (restored.selectionSets) writeSelectionSets(project.id, restored.selectionSets);
+          if (restored.drawingInfo) writeDesignDrawingInfo(project.id, restored.drawingInfo);
+          if (restored.presentationText) writePresentationText(project.id, restored.presentationText);
+          if (restored.description) writeDesignDescription(project.id, restored.description);
+          if (restored.cornerRulers) writeCornerRulers(project.id, restored.cornerRulers);
+          if (restored.tapeMeasurements) writeTape(project.id, restored.tapeMeasurements);
+          if (sidesJoined) {
+            writeTape(project.id, sides.tape);
+            writeCornerRulers(project.id, sides.rulers);
+            writeDesignDrawingInfo(project.id, sides.drawing);
+            writePresentationText(project.id, sides.presentation);
+          }
+        } else {
+          // The view stays the copy's own.
+          const { undo } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== revision, sides, sidesJoined);
+          undoSides = undo;
+          putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
         }
-      } else {
-        // The view stays the copy's own.
-        const { undo } = writeJoinedSides(project.id, restored, activeExisting.sharedProject?.revision !== revision, sides, sidesJoined);
-        undoSides = undo;
-        putBack = () => { undo(); return dropOwnVersion(existing, ownVersion); };
+        saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
+        claimStored = true;
+      } finally {
+        if (claimedId) releaseStoredWriteClaim(claimedId, writeRevision, claimStored);
       }
-      const saved = await saveProjectShapes(project.id, entry, projectShapeSaveContext(project));
       // A tab of an older version deletes without a mark: what is stored tells.
       const copyGone = async () => !(await storedProjectShapeIds().then((ids) => ids.includes(project.id), () => true)) || deleted(project.id);
       // Marked here as well: the list would bring back its card, with nothing behind it.
@@ -4991,7 +5115,7 @@ export default function Home() {
       await (putBack as (() => Promise<void>) | null)?.();
       setDashboardNotice(localizedThrownError(error, t("notice.takeIntoBrowserFailed")), true);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, refreshSharedProjects, releaseStoredWriteClaim]);
 
   const saveActiveProjectToShared = useCallback(async ({ exportName, bytes, thumbnailDataUrl, targetFileName, detached, packed: packedParts }: { exportName: string; bytes: Uint8Array; thumbnailDataUrl: string; targetFileName?: string; detached?: boolean; packed?: PackedDesignParts }) => {
     const projectId = activeProjectId;
@@ -5636,21 +5760,22 @@ export default function Home() {
       onDesign?.(index + 1, designs.length, designs[index].name);
       try {
         await settledProjectSaves(projectShapeSaveQueuesRef.current, designs[index].id);
-        const unsaved = await unsavedEntryOf(designs[index].id);
+        const live = projectsRef.current.find((candidate) => candidate.id === designs[index].id) ?? designs[index];
+        const unsaved = await unsavedEntryOf(live.id);
         let older = false;
-        const { bytes, missing } = await projectPackageBytes(designs[index], unsaved).catch(async (error) => {
+        const { bytes, missing } = await projectPackageBytes(live, unsaved).catch(async (error) => {
           // The newest state, which the browser did not store, cannot be packed either: the stored one goes in, and the
           // design is named and does not count as backed up.
-          const stored = unsaved && await projectPackageBytes(designs[index]).catch(() => null);
+          const stored = unsaved && await projectPackageBytes(live).catch(() => null);
           if (!stored || stored.missing) throw error;
-          skipped.push(`${designs[index].name} (${localizedThrownError(error)})`);
+          skipped.push(`${live.name} (${localizedThrownError(error)})`);
           older = true;
           return stored;
         });
         writer.add(names[index], bytes);
-        if (missing) empty.push(designs[index].name);
-        if (missing && designs[index].shapes > 0) lost.push(designs[index].name);
-        else if (!older) packedIds.push(designs[index].id);
+        if (missing) empty.push(live.name);
+        if (missing && live.shapes > 0) lost.push(live.name);
+        else if (!older) packedIds.push(live.id);
       } catch (error) {
         // One design that cannot be read does not cost the backup of the others; the message names it.
         skipped.push(`${designs[index].name} (${localizedThrownError(error)})`);
@@ -6244,44 +6369,50 @@ export default function Home() {
           if (emptyCard && storedHere !== undefined && backupRefillsDesign(storedHere, restored.shapes.length)) {
             takeOutOfEditor(emptyCard.id);
             const now = await claimStoredWriteRevision(emptyCard.id, Date.now() + index);
-            const refilled: DashboardProject = {
-              ...emptyCard,
-              updatedAt: now,
-              revision: now,
-              shapes: restored.shapes.length,
-              workspace: restored.workspace,
-              snapGrid: restored.snapGrid,
-              placementElevation: restored.placementElevation,
-              placementWorkplane: restored.placementWorkplane,
-              sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
-            };
-            await loadEditorHistory();
-            const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
-            // Before the save, which packs these values with the design. The card's own are replaced, none kept: what an
-            // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
-            const beforeSides = designStorageValues(refilled.id);
-            writeDesignView(refilled.id, restored.view ?? null);
-            writeReplacedSidecars(refilled.id, restored);
-            const writtenSides = designStorageValues(refilled.id);
-            restoreSidecars = () => writeDesignStorageValues(beforeSides, { written: writtenSides });
-            serverPartsOf(refilled.id).replaced();
-            const saved = await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
-            if (await deletedMeanwhile(refilled.id)) {
+            let refillStored = false;
+            try {
+              const refilled: DashboardProject = {
+                ...emptyCard,
+                updatedAt: now,
+                revision: now,
+                shapes: restored.shapes.length,
+                workspace: restored.workspace,
+                snapGrid: restored.snapGrid,
+                placementElevation: restored.placementElevation,
+                placementWorkplane: restored.placementWorkplane,
+                sketchPlacementWorkplane: restored.sketchPlacementWorkplane,
+              };
+              await loadEditorHistory();
+              const entry = projectShapeCacheEntry(now, restored.shapes, restored.history, restored.historyIndex, restored.assets, restored.attachments);
+              // Before the save, which packs these values with the design. The card's own are replaced, none kept: what an
+              // emptied card still had beside it is not the backup's (Antigravity round 28), as for a version taken below.
+              const beforeSides = designStorageValues(refilled.id);
+              writeDesignView(refilled.id, restored.view ?? null);
+              writeReplacedSidecars(refilled.id, restored);
+              const writtenSides = designStorageValues(refilled.id);
+              restoreSidecars = () => writeDesignStorageValues(beforeSides, { written: writtenSides });
+              serverPartsOf(refilled.id).replaced();
+              const saved = await saveProjectShapes(refilled.id, entry, projectShapeSaveContext(refilled), restoreSaveOptions());
+              if (await deletedMeanwhile(refilled.id)) {
+                restoreSidecars = null;
+                notKept += 1;
+                continue;
+              }
+              setProjectShapesById((current) => {
+                const next = { ...current };
+                delete next[refilled.id];
+                return next;
+              });
+              refillStored = true;
               restoreSidecars = null;
-              notKept += 1;
+              if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: refilled.name, ...saved.historyTrimmed });
+              clearUnsavedProject(refilled.id, now);
+              warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
+              await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
               continue;
+            } finally {
+              releaseStoredWriteClaim(emptyCard.id, now, refillStored);
             }
-            setProjectShapesById((current) => {
-              const next = { ...current };
-              delete next[refilled.id];
-              return next;
-            });
-            restoreSidecars = null;
-            if (saved.historyTrimmed) restoredHistoryTrimmed.push({ name: refilled.name, ...saved.historyTrimmed });
-            clearUnsavedProject(refilled.id, now);
-            warnOfNewerDesign(refilled.name, restored.savedWithNewerVersion);
-            await showRestored(refilled, true, design.thumbnail, restored.shapes.length);
-            continue;
           }
           const mine = cards.filter((project) => !project.sharedProject && project.createdAt === restored.createdAt && project.name === restoredName);
           if (!mine.length) {
@@ -6411,6 +6542,7 @@ export default function Home() {
       if (choice === "skip") alreadyThere += differing.length;
       for (const { index, card: asked, name } of choice === "skip" ? [] : differing) {
         let restoreSidecars: (() => void) | null = null;
+        let replaceClaim: { projectId: string; revision: number; stored: boolean } | null = null;
         try {
           // As it is after the question, which can stand open for long. One deleted meanwhile is not brought back.
           const found = cardsNow().find((project) => project.id === asked.id);
@@ -6431,6 +6563,7 @@ export default function Home() {
             }
           }
           const now = choice === "replace" ? await claimStoredWriteRevision(card.id, Math.max(Date.now(), (card.revision ?? 0) + 1)) : Math.max(Date.now(), (card.revision ?? 0) + 1);
+          if (choice === "replace") replaceClaim = { projectId: card.id, revision: now, stored: false };
           // Replacing keeps the card, its folder and the file it saves into; a copy is a card of its own beside it.
           const base: DashboardProject = choice === "replace"
             ? card
@@ -6459,6 +6592,7 @@ export default function Home() {
           restoreSidecars = () => writeDesignStorageValues(beforeSides, { written: writtenSides });
           serverPartsOf(taken.id).replaced();
           const saved = await saveProjectShapes(taken.id, entry, projectShapeSaveContext(taken), restoreSaveOptions());
+          if (replaceClaim) replaceClaim.stored = true;
           restoreSidecars = null;
           if (choice === "replace" && await deletedMeanwhile(taken.id)) {
             notKept += 1;
@@ -6509,6 +6643,8 @@ export default function Home() {
           }
           failed += 1;
           noteNewer(error);
+        } finally {
+          if (replaceClaim) releaseStoredWriteClaim(replaceClaim.projectId, replaceClaim.revision, replaceClaim.stored);
         }
       }
     }
@@ -6589,7 +6725,7 @@ export default function Home() {
       restoreBusyRef.current = false;
       setRestoreRunning(false);
     }
-  }, [claimStoredWriteRevision, clearUnsavedProject, newDesignsGoToServer, placeNewDesign, refreshSharedProjects, serverAnswer, unsavedEntryOf, updateProjectSnapshot]);
+  }, [claimStoredWriteRevision, clearUnsavedProject, newDesignsGoToServer, placeNewDesign, refreshSharedProjects, releaseStoredWriteClaim, serverAnswer, unsavedEntryOf, updateProjectSnapshot]);
 
   // A 3MF with colour changes by height asks whether to cut it into a body per colour (Discussion #2108), as in the editor.
   const { ask: askHeightColours, dialog: heightColoursDialog } = useHeightColoursQuestion();
@@ -6981,6 +7117,8 @@ export default function Home() {
     if (!project) return;
     const isGone = () => deletedProjectIdsRef.current.has(projectId) || !projectsRef.current.some((candidate) => candidate.id === projectId);
     setDashboardNotice(t("notice.openingWithoutHistory", { name: project.name }));
+    let claimedRevision: number | null = null;
+    let claimStored = false;
     try {
       // A save still writing on the way out would bring the old history back over the cut one.
       await settledProjectSaves(projectShapeSaveQueuesRef.current, projectId);
@@ -7001,6 +7139,7 @@ export default function Home() {
       const history = stored.history ?? [];
       const current = history[Math.min(Math.max(0, stored.historyIndex ?? history.length - 1), history.length - 1)];
       const revision = await claimStoredWriteRevision(projectId, Math.max(Date.now(), (project.revision ?? 0) + 1));
+      claimedRevision = revision;
       await loadEditorHistory();
       if (isGone()) {
         clearDesignOpening(safeLocalStorage(), projectId);
@@ -7010,6 +7149,7 @@ export default function Home() {
       const entry = projectShapeCacheEntry(revision, current?.shapes ?? stored.shapes ?? [], current ? [current] : undefined, 0, stored.assets ?? [], stored.attachments);
       serverPartsOf(projectId).storedAgain(revision, stored.revision, designPartsOf(entry), bodiesFingerprint(entry.shapes));
       markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
+      claimStored = true;
       if (isGone()) {
         clearDesignOpening(safeLocalStorage(), projectId);
         setDashboardNotice("");
@@ -7032,6 +7172,8 @@ export default function Home() {
     } catch (error) {
       clearDesignOpening(safeLocalStorage(), projectId);
       setDashboardNotice(localizedThrownError(error, t("notice.openWithoutHistoryFailed")), true);
+    } finally {
+      if (claimedRevision !== null) releaseStoredWriteClaim(projectId, claimedRevision, claimStored);
     }
   };
 

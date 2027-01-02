@@ -1915,7 +1915,7 @@ export type LylBesideBodies = { projectId: string; workspace: unknown; snapGrid:
 function changedBesideBodies(editor: Record<string, unknown>, { projectId, workspace, snapGrid }: LylBesideBodies): Record<string, unknown> {
   const { flushFaces, viewCubeSideLock, viewCentredOnOpenArea } = normalizeWorkspaceSettings(editor.workspace);
   const parts: [string, (value: unknown) => unknown, unknown][] = [
-    ["workspace", normalizeWorkspaceSettings, { ...normalizeWorkspaceSettings(workspace), flushFaces, viewCubeSideLock, viewCentredOnOpenArea }],
+    ["workspace", normalizeWorkspaceSettings, workspace === undefined ? undefined : { ...normalizeWorkspaceSettings(workspace), flushFaces, viewCubeSideLock, viewCentredOnOpenArea }],
     ["snapGrid", normalizeSnapGrid, snapGrid],
     ["savedViews", normalizeSavedViews, readSavedViews(projectId)],
     ["selectionSets", normalizeSelectionSets, readSelectionSets(projectId)],

@@ -104,11 +104,18 @@ async function withStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectSto
  */
 const MAX_TRACKED_DRAFT_DESIGNS = 256;
 const carriedOut = new Map<string, number>();
+const newestSave = new Map<string, number>();
+const newestStored = new Map<string, number>();
 const newestDeletion = new Map<string, number>();
 let writes = 0;
 let activeDraftWrites = 0;
-/** The newest drafts the browser did not take, by design. */
-const unstored = new Map<string, SketchDraft>();
+/** The newest drafts the browser did not take, by design, with their write sequence. */
+const unstored = new Map<string, { draft: SketchDraft; seq: number }>();
+
+/** The write sequence of the newest sketch draft save requested for this design in this session (0 when none yet). */
+export function currentSketchDraftWrite(id: string): number {
+  return newestSave.get(id) ?? 0;
+}
 
 /** Whether this page alone has the open sketch of a design. */
 export function hasUnstoredSketchDrafts(): boolean {
@@ -126,19 +133,36 @@ function trackDesignWrite(map: Map<string, number>, id: string, seq: number) {
   while (map.size > MAX_TRACKED_DRAFT_DESIGNS) map.delete(map.keys().next().value!);
 }
 
-async function writeForDesign(id: string, kind: "save" | "delete", work: (store: IDBObjectStore) => void) {
+async function writeForDesign(
+  id: string,
+  kind: "save" | "delete",
+  work: (store: IDBObjectStore) => void,
+  ifNotNewerThan?: number,
+): Promise<{ seq: number; wrote: boolean }> {
+  if (kind === "delete" && ifNotNewerThan !== undefined && (newestSave.get(id) ?? 0) > ifNotNewerThan) {
+    return { seq: writes, wrote: false };
+  }
   const own = ++writes;
-  if (kind === "delete") {
+  if (kind === "save") {
+    trackDesignWrite(newestSave, id, own);
+  } else {
     trackDesignWrite(newestDeletion, id, own);
     unstored.delete(id);
   }
   activeDraftWrites += 1;
+  let wrote = false;
   try {
-    return await withStore("readwrite", (store) => {
-      if (own < (carriedOut.get(id) ?? 0) || (kind === "save" && own < (newestDeletion.get(id) ?? 0))) return;
+    await withStore("readwrite", (store) => {
+      if (
+        own < (carriedOut.get(id) ?? 0)
+        || (kind === "save" && own < (newestDeletion.get(id) ?? 0))
+        || (kind === "delete" && ifNotNewerThan !== undefined && (newestSave.get(id) ?? 0) > ifNotNewerThan)
+      ) return;
       trackDesignWrite(carriedOut, id, own);
+      wrote = true;
       work(store);
     });
+    return { seq: own, wrote };
   } finally {
     activeDraftWrites = Math.max(0, activeDraftWrites - 1);
   }
@@ -149,19 +173,26 @@ export async function saveSketchDraft(draft: SketchDraft): Promise<void> {
   const { id } = draft;
   const asked = writes + 1;
   try {
-    await writeForDesign(id, "save", (store) => {
+    const { seq, wrote } = await writeForDesign(id, "save", (store) => {
       store.put(draft);
     });
-    if ((unstored.get(id)?.savedAt ?? Infinity) <= draft.savedAt) unstored.delete(id);
+    if (wrote) {
+      trackDesignWrite(newestStored, id, seq);
+      if ((unstored.get(id)?.seq ?? Infinity) <= seq) unstored.delete(id);
+    }
   } catch {
-    if (asked > (newestDeletion.get(id) ?? 0) && (unstored.get(id)?.savedAt ?? 0) <= draft.savedAt) unstored.set(id, draft);
+    if (
+      asked > (newestDeletion.get(id) ?? 0)
+      && asked > (newestStored.get(id) ?? 0)
+      && asked >= (unstored.get(id)?.seq ?? 0)
+    ) {
+      unstored.set(id, { draft, seq: asked });
+    }
   }
 }
 
-/** The open sketch kept for a design, or null. Never fails. */
-export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
-  const here = unstored.get(id);
-  if (here) return here;
+/** Reads a stored sketch draft from IndexedDB, or null when missing, invalid or unreadable. */
+async function readStoredSketchDraft(id: string): Promise<SketchDraft | null> {
   try {
     const draft = await withStore<SketchDraft>("readonly", (store) => store.get(id) as IDBRequest<SketchDraft>);
     if (!draft || typeof draft !== "object" || draft.id !== id || !draft.profile || !Array.isArray(draft.profile.segments) || !Array.isArray(draft.profile.points)) return null;
@@ -172,11 +203,27 @@ export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
   }
 }
 
-export async function deleteSketchDraft(id: string): Promise<void> {
+/** The open sketch kept for a design, or null. Never fails. */
+export async function loadSketchDraft(id: string): Promise<SketchDraft | null> {
+  const delBefore = newestDeletion.get(id) ?? 0;
+  const stored = await readStoredSketchDraft(id);
+  if ((newestDeletion.get(id) ?? 0) > delBefore) return null;
+  const here = unstored.get(id);
+  if (here) {
+    if (stored && stored.savedAt > here.draft.savedAt) {
+      if (unstored.get(id) === here) unstored.delete(id);
+      return stored;
+    }
+    return here.draft;
+  }
+  return stored;
+}
+
+export async function deleteSketchDraft(id: string, options?: { ifNotNewerThan?: number }): Promise<void> {
   try {
     await writeForDesign(id, "delete", (store) => {
       store.delete(id);
-    });
+    }, options?.ifNotNewerThan);
   } catch {
     // A draft left behind comes back as a sketch the next time the design opens; it can be cancelled.
   }

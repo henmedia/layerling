@@ -17,18 +17,19 @@ export function shareFileBackupChanges(target: EventTarget = window): () => void
     return () => undefined;
   }
   const passOn = (event: Event) => {
-    const detail = (event as CustomEvent<{ otherTab?: boolean; folderChanged?: boolean } | null>).detail;
+    const detail = (event as CustomEvent<{ otherTab?: boolean; folderChanged?: boolean; freed?: boolean } | null>).detail;
     if (detail?.otherTab) return;
     try {
-      channel.postMessage({ folderChanged: detail?.folderChanged === true });
+      channel.postMessage({ folderChanged: detail?.folderChanged === true, ...(detail?.freed === true ? { freed: true } : {}) });
     } catch {
       // As without a channel: the other tabs see it when they open the list again.
     }
   };
-  channel.onmessage = (message: MessageEvent<{ folderChanged?: boolean } | null>) => {
+  channel.onmessage = (message: MessageEvent<{ folderChanged?: boolean; freed?: boolean } | null>) => {
     // Another backup folder, perhaps of the same name: only this tells the other tab, which starts over with it.
     const folderChanged = message.data?.folderChanged === true;
-    target.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT, { detail: { otherTab: true, ...(folderChanged ? { folderChanged } : {}) } }));
+    const freed = message.data?.freed === true;
+    target.dispatchEvent(new CustomEvent(FILE_BACKUPS_CHANGED_EVENT, { detail: { otherTab: true, ...(folderChanged ? { folderChanged } : {}), ...(freed ? { freed } : {}) } }));
   };
   target.addEventListener(FILE_BACKUPS_CHANGED_EVENT, passOn);
   return () => {
