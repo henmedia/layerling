@@ -1,6 +1,6 @@
 import { BooleanOp, type OcctKernel, type ShapeHandle } from "occt-wasm";
 import { openMeshEdges } from "@/lib/cadInnerCorners";
-import { hasMovedFace, hasTurnedCurve, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
+import { hasCutTurnedCurve, hasMovedFace, heldByMesh, writtenOutWall } from "@/lib/cadQuickVolume";
 import { HOLE_CUT_FAILED_MESSAGE, isCadModifierWasmMemoryFault, PART_LOST_MESSAGE } from "@/lib/cadModifierRuntime";
 
 /**
@@ -271,7 +271,7 @@ export function checkedFuse(cad: OcctKernel, body: ShapeHandle, part: ShapeHandl
   const bodyVolume = soFar.volume;
   soFar.volume = undefined;
   if (slowToMeasure(cad, joined) && boxesShowBoth(cad, body, part, joined, isValid)) return joined;
-  if ([body, part].some((shape) => hasMovedFace(cad, shape) || hasTurnedCurve(cad, shape)) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
+  if (([body, part].some((shape) => hasMovedFace(cad, shape)) || [body, part, joined].some((shape) => hasCutTurnedCurve(cad, shape))) && meshesShowBoth(cad, body, part, joined, isValid)) return joined;
   const volumeOf = (shape: ShapeHandle) => Math.abs(cad.getVolume(shape));
   const one = bodyVolume ?? volumeOf(body);
   const two = volumeOf(part);
@@ -383,8 +383,8 @@ type CutReference = {
   meshed: ReturnType<typeof heldByMesh>;
 };
 
-function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges = {}): CutReference {
-  const meshed = measuredByMesh(cad, body, hole, merges);
+function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges = {}, cut: ShapeHandle | null = null): CutReference {
+  const meshed = measuredByMesh(cad, body, hole, merges, cut);
   const before = knownHeavy(cad, body, merges) === "all" && meshed ? meshed.box : knownBox(cad, body, merges);
   const slack = CUT_BOX_SLACK + 1e-3 * Math.max(before.xmax - before.xmin, before.ymax - before.ymin, before.zmax - before.zmin);
   const bodyVolume = meshed?.volume ?? knownVolume(cad, body, merges);
@@ -396,7 +396,7 @@ function readCutReference(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle,
 export function cutLooksRight(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, cut: ShapeHandle, isValid: Validity, cachedRef?: CutReference, merges: CutMerges = {}) {
   try {
     if (!isValid(cad, cut)) return false;
-    const reference = cachedRef ?? readCutReference(cad, body, hole, merges);
+    const reference = cachedRef ?? readCutReference(cad, body, hole, merges, cut);
     const { before, meshed, slack, holeVolume, volumeSlack } = reference;
     // On a wall written out after an offset a precise box takes the kernel up to ten seconds: two meshes first,
     // or the rough box, which holds the precise one.
@@ -491,7 +491,7 @@ function askedOnce<Answer>(known: Map<ShapeHandle, Answer>, shape: ShapeHandle, 
 
 /** The precise box of a body, asked once for all the cuts of a group: on a free wall written out after an offset it takes the kernel seconds. */
 export const knownBox = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.boxes ??= new Map(), shape, () => cad.getBoundingBox(shape));
-const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape) || hasTurnedCurve(cad, shape));
+const knownMoved = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.moved ??= new Map(), shape, () => hasMovedFace(cad, shape) || hasCutTurnedCurve(cad, shape));
 const knownHeavy = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.heavy ??= new Map(), shape, () => writtenOutWall(cad, shape));
 const knownMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.meshes ??= new Map(), shape, () => heldByMesh(cad, shape));
 const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) => askedOnce(merges.fineMeshes ??= new Map(), shape, () => heldByMesh(cad, shape, true));
@@ -499,11 +499,16 @@ const knownFineMesh = (cad: OcctKernel, shape: ShapeHandle, merges: CutMerges) =
 /**
  * The mesh of a body to measure its cuts by, where the body or the hole has a moved face, or one written out with all the
  * others: the kernel takes up to half a minute for each volume over one, and can be wrong by the whole body (after #3296).
- * A free curve turned about an axis counts as moved: cut near the axis, its volume takes the kernel up to eight seconds.
+ * A free curve turned about an axis counts as moved once it was cut (hasCutTurnedCurve), and it may be this `cut` that does it.
  * Null for all others.
  */
-export function measuredByMesh(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges) {
-  return knownMoved(cad, body, merges) || knownMoved(cad, hole, merges) || knownHeavy(cad, body, merges) === "all" || knownHeavy(cad, hole, merges) === "all" ? knownMesh(cad, body, merges) : null;
+export function measuredByMesh(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, merges: CutMerges, cut: ShapeHandle | null = null) {
+  return knownMoved(cad, body, merges) || knownMoved(cad, hole, merges) || (cut !== null && knownMoved(cad, cut, merges)) || knownHeavy(cad, body, merges) === "all" || knownHeavy(cad, hole, merges) === "all" ? knownMesh(cad, body, merges) : null;
+}
+
+/** The reference to hold this cut against: with the mesh of the body where the cut is what only a mesh measures in time. */
+function referenceFor(cad: OcctKernel, reference: CutReference, hole: ShapeHandle, cut: ShapeHandle, merges: CutMerges): CutReference {
+  return reference.meshed ? reference : { ...reference, meshed: measuredByMesh(cad, reference.body, hole, merges, cut) };
 }
 
 /**
@@ -536,12 +541,12 @@ function tookWithin(cad: OcctKernel, cut: ShapeHandle, reference: CutReference, 
 }
 
 /**
- * What a small piece holds and its surface: from a fine mesh where a face of it is a moved one or a turned free curve, else
+ * What a small piece holds and its surface: from a fine mesh where a face of it is a moved one or a cut turned curve, else
  * from the kernel. Over a piece of a sketched dome that took the kernel ten seconds for each and came out a third too small,
  * so a right cut looked wrong and one hole took two minutes.
  */
 function pieceHeld(cad: OcctKernel, piece: ShapeHandle, volumeOf = () => Math.abs(cad.getVolume(piece))): { volume: number; surface: () => number } {
-  const meshed = hasMovedFace(cad, piece) || hasTurnedCurve(cad, piece) ? heldByMesh(cad, piece, true) : null;
+  const meshed = hasMovedFace(cad, piece) || hasCutTurnedCurve(cad, piece) ? heldByMesh(cad, piece, true) : null;
   return meshed ? { volume: meshed.volume, surface: () => meshed.surface } : { volume: volumeOf(), surface: () => Math.abs(cad.getSurfaceArea(piece)) };
 }
 
@@ -550,7 +555,7 @@ function pieceHeld(cad: OcctKernel, piece: ShapeHandle, volumeOf = () => Math.ab
  * too rough for that, by what lies in the hole's place before and after.
  */
 export function cutTookNothing(cad: OcctKernel, body: ShapeHandle, cut: ShapeHandle, hole: ShapeHandle, merges: CutMerges): boolean {
-  const meshed = measuredByMesh(cad, body, hole, merges);
+  const meshed = measuredByMesh(cad, body, hole, merges, cut);
   if (meshed === null) return holeTookNothing(knownVolume(cad, body, merges), knownVolume(cad, cut, merges), knownVolume(cad, hole, merges));
   return askedOnce(merges.untouched ??= new Map(), cut, () => {
     try {
@@ -782,11 +787,11 @@ export function holeLiesBeside(cad: OcctKernel, body: ShapeHandle, hole: ShapeHa
  * hole lies.
  */
 function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, reference: CutReference, isValid: Validity, settle: (cut: ShapeHandle) => ShapeHandle | null): { cut: ShapeHandle | null; reach: HoleReach } {
-  const { bodyVolume, holeVolume, meshed } = reference;
+  const { bodyVolume, holeVolume } = reference;
   const { reach, sharedAt, skin, small, large } = holeReach(cad, body, hole, bodyVolume, holeVolume);
   if (typeof reach === "string") return { cut: null, reach };
   const { held } = reach;
-  const noise = meshed ? 2 * meshed.slack : volumeNoise(cad, body, bodyVolume);
+  const plainNoise = reference.meshed ? 0 : volumeNoise(cad, body, bodyVolume);
   /** The body less the hole changed by `by`, valid and lighter by what the two share; null when the kernel gives another. */
   const cutBy = (by: number) => {
     const shared = sharedAt(by);
@@ -799,8 +804,11 @@ function nudgedHoleCut(cad: OcctKernel, body: ShapeHandle, hole: ShapeHandle, re
       copy = cad.copy(body);
       tool = nudged(cad, hole, by);
       cut = cad.cut(copy, tool);
+      const own = referenceFor(cad, { ...reference, body }, hole, cut, {});
+      const { meshed } = own;
+      const noise = meshed ? 2 * meshed.slack : plainNoise;
       const fits = (taken: number, unsure: number) => Math.abs(taken - shared) <= (meshed ? PART_CUT_SLACK * shared + unsure : noise + CUT_VOLUME_SLACK * shared);
-      if (!tookWithin(cad, cut, { ...reference, body }, {}, fits) || !isValid(cad, cut)) return null;
+      if (!tookWithin(cad, cut, own, {}, fits) || !isValid(cad, cut)) return null;
       // Too little for the volume of a large body to tell: then nothing of the body may be left where the hole is.
       if (shared < 4 * noise && sharedBy(cad, cut, tool) > shared / 10) return null;
       settled = settle(cut);
@@ -852,9 +860,10 @@ export function checkedHoleCut(
   const isValid = knownValidity(validity, merges);
   let cachedRef: CutReference | undefined;
   const looksRight = (candidate: ShapeHandle) => {
-    if (!cachedRef) {
+    // Read anew for the first cut that only a mesh measures in time (measuredByMesh).
+    if (!cachedRef || (!cachedRef.meshed && knownMoved(cad, candidate, merges))) {
       try {
-        cachedRef = readCutReference(cad, body, hole, merges);
+        cachedRef = readCutReference(cad, body, hole, merges, candidate);
       } catch (error) {
         if (isMemoryFault(error)) throw error;
         return false;
@@ -963,7 +972,8 @@ export function checkedHoleCut(
       other = nudgedHoleCut(cad, fresh, hole, cachedRef, isValid, settled).cut;
       if (other === null) return cut;
       // It may be what they share that came out wrong: a cut the changed hole bears out stays, and the edges it has.
-      const right = !agrees && tookWithin(cad, other, cachedRef, merges, (taken, off) => Math.abs(taken - took) <= slack + (byMesh ? off : unsure));
+      const own = referenceFor(cad, cachedRef, hole, other, merges);
+      const right = !agrees && tookWithin(cad, other, own, merges, (taken, off) => Math.abs(taken - took) <= slack + (byMesh || (own !== cachedRef && own.meshed) ? off : unsure));
       letGo(cad, right ? other : cut);
       return right ? cut : other;
     } catch (error) {

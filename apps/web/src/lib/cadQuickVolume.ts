@@ -101,14 +101,14 @@ function meshVolume(kernel: OcctKernel, body: ShapeHandle, linearDeflection = LI
 
 /** Whether the kernel left a face of a body as "that other one, moved": what it reckons over such a face takes it seconds to minutes. */
 export function hasMovedFace(kernel: OcctKernel, body: ShapeHandle): boolean {
-  return hasFaceOf(kernel, body, "offset");
+  return hasFaceOf(kernel, body, (face) => kernel.surfaceType(face) === "offset");
 }
 
-function hasFaceOf(kernel: OcctKernel, body: ShapeHandle, kind: string): boolean {
+function hasFaceOf(kernel: OcctKernel, body: ShapeHandle, wanted: (face: ShapeHandle) => boolean): boolean {
   const faces = kernel.getSubShapes(body, "face");
   let failed = false;
   try {
-    return faces.some((face) => kernel.surfaceType(face) === kind);
+    return faces.some(wanted);
   } catch (error) {
     failed = true;
     throw error;
@@ -117,9 +117,25 @@ function hasFaceOf(kernel: OcctKernel, body: ShapeHandle, kind: string): boolean
   }
 }
 
-/** Whether a face of a body is a free curve turned about an axis, as a sketched dome or vase has it. */
-export function hasTurnedCurve(kernel: OcctKernel, body: ShapeHandle): boolean {
-  return hasFaceOf(kernel, body, "revolution");
+/**
+ * Whether a free curve turned about an axis, as a sketched dome or vase has it, was cut by another wall: an edge of that face
+ * is then a free curve of its own. What the kernel reckons over such a face takes it up to twelve seconds and can come out a
+ * third too small. Over one as it was turned, between circles, it is right in a few milliseconds, where a fine mesh takes two seconds.
+ */
+export function hasCutTurnedCurve(kernel: OcctKernel, body: ShapeHandle): boolean {
+  return hasFaceOf(kernel, body, (face) => {
+    if (kernel.surfaceType(face) !== "revolution") return false;
+    const edges = kernel.getSubShapes(face, "edge");
+    let failed = false;
+    try {
+      return edges.some((edge) => kernel.curveType(edge) === "bspline");
+    } catch (error) {
+      failed = true;
+      throw error;
+    } finally {
+      releaseHandles(kernel, edges, failed);
+    }
+  });
 }
 
 /** From so many control points on, a free face takes the kernel seconds for a volume or a precise box. Drawn curves and lofts have up to a few hundred. */

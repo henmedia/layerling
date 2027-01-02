@@ -48,6 +48,7 @@ import { springPartSolid } from "@/lib/springSolid";
 import { gridfinityPartSolid } from "@/lib/gridfinitySolid";
 import { flushMove } from "@/lib/cadFlushParts";
 import { boxesReachIntoAny, checkedFuse, checkedHoleCut, cutTookNothing, fuzzyFuse, holeLiesBeside, holeMissedBelow, holeTookNothing, knownToReach, knownVolume, measuredByMesh, tidiedKeepingCutMeshClosed, withoutOpenedMesh, type CadBoundingBox, type CutMerges, type JoinedSoFar, type MendedJoins } from "@/lib/cadFuzzyCut";
+import { hasCutTurnedCurve } from "@/lib/cadQuickVolume";
 import { helicalGearPartSolid } from "@/lib/gearSolid";
 import { hirthPartSolid } from "@/lib/hirthSolid";
 import { energyChainPartSolid } from "@/lib/energyChainSolid";
@@ -1100,7 +1101,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
       holesCut += 1;
       const reaches = again ? again.missed.has(place) : activeBoxes?.length ? boxesReachIntoAny(cad, body, hole, activeBoxes) : knownToReach(cad, body, hole, merges);
       // A body with a moved face is measured by its mesh, and what a hole took from it where the hole is (after #3296).
-      const byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
+      let byMesh = reaches && measuredByMesh(cad, body, hole, merges) !== null;
       const before = reaches && !byMesh ? knownVolume(cad, body, merges) : 0;
       let after: ShapeHandle;
       try {
@@ -1110,6 +1111,8 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
         throw error;
       }
       if (reaches) {
+        // The cut may be the first to go through a turned free curve, and then only its mesh says in time what it holds.
+        byMesh ||= measuredByMesh(cad, body, hole, merges, after) !== null;
         const holeVolume = byMesh ? 0 : knownVolume(cad, hole, merges);
         if (!again && (byMesh ? cutTookNothing(cad, body, after, hole, merges) : holeTookNothing(before, knownVolume(cad, after, merges), holeVolume))) {
           const threshold = byMesh ? 0 : holeMissedBelow(before, holeVolume);
@@ -1163,7 +1166,7 @@ function combinedScope(cad: OcctKernel, parts: CadModifierMeshPart[], depth: num
     facetedMeshSolids = faceted;
     meshRebuiltSolids = meshRebuilt;
     const first = result;
-    const holdsLess = (second: ShapeHandle) => missedByMesh
+    const holdsLess = (second: ShapeHandle) => missedByMesh || hasCutTurnedCurve(cad, second)
       ? [...missedHoles.values()].some((hole) => !cutTookNothing(cad, first, second, hole, {}))
       : Math.abs(cad.getVolume(first)) - Math.abs(cad.getVolume(second)) > (missed ?? 0);
     if (kept === null || !holdsLess(kept)) {
