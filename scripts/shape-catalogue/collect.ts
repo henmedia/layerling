@@ -102,7 +102,8 @@ function after(shape: WorkplaneShape, id: string, value: string | boolean | numb
 }
 
 /** What brings a row up: each control at the same level that does, with the values of it that do. */
-type Reached = { depth: number; setting: CatalogueSetting; controls: Map<string, { label: string; values: string[] }> };
+type BranchOuter = { id: string; label: string; value: string };
+type Reached = { depth: number; setting: CatalogueSetting; controls: Map<string, { label: string; values: string[]; branchOuter?: BranchOuter }> };
 
 export function settingsOf(start: WorkplaneShape, problems: string[], name: string, skip: ReadonlySet<string>): CatalogueSetting[] {
   const first = panel(start, () => {});
@@ -110,13 +111,13 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
   const known = new Set(settings.map((setting) => setting.id));
   const reached = new Map<string, Reached>();
   /** Notes the rows of `rows` that `control` set to `value` brought up, and returns those not listed before. */
-  const note = (rows: Panel, before: ReadonlySet<string>, control: { id: string; label: string }, value: string, depth: number): Panel => rows.filter((entry) => {
+  const note = (rows: Panel, before: ReadonlySet<string>, control: { id: string; label: string }, value: string, depth: number, branchOuter?: BranchOuter): Panel => rows.filter((entry) => {
     if (before.has(entry.id)) return false;
     const seen = reached.get(entry.id);
     if (seen) {
       if (seen.depth !== depth) return false;
       const same = seen.controls.get(control.id);
-      if (!same) seen.controls.set(control.id, { label: control.label, values: [value] });
+      if (!same) seen.controls.set(control.id, { label: control.label, values: [value], branchOuter });
       else if (!same.values.includes(value)) same.values.push(value);
       return false;
     }
@@ -124,11 +125,12 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
     known.add(entry.id);
     const setting = describe(entry, "");
     settings.push(setting);
-    reached.set(entry.id, { depth, setting, controls: new Map([[control.id, { label: control.label, values: [value] }]]) });
+    reached.set(entry.id, { depth, setting, controls: new Map([[control.id, { label: control.label, values: [value], branchOuter }]]) });
     return true;
   });
   // Breadth first over switches and choices: what only shows after one of them is set is listed under it.
-  let queue: { shape: WorkplaneShape; rows: Panel }[] = [{ shape: start, rows: first }];
+  let queue: { shape: WorkplaneShape; rows: Panel; branchOuter?: BranchOuter }[] = [{ shape: start, rows: first }];
+  const seenReopened = new Set<string>();
   if (start.kind === "gear") {
     // The kind of gear is a row of pictures above the list, not part of it.
     const types = (inspector as unknown as { GEAR_TYPE_OPTIONS: { value: WorkplaneShape["gearType"]; label: MessageKey }[] }).GEAR_TYPE_OPTIONS;
@@ -145,7 +147,7 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
   }
   for (let depth = 0; depth < MAX_DEPTH && queue.length; depth += 1) {
     const next: typeof queue = [];
-    for (const { shape, rows } of queue) {
+    for (const { shape, rows, branchOuter } of queue) {
       const before = new Set(panel(shape, () => {}).map((row) => row.id));
       for (const row of rows) {
         if (skip.has(row.id)) continue;
@@ -159,8 +161,34 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
           try {
             const changed = after(shape, row.id, attempt.value);
             if (!changed) continue;
-            const fresh = note(panel(changed, () => {}), before, row, attempt.label, depth);
-            if (fresh.length) next.push({ shape: changed, rows: fresh });
+            // Half-foot side selectors only show when an odd number of half-grid cells leaves a half foot on that axis.
+            let probed = changed;
+            if (row.id === "gridfinityHalfAtEdge" && attempt.value === true) {
+              const currentRows = panel(probed, () => {});
+              for (const axisId of ["gridfinityUnitsX", "gridfinityUnitsZ"] as const) {
+                const axisRow = currentRows.find((entry) => entry.id === axisId);
+                if (axisRow && axisRow.type !== "toggle" && axisRow.type !== "select" && axisRow.type !== "text" && axisRow.value % 2 === 0) {
+                  const odd = axisRow.value + 1 <= axisRow.max ? axisRow.value + 1 : axisRow.value - 1;
+                  probed = after(probed, axisId, odd) ?? probed;
+                }
+              }
+            }
+            const afterRows = panel(probed, () => {});
+            const fresh = note(afterRows, before, row, attempt.label, depth, branchOuter);
+            if (fresh.length) next.push({ shape: probed, rows: fresh });
+            // A switch or choice already seen at a shallower depth can bring up different child rows under a deeper branch
+            // (e.g. Gridfinity label catch shows shelf catch height under Swappable labels, wall catch height under wall labels).
+            if (!branchOuter && depth + 1 < MAX_DEPTH) {
+              const reopened = afterRows.filter((entry) => {
+                if (before.has(entry.id) || fresh.includes(entry)) return false;
+                if (entry.type !== "toggle" && entry.type !== "select") return false;
+                const prior = reached.get(entry.id);
+                if (!prior || prior.depth >= depth || seenReopened.has(entry.id)) return false;
+                seenReopened.add(entry.id);
+                return true;
+              });
+              if (reopened.length) next.push({ shape: probed, rows: reopened, branchOuter: { id: row.id, label: row.label, value: attempt.label } });
+            }
           } catch (error) {
             problems.push(`${name} / ${row.label}: ${attempt.label}: ${(error as Error).message}`);
           }
@@ -176,12 +204,12 @@ export function settingsOf(start: WorkplaneShape, problems: string[], name: stri
       const outer = reached.get(id)?.setting;
       return outer ? alternatives.has(outer) ? `(${outer.when})` : outer.when : "";
     };
-    const ways = [...controls].map(([id, { label, values }]) => ({
-      outer: outerOf(id),
+    const within = (outer: string, way: string) => outer ? say("conditions", { outer, inner: way }) : way;
+    const ways = [...controls].map(([id, { label, values, branchOuter }]) => ({
+      outer: branchOuter ? within(outerOf(branchOuter.id), say("condition", { label: branchOuter.label, value: branchOuter.value })) : outerOf(id),
       way: say("condition", { label, value: values.length > 5 ? say("andMore", { list: values.slice(0, 4).join(" / "), count: values.length - 4 }) : values.join(" / ") }),
     }));
     if (ways.length > 1) alternatives.add(setting);
-    const within = (outer: string, way: string) => outer ? say("conditions", { outer, inner: way }) : way;
     setting.when = ways.every(({ outer }) => outer === ways[0].outer)
       ? within(ways[0].outer, ways.map(({ way }) => way).join(` ${say("or")} `))
       : ways.map(({ outer, way }) => within(outer, way)).join(` ${say("or")} `);
