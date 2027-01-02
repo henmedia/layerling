@@ -751,6 +751,12 @@ A hole lying level has to be bridged over its top, and the filament droops there
 
 More: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
+### How do I make a thin pin or a screw hole stronger?
+
+A thin pin often breaks off where it meets the part, because the slicer's walls end there and only infill goes on. Very narrow slots inside the part help: the slicer lays extra walls around them, and from the outside nothing shows. For a pin, add two {{ui:shape.box}} shapes 0.3 mm thick, cross them in the middle of the pin and let them reach about 10 mm up into the pin and just as far down into the part. Make both holes and group them with the pin and the part. For a screw hole, put a {{ui:shape.tube}} with a wall of 0.3 mm around it, make it a hole and group it too. Leave about 0.8 mm of material between a slot and the outside or the screw hole, that is two lines of a 0.4 mm nozzle. The slots must stay closed inside: end them at least 1 mm before every face, because a tube that runs right through cuts a loose sleeve out of the part. How wide a slot has to be depends on the slicer and the nozzle, so look at the layer preview first. If no extra walls appear there, make the slots a little wider.
+
+More: [Grouping](chapter:solids-and-holes#grouping)
+
 ### Why does the mold tool warn about undercuts, and what can I do?
 
 An undercut is a spot where the master is wider above than below the parting line, so a rigid cast cannot come out of a rigid mold. {{ui:editor.tool.mold}} paints undercuts red on the master and {{ui:mold.direction.auto}} picks the opening direction with the least undercut (you can also tilt freely with {{ui:mold.direction.free}}). If a {{ui:mold.kind.twoPart}} still locks, move {{ui:mold.parting}} to the widest line, turn the master, switch to {{ui:mold.pieces.four}} for recesses on all sides, or choose a flexible silicone mold ({{ui:mold.kind.box}} or {{ui:mold.kind.skin}}).
