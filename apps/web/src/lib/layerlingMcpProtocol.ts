@@ -463,6 +463,7 @@ const MCP_BLANK_LEFT_OUT: Record<string, readonly string[]> = {
   sketch_from_section: ["flipped"],
   export_drawing: ["corners"],
   export_mesh: ["keepOverlaps"],
+  perforate_face: ["corners", "toCenter", "headOnFarSide", "centerHole", "rack", "topLayerColor"],
 };
 const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
 
@@ -470,11 +471,11 @@ const isBlank = (value: unknown) => typeof value === "string" && !value.trim();
  * A colour as a body keeps it: "#rrggbb". A word that is none was stored as it came: the answer said done, the view drew
  * the body white and a file written had the default blue (audit gp34-77). An empty text stays what it is to each command.
  */
-function mcpColor(value: string) {
+export function mcpColor(value: string, name = "color") {
   const color = colorWithoutName(value);
   if (!color.trim() || /^#[0-9a-f]{6}$/i.test(color)) return color;
   const hex = normalizeHexColor(color);
-  if (!hex) throw new Error(`color must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
+  if (!hex) throw new Error(`${name} must be a colour as #rrggbb or its English name, not "${color.slice(0, 40)}"`);
   return hex;
 }
 
