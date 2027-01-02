@@ -11913,5 +11913,8 @@ export const MESSAGES_FR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "Les diamètres des deux filetages ne correspondent pas.",
   "matchThreads.multiplePairs": "Plusieurs paires de filetages correspondantes ont été trouvées dans la sélection.",
   "matchThreads.bothLocked": "Les deux pièces sont verrouillées ; aucun filetage ne peut être modifié.",
+  "matchThreads.rodOrScrewHole": "Une tige filetée ou une vis définie comme perçage taille un taraudage sans jeu. Transformez-la d'abord en trou taraudé.",
+  "matchThreads.holeGroup": "Un groupe défini comme perçage ne peut pas être aligné directement. Rendez-le solide d'abord ou utilisez un trou taraudé.",
+  "matchThreads.threadHasEdgeTreatments": "Le filetage cible comporte des traitements d'arêtes et ne peut pas être modifié sans les perdre.",
   "matchThreads.groupCannotRebuild": "Le groupe cible ne peut pas être reconstruit sans perdre ses traitements ou sa forme.",
 };

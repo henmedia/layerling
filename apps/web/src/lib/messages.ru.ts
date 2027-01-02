@@ -12727,5 +12727,8 @@ export const MESSAGES_RU: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "Диаметры двух резьб не подходят друг другу.",
   "matchThreads.multiplePairs": "В выделении найдено более одной подходящей пары резьб.",
   "matchThreads.bothLocked": "Обе детали заблокированы, поэтому ни одну резьбу нельзя изменить.",
+  "matchThreads.rodOrScrewHole": "Резьбовой стержень или винт в режиме выреза нарезает внутреннюю резьбу без зазора. Сначала преобразуйте его в резьбовое отверстие.",
+  "matchThreads.holeGroup": "Группу в режиме выреза нельзя совместить напрямую. Сначала сделайте её телом или используйте резьбовое отверстие.",
+  "matchThreads.threadHasEdgeTreatments": "У целевой резьбы есть обработки кромок, и её нельзя изменить без их потери.",
   "matchThreads.groupCannotRebuild": "Целевую группу нельзя перестроить без потери обработок или формы.",
 };

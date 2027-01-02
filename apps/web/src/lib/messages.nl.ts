@@ -11920,5 +11920,8 @@ export const MESSAGES_NL: Record<MessageKey, string> = {
   "matchThreads.differentDiameter": "De diameters van de twee schroefdraden passen niet bij elkaar.",
   "matchThreads.multiplePairs": "Er is meer dan één passend draadpaar in de selectie gevonden.",
   "matchThreads.bothLocked": "Beide delen zijn vergrendeld; geen van beide draden kan worden gewijzigd.",
+  "matchThreads.rodOrScrewHole": "Een draadstang of schroef als uitsparing snijdt een binnendraad zonder speling. Maak er eerst een getapt gat van.",
+  "matchThreads.holeGroup": "Een groep die als uitsparing is ingesteld kan niet rechtstreeks worden uitgelijnd. Maak er eerst een lichaam van of gebruik een getapt gat.",
+  "matchThreads.threadHasEdgeTreatments": "De doelschroefdraad heeft randbewerkingen en kan niet worden gewijzigd zonder die te verliezen.",
   "matchThreads.groupCannotRebuild": "De doelgroep kan niet opnieuw worden opgebouwd zonder bewerkingen of vorm te verliezen.",
 };

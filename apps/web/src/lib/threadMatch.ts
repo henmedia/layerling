@@ -40,6 +40,9 @@ export type ThreadMatchFailureReason =
   | "differentDiameter"
   | "multiplePairs"
   | "bothLocked"
+  | "rodOrScrewHole"
+  | "holeGroup"
+  | "threadHasEdgeTreatments"
   | "groupCannotRebuild";
 
 const FAILURE_MESSAGE_KEYS: Record<ThreadMatchFailureReason, MessageKey> = {
@@ -57,6 +60,9 @@ const FAILURE_MESSAGE_KEYS: Record<ThreadMatchFailureReason, MessageKey> = {
   differentDiameter: "matchThreads.differentDiameter",
   multiplePairs: "matchThreads.multiplePairs",
   bothLocked: "matchThreads.bothLocked",
+  rodOrScrewHole: "matchThreads.rodOrScrewHole",
+  holeGroup: "matchThreads.holeGroup",
+  threadHasEdgeTreatments: "matchThreads.threadHasEdgeTreatments",
   groupCannotRebuild: "matchThreads.groupCannotRebuild",
 };
 
@@ -109,6 +115,10 @@ type ExtractedThread = {
   origin: THREE.Vector3;
   /** True if every enclosing group along `path` can be safely rebuilt without losing treatments or deformations. */
   canRebuild: boolean;
+  /** True if the thread leaf itself has edge treatments that would be lost if its start angle changed. */
+  hasEdgeTreatments: boolean;
+  /** Set when a rod/screw is used as a hole or sits inside a group that is itself a hole. */
+  holeInvalid: "rodOrScrewHole" | "holeGroup" | null;
 };
 
 function isInternalRole(role: ThreadSettings["role"]): boolean {
@@ -135,19 +145,38 @@ function groupChildrenToParentMatrix(group: WorkplaneShape): { matrix: THREE.Mat
   return { matrix, stretched };
 }
 
+function groupOwnFlagsCanRebuild(group: WorkplaneShape): boolean {
+  if (!group.groupedShapes?.length) return false;
+  if (group.groupOperation && group.groupOperation !== "group" && group.groupOperation !== "bundle") return false;
+  if (group.edgeTreatments?.length || group.surfaceTexture || shapeHasShapeDeform(group) || group.cylinderWrap) return false;
+  return true;
+}
+
 /** Whether a group can be rebuilt from its children after changing a child thread's start angle without losing anything. */
 export function groupCanRebuildForThreadMatch(group: WorkplaneShape): boolean {
-  if (!group.groupedShapes?.length) return false;
-  if (group.groupOperation === "bundle") {
-    return !group.edgeTreatments?.length && !group.surfaceTexture && !shapeHasShapeDeform(group) && !group.cylinderWrap;
-  }
-  if (group.groupOperation && group.groupOperation !== "group") return false;
-  if (group.edgeTreatments?.length || group.surfaceTexture || shapeHasShapeDeform(group) || group.cylinderWrap) return false;
-  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes));
+  if (!groupOwnFlagsCanRebuild(group)) return false;
+  if (group.groupOperation === "bundle") return true;
+  const [sx, sy, sz] = groupedContentScale(group, localGroupBounds(group.groupedShapes!));
   if (Math.abs(sx - 1) > STRETCH_TOLERANCE || Math.abs(sy - 1) > STRETCH_TOLERANCE || Math.abs(sz - 1) > STRETCH_TOLERANCE) {
     return false;
   }
   return true;
+}
+
+/** Cheap pre-scan with zero matrix or bounds work so selections without threads exit immediately. */
+function shapeContainsThread(shape: WorkplaneShape): boolean {
+  if (shape.hidden) return false;
+  if (shape.kind === "thread" && !shape.groupedShapes?.length) {
+    if (shapeHasShapeDeform(shape) || shape.cylinderWrap) return false;
+    if ((shape.importedMesh || shape.cadBrep) && !shape.edgeTreatments?.length) return false;
+    return true;
+  }
+  if (shape.groupedShapes?.length) {
+    for (const child of shape.groupedShapes) {
+      if (shapeContainsThread(child)) return true;
+    }
+  }
+  return false;
 }
 
 function extractThreads(
@@ -157,10 +186,15 @@ function extractThreads(
   parentMatrix: THREE.Matrix4,
   path: number[],
   canRebuildSoFar: boolean,
+  insideHoleGroup: boolean,
   out: ExtractedThread[],
 ): void {
   if (shape.hidden) return;
-  if (shape.kind === "thread" && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length) {
+  if (
+    shape.kind === "thread" &&
+    !shape.groupedShapes?.length &&
+    ((!shape.importedMesh && !shape.cadBrep) || Boolean(shape.edgeTreatments?.length))
+  ) {
     if (shapeHasShapeDeform(shape) || shape.cylinderWrap) return;
     const width = shapeWidth(shape);
     const depth = shapeDepth(shape);
@@ -206,6 +240,11 @@ function extractThreads(
     const py = new THREE.Vector3(0, 1, 0).applyMatrix4(worldMatrix).sub(origin);
     const pz = new THREE.Vector3(0, 0, 1).applyMatrix4(worldMatrix).sub(origin);
     if (px.lengthSq() < 1e-12 || py.lengthSq() < 1e-12 || pz.lengthSq() < 1e-12) return;
+    const holeInvalid: "rodOrScrewHole" | "holeGroup" | null = insideHoleGroup
+      ? "holeGroup"
+      : shape.hole && !isInternalRole(plan.settings.role)
+        ? "rodOrScrewHole"
+        : null;
     out.push({
       shape,
       settings: plan.settings,
@@ -218,16 +257,20 @@ function extractThreads(
       axisY: py.normalize(),
       axisZ: pz.normalize(),
       origin,
-      canRebuild: canRebuildSoFar && !shape.edgeTreatments?.length,
+      canRebuild: canRebuildSoFar,
+      hasEdgeTreatments: Boolean(shape.edgeTreatments?.length),
+      holeInvalid,
     });
     return;
   }
   if (shape.groupedShapes?.length) {
+    if (!shapeContainsThread(shape)) return;
     const { matrix, stretched } = groupChildrenToParentMatrix(shape);
     const nextParent = parentMatrix.clone().multiply(matrix);
-    const nextRebuild = canRebuildSoFar && !stretched && groupCanRebuildForThreadMatch(shape);
+    const nextRebuild = canRebuildSoFar && groupOwnFlagsCanRebuild(shape) && (shape.groupOperation === "bundle" || !stretched);
+    const nextInsideHoleGroup = insideHoleGroup || Boolean(shape.hole);
     shape.groupedShapes.forEach((child, index) => {
-      extractThreads(child, topIndex, topShape, nextParent, [...path, index], nextRebuild, out);
+      extractThreads(child, topIndex, topShape, nextParent, [...path, index], nextRebuild, nextInsideHoleGroup, out);
     });
   }
 }
@@ -408,6 +451,9 @@ type PairCheckResult =
     };
 
 function checkPair(a: ExtractedThread, b: ExtractedThread): PairCheckResult {
+  if (a.holeInvalid || b.holeInvalid) {
+    return { ok: false, reason: (a.holeInvalid ?? b.holeInvalid)!, priority: 4 };
+  }
   const aInt = isInternalRole(a.settings.role);
   const bInt = isInternalRole(b.settings.role);
   if (aInt === bInt) {
@@ -515,12 +561,15 @@ function checkPair(a: ExtractedThread, b: ExtractedThread): PairCheckResult {
  */
 export function planThreadMatch(shapes: readonly WorkplaneShape[]): ThreadMatchPlan {
   if (shapes.length !== 2) return { ok: false, reason: "selectTwo" };
+  if (!shapeContainsThread(shapes[0]) || !shapeContainsThread(shapes[1])) {
+    return { ok: false, reason: "noThread" };
+  }
 
   const identity = new THREE.Matrix4();
   const threads0: ExtractedThread[] = [];
   const threads1: ExtractedThread[] = [];
-  extractThreads(shapes[0], 0, shapes[0], identity, [], true, threads0);
-  extractThreads(shapes[1], 1, shapes[1], identity, [], true, threads1);
+  extractThreads(shapes[0], 0, shapes[0], identity, [], true, false, threads0);
+  extractThreads(shapes[1], 1, shapes[1], identity, [], true, false, threads1);
 
   if (threads0.length === 0 || threads1.length === 0) {
     return { ok: false, reason: "noThread" };
@@ -551,6 +600,9 @@ export function planThreadMatch(shapes: readonly WorkplaneShape[]): ThreadMatchP
   }
   const targetIndex: 0 | 1 = shapes[1].locked ? 0 : 1;
   const targetThread = pair.ext.topIndex === targetIndex ? pair.ext : pair.int;
+  if (targetThread.hasEdgeTreatments) {
+    return { ok: false, reason: "threadHasEdgeTreatments" };
+  }
   if (!targetThread.canRebuild) {
     return { ok: false, reason: "groupCannotRebuild" };
   }
@@ -629,7 +681,7 @@ export async function applyThreadStartAngleAtPath(
 ): Promise<WorkplaneShape | null> {
   const normalized = normalizeThreadStartAngle(newAngle);
   if (path.length === 0) {
-    if (shape.kind !== "thread") return null;
+    if (shape.kind !== "thread" || shape.edgeTreatments?.length) return null;
     return {
       ...shape,
       threadStartAngle: normalized > 0 ? normalized : undefined,

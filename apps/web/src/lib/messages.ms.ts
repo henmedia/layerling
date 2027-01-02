@@ -11885,5 +11885,8 @@ export const MESSAGES_MS: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "Diameter kedua-dua ulir tidak sepadan.",
   "matchThreads.multiplePairs": "Lebih daripada satu pasangan ulir yang sepadan ditemui dalam pilihan.",
   "matchThreads.bothLocked": "Kedua-dua bahagian dikunci, jadi tiada ulir dapat diubah.",
+  "matchThreads.rodOrScrewHole": "Batang berulir atau skru yang ditetapkan sebagai lubang memotong ulir dalaman tanpa kelegaan. Tukarkannya kepada lubang berulir dahulu.",
+  "matchThreads.holeGroup": "Kumpulan yang ditetapkan sebagai lubang tidak boleh dipadankan secara langsung. Jadikannya pepejal dahulu atau gunakan lubang berulir.",
+  "matchThreads.threadHasEdgeTreatments": "Ulir sasaran mempunyai rawatan tepi dan tidak boleh diubah tanpa kehilangannya.",
   "matchThreads.groupCannotRebuild": "Kumpulan sasaran tidak dapat dibina semula tanpa kehilangan rawatan atau bentuknya.",
 };

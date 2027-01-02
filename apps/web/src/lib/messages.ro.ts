@@ -12194,5 +12194,8 @@ export const MESSAGES_RO: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "Diametrele celor două filete nu se potrivesc.",
   "matchThreads.multiplePairs": "S-a găsit mai mult de o pereche potrivită de filete în selecție.",
   "matchThreads.bothLocked": "Ambele piese sunt blocate, deci niciun filet nu poate fi modificat.",
+  "matchThreads.rodOrScrewHole": "O tijă filetată sau un șurub setat ca decupaj taie un filet interior fără joc. Transformă-l mai întâi în gaură filetată.",
+  "matchThreads.holeGroup": "Un grup setat ca decupaj nu poate fi potrivit direct. Fă-l mai întâi solid sau folosește o gaură filetată.",
+  "matchThreads.threadHasEdgeTreatments": "Filetul țintă are prelucrări de muchii și nu poate fi modificat fără a le pierde.",
   "matchThreads.groupCannotRebuild": "Grupul țintă nu poate fi reconstruit fără a-și pierde prelucrările sau forma.",
 };

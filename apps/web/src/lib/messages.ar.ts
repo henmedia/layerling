@@ -12748,5 +12748,8 @@ export const MESSAGES_AR: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "قطرا اللولبين غير متناسبين.",
   "matchThreads.multiplePairs": "تم العثور على أكثر من زوج متطابق من اللوالب في التحديد.",
   "matchThreads.bothLocked": "كلا الجزأين مقفلان، لذا لا يمكن تعديل أي لولب.",
+  "matchThreads.rodOrScrewHole": "القضيب الملولب أو البرغي المضبوط كثقب يقطع لولباً داخلياً بلا خلوص. حوّله إلى ثقب ملولب أولاً.",
+  "matchThreads.holeGroup": "لا يمكن مطابقة مجموعة مضبوطة كثقب مباشرة. اجعلها جسماً صلباً أولاً أو استخدم ثقباً ملولباً.",
+  "matchThreads.threadHasEdgeTreatments": "يحتوي اللولب المستهدف على معالجات حواف ولا يمكن تغييره دون فقدانها.",
   "matchThreads.groupCannotRebuild": "لا يمكن إعادة بناء المجموعة المستهدفة دون فقدان معالجاتها أو شكلها.",
 };

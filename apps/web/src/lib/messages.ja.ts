@@ -11893,5 +11893,8 @@ export const MESSAGES_JA: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "2 つのねじの径が合いません。",
   "matchThreads.multiplePairs": "選択内に一致するねじの組み合わせが複数見つかりました。",
   "matchThreads.bothLocked": "両方の部品がロックされているため、どちらのねじも変更できません。",
+  "matchThreads.rodOrScrewHole": "穴に設定されたねじ棒やねじは遊びのないめねじを切ります。先にねじ穴に変えてください。",
+  "matchThreads.holeGroup": "穴に設定されたグループは直接合わせられません。先にソリッドにするか、ねじ穴を使ってください。",
+  "matchThreads.threadHasEdgeTreatments": "対象のねじにはエッジ処理があるため、失わずに変更することはできません。",
   "matchThreads.groupCannotRebuild": "対象のグループは、エッジ処理や形状を失わずに再構築できません。",
 };

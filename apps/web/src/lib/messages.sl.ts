@@ -12734,5 +12734,8 @@ export const MESSAGES_SL: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "Premera navojev se ne ujemata.",
   "matchThreads.multiplePairs": "V izbiri je bilo najdenih več kot en ujemajoč se par navojev.",
   "matchThreads.bothLocked": "Oba dela sta zaklenjena, zato nobenega navoja ni mogoče spremeniti.",
+  "matchThreads.rodOrScrewHole": "Navojna palica ali vijak, nastavljen kot izrez, vreže notranji navoj brez zračnosti. Najprej ga spremeni v navojno luknjo.",
+  "matchThreads.holeGroup": "Skupine, nastavljene kot izrez, ni mogoče neposredno uskladiti. Najprej jo spremeni v telo ali uporabi navojno luknjo.",
+  "matchThreads.threadHasEdgeTreatments": "Ciljni navoj ima obdelave robov in ga ni mogoče spremeniti, ne da bi se izgubile.",
   "matchThreads.groupCannotRebuild": "Ciljne skupine ni mogoče znova sestaviti brez izgube njenih obdelav ali oblike.",
 };

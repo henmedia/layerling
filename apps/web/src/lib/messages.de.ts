@@ -11919,5 +11919,8 @@ export const MESSAGES_DE: Record<MessageKey, string> = {
   "matchThreads.differentDiameter": "Die Durchmesser der beiden Gewinde passen nicht zusammen.",
   "matchThreads.multiplePairs": "In der Auswahl wurden mehrere passende Gewindepaare gefunden.",
   "matchThreads.bothLocked": "Beide Teile sind gesperrt; keines der Gewinde kann geändert werden.",
+  "matchThreads.rodOrScrewHole": "Eine Gewindestange oder Schraube als Aussparung schneidet ein Innengewinde ohne Spiel. Wandle sie zuerst in ein Gewindeloch um.",
+  "matchThreads.holeGroup": "Eine Gruppe als Aussparung lässt sich nicht direkt abstimmen. Mach sie zuerst zu einem Körper oder verwende ein Gewindeloch.",
+  "matchThreads.threadHasEdgeTreatments": "Das Zielgewinde hat Kantenbearbeitungen und lässt sich nicht ändern, ohne sie zu verlieren.",
   "matchThreads.groupCannotRebuild": "Die Zielgruppe lässt sich nicht neu aufbauen, ohne Bearbeitungen oder Form zu verlieren.",
 };

@@ -11885,5 +11885,8 @@ export const MESSAGES_NB: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "Diametrene til de to gjengene passer ikke sammen.",
   "matchThreads.multiplePairs": "Det ble funnet mer enn ett passende gjengepar i utvalget.",
   "matchThreads.bothLocked": "Begge delene er låst, så ingen gjenge kan endres.",
+  "matchThreads.rodOrScrewHole": "En gjengestang eller skrue satt som hull skjærer en innvendig gjenge uten klaring. Gjør den til et gjenget hull først.",
+  "matchThreads.holeGroup": "En gruppe satt som hull kan ikke tilpasses direkte. Gjør den til en kropp først eller bruk et gjenget hull.",
+  "matchThreads.threadHasEdgeTreatments": "Målgjengen har kantbehandlinger og kan ikke endres uten å miste dem.",
   "matchThreads.groupCannotRebuild": "Målgruppen kan ikke bygges på nytt uten å miste bearbeidinger eller form.",
 };

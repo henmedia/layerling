@@ -11922,5 +11922,8 @@ export const MESSAGES_ES: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "Los diámetros de las dos roscas no encajan.",
   "matchThreads.multiplePairs": "Se encontró más de un par de roscas compatibles en la selección.",
   "matchThreads.bothLocked": "Ambas piezas están bloqueadas; no se puede cambiar ninguna rosca.",
+  "matchThreads.rodOrScrewHole": "Una varilla o tornillo definido como hueco corta una rosca interna sin holgura. Conviértelo primero en un orificio roscado.",
+  "matchThreads.holeGroup": "Un grupo definido como hueco no se puede alinear directamente. Conviértelo primero en sólido o usa un orificio roscado.",
+  "matchThreads.threadHasEdgeTreatments": "La rosca de destino tiene tratamientos de bordes y no puede cambiarse sin perderlos.",
   "matchThreads.groupCannotRebuild": "El grupo de destino no puede reconstruirse sin perder sus tratamientos o su forma.",
 };

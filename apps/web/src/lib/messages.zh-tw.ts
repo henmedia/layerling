@@ -11901,5 +11901,8 @@ export const MESSAGES_ZH_TW: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "兩個螺紋的直徑不相符。",
   "matchThreads.multiplePairs": "在選取項目中找到多對可匹配的螺紋。",
   "matchThreads.bothLocked": "兩個零件都已鎖定，無法變更任何螺紋。",
+  "matchThreads.rodOrScrewHole": "設為孔的螺桿或螺釘會切出沒有間隙的內螺紋。請先將其改為螺紋孔。",
+  "matchThreads.holeGroup": "設為孔的群組無法直接對齊螺紋。請先將其改為實體，或使用螺紋孔。",
+  "matchThreads.threadHasEdgeTreatments": "目標螺紋帶有倒角或圓角處理，無法在不遺失這些處理的情況下修改。",
   "matchThreads.groupCannotRebuild": "無法在不遺失邊緣處理或形狀的情況下重建目標群組。",
 };

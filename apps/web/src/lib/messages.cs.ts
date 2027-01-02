@@ -12207,5 +12207,8 @@ export const MESSAGES_CS: Record<MessageKey, string> & Partial<Record<PluralMess
   "matchThreads.differentDiameter": "Průměry obou závitů k sobě nepasují.",
   "matchThreads.multiplePairs": "Ve výběru bylo nalezeno více než jedna odpovídající dvojice závitů.",
   "matchThreads.bothLocked": "Oba díly jsou zamčené, takže žádný závit nelze změnit.",
+  "matchThreads.rodOrScrewHole": "Závitová tyč nebo šroub nastavený jako otvor vyřízne vnitřní závit bez vůle. Nejprve jej změň na závitový otvor.",
+  "matchThreads.holeGroup": "Skupinu nastavenou jako otvor nelze přímo sladit. Nejprve ji změň na těleso nebo použij závitový otvor.",
+  "matchThreads.threadHasEdgeTreatments": "Cílový závit má úpravy hran a nelze jej změnit bez jejich ztráty.",
   "matchThreads.groupCannotRebuild": "Cílovou skupinu nelze znovu sestavit bez ztráty jejích úprav nebo tvaru.",
 };

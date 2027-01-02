@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { composedShapeRotation } from "@/lib/geometryRotation";
 import { planThreadMatch, threadPairHalfAxialPlay, applyThreadStartAngleAtPath } from "@/lib/threadMatch";
-import { threadBuildPlan, threadNaturalFootprint, threadSettings, type ThreadProfile } from "@/lib/threadGeometry";
+import { normalizeThreadStartAngle, threadBuildPlan, threadNaturalFootprint, threadSettings, type ThreadProfile } from "@/lib/threadGeometry";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
@@ -206,6 +207,146 @@ describe("threadMatch", () => {
     });
     const bodyGroup = makeSimpleGroup("body", [makeBox({ height: 20, elevation: 0 }), makeThread({ id: "h", threadRole: "bore", hole: true, height: 14, elevation: 6 })]);
     expect(planThreadMatch([bodyGroup, treatedGroup])).toEqual({ ok: false, reason: "groupCannotRebuild" });
+
+    // Plain thread with its own edge treatment gets its own reason (not "groupCannotRebuild")
+    const treatedNut = {
+      ...nut,
+      id: "treated-nut",
+      edgeTreatments: [{ id: "e1", kind: "fillet" as const, edgeIds: ["0"], amount: 0.5 }],
+    };
+    expect(planThreadMatch([screw, treatedNut])).toEqual({ ok: false, reason: "threadHasEdgeTreatments" });
+    // Stationary treated thread (first selected) still allows matching the second thread
+    const treatedScrew = {
+      ...screw,
+      id: "treated-screw",
+      edgeTreatments: [{ id: "e1", kind: "fillet" as const, edgeIds: ["0"], amount: 0.5 }],
+    };
+    expect(planThreadMatch([treatedScrew, nut]).ok).toBe(true);
+  });
+
+  it("refuses a rod or screw set as a hole and a group set as a hole, while allowing solid nut or bore", () => {
+    const screw = makeThread({ id: "s1", threadRole: "screw", height: 30, elevation: 0 });
+    const holeRod = makeThread({ id: "hr1", threadRole: "rod", hole: true, height: 14, elevation: 10 });
+    const holeScrew = makeThread({ id: "hs1", threadRole: "screw", hole: true, height: 24, elevation: 0 });
+    const nut = makeThread({ id: "n1", threadRole: "nut", height: 12, elevation: 12 });
+
+    expect(planThreadMatch([screw, holeRod])).toEqual({ ok: false, reason: "rodOrScrewHole" });
+    expect(planThreadMatch([holeScrew, nut])).toEqual({ ok: false, reason: "rodOrScrewHole" });
+
+    // Rod as hole inside a solid group is also refused
+    const badBody = makeSimpleGroup("bad-body", [makeBox({ height: 20, elevation: 0 }), makeThread({ id: "hr2", threadRole: "rod", hole: true, height: 14, elevation: 6 })]);
+    const cap = makeSimpleGroup("cap", [makeBox({ height: 8, elevation: 20 }), makeThread({ id: "cr", threadRole: "rod", height: 12, elevation: 8 })]);
+    expect(planThreadMatch([badBody, cap])).toEqual({ ok: false, reason: "rodOrScrewHole" });
+
+    // Group that is itself a hole is refused
+    const holeGroup = makeSimpleGroup("hole-group", [makeBox({ height: 20, elevation: 0 }), makeThread({ id: "hb", threadRole: "bore", hole: true, height: 14, elevation: 6 })], { hole: true });
+    expect(planThreadMatch([holeGroup, cap])).toEqual({ ok: false, reason: "holeGroup" });
+
+    // Solid bore (hole: false) and solid nut (hole: false) are fine as they are
+    const solidBore = makeThread({ id: "sb", threadRole: "bore", hole: false, threadClearance: 0.4, height: 12, elevation: 12 });
+    expect(planThreadMatch([screw, solidBore]).ok).toBe(true);
+    expect(planThreadMatch([screw, { ...nut, hole: false }]).ok).toBe(true);
+  });
+
+  it("proves the guide correction rule: turning the target part clockwise from above by d adds d when upright (including hanging rod) and subtracts d when turned upside down", () => {
+    const d = 20; // clockwise seen from above => rotation decreases by d in Three.js (+rotation is CCW from above)
+    for (const hand of ["right", "left"] as const) {
+      for (const targetRole of ["external", "internal"] as const) {
+        for (const orientation of ["upright", "hanging", "upsideDown"] as const) {
+          if (orientation === "hanging" && targetRole === "internal") continue;
+          const bodyBlock = makeBox({ id: "body-block", width: 30, depth: 30, height: 20, elevation: 0 });
+          const bodyHole = makeThread({
+            id: "body-hole",
+            threadRole: "bore",
+            hole: true,
+            threadHand: hand,
+            threadClearance: 0.4,
+            height: 14,
+            elevation: 6,
+            ...(orientation === "upsideDown" && targetRole === "internal" ? { rotationX: 180 } : {}),
+          });
+          const bodyGroup = makeSimpleGroup("body", [bodyBlock, bodyHole]);
+
+          const capTop = makeBox({ id: "cap-top", width: 30, depth: 30, height: 8, elevation: 20 });
+          const capRod = makeThread({
+            id: "cap-rod",
+            threadRole: "rod",
+            threadHand: hand,
+            height: 12,
+            elevation: 8,
+            ...(orientation === "upsideDown" && targetRole === "external" ? { rotationX: 180 } : {}),
+          });
+          const capGroup = makeSimpleGroup("cap", [capTop, capRod]);
+
+          // Pair order: stationary first, target second
+          const pair =
+            targetRole === "external"
+              ? orientation === "hanging"
+                ? [bodyGroup, capGroup]
+                : [
+                    makeThread({ id: "n", threadRole: "nut", threadHand: hand, threadClearance: 0.4, height: 12, elevation: 8 }),
+                    makeThread({
+                      id: "s",
+                      threadRole: "rod",
+                      threadHand: hand,
+                      height: 20,
+                      elevation: 0,
+                      ...(orientation === "upsideDown" ? { rotationX: 180 } : {}),
+                    }),
+                  ]
+              : [
+                  makeThread({ id: "s", threadRole: "screw", threadHand: hand, height: 30, elevation: 0 }),
+                  makeThread({
+                    id: "n",
+                    threadRole: "nut",
+                    threadHand: hand,
+                    threadClearance: 0.4,
+                    height: 12,
+                    elevation: 12,
+                    ...(orientation === "upsideDown" ? { rotationX: 180 } : {}),
+                  }),
+                ];
+
+          const basePlan = planThreadMatch(pair);
+          expect(basePlan.ok, `${hand}/${targetRole}/${orientation} base`).toBe(true);
+          if (!basePlan.ok) continue;
+
+          // Turn target clockwise by d seen from above (world-space rotation -d about +Y), keeping the exact same axial position.
+          const turnedTarget: WorkplaneShape = {
+            ...pair[1],
+            ...composedShapeRotation({ rotation: -d }, pair[1]),
+          };
+          const turnedPlan = planThreadMatch([pair[0], turnedTarget]);
+          expect(turnedPlan.ok, `${hand}/${targetRole}/${orientation} turned`).toBe(true);
+          if (!turnedPlan.ok) continue;
+
+          const expectedSign = orientation === "upsideDown" ? -1 : 1;
+          const expectedAngle = normalizeThreadStartAngle(basePlan.newAngle + expectedSign * d);
+          let diff = Math.abs(turnedPlan.newAngle - expectedAngle);
+          if (diff > 180) diff = 360 - diff;
+          expect(diff, `${hand}/${targetRole}/${orientation}: got ${turnedPlan.newAngle}, expected ${expectedAngle}`).toBeLessThan(0.02);
+        }
+      }
+    }
+  });
+
+  it("exits immediately for large groups without threads and stays fast with ~200 parts per group", () => {
+    const boxesA = Array.from({ length: 200 }, (_, i) =>
+      makeBox({ id: `a-${i}`, width: 4, depth: 4, height: 4, x: (i % 20) * 5, z: Math.floor(i / 20) * 5 }),
+    );
+    const boxesB = Array.from({ length: 200 }, (_, i) =>
+      makeBox({ id: `b-${i}`, width: 4, depth: 4, height: 4, x: (i % 20) * 5, z: Math.floor(i / 20) * 5 }),
+    );
+    const groupA = makeSimpleGroup("big-a", boxesA);
+    const groupB = makeSimpleGroup("big-b", boxesB);
+
+    const t0 = performance.now();
+    for (let i = 0; i < 20; i += 1) {
+      const res = planThreadMatch([groupA, groupB]);
+      expect(res).toEqual({ ok: false, reason: "noThread" });
+    }
+    const elapsedMs = performance.now() - t0;
+    expect(elapsedMs).toBeLessThan(50);
   });
 
   it("handles all five profiles, upside-down and lying orientations", () => {

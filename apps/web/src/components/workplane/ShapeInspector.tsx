@@ -172,7 +172,7 @@ import {
   threadsPerInchToPitch,
   type ThreadSettings, threadNutShape, threadGripFields, threadGripSettings, threadKnobNotchLimits, threadNutSizeLimits, threadWingWidthLimits } from "@/lib/threadGeometry";
 import { threadMeasuredText } from "@/lib/threadCounterpart";
-import { planThreadMatch, threadMatchFailureKey } from "@/lib/threadMatch";
+import { planThreadMatch, threadMatchFailureKey, type ThreadMatchPlan } from "@/lib/threadMatch";
 import { MAX_KNOB_LOBES, MIN_KNOB_LOBES } from "@/lib/threadOutline";
 import {
   DEFAULT_STAR_INNER_SIZE,
@@ -21760,6 +21760,8 @@ export function SelectionInspector({
   onResizeParts,
   onAlignBaseline,
   onMatchThreads,
+  threadMatchPlan,
+  matchThreadsBusy = false,
   onFitGridfinityOutline,
   onToggleLocked,
   onToggleHidden,
@@ -21800,6 +21802,8 @@ export function SelectionInspector({
   onAlignBaseline?: () => void;
   /** Two threads (or groups holding threads) selected: set one start angle so they mesh tightly in place. */
   onMatchThreads?: () => void;
+  threadMatchPlan?: ThreadMatchPlan | null;
+  matchThreadsBusy?: boolean;
   /** A baseplate and one other shape selected: fit the plate into what the other stands on (#1061). */
   onFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onToggleLocked: () => void;
@@ -22038,7 +22042,7 @@ export function SelectionInspector({
       })()}
       {(() => {
         if (!onMatchThreads || shapes.length !== 2) return null;
-        const plan = planThreadMatch(shapes);
+        const plan = threadMatchPlan ?? planThreadMatch(shapes);
         if (!plan.ok && plan.reason === "noThread") return null;
         const reason = plan.ok ? undefined : t(threadMatchFailureKey(plan.reason));
         return (
@@ -22046,8 +22050,8 @@ export function SelectionInspector({
             <button
               type="button"
               className="inspector-action-button"
-              disabled={!plan.ok}
-              title={reason ?? t("inspector.matchThreadsHint")}
+              disabled={!plan.ok || matchThreadsBusy}
+              title={matchThreadsBusy ? t("status.computing") : reason ?? t("inspector.matchThreadsHint")}
               {...settingHintProps(t("inspector.matchThreads"), t("inspector.matchThreadsHint"), "match-threads")}
               onClick={onMatchThreads}
             >

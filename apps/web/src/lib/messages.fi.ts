@@ -11885,5 +11885,8 @@ export const MESSAGES_FI: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "Kahden kierteen halkaisijat eivät sovi yhteen.",
   "matchThreads.multiplePairs": "Valinnasta löytyi useampi kuin yksi sopiva kierreparia.",
   "matchThreads.bothLocked": "Molemmat osat ovat lukittuja, joten kumpaakaan kierrettä ei voi muuttaa.",
+  "matchThreads.rodOrScrewHole": "Reiäksi asetettu kierretanko tai ruuvi leikkaa sisäkierteen ilman välystä. Muuta se ensin kierteitetyksi reiäksi.",
+  "matchThreads.holeGroup": "Reiäksi asetettua ryhmää ei voi kohdistaa suoraan. Muuta se ensin kappaleeksi tai käytä kierteitettyä reikää.",
+  "matchThreads.threadHasEdgeTreatments": "Kohdekierteessä on reunakäsittelyjä, eikä sitä voi muuttaa menettämättä niitä.",
   "matchThreads.groupCannotRebuild": "Kohderyhmää ei voi rakentaa uudelleen menettämättä sen muokkauksia tai muotoa.",
 };

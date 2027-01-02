@@ -11891,5 +11891,8 @@ export const MESSAGES_HU: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "A két menet átmérője nem illik össze.",
   "matchThreads.multiplePairs": "A kijelölésben egynél több összeillő menetpár található.",
   "matchThreads.bothLocked": "Mindkét alkatrész zárolva van, így egyik menet sem módosítható.",
+  "matchThreads.rodOrScrewHole": "A kivágásként beállított menetes szár vagy csavar holtjáték nélküli belső menetet vág. Először alakítsd menetes furattá.",
+  "matchThreads.holeGroup": "A kivágásként beállított csoport nem illeszthető közvetlenül. Először tedd tömör testté, vagy használj menetes furatot.",
+  "matchThreads.threadHasEdgeTreatments": "A célmenet élkezeléseket tartalmaz, és elvesztésük nélkül nem módosítható.",
   "matchThreads.groupCannotRebuild": "A célcsoport nem építhető újra a megmunkálásai vagy alakja elvesztése nélkül.",
 };

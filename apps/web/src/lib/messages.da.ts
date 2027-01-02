@@ -11894,5 +11894,8 @@ export const MESSAGES_DA: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "De to gevinds diametre passer ikke sammen.",
   "matchThreads.multiplePairs": "Der blev fundet mere end ét passende gevindpar i udvalget.",
   "matchThreads.bothLocked": "Begge dele er låst, så intet gevind kan ændres.",
+  "matchThreads.rodOrScrewHole": "En gevindstang eller skrue sat som hul skærer et indvendigt gevind uden slør. Lav den til et gevindhul først.",
+  "matchThreads.holeGroup": "En gruppe sat som hul kan ikke afstemmes direkte. Gør den til et emne først eller brug et gevindhul.",
+  "matchThreads.threadHasEdgeTreatments": "Målgevindet har kantbearbejdninger og kan ikke ændres uden at miste dem.",
   "matchThreads.groupCannotRebuild": "Målgruppen kan ikke genopbygges uden at miste sine bearbejdninger eller form.",
 };

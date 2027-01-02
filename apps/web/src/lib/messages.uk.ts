@@ -12705,5 +12705,8 @@ export const MESSAGES_UK: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "Діаметри двох різьб не підходять один до одного.",
   "matchThreads.multiplePairs": "У виділенні знайдено більше однієї відповідної пари різьб.",
   "matchThreads.bothLocked": "Обидві деталі заблоковано, тому жодну різьбу не можна змінити.",
+  "matchThreads.rodOrScrewHole": "Різьбовий стрижень або гвинт у режимі вирізу нарізає внутрішню різьбу без зазору. Спочатку перетворіть його на різьбовий отвір.",
+  "matchThreads.holeGroup": "Групу в режимі вирізу не можна узгодити напряму. Спочатку зробіть її тілом або використайте різьбовий отвір.",
+  "matchThreads.threadHasEdgeTreatments": "Цільова різьба має обробки ребер і не може бути змінена без їх втрати.",
   "matchThreads.groupCannotRebuild": "Цільову групу не можна перебудувати без втрати обробок або форми.",
 };

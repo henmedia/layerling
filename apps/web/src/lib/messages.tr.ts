@@ -11885,5 +11885,8 @@ export const MESSAGES_TR: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "İki dişin çapları birbirine uymuyor.",
   "matchThreads.multiplePairs": "Seçimde birden fazla eşleşen diş çifti bulundu.",
   "matchThreads.bothLocked": "Her iki parça da kilitli olduğundan hiçbir diş değiştirilemez.",
+  "matchThreads.rodOrScrewHole": "Delik olarak ayarlanmış bir dişli çubuk veya vida boşluksuz iç diş açar. Önce onu diş açılmış deliğe çevirin.",
+  "matchThreads.holeGroup": "Delik olarak ayarlanmış bir grup doğrudan hizalanamaz. Önce katı hale getirin veya diş açılmış delik kullanın.",
+  "matchThreads.threadHasEdgeTreatments": "Hedef dişte kenar işlemleri var ve bunlar kaybedilmeden değiştirilemez.",
   "matchThreads.groupCannotRebuild": "Hedef grup, işlemleri veya şekli kaybolmadan yeniden oluşturulamıyor.",
 };

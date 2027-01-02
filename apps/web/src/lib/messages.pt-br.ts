@@ -11891,5 +11891,8 @@ export const MESSAGES_PT_BR: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "Os diâmetros das duas roscas não combinam.",
   "matchThreads.multiplePairs": "Mais de um par de roscas compatíveis foi encontrado na seleção.",
   "matchThreads.bothLocked": "Ambas as peças estão bloqueadas; nenhuma rosca pode ser alterada.",
+  "matchThreads.rodOrScrewHole": "Uma haste roscada ou parafuso definido como furo corta uma rosca interna sem folga. Transforme-o primeiro em furo roscado.",
+  "matchThreads.holeGroup": "Um grupo definido como furo não pode ser alinhado diretamente. Torne-o sólido primeiro ou use um furo roscado.",
+  "matchThreads.threadHasEdgeTreatments": "A rosca de destino tem tratamentos de borda e não pode ser alterada sem perdê-los.",
   "matchThreads.groupCannotRebuild": "O grupo de destino não pode ser reconstruído sem perder seus acabamentos ou forma.",
 };

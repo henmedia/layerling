@@ -11897,5 +11897,8 @@ export const MESSAGES_IT: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "I diametri delle due filettature non combaciano.",
   "matchThreads.multiplePairs": "Nella selezione è stata trovata più di una coppia di filettature compatibili.",
   "matchThreads.bothLocked": "Entrambi i pezzi sono bloccati; nessuna filettatura può essere modificata.",
+  "matchThreads.rodOrScrewHole": "Una barra filettata o una vite impostata come foro taglia una filettatura interna senza gioco. Trasformala prima in un foro filettato.",
+  "matchThreads.holeGroup": "Un gruppo impostato come foro non può essere allineato direttamente. Rendilo prima solido o usa un foro filettato.",
+  "matchThreads.threadHasEdgeTreatments": "La filettatura di destinazione ha lavorazioni sui bordi e non può essere modificata senza perderle.",
   "matchThreads.groupCannotRebuild": "Il gruppo di destinazione non può essere ricostruito senza perdere le lavorazioni o la forma.",
 };

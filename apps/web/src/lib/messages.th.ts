@@ -11885,5 +11885,8 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "เส้นผ่านศูนย์กลางของเกลียวทั้งสองไม่เข้าคู่กัน",
   "matchThreads.multiplePairs": "พบคู่เกลียวที่เข้าคู่กันมากกว่าหนึ่งคู่ในส่วนที่เลือก",
   "matchThreads.bothLocked": "ชิ้นส่วนทั้งสองถูกล็อกไว้ จึงไม่สามารถแก้ไขเกลียวใดได้",
+  "matchThreads.rodOrScrewHole": "แกนเกลียวหรือสกรูที่ตั้งเป็นรูจะตัดเกลียวในโดยไม่มีระยะเผื่อ เปลี่ยนเป็นรูเกลียวก่อน",
+  "matchThreads.holeGroup": "ไม่สามารถปรับกลุ่มที่ตั้งเป็นรูได้โดยตรง เปลี่ยนเป็นวัตถุทึบก่อนหรือใช้รูเกลียว",
+  "matchThreads.threadHasEdgeTreatments": "เกลียวเป้าหมายมีการแต่งขอบและไม่สามารถเปลี่ยนได้โดยไม่สูญเสียการแต่งขอบเหล่านั้น",
   "matchThreads.groupCannotRebuild": "ไม่สามารถสร้างกลุ่มเป้าหมายใหม่โดยไม่สูญเสียการตกแต่งหรือรูปทรงได้",
 };

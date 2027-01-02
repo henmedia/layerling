@@ -11885,5 +11885,8 @@ export const MESSAGES_KO: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "두 나사의 지름이 맞지 않습니다.",
   "matchThreads.multiplePairs": "선택 항목에서 맞는 나사 쌍이 둘 이상 발견되었습니다.",
   "matchThreads.bothLocked": "두 부품이 모두 잠겨 있어 어느 나사도 변경할 수 없습니다.",
+  "matchThreads.rodOrScrewHole": "구멍으로 설정된 나사봉이나 나사는 유격 없는 암나사를 깎습니다. 먼저 탭 구멍으로 바꾸세요.",
+  "matchThreads.holeGroup": "구멍으로 설정된 그룹은 직접 맞출 수 없습니다. 먼저 솔리드로 바꾸거나 탭 구멍을 사용하세요.",
+  "matchThreads.threadHasEdgeTreatments": "대상 나사에 모서리 처리가 있어 이를 잃지 않고는 변경할 수 없습니다.",
   "matchThreads.groupCannotRebuild": "대상 그룹은 처리나 형태를 잃지 않고 다시 생성할 수 없습니다.",
 };

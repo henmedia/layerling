@@ -12175,5 +12175,8 @@ export const MESSAGES_HE: Partial<Record<MessageKey | PluralMessageKey, string>>
   "matchThreads.differentDiameter": "הקטרים של שתי ההברגות אינם מתאימים זה לזה.",
   "matchThreads.multiplePairs": "נמצא יותר מזוג הברגות מתאים אחד בבחירה.",
   "matchThreads.bothLocked": "שני החלקים נעולים, ולכן לא ניתן לשנות אף הברגה.",
+  "matchThreads.rodOrScrewHole": "מוט הברגה או בורג המוגדר כחור חותך הברגה פנימית ללא מרווח. הפוך אותו תחילה לחור מוברג.",
+  "matchThreads.holeGroup": "לא ניתן להתאים ישירות קבוצה המוגדרת כחור. הפוך אותה תחילה לגוף מוצק או השתמש בחור מוברג.",
+  "matchThreads.threadHasEdgeTreatments": "להברגת היעד יש עיבודי קצוות ולא ניתן לשנות אותה בלי לאבד אותם.",
   "matchThreads.groupCannotRebuild": "לא ניתן לבנות מחדש את קבוצת היעד בלי לאבד את העיבודים או הצורה שלה.",
 };

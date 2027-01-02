@@ -11920,6 +11920,9 @@ export const MESSAGES_EN = {
   "matchThreads.differentDiameter": "The two threads do not have fitting diameters.",
   "matchThreads.multiplePairs": "More than one matching thread pair was found in the selection.",
   "matchThreads.bothLocked": "Both parts are locked, so neither thread can be changed.",
+  "matchThreads.rodOrScrewHole": "A rod or screw set as a hole cuts an internal thread without play. Turn it into a tapped hole first.",
+  "matchThreads.holeGroup": "A group set as a hole cannot be matched directly. Make it a solid first or use a tapped hole.",
+  "matchThreads.threadHasEdgeTreatments": "The target thread has edge treatments and cannot be changed without losing them.",
   "matchThreads.groupCannotRebuild": "The target group cannot be rebuilt without losing its treatments or shape.",
 } as const;
 

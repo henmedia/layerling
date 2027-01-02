@@ -25,6 +25,7 @@ import { shouldOpenRightClickMenu, startRightPress, trackRightPressMove, type Ri
 import { ArrowDownToLine, Axis3d, Check, SquareDashedMousePointer, ChevronLeft, Crosshair, Cuboid, Cylinder, Download, Eye, EyeOff, FlipHorizontal, FoldHorizontal, GripVertical, Home, Layers, Lock, Minus, Move, MousePointer2, PanelsTopLeft, Pointer, ScanEye, PencilLine, PictureInPicture2, Plus, PointerOff, Rotate3d, RotateCcw, RotateCw, Ruler, RulerDimensionLine, Scaling, Scan, Slice, Spline, Trash2, X } from "lucide-react";
 import { loadTouchHandleMode, nextTouchHandleMode, saveTouchHandleMode, touchModeMovesBody, type TouchHandleMode, type TransformHandleMode } from "@/lib/touchHandleMode";
 import { gridfinitySizeLabelArrows } from "@/lib/gridfinitySizeLabel";
+import type { ThreadMatchPlan } from "@/lib/threadMatch";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type DragEvent, type MutableRefObject, type PointerEvent as ReactPointerEvent, type ReactNode, type SetStateAction, type WheelEvent as ReactWheelEvent } from "react";
 import { boxEdgeTargets, heightSnapOffset, objectSnapOffset, shiftSnapBox, wallLines, type EdgeSnapTarget, type HeightSnapBox, type HeightSnapGuide, type MoveWallSnap, type ObjectSnapGuide, type SnapBox } from "@/lib/objectSnap";
 import { dragReach } from "@/lib/dragReach";
@@ -404,6 +405,8 @@ type WorkplaneViewportProps = {
   /** Puts the selected texts on one baseline. */
   onSelectionAlignBaseline?: () => void;
   onSelectionMatchThreads?: () => void;
+  selectionThreadMatchPlan?: ThreadMatchPlan | null;
+  selectionMatchThreadsBusy?: boolean;
   /** Fits the selected baseplate into the outline of the other selected shape (#1061). */
   onSelectionFitGridfinityOutline?: (plateId: string, sourceId: string) => Promise<void> | void;
   onSelectionLock?: () => void;
@@ -2879,6 +2882,8 @@ export function WorkplaneViewport({
   onSelectionUpdateShapes,
   onSelectionAlignBaseline,
   onSelectionMatchThreads,
+  selectionThreadMatchPlan,
+  selectionMatchThreadsBusy = false,
   onSelectionFitGridfinityOutline,
   onSelectionLock,
   onSelectionHide,
@@ -15191,6 +15196,8 @@ export function WorkplaneViewport({
           onUpdateShapes={onSelectionUpdateShapes}
           onAlignBaseline={onSelectionAlignBaseline}
           onMatchThreads={onSelectionMatchThreads}
+          threadMatchPlan={selectionThreadMatchPlan}
+          matchThreadsBusy={selectionMatchThreadsBusy}
           onResizeParts={onSelectionUpdateShapes ? (parts) => {
             clearMoveDimensions();
             // No handle was used for these: every part keeps its own bottom, or the base it stands on when turned. The card has no

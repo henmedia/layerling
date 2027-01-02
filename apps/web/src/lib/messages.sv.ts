@@ -11914,5 +11914,8 @@ export const MESSAGES_SV: Partial<Record<MessageKey, string>> = {
   "matchThreads.differentDiameter": "De två gängornas diametrar passar inte ihop.",
   "matchThreads.multiplePairs": "Mer än ett passande gängpar hittades i markeringen.",
   "matchThreads.bothLocked": "Båda delarna är låsta, så ingen gänga kan ändras.",
+  "matchThreads.rodOrScrewHole": "En gängstång eller skruv satt som hål skär en innergänga utan spel. Gör den till ett gängat hål först.",
+  "matchThreads.holeGroup": "En grupp satt som hål kan inte passas in direkt. Gör den till en kropp först eller använd ett gängat hål.",
+  "matchThreads.threadHasEdgeTreatments": "Målgängan har kantbearbetningar och kan inte ändras utan att förlora dem.",
   "matchThreads.groupCannotRebuild": "Målgruppen kan inte byggas om utan att förlora sina bearbetningar eller form.",
 };
