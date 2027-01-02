@@ -9,9 +9,9 @@ import { normalizeScrewHoleBridge } from "@/lib/screwHoleGeometry";
 import { normalizeShaftBoreForm } from "@/lib/shaftBore";
 import { normalizeShellGrid, shellGridMagnetHole } from "@/lib/shellGridLimits";
 import { shelfConnectorPlan } from "@/lib/shelfConnector";
-import { skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
+import { normalizeSkadisPart, skadisBoardHookPlaces, skadisDividerPlan } from "@/lib/skadisGeometry";
 import { channelBranchPlan, channelDovetailPlan } from "@/lib/uChannelDovetail";
-import { shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
+import { shapeDepth, shapeSupportsTaper, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -108,6 +108,10 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
   }
   if (shape.kind === "skadis" && shape.skadisBoardHooks === true) {
     say(asked(params, ["skadisScrewHoles", "skadisScrewSpacing", "skadisScrewSize", "skadisPieceScrews"]), "a board with hooks on its back (skadisBoardHooks) has no screw holes");
+  }
+  if (shape.kind === "skadis" && typeof params.skadisCompartmentWidths === "string" && params.skadisCompartmentWidths.trim()) {
+    if (normalizeSkadisPart(shape.skadisPart) !== "bin") notes.push("skadisCompartmentWidths had no effect: it needs skadisPart bin.");
+    else if (!skadisDividerPlan({ ...shape, width: shapeWidth(shape), depth: shapeDepth(shape) })) notes.push("skadisCompartmentWidths had no effect: the dividers do not fit in this box (every compartment needs at least 1 mm and the box enough depth and height).");
   }
   if (shape.kind === "bentTube" && asked(params, ["channelDovetail", "channelDovetailGap"]).length) {
     const settings = bentTubeSettings(shape);

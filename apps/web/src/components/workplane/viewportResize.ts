@@ -90,14 +90,20 @@ function isParametricOpenGrid(shape: WorkplaneShape) {
     && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
 }
 
+/** Nordic Board with hooks on its back whose depth follows from its board thickness and hooks alone. */
+function isParametricHookedBoard(shape: WorkplaneShape) {
+  return shape.kind === "skadis" && normalizeSkadisPart(shape.skadisPart) === "board" && shape.skadisBoardHooks === true
+    && !shape.importedMesh && !shape.groupedShapes?.length && (!shape.cadBrep || Boolean(shape.parametricSource));
+}
+
 /** A lithophane or its stand built from its settings: canonicalizeShape gives it the box they and its width and height ask for. */
 function isParametricLithophane(shape: WorkplaneShape) {
   return (shape.kind === "lithophane" || shape.kind === "lithophaneStand") && !shape.importedMesh && !shape.cadBrep && !shape.groupedShapes?.length;
 }
 
-/** Bodies whose depth follows from their settings alone: an openGrid board, and a lithophane that is a plate, flat or bent. */
+/** Bodies whose depth follows from their settings alone: an openGrid board, a hooked Nordic Board, and a lithophane that is a plate, flat or bent. */
 function keepsOwnDepth(shape: WorkplaneShape) {
-  return isParametricOpenGrid(shape) || (shape.kind === "lithophane" && isParametricLithophane(shape) && !keepsRoundFootprint(shape));
+  return isParametricOpenGrid(shape) || isParametricHookedBoard(shape) || (shape.kind === "lithophane" && isParametricLithophane(shape) && !keepsRoundFootprint(shape));
 }
 
 /** A building brick built from its settings (never stretched): whole studs and plates. */
@@ -1703,7 +1709,7 @@ export function resizeKeepingProportionsFromHeight(
     if (isParametricClampedSkadis(startShape)) {
       const minBox = canonicalizeShape({ ...startShape, width: MIN_SHAPE_SIZE, depth: MIN_SHAPE_SIZE, height: MIN_SHAPE_SIZE });
       const part = normalizeSkadisPart(startShape.skadisPart);
-      const depthRatio = part === "openGrid" || part === "rail"
+      const depthRatio = keepsOwnDepth(startShape) || part === "rail"
         ? 0
         : isParametricSkadisHolder(startShape)
           ? skadisHolderDepth(shapeDepth(minBox), startShape.skadisClearance) / Math.max(MIN_SHAPE_SIZE, skadisHolderDepth(shapeDepth(startShape), startShape.skadisClearance))

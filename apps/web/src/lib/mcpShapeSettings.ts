@@ -1170,14 +1170,18 @@ export function mcpSkadisUpdatePatch(target: WorkplaneShape, patch: Partial<Work
     const wasHooks = target.skadisBoardHooks === true;
     const nextHooks = typeof params.skadisBoardHooks === "boolean" ? params.skadisBoardHooks : wasHooks && params.skadisScrewHoles !== true;
     if (!nextHooks) clearIfPresent("skadisBoardHooks");
-    if ((nextHooks !== wasHooks || (!nextHooks && nextScrews !== wasScrews)) && params.depth === undefined && params.size === undefined) {
+    const hookDepthInputsChanged = nextHooks && wasHooks
+      && !target.importedMesh && !target.cadBrep && !target.groupedShapes?.length
+      && ("skadisBoard" in patch || "skadisClearance" in patch || "width" in patch || "height" in patch || "skadisOpenEdges" in patch || params.skadisOpenEdges !== undefined || "skadisCornerRadius" in patch);
+    if ((nextHooks !== wasHooks || (!nextHooks && nextScrews !== wasScrews) || hookDepthInputsChanged) && params.depth === undefined && params.size === undefined) {
       const next = { ...target, ...patch };
       const nextWidth = patch.width ?? shapeWidth(target);
       const nextDepth = nextHooks
         ? skadisBoardHookedDepth({ ...next, width: nextWidth, skadisPart: part, skadisBoardHooks: true })
         : normalizeSkadisBoard(next.skadisBoard) + (nextScrews ? DEFAULT_SKADIS_SPACER : 0);
-      out.depth = nextDepth;
-      out.size = resizedShapeSize(nextWidth, nextDepth);
+      if (nextHooks !== wasHooks || (!nextHooks && nextScrews !== wasScrews) || Math.abs(nextDepth - shapeDepth(target)) > 1e-6) {
+        Object.assign(out, mcpSkadisKeepingBottom(target, patch, { depth: nextDepth, size: resizedShapeSize(nextWidth, nextDepth) }));
+      }
     }
     if (!nextScrews) {
       if (params.skadisScrewHoles === false || "skadisScrewSpacing" in patch) clearIfPresent("skadisScrewSpacing");

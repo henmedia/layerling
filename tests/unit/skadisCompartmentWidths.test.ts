@@ -6,8 +6,10 @@ import { normalizeSkadisCompartmentWidths } from "@/lib/shapeSettingLimits";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { meshPartCountOfPositions } from "@/lib/meshPartCount";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
+import { idleSettingNote } from "@/lib/mcpIdleSettings";
 import { mcpSkadisUpdatePatch } from "@/lib/mcpShapeSettings";
 import { normalizeShapeCustomizations } from "@/lib/workplaneSettings";
+import { canonicalizeShape } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 /*
@@ -122,5 +124,32 @@ describe("Nordic Box compartment widths (Discussion #3303)", () => {
     expect("skadisCompartmentWidths" in cup && cup.skadisCompartmentWidths === undefined).toBe(true);
     expect("skadisCompartmentWidths" in mcpSkadisUpdatePatch(set, { skadisWall: 3 }, { skadisWall: 3 })).toBe(false);
     expect(() => mcpSkadisUpdatePatch(set, {}, { skadisCompartmentWidths: "a b" })).toThrow();
+  });
+
+  it("says over the AI interface when compartment widths have no effect", () => {
+    const note = (action: "create_shape" | "update_object", target: WorkplaneShape, params: Record<string, unknown>) =>
+      idleSettingNote(action, params, { object: { id: target.id } }, [target]);
+
+    // Valid bin with fitting widths or explicit reset produces no note.
+    const valid = canonicalizeShape(shape({ ...row }));
+    expect(note("create_shape", valid, { skadisCompartmentWidths: "60 90 30" })).toBeNull();
+    expect(note("update_object", valid, { skadisCompartmentWidths: "" })).toBeNull();
+
+    // Non-bin parts report that compartment widths need skadisPart bin.
+    for (const part of ["board", "cup", "hook"] as const) {
+      const other = canonicalizeShape(shape({ skadisPart: part, skadisDividersX: undefined, skadisCompartmentWidths: undefined }));
+      for (const action of ["create_shape", "update_object"] as const) {
+        const message = note(action, other, { skadisCompartmentWidths: "60 90 30" });
+        expect(message, `${action} ${part}`).toContain("skadisCompartmentWidths had no effect");
+        expect(message, `${action} ${part}`).toContain("skadisPart bin");
+      }
+    }
+
+    // Tight bin where a compartment falls under 1 mm reports that dividers do not fit.
+    const tight = canonicalizeShape(shape({ width: 50, skadisDividersX: 2, skadisCompartmentWidths: "1 100 1" }));
+    for (const action of ["create_shape", "update_object"] as const) {
+      const message = note(action, tight, { skadisCompartmentWidths: "1 100 1" });
+      expect(message, action).toContain("skadisCompartmentWidths had no effect");
+    }
   });
 });

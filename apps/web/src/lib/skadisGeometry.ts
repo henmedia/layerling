@@ -1158,20 +1158,62 @@ function skadisBoardGrid(width: number, height: number, gap: number, open: Skadi
  * holes, and its depth is the board and the hooks. A board with one slot only has no free place and gets no hook.
  */
 
-/** The free places that carry the hooks: of the topmost row with any, every one that is whole inside the open edges. */
-function hookPlacesOf({ inner, rows }: Pick<ReturnType<typeof skadisBoardGrid>, "inner" | "rows">): Array<{ x: number; y: number }> {
+/** Whether a hook's tab and rounded inner corner at `(x, y)` lie whole inside the board's rounded outline. */
+function hookFitsInBoardOutline(x: number, y: number, width: number, height: number, gap: number, open: SkadisOpenEdges, corner: number) {
+  const half = SKADIS_SLOT_WIDTH / 2 - gap;
+  const fillet = normalizeSkadisFillet(DEFAULT_SKADIS_FILLET, gap);
+  const x0 = x - half;
+  const x1 = x + half;
+  const y0 = boardHookBottom({ y });
+  const y1 = y0 + TAB_HEIGHT + (fillet > STOP_TOLERANCE ? fillet : 0);
+  if (x0 < -width / 2 - 1e-6 || x1 > width / 2 + 1e-6 || y0 < -1e-6 || y1 > height + 1e-6) return false;
+  const most = Math.max(0, Math.min(width, height) / 2 - 1e-3);
+  const radius = (a: SkadisBoardEdge, b: SkadisBoardEdge) => (open[a] || open[b] ? 0 : clamp(Number.isFinite(corner) ? corner : 0, 0, most));
+  // Check against the same chord polygon roundedRectangle extrudes, so no sliver sticks past a rounded corner.
+  const insideArc = (dx: number, dy: number, r: number) => {
+    if (r <= 1e-6 || dx <= 0 || dy <= 0) return true;
+    const steps = Math.max(4, Math.min(24, Math.ceil(r * 1.5)));
+    const halfStep = Math.PI / (4 * steps);
+    const step = Math.min(steps - 1, Math.floor((Math.atan2(dy, dx) / (Math.PI / 2)) * steps));
+    const mid = (step + 0.5) * 2 * halfStep;
+    return dx * Math.cos(mid) + dy * Math.sin(mid) <= r * Math.cos(halfStep) - 1e-6;
+  };
+  const rBL = radius("left", "bottom");
+  const rBR = radius("right", "bottom");
+  const rTR = radius("right", "top");
+  const rTL = radius("left", "top");
+  return insideArc(-width / 2 + rBL - x0, rBL - y0, rBL)
+    && insideArc(x1 - (width / 2 - rBR), rBR - y0, rBR)
+    && insideArc(x1 - (width / 2 - rTR), y1 - (height - rTR), rTR)
+    && insideArc(-width / 2 + rTL - x0, y1 - (height - rTL), rTL);
+}
+
+/** The free places that carry the hooks: of the topmost row with any, every one whole inside the outline and open edges. */
+function hookPlacesOf(
+  { inner, rows }: Pick<ReturnType<typeof skadisBoardGrid>, "inner" | "rows">,
+  width: number,
+  height: number,
+  gap: number,
+  open: SkadisOpenEdges,
+  corner: number,
+): Array<{ x: number; y: number }> {
   for (let row = rows.length - 1; row >= 0; row -= 1) {
-    const free = inner.filter((column) => (column.index + rows[row].index) % 2 === 1);
+    const free = inner.filter((column) => (column.index + rows[row].index) % 2 === 1 && hookFitsInBoardOutline(column.at, rows[row].at, width, height, gap, open, corner));
     if (free.length > 0) return free.map((column) => ({ x: column.at, y: rows[row].at }));
   }
   return [];
 }
 
 /** Where a board of this shape has hooks on its back: the centres of their places, none without skadisBoardHooks. */
-export function skadisBoardHookPlaces(shape: Pick<WorkplaneShape, "height"> & { width: number } & Partial<Pick<WorkplaneShape, "skadisPart" | "skadisClearance" | "skadisOpenEdges" | "skadisBoardHooks">>) {
+export function skadisBoardHookPlaces(shape: Pick<WorkplaneShape, "height"> & { width: number } & Partial<Pick<WorkplaneShape, "skadisPart" | "skadisClearance" | "skadisCornerRadius" | "skadisOpenEdges" | "skadisBoardHooks">>) {
   if (normalizeSkadisPart(shape.skadisPart) !== "board" || shape.skadisBoardHooks !== true) return [];
   const least = skadisMinimumSize("board");
-  return hookPlacesOf(skadisBoardGrid(Math.max(least.width, shape.width), Math.max(least.height, shape.height), normalizeSkadisClearance(shape.skadisClearance), normalizeSkadisOpenEdges(shape.skadisOpenEdges)));
+  const width = Math.max(least.width, shape.width);
+  const height = Math.max(least.height, shape.height);
+  const gap = normalizeSkadisClearance(shape.skadisClearance);
+  const open = normalizeSkadisOpenEdges(shape.skadisOpenEdges);
+  const corner = normalizeSkadisCornerRadius(shape.skadisCornerRadius);
+  return hookPlacesOf(skadisBoardGrid(width, height, gap, open), width, height, gap, open, corner);
 }
 
 /** The depth of a board with hooks: the board and the hooks behind it, or the board alone where none has room. */
@@ -1207,7 +1249,7 @@ function boardHookBoxes(places: SkadisBoardLayout["hooks"], plateBack: number, g
  * its column nearest to its row. Like the corners, every screw hole sits where its column has no slot, so it covers
  * none, and a hook in the slot next to it still finds room for its lip behind the board.
  */
-export function skadisBoardLayout(width: number, height: number, clearance?: number, screws = true, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES, spacing = 0, hooks = false): SkadisBoardLayout {
+export function skadisBoardLayout(width: number, height: number, clearance?: number, screws = true, open: SkadisOpenEdges = SKADIS_CLOSED_EDGES, spacing = 0, hooks = false, corner = 0): SkadisBoardLayout {
   const gap = normalizeSkadisClearance(clearance);
   const { columns, places, inner, rows } = skadisBoardGrid(width, height, gap, open);
   const slots: Array<{ x: number; y: number }> = [];
@@ -1227,7 +1269,7 @@ export function skadisBoardLayout(width: number, height: number, clearance?: num
       for (const place of chosen) found.set(`${column.at}:${place.at}`, { x: column.at, y: place.at });
     }
   }
-  return { slots, screws: [...found.values()], hooks: hooks ? hookPlacesOf({ inner, rows }) : [] };
+  return { slots, screws: [...found.values()], hooks: hooks ? hookPlacesOf({ inner, rows }, width, height, gap, open, corner) : [] };
 }
 
 /** The heights screw rows aim for: the lowest and the highest row, and as many evenly between as `every` asks (0: none). */
@@ -1378,7 +1420,7 @@ export function skadisBoardPieces(width: number, height: number, bed: number, cl
   const size = normalizeSkadisSplitBed(bed);
   if (size <= 0 || (width <= size && height <= size)) return whole;
   const gap = normalizeSkadisClearance(clearance);
-  const layout = skadisBoardLayout(width, height, gap, screws, open, spacing, hooks);
+  const layout = skadisBoardLayout(width, height, gap, screws, open, spacing, hooks, corner);
   const slotWidth = SKADIS_SLOT_WIDTH + 2 * gap;
   const slotHeight = SKADIS_SLOT_HEIGHT + 2 * gap;
   const xs = [...new Set(layout.slots.map((slot) => Math.round(slot.x * 1000) / 1000))].sort((a, b) => a - b);
@@ -1526,7 +1568,7 @@ export function skadisBoardPlan(board: SkadisBoardPlanInput): { layout: SkadisBo
     }
   }
   return {
-    layout: skadisBoardLayout(width, height, clearance, screws, open, spacing, hooks),
+    layout: skadisBoardLayout(width, height, clearance, screws, open, spacing, hooks, corner),
     split: skadisBoardPieces(width, height, bed, clearance, screws, corner, open, spacing, undefined, hooks),
   };
 }

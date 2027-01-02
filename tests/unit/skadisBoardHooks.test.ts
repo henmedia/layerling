@@ -1,6 +1,18 @@
+import * as THREE from "three";
 import { beforeAll, describe, expect, it } from "vitest";
 import manifoldModule from "manifold-3d";
+import { shapeCenter } from "@/components/workplane/ViewportOverlays";
+import {
+  resizeAnchorPointForFrame,
+  resizeKeepingProportionsFromHeight,
+  resizeShapeFromFrameHandle,
+  resizeSignsForHandle,
+  type TransformDragState,
+} from "@/components/workplane/viewportResize";
+import { selectionFrameForShapes } from "@/components/workplane/viewportShapeObjects";
 import { idleSettingNote } from "@/lib/mcpIdleSettings";
+import { horizontalPlacementWorkplane } from "@/lib/placementWorkplane";
+import { worldBoxOfShapes } from "@/lib/scaleByPercent";
 import {
   createSkadisGeometry,
   DEFAULT_SKADIS_BOARD,
@@ -12,7 +24,9 @@ import {
   SKADIS_JOINT_HEAD,
   SKADIS_PITCH,
   SKADIS_SLOT_HEIGHT,
+  skadisBoardHookedDepth,
   skadisBoardHookPlaces,
+  skadisBoardLayout,
   skadisBoardPlan,
   skadisHookDepth,
 } from "@/lib/skadisGeometry";
@@ -22,7 +36,7 @@ import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { libraryShapeAssets, makeShapeFromAsset } from "@/lib/shapeCatalog";
-import { canonicalizeShape } from "@/lib/workplaneShapes";
+import { canonicalizeShape, shapeDepth, shapeWidth } from "@/lib/workplaneShapes";
 import { DEFAULT_SNAP_GRID, DEFAULT_WORKPLANE_WORKSPACE, normalizeShapeCustomizations } from "@/lib/workplaneSettings";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -216,5 +230,177 @@ describe("hooks on the back of a Nordic Board (Discussion #3342)", () => {
     expect(note(made(), { skadisBoardHooks: true })).toContain("skadisBoardHooks had no effect");
     expect(note(canonicalizeShape({ ...shape, width: 40, height: 50 }), { skadisBoardHooks: true })).toContain("one slot only");
     expect(note(shape, { skadisBoardHooks: true, skadisScrewSize: 5 })).toContain("skadisScrewSize had no effect");
+  });
+
+  it("keeps the lowest point of a turned board on MCP updates while honouring explicit depth or elevation", () => {
+    const lying = (settings: Record<string, unknown> = {}) => {
+      const flat = canonicalizeShape({ ...made(settings), rotationX: 90 });
+      return canonicalizeShape({ ...flat, elevation: (flat.elevation ?? 0) - worldBoxOfShapes([flat]).min.y });
+    };
+    const update = (shape: WorkplaneShape, params: Record<string, unknown>) =>
+      canonicalizeShape({ ...shape, ...params, ...mcpSkadisUpdatePatch(shape, params, params) });
+
+    // Toggling hooks on from both a screwless and a screwed flat board keeps minY = 0.
+    for (const start of [lying({ skadisScrewHoles: false }), lying()]) {
+      const hooked = update(start, { skadisBoardHooks: true });
+      expect(hooked.depth).toBeCloseTo(HOOKED, 6);
+      expect(worldBoxOfShapes([hooked]).min.y).toBeCloseTo(0, 4);
+    }
+
+    // Keeping hooks on while board thickness, clearance, size or open edges change depth still keeps minY = 0.
+    const hooked = lying({ skadisBoardHooks: true });
+    for (const step of [
+      { params: { skadisBoard: 8 }, expectedDepth: HOOKED + 3 },
+      { params: { skadisClearance: 0.5 }, expectedDepth: HOOKED + 0.6 },
+      { params: { width: 40, height: 50 }, expectedDepth: DEFAULT_SKADIS_BOARD },
+    ]) {
+      const next = update(hooked, step.params);
+      expect(next.depth, JSON.stringify(step.params)).toBeCloseTo(step.expectedDepth, 6);
+      expect(worldBoxOfShapes([next]).min.y, JSON.stringify(step.params)).toBeCloseTo(0, 4);
+    }
+    const singleFlat = update(hooked, { width: 40, height: 50 });
+    const regrown = update(singleFlat, { width: 60, height: 70 });
+    expect(regrown.depth).toBeCloseTo(HOOKED, 6);
+    expect(worldBoxOfShapes([regrown]).min.y).toBeCloseTo(0, 4);
+
+    // Open edges removing/restoring hooks also keeps minY = 0.
+    const narrowHooked = lying({ skadisBoardHooks: true, width: 60, height: 50 });
+    expect(narrowHooked.depth).toBeCloseTo(HOOKED, 6);
+    const opened = update(narrowHooked, { skadisOpenEdges: "left,right" });
+    expect(opened.depth).toBeCloseTo(skadisBoardHookedDepth({ ...opened, width: shapeWidth(opened) }), 6);
+    expect(worldBoxOfShapes([opened]).min.y).toBeCloseTo(0, 4);
+
+    // Explicit elevation or depth keeps its meaning.
+    const explicitElev = update(lying({ skadisScrewHoles: false }), { skadisBoardHooks: true, elevation: 12 });
+    expect(explicitElev.elevation).toBe(12);
+    const explicitDepth = update(hooked, { skadisBoardHooks: false, depth: 20 });
+    expect(explicitDepth.depth).toBe(20);
+  });
+
+  it("leaves out hooks that would stick past rounded top corners, matching across every caller", () => {
+    for (const spec of [
+      { width: 102, height: 132, skadisCornerRadius: 50 },
+      { width: 105.4, height: 115.4, skadisCornerRadius: 50, skadisOpenEdges: "bottom" },
+      { width: 60, height: 100, skadisCornerRadius: 50 },
+    ]) {
+      const shape = fields(spec);
+      const open = normalizeSkadisOpenEdges(spec.skadisOpenEdges);
+      const places = skadisBoardHookPlaces(shape);
+      const plan = skadisBoardPlan({ width: spec.width, height: spec.height, bed: 0, clearance: DEFAULT_SKADIS_CLEARANCE, open, corner: spec.skadisCornerRadius, hooks: true });
+      const layout = skadisBoardLayout(spec.width, spec.height, DEFAULT_SKADIS_CLEARANCE, false, open, 0, true, spec.skadisCornerRadius);
+      expect(plan.layout.hooks, JSON.stringify(spec)).toEqual(places);
+      expect(layout.hooks, JSON.stringify(spec)).toEqual(places);
+      expect(places.some((place) => Math.abs(place.x) > 35), JSON.stringify(spec)).toBe(false);
+
+      const depth = skadisBoardHookedDepth(shape);
+      const { solid } = solidOf({ ...shape, depth });
+      expect(solid.decompose(), JSON.stringify(spec)).toHaveLength(1);
+      const plateBack = depth / 2 - DEFAULT_SKADIS_BOARD;
+      const hookSlice = solid.slice(plateBack - 0.5);
+      const plateSlice = solid.slice(depth / 2 - 0.5);
+      const overhang = hookSlice.subtract(plateSlice);
+      expect(overhang.area(), JSON.stringify(spec)).toBeLessThan(1e-4);
+      overhang.delete();
+      hookSlice.delete();
+      plateSlice.delete();
+      solid.delete();
+    }
+
+    // Open top edge does not round top corners, so outer hooks stay.
+    const openTop = skadisBoardHookPlaces(fields({ width: 102, height: 132, skadisCornerRadius: 50, skadisOpenEdges: "top" }));
+    expect(openTop.map((place) => place.x)).toEqual([-40, 0, 40]);
+
+    // Small corner radii stay identical to sharp corners.
+    expect(skadisBoardHookPlaces(fields({ width: 200, height: 200, skadisCornerRadius: 5 }))).toEqual(
+      skadisBoardHookPlaces(fields({ width: 200, height: 200, skadisCornerRadius: 0 })),
+    );
+  });
+
+  it("keeps its own depth during proportional viewport resize and does not stop early", () => {
+    const baseWorkplane = horizontalPlacementWorkplane(0);
+    const dragHandle = (shape: WorkplaneShape, handleKey: string, delta: { x?: number; z?: number }, { shift = false, keepOnSides = true, workplane = baseWorkplane } = {}) => {
+      const frame = selectionFrameForShapes([shape], [shape.id], workplane)!;
+      const signs = resizeSignsForHandle(handleKey);
+      const start = frame.center.clone()
+        .add(frame.xAxis.clone().multiplyScalar((signs.x * frame.width) / 2))
+        .add(frame.zAxis.clone().multiplyScalar((signs.z * frame.depth) / 2));
+      const target = start.clone()
+        .add(frame.xAxis.clone().multiplyScalar(delta.x ?? 0))
+        .add(frame.zAxis.clone().multiplyScalar(delta.z ?? 0));
+      const transform = {
+        startShape: shape,
+        items: [{ id: shape.id, startShape: shape, startCenter: shapeCenter(shape), startQuaternion: new THREE.Quaternion() }],
+        selectionFrame: frame,
+        scaleStartPoint: start,
+        scaleSigns: signs,
+        scaleAnchorPoint: resizeAnchorPointForFrame(frame, signs),
+      } as unknown as TransformDragState;
+      return canonicalizeShape({ ...shape, ...resizeShapeFromFrameHandle(transform, target, handleKey, shift, false, 0, 1000, [], keepOnSides, workplane) });
+    };
+
+    const upright = made({ skadisBoardHooks: true, width: 200, height: 200 });
+    const frame = selectionFrameForShapes([upright], [upright.id], baseWorkplane)!;
+    const shrunkPatches = resizeKeepingProportionsFromHeight(
+      [{ id: upright.id, startShape: upright, startCenter: shapeCenter(upright), startQuaternion: new THREE.Quaternion() }],
+      frame,
+      40,
+      false,
+      1000,
+      1000,
+    );
+    expect(shrunkPatches).not.toBeNull();
+    const shrunk = canonicalizeShape({ ...upright, ...shrunkPatches![0].patch });
+    expect(shapeWidth(shrunk)).toBeCloseTo(40, 4);
+    expect(shrunk.height).toBeCloseTo(40, 4);
+
+    // Shift + corner and width handle (Keep proportions) on upright board scale width and height without fixed depth stopping them.
+    const cornerShrunk = dragHandle(upright, "near-right", { x: -140, z: 0 }, { shift: true, keepOnSides: false });
+    expect(shapeWidth(cornerShrunk)).toBeCloseTo(60, 4);
+    expect(cornerShrunk.height).toBeCloseTo(60, 4);
+    expect(shapeDepth(cornerShrunk)).toBeCloseTo(HOOKED, 4);
+    const widthShrunk = dragHandle(upright, "right", { x: -140 }, { shift: false, keepOnSides: true });
+    expect(shapeWidth(widthShrunk)).toBeCloseTo(60, 4);
+    expect(widthShrunk.height).toBeCloseTo(60, 4);
+    expect(shapeDepth(widthShrunk)).toBeCloseTo(HOOKED, 4);
+
+    // Dragging the depth handle leaves the hooked board's width, height and depth untouched.
+    const depthDragged = dragHandle(upright, "near", { z: 30 }, { shift: false, keepOnSides: true });
+    expect(shapeWidth(depthDragged)).toBeCloseTo(200, 4);
+    expect(depthDragged.height).toBeCloseTo(200, 4);
+    expect(shapeDepth(depthDragged)).toBeCloseTo(HOOKED, 4);
+
+    // Lying flat on the workplane: height handle runs along fixed depth, so proportional height resize returns null
+    // (like openGrid/rail), while Shift + corner scales width and height cleanly keeping minY = 0.
+    const flatBase = canonicalizeShape({ ...upright, rotationX: 90 });
+    const flat = canonicalizeShape({ ...flatBase, elevation: (flatBase.elevation ?? 0) - worldBoxOfShapes([flatBase]).min.y });
+    const flatFrame = selectionFrameForShapes([flat], [flat.id], baseWorkplane)!;
+    expect(resizeKeepingProportionsFromHeight(
+      [{ id: flat.id, startShape: flat, startCenter: shapeCenter(flat), startQuaternion: new THREE.Quaternion() }],
+      flatFrame,
+      5,
+      false,
+      1000,
+      1000,
+    )).toBeNull();
+    const flatCorner = dragHandle(flat, "near-right", { x: -140, z: -140 }, { shift: true, keepOnSides: false });
+    expect(shapeWidth(flatCorner)).toBeCloseTo(60, 4);
+    expect(flatCorner.height).toBeCloseTo(60, 4);
+    expect(shapeDepth(flatCorner)).toBeCloseTo(HOOKED, 4);
+    expect(worldBoxOfShapes([flatCorner]).min.y).toBeCloseTo(0, 4);
+
+    // In its own frame (no workplane), height handle along its own height also shrinks cleanly to 40 x 40.
+    const ownFlatFrame = selectionFrameForShapes([flat], [flat.id])!;
+    const ownFlatPatches = resizeKeepingProportionsFromHeight(
+      [{ id: flat.id, startShape: flat, startCenter: shapeCenter(flat), startQuaternion: new THREE.Quaternion() }],
+      ownFlatFrame,
+      40,
+      false,
+      1000,
+      1000,
+    );
+    expect(ownFlatPatches).not.toBeNull();
+    const ownFlatShrunk = canonicalizeShape({ ...flat, ...ownFlatPatches![0].patch });
+    expect(shapeWidth(ownFlatShrunk)).toBeCloseTo(40, 4);
+    expect(ownFlatShrunk.height).toBeCloseTo(40, 4);
   });
 });
