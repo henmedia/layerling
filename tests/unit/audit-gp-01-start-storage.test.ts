@@ -38,7 +38,7 @@ describe("audit gp-01: start page storage, cross-tab sync, and races", () => {
 
   it("claims a fresh write revision before overwriting existing working copies and awaits pending saves before upload/backup", async () => {
     const source = await fs.readFile(path.join(process.cwd(), "apps/web/src/app/page.tsx"), "utf8");
-    const claimCalls = source.match(/await claimStoredWriteRevision\(existing\.id, now\)/g) ?? [];
+    const claimCalls = source.match(/await claimStoredWriteRevision\((?:claimId|claimedId), now\)/g) ?? [];
     expect(claimCalls.length).toBe(2);
     expect(source).toContain("await settledProjectSaves(projectShapeSaveQueuesRef.current, project.id);");
     expect(source).toContain("await settledProjectSaves(projectShapeSaveQueuesRef.current, designs[index].id);");

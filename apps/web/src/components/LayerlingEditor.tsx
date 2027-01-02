@@ -9,7 +9,7 @@ import { NoticeHelpLink } from "@/components/NoticeHelpLink";
 import { UnsavedDesignBanner, type UnsavedDesign } from "@/components/UnsavedDesignBanner";
 import { type GroupHoleChange, withHoleDiameters } from "@/lib/groupHoles";
 import { watchAutoTitles } from "@/lib/autoButtonTitles";
-import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
+import { currentSketchDraftWrite, deferSketchDraftDeletion, deleteSketchDraft, hasUnstoredSketchDrafts, loadSketchDraft, saveSketchDraft, sketchHasWork, type SketchDraft } from "@/lib/sketchDraftStore";
 import { normalizeNarrowStart, normalizeSlopeCurve, normalizeSlopeFrom, normalizeSlopeSide, shapeSupportsNarrow, shapeSupportsSlope } from "@/lib/slopeAlong";
 import { AlertTriangle, LoaderCircle, X } from "lucide-react";
 import { bodyLocked, clearShapeLock, firstInnerShapeLocked, groupHeld, holdsShapeLock, patchFitsShapeLock, shapeLockBroken, shouldLockSelectionShape } from "@/lib/shapeLock";
@@ -8757,9 +8757,12 @@ export function LayerlingEditor({
     }
     sketchDraftOpenForRef.current = projectId;
     const write = () => {
-      if (sketchDraftWriteRef.current === write) sketchDraftWriteRef.current = null;
+      // Once it is stored there is nothing more to write, or leaving the page would always ask; one the browser refused stays due.
+      const written = () => {
+        if (sketchDraftWriteRef.current === write && !hasUnstoredSketchDrafts()) sketchDraftWriteRef.current = null;
+      };
       if (!sketchHasWork(sketchProfile)) {
-        void deleteSketchDraft(projectId);
+        void deleteSketchDraft(projectId).then(written, written);
         return;
       }
       void saveSketchDraft({
@@ -8774,7 +8777,7 @@ export function LayerlingEditor({
         anchor: sketchEditAnchorRef.current,
         switchedFrom: sketchOperationSwitchRef.current,
         savedAt: Date.now(),
-      });
+      }).then(written, written);
     };
     sketchDraftWriteRef.current = write;
     const timer = window.setTimeout(write, 600);

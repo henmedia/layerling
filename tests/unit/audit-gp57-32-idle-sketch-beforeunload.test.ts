@@ -16,13 +16,16 @@ describe("Audit gp57-32: already-saved open sketch does not re-write on beforeun
     vi.useRealTimers();
   });
 
-  it("clears sketchDraftWriteRef once the debounced draft write runs so save-now is a no-op when idle", () => {
+  it.each([
+    ["stored: save-now writes nothing more", false, 1],
+    ["refused by the full storage: save-now tries it again", true, 2],
+  ])("once the draft was written after its pause and was %s", async (_, refused, writes) => {
     const effectSrc = editorSource(
       "sketchDraftOpenForRef.current = projectId;",
       "}, [activeSketchWorkplane, editingSketchShapeId, projectId, sketchActive, sketchExtrudeHeight, sketchOperation, sketchProfile, sketchRevolveSettings]);",
     );
-    const saveSketchDraft = vi.fn();
-    const deleteSketchDraft = vi.fn();
+    const saveSketchDraft = vi.fn(async () => undefined);
+    const deleteSketchDraft = vi.fn(async () => undefined);
     const sketchDraftOpenForRef = { current: null as string | null };
     const sketchDraftWriteRef = { current: null as (() => void) | null };
 
@@ -42,6 +45,7 @@ describe("Audit gp57-32: already-saved open sketch does not re-write on beforeun
       "sketchEditTurnRef",
       "sketchEditAnchorRef",
       "sketchOperationSwitchRef",
+      "hasUnstoredSketchDrafts",
       effectSrc,
     );
     const cleanup = runner(
@@ -60,6 +64,7 @@ describe("Audit gp57-32: already-saved open sketch does not re-write on beforeun
       { current: null },
       { current: null },
       { current: null },
+      () => refused,
     ) as () => void;
 
     try {
@@ -67,12 +72,12 @@ describe("Audit gp57-32: already-saved open sketch does not re-write on beforeun
       expect(typeof sketchDraftWriteRef.current).toBe("function");
 
       // After 600ms, the debounced timer writes the draft to IndexedDB.
-      vi.advanceTimersByTime(600);
+      await vi.advanceTimersByTimeAsync(600);
       expect(saveSketchDraft).toHaveBeenCalledTimes(1);
 
-      // Now the sketch is idle and already saved: invoking save-now (as beforeunload does) must NOT write again!
+      // Save-now, as beforeunload sends it, writes again only what is not stored yet.
       sketchDraftWriteRef.current?.();
-      expect(saveSketchDraft).toHaveBeenCalledTimes(1);
+      expect(saveSketchDraft).toHaveBeenCalledTimes(writes);
     } finally {
       cleanup();
     }

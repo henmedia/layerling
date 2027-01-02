@@ -56,6 +56,8 @@ vi.mock("@/lib/sketchDraftStore", async (original) => ({
   ...(await original<object>()),
   loadSketchDraft: async (id: string) => (seen.sketch ? { ...seen.sketch, id } : null),
   saveSketchDraft: async (draft: { id: string; profile: { points: unknown[] } }) => void seen.sketches.push(draft),
+  // As with a full storage: what is stored already is not written again, so only a draft still due shows that Back writes it.
+  hasUnstoredSketchDrafts: () => true,
   deleteSketchDraft: async () => undefined,
 }));
 vi.mock("@/lib/lylProject", async (original) => {
@@ -473,7 +475,7 @@ describe("the browser's Back leads from a design to the start page (gp35r-E)", (
     const there = address();
     await until(() => document.querySelector(".sketch-workspace, [class*=sketch]"), "the sketch");
     await pass(1500);
-    // Everything so far is written, and nothing more is due by itself.
+    // Its pause is over: nothing more is written by itself.
     seen.sketches.length = 0;
     await go(-1);
     await pass(100);
