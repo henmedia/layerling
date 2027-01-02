@@ -136,8 +136,10 @@ export function renderFooter({ language, messages, environment, version, chapter
   return `<footer class="site-footer"><div>${dots(left)}</div><div>${dots(right)}</div>${trademark}</footer>`;
 }
 
+const HTML_ESCAPE = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+
 export function escapeHtml(text) {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  return /[&<>"]/.test(text) ? text.replace(/[&<>"]/g, (ch) => HTML_ESCAPE[ch]) : text;
 }
 
 /**
@@ -204,66 +206,92 @@ export function parseFrontMatter(source) {
  * {{value:NAME}}, `context.language` sets
  * the quotation marks, `context.references` (optional) collects what was used.
  */
+const NUMBER_FORMAT_CACHE = new Map();
+function numberFormatFor(language) {
+  const locale = LANGUAGE_INFO[language].numberLocale;
+  let format = NUMBER_FORMAT_CACHE.get(locale);
+  if (!format) {
+    format = new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: false });
+    NUMBER_FORMAT_CACHE.set(locale, format);
+  }
+  return format;
+}
+
 export function renderInline(text, context) {
   const spans = [];
-  let work = text.replace(/`([^`]+)`/g, (_, code) => {
-    spans.push(`<code>${escapeHtml(code)}</code>`);
-    return `\u0000${spans.length - 1}\u0000`;
-  });
+  let work = text;
+  if (work.includes("`")) {
+    work = work.replace(/`([^`]+)`/g, (_, code) => {
+      spans.push(`<code>${escapeHtml(code)}</code>`);
+      return `\u0000${spans.length - 1}\u0000`;
+    });
+  }
   // {{icon:NAME}} is the picture a button of the program shows (#2297), drawn as the program draws it (readGuideIcons).
-  work = work.replace(/\{\{icon:([\w-]+)\}\}/g, (_, name) => {
-    const svg = context.icons?.[name];
-    if (!svg) throw new Error(`Unknown icon {{icon:${name}}}`);
-    spans.push(`<span class="ui-icon">${svg}</span>`);
-    return `\u0000${spans.length - 1}\u0000`;
-  });
+  if (work.includes("{{icon:")) {
+    work = work.replace(/\{\{icon:([\w-]+)\}\}/g, (_, name) => {
+      const svg = context.icons?.[name];
+      if (!svg) throw new Error(`Unknown icon {{icon:${name}}}`);
+      spans.push(`<span class="ui-icon">${svg}</span>`);
+      return `\u0000${spans.length - 1}\u0000`;
+    });
+  }
   work = escapeHtml(work);
-  // A card's title names its tool on its own, so it goes without the quotation marks a name in a sentence gets.
-  const [open, close] = context.bareNames ? ["", ""] : GUIDE_LANGUAGES[context.language].quotes;
   // {{ui:key|10}} fills the {count} of a sentence that counts something, so "{count} grid steps" reads "10 grid steps".
-  work = work.replace(/\{\{ui:([A-Za-z0-9_.-]+)(?:\|(\d+))?\}\}/g, (_, key, count) => {
-    const label = context.messages?.[key];
-    context.references?.uiKeys.add(key);
-    if (label === undefined) throw new Error(`Unknown interface text {{ui:${key}}}`);
-    // Without a number a count in brackets is left out ("Show earlier versions ({count})" is a button whose
-    // number changes); any other {count} needs its number, or the page would print the placeholder.
-    const written = (count === undefined ? label.replace(/\s*[(（]\{count\}[)）]/g, "") : label).replace(/\{count\}/g, count ?? "{count}");
-    if (written.includes("{count}")) throw new Error(`{{ui:${key}}} needs a number: {{ui:${key}|10}}`);
-    // Hint and note entries are full explanatory sentences reused from the interface texts, not button names (#3043).
-    if (/(?:Hint|Note)$/.test(key)) return escapeHtml(written);
-    return `<strong class="ui">${open}${escapeHtml(written)}${close}</strong>`;
-  });
-  work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
-    const value = context.values?.[name];
-    if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
-    return new Intl.NumberFormat(LANGUAGE_INFO[context.language].numberLocale, { maximumFractionDigits: 6, useGrouping: false }).format(value);
-  });
+  if (work.includes("{{ui:")) {
+    // A card's title names its tool on its own, so it goes without the quotation marks a name in a sentence gets.
+    const [open, close] = context.bareNames ? ["", ""] : GUIDE_LANGUAGES[context.language].quotes;
+    work = work.replace(/\{\{ui:([A-Za-z0-9_.-]+)(?:\|(\d+))?\}\}/g, (_, key, count) => {
+      const label = context.messages?.[key];
+      context.references?.uiKeys.add(key);
+      if (label === undefined) throw new Error(`Unknown interface text {{ui:${key}}}`);
+      // Without a number a count in brackets is left out ("Show earlier versions ({count})" is a button whose
+      // number changes); any other {count} needs its number, or the page would print the placeholder.
+      const written = (count === undefined ? label.replace(/\s*[(（]\{count\}[)）]/g, "") : label).replace(/\{count\}/g, count ?? "{count}");
+      if (written.includes("{count}")) throw new Error(`{{ui:${key}}} needs a number: {{ui:${key}|10}}`);
+      // Hint and note entries are full explanatory sentences reused from the interface texts, not button names (#3043).
+      if (/(?:Hint|Note)$/.test(key)) return escapeHtml(written);
+      return `<strong class="ui">${open}${escapeHtml(written)}${close}</strong>`;
+    });
+  }
+  if (work.includes("{{value:")) {
+    work = work.replace(/\{\{value:([A-Za-z0-9_]+)\}\}/g, (_, name) => {
+      const value = context.values?.[name];
+      if (typeof value !== "number") throw new Error(`Unknown value {{value:${name}}}`);
+      return numberFormatFor(context.language).format(value);
+    });
+  }
   // "+" joins keys, so [[Ctrl+K]] is two; on its own, [[+]] is the plus key.
   // A combination such as [[Ctrl]]+[[S]] keeps its left-to-right order on a right-to-left page too.
-  const kbd = (keys) => keys.trim() === "+" ? "<kbd>+</kbd>" : keys.split("+").map((key) => `<kbd>${key.trim()}</kbd>`).join("+");
-  work = work.replace(/\[\[([^\]]+)\]\](?:\+\[\[([^\]]+)\]\])*/g, (combo) => {
-    const parts = [...combo.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => kbd(match[1]));
-    const html = parts.join("+");
-    return parts.length > 1 || /<\/kbd>\+<kbd>/.test(html) ? `<span dir="ltr">${html}</span>` : html;
-  });
-  work = work.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, target) => {
-    // chapter:slug is a chapter, chapter:slug#heading-id one of its sections (the FAQ points into the chapters).
-    const chapter = /^chapter:([\w-]+)(#[\w-]+)?$/.exec(target);
-    if (chapter) {
-      context.references?.chapters.add(chapter[1]);
-      if (chapter[2]) context.references?.sections?.add(`${chapter[1]}${chapter[2]}`);
-      // An English chapter shown in a language that has not translated it names the other chapters in English: the
-      // link goes to that chapter under the language's own name (its headings answer to the English ids as well).
-      const slug = context.chapterSlug?.(chapter[1]) ?? chapter[1];
-      return `<a href="/${GUIDE_LANGUAGES[context.language].dir}/${slug}.html${chapter[2] ?? ""}">${label}</a>`;
-    }
-    // "support:" is this installation's donation page; a paragraph with it is left out where there is none.
-    if (target === "support:") return `<a href="${escapeHtml(supportUrl(context.environment ?? {}, context.language))}" rel="noopener">${label}</a>`;
-    const external = /^https?:\/\//.test(target);
-    return `<a href="${target}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
-  });
-  work = work.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
-  return work.replace(/\u0000(\d+)\u0000/g, (_, index) => spans[Number(index)]);
+  if (work.includes("[[")) {
+    const kbd = (keys) => keys.trim() === "+" ? "<kbd>+</kbd>" : keys.split("+").map((key) => `<kbd>${key.trim()}</kbd>`).join("+");
+    work = work.replace(/\[\[([^\]]+)\]\](?:\+\[\[([^\]]+)\]\])*/g, (combo) => {
+      const parts = [...combo.matchAll(/\[\[([^\]]+)\]\]/g)].map((match) => kbd(match[1]));
+      const html = parts.join("+");
+      return parts.length > 1 || /<\/kbd>\+<kbd>/.test(html) ? `<span dir="ltr">${html}</span>` : html;
+    });
+  }
+  if (work.includes("](")) {
+    work = work.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, target) => {
+      // chapter:slug is a chapter, chapter:slug#heading-id one of its sections (the FAQ points into the chapters).
+      const chapter = /^chapter:([\w-]+)(#[\w-]+)?$/.exec(target);
+      if (chapter) {
+        context.references?.chapters.add(chapter[1]);
+        if (chapter[2]) context.references?.sections?.add(`${chapter[1]}${chapter[2]}`);
+        // An English chapter shown in a language that has not translated it names the other chapters in English: the
+        // link goes to that chapter under the language's own name (its headings answer to the English ids as well).
+        const slug = context.chapterSlug?.(chapter[1]) ?? chapter[1];
+        return `<a href="/${GUIDE_LANGUAGES[context.language].dir}/${slug}.html${chapter[2] ?? ""}">${label}</a>`;
+      }
+      // "support:" is this installation's donation page; a paragraph with it is left out where there is none.
+      if (target === "support:") return `<a href="${escapeHtml(supportUrl(context.environment ?? {}, context.language))}" rel="noopener">${label}</a>`;
+      const external = /^https?:\/\//.test(target);
+      return `<a href="${target}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
+    });
+  }
+  if (work.includes("*")) {
+    work = work.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+  }
+  return spans.length ? work.replace(/\u0000(\d+)\u0000/g, (_, index) => spans[Number(index)]) : work;
 }
 
 function renderTable(rows, context) {
@@ -341,11 +369,19 @@ export function renderCard(head, body, context) {
  * outside layerling, say), and cards between ::: lines (see renderCard).
  * Returns the HTML and the h2 headings for the page's own table of contents.
  */
+/** Unique heading ids from pre-parsed heading entries; a repeated id becomes "" so renderBlocks falls back to English. */
+function headingIdsFromEntries(entries) {
+  const seen = new Set();
+  return entries.map((entry) => {
+    if (seen.has(entry.id)) return "";
+    seen.add(entry.id);
+    return entry.id;
+  });
+}
+
 /** The ids the headings of a chapter get, in order: what slugify makes of each, outside code blocks. */
 export function headingIds(markdown) {
-  const ids = headingEntries(markdown).map((entry) => entry.id);
-  // A repeated id is no id of its own: renderBlocks gives that heading the English one instead.
-  return ids.map((id, position) => (ids.indexOf(id) === position ? id : ""));
+  return headingIdsFromEntries(headingEntries(markdown));
 }
 
 /** The headings of a chapter in order, each with its id and level. */
@@ -360,15 +396,8 @@ function headingEntries(markdown) {
   return entries;
 }
 
-/**
- * For each heading of a translated chapter, the ids of the English headings it stands for (often none): titles
- * and sections are paired in order when the chapter has as many of them as the English one, and the sub-headings
- * of a paired section likewise. Where a translated section has fewer or more sub-headings, the English ones point
- * at the section itself, so a help link lands at least there instead of at the top of the chapter.
- */
-export function englishHeadingPairs(translated, english) {
-  const own = headingEntries(translated);
-  const theirs = headingEntries(english);
+/** Pair translated and English pre-parsed heading entries in section order. */
+function englishHeadingPairsFromEntries(own, theirs) {
   const pairs = own.map(() => []);
   const positions = (entries, level) => entries.flatMap((entry, position) => (entry.level === level ? [position] : []));
   const children = (entries, position) => {
@@ -389,6 +418,16 @@ export function englishHeadingPairs(translated, english) {
     else matching.forEach((child) => pairs[position].push(theirs[child].id));
   });
   return pairs;
+}
+
+/**
+ * For each heading of a translated chapter, the ids of the English headings it stands for (often none): titles
+ * and sections are paired in order when the chapter has as many of them as the English one, and the sub-headings
+ * of a paired section likewise. Where a translated section has fewer or more sub-headings, the English ones point
+ * at the section itself, so a help link lands at least there instead of at the top of the chapter.
+ */
+export function englishHeadingPairs(translated, english) {
+  return englishHeadingPairsFromEntries(headingEntries(translated), headingEntries(english));
 }
 
 /**
@@ -512,7 +551,8 @@ export function renderBlocks(markdown, context) {
       const own = slugify(heading[2]);
       const id = own && !context.usedHeadingIds.has(own) ? own : fallbackHeadingId(context, position);
       context.usedHeadingIds.add(id);
-      const plain = () => renderInline(heading[2], { ...context, references: undefined }).replace(/<[^>]+>/g, "");
+      const renderedHeading = renderInline(heading[2], context);
+      const plain = () => renderedHeading.replace(/<[^>]+>/g, "");
       if (level === 2) headings.push({ id, text: plain(), children: [] });
       // The sub-headings of a section, for a chapter whose contents list names them too (the FAQ: every question).
       else if (level === 3 && headings.length) headings[headings.length - 1].children.push({ id, text: plain() });
@@ -521,7 +561,7 @@ export function renderBlocks(markdown, context) {
         .filter((englishId) => englishId !== id && !context.ownHeadingIds?.has(englishId))
         .map((englishId) => `<span class="heading-alias" id="${englishId}"></span>`)
         .join("");
-      html.push(`<h${level} id="${id}">${alias}${renderInline(heading[2], context)}</h${level}>`);
+      html.push(`<h${level} id="${id}">${alias}${renderedHeading}</h${level}>`);
       index += 1;
       continue;
     }
@@ -1078,19 +1118,20 @@ function editorButtonScript(strings) {
 
 const HEADING_PATTERN = /<h([23]) id="([^"]+)">([\s\S]*?)<\/h\1>/g;
 
+const HTML_ENTITIES = { "&nbsp;": " ", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
+
 /** The text of some rendered HTML, as one line. */
 export function plainText(html) {
-  return html
-    .replace(/<\/(p|li|tr|td|th|h[1-6]|div|aside|figcaption|figure|pre)>/g, " ")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+  let out = html;
+  if (out.includes("<")) {
+    out = out
+      .replace(/<\/(p|li|tr|td|th|h[1-6]|div|aside|figcaption|figure|pre)>/g, " ")
+      .replace(/<[^>]+>/g, "");
+  }
+  if (out.includes("&")) {
+    out = out.replace(/&(?:nbsp|lt|gt|quot|#39|amp);/g, (entity) => HTML_ENTITIES[entity]);
+  }
+  return out.replace(/\s+/g, " ").trim();
 }
 
 /**
@@ -1119,7 +1160,14 @@ const TOOL_CARD_SLACK = 60;
 /** How much room a text takes, in Latin letters: a Chinese, Japanese or Korean sign is about two of them wide. */
 function textRoom(text) {
   let room = 0;
-  for (const sign of text) room += /[\u1100-\u11ff\u3000-\u9fff\uac00-\ud7af\uff00-\uff60]/.test(sign) ? 2 : 1;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < text.length) {
+      const next = text.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) i += 1;
+    }
+    room += code >= 0x1100 && (code <= 0x11ff || (code >= 0x3000 && code <= 0x9fff) || (code >= 0xac00 && code <= 0xd7af) || (code >= 0xff00 && code <= 0xff60)) ? 2 : 1;
+  }
   return room;
 }
 
@@ -1169,8 +1217,20 @@ export function toolCardText(text, { name = "", fromName = false, after = "", mo
   }
   const limit = long && name && textRoom(card.slice(0, Math.max(card.indexOf(name), 0))) > TOOL_CARD_LENGTH / 3 ? TOOL_CARD_LENGTH_LONG : TOOL_CARD_LENGTH;
   if (textRoom(card) <= limit + TOOL_CARD_SLACK) return card;
-  let end = card.length;
-  while (textRoom(card.slice(0, end)) > limit) end -= 1;
+  let end = 0;
+  for (let i = 0, room = 0; i < card.length; i += 1) {
+    const code = card.charCodeAt(i);
+    let step = 1;
+    if (code >= 0xd800 && code <= 0xdbff && i + 1 < card.length) {
+      const next = card.charCodeAt(i + 1);
+      if (next >= 0xdc00 && next <= 0xdfff) step = 2;
+    }
+    const width = code >= 0x1100 && (code <= 0x11ff || (code >= 0x3000 && code <= 0x9fff) || (code >= 0xac00 && code <= 0xd7af) || (code >= 0xff00 && code <= 0xff60)) ? 2 : 1;
+    if (room + width > limit) break;
+    room += width;
+    if (step === 2) i += 1;
+    end = i + 1;
+  }
   // "... as an exact CAD body: a bore becomes ...": the words before the colon are a sentence of their own.
   const colon = Math.max(card.lastIndexOf(": ", end), card.lastIndexOf("\uff1a", end));
   if (colon > end / 2) return `${card.slice(0, colon).trimEnd()}${/[\u3000-\u9fff]/.test(card) ? "\u3002" : /[\u0e00-\u0e7f]/.test(card) ? "" : "."}`;
@@ -1283,49 +1343,195 @@ export function sectionLeads(markdown, position) {
   return leads;
 }
 
+function allSectionTexts(lines) {
+  const byPosition = new Map();
+  let heading = -1;
+  let code = false;
+  let open = false;
+  let texts = null;
+  for (const line of lines) {
+    if (/^```/.test(line)) { code = !code; open = false; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; open = false; texts = null; continue; }
+    if (heading < 0) continue;
+    if (!line.trim() || /^(\||:::|= |---+$|!\[|\{\{(?:shortcuts|print-table|shape-sheet)\}\}\s*$)/.test(line)) { open = false; continue; }
+    if (!texts) { texts = []; byPosition.set(heading, texts); }
+    const item = /^\s*(?:[-*]|\d+\.) (.*)$/.exec(line);
+    const text = (item ? item[1] : line.replace(/^> ?/, "")).trim();
+    if (open && !item) texts[texts.length - 1] += ` ${text}`;
+    else texts.push(text);
+    open = true;
+  }
+  return byPosition;
+}
+
+function allSectionTableRows(lines) {
+  const byPosition = new Map();
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading < 0) continue;
+    if (/^\|/.test(line) && /^\|?[\s:|-]+\|?$/.test(lines[index + 1] ?? "")) {
+      let rows = byPosition.get(heading);
+      if (!rows) { rows = []; byPosition.set(heading, rows); }
+      index += 2;
+      while (index < lines.length && /^\|/.test(lines[index])) {
+        rows.push(lines[index].trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim()));
+        index += 1;
+      }
+      index -= 1;
+    }
+  }
+  return byPosition;
+}
+
+function allSectionCards(lines) {
+  const byPosition = new Map();
+  let heading = -1;
+  let code = false;
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading < 0) continue;
+    if (/^:::/.test(line) && !/^:::\s*$/.test(line)) {
+      const head = line;
+      let lead = "";
+      const steps = [];
+      index += 1;
+      while (index < lines.length && !/^:::\s*$/.test(lines[index])) {
+        const bodyLine = lines[index];
+        if (bodyLine.trim()) {
+          if (/^ {2,}\S/.test(bodyLine)) {
+            if (steps.length) steps[steps.length - 1] += ` ${bodyLine.trim()}`;
+            else if (lead) lead += ` ${bodyLine.trim()}`;
+          } else {
+            const text = bodyLine.trim();
+            const result = /^=>\s*(.*)$/.exec(text);
+            const tip = /^>\s?(.*)$/.exec(text);
+            const summary = !result && !lead && !steps.length ? /^=\s+(.*)$/.exec(text) : null;
+            if (summary) lead = summary[1];
+            else steps.push(result ? result[1] : tip ? tip[1] : text.replace(/^[-*]\s+/, ""));
+          }
+        }
+        index += 1;
+      }
+      let cards = byPosition.get(heading);
+      if (!cards) { cards = []; byPosition.set(heading, cards); }
+      cards.push({ head, lead, steps });
+    }
+  }
+  return byPosition;
+}
+
+function allSectionLeads(lines) {
+  const byPosition = new Map();
+  let heading = -1;
+  let code = false;
+  let card = false;
+  for (const line of lines) {
+    if (/^```/.test(line)) { code = !code; continue; }
+    if (code) continue;
+    if (/^:::/.test(line)) { card = !/^:::\s*$/.test(line); continue; }
+    if (card) continue;
+    if (/^#{1,3} /.test(line)) { heading += 1; continue; }
+    if (heading < 0) continue;
+    const lead = /^=\s+(.*)$/.exec(line);
+    if (lead) {
+      let leads = byPosition.get(heading);
+      if (!leads) { leads = []; byPosition.set(heading, leads); }
+      leads.push(lead[1].trim());
+    }
+  }
+  return byPosition;
+}
+
 /**
  * The help cards of the editor in one language (Discussion #3140): for each tool of TOOL_CARDS the words the guide has
  * about it, the address of their section and the tool's picture (toolPictureName). The text is
  * found by what a translation keeps: the place of its heading and the name of the button, `{{ui:key}}`.
  */
-export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize, shapeIcon }) {
+export function toolCards({ cards, chapters, english, messages, language, imageSrc, imageSize, shapeIcon, headingEntriesCache }) {
   const result = {};
-  const tableCache = new Map();
-  const tableRowsFor = (body, position) => {
-    const cacheKey = `${body.length}:${position}`;
-    let rows = tableCache.get(cacheKey);
-    if (!rows) {
-      rows = sectionTableRows(body, position);
-      tableCache.set(cacheKey, rows);
+  const chapterByNumber = new Map(chapters.map((entry) => [entry.number, entry]));
+  const englishByNumber = new Map(english.map((entry) => [entry.number, entry]));
+  const entriesCache = headingEntriesCache ?? new Map();
+  const entriesFor = (body) => {
+    let entries = entriesCache.get(body);
+    if (!entries) {
+      entries = headingEntries(body);
+      entriesCache.set(body, entries);
     }
-    return rows;
+    return entries;
+  };
+  const chapterCache = new Map();
+  const infoFor = (chapter, original) => {
+    let info = chapterCache.get(chapter);
+    if (!info) {
+      const ownEntries = entriesFor(chapter.body);
+      const ownHeadingIds = headingIdsFromEntries(ownEntries);
+      const positions = new Map();
+      if (chapter.body === original.body) {
+        ownHeadingIds.forEach((id, idx) => {
+          if (!positions.has(id)) positions.set(id, idx);
+        });
+      } else {
+        const pairs = englishHeadingPairsFromEntries(ownEntries, entriesFor(original.body));
+        pairs.forEach((ids, idx) => {
+          for (const id of ids) {
+            if (!positions.has(id)) positions.set(id, idx);
+          }
+        });
+      }
+      let lines = null;
+      const linesOf = () => (lines ??= chapter.body.replace(/\r\n/g, "\n").split("\n"));
+      let tables = null;
+      let cardsMap = null;
+      let leads = null;
+      let texts = null;
+      info = {
+        ownHeadingIds,
+        positions,
+        tableRows: (pos) => (tables ??= allSectionTableRows(linesOf())).get(pos) ?? [],
+        cards: (pos) => (cardsMap ??= allSectionCards(linesOf())).get(pos) ?? [],
+        leads: (pos) => (leads ??= allSectionLeads(linesOf())).get(pos) ?? [],
+        texts: (pos) => (texts ??= allSectionTexts(linesOf())).get(pos) ?? [],
+      };
+      chapterCache.set(chapter, info);
+    }
+    return info;
   };
   for (const [id, source] of Object.entries(cards)) {
     const where = `${language}: the help card of "${id}"`;
-    const chapter = chapters.find((entry) => entry.number === source.chapter);
-    const original = english.find((entry) => entry.number === source.chapter);
+    const chapter = chapterByNumber.get(source.chapter);
+    const original = englishByNumber.get(source.chapter);
     if (!chapter || !original) throw new Error(`${where} finds no chapter ${source.chapter}`);
-    const own = chapter.body === original.body;
-    const position = own ? headingIds(original.body).indexOf(source.section) : englishHeadingPairs(chapter.body, original.body).findIndex((ids) => ids.includes(source.section));
+    const info = infoFor(chapter, original);
+    const position = info.positions.get(source.section) ?? -1;
     if (position < 0) throw new Error(`${where} finds no section ${source.section}`);
     const token = source.key ? `{{ui:${source.key}}}` : "";
     let written;
     if (source.from === "table") {
-      const rows = tableRowsFor(chapter.body, position);
+      const rows = info.tableRows(position);
       const row = rows.find((cells) => cells.slice(0, -1).some((cell) => cell.includes(token)));
       const cellIndex = row ? row.slice(0, -1).findIndex((cell) => cell.includes(token)) : -1;
       written = cellIndex >= 0 ? row[cellIndex + 1] : undefined;
     } else if (source.from === "card") {
-      const sectionCardList = sectionCards(chapter.body, position);
+      const sectionCardList = info.cards(position);
       const card = sectionCardList.find((entry) => entry.head.includes(token));
       written = card ? (card.lead || card.steps[0]) : undefined;
     } else if (source.from === "lead") {
-      const leads = sectionLeads(chapter.body, position);
+      const leads = info.leads(position);
       written = source.key
         ? (leads.find((lead) => lead.includes(token)) ?? (leads.length === 1 ? leads[0] : undefined))
         : leads[0];
     } else {
-      const texts = sectionTexts(chapter.body, position);
+      const texts = info.texts(position);
       written = source.key ? texts.find((text) => text.includes(token)) : texts[0];
     }
     if (!written) throw new Error(`${where} finds no text about it in ${source.section}`);
@@ -1333,7 +1539,7 @@ export function toolCards({ cards, chapters, english, messages, language, imageS
     const picture = toolPictureName(id);
     const size = imageSize(picture);
     const fallbackIcon = !size && id.startsWith("shape-") ? shapeIcon?.(id.slice("shape-".length)) : null;
-    const heading = headingIds(chapter.body)[position];
+    const heading = info.ownHeadingIds[position];
     result[id] = {
       t: toolCardText(text, { name: messages[source.key], fromName: source.fromKey, after: messages[source.after], most: source.sentences, long: source.long }),
       u: `/${GUIDE_LANGUAGES[language].dir}/${chapter.slug}.html#${heading || source.section}`,
@@ -1470,8 +1676,10 @@ function guideMarkPage(query,umlauts,anchor){
 })();
 `;
 
+const GUIDE_SEARCH_SCRIPT = GUIDE_SEARCH_CORE + GUIDE_SEARCH_PAGE;
+
 function guideSearchScript() {
-  return GUIDE_SEARCH_CORE + GUIDE_SEARCH_PAGE;
+  return GUIDE_SEARCH_SCRIPT;
 }
 
 /** The search box in the header of a guide page; the script fills it with results. */
@@ -1552,11 +1760,12 @@ export function renderPrintAll({ language, chapters, printable, footer, language
   const strings = GUIDE_LANGUAGES[language];
   const dir = strings.dir;
   const slugs = new Set(chapters.map((chapter) => chapter.slug));
+  const chapterHrefPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html(?:#([^"]*))?"`, "g");
   const inPage = (html, slug) => html
     .replace(/<(\/?)h([2-5])\b/g, (_, close, level) => `<${close}h${Number(level) + 1}`)
     .replace(/ id="([^"]+)"/g, (_, id) => ` id="${slug}--${id}"`)
     .replace(/ href="#([^"]+)"/g, (_, id) => ` href="#${slug}--${id}"`)
-    .replace(new RegExp(` href="/${dir}/([\\w-]+)\\.html(?:#([^"]*))?"`, "g"), (whole, target, anchor) =>
+    .replace(chapterHrefPattern, (whole, target, anchor) =>
       slugs.has(target) ? ` href="#${anchor ? `${target}--${anchor}` : `chapter-${target}`}"` : whole)
     .replace(/ loading="lazy"/g, "");
   const contents = chapters.map((chapter, position) => `<li><a href="#chapter-${chapter.slug}">${escapeHtml(chapter.title)}</a></li>`).join("");
@@ -1593,13 +1802,25 @@ export async function loadValues() {
   return Object.fromEntries(Object.entries(module).filter(([, value]) => typeof value === "number"));
 }
 
+const RAW_MESSAGES_CACHE = new Map();
+const MERGED_MESSAGES_CACHE = new Map();
+
 export async function loadMessages(language) {
+  let merged = MERGED_MESSAGES_CACHE.get(language);
+  if (merged) return merged;
   const load = async (code) => {
-    const module = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", `messages.${code}.ts`)).href);
-    return module[`MESSAGES_${code.toUpperCase().replace(/-/g, "_")}`];
+    let raw = RAW_MESSAGES_CACHE.get(code);
+    if (!raw) {
+      const module = await import(pathToFileURL(join(root, "apps", "web", "src", "lib", `messages.${code}.ts`)).href);
+      raw = module[`MESSAGES_${code.toUpperCase().replace(/-/g, "_")}`];
+      RAW_MESSAGES_CACHE.set(code, raw);
+    }
+    return raw;
   };
   const english = await load("en");
-  return language === "en" ? english : { ...english, ...(await load(language)) };
+  merged = language === "en" ? english : { ...english, ...(await load(language)) };
+  MERGED_MESSAGES_CACHE.set(language, merged);
+  return merged;
 }
 
 /**
@@ -1629,11 +1850,21 @@ export function brokenSectionLinks(language, renderedPages) {
   const { dir } = GUIDE_LANGUAGES[language];
   const broken = [];
   const linkPattern = new RegExp(` href="/${dir}/([\\w-]+)\\.html(?:#([^"]+))?"`, "g");
+  const idsBySlug = new Map();
+  const idsFor = (slug, html) => {
+    let ids = idsBySlug.get(slug);
+    if (!ids) {
+      ids = new Set();
+      for (const match of html.matchAll(/ id="([^"]+)"/g)) ids.add(match[1]);
+      idsBySlug.set(slug, ids);
+    }
+    return ids;
+  };
   for (const { file, html } of renderedPages.values()) {
     for (const [, slug, anchor] of html.matchAll(linkPattern)) {
       const target = renderedPages.get(slug);
       if (!target) broken.push(`${language}/${file}: link to ${slug} finds no such chapter`);
-      else if (anchor && !target.html.includes(` id="${anchor}"`)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
+      else if (anchor && !idsFor(slug, target.html).has(anchor)) broken.push(`${language}/${file}: link to ${slug}#${anchor} finds no such section`);
     }
     const stripped = html.replace(/<code[\s\S]*?<\/code>/g, "").replace(/<pre[\s\S]*?<\/pre>/g, "");
     for (const [, raw] of stripped.matchAll(/\(chapter:([^)\s<]+)/g)) {
@@ -1645,50 +1876,109 @@ export function brokenSectionLinks(language, renderedPages) {
 
 export async function buildGuide({ log = console.log } = {}) {
   const result = { pages: [], warnings: [] };
-  const shortcutGroups = await readShortcutGroups();
-  const toolIcons = await readToolIcons();
-  const environment = await readEnvironment();
-  const version = JSON.parse(await readFile(join(root, "package.json"), "utf8")).version;
-  const chaptersByLanguage = Object.fromEntries(
-    await Promise.all(LANGUAGE_CODES.map(async (language) => [language, await readChapters(language)])),
-  );
+  const [shortcutGroups, toolIcons, environment, version, chaptersEntries, values, englishWebpFiles, oldAddresses] = await Promise.all([
+    readShortcutGroups(),
+    readToolIcons(),
+    readEnvironment(),
+    readFile(join(root, "package.json"), "utf8").then((raw) => JSON.parse(raw).version),
+    Promise.all(LANGUAGE_CODES.map(async (language) => [language, await readChapters(language)])),
+    loadValues(),
+    readdir(join(guideSource, "images", "en")).then((files) => files.filter((file) => file.endsWith(".webp"))),
+    readFile(join(root, "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8").then((raw) => JSON.parse(raw)),
+  ]);
+  const chaptersByLanguage = Object.fromEntries(chaptersEntries);
   // Every language has every chapter: its own, or the English one where it has not translated it yet.
   const effective = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, effectiveChapters(code, chaptersByLanguage)]));
   const english = GUIDE_LANGUAGES.en;
-  const guideIcons = await readGuideIcons(Object.values(chaptersByLanguage).flat().map((chapter) => chapter.body));
-  const values = await loadValues();
   const englishImageDir = join(guideSource, "images", "en");
-  const englishWebps = (await readdir(englishImageDir)).filter((file) => file.endsWith(".webp"));
-  const englishImageSizes = new Map(
-    await Promise.all(englishWebps.map(async (file) => [file.slice(0, -5), webpSize(await readFile(join(englishImageDir, file)))])),
-  );
+  const englishImageBytes = new Map();
+  const [guideIcons, englishImageSizes] = await Promise.all([
+    readGuideIcons(Object.values(chaptersByLanguage).flat().map((chapter) => chapter.body)),
+    Promise.all(englishWebpFiles.map(async (file) => {
+      const bytes = await readFile(join(englishImageDir, file));
+      const name = file.slice(0, -5);
+      englishImageBytes.set(file, bytes);
+      return [name, webpSize(bytes)];
+    })).then((entries) => new Map(entries)),
+  ]);
   const shapeIconCache = new Map();
+  const shapeIconExists = new Set();
   for (const section of SHAPE_LIBRARY_SECTIONS) {
     for (const id of section.shapes) {
       const rel = shapeLibraryIcon(id);
       const full = join(publicDirectory, rel);
       if (existsSync(full)) {
+        shapeIconExists.add(rel);
         const size = pngSize(await readFile(full));
         if (size) shapeIconCache.set(id, { src: `/${rel.replace(/^\/+/, "")}`, width: size.width, height: size.height });
       }
     }
   }
 
+  const headingEntriesCache = new Map();
+  const entriesFor = (body) => {
+    let entries = headingEntriesCache.get(body);
+    if (!entries) {
+      entries = headingEntries(body);
+      headingEntriesCache.set(body, entries);
+    }
+    return entries;
+  };
+  const englishChaptersByNumber = new Map(effective.en.map((chapter) => [chapter.number, chapter]));
+  const englishNumberBySlug = new Map(chaptersByLanguage.en.map((chapter) => [chapter.slug, chapter.number]));
+  const effectiveSlugByLangAndNumber = new Map(
+    LANGUAGE_CODES.map((code) => [code, new Map(effective[code].map((chapter) => [chapter.number, chapter.slug]))]),
+  );
+  const ownSlugByLangAndNumber = new Map(
+    LANGUAGE_CODES.map((code) => [code, new Map((chaptersByLanguage[code] ?? []).map((chapter) => [chapter.number, chapter.slug]))]),
+  );
+  const languageLinksByNumber = new Map();
+  const languageLinksFor = (number) => {
+    let links = languageLinksByNumber.get(number);
+    if (!links) {
+      links = LANGUAGE_CODES.map((code) => {
+        const target = GUIDE_LANGUAGES[code];
+        const slug = number === null ? null : effectiveSlugByLangAndNumber.get(code)?.get(number);
+        return { code, name: LANGUAGE_INFO[code].name, htmlLang: target.htmlLang, href: `/${target.dir}/${slug ?? "index"}.html` };
+      });
+      languageLinksByNumber.set(number, links);
+    }
+    return links;
+  };
+  const alternatesByNumber = new Map();
+  const alternatesFor = (number) => {
+    let alternates = alternatesByNumber.get(number);
+    if (!alternates) {
+      alternates = {};
+      for (const code of LANGUAGE_CODES) {
+        const slug = ownSlugByLangAndNumber.get(code)?.get(number);
+        if (slug) alternates[GUIDE_LANGUAGES[code].htmlLang] = `/${GUIDE_LANGUAGES[code].dir}/${slug}.html`;
+      }
+      alternatesByNumber.set(number, alternates);
+    }
+    return alternates;
+  };
+  const indexAlternates = Object.fromEntries(LANGUAGE_CODES.map((code) => [GUIDE_LANGUAGES[code].htmlLang, `/${GUIDE_LANGUAGES[code].dir}/index.html`]));
+  const printAllLanguageLinks = LANGUAGE_CODES.map((code) => ({
+    code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}`,
+  }));
+
   // Every language sits in a folder under guide/ (English in guide/ itself), so the whole tree goes at once,
   // before any of it is written. The folders the languages had in the top folder until 1.216 go too: a checkout
   // that was built before would otherwise still export them.
-  const oldAddresses = JSON.parse(await readFile(join(root, "apps", "web", "src", "lib", "guideOldAddresses.json"), "utf8"));
   await Promise.all(["guide", ...Object.keys(oldAddresses.folders)].map((folder) => rm(join(publicDirectory, folder), { recursive: true, force: true })));
+  await Promise.all(Object.values(GUIDE_LANGUAGES).map((strings) => mkdir(join(publicDirectory, strings.dir, "img"), { recursive: true })));
 
+  let pendingWrites = null;
   for (const [language, strings] of Object.entries(GUIDE_LANGUAGES)) {
     const chapters = effective[language];
     const messages = await loadMessages(language);
     const shortcutsHtml = renderShortcuts(shortcutGroups, messages, language);
-    const shapeSheetHtml = renderShapeSheet({ messages });
-    const chapterSlug = (number) => chapters.find((chapter) => chapter.number === number)?.slug;
+    const shapeSheetHtml = renderShapeSheet({ messages, iconExists: (rel) => shapeIconExists.has(rel) });
+    const chapterSlugByNumber = effectiveSlugByLangAndNumber.get(language);
+    const chapterSlug = (number) => chapterSlugByNumber?.get(number);
     const footer = renderFooter({ language, messages, environment, version, chapterSlugs: { shortcuts: chapterSlug("13"), faq: chapterSlug("18") } });
     const outputRoot = join(publicDirectory, strings.dir);
-    await mkdir(join(outputRoot, "img"), { recursive: true });
 
     // The pictures are shared: a language copies only the ones it has of its own,
     // and every other picture is taken where the English guide keeps it. Copying
@@ -1697,7 +1987,14 @@ export async function buildGuide({ log = console.log } = {}) {
     const ownPictures = new Set();
     const imageSizes = new Map(englishImageSizes);
     const ownImageDirectory = join(guideSource, "images", language);
-    if (existsSync(ownImageDirectory)) {
+    if (language === "en") {
+      await Promise.all([...englishImageBytes.entries()].map(async ([file, bytes]) => {
+        const name = file.slice(0, -5);
+        ownPictures.add(name);
+        await writeFile(join(outputRoot, "img", file), bytes);
+      }));
+      englishImageBytes.clear();
+    } else if (existsSync(ownImageDirectory)) {
       const ownFiles = (await readdir(ownImageDirectory)).filter((file) => file.endsWith(".webp"));
       await Promise.all(ownFiles.map(async (file) => {
         const name = file.slice(0, -5);
@@ -1708,18 +2005,11 @@ export async function buildGuide({ log = console.log } = {}) {
       }));
     }
 
-    /** Where a chapter lives in each language (the same page in the others), or their overview when it does not exist there. */
-    const languageLinksFor = (number) => LANGUAGE_CODES.map((code) => {
-      const target = GUIDE_LANGUAGES[code];
-      const slug = number === null ? null : effective[code].find((entry) => entry.number === number)?.slug;
-      return { code, name: LANGUAGE_INFO[code].name, htmlLang: target.htmlLang, href: `/${target.dir}/${slug ?? "index"}.html` };
-    });
-
     /** For each heading of this language's own chapter, the id of the English heading it stands for (see englishHeadingPairs). */
     const englishHeadingIdsFor = (chapter) => {
       if (language === "en" || chapter.fallback) return null;
-      const source = effective.en.find((entry) => entry.number === chapter.number);
-      return source ? englishHeadingPairs(chapter.body, source.body) : null;
+      const source = englishChaptersByNumber.get(chapter.number);
+      return source ? englishHeadingPairsFromEntries(entriesFor(chapter.body), entriesFor(source.body)) : null;
     };
 
     const searchIndex = [];
@@ -1741,11 +2031,11 @@ export async function buildGuide({ log = console.log } = {}) {
         imageSrc: (name) => (ownPictures.has(name) ? `/${strings.dir}/img/${name}.webp` : `/${GUIDE_LANGUAGES.en.dir}/img/${name}.webp`),
         references: { uiKeys: new Set(), shots: new Set(), chapters: new Set() },
         englishHeadingIds: englishHeadingIdsFor(chapter),
-        ownHeadingIds: new Set(headingIds(chapter.body)),
+        ownHeadingIds: new Set(headingIdsFromEntries(entriesFor(chapter.body))),
         chapterSlug: chapter.fallback
           ? (englishSlug) => {
-              const number = chaptersByLanguage.en.find((entry) => entry.slug === englishSlug)?.number;
-              return number === undefined ? undefined : chapters.find((entry) => entry.number === number)?.slug;
+              const number = englishNumberBySlug.get(englishSlug);
+              return number === undefined ? undefined : chapterSlugByNumber?.get(number);
             }
           : undefined,
       };
@@ -1760,11 +2050,7 @@ export async function buildGuide({ log = console.log } = {}) {
       }
       const path = `/${strings.dir}/${chapter.slug}.html`;
       // Only the languages that really translated this chapter are alternates of each other; a page showing English text points at the English one.
-      const alternates = {};
-      for (const code of LANGUAGE_CODES) {
-        const mine = chaptersByLanguage[code]?.find((entry) => entry.number === chapter.number);
-        if (mine) alternates[GUIDE_LANGUAGES[code].htmlLang] = `/${GUIDE_LANGUAGES[code].dir}/${mine.slug}.html`;
-      }
+      const alternates = alternatesFor(chapter.number);
       const englishPath = chapter.fallback ? `/${english.dir}/${chapter.slug}.html` : undefined;
       const previous = chapters[position - 1];
       const next = chapters[position + 1];
@@ -1790,7 +2076,7 @@ export async function buildGuide({ log = console.log } = {}) {
     }
 
     result.warnings.push(...brokenSectionLinks(language, renderedPages));
-    writes.push(writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: LANGUAGE_CODES.map((code) => ({ code, name: LANGUAGE_INFO[code].name, htmlLang: GUIDE_LANGUAGES[code].htmlLang, href: `/${GUIDE_LANGUAGES[code].dir}/${PRINT_ALL_PAGE}` })) })));
+    writes.push(writeFile(join(outputRoot, PRINT_ALL_PAGE), renderPrintAll({ language, chapters, printable, footer, languageLinks: printAllLanguageLinks })));
 
     const cards = chapters
       .map((chapter) => `<li><a href="/${strings.dir}/${chapter.slug}.html"><b>${escapeHtml(chapter.title)}</b><span>${escapeHtml(chapter.summary)}</span></a></li>`)
@@ -1799,7 +2085,6 @@ export async function buildGuide({ log = console.log } = {}) {
     const faq = chapters.find((chapter) => chapter.deepContents);
     const faqLink = faq ? `<p class="faq-link"><a href="/${strings.dir}/${faq.slug}.html"><b>${escapeHtml(faq.title)}</b><span>${escapeHtml(faq.summary)}</span></a></p>\n` : "";
     const indexPath = `/${strings.dir}/index.html`;
-    const indexAlternates = Object.fromEntries(LANGUAGE_CODES.map((code) => [GUIDE_LANGUAGES[code].htmlLang, `/${GUIDE_LANGUAGES[code].dir}/index.html`]));
     const indexPage = pageShell({
       language, title: strings.site, description: strings.overviewLead, path: indexPath,
       alternates: indexAlternates, chapters, current: "", footer,
@@ -1813,11 +2098,14 @@ export async function buildGuide({ log = console.log } = {}) {
       imageSrc: (name) => `/${ownPictures.has(name) ? strings.dir : GUIDE_LANGUAGES.en.dir}/img/${name}.webp`,
       imageSize: (name) => imageSizes.get(name) ?? null,
       shapeIcon: (shapeId) => shapeIconCache.get(shapeId) ?? null,
+      headingEntriesCache,
     });
     writes.push(writeFile(join(outputRoot, "tool-cards.json"), JSON.stringify(helpCards)));
-    await Promise.all(writes);
+    if (pendingWrites) await pendingWrites;
+    pendingWrites = Promise.all(writes);
     result.pages.unshift({ path: indexPath, alternates: indexAlternates });
   }
+  if (pendingWrites) await pendingWrites;
 
   // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
   // itself (?lang= only chooses it), so each goes in once.
