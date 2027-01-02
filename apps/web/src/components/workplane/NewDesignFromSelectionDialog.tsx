@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideHelpLink } from "@/components/GuideHelpLink";
 import { editorWindowHome } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { t, tPlural } from "@/lib/i18n";
 import { NEW_DESIGN_NAME_LIMIT, newDesignFromSelectionBodyKeys } from "@/lib/newDesignFromSelection";
 import { useLanguage } from "@/lib/useLanguage";
@@ -68,6 +69,7 @@ export function NewDesignFromSelectionDialog({
     : `${tPlural(displayedCount, bodyKeys.one, bodyKeys.many)} ${t(bodyKeys.effect)}`;
 
   useModalDialog(dialogRef, {
+    ownEscapeInside: true,
     onEscape: () => {
       if (!busy) onCancel();
     },
@@ -95,6 +97,12 @@ export function NewDesignFromSelectionDialog({
       }}
       onKeyDown={(event) => {
         event.stopPropagation();
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+          event.preventDefault();
+          event.nativeEvent.stopPropagation();
+          markEscapeHandled(event.nativeEvent);
+          if (!busy) onCancel();
+        }
       }}
     >
       <form
