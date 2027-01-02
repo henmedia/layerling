@@ -180,7 +180,7 @@ function repairLeafMeshShape(shape: WorkplaneShape): { shape: WorkplaneShape; cl
 
 /**
  * Repairs small holes in a top-level shape:
- * - For a multicolor bundle (`shape.multicolor && shape.groupedShapes?.length`), repairs only the
+ * - For a part bundle (multicolor or `groupOperation === "bundle"`), repairs only the
  *   open child(ren) in place so group structure and every child's colour stay intact.
  * - For a regular mesh or boolean group whose own mesh is open, repairs the leaf mesh directly.
  */
@@ -296,7 +296,7 @@ export function applyPrintCheckHoleRepair(
       uncloseableNames.push(name);
       continue;
     }
-    // For multicolor bundles (including nested bundles), confirm no remaining open children were left uncloseable.
+    // For part bundles (including nested bundles), confirm no remaining open children were left uncloseable.
     const hasOpenMeshInShape = (candidate: WorkplaneShape): boolean => (
       isPartBundle(candidate)
         ? candidate.groupedShapes!.some(hasOpenMeshInShape)
