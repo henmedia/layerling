@@ -54,7 +54,33 @@
     "title": "Ściągawka skrótów i myszy",
     "subtitle": "Najważniejsze skróty klawiszowe, gesty kółka myszy i klawisze szkicu na jednej dwustronnej kartce.",
     "badge": "Karta na biurko",
-    "mouseTitle": "Mysz, kółko i pola liczbowe"
+    "mouseTitle": "Mysz, kółko i pola liczbowe",
+    "mouseRows": [
+      [
+        "Przeciąganie + Shift",
+        "Ruch wzdłuż jednej osi · Skalowanie proporcjonalne · Obrót co 11,25° / 45°"
+      ],
+      [
+        "Przeciąganie + Alt",
+        "Przeciągnij kopię · Skaluj od środka · Wstrzymaj przyciąganie"
+      ],
+      [
+        "J + Przeciąganie / Strzałki",
+        "Przesuwaj wzdłuż własnych obróconych osi kształtu"
+      ],
+      [
+        "Kółko w polu liczbowym",
+        "Zmiana o krok pola (Shift większy · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Wzory w polu liczbowym",
+        "Wpisz działania jak (40+2)/2, procenty jak 50% lub jednostki jak 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skaluj wszystkie osie proporcjonalnie / powiększaj od środka"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Poradnik druku 3D i luzów",
@@ -66,7 +92,34 @@
     "colRange": "Zakres / zasada",
     "colTip": "Uwagi",
     "rulesTitle": "Praktyczne zasady druku FDM",
-    "checksTitle": "Wbudowane narzędzia kontroli"
+    "checksTitle": "Wbudowane narzędzia kontroli",
+    "clearanceTips": {
+      "thread": "Luz XY między gwintem zewnętrznym i wewnętrznym. 0,25 mm dla ciasnego pasowania, 0,5 mm na starszych drukarkach.",
+      "hinge": "Luz wokół trzpienia w zawiasach drukowanych w całości. 0,4 mm działa na większości drukarek FDM.",
+      "bearing": "Luz promieniowy między pierścieniami drukowanego łożyska. Zwiększ lekko, jeśli się sklejają.",
+      "dovetail": "Dodawany z każdej strony po zmianie na Otwór, aby przeciwelement swobodnie się wsuwał.",
+      "gridfinity": "Standardowy luz 0,25 mm na siatce 42 mm; domyślna ścianka 0,95 mm.",
+      "magnet": "Dodaje 0,2 mm głębokości i 1 mm wgłębienia na klej; dopasuj luz do wcisku lub klejenia.",
+      "overhang": "Ścianki bardziej nachylone niż ten kąt są podświetlane w Kontroli druku."
+    },
+    "rules": [
+      [
+        "Otwory poziome: łezka",
+        "Okrągły otwór poziomy opada u góry. Użyj kształtu Łezka (daszek 45°) bez podpór."
+      ],
+      [
+        "Połóż płasko i na stole",
+        "Naciśnij D, aby opuścić część na stół, lub użyj Połóż na ściance."
+      ],
+      [
+        "Części pochylone: żebro wsporcze",
+        "Przy 45° cienkie żebro stabilizuje wydruk bez pełnych podpór."
+      ],
+      [
+        "Sprawdź przed cięciem",
+        "Użyj Sprawdź luz, Kontrola druku oraz Analiza druku warstwa po warstwie."
+      ]
+    ]
   },
   "sketch": {
     "title": "Szybki przewodnik trybu szkicu",
@@ -78,7 +131,25 @@
     "colTool": "Narzędzie",
     "colDesc": "Działanie",
     "colKeys": "Klawisze",
-    "colAction": "Czynność"
+    "colAction": "Czynność",
+    "workflow": [
+      [
+        "1. Rozpocznij szkic",
+        "Wybierz Wyciągnij, Obrót lub Przeciągnięcie albo kliknij Szkic ze ścianki."
+      ],
+      [
+        "2. Rysuj i dopracuj",
+        "Linia, Łuk, Krzywa Béziera, Gładka krzywa lub gotowe kształty. Linia pomocnicza (6) i od środka (7)."
+      ],
+      [
+        "3. Obrysuj lub wczytaj SVG",
+        "Dodaj obraz podkładowy w skali lub Zaimportuj SVG 1:1."
+      ],
+      [
+        "4. Zbuduj i edytuj zawsze",
+        "Zakończ szkic tworzy bryłę 3D. Kliknij bryłę dwukrotnie, aby wrócić do szkicu."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Szybki start i przewodnik szkolny",
@@ -88,7 +159,51 @@
     "classroomTitle": "Warto wiedzieć w szkole i na start",
     "keysTitle": "12 najważniejszych skrótów",
     "colKeys": "Klawisze",
-    "colAction": "Czynność"
+    "colAction": "Czynność",
+    "steps": [
+      [
+        "1. Umieść kształt bazowy",
+        "Przeciągnij Prostopadłościan lub Walec na stół i wpisz dokładne milimetry."
+      ],
+      [
+        "2. Wytnij otwór",
+        "Dodaj drugi kształt, naciśnij H (Otwór) i ustaw go w docelowym miejscu."
+      ],
+      [
+        "3. Wyrównaj dokładnie",
+        "Zaznacz oba kształty, naciśnij L (Wyrównaj) i kliknij środkowe punkty."
+      ],
+      [
+        "4. Zgrupuj w jedną bryłę",
+        "Naciśnij Ctrl+G (Grupuj), aby wyciąć otwór. Dwuklik pozwala wrócić do edycji."
+      ],
+      [
+        "5. Zaokrąglij lub dodaj tekst",
+        "Naciśnij B (Zaokrąglenie) lub Shift+B (Faza) albo dodaj Tekst z biblioteki."
+      ],
+      [
+        "6. Eksportuj do druku 3D",
+        "Naciśnij Ctrl+E, wybierz STL lub 3MF i otwórz plik w slicerze."
+      ]
+    ],
+    "classroom": [
+      [
+        "Bez konta, działa offline",
+        "Projekty zostają w przeglądarce lub jako pliki .lyl — nic nie trafia do chmury."
+      ],
+      [
+        "Tryb prosty dla uczniów",
+        "W Ustawienia → Wygląd: krótsza lista kształtów, większe przyciski i czysta strona startowa."
+      ],
+      [
+        "Kalkulator w każdym polu",
+        "Wpisz (40+2)/2, 50% lub 5/8 in. Ctrl+Z cofa w każdej chwili, a Historia pokazuje kroki."
+      ],
+      [
+        "Wbudowane zabezpieczenia",
+        "Automatyczne kopie w tle oraz Kontrola druku przed eksportem."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normy i wymiary osprzętu",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Wycięcie S × W (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Systemy modułowe (Gridfinity i NEMA-17)"
+    "systemsTitle": "Systemy modułowe (Gridfinity i NEMA-17)",
+    "systemsRows": [
+      [
+        "Siatka bazowa Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Luz 0,25 mm · ścianka 0,95 mm · dno 1,2 mm"
+      ],
+      [
+        "Magnesy Gridfinity",
+        "Ø 6 × 2 mm (13 mm od rogu)",
+        "Opcjonalne gniazda na magnesy"
+      ],
+      [
+        "Kołnierz NEMA-17",
+        "42,3 × 42,3 mm · rozstaw 31 mm (M3)",
+        "Centrowanie Ø 22 mm · wał Ø 5 mm · długości 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

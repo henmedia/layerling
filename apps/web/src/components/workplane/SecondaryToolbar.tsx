@@ -50,7 +50,7 @@ import { isNavlibViewCommand, NAVLIB_SET_EDITOR, NAVLIB_SET_SKETCH, navlibViewCo
 import { offerSpaceMouseDriverCommands, onSpaceMouseDriverCommand } from "@/lib/spaceMouseConnection";
 import { customShapeCommands } from "@/lib/customShapeCommands";
 import { COMMAND_KEYWORDS, COMMAND_SHORTCUTS, SHAPE_KEYWORDS } from "@/lib/commandKeywords";
-import { guideHref, logosHref } from "@/lib/guideLinks";
+import { guideHref, logosHref, pdfsHref } from "@/lib/guideLinks";
 import { runViewStep, SELECTION_STEP_COMMANDS, VIEW_STEP_COMMANDS } from "@/lib/stepCommands";
 import type { SelectionStep, StepCommand } from "@/lib/stepCommands";
 import { readCustomShortcuts, runCustomShortcutKey, setCustomShortcutCommandSource } from "@/lib/customShortcuts";
@@ -1617,6 +1617,7 @@ export const SecondaryToolbar = memo(function SecondaryToolbar({
       plain("view-bar-guide", t("camera.controls"), helpGroup, true, () => window.open(guideHref(getLanguage(), undefined, "cameraBar"), "_blank", "noopener"), { icon: PanelLeft }),
       ...(onWhatsNew ? [plain("whats-new", t("whatsNew.footerLink"), helpGroup, true, onWhatsNew, { icon: Sparkles })] : []),
       plain("interactive-help", t("interactiveHelp.title"), helpGroup, true, onInteractiveHelp, { icon: CircleHelp, active: interactiveHelpActive }),
+      plain("pdfs", t("dashboard.pdfsLink"), helpGroup, true, () => window.open(pdfsHref(getLanguage()), "_blank", "noopener"), { icon: FileText }),
       plain("logos", t("dashboard.logosLink"), helpGroup, true, () => window.open(logosHref(getLanguage()), "_blank", "noopener"), { icon: Download }),
     ];
     // Preview and presentation, in the 3D view and in an open sketch (Discussions #2858, #2954).

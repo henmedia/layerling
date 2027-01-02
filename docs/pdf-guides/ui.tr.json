@@ -54,7 +54,33 @@
     "title": "Kısayol ve Fare Özeti",
     "subtitle": "Temel klavye kısayolları, fare tekerleği ipuçları ve eskiz tuşları tek arkalı önlü sayfada.",
     "badge": "Masa kartı",
-    "mouseTitle": "Fare, tekerlek ve sayı alanları"
+    "mouseTitle": "Fare, tekerlek ve sayı alanları",
+    "mouseRows": [
+      [
+        "Sürükle + Shift",
+        "Tek eksende taşı · Orantılı boyutlandır · 11,25° / 45° adımlarla döndür"
+      ],
+      [
+        "Sürükle + Alt",
+        "Kopya sürükle · Merkezden boyutlandır · Yakalamayı geçici duraklat"
+      ],
+      [
+        "J + Sürükle / Oklar",
+        "Izgara yerine şeklin kendi eğik eksenlerinde taşı"
+      ],
+      [
+        "Sayı alanında tekerlek",
+        "Alan adımı kadar değiştir (Shift daha büyük · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Her alanda formüller",
+        "(40+2)/2 gibi işlemler, 50% gibi yüzdeler veya 5/8 in gibi birimler yaz"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Üç ekseni orantılı ölçekle / merkezden büyüt"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3B Baskı ve Boşluk Kılavuzu",
@@ -66,7 +92,34 @@
     "colRange": "Aralık / kural",
     "colTip": "Ne zaman ayarla",
     "rulesTitle": "FDM baskı için pratik kurallar",
-    "checksTitle": "Yerleşik baskı kontrol araçları"
+    "checksTitle": "Yerleşik baskı kontrol araçları",
+    "clearanceTips": {
+      "thread": "Erkek ve dişi vida arası XY boşluğu. Sıkı oturuş için 0,25 mm, eski yazıcılarda 0,5 mm.",
+      "hinge": "Tek parça basılan menteşe pimi etrafındaki boşluk. 0,4 mm çoğu FDM yazıcıda rahat açılır.",
+      "bearing": "Basılı rulman halkaları arasındaki radyal boşluk. Halkalar yapışırsa biraz artırın.",
+      "dovetail": "Delik yapıldığında her kenara eklenir, böylece karşılık parçası rahat geçer.",
+      "gridfinity": "42 mm ızgarada standart 0,25 mm boşluk; varsayılan duvar 0,95 mm.",
+      "magnet": "0,2 mm ek derinlik ve 1 mm yapıştırıcı yuvası ekler; geçme tipine göre ayarlayın.",
+      "overhang": "Bu açıdan dik yüzeyler Baskı Kontrolü’nde vurgulanır."
+    },
+    "rules": [
+      [
+        "Yatay delikler: damla delik",
+        "Yuvarlak yatay delik üstte sarkar. Desteksiz baskı için Damla delik (45° tepe) kullanın."
+      ],
+      [
+        "Yüzeye yatır & tablaya indir",
+        "Havada kalan parçaları D ile indirin veya Yüzeye yatır ile en geniş yüzeyi alta alın."
+      ],
+      [
+        "Eğik parçalar: destek kaburgası",
+        "45° baskıda tam destek yerine ince kırılabilir Destek kaburgası çoğu zaman yeterlidir."
+      ],
+      [
+        "Dilimlemeden önce kontrol et",
+        "Boşluk kontrolü, Baskı kontrolü ve katman katman Baskı analizi araçlarını kullanın."
+      ]
+    ]
   },
   "sketch": {
     "title": "Eskiz Modu Hızlı Kılavuz",
@@ -78,7 +131,25 @@
     "colTool": "Araç",
     "colDesc": "Ne işe yarar",
     "colKeys": "Tuşlar",
-    "colAction": "İşlem"
+    "colAction": "İşlem",
+    "workflow": [
+      [
+        "1. Eskiz başlat",
+        "Ekstrüzyon, Döndürme veya Süpürme seçin ya da düz bir yüzde Yüzeyden eskiz’e tıklayın."
+      ],
+      [
+        "2. Çiz ve düzenle",
+        "Çizgi, Yay, Bézier, Yumuşak eğri veya hazır şekiller. Yardımcı çizgi (6) ve ortadan çizgi (7)."
+      ],
+      [
+        "3. Üzerinden çiz veya SVG al",
+        "Ölçekli şablon görseli yerleştirin veya SVG’yi 1:1 boyutunda içe aktarın."
+      ],
+      [
+        "4. Oluştur ve istediğin zaman düzenle",
+        "Eskizi bitir 3B gövdeyi oluşturur. Gövdeye çift tıklayarak eskizi tekrar açabilirsiniz."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Hızlı Başlangıç ve Sınıf Kılavuzu",
@@ -88,7 +159,51 @@
     "classroomTitle": "Okullar ve yeni başlayanlar için",
     "keysTitle": "İlk 12 başlangıç kısayolu",
     "colKeys": "Tuşlar",
-    "colAction": "İşlem"
+    "colAction": "İşlem",
+    "steps": [
+      [
+        "1. Temel şekil koy",
+        "Kutu veya Silindir’i tablaya sürükleyin ve tam milimetre değerlerini girin."
+      ],
+      [
+        "2. Delik aç",
+        "İkinci bir şekil ekleyin, H ile Delik yapın ve yerine taşıyın."
+      ],
+      [
+        "3. Hassas hizala",
+        "İkisini seçin, L (Hizala) tuşuna basın ve merkez noktalarına tıklayın."
+      ],
+      [
+        "4. Tek gövdede grupla",
+        "Ctrl+G (Grupla) ile deliği kesin. Sonra çift tıklayıp grubu düzenleyebilirsiniz."
+      ],
+      [
+        "5. Kenar yuvarla veya yazı ekle",
+        "B (Yuvarlatma) veya Shift+B (Pah) kullanın ya da kitaplıktan Metin ekleyin."
+      ],
+      [
+        "6. 3B baskı için dışa aktar",
+        "Ctrl+E ile STL veya 3MF seçin ve dilimleyicinizde açın."
+      ]
+    ],
+    "classroom": [
+      [
+        "Hesap yok, çevrimdışı çalışır",
+        "Tasarımlar tarayıcıda veya .lyl dosyasında yerel kalır — buluta hiçbir şey gönderilmez."
+      ],
+      [
+        "Öğrenciler için Basit Mod",
+        "Ayarlar → Görünüm’de kısa şekil listesi, büyük düğmeler ve sade başlangıç sayfası."
+      ],
+      [
+        "Her alanda hesap makinesi",
+        "(40+2)/2, 50% veya 5/8 in yazın. Ctrl+Z her zaman geri alır, Geçmiş eski adımları gösterir."
+      ],
+      [
+        "Yerleşik güvenlik ağı",
+        "Çalışırken otomatik yedekleme ve dışa aktarmadan önce Baskı kontrolü."
+      ]
+    ]
   },
   "hardware": {
     "title": "Standart Parça ve Ölçü Referansı",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Kesim G × Y (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modüler sistemler (Gridfinity ve NEMA-17)"
+    "systemsTitle": "Modüler sistemler (Gridfinity ve NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity temel ızgara",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm boşluk · 0,95 mm duvar · 1,2 mm taban"
+      ],
+      [
+        "Gridfinity mıknatıslar",
+        "Ø 6 × 2 mm (köşeden 13 mm)",
+        "İsteğe bağlı mıknatıs yuvaları"
+      ],
+      [
+        "NEMA-17 flanş",
+        "42,3 × 42,3 mm · 31 mm vida aralığı (M3)",
+        "Ø 22 mm merkezleme · Ø 5 mm mil · boylar 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

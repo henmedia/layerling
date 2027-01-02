@@ -54,7 +54,33 @@
     "title": "Genvägs- & mus-lathund",
     "subtitle": "De viktigaste kortkommandona, mushjulstrick och skissgenvägar på ett dubbelsidigt ark.",
     "badge": "Skrivbordskort",
-    "mouseTitle": "Mus, mushjul & sifferfält"
+    "mouseTitle": "Mus, mushjul & sifferfält",
+    "mouseRows": [
+      [
+        "Dra + Shift",
+        "Flytta längs en axel · Skala proportionerligt · Rotera i steg om 11,25° / 45°"
+      ],
+      [
+        "Dra + Alt",
+        "Dra en kopia · Skala kring mitten · Pausa snäppning"
+      ],
+      [
+        "J + Dra / Piltangenter",
+        "Flytta längs formens egna lutande axlar i stället för rutnätet"
+      ],
+      [
+        "Mushjul i sifferfält",
+        "Stega med fältets steg (Shift grövre · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formler i sifferfält",
+        "Skriv uttryck som (40+2)/2, procent som 50% eller enheter som 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skala alla tre axlar / väx kring mitten"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D-utskrift & spel-guide",
@@ -66,7 +92,34 @@
     "colRange": "Intervall / regel",
     "colTip": "När justera",
     "rulesTitle": "Praktiska regler för FDM-utskrift",
-    "checksTitle": "Inbyggda kontrollverktyg"
+    "checksTitle": "Inbyggda kontrollverktyg",
+    "clearanceTips": {
+      "thread": "XY-spel mellan ytter- och innergänga. 0,25 mm för tajt passning, 0,5 mm på äldre skrivare.",
+      "hinge": "Spel kring pinnen i gångjärn som skrivs ut i ett stycke. 0,4 mm lossnar rent på FDM.",
+      "bearing": "Radiellt spel mellan lagerringar. Öka något om ringarna smälter ihop.",
+      "dovetail": "Läggs till på varje sida som Hål så att motstycket glider lätt.",
+      "gridfinity": "Standardspel 0,25 mm på 42 mm rutnät; väggtjocklek 0,95 mm.",
+      "magnet": "Lägger till 0,2 mm djup och 1 mm limbrunn; justera spelet för presspassning eller lim.",
+      "overhang": "Ytor brantare än denna vinkel markeras i Utskriftskontroll och Överhäng."
+    },
+    "rules": [
+      [
+        "Horisontella hål: dropphål",
+        "Runda horisontella hål sjunker ihop i toppen. Använd Dropphål (45°-tak) utan stöd."
+      ],
+      [
+        "Lägg platt & släpp på plattan",
+        "Tryck D för att släppa svävande delar, eller Lägg platt på yta."
+      ],
+      [
+        "Lutande delar: stödribba",
+        "Vid 45° räcker ofta en tunn bortbrytbar stödribba utan fulla stöd."
+      ],
+      [
+        "Kontrollera före slicing",
+        "Kör Kontrollera spel, Utskriftskontroll och Utskriftsanalys lager för lager."
+      ]
+    ]
   },
   "sketch": {
     "title": "Snabbguide för skissläge",
@@ -78,7 +131,25 @@
     "colTool": "Verktyg",
     "colDesc": "Vad den gör",
     "colKeys": "Tangenter",
-    "colAction": "Åtgärd"
+    "colAction": "Åtgärd",
+    "workflow": [
+      [
+        "1. Starta en skiss",
+        "Välj Extrudera, Rotera eller Svep, eller klicka Skiss från yta på en plan yta."
+      ],
+      [
+        "2. Rita & finjustera",
+        "Linje, Båge, Bézier-kurva, Mjuk kurva eller skissformer. Hjälplinje (6) och från mitten (7)."
+      ],
+      [
+        "3. Kalkera eller importera SVG",
+        "Lägg in en skalad referensbild eller Importera SVG i skala 1:1."
+      ],
+      [
+        "4. Bygg & ändra när som helst",
+        "Avsluta skiss skapar 3D-kroppen. Dubbelklicka på kroppen för att öppna skissen igen."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Snabbstart & klassrumsguide",
@@ -88,7 +159,51 @@
     "classroomTitle": "Bra att veta för skola & nybörjare",
     "keysTitle": "De 12 viktigaste startgenvägarna",
     "colKeys": "Tangenter",
-    "colAction": "Åtgärd"
+    "colAction": "Åtgärd",
+    "steps": [
+      [
+        "1. Placera en grundform",
+        "Dra in en Låda eller Cylinder på plattan och ange exakta millimeter."
+      ],
+      [
+        "2. Gör ett hål",
+        "Lägg till en form, tryck H (Hål) och placera den där öppningen ska vara."
+      ],
+      [
+        "3. Rikta in exakt",
+        "Markera båda, tryck L (Rikta in) och klicka på mittpunkterna."
+      ],
+      [
+        "4. Gruppera till en kropp",
+        "Tryck Ctrl+G (Gruppera) så skärs hålet ut. Dubbelklicka för att ändra senare."
+      ],
+      [
+        "5. Runda kanter eller lägg till text",
+        "Tryck B (Avrundning) eller Shift+B (Fas), eller lägg till Text."
+      ],
+      [
+        "6. Exportera för 3D-utskrift",
+        "Tryck Ctrl+E, välj STL eller 3MF och öppna i din slicer."
+      ]
+    ],
+    "classroom": [
+      [
+        "Inget konto, fungerar offline",
+        "Designer sparas lokalt i webbläsaren eller som .lyl-fil — inget laddas upp i molnet."
+      ],
+      [
+        "Enkelt läge för yngre elever",
+        "Under Inställningar → Utseende: kortare formlista, större knappar och ren startsida."
+      ],
+      [
+        "Miniräknare i varje fält",
+        "Skriv (40+2)/2, 50% eller 5/8 in. Ctrl+Z ångrar alltid och Historik visar tidigare steg."
+      ],
+      [
+        "Inbyggda skyddsnät",
+        "Automatiska säkerhetskopior och Utskriftskontroll innan du exporterar."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normdelar & måttreferens",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Urtag B × H (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modulära rutnät (Gridfinity & NEMA-17)"
+    "systemsTitle": "Modulära rutnät (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity-basrutnät",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm spel · 0,95 mm vägg · 1,2 mm botten"
+      ],
+      [
+        "Gridfinity-magneter",
+        "Ø 6 × 2 mm (13 mm från hörn)",
+        "Valfria magnethål i basplattor och lådor"
+      ],
+      [
+        "NEMA-17-fläns",
+        "42,3 × 42,3 mm · 31 mm hålbild (M3)",
+        "Ø 22 mm styrning · Ø 5 mm axel · längder 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

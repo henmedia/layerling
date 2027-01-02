@@ -54,7 +54,33 @@
     "title": "Folha rápida de atalhos e rato",
     "subtitle": "Os atalhos essenciais, truques da roda do rato e teclas de esboço numa folha frente e verso.",
     "badge": "Cartão de secretária",
-    "mouseTitle": "Rato, roda e campos numéricos"
+    "mouseTitle": "Rato, roda e campos numéricos",
+    "mouseRows": [
+      [
+        "Arrastar + Shift",
+        "Mover num eixo (X ou Y) · Redimensionar em proporção · Rodar em 11,25° / 45°"
+      ],
+      [
+        "Arrastar + Alt",
+        "Arrastar cópia · Redimensionar a partir do centro · Pausar o encaixe"
+      ],
+      [
+        "J + Arrastar / Setas",
+        "Mover ao longo dos eixos próprios da forma inclinada"
+      ],
+      [
+        "Roda no campo numérico",
+        "Passo do campo (Shift maior · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Fórmulas em cada campo",
+        "Escreva cálculos como (40+2)/2, percentagens como 50% ou unidades como 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Escalar os três eixos / crescer a partir do centro"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Guia de impressão 3D e folgas",
@@ -66,7 +92,34 @@
     "colRange": "Intervalo / regra",
     "colTip": "Quando ajustar",
     "rulesTitle": "Regras práticas para impressão FDM",
-    "checksTitle": "Ferramentas de verificação"
+    "checksTitle": "Ferramentas de verificação",
+    "clearanceTips": {
+      "thread": "Folga XY entre rosca macho e fêmea. 0,25 mm para ajuste justo, 0,5 mm em impressoras mais antigas.",
+      "hinge": "Folga em volta do pino em dobradiças impressas numa peça. 0,4 mm solta bem em FDM.",
+      "bearing": "Folga radial entre anéis do rolamento impresso. Aumente ligeiramente se colarem.",
+      "dovetail": "Adicionada em cada lado ao passar para Orifício para o encaixe deslizar bem.",
+      "gridfinity": "Folga padrão de 0,25 mm na grelha de 42 mm; parede predefinida de 0,95 mm.",
+      "magnet": "Adiciona 0,2 mm de profundidade e 1 mm de poço de cola; ajuste a folga conforme o encaixe.",
+      "overhang": "Faces mais inclinadas que este ângulo são assinaladas na Verificação de impressão."
+    },
+    "rules": [
+      [
+        "Furos horizontais: gota",
+        "Um furo redondo horizontal cede no topo. Use o furo em Gota (teto a 45°) sem suportes."
+      ],
+      [
+        "Assentar plano e na base",
+        "Prima D para pousar peças suspensas ou use Assentar numa face."
+      ],
+      [
+        "Peças inclinadas: nervura de apoio",
+        "A 45°, uma fina nervura destacável estabiliza a peça sem suportes completos."
+      ],
+      [
+        "Verifique antes de fatiar",
+        "Use Verificar folga, Verificar impressão e Análise de impressão camada a camada."
+      ]
+    ]
   },
   "sketch": {
     "title": "Guia rápido do modo esboço",
@@ -78,7 +131,25 @@
     "colTool": "Ferramenta",
     "colDesc": "O que faz",
     "colKeys": "Teclas",
-    "colAction": "Ação"
+    "colAction": "Ação",
+    "workflow": [
+      [
+        "1. Iniciar um esboço",
+        "Escolha Extrudir, Revolução ou Varrimento, ou clique em Esboço a partir de face."
+      ],
+      [
+        "2. Desenhar e refinar",
+        "Linha, Arco, Curva Bézier, Curva suave ou formas. Linha auxiliar (6) e a partir do centro (7)."
+      ],
+      [
+        "3. Decalcar ou importar SVG",
+        "Adicione uma imagem modelo calibrada ou importe SVG à escala 1:1."
+      ],
+      [
+        "4. Criar e editar sempre",
+        "Concluir esboço cria o sólido 3D. Duplo clique no corpo para reeditar o esboço."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Início rápido e sala de aula",
@@ -88,7 +159,51 @@
     "classroomTitle": "Útil para escolas e principiantes",
     "keysTitle": "Os 12 atalhos essenciais",
     "colKeys": "Teclas",
-    "colAction": "Ação"
+    "colAction": "Ação",
+    "steps": [
+      [
+        "1. Colocar uma forma",
+        "Arraste uma Caixa ou Cilindro para a base e digite os milímetros exatos."
+      ],
+      [
+        "2. Criar um orifício",
+        "Adicione outra forma, prima H (Orifício) e posicione onde quer cortar."
+      ],
+      [
+        "3. Alinhar com precisão",
+        "Selecione ambas, prima L (Alinhar) e clique nos pontos centrais."
+      ],
+      [
+        "4. Agrupar num sólido",
+        "Prima Ctrl+G (Agrupar) para cortar o orifício. Duplo clique para editar depois."
+      ],
+      [
+        "5. Arredondar ou juntar texto",
+        "Prima B (Boleado) ou Shift+B (Chanfro), ou adicione Texto da biblioteca."
+      ],
+      [
+        "6. Exportar para impressão 3D",
+        "Prima Ctrl+E, escolha STL ou 3MF e abra no seu slicer."
+      ]
+    ],
+    "classroom": [
+      [
+        "Sem conta, funciona offline",
+        "Os projetos ficam no navegador ou em ficheiro .lyl — nada é enviado para a nuvem."
+      ],
+      [
+        "Modo simples para alunos",
+        "Em Definições → Aspeto: lista curta de formas, botões grandes e página inicial limpa."
+      ],
+      [
+        "Calculadora em cada campo",
+        "Escreva (40+2)/2, 50% ou 5/8 in. Ctrl+Z anula sempre e Histórico mostra passos anteriores."
+      ],
+      [
+        "Segurança integrada",
+        "Cópias automáticas enquanto trabalha e Verificação de impressão antes de exportar."
+      ]
+    ]
   },
   "hardware": {
     "title": "Referência de ferragens e normas",
@@ -112,6 +227,23 @@
     "colPort": "Porta",
     "colPortSize": "Recorte L × A (mm)",
     "colPortProfile": "Perfil",
-    "systemsTitle": "Sistemas modulares (Gridfinity e NEMA-17)"
+    "systemsTitle": "Sistemas modulares (Gridfinity e NEMA-17)",
+    "systemsRows": [
+      [
+        "Grelha base Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Folga 0,25 mm · parede 0,95 mm · fundo 1,2 mm"
+      ],
+      [
+        "Ímanes Gridfinity",
+        "Ø 6 × 2 mm (13 mm do canto)",
+        "Alojamentos opcionais para ímanes"
+      ],
+      [
+        "Flange NEMA-17",
+        "42,3 × 42,3 mm · furos a 31 mm (M3)",
+        "Piloto Ø 22 mm · veio Ø 5 mm · comprimentos 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

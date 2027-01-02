@@ -54,7 +54,33 @@
     "title": "Gyorsbillentyű- és egérpuska",
     "subtitle": "A legfontosabb gyorsbillentyűk, görgőtrükkök és vázlatbillentyűk egy kétoldalas lapon.",
     "badge": "Asztali kártya",
-    "mouseTitle": "Egér, görgő és számmezők"
+    "mouseTitle": "Egér, görgő és számmezők",
+    "mouseRows": [
+      [
+        "Húzás + Shift",
+        "Mozgatás egy tengely mentén · Arányos méretezés · Forgatás 11,25° / 45° lépésben"
+      ],
+      [
+        "Húzás + Alt",
+        "Másolat húzása · Méretezés középpontból · Illesztés szüneteltetése"
+      ],
+      [
+        "J + Húzás / Nyilak",
+        "Mozgatás az alakzat saját elforgatott tengelyei mentén"
+      ],
+      [
+        "Görgő számmezőben",
+        "Léptetés a mező lépésközével (Shift nagyobb · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Képletek minden mezőben",
+        "Írj műveleteket pl. (40+2)/2, százalékot pl. 50% vagy mértékegységet pl. 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Mindhárom tengely arányos skálázása / növelés középről"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D nyomtatás és illesztések",
@@ -66,7 +92,34 @@
     "colRange": "Tartomány / szabály",
     "colTip": "Mikor állítsd",
     "rulesTitle": "Gyakorlati FDM nyomtatási szabályok",
-    "checksTitle": "Beépített ellenőrző eszközök"
+    "checksTitle": "Beépített ellenőrző eszközök",
+    "clearanceTips": {
+      "thread": "XY hézag külső és belső menet között. 0,25 mm szoros illesztéshez, 0,5 mm régebbi nyomtatókhoz.",
+      "hinge": "Hézag a csap körül egyben nyomtatott zsanéroknál. 0,4 mm a legtöbb FDM nyomtatón szépen elválik.",
+      "bearing": "Sugárirányú hézag a nyomtatott csapágy gyűrűi között. Növeld kissé, ha összeragadnak.",
+      "dovetail": "Kivágás módban minden oldalhoz hozzáadódik, hogy a párja könnyen becsússzon.",
+      "gridfinity": "Alap 0,25 mm hézag a 42 mm-es rácson; alap falvastagság 0,95 mm.",
+      "magnet": "0,2 mm extra mélységet és 1 mm ragasztóüreget ad; igazítsd a hézagot igény szerint.",
+      "overhang": "Ennél meredekebb felületeket jelöl ki a Nyomtatás ellenőrzése."
+    },
+    "rules": [
+      [
+        "Vízszintes furatok: csepp alak",
+        "A kerek vízszintes furat teteje belóg. Használj Csepp furatot (45°-os csúcs) támasz nélkül."
+      ],
+      [
+        "Lapjára fektetés & tárgyasztalra ejtés",
+        "A D billentyű leteszi a lebegő elemeket, a Felületre fektetés pedig a legnagyobb síkot teszi alulra."
+      ],
+      [
+        "Döntött alkatrészek: támaszborda",
+        "45°-nál sokszor elég egy vékony letörhető támaszborda teljes támasz helyett."
+      ],
+      [
+        "Ellenőrzés szeletelés előtt",
+        "Használd a Hézag ellenőrzése, Nyomtatás ellenőrzése és Nyomtatáselemzés eszközöket."
+      ]
+    ]
   },
   "sketch": {
     "title": "Vázlat mód gyorsútmutató",
@@ -78,7 +131,25 @@
     "colTool": "Eszköz",
     "colDesc": "Mire való",
     "colKeys": "Billentyűk",
-    "colAction": "Művelet"
+    "colAction": "Művelet",
+    "workflow": [
+      [
+        "1. Vázlat indítása",
+        "Válaszd a Kihúzás, Forgatás vagy Pálya mentén eszközt, vagy kattints a Vázlat felületről gombra."
+      ],
+      [
+        "2. Rajzolás és finomítás",
+        "Vonal, Ív, Bézier-görbe, Lágy görbe vagy kész formák. Segédvonal (6) és középről (7)."
+      ],
+      [
+        "3. Átrajzolás vagy SVG",
+        "Helyezz alá méretarányos mintaképet vagy importálj SVG-t 1:1 méretben."
+      ],
+      [
+        "4. Létrehozás és módosítás",
+        "A Vázlat befejezése létrehozza a 3D testet. Dupla kattintással bármikor újra szerkeszthető."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Gyors kezdés és iskolai útmutató",
@@ -88,7 +159,51 @@
     "classroomTitle": "Hasznos iskoláknak és kezdőknek",
     "keysTitle": "A 12 legfontosabb gyorsbillentyű",
     "colKeys": "Billentyűk",
-    "colAction": "Művelet"
+    "colAction": "Művelet",
+    "steps": [
+      [
+        "1. Alapforma elhelyezése",
+        "Húzz egy Téglatestet vagy Hengert az asztalra, és írd be a pontos millimétereket."
+      ],
+      [
+        "2. Kivágás készítése",
+        "Adj hozzá egy másik formát, nyomd meg a H gombot (Kivágás), és mozgasd a helyére."
+      ],
+      [
+        "3. Pontos igazítás",
+        "Jelöld ki mindkettőt, nyomd meg az L gombot (Igazítás), és kattints a középső pontokra."
+      ],
+      [
+        "4. Csoportosítás egy testté",
+        "Nyomd meg a Ctrl+G (Csoportosítás) kombinációt. Dupla kattintással később módosítható."
+      ],
+      [
+        "5. Lekerekítés vagy szöveg",
+        "Nyomj B (Lekerekítés) vagy Shift+B (Letörés) billentyűt, vagy adj hozzá Szöveget."
+      ],
+      [
+        "6. Exportálás 3D nyomtatáshoz",
+        "Nyomd meg a Ctrl+E gombot, válassz STL vagy 3MF formátumot, és nyisd meg a szeletelőben."
+      ]
+    ],
+    "classroom": [
+      [
+        "Fiók nélkül, offline is működik",
+        "A tervek helyben maradnak a böngészőben vagy .lyl fájlban — semmi nem megy felhőbe."
+      ],
+      [
+        "Egyszerű mód diákoknak",
+        "Beállítások → Megjelenés: rövidebb formalista, nagyobb gombok és tiszta kezdőlap."
+      ],
+      [
+        "Számológép minden mezőben",
+        "Írj (40+2)/2, 50% vagy 5/8 in értéket. Ctrl+Z bármikor visszavon, az Előzmények pedig visszaléptet."
+      ],
+      [
+        "Beépített biztonság",
+        "Automatikus mentések munka közben és Nyomtatás ellenőrzése export előtt."
+      ]
+    ]
   },
   "hardware": {
     "title": "Kötőelem- és szabványtáblázat",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Kivágás Sz × M (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Moduláris rendszerek (Gridfinity és NEMA-17)"
+    "systemsTitle": "Moduláris rendszerek (Gridfinity és NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity alaprács",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm hézag · 0,95 mm fal · 1,2 mm alj"
+      ],
+      [
+        "Gridfinity mágnesek",
+        "Ø 6 × 2 mm (13 mm saroktól)",
+        "Opcionális mágnesfuratok"
+      ],
+      [
+        "NEMA-17 perem",
+        "42,3 × 42,3 mm · 31 mm furattáv (M3)",
+        "Ø 22 mm központosító · Ø 5 mm tengely · hossz 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

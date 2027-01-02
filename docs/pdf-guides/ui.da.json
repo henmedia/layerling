@@ -54,7 +54,33 @@
     "title": "Genvejs- & muse-oversigt",
     "subtitle": "De vigtigste tastaturgenveje, musehjulstricks og skitsegenveje på ét dobbeltsidet ark.",
     "badge": "Skrivebordskort",
-    "mouseTitle": "Mus, musehjul & talfelter"
+    "mouseTitle": "Mus, musehjul & talfelter",
+    "mouseRows": [
+      [
+        "Træk + Shift",
+        "Flyt langs én akse · Skalér proportionalt · Rotér i trin på 11,25° / 45°"
+      ],
+      [
+        "Træk + Alt",
+        "Træk en kopi · Skalér om midten · Sæt fastgørelse på pause"
+      ],
+      [
+        "J + Træk / Pile",
+        "Flyt langs formens egne drejede akser i stedet for gitteret"
+      ],
+      [
+        "Musehjul i talfelt",
+        "Ændr med feltets trin (Shift grovere · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formler i talfelt",
+        "Skriv regnestykker som (40+2)/2, procenter som 50% eller enheder som 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skalér alle tre akser / voks om midten"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D-print & spillerumsguide",
@@ -66,7 +92,34 @@
     "colRange": "Område / regel",
     "colTip": "Hvornår justere",
     "rulesTitle": "Praktiske regler til FDM-print",
-    "checksTitle": "Indbyggede kontrolværktøjer"
+    "checksTitle": "Indbyggede kontrolværktøjer",
+    "clearanceTips": {
+      "thread": "XY-spillerum mellem udvendigt og indvendigt gevind. 0,25 mm stramt, 0,5 mm på ældre printere.",
+      "hinge": "Spillerum om stiften i hængsler printet i ét stykke. 0,4 mm løsner rent på FDM.",
+      "bearing": "Radialt spillerum mellem lejeringe. Øg let, hvis ringene smelter sammen.",
+      "dovetail": "Tillægges på alle sider som Hul, så modstykket glider let.",
+      "gridfinity": "Standard 0,25 mm spillerum på 42 mm gitter; væg starter ved 0,95 mm.",
+      "magnet": "Tilføjer 0,2 mm dybde og 1 mm limbrønd; justér spillerum efter pasform.",
+      "overhang": "Flader stejlere end denne vinkel markeres i Printkontrol og Udhæng."
+    },
+    "rules": [
+      [
+        "Vandrette huller: dråbehul",
+        "Runde vandrette huller hænger i toppen. Brug Dråbehul (45°-tag) uden støtte."
+      ],
+      [
+        "Læg fladt & på pladen",
+        "Tryk D for at sænke svævende emner, eller brug Læg fladt på flade."
+      ],
+      [
+        "Skrå emner: støtteribbe",
+        "Ved 45° rækker en tynd afbrækkelig støtteribbe ofte uden fuld støtte."
+      ],
+      [
+        "Tjek før slicing",
+        "Brug Tjek spillerum, Printkontrol og Printanalyse lag for lag."
+      ]
+    ]
   },
   "sketch": {
     "title": "Hurtigguide til skitsetilstand",
@@ -78,7 +131,25 @@
     "colTool": "Værktøj",
     "colDesc": "Hvad det gør",
     "colKeys": "Taster",
-    "colAction": "Handling"
+    "colAction": "Handling",
+    "workflow": [
+      [
+        "1. Start en skitse",
+        "Vælg Ekstrudér, Rotér eller Fej, eller klik Skitse fra flade på en plan flade."
+      ],
+      [
+        "2. Tegn & tilpas",
+        "Linje, Bue, Bézier-kurve, Blød kurve eller skitseformer. Hjælpelinje (6) og fra midten (7)."
+      ],
+      [
+        "3. Tegn efter eller SVG",
+        "Indsæt et skaleret referencebillede eller Importér SVG i 1:1."
+      ],
+      [
+        "4. Byg & redigér altid",
+        "Afslut skitse laver 3D-emnet. Dobbeltklik på emnet for at ændre skitsen senere."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Hurtigstart & klasseværelsesguide",
@@ -88,7 +159,51 @@
     "classroomTitle": "Godt at vide for skoler & begyndere",
     "keysTitle": "De 12 vigtigste startgenveje",
     "colKeys": "Taster",
-    "colAction": "Handling"
+    "colAction": "Handling",
+    "steps": [
+      [
+        "1. Sæt en grundform",
+        "Træk en Kasse eller Cylinder ind på pladen og indtast nøjagtige millimeter."
+      ],
+      [
+        "2. Lav et hul",
+        "Tilføj en form, tryk H (Hul) og placer den, hvor åbningen skal være."
+      ],
+      [
+        "3. Justér præcist",
+        "Markér begge, tryk L (Justér) og klik på midterpunkterne."
+      ],
+      [
+        "4. Gruppér til ét emne",
+        "Tryk Ctrl+G (Gruppér) for at skære hullet. Dobbeltklik for at redigere senere."
+      ],
+      [
+        "5. Rund kanter eller tilføj tekst",
+        "Tryk B (Afrunding) eller Shift+B (Fas), eller tilføj Tekst."
+      ],
+      [
+        "6. Eksportér til 3D-print",
+        "Tryk Ctrl+E, vælg STL eller 3MF og åbn filen i din slicer."
+      ]
+    ],
+    "classroom": [
+      [
+        "Ingen konto, virker offline",
+        "Designs gemmes lokalt i browseren eller som .lyl-fil — intet sendes til skyen."
+      ],
+      [
+        "Enkel tilstand til elever",
+        "Under Indstillinger → Udseende: kortere formliste, større knapper og ren startside."
+      ],
+      [
+        "Lommeregner i hvert felt",
+        "Skriv (40+2)/2, 50% eller 5/8 in. Ctrl+Z fortryder altid og Historik viser tidligere trin."
+      ],
+      [
+        "Indbygget sikkerhed",
+        "Automatiske sikkerhedskopier og Printkontrol inden eksport."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normdele & målreference",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Udskæring B × H (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modulære systemer (Gridfinity & NEMA-17)"
+    "systemsTitle": "Modulære systemer (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity-grundgitter",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm spillerum · 0,95 mm væg · 1,2 mm bund"
+      ],
+      [
+        "Gridfinity-magneter",
+        "Ø 6 × 2 mm (13 mm fra hjørne)",
+        "Valgfrie magnethuller i bundplader og bakker"
+      ],
+      [
+        "NEMA-17-flange",
+        "42,3 × 42,3 mm · 31 mm hulafstand (M3)",
+        "Ø 22 mm styring · Ø 5 mm aksel · længder 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

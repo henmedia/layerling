@@ -30,17 +30,31 @@ describe("PDF hub URLs and static page", () => {
 });
 
 describe("PDF guides UI translations", () => {
-  it("provides a valid UI file with all 7 hub cards for every supported language", () => {
+  const enRaw = JSON.parse(readFileSync(path.join(uiDir, "ui.en.json"), "utf8")) as Record<string, unknown>;
+
+  function assertKeysPresent(base: unknown, target: unknown, trace: string) {
+    if (Array.isArray(base)) {
+      expect(Array.isArray(target), `${trace} should be array`).toBe(true);
+      expect((target as unknown[]).length, `${trace} array length`).toBe(base.length);
+      return;
+    }
+    if (base && typeof base === "object") {
+      expect(target && typeof target === "object" && !Array.isArray(target), `${trace} should be object`).toBe(true);
+      for (const [k, v] of Object.entries(base)) {
+        assertKeysPresent(v, (target as Record<string, unknown>)[k], `${trace}.${k}`);
+      }
+      return;
+    }
+    expect(typeof target, `${trace} should be string`).toBe("string");
+    expect((target as string).trim().length, `${trace} should not be empty`).toBeGreaterThan(0);
+  }
+
+  it("provides every single key from ui.en.json natively in all 28 languages (no silent English fallback)", () => {
     for (const language of LANGUAGES) {
       const file = path.join(uiDir, `ui.${language}.json`);
       expect(existsSync(file), `missing docs/pdf-guides/ui.${language}.json`).toBe(true);
-      const ui = readGuideUi(language);
-      expect(ui.hub.h1.trim().length, `${language}.hub.h1`).toBeGreaterThan(0);
-      expect(ui.hub.download.trim().length, `${language}.hub.download`).toBeGreaterThan(0);
-      for (const id of ALL_IDS) {
-        expect(ui.hub.cards[id]?.title?.trim().length, `${language}.hub.cards.${id}.title`).toBeGreaterThan(0);
-        expect(ui.hub.cards[id]?.desc?.trim().length, `${language}.hub.cards.${id}.desc`).toBeGreaterThan(0);
-      }
+      const raw = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
+      assertKeysPresent(enRaw, raw, language);
     }
   });
 });
@@ -67,14 +81,19 @@ describe("PDF guides content & rendering", () => {
         expect(arHtml).toContain('dir="rtl"');
       }
 
-      // Spot-check live hardware & German localization.
+      // Spot-check live hardware, thread clearance range & German localization.
       const hwDe = await collectGuide("hardware", "de");
       const hwJson = JSON.stringify(hwDe);
       expect(hwJson).toContain("42,3 × 42,3 × 40 mm");
+      expect(hwJson).toContain("Ø 5 mm");
       expect(hwJson).toContain("USB-C");
+      expect(hwJson).not.toContain('"rounded"');
 
       const p3dDe = await collectGuide("3dprint", "de");
-      expect(JSON.stringify(p3dDe)).toContain("0,4 mm");
+      const p3dJson = JSON.stringify(p3dDe);
+      expect(p3dJson).toContain("0,4 mm");
+      expect(p3dJson).toContain("0 – 1,5 mm");
+      expect(p3dJson).not.toContain('"radial"');
     }, { requireGuide: false });
   }, 60_000);
 });

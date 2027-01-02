@@ -54,7 +54,33 @@
     "title": "Fișă rapidă scurtături & mouse",
     "subtitle": "Scurtăturile esențiale, trucurile rotiței și tastele de schiță pe o singură foaie față-verso.",
     "badge": "Fișă de birou",
-    "mouseTitle": "Mouse, rotiță și câmpuri numerice"
+    "mouseTitle": "Mouse, rotiță și câmpuri numerice",
+    "mouseRows": [
+      [
+        "Tragere + Shift",
+        "Mutare pe o singură axă · Redimensionare proporțională · Rotire în pași de 11,25° / 45°"
+      ],
+      [
+        "Tragere + Alt",
+        "Trage o copie · Redimensionează din centru · Întrerupe temporar prinderea"
+      ],
+      [
+        "J + Tragere / Săgeți",
+        "Mută de-a lungul axelor proprii ale formei înclinate"
+      ],
+      [
+        "Rotiță în câmp numeric",
+        "Pasul câmpului (Shift mai mare · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formule în fiecare câmp",
+        "Tastează calcule ca (40+2)/2, procente ca 50% sau unități ca 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Scalează toate trei axele / crește din centru"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Ghid printare 3D și toleranțe",
@@ -66,7 +92,34 @@
     "colRange": "Interval / regulă",
     "colTip": "Când ajustezi",
     "rulesTitle": "Reguli practice pentru printare FDM",
-    "checksTitle": "Instrumente de verificare integrate"
+    "checksTitle": "Instrumente de verificare integrate",
+    "clearanceTips": {
+      "thread": "Joc XY între filetul exterior și interior. 0,25 mm pentru potrivire strânsă, 0,5 mm pe imprimante mai vechi.",
+      "hinge": "Joc în jurul axului la balamalele printate dintr-o bucată. 0,4 mm se eliberează curat pe FDM.",
+      "bearing": "Joc radial între inelele rulmentului printat. Mărește ușor dacă se lipesc.",
+      "dovetail": "Se adaugă pe fiecare latură ca Decupare ca piesa pereche să culiseze ușor.",
+      "gridfinity": "Joc standard 0,25 mm pe grila de 42 mm; perete implicit 0,95 mm.",
+      "magnet": "Adaugă 0,2 mm adâncime și 1 mm lăcaș pentru adeziv; ajustează jocul după nevoie.",
+      "overhang": "Fețele mai înclinate decât acest unghi sunt marcate în Verificare printare."
+    },
+    "rules": [
+      [
+        "Găuri orizontale: picătură",
+        "O gaură rotundă orizontală se lasă sus. Folosește forma Picătură (vârf 45°) fără suporturi."
+      ],
+      [
+        "Așază plat și pe placă",
+        "Apasă D pentru a coborî piesele plutitoare sau folosește Așază pe față."
+      ],
+      [
+        "Piese înclinate: nervură de sprijin",
+        "La 45° ajunge adesea o aripioară subțire detașabilă în locul suporturilor complete."
+      ],
+      [
+        "Verifică înainte de slicer",
+        "Rulează Verifică jocul, Verificare printare și Analiză printare strat cu strat."
+      ]
+    ]
   },
   "sketch": {
     "title": "Ghid rapid modul schiță",
@@ -78,7 +131,25 @@
     "colTool": "Instrument",
     "colDesc": "Ce face",
     "colKeys": "Taste",
-    "colAction": "Acțiune"
+    "colAction": "Acțiune",
+    "workflow": [
+      [
+        "1. Pornește o schiță",
+        "Alege Extrudare, Revoluție sau Măturare, ori apasă Schiță din față pe o față plană."
+      ],
+      [
+        "2. Desenează și ajustează",
+        "Linie, Arc, Curbă Bézier, Curbă lină sau forme. Linie ajutătoare (6) și din centru (7)."
+      ],
+      [
+        "3. Calchează sau importă SVG",
+        "Adaugă o imagine etalonată dedesubt sau Importă SVG la scară 1:1."
+      ],
+      [
+        "4. Construiește și modifică oricând",
+        "Finalizează schița creează corpul 3D. Dublu clic pe corp redeschide schița."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Start rapid și ghid școlar",
@@ -88,7 +159,51 @@
     "classroomTitle": "Util pentru școli și începători",
     "keysTitle": "Top 12 scurtături de start",
     "colKeys": "Taste",
-    "colAction": "Acțiune"
+    "colAction": "Acțiune",
+    "steps": [
+      [
+        "1. Așază o formă de bază",
+        "Trage o Cutie sau un Cilindru pe placă și scrie milimetrii exacți."
+      ],
+      [
+        "2. Creează o decupare",
+        "Adaugă a doua formă, apasă H (Decupare) și mut-o unde dorești gaura."
+      ],
+      [
+        "3. Aliniază precis",
+        "Selectează ambele forme, apasă L (Aliniere) și apasă punctele centrale."
+      ],
+      [
+        "4. Grupează într-un corp",
+        "Apasă Ctrl+G (Grupare) pentru a decupa. Dublu clic redeschide grupul ulterior."
+      ],
+      [
+        "5. Rotunjește sau adaugă text",
+        "Apasă B (Racordare) sau Shift+B (Teșire), ori adaugă Text din bibliotecă."
+      ],
+      [
+        "6. Exportă pentru printare 3D",
+        "Apasă Ctrl+E, alege STL sau 3MF și deschide fișierul în slicer."
+      ]
+    ],
+    "classroom": [
+      [
+        "Fără cont, merge offline",
+        "Proiectele rămân local în browser sau în fișier .lyl — nimic nu se încarcă în cloud."
+      ],
+      [
+        "Mod simplu pentru elevi",
+        "În Setări → Aspect: listă scurtă de forme, butoane mari și pagină de start curată."
+      ],
+      [
+        "Calculator în fiecare câmp",
+        "Tastează (40+2)/2, 50% sau 5/8 in. Ctrl+Z anulează oricând și Istoric revine la pași."
+      ],
+      [
+        "Plase de siguranță integrate",
+        "Copii automate în fundal și Verificare printare înainte de export."
+      ]
+    ]
   },
   "hardware": {
     "title": "Referință organe de asamblare & norme",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Decupaj L × Î (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Sisteme modulare (Gridfinity și NEMA-17)"
+    "systemsTitle": "Sisteme modulare (Gridfinity și NEMA-17)",
+    "systemsRows": [
+      [
+        "Grilă de bază Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Joc 0,25 mm · perete 0,95 mm · bază 1,2 mm"
+      ],
+      [
+        "Magneți Gridfinity",
+        "Ø 6 × 2 mm (13 mm din colț)",
+        "Găuri opționale pentru magneți"
+      ],
+      [
+        "Flanșă NEMA-17",
+        "42,3 × 42,3 mm · 31 mm între șuruburi (M3)",
+        "Centrare Ø 22 mm · ax Ø 5 mm · lungimi 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

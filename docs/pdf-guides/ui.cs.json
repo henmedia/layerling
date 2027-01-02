@@ -54,7 +54,33 @@
     "title": "Tahák zkratek a myši",
     "subtitle": "Nejdůležitější klávesové zkratky, triky kolečka myši a klávesy skici na jednom oboustranném listu.",
     "badge": "Karta na stůl",
-    "mouseTitle": "Myš, kolečko a číselná pole"
+    "mouseTitle": "Myš, kolečko a číselná pole",
+    "mouseRows": [
+      [
+        "Tažení + Shift",
+        "Pohyb po jedné ose · Proporcionální změna velikosti · Otočení po 11,25° / 45°"
+      ],
+      [
+        "Tažení + Alt",
+        "Přetáhnout kopii · Změna velikosti od středu · Pozastavit přichytávání"
+      ],
+      [
+        "J + Tažení / Šipky",
+        "Posun po vlastních natočených osách tvaru místo mřížky"
+      ],
+      [
+        "Kolečko v číselném poli",
+        "Krok pole (Shift hrubší · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Vzorce v každém poli",
+        "Výrazy jako (40+2)/2, procenta jako 50% nebo jednotky jako 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Změnit všechny tři osy / zvětšit rovnoměrně ze středu"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Průvodce 3D tiskem a vůlemi",
@@ -66,7 +92,34 @@
     "colRange": "Rozsah / pravidlo",
     "colTip": "Kdy upravit",
     "rulesTitle": "Praktická pravidla pro FDM tisk",
-    "checksTitle": "Vestavěné kontrolní nástroje"
+    "checksTitle": "Vestavěné kontrolní nástroje",
+    "clearanceTips": {
+      "thread": "XY vůle mezi vnějším a vnitřním závitem. 0,25 mm pro těsné lícování, 0,5 mm na starších tiskárnách.",
+      "hinge": "Vůle kolem čepu u pantů tištěných v jednom kuse. 0,4 mm se na většině FDM tiskáren uvolní.",
+      "bearing": "Radiální vůle mezi kroužky tištěného ložiska. Mírně zvyšte, pokud se kroužky spečou.",
+      "dovetail": "Přičítá se ze všech stran při přepnutí na Otvor, aby protikus hladce zasunul.",
+      "gridfinity": "Standardní vůle 0,25 mm v rastru 42 mm; výchozí stěna 0,95 mm.",
+      "magnet": "Přidává 0,2 mm hloubky a 1 mm jamku na lepidlo; upravte vůli dle zalisování nebo lepení.",
+      "overhang": "Plochy strmější než tento úhel zvýrazní Kontrola tisku a Převisy."
+    },
+    "rules": [
+      [
+        "Vodorovné otvory: kapkovitý otvor",
+        "Kulatý vodorovný otvor nahoře provísá. Použijte Kapkovitý otvor (střecha 45°) bez podpor."
+      ],
+      [
+        "Položit naplocho a na podložku",
+        "Stiskem D spustíte visící díly na podložku, nebo použijte Položit na plochu."
+      ],
+      [
+        "Šikmé díly: podpěrné žebro",
+        "Při 45° často stačí tenké odlamovací žebro místo plných podpor."
+      ],
+      [
+        "Zkontrolovat před slicováním",
+        "Spusťte Zkontrolovat vůli, Kontrola tisku a Analýza tisku vrstvu po vrstvě."
+      ]
+    ]
   },
   "sketch": {
     "title": "Rychlý průvodce režimem skici",
@@ -78,7 +131,25 @@
     "colTool": "Nástroj",
     "colDesc": "Co dělá",
     "colKeys": "Klávesy",
-    "colAction": "Akce"
+    "colAction": "Akce",
+    "workflow": [
+      [
+        "1. Začít skicu",
+        "Zvolte Vysunout, Otočit nebo Táhnout po křivce, nebo klikněte Skica z plochy."
+      ],
+      [
+        "2. Kreslit a upravit",
+        "Čára, Oblouk, Bézierova křivka, Hladká křivka nebo tvary. Pomocná čára (6) a ze středu (7)."
+      ],
+      [
+        "3. Obkreslit nebo vložit SVG",
+        "Přidejte kalibrovaný obrázek pod skicu nebo Importujte SVG v měřítku 1:1."
+      ],
+      [
+        "4. Vytvořit a kdykoli upravit",
+        "Dokončit skicu vytvoří 3D těleso. Dvojklik na těleso skicu kdykoli znovu otevře."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Rychlý start a školní průvodce",
@@ -88,7 +159,51 @@
     "classroomTitle": "Užitečné pro školy a začátečníky",
     "keysTitle": "12 hlavních zkratek",
     "colKeys": "Klávesy",
-    "colAction": "Akce"
+    "colAction": "Akce",
+    "steps": [
+      [
+        "1. Vložit základní tvar",
+        "Přetáhněte Kvádr nebo Válec na podložku a zadejte přesné milimetry."
+      ],
+      [
+        "2. Vytvořit otvor",
+        "Přidejte druhý tvar, stiskněte H (Otvor) a umístěte jej na správné místo."
+      ],
+      [
+        "3. Přesně zarovnat",
+        "Označte oba tvary, stiskněte L (Zarovnat) a klikněte na středové body."
+      ],
+      [
+        "4. Seskupit do tělesa",
+        "Stiskněte Ctrl+G (Seskupit) k vyříznutí otvoru. Dvojklik skupinu kdykoli otevře."
+      ],
+      [
+        "5. Zaoblit nebo přidat text",
+        "Stiskněte B (Zaoblení) nebo Shift+B (Zkosení), nebo vložte Text z knihovny."
+      ],
+      [
+        "6. Exportovat pro 3D tisk",
+        "Stiskněte Ctrl+E, vyberte STL nebo 3MF a otevřete soubor ve sliceru."
+      ]
+    ],
+    "classroom": [
+      [
+        "Bez účtu, funguje offline",
+        "Návrhy zůstávají v prohlížeči nebo v souboru .lyl — nic se neodesílá do cloudu."
+      ],
+      [
+        "Jednoduchý režim pro žáky",
+        "V Nastavení → Vzhled: kratší seznam tvarů, větší tlačítka a čistá úvodní stránka."
+      ],
+      [
+        "Kalkulačka v každém poli",
+        "Pište (40+2)/2, 50% nebo 5/8 in. Ctrl+Z vždy vrátí krok a Historie zobrazí předchozí stavy."
+      ],
+      [
+        "Vestavěné pojistky",
+        "Automatické zálohy během práce a Kontrola tisku před exportem."
+      ]
+    ]
   },
   "hardware": {
     "title": "Přehled spojovacího materiálu a norem",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Výřez Š × V (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modulární systémy (Gridfinity a NEMA-17)"
+    "systemsTitle": "Modulární systémy (Gridfinity a NEMA-17)",
+    "systemsRows": [
+      [
+        "Základní rastr Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Vůle 0,25 mm · stěna 0,95 mm · dno 1,2 mm"
+      ],
+      [
+        "Magnety Gridfinity",
+        "Ø 6 × 2 mm (13 mm od rohu)",
+        "Volitelné otvory pro magnety"
+      ],
+      [
+        "Příruba NEMA-17",
+        "42,3 × 42,3 mm · rozteč 31 mm (M3)",
+        "Středění Ø 22 mm · hřídel Ø 5 mm · délky 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

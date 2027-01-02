@@ -224,9 +224,6 @@ export const AppFooter = memo(function AppFooter({
           <a href={guideHref(language, "faq")} target="_blank" rel="noreferrer" key="faq" title={t("dashboard.faq")}>
             {t("dashboard.faq")}
           </a>,
-          <a href={pdfsHref(language)} target="_blank" rel="noreferrer" key="pdfs" title={t("dashboard.pdfsLink")}>
-            PDFs
-          </a>,
           <a href={communityUrl(language)} target="_blank" rel="noreferrer" key="community" title={t("dashboard.forum")}>
             {t("dashboard.forum")}
           </a>,
@@ -243,6 +240,11 @@ export const AppFooter = memo(function AppFooter({
           ) : null,
           // Logos, profile banners and badges to download: on the start page only, the editor's row is full (there the
           // command search finds the page). The short word keeps the row on one line, the tooltip says the rest.
+          variant === "dashboard" ? (
+            <a href={pdfsHref(language)} target="_blank" rel="noreferrer" key="pdfs" title={t("dashboard.pdfsLink")}>
+              PDFs
+            </a>
+          ) : null,
           variant === "dashboard" ? (
             <a href={logosHref(language)} target="_blank" rel="noreferrer" key="logos" title={t("dashboard.logosLink")}>
               Logos

@@ -22,8 +22,8 @@ import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
 import { DEFAULT_OVERHANG_ANGLE, MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { PORT_PRESETS, PORT_PRESET_ORDER } from "@/lib/portGeometry";
 import { METRIC_COUNTERSINK_ANGLE, SCREW_HOLE_SIZE_ORDER, screwHoleFields } from "@/lib/screwHoleSizes";
-import { STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER, STEPPER_MOTORS } from "@/lib/stepperMotors";
-import { DEFAULT_THREAD_CLEARANCE } from "@/lib/threadGeometry";
+import { STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER, STEPPER_MOTORS } from "@/lib/stepperMotors";
+import { DEFAULT_THREAD_CLEARANCE, MAX_THREAD_CLEARANCE, MIN_THREAD_CLEARANCE } from "@/lib/threadGeometry";
 import { THREAD_INSERT_SIZES } from "@/lib/threadInsert";
 import { TOOL_CARDS } from "@/lib/toolCards";
 import { WASHER_SIZES } from "@/lib/washerSizes";
@@ -128,7 +128,7 @@ function collect3dPrint(ui: GuideUi, toolCardsJson: ToolCardJson) {
     [
       { text: safeT("shape.thread") || "Thread", kind: "name" },
       { text: `${fmt(DEFAULT_THREAD_CLEARANCE)} mm`, kind: "ltr" },
-      { text: `${fmt(0.1)} – ${fmt(1)} mm`, kind: "ltr" },
+      { text: `${fmt(MIN_THREAD_CLEARANCE)} – ${fmt(MAX_THREAD_CLEARANCE)} mm`, kind: "ltr" },
       { text: tips.thread, kind: "hint" },
     ],
     [
@@ -140,7 +140,7 @@ function collect3dPrint(ui: GuideUi, toolCardsJson: ToolCardJson) {
     [
       { text: safeT("shape.bearing") || "Bearing", kind: "name" },
       { text: `${fmt(DEFAULT_BEARING_CLEARANCE)} mm`, kind: "ltr" },
-      { text: "radial", kind: "ltr" },
+      { text: "—", kind: "ltr" },
       { text: tips.bearing, kind: "hint" },
     ],
     [
@@ -314,10 +314,11 @@ function collectHardware(ui: GuideUi) {
     ]),
     ...STEPPER_MOTOR_ORDER.map((id) => {
       const m = STEPPER_MOTORS[id];
+      const name = safeT(STEPPER_MOTOR_LABEL_KEYS[id]) || STEPPER_MOTOR_NAMES[id];
       return [
-        { text: STEPPER_MOTOR_NAMES[id], kind: "name" as const },
+        { text: name, kind: "name" as const },
         { text: `${fmt(m.width)} × ${fmt(m.width)} × ${fmt(m.length)} mm`, kind: "ltr" as const },
-        { text: `Ø ${fmt(m.pilot)} / ${fmt(m.holeSpacing)} mm · Ø ${fmt(m.shaft)}`, kind: "hint" as const },
+        { text: `Ø ${fmt(m.pilot)} / ${fmt(m.holeSpacing)} mm · Ø ${fmt(m.shaft)} mm`, kind: "hint" as const },
       ];
     }),
   ];
@@ -327,10 +328,11 @@ function collectHardware(ui: GuideUi) {
     const p = PORT_PRESETS[id];
     const labelKey = `port.${id}`;
     const name = hasMessage(labelKey) ? safeT(labelKey) : id;
+    const detail = p.corner > 0 ? `R ${fmt(p.corner)} mm` : "—";
     return [
       { text: name, kind: "name" },
       { text: `${fmt(p.width)} × ${fmt(p.height)} mm`, kind: "ltr" },
-      { text: p.profile, kind: "hint" },
+      { text: detail, kind: "ltr" },
     ];
   });
 

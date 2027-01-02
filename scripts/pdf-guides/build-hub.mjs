@@ -210,17 +210,30 @@ ${langOptions}
         var select = document.getElementById("lang");
         var grid = document.getElementById("grid");
 
+        var has = function (code) { return Boolean(code) && Object.prototype.hasOwnProperty.call(DICT, code); };
+
+        function matchLang(raw) {
+          if (!raw) return null;
+          var norm = String(raw).trim().toLowerCase().replace(/_/g, "-");
+          if (has(norm)) return norm;
+          var parts = norm.split("-");
+          if (parts.length >= 2 && has(parts[0] + "-" + parts[1])) return parts[0] + "-" + parts[1];
+          if (has(parts[0])) return parts[0];
+          return null;
+        }
+
         function pickLang() {
-          var q = new URLSearchParams(location.search).get("lang");
-          if (q && DICT[q]) return q;
+          var q = matchLang(new URLSearchParams(location.search).get("lang"));
+          if (q) return q;
           try {
-            var saved = localStorage.getItem("layerling.language");
-            if (saved && DICT[saved]) return saved;
+            var saved = matchLang(localStorage.getItem("layerling.language"));
+            if (saved) return saved;
           } catch (e) {}
-          var nav = (navigator.language || "en").toLowerCase();
-          if (DICT[nav]) return nav;
-          var shortCode = nav.split("-")[0];
-          if (DICT[shortCode]) return shortCode;
+          var list = Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+          for (var i = 0; i < list.length; i++) {
+            var hit = matchLang(list[i]);
+            if (hit) return hit;
+          }
           return "en";
         }
 
@@ -229,16 +242,17 @@ ${langOptions}
         }
 
         function render(lang) {
-          var t = DICT[lang] || DICT.en;
-          document.documentElement.lang = lang;
-          document.documentElement.dir = RTL[lang] ? "rtl" : "ltr";
+          var safeLang = has(lang) ? lang : "en";
+          var t = DICT[safeLang];
+          document.documentElement.lang = safeLang;
+          document.documentElement.dir = Object.prototype.hasOwnProperty.call(RTL, safeLang) ? "rtl" : "ltr";
           document.title = t.pageTitle;
           document.getElementById("claim").textContent = t.claim;
           document.getElementById("h1").textContent = t.h1;
           document.getElementById("intro").textContent = t.intro;
           document.getElementById("badge").textContent = t.badgeAllLangs;
           document.getElementById("openEditor").textContent = t.openEditor;
-          select.value = lang;
+          select.value = safeLang;
           grid.innerHTML = "";
           ORDER.forEach(function (id) {
             var c = (t.cards && t.cards[id]) || DICT.en.cards[id];
@@ -253,7 +267,7 @@ ${langOptions}
             p.textContent = c.desc;
             var a = document.createElement("a");
             a.className = "pdf-btn";
-            a.href = pdfUrl(id, lang);
+            a.href = pdfUrl(id, safeLang);
             a.target = "_blank";
             a.rel = "noopener noreferrer";
             a.textContent = t.download;

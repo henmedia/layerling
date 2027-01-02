@@ -54,7 +54,33 @@
     "title": "Helaian Pintasan & Tetikus",
     "subtitle": "Pintasan papan kekunci utama, tip roda tetikus dan kekunci lakaran pada satu helai depan-belakang.",
     "badge": "Kad meja",
-    "mouseTitle": "Tetikus, roda & medan nombor"
+    "mouseTitle": "Tetikus, roda & medan nombor",
+    "mouseRows": [
+      [
+        "Seret + Shift",
+        "Gerak satu paksi · Ubah saiz berkadar · Putar dalam langkah 11.25° / 45°"
+      ],
+      [
+        "Seret + Alt",
+        "Seret salinan · Ubah saiz dari tengah · Jeda lekap sementara"
+      ],
+      [
+        "J + Seret / Anak panah",
+        "Gerak mengikut paksi condong bentuk sendiri, bukan grid"
+      ],
+      [
+        "Roda di medan nombor",
+        "Ubah ikut langkah medan (Shift lebih besar · Ctrl 0.1× · Alt 0.01×)"
+      ],
+      [
+        "Formula di setiap medan",
+        "Taip (40+2)/2, peratus seperti 50% atau unit seperti 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skala ketiga-tiga paksi / membesar dari tengah"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Panduan Cetakan 3D & Kelegaan",
@@ -66,7 +92,34 @@
     "colRange": "Julat / peraturan",
     "colTip": "Bila ubah",
     "rulesTitle": "Peraturan praktikal cetakan FDM",
-    "checksTitle": "Alat semakan cetakan terbina"
+    "checksTitle": "Alat semakan cetakan terbina",
+    "clearanceTips": {
+      "thread": "Kelegaan XY antara benang luar dan dalam. 0.25 mm ketat, 0.5 mm untuk pencetak lama.",
+      "hinge": "Kelegaan keliling pin engsel cetak sekeping. 0.4 mm bebas bergerak pada kebanyakan FDM.",
+      "bearing": "Kelegaan jejari antara gelang galas cetakan. Tambah sedikit jika melekat.",
+      "dovetail": "Ditambah di semua sisi apabila jadi Lubang supaya pasangan meluncur lancar.",
+      "gridfinity": "Kelegaan piawai 0.25 mm pada grid 42 mm; dinding asal 0.95 mm.",
+      "magnet": "Tambah 0.2 mm kedalaman dan 1 mm telaga gam; laras kelegaan ikut keperluan.",
+      "overhang": "Muka lebih curam daripada sudut ini ditanda dalam Semakan Cetakan."
+    },
+    "rules": [
+      [
+        "Lubang mendatar: bentuk titisan",
+        "Lubang bulat mendatar melendut di atas. Guna lubang Titisan (bumbung 45°) tanpa sokongan."
+      ],
+      [
+        "Letak rata & jatuh ke plat",
+        "Tekan D untuk jatuhkan bahagian terapung atau guna Letak rata pada muka."
+      ],
+      [
+        "Bahagian condong: rusuk sokongan",
+        "Pada 45°, rusuk sokongan nipis sudah memadai tanpa sokongan penuh."
+      ],
+      [
+        "Semak sebelum menghiris",
+        "Jalankan Semak kelegaan, Semakan cetakan dan Analisis cetakan lapis demi lapis."
+      ]
+    ]
   },
   "sketch": {
     "title": "Panduan Ringkas Mod Lakaran",
@@ -78,7 +131,25 @@
     "colTool": "Alat",
     "colDesc": "Kegunaan",
     "colKeys": "Kekunci",
-    "colAction": "Tindakan"
+    "colAction": "Tindakan",
+    "workflow": [
+      [
+        "1. Mula lakaran",
+        "Pilih Extrude, Revolve atau Sweep, atau klik Lakaran dari muka pada muka rata."
+      ],
+      [
+        "2. Lukis & perhalusi",
+        "Guna Garisan, Lengkok, Bézier, Lengkung lembut atau bentuk. Garisan binaan (6) & dari tengah (7)."
+      ],
+      [
+        "3. Surih gambar atau SVG",
+        "Letak gambar rujukan berskala di bawah atau Import SVG pada saiz 1:1."
+      ],
+      [
+        "4. Bina & sunting bila-bila masa",
+        "Tamat lakaran bina badan 3D. Klik dua kali pada badan untuk ubah lakaran semula."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Mula Pantas & Panduan Bilik Darjah",
@@ -88,7 +159,51 @@
     "classroomTitle": "Baik diketahui untuk sekolah & pemula",
     "keysTitle": "12 pintasan permulaan utama",
     "colKeys": "Kekunci",
-    "colAction": "Tindakan"
+    "colAction": "Tindakan",
+    "steps": [
+      [
+        "1. Letak bentuk asas",
+        "Seret Kotak atau Silinder ke plat dan taip milimeter tepat di kotak saiz."
+      ],
+      [
+        "2. Buat lubang",
+        "Tambah bentuk kedua, tekan H (Lubang) dan alih ke tempat potongan."
+      ],
+      [
+        "3. Jajar dengan tepat",
+        "Pilih kedua-duanya, tekan L (Jajar) dan klik titik tengah."
+      ],
+      [
+        "4. Kumpul jadi satu pepejal",
+        "Tekan Ctrl+G (Kumpul) untuk memotong lubang. Klik dua kali untuk sunting semula."
+      ],
+      [
+        "5. Bulatkan bucu atau tambah teks",
+        "Tekan B (Fillet) atau Shift+B (Chamfer), atau tambah Teks dari pustaka."
+      ],
+      [
+        "6. Eksport untuk cetakan 3D",
+        "Tekan Ctrl+E, pilih STL atau 3MF dan buka dalam slicer anda."
+      ]
+    ],
+    "classroom": [
+      [
+        "Tiada akaun, berfungsi luar talian",
+        "Reka bentuk kekal di pelayar atau fail .lyl — tiada muat naik ke awan."
+      ],
+      [
+        "Mod Ringkas untuk pelajar",
+        "Tetapan → Penampilan: senarai bentuk ringkas, butang besar dan halaman mula bersih."
+      ],
+      [
+        "Kalkulator di setiap medan",
+        "Taip (40+2)/2, 50% atau 5/8 in. Ctrl+Z buat asal bila-bila dan Sejarah undur langkah."
+      ],
+      [
+        "Jaring keselamatan terbina",
+        "Sandaran automatik semasa bekerja dan Semakan cetakan sebelum eksport."
+      ]
+    ]
   },
   "hardware": {
     "title": "Rujukan Perkakasan & Piawaian",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Potongan L × T (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Sistem grid modular (Gridfinity & NEMA-17)"
+    "systemsTitle": "Sistem grid modular (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Grid asas Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Kelegaan 0.25 mm · dinding 0.95 mm · tapak 1.2 mm"
+      ],
+      [
+        "Magnet Gridfinity",
+        "Ø 6 × 2 mm (13 mm dari bucu)",
+        "Lubang magnet pilihan"
+      ],
+      [
+        "Muka NEMA-17",
+        "42.3 × 42.3 mm · jarak skru 31 mm (M3)",
+        "Pilot Ø 22 mm · aci Ø 5 mm · panjang 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

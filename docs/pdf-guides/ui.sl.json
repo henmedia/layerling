@@ -54,7 +54,33 @@
     "title": "Plonklistek bližnjic in miške",
     "subtitle": "Najpomembnejše bližnjice, triki koleščka in tipke skice na enem dvostranskem listu.",
     "badge": "Namizni list",
-    "mouseTitle": "Miška, kolešček in številska polja"
+    "mouseTitle": "Miška, kolešček in številska polja",
+    "mouseRows": [
+      [
+        "Vlečenje + Shift",
+        "Premik po eni osi · Sorazmerno skaliranje · Vrtenje v korakih 11,25° / 45°"
+      ],
+      [
+        "Vlečenje + Alt",
+        "Povleci kopijo · Skaliraj iz sredine · Začasno izklopi pripenjanje"
+      ],
+      [
+        "J + Vlečenje / Puščice",
+        "Premikaj vzdolž lastnih nagnjenih osi oblike namesto mreže"
+      ],
+      [
+        "Kolešček v številskem polju",
+        "Korak polja (Shift večji · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formule v vsakem polju",
+        "Vnesi račune kot (40+2)/2, odstotke kot 50% ali enote kot 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skaliraj vse tri osi / povečaj iz sredine"
+      ]
+    ]
   },
   "3dprint": {
     "title": "Vodnik za 3D-tisk in zračnosti",
@@ -66,7 +92,34 @@
     "colRange": "Obseg / pravilo",
     "colTip": "Kdaj prilagoditi",
     "rulesTitle": "Praktična pravila za FDM-tisk",
-    "checksTitle": "Vgrajena orodja za preverjanje"
+    "checksTitle": "Vgrajena orodja za preverjanje",
+    "clearanceTips": {
+      "thread": "XY zračnost med zunanjim in notranjim navojem. 0,25 mm za tesen ujem, 0,5 mm pri starejših tiskalnikih.",
+      "hinge": "Zračnost okoli osi pri tečajih, natisnjenih v enem kosu. 0,4 mm se na FDM lepo sprosti.",
+      "bearing": "Radialna zračnost med obroči natisnjenega ležaja. Rahlo povečaj, če se sprimejo.",
+      "dovetail": "Doda se na vsaki strani v načinu Luknja, da se protikos gladko vstavi.",
+      "gridfinity": "Privzeta zračnost 0,25 mm na 42 mm mreži; privzeta stena 0,95 mm.",
+      "magnet": "Doda 0,2 mm globine in 1 mm vdolbine za lepilo; zračnost prilagodi glede na vgradnjo.",
+      "overhang": "Ploskve, strmejše od tega kota, označi Preverjanje tiska."
+    },
+    "rules": [
+      [
+        "Vodoravne luknje: kapljica",
+        "Okrogla vodoravna luknja se zgoraj posede. Uporabi Kapljičasto luknjo (45° vrh) brez podpor."
+      ],
+      [
+        "Položi ravno in na ploščo",
+        "Pritisni D za spust lebdečih delov ali uporabi Položi na ploskev."
+      ],
+      [
+        "Nagnjeni kosi: podporno rebro",
+        "Pri 45° pogosto zadostuje tanko odlomljivo rebro namesto polnih podpor."
+      ],
+      [
+        "Preveri pred rezanjem",
+        "Zaženi Preveri zračnost, Preverjanje tiska in Analiza tiska sloj za slojem."
+      ]
+    ]
   },
   "sketch": {
     "title": "Hitri vodnik načina skice",
@@ -78,7 +131,25 @@
     "colTool": "Orodje",
     "colDesc": "Kaj počne",
     "colKeys": "Tipke",
-    "colAction": "Dejanje"
+    "colAction": "Dejanje",
+    "workflow": [
+      [
+        "1. Začni skico",
+        "Izberi Izvleci, Zavrti ali Povleci po poti, ali klikni Skica s ploskve."
+      ],
+      [
+        "2. Riši in uredi",
+        "Črta, Lok, Bézierjeva krivulja, Gladka krivulja ali oblike. Pomožna črta (6) in iz sredine (7)."
+      ],
+      [
+        "3. Preriši ali uvozi SVG",
+        "Dodaj umerjeno predlogo pod skico ali Uvozi SVG v merilu 1:1."
+      ],
+      [
+        "4. Ustvari in uredi kadarkoli",
+        "Dokončaj skico ustvari 3D-telo. Dvoklik na telo skico znova odpre."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Hitri začetek in šolski vodnik",
@@ -88,7 +159,51 @@
     "classroomTitle": "Koristno za šole in začetnike",
     "keysTitle": "12 glavnih začetnih bližnjic",
     "colKeys": "Tipke",
-    "colAction": "Dejanje"
+    "colAction": "Dejanje",
+    "steps": [
+      [
+        "1. Postavi osnovno obliko",
+        "Povleci Kvader ali Valj na ploščo in vnesi točne milimetre."
+      ],
+      [
+        "2. Naredi luknjo",
+        "Dodaj drugo obliko, pritisni H (Luknja) in jo premakni na želeno mesto."
+      ],
+      [
+        "3. Natančno poravnaj",
+        "Izberi obe obliki, pritisni L (Poravnaj) in klikni sredinske pike."
+      ],
+      [
+        "4. Združi v eno telo",
+        "Pritisni Ctrl+G (Združi) za izrez luknje. Dvoklik skupino kasneje odpre."
+      ],
+      [
+        "5. Zaokroži ali dodaj besedilo",
+        "Pritisni B (Zaokrožitev) ali Shift+B (Posnetje) ali dodaj Besedilo."
+      ],
+      [
+        "6. Izvozi za 3D-tisk",
+        "Pritisni Ctrl+E, izberi STL ali 3MF in odpri datoteko v rezalniku."
+      ]
+    ],
+    "classroom": [
+      [
+        "Brez računa, deluje brez spleta",
+        "Projekti ostanejo v brskalniku ali datoteki .lyl — nič se ne pošilja v oblak."
+      ],
+      [
+        "Preprosti način za učence",
+        "V Nastavitve → Videz: krajši seznam oblik, večji gumbi in čista začetna stran."
+      ],
+      [
+        "Kalkulator v vsakem polju",
+        "Vnesi (40+2)/2, 50% ali 5/8 in. Ctrl+Z vedno razveljavi, Zgodovina pa pokaže korake."
+      ],
+      [
+        "Vgrajene varovalke",
+        "Samodejne varnostne kopije med delom in Preverjanje tiska pred izvozom."
+      ]
+    ]
   },
   "hardware": {
     "title": "Standardni deli in mere",
@@ -112,6 +227,23 @@
     "colPort": "Priključek",
     "colPortSize": "Izrez Š × V (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modularni sistemi (Gridfinity in NEMA-17)"
+    "systemsTitle": "Modularni sistemi (Gridfinity in NEMA-17)",
+    "systemsRows": [
+      [
+        "Osnovna mreža Gridfinity",
+        "42 × 42 mm · 1U = 7 mm",
+        "Zračnost 0,25 mm · stena 0,95 mm · dno 1,2 mm"
+      ],
+      [
+        "Magneti Gridfinity",
+        "Ø 6 × 2 mm (13 mm od roba)",
+        "Izbirne luknje za magnete"
+      ],
+      [
+        "Prirobnica NEMA-17",
+        "42,3 × 42,3 mm · razmik 31 mm (M3)",
+        "Centriranje Ø 22 mm · gred Ø 5 mm · dolžine 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

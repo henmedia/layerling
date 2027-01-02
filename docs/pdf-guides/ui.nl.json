@@ -54,7 +54,33 @@
     "title": "Sneltoetsen- & muis-spiekbriefje",
     "subtitle": "De belangrijkste sneltoetsen, muiswiel-trucs en schetstoetsen op één dubbelzijdig blad.",
     "badge": "Bureaukaart",
-    "mouseTitle": "Muis, muiswiel & getalvelden"
+    "mouseTitle": "Muis, muiswiel & getalvelden",
+    "mouseRows": [
+      [
+        "Slepen + Shift",
+        "Verplaatsen langs één as (X of Y) · Proportioneel schalen · Draaien in stappen van 11,25° / 45°"
+      ],
+      [
+        "Slepen + Alt",
+        "Kopie slepen · Schalen vanuit het midden · Uitlijnen tijdelijk pauzeren"
+      ],
+      [
+        "J + Slepen / Pijltjes",
+        "Verplaatsen langs de eigen gekantelde assen van de vorm"
+      ],
+      [
+        "Muiswiel in getalveld",
+        "Stap van het veld (Shift grover · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formules in getalveld",
+        "Typ berekeningen zoals (40+2)/2, percentages zoals 50% of eenheden zoals 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Alle assen proportioneel schalen / vanuit het midden laten groeien"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D-print- & speling-gids",
@@ -66,7 +92,34 @@
     "colRange": "Bereik / regel",
     "colTip": "Toelichting",
     "rulesTitle": "Praktijkregels voor FDM-printen",
-    "checksTitle": "Ingebouwde printcontroles"
+    "checksTitle": "Ingebouwde printcontroles",
+    "clearanceTips": {
+      "thread": "XY-speling tussen buiten- en binnenschroefdraad. 0,25 mm voor strakke passing, 0,5 mm op oudere printers.",
+      "hinge": "Speling rond de pen bij in één stuk geprinte scharnieren. 0,4 mm komt op de meeste FDM-printers los.",
+      "bearing": "Radiale speling tussen de ringen van een geprint lager. Iets verhogen als ringen vastplakken.",
+      "dovetail": "Wordt aan alle zijden toegevoegd als Gat zodat het tegenstuk soepel schuift.",
+      "gridfinity": "Standaard 0,25 mm bakspeling op 42 mm raster; wanddikte start op 0,95 mm.",
+      "magnet": "Voegt 0,2 mm extra diepte en 1 mm lijmkuil toe; pas speling aan voor perspassing of lijmen.",
+      "overhang": "Vlakken steiler dan deze hoek worden gemarkeerd bij Printcontrole en Overhangen."
+    },
+    "rules": [
+      [
+        "Horizontale gaten: druppelgat",
+        "Een rond horizontaal gat zakt bovenin in. Gebruik het druppelgat (45°-top) zonder steunmateriaal."
+      ],
+      [
+        "Plat leggen & op bouwplaat",
+        "Druk op D om zwevende delen neer te zetten, of gebruik Plat op vlak leggen."
+      ],
+      [
+        "Schuine delen: steunrib",
+        "Printen onder 45° heeft vaak geen volledige supports nodig; een dunne steunrib geeft stabiliteit."
+      ],
+      [
+        "Controleren vóór het slicen",
+        "Gebruik Speling controleren, Printcontrole en Printanalyse laag voor laag."
+      ]
+    ]
   },
   "sketch": {
     "title": "Schetsmodus-snelgids",
@@ -78,7 +131,25 @@
     "colTool": "Gereedschap",
     "colDesc": "Wat het doet",
     "colKeys": "Toetsen",
-    "colAction": "Actie"
+    "colAction": "Actie",
+    "workflow": [
+      [
+        "1. Schets starten",
+        "Kies Schets extruderen, Roteren of Langs pad, of klik op Schets vanaf vlak op een vlak."
+      ],
+      [
+        "2. Tekenen & verfijnen",
+        "Gebruik Lijn, Boog, Bézier-curve, Vloeiende curve of schetsvormen. Hulplijn (6) en vanuit midden (7)."
+      ],
+      [
+        "3. Overtekenen of SVG",
+        "Voeg een voorbeeldafbeelding toe op schaal of importeer een SVG-bestand 1:1."
+      ],
+      [
+        "4. Bouwen & altijd wijzigen",
+        "Schets voltooien maakt het 3D-lichaam. Dubbelklik later op het lichaam om de schets aan te passen."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Snelstart & klaslokaalgids",
@@ -88,7 +159,51 @@
     "classroomTitle": "Handig voor school & beginners",
     "keysTitle": "Top 12 startsneltoetsen",
     "colKeys": "Toetsen",
-    "colAction": "Actie"
+    "colAction": "Actie",
+    "steps": [
+      [
+        "1. Basisvorm plaatsen",
+        "Sleep een Kubus of Cilinder op de bouwplaat en typ de exacte millimeters in de maatvakken."
+      ],
+      [
+        "2. Gat maken",
+        "Plaats een tweede vorm, druk op H voor Gat en schuif hem op de juiste plek."
+      ],
+      [
+        "3. Nauwkeurig uitlijnen",
+        "Selecteer beide vormen, druk op L (Uitlijnen) en klik op de middelpunten."
+      ],
+      [
+        "4. Groeperen tot één vorm",
+        "Druk op Ctrl+G (Groeperen) om het gat uit te snijden. Dubbelklik om later aan te passen."
+      ],
+      [
+        "5. Afronden of tekst toevoegen",
+        "Druk op B (Afronding) of Shift+B (Afschuining), of voeg Tekst toe uit de bibliotheek."
+      ],
+      [
+        "6. Exporteren voor 3D-print",
+        "Druk op Ctrl+E, kies STL of 3MF en open het bestand in je slicer."
+      ]
+    ],
+    "classroom": [
+      [
+        "Geen account, werkt offline",
+        "Ontwerpen blijven lokaal in je browser of als .lyl-bestand — niets gaat naar de cloud."
+      ],
+      [
+        "Eenvoudige modus voor leerlingen",
+        "Via Instellingen → Weergave: korte vormenlijst, grotere knoppen en schone startpagina."
+      ],
+      [
+        "Rekenmachine in elk veld",
+        "Typ (40+2)/2, 50% of 5/8 in. Ctrl+Z maakt ongedaan en Geschiedenis toont eerdere stappen."
+      ],
+      [
+        "Ingebouwde vangnetten",
+        "Automatische back-ups tijdens het werken en Printcontrole vóór het exporteren."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normdelen- & matenreferentie",
@@ -112,6 +227,23 @@
     "colPort": "Poort",
     "colPortSize": "Uitsparing B × H (mm)",
     "colPortProfile": "Profiel",
-    "systemsTitle": "Modulaire rasters (Gridfinity & NEMA-17)"
+    "systemsTitle": "Modulaire rasters (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity-basisraster",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm speling · 0,95 mm wand · 1,2 mm bodem"
+      ],
+      [
+        "Gridfinity-magneten",
+        "Ø 6 × 2 mm (13 mm uit hoek)",
+        "Optionele magneetgaten in grondplaten en bakjes"
+      ],
+      [
+        "NEMA-17-flens",
+        "42,3 × 42,3 mm · 31 mm steek (M3)",
+        "Ø 22 mm centreerrand · Ø 5 mm as · lengtes 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

@@ -54,7 +54,33 @@
     "title": "Pikanäppäin- ja hiiripikaopas",
     "subtitle": "Tärkeimmät pikanäppäimet, hiiren rullavinkit ja luonnosnäppäimet yhdelle kaksipuoliselle arkille.",
     "badge": "Pöytäkortti",
-    "mouseTitle": "Hiiri, rulla ja lukukentät"
+    "mouseTitle": "Hiiri, rulla ja lukukentät",
+    "mouseRows": [
+      [
+        "Veto + Shift",
+        "Siirrä yhden akselin suunnassa · Skaalaa suhteessa · Kierrä 11,25° / 45° välein"
+      ],
+      [
+        "Veto + Alt",
+        "Vedä kopio · Skaalaa keskipisteestä · Keskeytä tartunta"
+      ],
+      [
+        "J + Veto / Nuolet",
+        "Siirrä muodon omien kallistettujen akselien suunnassa"
+      ],
+      [
+        "Hiiren rulla kentässä",
+        "Muuta kentän askeleella (Shift karkeampi · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Kaavat lukukentässä",
+        "Kirjoita laskuja kuten (40+2)/2, prosentteja kuten 50% tai yksiköitä kuten 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skaalaa kaikki kolme akselia / kasvata keskipisteestä"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D-tulostus ja välykset",
@@ -66,7 +92,34 @@
     "colRange": "Alue / sääntö",
     "colTip": "Milloin säätää",
     "rulesTitle": "Käytännön säännöt FDM-tulostukseen",
-    "checksTitle": "Sisäänrakennetut tarkistustyökalut"
+    "checksTitle": "Sisäänrakennetut tarkistustyökalut",
+    "clearanceTips": {
+      "thread": "XY-välys ulko- ja sisäkierteen välillä. 0,25 mm tiukkaan sovitukseen, 0,5 mm vanhemmille tulostimille.",
+      "hinge": "Välys tapin ympärillä yhtenä kappaleena tulostettavissa saranoissa. 0,4 mm irtoaa siististi.",
+      "bearing": "Säteisvälys tulostetun laakerin renkaiden välissä. Kasvata hieman, jos renkaat sulavat kiinni.",
+      "dovetail": "Lisätään joka sivulle Reikä-tilassa, jotta vastakappale liukuu sisään.",
+      "gridfinity": "Vakio 0,25 mm välys 42 mm ruudukossa; seinämä alkaa 0,95 mm:stä.",
+      "magnet": "Lisää 0,2 mm syvyyttä ja 1 mm liimasyvennyksen; säädä välys sovituksen mukaan.",
+      "overhang": "Tätä kulmaa jyrkemmät pinnat korostetaan Tulostustarkistuksessa."
+    },
+    "rules": [
+      [
+        "Vaakareiät: pisarareikä",
+        "Pyöreä vaakareikä painuu ylhäältä. Käytä Pisarareikää (45° katto) ilman tukia."
+      ],
+      [
+        "Tasaiselle pinnalle & levylle",
+        "Paina D laskeaksesi ilmassa olevat osat levylle tai käytä Aseta pinnalle."
+      ],
+      [
+        "Kaltevat osat: tukiripa",
+        "45° kulmassa ohut irrotettava tukiripa riittää usein ilman täysiä tukia."
+      ],
+      [
+        "Tarkista ennen viipalointia",
+        "Käytä Tarkista välys, Tulostustarkistus ja Tulostusanalyysi kerros kerrokselta."
+      ]
+    ]
   },
   "sketch": {
     "title": "Luonnostilan pikaopas",
@@ -78,7 +131,25 @@
     "colTool": "Työkalu",
     "colDesc": "Mitä tekee",
     "colKeys": "Näppäimet",
-    "colAction": "Toiminto"
+    "colAction": "Toiminto",
+    "workflow": [
+      [
+        "1. Aloita luonnos",
+        "Valitse Pursota, Pyöräytä tai Pyyhkäise, tai napsauta Luonnos pinnasta tasaisella pinnalla."
+      ],
+      [
+        "2. Piirrä & tarkenna",
+        "Viiva, Kaari, Bézier-käyrä, Pehmeä käyrä tai valmiit muodot. Apuviiva (6) ja keskeltä (7)."
+      ],
+      [
+        "3. Jäljennä tai tuo SVG",
+        "Lisää kalibroitu mallikuva alle tai tuo SVG-vektorit 1:1 koossa."
+      ],
+      [
+        "4. Rakenna & muokkaa aina",
+        "Viimeistele luonnos luo 3D-kappaleen. Kaksoisnapsauta kappaletta palataksesi luonnokseen."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Pika-aloitus ja kouluopas",
@@ -88,7 +159,51 @@
     "classroomTitle": "Hyvä tietää kouluille ja aloittelijoille",
     "keysTitle": "12 tärkeintä pikanäppäintä",
     "colKeys": "Näppäimet",
-    "colAction": "Toiminto"
+    "colAction": "Toiminto",
+    "steps": [
+      [
+        "1. Aseta perusmuoto",
+        "Vedä Laatikkotai Sylinteri alustalle ja kirjoita tarkat millimetrit."
+      ],
+      [
+        "2. Tee reikä",
+        "Lisää toinen muoto, paina H (Reikä) ja siirrä se haluttuun kohtaan."
+      ],
+      [
+        "3. Tasaa tarkasti",
+        "Valitse molemmat, paina L (Tasaa) ja napsauta keskipisteitä."
+      ],
+      [
+        "4. Ryhmitä yhdeksi kappaleeksi",
+        "Paina Ctrl+G (Ryhmitä) leikataksesi reiän. Kaksoisnapsautus avaa ryhmän myöhemmin."
+      ],
+      [
+        "5. Pyöristä tai lisää teksti",
+        "Paina B (Pyöristys) tai Shift+B (Viiste), tai lisää Teksti kirjastosta."
+      ],
+      [
+        "6. Vie 3D-tulostukseen",
+        "Paina Ctrl+E, valitse STL tai 3MF ja avaa tiedosto viipaloijassa."
+      ]
+    ],
+    "classroom": [
+      [
+        "Ei tiliä, toimii offline-tilassa",
+        "Mallit pysyvät selaimessa tai .lyl-tiedostoina — mitään ei lähetetä pilveen."
+      ],
+      [
+        "Yksinkertainen tila oppilaille",
+        "Asetukset → Ulkoasu: lyhyempi muotolista, suuremmat painikkeet ja selkeä aloitussivu."
+      ],
+      [
+        "Laskin jokaisessa kentässä",
+        "Kirjoita (40+2)/2, 50% tai 5/8 in. Ctrl+Z kumoaa aina ja Historia näyttää aiemmat vaiheet."
+      ],
+      [
+        "Sisäänrakennettu turvaverkko",
+        "Automaattiset varmuuskopiot taustalla ja Tulostustarkistus ennen vientiä."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normiosat ja mittataulukot",
@@ -112,6 +227,23 @@
     "colPort": "Liitin",
     "colPortSize": "Aukko L × K (mm)",
     "colPortProfile": "Profiili",
-    "systemsTitle": "Modulaariset järjestelmät (Gridfinity ja NEMA-17)"
+    "systemsTitle": "Modulaariset järjestelmät (Gridfinity ja NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity-perusruudukko",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm välys · 0,95 mm seinä · 1,2 mm pohja"
+      ],
+      [
+        "Gridfinity-magneetit",
+        "Ø 6 × 2 mm (13 mm kulmasta)",
+        "Valinnaiset magneettireiät alustoihin ja rasioihin"
+      ],
+      [
+        "NEMA-17-laippa",
+        "42,3 × 42,3 mm · 31 mm pulttijako (M3)",
+        "Ø 22 mm keskitys · Ø 5 mm akseli · pituudet 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

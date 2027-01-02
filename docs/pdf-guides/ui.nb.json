@@ -54,7 +54,33 @@
     "title": "Snarvei- & mus-jukselapp",
     "subtitle": "De viktigste tastatursnarveiene, musehjulstriks og skissesnarveier på ett tosidig ark.",
     "badge": "Skrivebordskort",
-    "mouseTitle": "Mus, musehjul & tallfelt"
+    "mouseTitle": "Mus, musehjul & tallfelt",
+    "mouseRows": [
+      [
+        "Dra + Shift",
+        "Flytt langs én akse · Skalér proporsjonalt · Rotér i steg på 11,25° / 45°"
+      ],
+      [
+        "Dra + Alt",
+        "Dra en kopi · Skalér om midten · Sett festing på pause"
+      ],
+      [
+        "J + Dra / Piler",
+        "Flytt langs formens egne roterte akser i stedet for rutenettet"
+      ],
+      [
+        "Musehjul i tallfelt",
+        "Endre med feltets steg (Shift grovere · Ctrl 0,1× · Alt 0,01×)"
+      ],
+      [
+        "Formler i tallfelt",
+        "Skriv uttrykk som (40+2)/2, prosenter som 50% eller enheter som 5/8 in"
+      ],
+      [
+        "Shift+Enter / Alt+Enter",
+        "Skalér alle tre akser / voks om midten"
+      ]
+    ]
   },
   "3dprint": {
     "title": "3D-utskrift & klaring-guide",
@@ -66,7 +92,34 @@
     "colRange": "Område / regel",
     "colTip": "Når justere",
     "rulesTitle": "Praktiske regler for FDM-utskrift",
-    "checksTitle": "Innebygde kontrollverktøy"
+    "checksTitle": "Innebygde kontrollverktøy",
+    "clearanceTips": {
+      "thread": "XY-klaring mellom utvendig og innvendig gjenge. 0,25 mm stramt, 0,5 mm på eldre skrivere.",
+      "hinge": "Klaring rundt pinnen i hengsler skrevet ut i ett stykke. 0,4 mm løsner rent på FDM.",
+      "bearing": "Radiell klaring mellom lagerringene. Øk litt hvis ringene smelter sammen.",
+      "dovetail": "Legges til på hver side som Hull slik at motstykket glir lett.",
+      "gridfinity": "Standard 0,25 mm klaring på 42 mm rutenett; vegg starter på 0,95 mm.",
+      "magnet": "Legger til 0,2 mm dybde og 1 mm limbrønn; juster klaring etter passform.",
+      "overhang": "Flater brattere enn denne vinkelen markeres i Utskriftskontroll og Overheng."
+    },
+    "rules": [
+      [
+        "Vannrette hull: dråpehull",
+        "Runde vannrette hull siger i toppen. Bruk Dråpehull (45°-tak) uten støtte."
+      ],
+      [
+        "Legg flatt & på platen",
+        "Trykk D for å senke svevende deler, eller bruk Legg flatt på flate."
+      ],
+      [
+        "Skrå deler: støtteribbe",
+        "Ved 45° holder ofte en tynn avbrekkbar støtteribbe uten full støtte."
+      ],
+      [
+        "Sjekk før slicing",
+        "Bruk Sjekk klaring, Utskriftskontroll og Utskriftsanalyse lag for lag."
+      ]
+    ]
   },
   "sketch": {
     "title": "Hurtigguide for skissemodus",
@@ -78,7 +131,25 @@
     "colTool": "Verktøy",
     "colDesc": "Hva den gjør",
     "colKeys": "Taster",
-    "colAction": "Handling"
+    "colAction": "Handling",
+    "workflow": [
+      [
+        "1. Start en skisse",
+        "Velg Ekstrudér, Rotér eller Sveip, eller klikk Skisse fra flate på en plan flate."
+      ],
+      [
+        "2. Tegn & finjuster",
+        "Linje, Bue, Bézier-kurve, Myk kurve eller skisseformer. Hjelpelinje (6) og fra midten (7)."
+      ],
+      [
+        "3. Tegn av eller SVG",
+        "Legg inn et skalert referansebilde eller Importer SVG i 1:1."
+      ],
+      [
+        "4. Bygg & rediger alltid",
+        "Fullfør skisse lager 3D-kroppen. Dobbeltklikk på kroppen for å endre skissen senere."
+      ]
+    ]
   },
   "quickstart": {
     "title": "Hurtigstart & klasseromsguide",
@@ -88,7 +159,51 @@
     "classroomTitle": "Nyttig for skoler & nybegynnere",
     "keysTitle": "De 12 viktigste startsnarveiene",
     "colKeys": "Taster",
-    "colAction": "Handling"
+    "colAction": "Handling",
+    "steps": [
+      [
+        "1. Plasser en grunnform",
+        "Dra en Boks eller Sylinder inn på platen og skriv nøyaktige millimeter."
+      ],
+      [
+        "2. Lag et hull",
+        "Legg til en form, trykk H (Hull) og plasser den der åpningen skal være."
+      ],
+      [
+        "3. Juster nøyaktig",
+        "Merk begge, trykk L (Juster) og klikk på midtpunktene."
+      ],
+      [
+        "4. Gruppér til én kropp",
+        "Trykk Ctrl+G (Gruppér) for å skjære ut hullet. Dobbeltklikk for å redigere senere."
+      ],
+      [
+        "5. Rund kanter eller legg til tekst",
+        "Trykk B (Avrunding) eller Shift+B (Fas), eller legg til Tekst."
+      ],
+      [
+        "6. Eksporter til 3D-utskrift",
+        "Trykk Ctrl+E, velg STL eller 3MF og åpne filen i sliceren."
+      ]
+    ],
+    "classroom": [
+      [
+        "Ingen konto, virker frakoblet",
+        "Design lagres lokalt i nettleseren eller som .lyl-fil — ingenting lastes opp i skyen."
+      ],
+      [
+        "Enkel modus for elever",
+        "Under Innstillinger → Utseende: kortere formliste, større knapper og ren startside."
+      ],
+      [
+        "Kalkulator i hvert felt",
+        "Skriv (40+2)/2, 50% eller 5/8 in. Ctrl+Z angrer alltid og Historikk viser tidligere steg."
+      ],
+      [
+        "Innebygd sikkerhet",
+        "Automatiske sikkerhetskopier og Utskriftskontroll før eksport."
+      ]
+    ]
   },
   "hardware": {
     "title": "Normdeler & målreferanse",
@@ -112,6 +227,23 @@
     "colPort": "Port",
     "colPortSize": "Utsparing B × H (mm)",
     "colPortProfile": "Profil",
-    "systemsTitle": "Modulære rutenett (Gridfinity & NEMA-17)"
+    "systemsTitle": "Modulære rutenett (Gridfinity & NEMA-17)",
+    "systemsRows": [
+      [
+        "Gridfinity-grunnrutenett",
+        "42 × 42 mm · 1U = 7 mm",
+        "0,25 mm klaring · 0,95 mm vegg · 1,2 mm bunn"
+      ],
+      [
+        "Gridfinity-magneter",
+        "Ø 6 × 2 mm (13 mm fra hjørne)",
+        "Valgfrie magnethull i bunnplater og bokser"
+      ],
+      [
+        "NEMA-17-flens",
+        "42,3 × 42,3 mm · 31 mm hullavstand (M3)",
+        "Ø 22 mm styring · Ø 5 mm aksel · lengder 20/34/40/48/60 mm"
+      ]
+    ]
   }
 }

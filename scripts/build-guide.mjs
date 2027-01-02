@@ -119,6 +119,7 @@ export function renderFooter({ language, messages, environment, version, chapter
   left.push(link(info.communityUrl, messages["dashboard.forum"], external));
   if (info.discord) left.push(link(info.discord.url, "Discord", `${external} title="${escapeHtml(info.discord.hint)}"`));
   left.push(link(FACEBOOK_GROUP, "Facebook", `${external}${title("dashboard.facebookGroup")}`));
+  left.push(link(`/pdfs.html?lang=${language}`, "PDFs", title("dashboard.pdfsLink")));
   left.push(link(`/logos.html?lang=${language}`, "Logos", title("dashboard.logosLink")));
   const right = [
     link(`${SOURCE_CODE}/blob/main/${info.readme}`, "GitHub", `${external}${title("dashboard.projectOnGitHub")}`),
@@ -2109,7 +2110,7 @@ export async function buildGuide({ log = console.log } = {}) {
 
   // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
   // itself (?lang= only chooses it), so each goes in once.
-  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
+  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/pdfs.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
   const entry = ({ path, alternates }) => {
     const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;
