@@ -333,6 +333,7 @@ import { historyKeyTarget } from "@/lib/historyStepping";
 import { historyViewMcpCommand } from "./workplane/historyViewMcp";
 import { attachmentsFingerprint } from "@/lib/projectAttachments";
 import { DESIGN_SIDES_EVENT, designPartsOf, designSidesOf, sameFiles, sameNotes, serverPartsLimitText, type HeldDesignState, type PackedDesignParts, type ServerDesignParts, type ServerOpening } from "@/lib/serverDesignParts";
+import type { EditorRescueHold } from "@/lib/unsavedRescue";
 import { ATTACHMENT_MCP_READ_ACTIONS, attachmentMcpCommand, attachmentMcpList } from "@/lib/projectAttachmentsMcp";
 import { appendEditorHistorySnapshot, boundedEditorHistoryState, canonicalShapeList, continuesKeyRun, type KeyRun, editorHistoryBranch, editorHistoryEntry, editorHistoryForExport, historyPlateChange, historyPlateLayoutChange, historyStateAt, historyWithPlateChangesFolded, historyWithPlateLayoutWritten, historyWithPlatesWritten, historyWithUnfinishedState, hydrateEditorHistoryState, jumpEditorHistoryState, notesForHistoryIndex, projectSceneFingerprint, projectShapesFingerprint, sameBodies, sameButForPaint, withHistoryPlateChange, workplaneForHistoryIndex, workspaceAcrossHistory, workspaceAcrossHistoryFollow, type EditorHistoryEntry, type EditorHistoryState, type HistoryPlateChange } from "@/lib/editorHistory";
 import { memoryMeterLevel, memoryMeterShown, readBrowserStorageUse, sameBrowserStorageUse, type BrowserStorageUse } from "@/lib/historyMemoryMeter";
@@ -4112,6 +4113,8 @@ export function LayerlingEditor({
   onNewDesign,
   onOpenCreatedDesign,
   leaveRef,
+  unsavedSyncGuardRef,
+  onUnsavedSyncReady,
   onOpenLylProjectFile,
   onBackUpAllDesigns,
   backupState,
@@ -4161,6 +4164,10 @@ export function LayerlingEditor({
   onOpenCreatedDesign?: (projectId: string, notice?: { text: string; wrong: boolean }) => void;
   /** Filled while the editor is up: takes it to the start page as Home does, for the browser's Back. */
   leaveRef?: { current: ((afterBlur?: boolean, stayOnly?: boolean) => "left" | "stay" | "blur") | null };
+  /** Filled while the editor is up: reports whether an unsaved cross-tab takeover must wait for an edit, sketch, group or CAD op. */
+  unsavedSyncGuardRef?: { current: (() => EditorRescueHold) | null };
+  /** Called when a drag, open group/sketch, pending sync, or CAD operation settles so a deferred takeover can run. */
+  onUnsavedSyncReady?: () => void;
   onOpenLylProjectFile?: (file: File, shared?: undefined, fileHandle?: LylFileHandle, options?: { name?: string; onSlow?: (message: string) => void }) => Promise<{ ok: boolean; message: string; recoverAction?: { label: string; run: () => void } } | void> | { ok: boolean; message: string; recoverAction?: { label: string; run: () => void } } | void;
   /** "Back up all" of the start page, for the reminder in the status line; it starts with the save dialog. */
   onBackUpAllDesigns?: () => void;
@@ -4198,6 +4205,7 @@ export function LayerlingEditor({
     placementWorkplane: PlacementWorkplane;
     sketchPlacementWorkplane: PlacementWorkplane;
     immediate?: boolean;
+    duringDrag?: boolean;
     clearSketchDraftUpTo?: number;
   }) => number | void;
   onProjectSnapshot?: (snapshot: { image: string; projectId: string; shapes: number }, signal?: AbortSignal) => Promise<void> | void;
@@ -4739,15 +4747,23 @@ export function LayerlingEditor({
   // Cuts and splits run in a worker (lib/geometryWorker.ts): one that takes a moment says so, and
   // the editor stays usable meanwhile. Leaving the editor calls off what it still had running.
   const geometryAbortRef = useRef<AbortController | null>(null);
+  const geometryBusyRef = useRef(false);
   const splitAbortRef = useRef<AbortController | null>(null);
   const matchThreadsAbortRef = useRef<AbortController | null>(null);
   const matchThreadsBusyRef = useRef(false);
   const [matchThreadsBusy, setMatchThreadsBusy] = useState(false);
+  const editorOpenRef = useRef(editorOpen);
+  editorOpenRef.current = editorOpen;
+  const splitSessionBusyRef = useRef(false);
+  splitSessionBusyRef.current = Boolean(splitSession?.busy);
+  const notifyUnsavedSyncReadyRef = useRef<() => void>(() => undefined);
+  notifyUnsavedSyncReadyRef.current = () => onUnsavedSyncReady?.();
   useEffect(() => {
     const controller = new AbortController();
     geometryAbortRef.current = controller;
     let shownTimer: number | null = null;
     const unsubscribe = subscribeGeometryBusy((busy) => {
+      geometryBusyRef.current = busy;
       if (busy) {
         shownTimer ??= window.setTimeout(() => setNotice(t("status.computing"), "working"), 300);
         return;
@@ -4755,8 +4771,10 @@ export function LayerlingEditor({
       if (shownTimer !== null) window.clearTimeout(shownTimer);
       shownTimer = null;
       if (noticeRef.current === t("status.computing")) dismissNotice();
+      notifyUnsavedSyncReadyRef.current();
     });
     return () => {
+      geometryBusyRef.current = false;
       unsubscribe();
       if (shownTimer !== null) window.clearTimeout(shownTimer);
       controller.abort();
@@ -7225,11 +7243,13 @@ export function LayerlingEditor({
         placementWorkplane: placementWorkplaneRef.current,
         sketchPlacementWorkplane: placementWorkplaneRef.current,
         ...(immediateProjectSaveRef.current ? { immediate: true } : {}),
+        ...(projectInteractionActiveRef.current ? { duringDrag: true } : {}),
         ...(clearSketchDraftUpTo !== null ? { clearSketchDraftUpTo } : {}),
       });
       if (typeof sentRevision === "number" && sentRevision > 0) {
         lastSentRevisionRef.current = Math.max(lastSentRevisionRef.current, sentRevision);
       }
+      notifyUnsavedSyncReadyRef.current();
     },
     [historyToStore, onProjectShapesChange, projectId],
   );
@@ -7252,7 +7272,10 @@ export function LayerlingEditor({
     if (!pending) return;
     pendingProjectShapesRef.current = null;
     const serialized = projectShapesFingerprint(pending);
-    if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) return;
+    if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) {
+      notifyUnsavedSyncReadyRef.current();
+      return;
+    }
     emitProjectShapes(pending, serialized);
     scheduleHeldServerSaveRef.current();
   }, [emitProjectShapes]);
@@ -7296,6 +7319,7 @@ export function LayerlingEditor({
       const canonicalNext = canonicalShapeList(nextShapes);
       const serialized = projectShapesFingerprint(canonicalNext);
       if (!owedToPageRef.current && lastProjectShapesSyncRef.current === serialized) {
+        notifyUnsavedSyncReadyRef.current();
         return;
       }
       if (projectSyncTimerRef.current !== null) {
@@ -10093,6 +10117,7 @@ export function LayerlingEditor({
       return;
     } finally {
       if (sketchSessionRef.current === session) sketchFinishBusyRef.current = false;
+      notifyUnsavedSyncReadyRef.current();
     }
     if (geometryAbortRef.current?.signal.aborted) return;
     if (!sketchActiveRef.current || projectInfoRef.current.projectId !== sourceProjectId) return;
@@ -37019,6 +37044,51 @@ export function LayerlingEditor({
       leaveRef.current = null;
     };
   }, [leaveRef, leaveToDashboard, setNotice]);
+
+  useLayoutEffect(() => {
+    if (!unsavedSyncGuardRef) return;
+    unsavedSyncGuardRef.current = () => ({
+      dragging: projectInteractionActiveRef.current || vaseBeingDragged(),
+      cadBusy:
+        geometryBusyRef.current
+        || busyBodyPanelRef.current
+        || openGroupBusyRef.current
+        || sketchFinishBusyRef.current
+        || shellRebuildBusyRef.current
+        || textureRebuildBusyRef.current
+        || sketchRebuildBusyRef.current
+        || makeExactBusyRef.current
+        || exactOfferBusyRef.current
+        || Boolean(edgeModifierRef.current?.busy)
+        || matchThreadsBusyRef.current
+        || splitSessionBusyRef.current,
+      openGroup: openGroupsRef.current.length > 0,
+      sketchOpen: sketchActiveRef.current,
+      pendingSync: Boolean(pendingProjectShapesRef.current || projectSyncTimerRef.current !== null || owedToPageRef.current),
+      editorVisible: editorOpenRef.current,
+    });
+    return () => {
+      unsavedSyncGuardRef.current = null;
+    };
+  }, [unsavedSyncGuardRef]);
+
+  useEffect(() => {
+    notifyUnsavedSyncReadyRef.current();
+  }, [
+    projectInteractionActive,
+    busyBodyPanel,
+    openGroupBusy,
+    openGroups.length,
+    sketchActive,
+    makeExactBusy,
+    edgeModifier?.busy,
+    splitSession?.busy,
+    matchThreadsBusy,
+    shellRebuildRound,
+    textureRebuildRound,
+    sketchRebuildRound,
+    editorOpen,
+  ]);
 
   const insertLylDesign = useCallback(async (file: File) => {
     if (await insertDesignFile(file)) setTopPanel(null);

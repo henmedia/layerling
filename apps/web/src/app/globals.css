@@ -3539,6 +3539,41 @@ html[data-theme="dark"] .dashboard-description-hint {
   margin-top: 6px;
 }
 
+/* Persistent badge on cards whose newest state is not saved and lives only in this tab.
+   Placed in normal flow below the card button so it never overlaps the favorite star,
+   menu trigger, selection check, or search folder badge in grid, list, 360 px, or RTL. */
+.project-card-unsaved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 3px 7px;
+  color: #a31624;
+  background: #fdecee;
+  border: 1px solid #e8aeb4;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: start;
+}
+
+.project-card-unsaved svg {
+  flex-shrink: 0;
+}
+
+.project-card-unsaved span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.project-list .project-card-unsaved {
+  margin-top: 6px;
+}
+
 /* Die Trefferzeile steht an der Stelle der Pfadzeile und wird wie sie
    gelesen - nur ist sie ein Satz und kein Weg. */
 .store-search-line {
@@ -18199,6 +18234,12 @@ html[data-theme="dark"] .project-card-folder:focus-visible {
   color: #ffc383;
   background: #3a2c16;
   border-color: #6b4f27;
+}
+
+html[data-theme="dark"] .project-card-unsaved {
+  color: #ffd1d6;
+  background: #47181f;
+  border-color: #9e3542;
 }
 
 html[data-theme="dark"] .store-trail button:hover:not(:disabled) {

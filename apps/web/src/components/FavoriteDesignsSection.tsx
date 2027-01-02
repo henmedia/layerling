@@ -2,6 +2,7 @@
 
 import type { MouseEvent, ReactNode } from "react";
 import { EllipsisVertical, Star } from "lucide-react";
+import { UnsavedCardBadge } from "@/components/UnsavedCardBadge";
 import { t } from "@/lib/i18n";
 
 export type FavoriteDesignCardItem = {
@@ -13,6 +14,7 @@ export type FavoriteDesignCardItem = {
   title?: string;
   description?: string;
   shared?: boolean;
+  unsaved?: boolean;
   opening?: boolean;
   disabled?: boolean;
   optionsLabel: string;
@@ -75,6 +77,7 @@ export function FavoriteDesignsSection({
               <span className="project-card-title" translate="no" dir="auto">{item.name}</span>
               <span className="project-card-meta">{item.meta}</span>
             </button>
+            {item.unsaved ? <UnsavedCardBadge /> : null}
             <FavoriteStarMark />
             {item.popover}
             <button
