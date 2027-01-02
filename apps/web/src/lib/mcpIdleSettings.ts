@@ -27,6 +27,9 @@ const given = (value: unknown) => value !== undefined && value !== null;
 /** A switch that is on, also where it was given as text, as the tools read it. */
 const on = (value: unknown) => value === true || (typeof value === "string" && value.trim().toLowerCase() === "true");
 
+/** A switch that is explicitly off, also where it was given as text, as the tools read it. */
+const off = (value: unknown) => value === false || (typeof value === "string" && value.trim().toLowerCase() === "false");
+
 /** What leans or twists a body (workplaneShapes.ts): no table names their kinds, and a kind without them drops them. */
 const TAPER_KEYS = ["taperTopWidth", "taperTopDepth", "taperBottomWidth", "taperBottomDepth", "taperAngleWidth", "taperAngleDepth", "extrudeTwist", "extrudeTopOffsetX", "extrudeTopOffsetZ"] as const;
 
@@ -139,6 +142,31 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
   }
   if (action === "jigsaw_puzzle" && params.tray !== true && given(params.trayLines)) {
     return "trayLines had no effect: it draws the cuts into the tray's floor, which is only made with tray: true.";
+  }
+  if (action === "cookie_cutter") {
+    const present = (name: string) => given(params[name]) && !(typeof params[name] === "string" && !params[name].trim());
+    const notes: string[] = [];
+    if (!on(params.stamp)) {
+      const idle = ["stampClearance", "stampThickness", "stampRelief", "stampPattern", "stampHandle", "stampPocketFit"].filter(present);
+      if (idle.length) notes.push(`${idle.join(", ")} had no effect: they only apply when stamp: true.`);
+    } else {
+      const nonZero = (name: string) => present(name) && Number(params[name]) !== 0;
+      const idleInner = [
+        ...(nonZero("plate") ? ["plate"] : []),
+        ...(nonZero("imprint") ? ["imprint"] : []),
+        ...(on(params.innerEdge) ? ["innerEdge"] : []),
+        ...(off(params.inner) ? ["inner"] : []),
+        ...["bridgeCount", "bridge", "bridgeHeight"].filter(present),
+      ];
+      if (idleInner.length) notes.push(`${idleInner.join(", ")} had no effect: with stamp: true the cutter is open inside and the separate stamp replaces inner walls, bridges and plate.`);
+      if (off(params.stampHandle) && present("stampPocketFit")) {
+        notes.push("stampPocketFit had no effect: it only applies when stampHandle is true.");
+      }
+      if (present("stampRelief") && Number(params.stampRelief) === 0 && present("stampPattern")) {
+        notes.push("stampPattern had no effect: it needs stampRelief above 0.");
+      }
+    }
+    if (notes.length) return notes.join(" ");
   }
   if (action === "make_adapter") {
     const joinA = params.joinA === "plug" || params.joinA === "sleeve" ? params.joinA : "none";
