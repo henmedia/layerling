@@ -400,7 +400,7 @@ export function mcpExplicitIds(value: unknown, label = "object ids", name = "ids
   if (list.length === 0 || list.some((entry) => typeof entry !== "string" || entry.length === 0)) {
     throw new Error(`${name} must be a list of ${label}, and not an empty one`);
   }
-  return list as string[];
+  return [...new Set(list as string[])];
 }
 
 /** Validates an explicit MCP object id / ids parameter against the current pool of objects. */

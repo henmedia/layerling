@@ -571,7 +571,7 @@ function checkPair(a: ExtractedThread, b: ExtractedThread): PairCheckResult {
  * with the scene's order, so they could be off for a pair the command takes, or on for one it refuses.
  */
 export function shapesInPickedOrder(shapes: readonly WorkplaneShape[], ids: readonly string[]): WorkplaneShape[] {
-  return ids.map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
+  return [...new Set(ids)].map((id) => shapes.find((shape) => shape.id === id)).filter((shape): shape is WorkplaneShape => Boolean(shape));
 }
 
 /**
