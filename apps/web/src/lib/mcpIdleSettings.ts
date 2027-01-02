@@ -80,13 +80,13 @@ function idleNewSettings(shape: WorkplaneShape, params: Record<string, unknown>)
   if (shape.kind === "brick") {
     const settings = brickSettings(shape);
     const has = brickTubesAndPins(settings);
-    if (asked(params, ["brickPlayBore"]).length && !brickHasBore(settings)) {
+    if (given(params.brickPlayBore) && !brickHasBore(settings)) {
       say(["brickPlayBore"], "this brick has no tube with a hole underneath (it takes a hollow underside and two studs or more each way, or a round part of one stud)");
     }
-    if (asked(params, ["brickPlayPins"]).length && !has.pins) {
+    if (given(params.brickPlayPins) && !has.pins) {
       say(["brickPlayPins"], "this brick has no thin pins underneath (they stand where a hollow brick is one stud wide and two or more long)");
     }
-    if (asked(params, ["brickPlayUnder"]).length) {
+    if (given(params.brickPlayUnder)) {
       if (!brickHasGrip(settings)) {
         say(["brickPlayUnder"], "this brick has no tubes, pins or stud holes underneath to grip the brick below");
       } else if (!has.tubes && has.pins && settings.brickPlayPins !== undefined) {
