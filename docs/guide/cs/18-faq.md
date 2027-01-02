@@ -644,7 +644,7 @@ Více: [Všechny tvary na jeden pohled](chapter:shapes#vsechny-tvary-na-jeden-po
 
 ### Jak zařídit, aby dva sešroubované díly po utažení lícovaly?
 
-Postav oba díly na pracovní plochu přesně tak, jak mají sedět po utažení, se značkami v jedné linii a dotýkajícími se čely. Vyber oba díly a spusť {{ui:inspector.matchThreads}} z panelu vlastností, kontextové nabídky nebo vyhledávání příkazů: layerling upraví {{ui:prop.threadStartAngle}} u jednoho závitu tak, aby nosné boky dosedly po vymezení vůle. Po krátkém zkušebním tisku dolaď {{ui:prop.threadStartAngle}} o zbývající stupně, pokud vytištěná čela nebo sloní noha doraz mírně posunou.
+Postavte oba díly na pracovní plochu přesně tak, jak mají sedět po utažení, se značkami v jedné linii a dotýkajícími se čely. Vyberte oba díly a spusťte {{ui:inspector.matchThreads}} z panelu vlastností, kontextové nabídky nebo vyhledávání příkazů: layerling upraví {{ui:prop.threadStartAngle}} u jednoho závitu tak, aby nosné boky dosedly po vymezení vůle. Po krátkém zkušebním tisku dolaďte {{ui:prop.threadStartAngle}} o zbývající stupně, pokud vytištěná čela nebo sloní noha doraz mírně posunou.
 
 Více: [Závity pro 3D tisk](chapter:threads-and-mechanics#zavity-pro-3d-tisk)
 
