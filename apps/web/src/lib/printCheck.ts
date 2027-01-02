@@ -855,11 +855,63 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
     const whole = clusterSolids.length === 1 ? clusterSolids[0] : runtime.Manifold.compose(clusterSolids);
     if (whole !== clusterSolids[0]) created.push(whole);
 
-    result.wallTriangles = whole.numTri();
+    // Only what lies above the plate (y >= 0) is printed: clip bodies that reach below it before measuring thin walls,
+    // keeping each body's original id on its trimmed cap face so thin places still name the body they belong to.
+    let printable: ManifoldSolid | null = whole;
+    let thinOwners: ReadonlyMap<number, number> = ownerOf;
+    if (solidBounds.some((box) => box.minY < -TOUCH_TOLERANCE)) {
+      const aboveSolids: ManifoldSolid[] = [];
+      const aboveBounds: ExportBounds[] = [];
+      const aboveOwners = new Map<number, number>();
+      for (let i = 0; i < solids.length; i += 1) {
+        const box = solidBounds[i];
+        if (box.maxY <= TOUCH_TOLERANCE) continue;
+        if (box.minY < -TOUCH_TOLERANCE) {
+          const trimmed = solids[i].trimByPlane([0, 1, 0], 0);
+          created.push(trimmed);
+          if (trimmed.status() !== "NoError" || trimmed.numTri() === 0) continue;
+          const clipped = trimmed.asOriginal();
+          created.push(clipped);
+          aboveOwners.set(clipped.originalID(), i);
+          aboveSolids.push(clipped);
+          const clippedBox = clipped.boundingBox();
+          aboveBounds.push({ minX: clippedBox.min[0], minY: clippedBox.min[1], minZ: clippedBox.min[2], maxX: clippedBox.max[0], maxY: clippedBox.max[1], maxZ: clippedBox.max[2] });
+        } else {
+          aboveOwners.set(solids[i].originalID(), i);
+          aboveSolids.push(solids[i]);
+          aboveBounds.push(box);
+        }
+      }
+      thinOwners = aboveOwners;
+      if (!aboveSolids.length) {
+        printable = null;
+      } else {
+        const aboveClusters = aboveSolids.length === 1 ? [[0]] : overlappingExportClusters(aboveBounds);
+        const aboveClusterSolids: ManifoldSolid[] = [];
+        for (const cluster of aboveClusters) {
+          if (cluster.length === 1) {
+            aboveClusterSolids.push(aboveSolids[cluster[0]]);
+            continue;
+          }
+          const group = cluster.map((index) => aboveSolids[index]);
+          let joined = runtime.Manifold.union(group);
+          created.push(joined);
+          if (joined.status() !== "NoError" || joined.numTri() === 0) {
+            joined = runtime.Manifold.compose(group);
+            created.push(joined);
+          }
+          aboveClusterSolids.push(joined);
+        }
+        printable = aboveClusterSolids.length === 1 ? aboveClusterSolids[0] : runtime.Manifold.compose(aboveClusterSolids);
+        if (printable !== aboveClusterSolids[0]) created.push(printable);
+      }
+    }
+
+    result.wallTriangles = printable ? printable.numTri() : 0;
     if (result.wallTriangles > PRINT_CHECK_WALL_TRIANGLE_LIMIT) {
       result.thinWalls = null;
-    } else {
-      const mesh = whole.getMesh();
+    } else if (printable && result.wallTriangles > 0) {
+      const mesh = printable.getMesh();
       try {
         const positions = mesh.numProp === 3
           ? new Float32Array(mesh.vertProperties)
@@ -874,7 +926,7 @@ export async function checkPrint(source: readonly WorkplaneShape[], given: Parti
         const ribs = new Set(owners.flatMap((shape, index) => (isSupportRib(shape) ? [index] : [])));
         // A breakaway base's socket floor is one layer thick, on purpose (#1633).
         const onBase = new Set(owners.flatMap((shape, index) => (standsOnBreakawayBase(shape) ? [index] : [])));
-        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, ownerOf), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source) });
+        const measured = measureThinWalls(positions, mesh.triVerts, result.minimumWallMm, { owners: triangleOwners(mesh, thinOwners), skipOwners: ribs, footOwners: onBase, bridgeLayers: bridgeLayersOf(source) });
         result.thinWalls = {
           places: measured.places.map((place) => {
             const shape = owners[place.owner];
