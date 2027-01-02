@@ -1,4 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
+// The tests of lylNodePoolLimits.part1.test.ts to part3.test.ts, which share them out via partOfTests.ts.
+import { describe, expect, vi } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 2, 3]);
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, LYL_LIMITS, recoverReadableLylProject } from "@/lib/lylProject";

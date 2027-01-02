@@ -1,4 +1,7 @@
-import { describe, expect, it } from "vitest";
+// The tests of lylNodePool.part1.test.ts to part3.test.ts, which share them out via partOfTests.ts.
+import { describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 5, 6]);
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { editorHistoryEntry } from "@/lib/editorHistory";
 import { exportLylProject, forgetProjectPackingCaches, importLylProject, inspectLylProjectPackage, lylPackageFitsItsDirectory, packagedDesignParts, recoverReadableLylProject, withLylProjectName, withLylThumbnail } from "@/lib/lylProject";
