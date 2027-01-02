@@ -119,7 +119,7 @@ export function renderFooter({ language, messages, environment, version, chapter
   left.push(link(info.communityUrl, messages["dashboard.forum"], external));
   if (info.discord) left.push(link(info.discord.url, "Discord", `${external} title="${escapeHtml(info.discord.hint)}"`));
   left.push(link(FACEBOOK_GROUP, "Facebook", `${external}${title("dashboard.facebookGroup")}`));
-  left.push(link(`/pdfs.html?lang=${language}`, "PDFs", title("dashboard.pdfsLink")));
+  left.push(link(`/pdfs.html?lang=${language}`, "PDFs", ` target="_blank"${external}${title("dashboard.pdfsLink")}`));
   left.push(link(`/logos.html?lang=${language}`, "Logos", title("dashboard.logosLink")));
   const right = [
     link(`${SOURCE_CODE}/blob/main/${info.readme}`, "GitHub", `${external}${title("dashboard.projectOnGitHub")}`),
@@ -286,7 +286,9 @@ export function renderInline(text, context) {
       // "support:" is this installation's donation page; a paragraph with it is left out where there is none.
       if (target === "support:") return `<a href="${escapeHtml(supportUrl(context.environment ?? {}, context.language))}" rel="noopener">${label}</a>`;
       const external = /^https?:\/\//.test(target);
-      return `<a href="${target}"${external ? ' rel="noopener"' : ""}>${label}</a>`;
+      // A printable PDF opens beside the guide, as it does from the program.
+      const pdf = external && /\.pdf$/i.test(target);
+      return `<a href="${target}"${pdf ? ' target="_blank"' : ""}${external ? ' rel="noopener"' : ""}>${label}</a>`;
     });
   }
   if (work.includes("*")) {
