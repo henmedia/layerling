@@ -55,7 +55,7 @@ describe("the face tools' reads in the editor", () => {
     it(`stops the ${name}'s click waiting when the tool closes or the editor goes`, () => {
       // The Face tool keeps picking as long as it is open.
       expect(editor).toContain(`${tool === "faceTool" ? "if (!faceTool)" : '!== "pick")'} ${abort}.current?.abort(); }, [${tool}]);`);
-      expect(body("return () => { unsubscribe();", "}, [dismissNotice, setNotice]);")).toContain(`${abort}.current?.abort();`);
+      expect(body("return () => { geometryBusyRef.current = false; unsubscribe();", "}, [dismissNotice, setNotice]);")).toContain(`${abort}.current?.abort();`);
     });
   }
 });

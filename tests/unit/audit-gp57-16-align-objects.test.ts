@@ -24,6 +24,7 @@ describe("audit gp57-16: align_objects anchorId and middleOnSide validation", ()
       },
       alignmentLabel: () => "left",
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
   }
 

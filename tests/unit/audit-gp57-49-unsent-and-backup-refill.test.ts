@@ -143,7 +143,7 @@ async function until<T>(ready: () => T | Promise<T>, what: string): Promise<NonN
     if (value) return value as NonNullable<T>;
     await pause();
   }
-  throw new Error(`${what} never came: ${host?.textContent?.slice(0, 400)}`);
+  throw new Error(`${what} never came: ${host?.textContent?.slice(0, 250)} ... ${document.body.textContent?.slice(-1500)} | stored ${JSON.stringify([...seen.stored.values()].map(({ id, revision }) => [id, revision]))} | asked ${JSON.stringify((globalThis.fetch as unknown as { mock?: { calls: unknown[][] } }).mock?.calls.map(([url]) => String(url)).slice(-8))}`);
 }
 
 const storedList = () => JSON.parse(window.localStorage.getItem("layerling.projects") ?? "[]") as Array<{

@@ -53,6 +53,7 @@ function createStage() {
   const commitRefusalRef = { current: null as string | null };
   const openGroupsRef = { current: [] as unknown[] };
   const openGroupTransitionRef = { current: false };
+  const notifyUnsavedSyncReadyRef = { current: () => undefined };
   const flushPendingNoteCommitRef = { current: () => undefined };
   const workspaceSettingsRef = { current: { units: "mm", accuracy: 1, inchFormat: "decimal" } };
   const historyRef = {
@@ -133,6 +134,7 @@ function createStage() {
       commitRefusalRef,
       openGroupsRef,
       openGroupTransitionRef,
+      notifyUnsavedSyncReadyRef,
       flushPendingNoteCommitRef,
       workspaceSettingsRef,
       historyRef,

@@ -29,6 +29,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       setSelectedIds: () => {},
       currentShapes: () => [{ id: "a" }, { id: "b" }],
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
       invertSelection: () => { inverted = true; return ["b"]; },
       selectSameColor: () => { sameColored = true; return ["a"]; },
     };
@@ -59,6 +60,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       finishOpenGroup: async () => { finished += 1; return { ok: true, message: "finished" }; },
       findShape: () => null,
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("close_group", { cancel: "nope" }, closeScope)).rejects.toThrow("cancel must be true or false");
     await runMcpAction("close_group", { cancel: "true" }, closeScope);
@@ -110,6 +112,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       qrModuleSize: () => 2,
       qrModuleTooSmall: () => false,
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("create_qr_code", { text: "hi", quietZone: "nope" }, qrScope)).rejects.toThrow("quietZone must be true or false");
     await expect(runMcpAction("create_qr_code", { text: "hi", asHole: "yes" }, qrScope)).rejects.toThrow("asHole must be true or false");
@@ -133,6 +136,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       commitShapes: () => true,
       displayShapeName: () => "Pi 5",
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("create_sbc_board", { asHole: "yes" }, sbcScope)).rejects.toThrow("asHole must be true or false");
     const sbcRes = await runMcpAction("create_sbc_board", { ribbonUp: "true", asHole: "true" }, sbcScope);
@@ -151,6 +155,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       commitShapes: () => true,
       displayShapeName: () => "Fan",
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("create_fan", { asHole: 1 }, fanScope)).rejects.toThrow("asHole must be true or false");
     expect((await runMcpAction("create_fan", { asHole: "true" }, fanScope)).object).toMatchObject({ hole: true });
@@ -173,6 +178,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       commitShapes: () => true,
       displayShapeName: () => "NEMA 17",
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("create_stepper_motor", { asHole: "invalid" }, motorScope)).rejects.toThrow("asHole must be true or false");
     expect((await runMcpAction("create_stepper_motor", { asHole: "true" }, motorScope)).object).toMatchObject({ hole: true });
@@ -196,6 +202,7 @@ describe("audit gp57-16: optional boolean flags use mcpReadSwitches", () => {
       commitShapes: () => true,
       displayShapeName: () => "Rail",
       mcpShapeSummary: (s: unknown) => s,
+      sceneSummary: (s: unknown) => s,
     };
     await expect(runMcpAction("create_linear_rail", { asHole: "bad" }, railScope)).rejects.toThrow("asHole must be true or false");
     expect((await runMcpAction("create_linear_rail", { asHole: "true" }, railScope)).object).toMatchObject({ cut: true });
