@@ -17,11 +17,11 @@
     ],
     [
       "Setările spațiului de lucru și valorile implicite",
-      "Setările din Aspect, Controale, Salvare și Panglică aparțin acestui browser sau proiectului deschis. Apasă „Salvează ca implicit pentru proiecte noi” în partea de jos a ferestrei pentru a le păstra, sau exportă-le în JSON."
+      "Setările din Aspect, Comenzi, Salvare și export și Panglică aparțin acestui browser sau proiectului deschis. Apasă „Fă implicit pentru proiectele noi” în partea de jos a ferestrei pentru a le păstra, sau exportă-le în JSON."
     ],
     [
       "Numere și formule în fiecare câmp",
-      "Fiecare câmp numeric este un mic calculator: tastează calcule precum (40+2)/2, procente precum 50% sau valori cu unități precum 5/8 in. Într-un câmp activ, rotița mouse-ului schimbă valoarea cu 1 (10× cu Shift, 0,1× cu Ctrl, 0,01× cu Alt)."
+      "Fiecare câmp numeric este un mic calculator: tastează calcule precum (40+2)/2, procente precum 50% sau valori cu unități precum 5/8 in. Într-un câmp activ, rotița mouse-ului schimbă valoarea cu pasul câmpului (Shift mai mare, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Tastaturi Mac și iPad",

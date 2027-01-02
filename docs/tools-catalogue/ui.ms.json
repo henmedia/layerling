@@ -17,11 +17,11 @@
     ],
     [
       "Tetapan ruang kerja berbanding lalai bentuk",
-      "Tetapan di bawah Penampilan, Kawalan, Simpanan dan Reben adalah untuk pelayar ini atau reka bentuk yang dibuka. Klik “Simpan sebagai lalai untuk reka bentuk baharu” di bahagian bawah tetingkap tetapan, atau eksport ke fail JSON."
+      "Tetapan di bawah Penampilan, Kawalan, Simpan dan eksport dan Reben adalah untuk pelayar ini atau reka bentuk yang dibuka. Klik “Jadikan lalai untuk reka bentuk baharu” di bahagian bawah tetingkap tetapan, atau eksport ke fail JSON."
     ],
     [
       "Nombor dan formula dalam setiap medan",
-      "Setiap medan nombor ialah kalkulator kecil: taip kiraan seperti (40+2)/2, peratusan seperti 50%, atau nilai berunit seperti 5/8 in. Dalam medan aktif, roda tetikus mengubah nilai sebanyak 1 (10× dengan Shift, 0.1× dengan Ctrl, 0.01× dengan Alt)."
+      "Setiap medan nombor ialah kalkulator kecil: taip kiraan seperti (40+2)/2, peratusan seperti 50%, atau nilai berunit seperti 5/8 in. Dalam medan aktif, roda tetikus mengubah nilai mengikut langkah medan (Shift lebih kasar, Ctrl 0.1×, Alt 0.01×)."
     ],
     [
       "Papan kekunci Mac dan iPad",

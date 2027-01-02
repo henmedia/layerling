@@ -17,11 +17,11 @@
     ],
     [
       "Arbejdsområde vs. formstandarder",
-      "Indstillinger under Udseende, Styring, Gem og Bånd gælder for denne browser eller det åbne design. Klik på “Gem som standard for nye designs” nederst i vinduet for at bruge dem i nye projekter, eller eksportér dem til JSON."
+      "Indstillinger under Udseende, Betjening, Gemme og eksportere og Bånd gælder for denne browser eller det åbne design. Klik på “Gør til standard for nye designs” nederst i vinduet for at bruge dem i nye projekter, eller eksportér dem til JSON."
     ],
     [
       "Tal og formler i alle felter",
-      "Hvert talfelt er en lille lommeregner: skriv regnestykker som (40+2)/2, procenter som 50% eller mål med enheder som 5/8 in. I et aktivt felt ændrer musehjulet værdien med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+      "Hvert talfelt er en lille lommeregner: skriv regnestykker som (40+2)/2, procenter som 50% eller mål med enheder som 5/8 in. I et aktivt felt ændrer musehjulet værdien med feltets trin (Shift grovere, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- og iPad-tastaturer",

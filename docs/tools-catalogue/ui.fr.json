@@ -17,11 +17,11 @@
     ],
     [
       "Réglages d’espace de travail et valeurs par défaut",
-      "Les réglages Apparence, Commandes, Enregistrement et Ruban appartiennent à ce navigateur ou au dessin ouvert. Cliquez sur « Enregistrer par défaut pour les nouveaux dessins » en bas de la fenêtre pour les conserver, ou exportez-les en JSON."
+      "Les réglages Apparence, Commandes, Enregistrer et exporter et Ruban appartiennent à ce navigateur ou au dessin ouvert. Cliquez sur « Enregistrer par défaut pour les nouveaux designs » en bas de la fenêtre pour les conserver, ou exportez-les en JSON."
     ],
     [
       "Nombres et formules dans chaque champ",
-      "Chaque champ numérique fait office de calculatrice : saisissez des formules comme (40+2)/2, des pourcentages comme 50% ou des unités comme 5/8 in. Dans un champ actif, la molette fait varier la valeur de 1 (10× avec Maj, 0,1× avec Ctrl, 0,01× avec Alt)."
+      "Chaque champ numérique fait office de calculatrice : saisissez des formules comme (40+2)/2, des pourcentages comme 50% ou des unités comme 5/8 in. Dans un champ actif, la molette fait varier la valeur du pas du champ (Maj plus grand, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Claviers Mac et iPad",

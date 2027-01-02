@@ -17,11 +17,11 @@
     ],
     [
       "Çalışma alanı ayarları ve varsayılanlar",
-      "Görünüm, Kontroller, Kaydetme ve Şerit altındaki ayarlar bu tarayıcıya veya açık tasarıma aittir. Bunları yeni projelerde korumak için pencerenin altındaki “Yeni tasarımlar için varsayılan olarak kaydet” düğmesini kullanın veya JSON olarak dışa aktarın."
+      "Görünüm, Denetimler, Kaydetme ve dışa aktarma ve Şerit altındaki ayarlar bu tarayıcıya veya açık tasarıma aittir. Bunları yeni projelerde korumak için pencerenin altındaki “Yeni tasarımlar için varsayılan yap” düğmesini kullanın veya JSON olarak dışa aktarın."
     ],
     [
       "Her alanda sayılar ve formüller",
-      "Her sayı alanı küçük bir hesap makinesidir: (40+2)/2 gibi işlemler, 50% gibi yüzdeler veya 5/8 in gibi birimli değerler yazabilirsiniz. Etkin bir alanda fare tekerleği 1 adım değiştirir (Shift 10×, Ctrl 0,1×, Alt 0,01×)."
+      "Her sayı alanı küçük bir hesap makinesidir: (40+2)/2 gibi işlemler, 50% gibi yüzdeler veya 5/8 in gibi birimli değerler yazabilirsiniz. Etkin bir alanda fare tekerleği alanın adımı kadar değiştirir (Shift daha büyük, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac ve iPad klavyeleri",

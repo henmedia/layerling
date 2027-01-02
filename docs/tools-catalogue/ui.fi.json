@@ -17,11 +17,11 @@
     ],
     [
       "Työtila-asetukset ja oletukset",
-      "Ulkoasu-, Ohjaus-, Tallennus- ja Nauha-asetukset kuuluvat tälle selaimelle tai avoimelle mallille. Napsauta ikkunan alaosassa “Tallenna oletukseksi uusille malleille” tai vie asetukset JSON-tiedostoon."
+      "Asetukset osioissa Ulkoasu, Ohjaus, Tallennus ja vienti sekä Valintanauha kuuluvat tälle selaimelle tai avoimelle mallille. Napsauta ikkunan alaosassa “Aseta oletukseksi uusille suunnitelmille” tai vie asetukset JSON-tiedostoon."
     ],
     [
       "Luvut ja kaavat jokaisessa kentässä",
-      "Jokainen lukukenttä toimii laskimena: kirjoita lausekkeita kuten (40+2)/2, prosentteja kuten 50% tai arvoja yksiköineen kuten 5/8 in. Aktiivisessa kentässä hiiren rulla muuttaa arvoa 1:llä (Shift 10×, Ctrl 0,1×, Alt 0,01×)."
+      "Jokainen lukukenttä toimii laskimena: kirjoita lausekkeita kuten (40+2)/2, prosentteja kuten 50% tai arvoja yksiköineen kuten 5/8 in. Aktiivisessa kentässä hiiren rulla muuttaa arvoa kentän askeleen verran (Shift karkeammin, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- ja iPad-näppäimistöt",

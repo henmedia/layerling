@@ -17,11 +17,11 @@
     ],
     [
       "Configurações do espaço de trabalho e padrões",
-      "As configurações em Aparência, Controles, Salvamento e Faixa pertencem a este navegador ou ao projeto aberto. Clique em “Salvar como padrão para novos projetos” na parte inferior da janela para mantê-las, ou exporte para JSON."
+      "As configurações em Aparência, Controles, Salvamento e exportação e Barra de opções pertencem a este navegador ou ao projeto aberto. Clique em “Tornar padrão para novos projetos” na parte inferior da janela para mantê-las, ou exporte para JSON."
     ],
     [
       "Números e fórmulas em cada campo",
-      "Cada campo numérico funciona como calculadora: digite contas como (40+2)/2, porcentagens como 50% ou valores com unidades como 5/8 in. Com o campo ativo, a roda do mouse varia de 1 em 1 (10× com Shift, 0,1× com Ctrl, 0,01× com Alt)."
+      "Cada campo numérico funciona como calculadora: digite contas como (40+2)/2, porcentagens como 50% ou valores com unidades como 5/8 in. Com o campo ativo, a roda do mouse avança pelo passo do campo (Shift maior, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Teclados Mac e iPad",

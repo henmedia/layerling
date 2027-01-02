@@ -17,11 +17,11 @@
     ],
     [
       "Munkaterület-beállítások és alapértékek",
-      "A Megjelenés, Vezérlés, Mentés és Szalag beállításai ehhez a böngészőhöz vagy a nyitott tervhez tartoznak. Az ablak alján a „Mentés alapértelmezettként új tervekhez” gombbal megőrizheted őket, vagy JSON-fájlba exportálhatod."
+      "A Megjelenés, Kezelés, Mentés és exportálás és Szalag beállításai ehhez a böngészőhöz vagy a nyitott tervhez tartoznak. Az ablak alján a „Legyen alapértelmezett új terveknél” gombbal megőrizheted őket, vagy JSON-fájlba exportálhatod."
     ],
     [
       "Számok és képletek minden mezőben",
-      "Minden számmező kis számológép: írj be műveleteket, például (40+2)/2, százalékokat (50%) vagy mértékegységeket (5/8 in). Aktív mezőben az egérgörgő 1-gyel léptet (Shift: 10×, Ctrl: 0,1×, Alt: 0,01×)."
+      "Minden számmező kis számológép: írj be műveleteket, például (40+2)/2, százalékokat (50%) vagy mértékegységeket (5/8 in). Aktív mezőben az egérgörgő a mező lépésközével léptet (Shift: nagyobb lépés, Ctrl: 0,1×, Alt: 0,01×)."
     ],
     [
       "Mac és iPad billentyűzetek",

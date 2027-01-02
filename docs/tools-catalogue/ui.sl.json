@@ -17,15 +17,15 @@
     ],
     [
       "Nastavitve delovnega prostora in privzete vrednosti",
-      "Nastavitve v razdelkih Videz, Upravljanje, Shranjevanje in Trak veljajo za ta brskalnik ali odprti projekt. Na dnu okna kliknite »Shrani kot privzeto za nove projekte« ali jih izvozite v JSON."
+      "Nastavitve v razdelkih Videz, Upravljanje, Shranjevanje in izvoz in Orodna vrstica veljajo za ta brskalnik ali odprti projekt. Na dnu okna klikni »Nastavi kot privzeto za nove projekte« ali jih izvozi v JSON."
     ],
     [
       "Številke in formule v vsakem polju",
-      "Vsako številsko polje je majhen kalkulator: vnesite račune, kot je (40+2)/2, odstotke, kot je 50%, ali enote, kot je 5/8 in. V aktivnem polju kolešček miške spreminja vrednost za 1 (10× s Shift, 0,1× s Ctrl, 0,01× z Alt)."
+      "Vsako številsko polje je majhen kalkulator: vnesi račune, kot je (40+2)/2, odstotke, kot je 50%, ali enote, kot je 5/8 in. V aktivnem polju kolešček miške spreminja vrednost za korak polja (Shift večji, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Tipkovnice Mac in iPad",
-      "Bližnjice so zapisane z imeni tipk za PC (Ctrl, Alt). Na Macu ali iPadu uporabite ⌘ (Cmd) namesto Ctrl in Option namesto Alt."
+      "Bližnjice so zapisane z imeni tipk za PC (Ctrl, Alt). Na Macu ali iPadu uporabi ⌘ (Cmd) namesto Ctrl in Option namesto Alt."
     ]
   ],
   "contents": "Kazalo",
@@ -52,7 +52,7 @@
   "toolsGroupSketch": "Orodja načina skice",
   "shortcutsMode3d": "3D-urejevalnik",
   "shortcutsModeSketch": "Način skice",
-  "shortcutsMacNote": "Na tipkovnicah Mac in iPad uporabite ⌘ (Cmd) namesto Ctrl in Option namesto Alt.",
+  "shortcutsMacNote": "Na tipkovnicah Mac in iPad uporabi ⌘ (Cmd) namesto Ctrl in Option namesto Alt.",
   "on": "Vklopljeno",
   "off": "Izklopljeno",
   "or": "ali",

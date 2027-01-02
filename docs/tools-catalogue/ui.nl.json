@@ -17,11 +17,11 @@
     ],
     [
       "Werkruimte-instellingen en standaardwaarden",
-      "Instellingen onder Weergave, Bediening, Opslaan en Lint horen bij deze browser of het geopende ontwerp. Klik onderaan het venster op ‘Opslaan als standaard voor nieuwe ontwerpen’ om ze te bewaren, of exporteer ze naar een JSON-bestand."
+      "Instellingen onder Weergave, Bediening, Opslaan en exporteren en Lint horen bij deze browser of het geopende ontwerp. Klik onderaan het venster op ‘Als standaard instellen voor nieuwe ontwerpen’ om ze te bewaren, of exporteer ze naar een JSON-bestand."
     ],
     [
       "Getallen en formules in elk veld",
-      "Elk getalveld werkt als rekenmachine: typ sommen zoals (40+2)/2, percentages zoals 50% of eenheden zoals 5/8 in. In een actief veld verandert het muiswiel de waarde met 1 (10× met Shift, 0,1× met Ctrl, 0,01× met Alt)."
+      "Elk getalveld werkt als rekenmachine: typ sommen zoals (40+2)/2, percentages zoals 50% of eenheden zoals 5/8 in. In een actief veld verandert het muiswiel de waarde met de stap van het veld (Shift grover, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- en iPad-toetsenborden",

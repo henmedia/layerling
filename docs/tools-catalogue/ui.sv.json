@@ -17,11 +17,11 @@
     ],
     [
       "Arbetsyteinställningar och standardvärden",
-      "Inställningar under Utseende, Kontroller, Spara och Verktygsfält gäller denna webbläsare eller den öppna designen. Klicka på ”Spara som standard för nya designer” längst ned i fönstret för att behålla dem, eller exportera till JSON."
+      "Inställningar under Utseende, Styrning, Spara och exportera och Verktygsfält gäller denna webbläsare eller den öppna designen. Klicka på ”Gör till standard för nya designer” längst ned i fönstret för att behålla dem, eller exportera till JSON."
     ],
     [
       "Tal och formler i varje fält",
-      "Varje sifferfält fungerar som miniräknare: skriv uttryck som (40+2)/2, procent som 50% eller mått med enheter som 5/8 in. I ett aktivt fält stegar mushjulet med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+      "Varje sifferfält fungerar som miniräknare: skriv uttryck som (40+2)/2, procent som 50% eller mått med enheter som 5/8 in. I ett aktivt fält stegar mushjulet med fältets steg (Shift grövre, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- och iPad-tangentbord",

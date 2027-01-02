@@ -17,11 +17,11 @@
     ],
     [
       "Arbeidsområde vs. formstandarder",
-      "Innstillinger under Utseende, Kontroller, Lagring og Bånd gjelder denne nettleseren eller den åpne designen. Klikk «Lagre som standard for nye design» nederst i vinduet for å beholde dem, eller eksporter til JSON."
+      "Innstillinger under Utseende, Kontroller, Lagring og eksport og Verktøybånd gjelder denne nettleseren eller den åpne designen. Klikk «Gjør til standard for nye design» nederst i vinduet for å beholde dem, eller eksporter til JSON."
     ],
     [
       "Tall og formler i hvert felt",
-      "Hvert tallfelt er en liten kalkulator: skriv uttrykk som (40+2)/2, prosenter som 50% eller verdier med enheter som 5/8 in. I et aktivt felt endrer musehjulet verdien med 1 (10× med Shift, 0,1× med Ctrl, 0,01× med Alt)."
+      "Hvert tallfelt er en liten kalkulator: skriv uttrykk som (40+2)/2, prosenter som 50% eller verdier med enheter som 5/8 in. I et aktivt felt endrer musehjulet verdien med feltets steg (Shift grovere, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Mac- og iPad-tastaturer",

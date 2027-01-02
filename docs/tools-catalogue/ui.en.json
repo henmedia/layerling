@@ -17,7 +17,7 @@
     ],
     [
       "Workspace settings vs. shape defaults",
-      "Settings under Appearance, Controls, Saving and Ribbon belong to this browser or the open design. Click “Save as default for new designs” at the bottom of the settings window to keep them for every new project, or export them to a JSON file."
+      "Settings under Appearance, Controls, Saving and export and Ribbon belong to this browser or the open design. Click “Save as default for new designs” at the bottom of the settings window to keep them for every new project, or export them to a JSON file."
     ],
     [
       "Numbers and formulas in every field",

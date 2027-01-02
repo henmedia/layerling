@@ -17,11 +17,11 @@
     ],
     [
       "Ajustes del espacio de trabajo y valores predeterminados",
-      "Los ajustes de Apariencia, Controles, Guardado y Cinta pertenecen a este navegador o al diseño abierto. Pulsa «Guardar como predeterminado para nuevos diseños» abajo en la ventana para conservarlos en cada proyecto nuevo, o expórtalos a JSON."
+      "Los ajustes de Aspecto, Controles, Guardar y exportar y Cinta pertenecen a este navegador o al diseño abierto. Pulsa «Fijar por defecto para diseños nuevos» abajo en la ventana para conservarlos en cada proyecto nuevo, o expórtalos a JSON."
     ],
     [
       "Números y fórmulas en cada campo",
-      "Cada campo numérico es una pequeña calculadora: escribe operaciones como (40+2)/2, porcentajes como 50% o valores con unidades como 5/8 in. Con el campo activo, la rueda del ratón avanza de 1 en 1 (10× con Mayús, 0,1× con Ctrl, 0,01× con Alt)."
+      "Cada campo numérico es una pequeña calculadora: escribe operaciones como (40+2)/2, porcentajes como 50% o valores con unidades como 5/8 in. Con el campo activo, la rueda del ratón avanza según el paso del campo (Mayús más grueso, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Teclados de Mac e iPad",

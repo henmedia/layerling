@@ -17,15 +17,15 @@
     ],
     [
       "Definições do espaço de trabalho e predefinições",
-      "As definições em Aspeto, Controlos, Gravação e Friso pertencem a este navegador ou ao projeto aberto. Clique em «Guardar como predefinição para novos projetos» no fundo da janela para as manter, ou exporte-as para JSON."
+      "As definições em Aspeto, Controlos, Guardar e exportar e Faixa de ferramentas pertencem a este navegador ou ao projeto aberto. Clica em «Guardar como predefinição para novos projetos» no fundo da janela para as manteres, ou exporta-as para JSON."
     ],
     [
       "Números e fórmulas em cada campo",
-      "Cada campo numérico funciona como calculadora: escreva operações como (40+2)/2, percentagens como 50% ou valores com unidades como 5/8 in. Num campo ativo, a roda do rato altera o valor em 1 (10× com Shift, 0,1× com Ctrl, 0,01× com Alt)."
+      "Cada campo numérico funciona como calculadora: escreve operações como (40+2)/2, percentagens como 50% ou valores com unidades como 5/8 in. Num campo ativo, a roda do rato altera o valor segundo o passo do campo (Shift maior, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Teclados Mac e iPad",
-      "Os atalhos são apresentados com nomes de teclas de PC (Ctrl, Alt). Num teclado Mac ou iPad, utilize ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt."
+      "Os atalhos são apresentados com nomes de teclas de PC (Ctrl, Alt). Num teclado Mac ou iPad, usa ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt."
     ]
   ],
   "contents": "Índice",
@@ -52,7 +52,7 @@
   "toolsGroupSketch": "Ferramentas do modo esboço",
   "shortcutsMode3d": "Editor 3D",
   "shortcutsModeSketch": "Modo esboço",
-  "shortcutsMacNote": "Em teclados Mac e iPad, utilize ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt.",
+  "shortcutsMacNote": "Em teclados Mac e iPad, usa ⌘ (Cmd) em vez de Ctrl e Option em vez de Alt.",
   "on": "Ligado",
   "off": "Desligado",
   "or": "ou",

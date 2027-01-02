@@ -17,11 +17,11 @@
     ],
     [
       "Ustawienia obszaru roboczego a domyślne kształty",
-      "Ustawienia z sekcji Wygląd, Sterowanie, Zapis i Wstążka dotyczą tej przeglądarki lub otwartego projektu. Kliknij „Zapisz jako domyślne dla nowych projektów” na dole okna, aby zachować je na przyszłość, lub wyeksportuj do pliku JSON."
+      "Ustawienia z sekcji Wygląd, Sterowanie, Zapis i eksport i Wstążka dotyczą tej przeglądarki lub otwartego projektu. Kliknij „Ustaw jako domyślne dla nowych projektów” na dole okna, aby zachować je na przyszłość, lub wyeksportuj do pliku JSON."
     ],
     [
       "Liczby i wzory w każdym polu",
-      "Każde pole liczbowe to mały kalkulator: wpisuj wyrażenia jak (40+2)/2, procenty jak 50% lub jednostki jak 5/8 in. W aktywnym polu kółko myszy zmienia wartość o 1 (10× z Shift, 0,1× z Ctrl, 0,01× z Alt)."
+      "Każde pole liczbowe to mały kalkulator: wpisuj wyrażenia jak (40+2)/2, procenty jak 50% lub jednostki jak 5/8 in. W aktywnym polu kółko myszy zmienia wartość o krok pola (Shift większy, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Klawiatury Mac i iPad",

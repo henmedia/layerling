@@ -17,11 +17,11 @@
     ],
     [
       "Impostazioni dell’area di lavoro e valori predefiniti",
-      "Le impostazioni di Aspetto, Controlli, Salvataggio e Barra multifunzione appartengono a questo browser o al progetto aperto. Fai clic su «Salva come predefinito per i nuovi progetti» in fondo alla finestra per mantenerle, oppure esportale in JSON."
+      "Le impostazioni di Aspetto, Comandi, Salvare ed esportare e Barra appartengono a questo browser o al progetto aperto. Fai clic su «Imposta come predefinito per i nuovi progetti» in fondo alla finestra per mantenerle, oppure esportale in JSON."
     ],
     [
       "Numeri e formule in ogni campo",
-      "Ogni campo numerico è una piccola calcolatrice: scrivi formule come (40+2)/2, percentuali come 50% o misure con unità come 5/8 in. In un campo attivo, la rotellina varia di 1 (10× con Maiusc, 0,1× con Ctrl, 0,01× con Alt)."
+      "Ogni campo numerico è una piccola calcolatrice: scrivi formule come (40+2)/2, percentuali come 50% o misure con unità come 5/8 in. In un campo attivo, la rotellina varia del passo del campo (Maiusc più ampio, Ctrl 0,1×, Alt 0,01×)."
     ],
     [
       "Tastiere Mac e iPad",

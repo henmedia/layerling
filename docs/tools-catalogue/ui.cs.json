@@ -17,11 +17,11 @@
     ],
     [
       "Nastavení pracovní plochy vs. výchozí tvary",
-      "Nastavení v sekcích Vzhled, Ovládání, Ukládání a Pás karet platí pro tento prohlížeč nebo otevřený návrh. Tlačítkem „Uložit jako výchozí pro nové návrhy“ dole v okně je převezmete pro každý další projekt, nebo je exportujte do JSON."
+      "Nastavení v sekcích Vzhled, Ovládání, Ukládání a export a Pás nástrojů platí pro tento prohlížeč nebo otevřený návrh. Tlačítkem „Nastavit jako výchozí pro nové projekty“ dole v okně je převezmete pro každý další projekt, nebo je exportujte do JSON."
     ],
     [
       "Čísla a vzorce v každém poli",
-      "Každé číselné pole je malá kalkulačka: pište výrazy jako (40+2)/2, procenta jako 50 % nebo hodnoty s jednotkami jako 5/8 in. V aktivním poli posouvá kolečko myši hodnotu o 1 (10× se Shift, 0,1× s Ctrl, 0,01× s Alt)."
+      "Každé číselné pole je malá kalkulačka: pište výrazy jako (40+2)/2, procenta jako 50 % nebo hodnoty s jednotkami jako 5/8 in. V aktivním poli posouvá kolečko myši hodnotu o krok pole (se Shift hruběji, s Ctrl 0,1×, s Alt 0,01×)."
     ],
     [
       "Klávesnice Mac a iPad",
