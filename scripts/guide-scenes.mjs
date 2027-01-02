@@ -1105,7 +1105,7 @@ shapeScene("snap-fit", { kind: "snapFit", rotation: 90, color: ORANGE });
 scenes["jigsaw-puzzle"] = async (ctx) => {
   await freshEditor(ctx);
   const plate = await create(ctx, { kind: "roundedBox", x: -62, z: 0, width: 110, depth: 90, height: 3, color: BLUE });
-  await create(ctx, { kind: "heart", x: -62, z: 0, elevation: 2.5, width: 62, depth: 62, height: 2, rotation: 180, color: ORANGE });
+  await create(ctx, { kind: "heart", x: -62, z: 0, elevation: 2.5, width: 62, depth: 62, height: 2, color: ORANGE });
   const ids = (await ctx.mcp("get_scene")).shapes.map((shape) => shape.id);
   await ctx.mcp("jigsaw_puzzle", { ids: ids.length ? ids : [plate], columns: 4, rows: 3, tray: true });
   await ctx.wait(6000);
@@ -1343,7 +1343,7 @@ scenes["arrow-shape"] = async (ctx) => {
 scenes["wrap-together"] = async (ctx) => {
   await freshEditor(ctx);
   const flat = [
-    await create(ctx, { kind: "heart", x: -18, z: 0, width: 14, depth: 14, height: 2, rotation: 180, color: "#d64550" }),
+    await create(ctx, { kind: "heart", x: -18, z: 0, width: 14, depth: 14, height: 2, color: "#d64550" }),
     await create(ctx, { kind: "star", x: 0, z: 0, width: 17, depth: 17, height: 2, starInnerSize: 7.5, color: "#f2b705" }),
     await create(ctx, { kind: "polygon", x: 18, z: 0, width: 14, depth: 14, height: 2, color: GREEN }),
   ];
