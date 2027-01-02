@@ -246,13 +246,17 @@ export function exportNameAsksForNewFile(
 export const RECENT_EXPORT_NAMES_STORAGE_KEY = "layerling.recentExportNames";
 export const MAX_RECENT_EXPORT_NAMES = 20;
 
+function cleanRecentExportName(name: string): string {
+  return sliceStartSafe(name.replace(/[\u0000-\u001f\u007f]+/g, " ").trim(), MAX_EXPORT_BASE_LENGTH).trim();
+}
+
 function normalizeRecentExportNames(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
   const out: string[] = [];
   for (const item of raw) {
     if (typeof item !== "string") continue;
-    const cleaned = sliceStartSafe(item.trim(), MAX_EXPORT_BASE_LENGTH).trim();
+    const cleaned = cleanRecentExportName(item);
     if (!cleaned) continue;
     const key = cleaned.toLowerCase();
     if (seen.has(key)) continue;
@@ -279,24 +283,39 @@ export function readRecentExportNames(storage?: Pick<Storage, "getItem"> | null)
 
 /**
  * Records a file name that was actually exported, placing it first without case-insensitive duplicates
- * and capping the list at MAX_RECENT_EXPORT_NAMES. Missing or blocked storage never throws.
+ * and capping the list at MAX_RECENT_EXPORT_NAMES. Missing or blocked storage never throws, and falls
+ * back to `fallback` so consecutive exports in the same session keep earlier names when storage fails.
  */
 export function rememberExportName(
   name: string,
   storage?: Pick<Storage, "getItem" | "setItem"> | null,
+  fallback?: readonly string[],
 ): string[] {
-  const cleaned = sliceStartSafe(name.trim(), MAX_EXPORT_BASE_LENGTH).trim();
-  const current = readRecentExportNames(storage);
-  if (!cleaned) return current;
-  const key = cleaned.toLowerCase();
-  const next = [cleaned, ...current.filter((item) => item.toLowerCase() !== key)].slice(0, MAX_RECENT_EXPORT_NAMES);
-  try {
-    const target = storage === undefined
-      ? (typeof window !== "undefined" ? window.localStorage : null)
-      : storage;
-    target?.setItem(RECENT_EXPORT_NAMES_STORAGE_KEY, JSON.stringify(next));
-  } catch {
-    // Without storage the suggestions hold until the window closes.
+  const cleaned = cleanRecentExportName(name);
+  const target = storage === undefined
+    ? (typeof window !== "undefined" ? window.localStorage : null)
+    : storage;
+  let stored: string[] = [];
+  let readable = false;
+  if (target) {
+    try {
+      const raw = target.getItem(RECENT_EXPORT_NAMES_STORAGE_KEY);
+      stored = raw ? normalizeRecentExportNames(JSON.parse(raw)) : [];
+      readable = true;
+    } catch {
+      stored = [];
+    }
   }
-  return next;
+  const mergeWithFallback = (head: readonly string[]) => normalizeRecentExportNames([...head, ...(fallback ?? []), ...stored]);
+  if (!cleaned) return readable ? stored : mergeWithFallback([]);
+  const key = cleaned.toLowerCase();
+  const next = [cleaned, ...stored.filter((item) => item.toLowerCase() !== key)].slice(0, MAX_RECENT_EXPORT_NAMES);
+  if (!target) return mergeWithFallback([cleaned]);
+  try {
+    target.setItem(RECENT_EXPORT_NAMES_STORAGE_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    // Without writable storage the suggestions hold until the window closes.
+    return mergeWithFallback([cleaned]);
+  }
 }

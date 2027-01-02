@@ -22,7 +22,7 @@ import { AttachmentsPanel } from "./AttachmentsPanel";
 import { ServerDesignPicker } from "./ServerDesignPicker";
 import { DEFAULT_INFILL_PERCENT, DEFAULT_PRINT_MATERIAL, DEFAULT_WALLS, INFILL_CHOICES, PRINT_MATERIALS, WALL_CHOICES, formatPrintEstimateFilament, formatPrintEstimateGrams, formatPrintEstimateVolume, formatPrintEstimateWeight, normalizeInfillPercent, normalizePrintMaterial, normalizeWalls, printEstimateWithInfill, type PrintMaterial } from "@/lib/printEstimate";
 import { type EditorHistoryExportLimit } from "@/lib/editorHistory";
-import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, readRecentExportNames, rememberExportName, suggestedExportName } from "@/lib/exportNames";
+import { exportNameAsksForNewFile, exportNameWithoutEnding, isUntitledName, projectExportFileName, readRecentExportNames, RECENT_EXPORT_NAMES_STORAGE_KEY, rememberExportName, suggestedExportName } from "@/lib/exportNames";
 import { EXPORT_FORMATS, readExportFormat, writeExportFormat, type ExportFormat } from "@/lib/exportFormat";
 import { DEFAULT_IMPORT_COLOR, readImportColor, readImportSvgSize, readKeepMeshPosition, readKeepSvgPage, setImportSvgSize, storeImportColor, storeKeepMeshPosition, storeKeepSvgPage } from "@/lib/importPreferences";
 import { lylFileAccessSupported } from "@/lib/lylFileAccess";
@@ -256,9 +256,17 @@ export function TopActionPanel({
   const [exportName, setExportName] = useState(suggestedName);
   const [recentExportNames, setRecentExportNames] = useState<string[]>([]);
   useEffect(() => {
-    if (panel === "export") setRecentExportNames(readRecentExportNames());
+    if (panel !== "export") return;
+    setRecentExportNames(readRecentExportNames());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === RECENT_EXPORT_NAMES_STORAGE_KEY || event.key === null) {
+        setRecentExportNames(readRecentExportNames());
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, [panel]);
-  const recordExportName = (name: string) => setRecentExportNames(rememberExportName(name));
+  const recordExportName = (name: string) => setRecentExportNames((current) => rememberExportName(name, undefined, current));
   const previousSuggestedNameRef = useRef(suggestedName);
   // Ready to type a new name when Export opens: the field takes the focus with the name selected, so typing replaces it
   // (Discussion #1507) - except on a touch screen, where focusing it would pop up the keyboard. The name is selected here
