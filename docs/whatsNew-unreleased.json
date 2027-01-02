@@ -1,6 +1,26 @@
 [
   {
     "title": {
+      "en": "Threads: two parts that line up when tight",
+      "de": "Gewinde: zwei Teile, die festgezogen genau fluchten",
+      "da": "Gevind: to dele, der flugter, når de er spændt"
+    },
+    "body": {
+      "en": "Cap and body should end up with their marks in line once screwed tight? Place both as they should sit then, select them and choose “Match the threads”. layerling turns the thread of one part so that both meet exactly there. This also works for threads inside groups.\n\nAny thread now has its own “Thread start angle” too. If the test print stops a few degrees off, correct it there.",
+      "de": "Deckel und Körper sollen festgezogen mit ihren Markierungen in einer Linie stehen? Stelle beide so zusammen, wie sie dann sitzen sollen, wähle sie aus und klicke auf „Gewinde aufeinander abstimmen“. layerling dreht das Gewinde des einen Teils so, dass beide genau dort zusammentreffen. Das geht auch mit Gewinden in Gruppen.\n\nJedes Gewinde hat jetzt außerdem einen eigenen „Startwinkel des Gewindes“. Bleibt der Probedruck ein paar Grad daneben stehen, korrigierst du es dort.",
+      "da": "Skal låg og krop stå med deres mærker ud for hinanden, når de er spændt? Stil begge, som de skal sidde, vælg dem, og vælg “Afstem gevindene”. layerling drejer gevindet på den ene del, så de mødes præcis dér. Det virker også med gevind i grupper.\n\nHvert gevind har nu også sin egen “Gevindets startvinkel”. Stopper prøveprintet nogle grader forkert, retter du det dér."
+    },
+    "image": {
+      "file": "thread-match.jpg",
+      "width": 1200,
+      "height": 500
+    },
+    "guide": {
+      "chapter": "threads"
+    }
+  },
+  {
+    "title": {
       "en": "Moulding: a roof gutter with downpipes",
       "de": "Zierleiste: Dachrinne mit Fallrohren",
       "da": "Liste: en tagrende med nedløbsrør"
