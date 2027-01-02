@@ -30,6 +30,10 @@ describe("audit gp57-53: what the printable guides say", () => {
     expect(text).not.toMatch(/Tropfenl[oö]ch/);
   });
 
+  it("speaks to Slovenian readers as the editor does, with ti", () => {
+    expect(JSON.stringify(readGuideUi("sl"))).not.toMatch(/\bvaš|\b(?:Shranite|natisnite|razdelite)\b/);
+  });
+
   it("promises the pages the guides have: laid out in Edge, the same in all 28 languages", () => {
     const pages = { cheatsheet: 2, "3dprint": 1, sketch: 2, quickstart: 1, hardware: 2 };
     for (const [id, count] of Object.entries(pages)) {
