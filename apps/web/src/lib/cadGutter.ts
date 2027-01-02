@@ -106,11 +106,27 @@ function tube(cad: OcctKernel, x: number, from: number, to: number, radius: numb
   const shift = Math.abs(from - to), sign = Math.sign(from - to);
   if (shift < 0.05) return own(cad.extrude(disc, 0, low - high, 0));
   const turn = Math.PI / 4, half = Math.tan(turn / 2);
-  // The two bends have to fit on the slanted piece between them.
-  const reach = Math.min(bend, ((shift * Math.SQRT2) / (2 * half)) * 0.98), cut = reach * half;
+  // Keep the bend radius at `bend` (>= 2 * radius) so small shifts never bend tighter than the pipe's own radius:
+  // below the 45-degree slant threshold, two tangent arcs of radius `bend` form a smooth S-bend without self-intersection.
+  const fullTurnShift = 2 * bend * (1 - Math.SQRT1_2);
+  if (shift < fullTurnShift + 0.02) {
+    const angle = Math.acos(Math.max(-1, 1 - shift / (2 * bend)));
+    const midY = knee - shift / 2, dy = bend * Math.sin(angle);
+    const topY = midY + dy, botY = midY - dy;
+    const first = (a: number) => at(from - sign * bend * (1 - Math.cos(a)), topY - bend * Math.sin(a));
+    const second = (a: number) => at(to + sign * bend * (1 - Math.cos(a)), botY + bend * Math.sin(a));
+    const join = at((from + to) / 2, midY);
+    return own(cad.simplePipe(disc, own(cad.makeWire([
+      own(cad.makeLineEdge(at(from, high), first(0))),
+      own(cad.makeArcEdge(first(0), first(angle / 2), join)),
+      own(cad.makeArcEdge(join, second(angle / 2), second(0))),
+      own(cad.makeLineEdge(second(0), at(to, low))),
+    ]))));
+  }
+  const cut = bend * half;
   const upper = knee + cut, lower = knee - shift - cut;
-  const first = (angle: number) => at(from - sign * reach * (1 - Math.cos(angle)), upper - reach * Math.sin(angle));
-  const second = (angle: number) => at(to + sign * reach * (1 - Math.cos(angle)), lower + reach * Math.sin(angle));
+  const first = (angle: number) => at(from - sign * bend * (1 - Math.cos(angle)), upper - bend * Math.sin(angle));
+  const second = (angle: number) => at(to + sign * bend * (1 - Math.cos(angle)), lower + bend * Math.sin(angle));
   return own(cad.simplePipe(disc, own(cad.makeWire([
     own(cad.makeLineEdge(at(from, high), first(0))),
     own(cad.makeArcEdge(first(0), first(turn / 2), first(turn))),
