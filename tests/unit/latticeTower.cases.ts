@@ -1,5 +1,8 @@
+// The tests of latticeTower.part1.test.ts to part5.test.ts, which share them out via partOfTests.ts.
 import manifoldModule from "manifold-3d";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "./partOfTests";
+const it = itOfPart([1, 44, 99, 100, 101]);
 import type { WorkplaneShape } from "@/types/layerling";
 import { closedMeshVolume } from "@/lib/cadProfileExtrusion";
 import { meshForShape } from "@/lib/editorMeshCore";
