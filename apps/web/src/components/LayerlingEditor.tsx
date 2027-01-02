@@ -34069,6 +34069,8 @@ export function LayerlingEditor({
         const show = params.show === undefined ? undefined : slotOf(params.show);
         if (params.startView !== undefined && params.startView !== "save" && params.startView !== "reset") throw new Error('startView must be "save" or "reset"');
         const startView = params.startView as "save" | "reset" | undefined;
+        if (params.lookOntoWorkplane !== undefined && typeof params.lookOntoWorkplane !== "boolean") throw new Error("lookOntoWorkplane must be true or false");
+        if (params.frame !== undefined && typeof params.frame !== "boolean") throw new Error("frame must be true or false");
         // frame: F on these objects, or on every visible one without ids, keeping the angle, so a picture taken next shows them whole.
         if (params.ids !== undefined && params.frame !== true) throw new Error("ids goes with frame: true");
         // The ids of the state shown, also in the History view (Antigravity round 26).

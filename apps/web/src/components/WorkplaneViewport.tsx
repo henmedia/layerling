@@ -6513,14 +6513,24 @@ export function WorkplaneViewport({
   // objects given, or on every visible one when the list is empty, and comes last.
   useEffect(() => {
     window.layerlingSavedViews = (request = {}) => {
+      // Check every condition before saving or changing the view so a refused call leaves saved views and camera untouched.
+      const needsCamera = request.save !== undefined || request.show !== undefined || request.startView === "save" || request.ontoWorkplane || Boolean(request.frame);
+      if (needsCamera && !threeRef.current) throw new Error("The view is not ready yet");
+      if (request.show !== undefined && request.show !== request.save && !readSavedViews(projectIdRef.current)[request.show]) {
+        throw new Error(`No view is saved under ${SAVED_VIEW_KEYS[request.show]}; save one first with save: "${SAVED_VIEW_KEYS[request.show]}"`);
+      }
+      if (request.frame) {
+        const state = threeRef.current!;
+        const chosen = request.frame.length ? request.frame : [...state.shapeRecords.keys()].filter((id) => state.shapeRecords.get(id)?.object.visible);
+        if (!withPartsApart(state, () => selectionBounds(state, chosen))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
+      }
       if (request.save !== undefined && !saveView(request.save)) throw new Error("The view is not ready yet");
       const shown = request.show !== undefined ? showSavedView(request.show) : undefined;
       if (request.startView === "save" && !saveStartView()) throw new Error("The view is not ready yet");
       if (request.startView === "reset") resetStartView();
       if (request.ontoWorkplane && !lookOntoWorkplane()) throw new Error("The view is not ready yet");
       if (request.frame) {
-        const state = threeRef.current;
-        if (!state) throw new Error("The view is not ready yet");
+        const state = threeRef.current!;
         if (!withPartsApart(state, () => frameObjects(state, request.frame!))) throw new Error(request.frame.length ? "None of these objects is drawn in the view" : "There is no visible object to frame");
         syncViewCube(state, viewCubeRef.current);
       }
