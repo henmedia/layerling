@@ -1064,14 +1064,16 @@ function forColorFile(shape: WorkplaneShape): WorkplaneShape {
  * each triangle one colour: where two parts share a face, or paint ends within one, a long triangle ran over into the
  * other's ground. The colours keep the order of the design, which is that of the slicer's filaments.
  */
-export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options]: Parameters<typeof meshExportFileOffThread>) {
-  if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options);
+export async function meshExportFileInColors(...[shapes, format, title, thumbnail, options, signal]: Parameters<typeof meshExportFileOffThread>): ReturnType<typeof meshExportFileOffThread> {
+  if (signal?.aborted) return new Promise(() => {});
+  if (format === "stl") return meshExportFileOffThread(shapes, format, title, thumbnail, options, signal);
   await readyForGroupColors(shapes, { forFile: true });
+  if (signal?.aborted) return new Promise(() => {});
   // Written to a file, the colours are those of the parts as they are, or the kernel's error (madeToKeep).
   const bodies = madeToKeep(() => shapes.map(forColorFile));
   // Only another shape can cut one, and with it the parts inside are asked for.
   const groups = shapes.length > 1 ? shapes.map((shape, index) => (bodies[index] === shape ? null : shape)) : undefined;
-  return meshExportFileOffThread(bodies, format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes), groups });
+  return meshExportFileOffThread(bodies, format, title, thumbnail, { ...options, colorOrder: exportColorOrder(shapes), groups }, signal);
 }
 
 /** The body of a texture whose pattern is a part of its own, any other shape itself: the pattern's colour is no paint. */
