@@ -130,11 +130,14 @@ export function historyViewMcpCommand(action: string, params: Record<string, unk
         : { open: false, states: entries.length, current: context.current(), ...undoRedoSteps(context), ...stepList(context, params) };
     }
     if (entries.length <= 1) throw new Error("There is no earlier state to look at yet");
+    const requested = params.index == null ? context.current() : Math.round(finiteNumber(params.index, context.current()));
+    if (requested < 0 || requested >= entries.length) {
+      throw new Error(`There is no state ${requested}; the history has states 0 to ${entries.length - 1}`);
+    }
     if (!showing) {
       if (context.busy()) throw new Error("Finish the current action before opening the history view");
       context.openView();
     }
-    const requested = params.index == null ? context.current() : Math.round(finiteNumber(params.index, context.current()));
     const state = historyStateAt(entries, requested);
     if (!state) throw new Error("There is no earlier state to look at yet");
     context.showState(state.index);
