@@ -9,7 +9,7 @@ layerling salva tudo no navegador do seu computador. Não há conta e nada é en
 
 Se você voltar para a página inicial a partir de um projeto sem nada dentro, o layerling pergunta se deve mantê-lo. {{ui:confirm.keep}} ou [[Enter]] o mantém, {{ui:confirm.delete}} o remove, para que projetos vazios não se acumulem. Para um projeto em uma pasta compartilhada em um servidor, {{ui:confirm.delete}} exclui o arquivo do servidor, para todos que o usam. O botão de mais ao lado de {{ui:editor.homeDashboard}} na barra de título e no modo foco (e {{ui:dashboard.createDesign}} na pesquisa de comandos) salva o projeto atual e abre um novo na hora, sem passar pela página inicial; se o projeto aberto ainda estiver vazio, ele continua aberto em vez de criar outro vazio. Com objetos selecionados, [[Shift]]+clique ou [[Ctrl]]+clique no botão de mais abre {{ui:newFromSelection.command}} com {{ui:newFromSelection.openRightAway}} já marcada, levando as peças selecionadas para um projeto próprio com a mesma visualização.
 
-Isso tem um lado negativo: quem limpa o armazenamento do navegador ou troca para outro computador perde os projetos. **Por isso, faça backup do trabalho importante em um arquivo.**
+Isso tem um lado negativo: quem limpa o armazenamento do navegador ou troca para outro computador perde os projetos. **Por isso, faça backup do trabalho importante em um arquivo.** Se o armazenamento do navegador estiver cheio e um projeto não puder ser salvo, o cartão dele na página inicial exibe o selo {{ui:dashboard.unsavedBadge}}, e se outra aba salvar nesse meio tempo uma versão mais recente do mesmo projeto, a sua versão não salva é mantida como um projeto separado na mesma pasta em vez de ser sobrescrita.
 
 ## Seus projetos, seu backup
 

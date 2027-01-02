@@ -9,7 +9,7 @@ layerling tallentaa kaiken omalla tietokoneellasi olevaan selaimeen. Käyttäjä
 
 Jos palaat aloitussivulle suunnitelmasta, jossa ei ole mitään, layerling kysyy, säilytetäänkö se. Vaihtoehto {{ui:confirm.keep}} tai [[Enter]] säilyttää sen, ja {{ui:confirm.delete}} poistaa sen, jotta tyhjiä suunnitelmia ei kerry. Palvelimen jaetussa kansiossa olevalle suunnitelmalle valinta {{ui:confirm.delete}} poistaa tiedoston palvelimelta kaikilta sitä käyttäviltä. Otsikkorivillä ja keskittymistilassa painikkeen {{ui:editor.homeDashboard}} vieressä oleva pluspainike (sekä komentohaun {{ui:dashboard.createDesign}}) tallentaa avoimen suunnitelman ja avaa heti uuden käymättä aloitussivulla; jos avoin suunnitelma on vielä tyhjä, se jää auki eikä toista tyhjää luoda. Kun kappaleita on valittuna, [[Shift]]+napsautus tai [[Ctrl]]+napsautus pluspainikkeesta avaa ikkunan {{ui:newFromSelection.command}}, jossa {{ui:newFromSelection.openRightAway}} on jo valittuna, jotta valitut osat siirtyvät omaan malliinsa samalla näkymällä.
 
-Tällä on kääntöpuolensa: jos tyhjennät selaimen tallennustilan tai vaihdat toiseen tietokoneeseen, menetät suunnitelmasi. **Varmuuskopioi siis tärkeät työt tiedostoon.**
+Tällä on kääntöpuolensa: jos tyhjennät selaimen tallennustilan tai vaihdat toiseen tietokoneeseen, menetät suunnitelmasi. **Varmuuskopioi siis tärkeät työt tiedostoon.** Jos selaimen tallennustila on täynnä eikä suunnitelmaa voi tallentaa, sen kortissa aloitussivulla näkyy merkintä {{ui:dashboard.unsavedBadge}}, ja jos toinen välilehti tallentaa sillä välin saman suunnitelman uudemman version, tallentamaton versiosi säilytetään erillisenä suunnitelmana samassa kansiossa ylikirjoittamisen sijaan.
 
 ## Omat suunnitelmasi, oma varmuuskopiosi
 

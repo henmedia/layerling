@@ -9,7 +9,7 @@ layerling her şeyi bilgisayarınızdaki tarayıcıda saklar. Hesap yoktur ve hi
 
 İçinde hiçbir şey olmayan bir tasarımdan başlangıç sayfasına dönerseniz layerling bunu saklamak isteyip istemediğinizi sorar. {{ui:confirm.keep}} veya [[Enter]] bunu korur, {{ui:confirm.delete}} ise kaldırır; böylece boş tasarımlar birikmez. Sunucudaki paylaşılan bir klasörde yer alan bir tasarımda {{ui:confirm.delete}}, dosyayı sunucudan, onu kullanan herkes için siler. Başlık satırında ve odak modunda {{ui:editor.homeDashboard}} düğmesinin yanındaki artı düğmesi (ve komut aramadaki {{ui:dashboard.createDesign}}) açık tasarımı kaydedip başlangıç sayfasına dönmeden hemen yenisini açar; açık tasarım hâlâ boşsa ikinci bir boş tasarım oluşturmak yerine açık kalır. Nesneler seçiliyken artı düğmesine [[Shift]]+tık veya [[Ctrl]]+tık yapmak, {{ui:newFromSelection.openRightAway}} işaretli olarak {{ui:newFromSelection.command}} penceresini açar ve seçili parçaları aynı görünümle ayrı bir tasarıma taşır.
 
-Bunun bir dezavantajı vardır: tarayıcı depolama alanını temizleyen veya başka bir bilgisayara geçen kişi tasarımlarını kaybeder. **Bu yüzden önemli çalışmalarınızı bir dosyaya yedekleyin.**
+Bunun bir dezavantajı vardır: tarayıcı depolama alanını temizleyen veya başka bir bilgisayara geçen kişi tasarımlarını kaybeder. **Bu yüzden önemli çalışmalarınızı bir dosyaya yedekleyin.** Tarayıcı depolaması dolduğunda ve bir tasarım kaydedilemediğinde başlangıç sayfasındaki kartında {{ui:dashboard.unsavedBadge}} işareti görünür; bu sırada başka bir sekme aynı tasarımın daha yeni bir sürümünü kaydederse, kaydedilmemiş durumunuz üzerine yazılmak yerine aynı klasörde ayrı bir tasarım olarak saklanır.
 
 ## Tasarımlarınız, yedeğiniz
 

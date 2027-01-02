@@ -9,7 +9,7 @@ layerling saves everything in the browser on your computer. There is no account 
 
 If you go back to the start page from a design with nothing in it, layerling asks whether to keep it. {{ui:confirm.keep}} or [[Enter]] keeps it, {{ui:confirm.delete}} removes it, so empty designs do not pile up. For a design in a shared folder on a server, {{ui:confirm.delete}} deletes the file from the server, for everyone who uses it. The plus button beside {{ui:editor.homeDashboard}} in the title row and in focus mode (and {{ui:dashboard.createDesign}} in the command search) saves the current design and starts a new one right away, without going via the start page; if the open design is still empty, it stays open instead of creating a second empty one. With objects selected, [[Shift]]+click or [[Ctrl]]+click on the plus button opens {{ui:newFromSelection.command}} with {{ui:newFromSelection.openRightAway}} already ticked, so selected parts can move into a design of their own with the same view.
 
-That has a downside: whoever clears the browser storage or switches to another computer loses the designs. **So back up important work into a file.**
+That has a downside: whoever clears the browser storage or switches to another computer loses the designs. **So back up important work into a file.** If the browser storage is full and a design cannot be saved, its card on the start page carries {{ui:dashboard.unsavedBadge}}, and if another tab saves a newer version of the same design in the meantime, your unsaved version is kept as a separate design in the same folder instead of being overwritten.
 
 ## Your designs, your backup
 

@@ -9,7 +9,7 @@ layerling lagrer alt i nettleseren på datamaskinen din. Det finnes ingen konto,
 
 Hvis du går tilbake til startsiden fra et design med ingenting i, spør layerling om det skal beholdes. {{ui:confirm.keep}} eller [[Enter]] beholder det, mens {{ui:confirm.delete}} fjerner det, slik at tomme design ikke hoper seg opp. For et design i en delt mappe på en server sletter {{ui:confirm.delete}} filen fra serveren – for alle som bruker den. Plussknappen ved siden av {{ui:editor.homeDashboard}} i tittelraden og i fokusmodus (samt {{ui:dashboard.createDesign}} i kommandosøket) lagrer det åpne designet og åpner straks et nytt uten å gå via startsiden; hvis det åpne designet fortsatt er tomt, blir det stående i stedet for å opprette enda et tomt. Når objekter er valgt, åpner [[Shift]]+klikk eller [[Ctrl]]+klikk på plussknappen {{ui:newFromSelection.command}} med {{ui:newFromSelection.openRightAway}} allerede avkrysset, slik at valgte deler kan flyttes til et eget design med samme visning.
 
-Det har en bakside: den som tømmer nettleserlageret eller bytter til en annen datamaskin, mister designene. **Ta derfor sikkerhetskopi av viktig arbeid til en fil.**
+Det har en bakside: den som tømmer nettleserlageret eller bytter til en annen datamaskin, mister designene. **Ta derfor sikkerhetskopi av viktig arbeid til en fil.** Hvis nettleserens lagringsplass er full og et design ikke kan lagres, viser kortet på startsiden merket {{ui:dashboard.unsavedBadge}}, og hvis en annen fane i mellomtiden lagrer en nyere versjon av det samme designet, beholdes den ulagrede versjonen din som et eget design i samme mappe i stedet for å bli overskrevet.
 
 ## Dine design, din sikkerhetskopi
 

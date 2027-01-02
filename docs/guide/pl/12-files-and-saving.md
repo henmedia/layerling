@@ -9,7 +9,7 @@ layerling zapisuje wszystko w przeglądarce na Twoim komputerze. Nie ma konta i 
 
 Jeśli wracasz na stronę startową z projektu, w którym nic nie ma, layerling pyta, czy go zachować. {{ui:confirm.keep}} albo [[Enter]] go zachowuje, {{ui:confirm.delete}} go usuwa, więc puste projekty się nie gromadzą. Dla projektu we wspólnym folderze na serwerze {{ui:confirm.delete}} usuwa plik z serwera, dla wszystkich, którzy z niego korzystają. Przycisk plusa obok {{ui:editor.homeDashboard}} w wierszu tytułu i w trybie skupienia (oraz polecenie {{ui:dashboard.createDesign}} w wyszukiwaniu poleceń) zapisuje bieżący projekt i od razu otwiera nowy bez powrotu na stronę startową; jeśli otwarty projekt jest nadal pusty, pozostaje otwarty zamiast tworzyć drugi pusty. Gdy zaznaczone są obiekty, [[Shift]]+kliknięcie lub [[Ctrl]]+kliknięcie przycisku plusa otwiera {{ui:newFromSelection.command}} z już zaznaczoną opcją {{ui:newFromSelection.openRightAway}}, dzięki czemu zaznaczone części trafiają do osobnego projektu z tym samym widokiem.
 
-Ma to swoją wadę: kto wyczyści pamięć przeglądarki albo przesiądzie się na inny komputer, traci projekty. **Dlatego ważną pracę zapisuj w kopii zapasowej do pliku.**
+Ma to swoją wadę: kto wyczyści pamięć przeglądarki albo przesiądzie się na inny komputer, traci projekty. **Dlatego ważną pracę zapisuj w kopii zapasowej do pliku.** Gdy pamięć przeglądarki jest pełna i projektu nie da się zapisać, jego karta na stronie startowej nosi oznaczenie {{ui:dashboard.unsavedBadge}}, a jeśli w tym czasie inna karta zapisze nowszą wersję tego samego projektu, Twój niezapisany stan zostanie zachowany jako osobny projekt w tym samym folderze zamiast zostać nadpisany.
 
 ## Twoje projekty, twoja kopia
 

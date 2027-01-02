@@ -9,7 +9,7 @@ A layerling mindent a számítógépeden lévő böngészőben ment. Nincs fiók
 
 Ha egy üres tervből mész vissza a kezdőlapra, a layerling megkérdezi, megtartsa-e. Az {{ui:confirm.keep}} vagy az [[Enter]] megtartja, a {{ui:confirm.delete}} eltávolítja, így nem gyűlnek fel az üres tervek. A szerveren lévő közös mappában lévő tervnél a {{ui:confirm.delete}} a szerverről törli a fájlt, mindenki számára, aki a szervert használja. A címsorban és fókusz módban az {{ui:editor.homeDashboard}} melletti plusz gomb (valamint a parancskeresőben a {{ui:dashboard.createDesign}}) elmenti a megnyitott tervet, és a kezdőlap érintése nélkül azonnal újat nyit; ha a megnyitott terv még üres, megnyitva marad, és nem jön létre második üres terv. Kijelölt objektumoknál a [[Shift]]+kattintás vagy [[Ctrl]]+kattintás a plusz gombon megnyitja a {{ui:newFromSelection.command}} ablakot már bepipált {{ui:newFromSelection.openRightAway}} opcióval, így a kijelölt részek ugyanazzal a nézettel külön tervbe vihetők.
 
-Ennek van egy hátulütője: aki törli a böngésző tárolóját, vagy másik számítógépre vált, elveszíti a terveket. **A fontos munkáidról ezért készíts biztonsági mentést egy fájlba.**
+Ennek van egy hátulütője: aki törli a böngésző tárolóját, vagy másik számítógépre vált, elveszíti a terveket. **A fontos munkáidról ezért készíts biztonsági mentést egy fájlba.** Ha a böngésző tárhelye megtelt és egy tervet nem lehet elmenteni, a kártyáján a kezdőlapon megjelenik a(z) {{ui:dashboard.unsavedBadge}} jelzés, és ha közben egy másik lap ugyanannak a tervnek újabb változatát menti el, a nem mentett állapotod felülírás helyett külön tervként megmarad ugyanabban a mappában.
 
 ## A terveid, a te biztonsági mentésed
 
