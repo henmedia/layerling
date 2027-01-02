@@ -4,11 +4,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 // The exact kernel (Manifold) loads its files relative to the page; in node they are the public folder.
 (globalThis as unknown as { window: unknown }).window = { location: { href: pathToFileURL(resolve("apps/web/public") + "/").href } };
 import { OcctKernel } from "occt-wasm";
-import { regeneratedToolInsertShape, toolInsertOf, toolInsertShape, toolInsertTestShape } from "@/lib/editorToolInsert";
+import { buildInsetSketchSolid } from "@/lib/cadSketchInset";
+import { regeneratedToolInsertShape, TOOL_INSERT_COLOR, TOOL_INSERT_INLAY_COLOR, toolInsertInlayShape, toolInsertOf, toolInsertShape, toolInsertTestShape } from "@/lib/editorToolInsert";
 import { GRIDFINITY_MAGNET_DEPTH, GRIDFINITY_MAGNET_DIAMETER } from "@/lib/gridfinityGeometry";
 import { cadSketchRegions } from "@/lib/sketchCadProfile";
 import { pathWire } from "@/lib/sketchCadWire";
-import { pocketOutline, pocketSketchProfile, TOOL_INSERT_DEFAULTS, toolField, toolInsertPlan, type ToolInsertSettings, type ToolPicture } from "@/lib/toolInsert";
+import { boxOfRings, pocketOutline, pocketSketchProfile, TOOL_INSERT_DEFAULTS, toolField, toolInsertPlan, type ToolInsertSettings, type ToolPicture } from "@/lib/toolInsert";
 import { clashingPockets, correctedOutline, outlineWithPointAdded, outlineWithPointAt, outlineSpotAt, withPocketCorrection } from "@/lib/toolInsertOutline";
 import type { SketchProfile, WorkplaneShape } from "@/types/layerling";
 
@@ -439,6 +440,76 @@ describe("the pockets' outline as an exact body", () => {
       return cad.getBoundingBox(solid);
     });
     expect(Math.min(...boxes.map((box) => box.xmin))).toBeCloseTo(17, 0);
+  });
+});
+
+describe("the coloured inlays of a tool insert (Discussion #2427)", () => {
+  const set = settings({ clearance: 1, rim: 5, cornerRadius: 0 });
+
+  it("are one piece for each pocket, set in by the gap, where the pockets lie in the insert", async () => {
+    const outline = outlineOf(sheet(160, 70, barAndRound), 1);
+    const made = await toolInsertInlayShape(outline, set, { gap: 0.3, thickness: 1.2 }, LIMIT);
+    expect(made).toMatchObject({ groupOperation: "bundle", name: "Insert inlays" });
+    expect(made.height).toBeCloseTo(1.2, 4);
+    expect(toolInsertOf(made)).toBeNull();
+    const pieces = made.groupedShapes!;
+    expect(pieces).toHaveLength(2);
+    // Where the stand-in puts a body: the middle of its outline's points.
+    const middle = (index: number) => {
+      const xs = outline.rings[index].nodes.map((node) => node.x);
+      return (Math.min(...xs) + Math.max(...xs)) / 2;
+    };
+    pieces.forEach((piece, index) => {
+      // The kernel sets the outline in (the stand-in here leaves it as it is): the sketch keeps the pocket's line and the gap.
+      expect(piece).toMatchObject({ name: "Insert inlay", color: TOOL_INSERT_INLAY_COLOR, sketchProfile: { inset: { distance: 0.3, radius: 0 } } });
+      expect(piece.hole).toBeFalsy();
+      expect(piece.x - pieces[0].x).toBeCloseTo(middle(index) - middle(0), 2);
+    });
+    // No gap: the outline itself.
+    const tight = await toolInsertInlayShape(outline, set, { gap: 0, pockets: [0] }, LIMIT);
+    expect(tight.groupedShapes).toBeUndefined();
+    expect(tight.sketchProfile!.inset).toBeUndefined();
+    expect(tight).toMatchObject({ x: 0, z: 0, height: 1 });
+  });
+
+  it("come in a plate as thick as they are, which keeps its own colour", async () => {
+    const outline = outlineOf(sheet(160, 70, barAndRound), 1);
+    const plan = toolInsertPlan(set, outline.box);
+    const made = await toolInsertInlayShape(outline, { ...set, grips: [{ id: "a", x: 60, y: 45 }] }, { plate: true, thickness: 2 }, LIMIT);
+    expect(made.groupedShapes!.map((piece) => piece.name)).toEqual(["Insert test print", "Insert inlay", "Insert inlay"]);
+    expect(made.groupedShapes!.map((piece) => piece.color)).toEqual([TOOL_INSERT_COLOR, TOOL_INSERT_INLAY_COLOR, TOOL_INSERT_INLAY_COLOR]);
+    for (const piece of made.groupedShapes!) expect(piece.height).toBeCloseTo(2, 4);
+    expect(made.width).toBeCloseTo(plan.width, 2);
+    // No grip recess in the plate.
+    expect(made.groupedShapes![0].groupedShapes!.some((part) => part.kind === "cylinder")).toBe(false);
+  });
+
+  it("are refused, by the pocket's number, where the gap leaves nothing of a piece", async () => {
+    const outline = outlineOf(sheet(160, 70, (x, y) => (x > 30 && x < 90 && y > 30 && y < 32) || Math.hypot(x - 125, y - 35) < 15), 0.2);
+    expect(outline.rings).toHaveLength(2);
+    await expect(toolInsertInlayShape(outline, set, { gap: 2 }, LIMIT)).rejects.toThrow(/Pocket 1 /);
+    const round = outline.rings.findIndex((ring) => ring.nodes[0].x > 100);
+    await expect(toolInsertInlayShape(outline, set, { gap: 2, pockets: [round] }, LIMIT)).resolves.toMatchObject({ name: "Insert inlay" });
+    await expect(toolInsertInlayShape(outline, { ...set, fixedSize: true, width: 20, depth: 20 }, {}, LIMIT)).rejects.toThrow(/do not fit/);
+  });
+
+  it("are built by the kernel as exact bodies, smaller than the pocket by the gap on every side", async () => {
+    const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
+    const cad = await OcctKernel.init({ wasm });
+    const outline = outlineOf(sheet(180, 70, barAndRound), 1);
+    let id = 0;
+    for (const ring of outline.rings) {
+      const solid = buildInsetSketchSolid(cad, pocketSketchProfile({ rings: [ring] }, { x: 0, y: 0 }, (prefix) => `${prefix}-${(id += 1)}`), { distance: 0.25, radius: 0 }, 1);
+      expect(solid).not.toBeNull();
+      expect(cad.isValid(solid!)).toBe(true);
+      const pocket = boxOfRings([ring])!;
+      const piece = cad.getBoundingBox(solid!);
+      const spans = [piece.xmax - piece.xmin, piece.ymax - piece.ymin, piece.zmax - piece.zmin].sort((a, b) => a - b);
+      const sides = [pocket.maxX - pocket.minX, pocket.maxY - pocket.minY].sort((a, b) => a - b);
+      expect(spans[0]).toBeCloseTo(1, 5);
+      expect(spans[1]).toBeCloseTo(sides[0] - 0.5, 1);
+      expect(spans[2]).toBeCloseTo(sides[1] - 0.5, 1);
+    }
   });
 });
 

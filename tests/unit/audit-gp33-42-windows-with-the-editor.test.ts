@@ -101,7 +101,6 @@ describe("Audit gp33-42: windows drawn over the editor go with it when the start
       await Promise.resolve();
     });
     await act(async () => { vi.advanceTimersByTime(150); });
-    act(() => stage.querySelector<HTMLButtonElement>('[data-testid="tool-insert-enlarge"]')!.click());
     await checkWindow(() => document.querySelector("[data-testid='tool-insert-large']"), onClose);
   });
 

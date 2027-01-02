@@ -68,9 +68,7 @@ describe("Audit gp3-08c: ToolInsertPanel enlarged Escape, duplicate submit guard
     const sizeText = host.querySelector('[data-testid="tool-insert-size"]')?.textContent ?? "";
     expect(sizeText).toContain("mm");
 
-    // Enlarge preview and verify Escape closes it
-    const enlargeBtn = host.querySelector<HTMLButtonElement>('[data-testid="tool-insert-enlarge"]')!;
-    act(() => { enlargeBtn.click(); });
+    // The window is large as soon as there is a picture (Discussion #2427); Escape makes it small
     expect(document.body.querySelector('[data-testid="tool-insert-large"]')).not.toBeNull();
 
     act(() => {

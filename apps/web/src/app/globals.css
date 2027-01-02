@@ -22895,7 +22895,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   border-color: #d07210;
 }
 
-/* The zoom buttons (#3084): at the picture's right edge, in the small one under the button that shows it large. */
+/* The zoom buttons (#3084): in the small window at the picture's right edge, under the button that shows it large; in the
+   large one at the left, where the sketch has them (#2427). */
 .tool-insert-zoom {
   display: flex;
   gap: 4px;
@@ -22911,6 +22912,8 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
 
 .tool-insert-large-picture > .tool-insert-zoom {
   top: 6px;
+  right: auto;
+  left: 6px;
 }
 
 .top-action-body .tool-insert-zoom > button,
@@ -22943,27 +22946,39 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   cursor: grabbing;
 }
 
-.tool-insert-shown-large {
-  padding: 0 24px;
-  color: #8a7663;
-  font-size: 12px;
-  text-align: center;
-}
-
-/* The picture shown large over the editor (#2427), to set the grip recesses exactly. */
-.tool-insert-large {
-  position: fixed;
+/* The window large over the editor (#2427), once there is a picture to work in: the picture at the left with its hints
+   above it, the settings in a narrow column of their own at the right. */
+.tool-insert-panel.tool-insert-large {
   inset: 3vh 3vw;
   z-index: 70;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 8px;
-  padding: 10px 12px 12px;
+  grid-template-columns: minmax(0, 1fr) 322px;
+  width: auto;
+  max-height: none;
+  overflow: hidden;
   color: var(--foreground);
-  background: #fffdf9;
-  border: 1px solid #ebe1cf;
   border-radius: 10px;
   box-shadow: 0 18px 48px rgba(43, 30, 16, 0.28);
+}
+
+.tool-insert-large > header {
+  grid-column: 1 / -1;
+}
+
+.tool-insert-large > .top-action-body {
+  max-height: none;
+  min-height: 0;
+  border-left: 1px solid #f0e8db;
+}
+
+.tool-insert-large-work {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 10px 12px 12px;
 }
 
 .tool-insert-large-bar {
@@ -22979,22 +22994,13 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   font-size: 12px;
 }
 
-.tool-insert-large-bar .shell-openings {
-  flex: 0 1 auto;
+.tool-insert-large-bar .icon-tag-error {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
-.tool-insert-large-bar > button {
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  margin-left: auto;
-  padding: 0;
-  color: #523c26;
-  background: #fff;
-  border: 1px solid #ebe1cf;
-  border-radius: 6px;
-  cursor: pointer;
+.tool-insert-large-bar .shell-openings {
+  flex: 0 1 auto;
 }
 
 .tool-insert-large-picture {
@@ -23012,6 +23018,26 @@ html[data-theme="dark"] .qr-code-panel small.qr-code-warning {
   height: 100%;
   touch-action: none;
   user-select: none;
+}
+
+/* On a narrow screen the settings go under the picture, which keeps the upper part. */
+@media (max-width: 760px) {
+  .tool-insert-panel.tool-insert-large {
+    inset: 8px;
+    grid-template-rows: auto minmax(0, 11fr) minmax(0, 9fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tool-insert-large > .top-action-body {
+    border-top: 1px solid #f0e8db;
+    border-left: 0;
+  }
+
+  /* The room is the picture's: the small window has the hint. */
+  .tool-insert-large-bar small,
+  .tool-insert-large-bar .shell-openings > span {
+    display: none;
+  }
 }
 
 .tool-insert-preview > svg {
@@ -23581,21 +23607,18 @@ html[data-theme="dark"] .tool-insert-panel .tool-insert-clash {
   color: #ff9c8f;
 }
 
-html[data-theme="dark"] .tool-insert-large {
-  background: #2a2017;
+html[data-theme="dark"] .tool-insert-large > .top-action-body {
   border-color: #5e4c3a;
 }
 
-html[data-theme="dark"] .tool-insert-large-bar small,
-html[data-theme="dark"] .tool-insert-shown-large {
+html[data-theme="dark"] .tool-insert-large-bar small {
   color: #bba893;
 }
 
 html[data-theme="dark"] .top-action-body .tool-insert-enlarge,
 html[data-theme="dark"] .top-action-body .tool-insert-zoom > button,
 html[data-theme="dark"] .tool-insert-large-picture .tool-insert-zoom > button,
-html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear,
-html[data-theme="dark"] .tool-insert-large-bar > button {
+html[data-theme="dark"] .tool-insert-large-bar .tool-insert-clear {
   color: #ddccb9;
   background: #35281b;
   border-color: #5e4c3a;

@@ -289,7 +289,6 @@ describe("the photo with the sheet's corners", () => {
   it("lets go of a corner being dragged when the large picture is closed", async () => {
     mount();
     await choosePhoto();
-    click("tool-insert-enlarge");
     const corner = () => document.querySelector<SVGCircleElement>(".tool-insert-corner")!;
     const place = () => [corner().getAttribute("cx"), corner().getAttribute("cy")];
     pointer("pointerdown", [100, 100], {}, corner());
