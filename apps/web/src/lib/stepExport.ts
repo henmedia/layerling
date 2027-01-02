@@ -223,19 +223,22 @@ const CAD_Z_UP_TRANSFORM = [1, 0, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0];
 
 function toCadZUp(brep: Brep, solid: BrepSolid): BrepSolid {
   const body = kernelBodyOf(solid);
-  if (body && hasWrittenOutWall(body.kernel, [body.id])) {
-    const mark = body.kernel.checkpoint();
+  if (body) {
     let text: string | null = null;
+    let mark: number | null = null;
     try {
-      const turned = body.kernel.transform(body.id, CAD_Z_UP_TRANSFORM);
-      if (body.kernel.isValid(turned)) text = body.kernel.toBREP(turned);
+      if (typeof body.kernel.subShapeCount === "function" && hasWrittenOutWall(body.kernel, [body.id])) {
+        mark = body.kernel.checkpoint();
+        const turned = body.kernel.transform(body.id, CAD_Z_UP_TRANSFORM);
+        if (body.kernel.isValid(turned)) text = body.kernel.toBREP(turned);
+      }
     } catch (error) {
       throwIfKernelBroken(error);
     } finally {
-      if (occtKernel() === body.kernel) releaseKernelSince(body.kernel, mark);
+      if (mark !== null && occtKernel() === body.kernel) releaseKernelSince(body.kernel, mark);
     }
     if (text !== null) {
-      const restored = brep.fromBREP(text);
+      const restored = orThrowBroken(brep.fromBREP(text));
       if (restored.ok) return restored.value as unknown as BrepSolid;
     }
   }
