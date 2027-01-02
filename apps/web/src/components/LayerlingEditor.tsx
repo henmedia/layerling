@@ -22799,7 +22799,7 @@ export function LayerlingEditor({
             if (solid) builtPlates.push(canonicalizeShape({ ...solid, id: createLocalId("cutter"), name: t("cookieCutter.part.stamp"), elevation: 0 }));
           }
           if (platePlan.pocket) {
-            const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
+            const { knob, peg, metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight, options.stampPocketFit);
             const knobBuilt = await shapeFromRevolvedSketchProfile(knob, { sweepAngle: 360, sides: 64 }, null);
             if (aborted()) return { ok: false as const, message: "" };
             const pegBuilt = await extrude(peg, platePlan.pocket.pegHeight + 0.1);

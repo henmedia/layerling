@@ -96,7 +96,7 @@ const LIMITS: Record<CookieCutterSize, readonly [number, number]> = {
   stampClearance: [0, 2],
   stampThickness: [1, 20],
   stampRelief: [0, 20],
-  stampPocketFit: [0, 1],
+  stampPocketFit: [0, 0.5],
 };
 
 /** The options with a missing, mistyped or out-of-range value replaced by the nearest allowed one. */
@@ -1033,12 +1033,20 @@ export function stampHandleNeckHeight(cutterHeight: number, stampThickness: numb
 }
 
 /**
- * The keyed peg's cross-section: a square of `pegSize` mm centred on (0, 0) with one corner cut off at 45°, so the handle
- * fits into the plate's pocket only one way round (#3340).
+ * How much of the keyed corner is cut off. A peg with play shifts sideways in its pocket, and turned round it goes in once
+ * the play reaches the cut / (2 + √2), so a loose fit takes a larger cut.
  */
-export function stampPegPolygon(pegSize: number): Array<[number, number]> {
+function stampPegChamfer(pegSize: number, fit: number): number {
+  return Math.max(Math.round(pegSize * 0.3 * 100) / 100, 3.42 * fit + 0.2);
+}
+
+/**
+ * The keyed peg's cross-section: a square of `pegSize` mm centred on (0, 0) with one corner cut off at 45°, so the handle
+ * fits into the plate's pocket, `fit` mm wider on every side, only one way round (#3340).
+ */
+export function stampPegPolygon(pegSize: number, fit: number): Array<[number, number]> {
   const h = pegSize / 2;
-  const chamfer = Math.round(pegSize * 0.3 * 100) / 100;
+  const chamfer = stampPegChamfer(pegSize, fit);
   return [
     [-h, -h],
     [h, -h],
@@ -1054,7 +1062,7 @@ export function stampPegPolygon(pegSize: number): Array<[number, number]> {
  */
 export function stampPocketPolygon(pegSize: number, fit: number): Array<[number, number]> {
   const h = pegSize / 2;
-  const chamfer = Math.round(pegSize * 0.3 * 100) / 100;
+  const chamfer = stampPegChamfer(pegSize, fit);
   const H = h + fit;
   const K = h - chamfer + fit * (Math.SQRT2 - 1);
   return [
@@ -1111,7 +1119,7 @@ function polygonsToSketchProfile(polygons: ReadonlyArray<ReadonlyArray<[number, 
 }
 
 /** Exact sketch profiles for the handle: a revolved knob (left of the revolve axis, z <= 0) and an extruded peg. */
-export function stampHandleProfiles(pegSize: number, pegHeight: number, minNeckHeight = 4): {
+export function stampHandleProfiles(pegSize: number, pegHeight: number, minNeckHeight: number, fit: number): {
   knob: SketchProfile;
   peg: SketchProfile;
   metrics: ReturnType<typeof stampHandleMetrics>;
@@ -1127,7 +1135,7 @@ export function stampHandleProfiles(pegSize: number, pegHeight: number, minNeckH
     [0, -knobHeight],
   ];
   const knob = polygonsToSketchProfile([knobCoords], "hk")!;
-  const peg = polygonsToSketchProfile([stampPegPolygon(pegSize)], "hp")!;
+  const peg = polygonsToSketchProfile([stampPegPolygon(pegSize, fit)], "hp")!;
   return { knob, peg, metrics };
 }
 
@@ -1535,7 +1543,7 @@ export function cookieCutterStampMeshes(runtime: ManifoldToplevel, source: Sketc
       plates.push({ ...extract(combined), plateVolume, patternVolume, pocketVolume });
 
       if (platePlan.pocket) {
-        const { metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight);
+        const { metrics } = stampHandleProfiles(platePlan.pocket.pegSize, platePlan.pocket.pegHeight, platePlan.pocket.neckHeight, options.stampPocketFit);
         const revolveSection = keep(new runtime.CrossSection([[
           [0, 0],
           [metrics.baseRadius, 0],
@@ -1545,7 +1553,7 @@ export function cookieCutterStampMeshes(runtime: ManifoldToplevel, source: Sketc
           [0, metrics.knobHeight],
         ]], "NonZero"));
         const knobSolid = keep(revolveSection.revolve(64, 360));
-        const pegSec = keep(new runtime.CrossSection([stampPegPolygon(platePlan.pocket.pegSize)], "NonZero"));
+        const pegSec = keep(new runtime.CrossSection([stampPegPolygon(platePlan.pocket.pegSize, options.stampPocketFit)], "NonZero"));
         const pegSolid = keep(keep(pegSec.extrude(platePlan.pocket.pegHeight + 0.1)).translate([0, 0, metrics.knobHeight - 0.1]));
         const handleSolid = keep(knobSolid.add(pegSolid));
         handles.push({ ...extract(handleSolid), pegSize: platePlan.pocket.pegSize, pegHeight: platePlan.pocket.pegHeight });

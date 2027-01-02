@@ -155,7 +155,7 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
       stampClearance: 0,
       stampThickness: 1,
       stampRelief: 15,
-      stampPocketFit: 1,
+      stampPocketFit: 0.5,
       stampPattern: "filled",
       stampHandle: false,
     });
@@ -289,7 +289,7 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
   it("makes a keyed peg that fits inside the pocket one way round and does not fit rotated", () => {
     const pegSize = STAMP_PEG_SIZES[0];
     const fit = 0.15;
-    const peg = new runtime.CrossSection([stampPegPolygon(pegSize)], "NonZero");
+    const peg = new runtime.CrossSection([stampPegPolygon(pegSize, fit)], "NonZero");
     const pocket = new runtime.CrossSection([stampPocketPolygon(pegSize, fit)], "NonZero");
     // Unrotated: peg lies strictly inside the pocket.
     const outside0 = peg.subtract(pocket);
@@ -386,7 +386,7 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
     expect(handleMinX).toBeGreaterThan(stampMaxX);
     expect(handleMaxX).toBeGreaterThan(handleMinX);
     // Exact handle sketch profiles build cleanly too.
-    const profiles = stampHandleProfiles(8, 2.8);
+    const profiles = stampHandleProfiles(8, 2.8, 4, 0.15);
     expect(profiles.knob.points.every((p) => p.x <= 0)).toBe(true);
     expect(profiles.peg.points).toHaveLength(5);
   });
@@ -485,7 +485,7 @@ describe("cookie cutter with separate stamp and handle (#3340)", () => {
         [0, metrics.knobHeight],
       ]], "NonZero");
       const knobSolid = revSec.revolve(64, 360);
-      const pegSec = new runtime.CrossSection([stampPegPolygon(pocket.pegSize)], "NonZero");
+      const pegSec = new runtime.CrossSection([stampPegPolygon(pocket.pegSize, options.stampPocketFit)], "NonZero");
       const pegSolid = pegSec.extrude(pocket.pegHeight + 0.1).translate([0, 0, metrics.knobHeight - 0.1]);
       const handleUpright = knobSolid.add(pegSolid);
 
