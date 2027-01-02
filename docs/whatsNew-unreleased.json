@@ -1,6 +1,61 @@
 [
   {
     "title": {
+      "en": "Moulding: a roof gutter with downpipes",
+      "de": "Zierleiste: Dachrinne mit Fallrohren",
+      "da": "Liste: en tagrende med nedløbsrør"
+    },
+    "body": {
+      "en": "Moulding now also hangs a gutter under the roof of a model house, half round or as a box. Choose “Roof gutter” and the edges at the foot of the roof are picked for you.\n\nA downpipe can go at the left end, the right end or both, solid or hollow. layerling measures where the wall stands and bends the pipe back to it. The gutter and each pipe are bodies of their own, so they can have their own colour.",
+      "de": "Die Zierleiste hängt jetzt auch eine Rinne unter das Dach eines Modellhauses, halbrund oder als Kasten. Wähle „Dachrinne“, und die Kanten am Fuß des Dachs sind schon gewählt.\n\nEin Fallrohr kommt links, rechts oder an beide Enden, massiv oder hohl. layerling misst, wo die Wand steht, und führt das Rohr dorthin zurück. Rinne und Rohre sind eigene Körper und können eigene Farben haben.",
+      "da": "Liste kan nu også hænge en tagrende under taget på et modelhus, halvrund eller som en kasse. Vælg “Tagrende”, så er kanterne ved tagets fod allerede valgt.\n\nEt nedløbsrør kan sidde i venstre ende, højre ende eller begge, massivt eller hult. layerling måler, hvor væggen står, og fører røret ind til den. Tagrenden og hvert rør er deres egne emner og kan få hver sin farve."
+    },
+    "image": {
+      "file": "roof-gutter.jpg",
+      "width": 1200,
+      "height": 814
+    },
+    "guide": {
+      "section": "moulding"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool insert: coloured inlays, and the photo large",
+      "de": "Werkzeugeinlage: farbige Einleger und das Foto groß",
+      "da": "Værktøjsindsats: farvede bundstykker og billedet stort"
+    },
+    "body": {
+      "en": "“Coloured inlays” makes a loose piece in the shape of each pocket. Print it in another colour and lay it in the pocket: you see at once which tool is missing. With a thin plate round them, both colours print in one go.\n\nOnce a photo is chosen, the window is large: the picture at the left, the settings beside it. Escape makes it small again.",
+      "de": "„Farbige Einleger“ macht für jede Mulde ein loses Teil in ihrer Form. Drucke es in einer anderen Farbe und lege es in die Mulde: So siehst du sofort, welches Werkzeug fehlt. Mit einer dünnen Platte rundherum werden beide Farben in einem Durchgang gedruckt.\n\nSobald ein Foto gewählt ist, ist das Fenster groß: links das Bild, daneben die Einstellungen. Esc macht es wieder klein.",
+      "da": "“Farvede bundstykker” laver et løst stykke i hver lommes form. Print det i en anden farve, og læg det i lommen: Så ser du straks, hvilket værktøj der mangler. Med en tynd plade omkring printes begge farver på én gang.\n\nNår et foto er valgt, er vinduet stort: billedet til venstre og indstillingerne ved siden af. Esc gør det lille igen."
+    },
+    "image": {
+      "file": "tool-insert-inlays.jpg",
+      "width": 1200,
+      "height": 568
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
+      "en": "Bent tube: pull its open ends",
+      "de": "Gebogenes Rohr: an den offenen Enden ziehen",
+      "da": "Bøjet rør: træk i de åbne ender"
+    },
+    "body": {
+      "en": "A selected bent tube has a light dot with an orange ring on each open end. Pull it, and only that end gets longer or shorter; the bends and the other end stay where they are. The length is shown while you pull.\n\nA click on the dot picks the piece at that end in the properties panel.",
+      "de": "Ein ausgewähltes gebogenes Rohr hat an jedem offenen Ende einen hellen Punkt mit orangem Ring. Ziehst du daran, wird nur dieses Ende länger oder kürzer; die Biegungen und das andere Ende bleiben, wo sie sind. Die Länge steht beim Ziehen daneben.\n\nEin Klick auf den Punkt wählt das Stück an diesem Ende in den Eigenschaften.",
+      "da": "Et valgt bøjet rør har en lys prik med en orange ring i hver åben ende. Træk i den, så bliver kun den ende længere eller kortere; bøjningerne og den anden ende bliver, hvor de er. Længden vises, mens du trækker.\n\nEt klik på prikken vælger stykket i den ende i egenskaberne."
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "title": {
       "en": "Gridfinity: half feet only at the edge",
       "de": "Gridfinity: halbe Füße nur am Rand",
       "da": "Gridfinity: halve fødder kun ved kanten"
