@@ -1284,6 +1284,10 @@ function drawingBoard(api) {
     return [x + drag.off[0], y + drag.off[1]]
   }
   svg.addEventListener('pointerdown', (event) => {
+    // Only pointers that start or join a pan/pinch are tracked on the svg; a second finger during a point/tangent/bend
+    // drag is not captured here and would otherwise leak its id in `pointers` if lifted outside the board.
+    if (drag && drag.kind !== 'pan') return
+    if (drag && pointers.size >= 2) return
     pointers.set(event.pointerId, [event.clientX, event.clientY])
     if (pointers.size === 2 && (!drag || drag.kind === 'pan')) {
       capturePointer(svg, event.pointerId)
@@ -1363,9 +1367,10 @@ function drawingBoard(api) {
     lineClick = null
     svg.classList.remove('vz-panning', 'vz-bending')
     if (was.kind === 'pan' && !was.moved) {
+      if (event.type !== 'pointerup') return
       if (lassoClick(event)) return
       if (calibClick(event)) return
-      if (was.line && event.type === 'pointerup') {
+      if (was.line) {
         if (pointTool || again(prev, event)) {
           const at = api.insertNear(mmOf(event))
           if (at !== null) {
@@ -1400,11 +1405,18 @@ function drawingBoard(api) {
   }
   svg.addEventListener('pointerup', end)
   svg.addEventListener('pointercancel', end)
-  // A point or handle whose release never comes here (the capture lost, another window in front) is let go where it is.
-  const endPointDrag = (event) => { if (drag && ['point', 'tangent', 'bend'].includes(drag.kind)) end(event) }
+  // A drag whose release never comes here (the capture lost, another window in front) is let go where it is.
+  const endDragOnBlur = (event) => {
+    pointers.clear()
+    if (drag) end(event)
+  }
   // Only the board's own capture: a touch first belongs to the point pressed, which loses it to the board.
-  svg.addEventListener('lostpointercapture', (event) => { if (event.target === svg) endPointDrag(event) })
-  window.addEventListener('blur', endPointDrag)
+  svg.addEventListener('lostpointercapture', (event) => {
+    if (event.target !== svg) return
+    pointers.delete(event.pointerId)
+    if (drag) end(event)
+  })
+  window.addEventListener('blur', endDragOnBlur)
   // While Alt is held, the line under the pointer shows that it can be bent.
   const showAlt = (event) => svg.classList.toggle('vz-alt', event.type !== 'blur' && Boolean(event.altKey) && !pointTool && !calib)
   for (const type of ['keydown', 'keyup', 'blur']) window.addEventListener(type, showAlt, true)
@@ -1457,7 +1469,7 @@ function drawingBoard(api) {
     calibFocusFrame = 0
     endTrace()
     resizeWatch?.disconnect()
-    window.removeEventListener('blur', endPointDrag)
+    window.removeEventListener('blur', endDragOnBlur)
     for (const type of ['keydown', 'keyup', 'blur']) window.removeEventListener(type, showAlt, true)
     if (photo) URL.revokeObjectURL(photo.href)
     photo = null
