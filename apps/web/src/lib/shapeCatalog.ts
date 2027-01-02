@@ -548,6 +548,19 @@ export const lightLettersAsset: ToolbarShapeAsset = {
 };
 
 /**
+ * LED tube holder: an open channel for an LED tube - neon flex - along an outline, a drawn line or the letters of a word. The
+ * entry opens the light letters window with channels chosen.
+ */
+export const tubeHolderAsset: ToolbarShapeAsset = {
+  id: "tubeHolder",
+  name: "LED tube holder",
+  src: "assets/editor/shape-icons-gray/tubeHolder.png",
+  menuIcon: "assets/editor/shape-icons-gray/tubeHolder.png",
+  kind: "text",
+  color: "#2f3640",
+};
+
+/**
  * The SBC board (#1098): a single-board computer true to size, to build a case around. The library
  * entry places the default board; the kind only names its picture.
  */
@@ -1007,7 +1020,7 @@ export const brickLibraryAssets: ToolbarShapeAsset[] = BRICK_LIBRARY_ENTRIES.fil
   ...(brickIsCutter(brickEntrySettings(entry.id).brickType) ? { hole: true } : {}),
 }));
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [threadInsertLibraryAsset, magnetPocketLibraryAsset, drillJigLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset] : asset.id === "gridfinity" ? [asset, toolInsertAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset, stepperMotorAsset, linearRailAsset, energyChainAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "finishingWasher" ? [washerAsset, asset] : asset.id === "gear" ? [asset, wormGearSetAsset] : asset.id === "pulley" ? [asset, ropePulleyAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "bentTube" ? [asset, channelTeeAsset] : asset.id === "skadis" ? [asset, skadisBinAsset, skadisCupAsset, skadisBoardAsset, skadisRailAsset, skadisRailPegAsset, skadisOpenGridAsset, skadisOpenGridSnapAsset, skadisOpenGridConnectorAsset, skadisTClipAsset, skadisTClipSeatAsset, skadisJoinerAsset, skadisEdgeJoinerAsset, skadisSnapPegAsset, frenchCleatAsset] : asset.id === "round-roof" ? [roofAsset, asset] : asset.id === "archPart" ? [asset, ...archPartLibraryAssets] : asset.id === "brick" ? [asset, ...brickLibraryAssets] : asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -2048,6 +2061,9 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     gridfinityMagnetGap: shape.gridfinityMagnetGap,
     gridfinityMagnetShape: shape.gridfinityMagnetShape,
     gridfinityHalfGrid: shape.gridfinityHalfGrid,
+    gridfinityHalfAtEdge: shape.gridfinityHalfAtEdge,
+    gridfinityHalfAtEdgeX: shape.gridfinityHalfAtEdgeX,
+    gridfinityHalfAtEdgeZ: shape.gridfinityHalfAtEdgeZ,
     gridfinityLargePlate: shape.gridfinityLargePlate,
     gridfinitySwallowtail: shape.gridfinitySwallowtail,
     gridfinityClipNotches: shape.gridfinityClipNotches,
@@ -2580,6 +2596,9 @@ export function makeShapeFromAsset(
       gridfinityMagnetGap: customization.gridfinityMagnetGap,
       gridfinityMagnetShape: customization.gridfinityMagnetShape,
       gridfinityHalfGrid: customization.gridfinityHalfGrid,
+      gridfinityHalfAtEdge: customization.gridfinityHalfAtEdge,
+      gridfinityHalfAtEdgeX: customization.gridfinityHalfAtEdgeX,
+      gridfinityHalfAtEdgeZ: customization.gridfinityHalfAtEdgeZ,
       gridfinityLargePlate: customization.gridfinityLargePlate,
       gridfinitySwallowtail: customization.gridfinitySwallowtail,
       gridfinityClipNotches: customization.gridfinityClipNotches,
@@ -3242,6 +3261,9 @@ export function makeShapeFromAsset(
     gridfinityMagnetGap: customization.gridfinityMagnetGap,
     gridfinityMagnetShape: customization.gridfinityMagnetShape,
     gridfinityHalfGrid: customization.gridfinityHalfGrid,
+    gridfinityHalfAtEdge: customization.gridfinityHalfAtEdge,
+    gridfinityHalfAtEdgeX: customization.gridfinityHalfAtEdgeX,
+    gridfinityHalfAtEdgeZ: customization.gridfinityHalfAtEdgeZ,
     gridfinityLargePlate: customization.gridfinityLargePlate,
     gridfinitySwallowtail: customization.gridfinitySwallowtail,
     gridfinityClipNotches: customization.gridfinityClipNotches,
@@ -3546,6 +3568,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Hull: "editor.tool.hull",
   Blend: "editor.tool.blend",
   Moulding: "editor.tool.moulding",
+  "Roof gutter": "moulding.profile.gutter",
+  Downpipe: "moulding.pipe",
   "Sketch extrusion": "shape.sketchExtrusion",
   "Sketch revolve": "shape.sketchRevolve",
   Cube: "shape.box",
@@ -3554,6 +3578,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "QR plate": "shape.qrPlate",
   "Tool insert": "shape.toolInsert",
   "Light letters": "shape.lightLetters",
+  "LED tube holder": "shape.tubeHolder",
   // The two VESA cards of 1.198.0 became one; plates made from them keep their generated names.
   "VESA plate 75 x 75": "shape.vesaPlate75",
   "VESA plate 100 x 100": "shape.vesaPlate100",
@@ -3562,6 +3587,8 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   "Grip recess": "toolInsert.part.grip",
   "Insert test print": "toolInsert.test",
   "Insert test frame": "toolInsert.testFrame",
+  "Insert inlay": "toolInsert.part.inlay",
+  "Insert inlays": "toolInsert.inlay",
   Board: "sbcBoard.board",
   // The roof (#1931) is a polygon from the library, not the toolbar, so its name is not found among the toolbar shapes.
   Roof: "shape.roof",
@@ -3655,7 +3682,7 @@ function chainPieceLabel(shape: NamedShape, name: string, language: Language = g
 }
 
 /** The parts of a sign of light letters, with their letter or number: "Housing O", "Cover 3", or "Back" for the one plate of all. */
-const LIGHT_LETTER_PART = /^(Housing|Cover|Front|Wall|Back|Stand)(?: (\d{1,3}|\S{1,2}))?$/u;
+const LIGHT_LETTER_PART = /^(Housing|Channel|Cover|Front|Wall|Back|Stand)(?: (\d{1,3}|\S{1,2}))?$/u;
 
 function lightLetterPartLabel(name: string, language: Language): string | undefined {
   const match = LIGHT_LETTER_PART.exec(name);

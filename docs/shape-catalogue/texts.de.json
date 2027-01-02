@@ -375,6 +375,10 @@
   "about": "Die Teile einer Leuchtschrift: für jeden Buchstaben ein Gehäuse mit Platz für einen LED-Streifen und eine helle Abdeckung für vorne.",
   "example": "Ein OPEN-Schild für das Schaufenster eines Cafés."
  },
+ "tubeHolder": {
+  "about": "Eine offene Rinne für einen LED-Schlauch aus biegsamem Silikon, auch Neon-Flex genannt: am Umriss eines Körpers oder einer SVG entlang, an einer offenen Linie entlang oder durch die Buchstaben eines Wortes.",
+  "example": "Eine leuchtende Katze für die Wand."
+ },
  "star": {
   "about": "Ein Stern mit 3 bis 32 Zacken.",
   "example": "Eine Christbaumspitze."

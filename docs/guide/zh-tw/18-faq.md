@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 為什麼瀏覽器提示我的備份資料夾包含系統檔案？
+
+這則訊息來自瀏覽器，而不是 layerling，也不代表你的檔案有問題。無論裡面有什麼內容，Chrome 與 Edge 都不會向任何網頁直接開放「下載」、「文件」和「桌面」資料夾本身。請在其中建立一個資料夾，例如在「下載」中建立「layerling backups」，然後在 {{ui:backups.folder}} 下選擇它。放在另一個磁碟或與雲端同步的資料夾更加安全，因為即使磁碟故障也能保存下來。
+
+更多：[早期版本](chapter:files-and-saving#earlier-versions)
+
 ### 在 iPhone 或 iPad 上如何把備份存到資料夾？
 
 在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 會把 ZIP 檔交給分享選單。在那裡選擇「儲存到『檔案』」和一個資料夾，例如 iPad 上或 iCloud 雲碟中。如果打包時間較長，需要點一下訊息中的 {{ui:status.backupShareNow}} 才會打開選單，因為 Safari 要求一次新的點按。如果沒有儲存就關閉了選單，訊息會提供 {{ui:status.saveAsDownload}}。作為下載時，Safari 會問是否「在 layerling.com 上」下載該檔案，意思是從 layerling.com 下載。
@@ -772,7 +778,7 @@ layerling 是採用 AGPL-3.0 授權的自由軟體，不需要帳號。這項授
 
 ### 怎樣回報錯誤或提出需求？
 
-頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本與瀏覽器的簡短文字；其中沒有任何個人資料。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
+頁尾的 {{ui:editor.bugReport}} 會儲存一個 ZIP，裡面有該設計和一段關於版本、網址與瀏覽器的簡短文字；其中沒有個人資料，但如果你使用的是自己的副本，報告中會包含其網址。請把它附在論壇或 GitHub 的討論區裡。兩處都歡迎提問和許願。
 
 更多：[回報問題](chapter:files-and-saving#reporting-a-bug)和[說明與回饋](chapter:offline-and-install#help-and-feedback)
 

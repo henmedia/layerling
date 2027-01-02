@@ -84,7 +84,7 @@ describe("light letters built while their body or sign is changed", () => {
     const made = design([{ id: "body", width: 40 }, { id: "sign", width: 90 }]);
     const build = async (_first: unknown, _second: unknown, _third: unknown, last?: { onPlan?: (plan: unknown) => void }) => {
       const options = last ?? _third as { onPlan?: (plan: unknown) => void };
-      options.onPlan?.({ letters: [], stripLength: 1, ledgeWall: null, withoutMount: [], withoutCable: [], withoutFoot: [], withoutFootWay: [], withoutThrough: [], standsWithoutScrews: 0 });
+      options.onPlan?.({ letters: [], stripLength: 1, ledgeWall: null, withoutMount: [], withoutCable: [], withoutFoot: [], withoutFootWay: [], withoutThrough: [], standsWithoutScrews: 0, tubes: [], withoutTube: [] });
       meanwhile(made);
       return { id: params.id ?? "new", width: 1 };
     };

@@ -340,6 +340,7 @@ import {
   bentTubeNaturalDimensions,
   bentTubeParameterPatch,
   bentTubeSectionPatch,
+  bentTubeSegmentLeastLength,
   bentTubeProfileRadii,
   bentTubeSelfIntersects,
   bentTubeSettings,
@@ -388,7 +389,6 @@ import { fromPrinterPlay, getPrinterPlay, printerPlayShapeRows, printerPlayStart
 import {
   bellConeAxialLength,
   bentTubeBellPlanFromSettings,
-  bentTubeSegmentMinLength,
   DEFAULT_BELL_CLEARANCE,
   defaultBellDepth,
   MAX_BELL_CLEARANCE,
@@ -836,6 +836,8 @@ import {
   normalizeGridfinityLabelOutside,
   normalizeGridfinityLabelWedgeAngle,
   normalizeGridfinityLabelWedgePull,
+  normalizeGridfinityHalfSideX,
+  normalizeGridfinityHalfSideZ,
   normalizeGridfinityType,
 } from "@/lib/gridfinityGeometry";
 import { gridfinityPlateMagnetHintValues } from "@/lib/gridfinityMagnetHint";
@@ -7944,6 +7946,12 @@ function getShapePropertiesWithAppLimits(
     ];
     if (plan.type === "bin") {
       properties.push({ type: "toggle", id: "gridfinityHalfGrid", label: t("prop.gridfinityHalfGrid"), value: plan.halfGrid, onChange: (value) => apply({ halfGrid: value }) });
+      if (plan.halfGrid) {
+        // Half feet only at the edge (Discussion #3249): a side to choose only where an odd cell leaves a half foot.
+        properties.push({ type: "toggle", id: "gridfinityHalfAtEdge", label: t("prop.gridfinityHalfAtEdge"), value: plan.halfAtEdge, hint: t("gridfinity.halfAtEdgeHint"), onChange: (value) => onUpdate({ gridfinityHalfAtEdge: value }) });
+        if (plan.halfAtEdge && plan.count.x % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeX", wide: true, label: t("prop.gridfinityHalfAtEdgeX"), value: normalizeGridfinityHalfSideX(shape.gridfinityHalfAtEdgeX), options: [{ value: "left", label: t("gridfinity.labelSideLeft") }, { value: "right", label: t("gridfinity.labelSideRight") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeX: normalizeGridfinityHalfSideX(value) }) });
+        if (plan.halfAtEdge && plan.count.z % 2 === 1) properties.push({ type: "select", id: "gridfinityHalfAtEdgeZ", wide: true, label: t("prop.gridfinityHalfAtEdgeZ"), value: normalizeGridfinityHalfSideZ(shape.gridfinityHalfAtEdgeZ), options: [{ value: "back", label: t("gridfinity.labelSideBack") }, { value: "front", label: t("gridfinity.labelSideFront") }], onChange: (value) => onUpdate({ gridfinityHalfAtEdgeZ: normalizeGridfinityHalfSideZ(value) }) });
+      }
     } else if (plan.type === "baseplate") {
       // An outline wider than a plate without the switch keeps it on (#1061). A padding strip (Discussion #2236) has no
       // grid, padding or puzzle of its own and keeps the pockets the plates beside it left it.
@@ -8012,7 +8020,7 @@ function getShapePropertiesWithAppLimits(
       const maxUnits = Math.max(gridfinityMaxUnits(shape, view.bed), plan.type === "bin" ? Math.max(plan.count.x, plan.count.z) : 0);
       const bedHint = plan.type === "bin" ? t("gridfinity.bedLimitHint", { size: lenText(gridfinityBedReach(view.bed)) }) : undefined;
       properties.push(
-        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
+        { id: "gridfinityUnitsX", measures: ["width"], label: t("prop.gridfinityUnitsX"), value: plan.count.x, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: plan.halfAtEdge ? t("gridfinity.halfAtEdgeHint") : plan.halfGrid ? t("gridfinity.halfGridHint") : plan.largePlate ? t("gridfinity.largePlateHint") : undefined, onChange: (value) => apply({ x: Math.round(value) }) },
         { id: "gridfinityUnitsZ", measures: ["length"], label: t("prop.gridfinityUnitsZ"), value: plan.count.z, min: MIN_GRIDFINITY_UNITS, max: maxUnits, step: 1, hint: bedHint, onChange: (value) => apply({ z: Math.round(value) }) },
       );
     }
@@ -8105,7 +8113,7 @@ function getShapePropertiesWithAppLimits(
         { type: "toggle", id: "gridfinityLip", label: t("prop.gridfinityLip"), value: plan.lip, onChange: (value) => apply({ lip: value }) },
         // A stop on the lip at every unit line (Discussion #2724), on a bin's lip only: a tray of its size would not seat on a rim
         // with them. A bin of one cell has no unit line, so no row; its setting is kept.
-        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t("gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
+        ...(plan.lip && !plan.filled ? [lipChamfer(), ...(plan.cells.length >= 2 ? [{ type: "toggle" as const, id: "gridfinityLipStoppers", label: t("prop.gridfinityLipStoppers"), value: shape.gridfinityLipStoppers === true, hint: noStoppers ? t("gridfinity.lipStoppersNone") : t(plan.halfAtEdge ? "gridfinity.lipStoppersHalfAtEdgeHint" : "gridfinity.lipStoppersHint"), showHint: noStoppers, onChange: (value: boolean) => onUpdate({ gridfinityLipStoppers: value }) }] : [])] : []),
         { type: "toggle", id: "gridfinityMagnets", label: t("prop.gridfinityMagnets"), value: plan.magnets, onChange: (value) => onUpdate({ gridfinityMagnets: value }) },
         ...magnetRows(),
       );
@@ -13758,6 +13766,7 @@ export function ShapeInspector({
     // Taken once: opened again, the panel does not go back to an old click over what was chosen in the list since.
     if (!bentTubePick || takenBentTubePicks.has(bentTubePick)) return;
     takenBentTubePicks.add(bentTubePick);
+    if (bentTubePick.shapeId === shape.id && shape.kind === "bentTube" && (bentTubePick.index < 0 || bentTubePick.index >= normalizedBentTubeFields(shape).bentTubeSegments.length)) return;
     // A press in the view takes no focus: a number still in its field belongs to the segment it was typed for.
     commitFocusedField();
     chooseBentTubeSegment(bentTubePick.shapeId, bentTubePick.index);
@@ -16944,21 +16953,24 @@ export type LightLettersControls = { settings: LightLettersSettings; onEdit: () 
 function LightLettersCard({ shapeId, controls, workspace, disabled }: { shapeId: string; controls: LightLettersControls; workspace: WorkplaneWorkspaceSettings; disabled: boolean }) {
   const [open, setOpen] = useState(true);
   const { settings } = controls;
-  const summary = t("lightLetters.cardSummary", {
+  const channel = settings.form === "channel";
+  const called = {
     name: settings.source === "text" ? settings.text.replace(/\s*\n\s*/g, " / ") : t("lightLetters.source.outline"),
     height: formatInspectorLength(settings.height, workspace, 1),
-    depth: formatInspectorLength(settings.depth, workspace, 1),
-  });
+  };
+  const summary = channel
+    ? t("lightLetters.tubeSummary", { ...called, tube: formatInspectorLength(settings.tube, workspace, 1), tubeHeight: formatInspectorLength(settings.tubeHeight, workspace, 1) })
+    : t("lightLetters.cardSummary", { ...called, depth: formatInspectorLength(settings.depth, workspace, 1) });
   return (
     <div className={`property-card name-tag-card light-letters-card ${open ? "" : "collapsed"}`}>
       <button className="property-card-header" type="button" aria-expanded={open} aria-controls={`light-letters-${shapeId}`} onClick={() => setOpen((current) => !current)}>
-        <span>{t("shape.lightLetters")}</span>
+        <span>{t(channel ? "shape.tubeHolder" : "shape.lightLetters")}</span>
         <ChevronUp className={open ? "" : "collapsed"} size={25} strokeWidth={2.8} />
       </button>
       {open ? (
         <p className="name-tag-hint">
           {t("lightLetters.cardHint")}
-          <GuideHelpLink chapter="text" section="lightLetters" className="inspector-help-link" />
+          <GuideHelpLink chapter="text" section={channel ? "tubeHolder" : "lightLetters"} className="inspector-help-link" />
         </p>
       ) : null}
       {open ? (
@@ -19543,12 +19555,7 @@ function BentTubeSegments({
   const dovetail = channelDovetailPlan(bentTubeSettings(shape));
   const dovetailOn = dovetail.mode !== "none";
   const branch = channelBranchPlan(bentTubeSettings(shape));
-  const minSegLen = Math.max(
-    bentTubeSegmentMinLength(segments, bellPlan, index),
-    bentTubeSegmentMinLength(segments, { active: dovetailOn, effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
-    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
-    branch.end ? Math.ceil((branch.minLength - branch.length + segment.length) * 100 - 1e-9) / 100 : 0,
-  );
+  const minSegLen = bentTubeSegmentLeastLength(shape, index);
   const tailBendLocked = (dovetail.mode === "end" || dovetail.mode === "both") && index === segments.length - 1;
   const endBendLocked = bellPlan.active && (bellPlan.effectiveBellEnd === "end" || bellPlan.effectiveBellEnd === "both") && index === segments.length - 1;
   // A T piece has no bend, so a radius or a roll would change nothing.
@@ -21136,7 +21143,7 @@ export function RangeProperty({
     </span>
   );
   const row = (
-    <label className="range-property" data-property={id} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
+    <label className="range-property" data-property={id} data-target={target} data-runs={runs} htmlFor={numberInputId} style={{ "--slider-pos": `${position}%` } as CSSProperties}>
       <span className={showStepButtons ? "range-property-header has-step-buttons" : "range-property-header"}>
         <span
           className={`range-property-name${scrubbable ? " scrubbable" : ""}`}

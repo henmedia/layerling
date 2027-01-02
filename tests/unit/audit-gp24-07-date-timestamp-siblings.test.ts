@@ -61,6 +61,7 @@ describe("Audit gp24-07: out-of-range Date timestamps do not throw or leak 'Inva
   it("bugReportText handles out-of-range createdAt and event timestamps without throwing RangeError", () => {
     const text = bugReportText({
       version: "1.209.0",
+      address: "https://layerling.com/",
       createdAt: 1e20,
       language: "en",
       userAgent: "test",

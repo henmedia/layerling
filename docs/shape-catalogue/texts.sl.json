@@ -375,6 +375,10 @@
   "about": "Deli svetlobnega napisa: za vsako črko ohišje s prostorom za LED-trak in svetel pokrov za sprednjo stran.",
   "example": "Napis OPEN za izložbo kavarne."
  },
+ "tubeHolder": {
+  "about": "Odprt žleb za upogljivo silikonsko LED-cev, imenovano tudi neon flex: ob obrisu telesa ali SVG, ob odprti črti ali skozi črke besede.",
+  "example": "Svetleča mačka za na steno."
+ },
  "star": {
   "about": "Zvezda s 3 do 32 kraki.",
   "example": "Vrh za novoletno jelko."

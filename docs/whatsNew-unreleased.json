@@ -1,6 +1,96 @@
 [
   {
     "title": {
+      "en": "Moulding: a roof gutter with downpipes",
+      "de": "Zierleiste: Dachrinne mit Fallrohren",
+      "da": "Liste: en tagrende med nedløbsrør"
+    },
+    "body": {
+      "en": "Moulding now also hangs a gutter under the roof of a model house, half round or as a box. Choose “Roof gutter” and the edges at the foot of the roof are picked for you.\n\nA downpipe can go at the left end, the right end or both, solid or hollow. layerling measures where the wall stands and bends the pipe back to it. The gutter and each pipe are bodies of their own, so they can have their own colour.",
+      "de": "Die Zierleiste hängt jetzt auch eine Rinne unter das Dach eines Modellhauses, halbrund oder als Kasten. Wähle „Dachrinne“, und die Kanten am Fuß des Dachs sind schon gewählt.\n\nEin Fallrohr kommt links, rechts oder an beide Enden, massiv oder hohl. layerling misst, wo die Wand steht, und führt das Rohr dorthin zurück. Rinne und Rohre sind eigene Körper und können eigene Farben haben.",
+      "da": "Liste kan nu også hænge en tagrende under taget på et modelhus, halvrund eller som en kasse. Vælg “Tagrende”, så er kanterne ved tagets fod allerede valgt.\n\nEt nedløbsrør kan sidde i venstre ende, højre ende eller begge, massivt eller hult. layerling måler, hvor væggen står, og fører røret ind til den. Tagrenden og hvert rør er deres egne emner og kan få hver sin farve."
+    },
+    "image": {
+      "file": "roof-gutter.jpg",
+      "width": 1200,
+      "height": 814
+    },
+    "guide": {
+      "section": "moulding"
+    }
+  },
+  {
+    "title": {
+      "en": "Tool insert: coloured inlays, and the photo large",
+      "de": "Werkzeugeinlage: farbige Einleger und das Foto groß",
+      "da": "Værktøjsindsats: farvede bundstykker og billedet stort"
+    },
+    "body": {
+      "en": "“Coloured inlays” makes a loose piece in the shape of each pocket. Print it in another colour and lay it in the pocket: you see at once which tool is missing. With a thin plate round them, both colours print in one go.\n\nOnce a photo is chosen, the window is large: the picture at the left, the settings beside it. Escape makes it small again.",
+      "de": "„Farbige Einleger“ macht für jede Mulde ein loses Teil in ihrer Form. Drucke es in einer anderen Farbe und lege es in die Mulde: So siehst du sofort, welches Werkzeug fehlt. Mit einer dünnen Platte rundherum werden beide Farben in einem Durchgang gedruckt.\n\nSobald ein Foto gewählt ist, ist das Fenster groß: links das Bild, daneben die Einstellungen. Esc macht es wieder klein.",
+      "da": "“Farvede bundstykker” laver et løst stykke i hver lommes form. Print det i en anden farve, og læg det i lommen: Så ser du straks, hvilket værktøj der mangler. Med en tynd plade omkring printes begge farver på én gang.\n\nNår et foto er valgt, er vinduet stort: billedet til venstre og indstillingerne ved siden af. Esc gør det lille igen."
+    },
+    "image": {
+      "file": "tool-insert-inlays.jpg",
+      "width": 1200,
+      "height": 568
+    },
+    "guide": {
+      "section": "toolInsert"
+    }
+  },
+  {
+    "title": {
+      "en": "Bent tube: pull its open ends",
+      "de": "Gebogenes Rohr: an den offenen Enden ziehen",
+      "da": "Bøjet rør: træk i de åbne ender"
+    },
+    "body": {
+      "en": "A selected bent tube has a light dot with an orange ring on each open end. Pull it, and only that end gets longer or shorter; the bends and the other end stay where they are. The length is shown while you pull.\n\nA click on the dot picks the piece at that end in the properties panel.",
+      "de": "Ein ausgewähltes gebogenes Rohr hat an jedem offenen Ende einen hellen Punkt mit orangem Ring. Ziehst du daran, wird nur dieses Ende länger oder kürzer; die Biegungen und das andere Ende bleiben, wo sie sind. Die Länge steht beim Ziehen daneben.\n\nEin Klick auf den Punkt wählt das Stück an diesem Ende in den Eigenschaften.",
+      "da": "Et valgt bøjet rør har en lys prik med en orange ring i hver åben ende. Træk i den, så bliver kun den ende længere eller kortere; bøjningerne og den anden ende bliver, hvor de er. Længden vises, mens du trækker.\n\nEt klik på prikken vælger stykket i den ende i egenskaberne."
+    },
+    "guide": {
+      "section": "bentTubes"
+    }
+  },
+  {
+    "title": {
+      "en": "Gridfinity: half feet only at the edge",
+      "de": "Gridfinity: halbe Füße nur am Rand",
+      "da": "Gridfinity: halve fødder kun ved kanten"
+    },
+    "body": {
+      "en": "A bin of 1½ or 2½ units can now stand on whole feet, with a half one only at its edge. Switch on “Half-size grid (21 mm)”, then “Half feet only at the edge”.\n\nYou choose the side the half feet are on. Two bins 1½ units wide, one with its half feet on the right and one on the left, fill three units side by side.",
+      "de": "Ein Behälter von 1½ oder 2½ Einheiten kann jetzt auf ganzen Füßen stehen, mit einem halben nur am Rand. Schalte „Halbes Raster (21 mm)“ ein und dann „Halbe Füße nur am Rand“.\n\nAuf welcher Seite die halben Füße sind, bestimmst du. Zwei Behälter von 1½ Einheiten Breite, einer mit den halben Füßen rechts und einer links, füllen nebeneinander drei Einheiten.",
+      "da": "En bakke på 1½ eller 2½ enheder kan nu stå på hele fødder med kun en halv ved kanten. Slå “Halvt gitter (21 mm)” til og derefter “Halve fødder kun ved kanten”.\n\nDu vælger, hvilken side de halve fødder er på. To bakker på 1½ enheds bredde, den ene med de halve fødder til højre og den anden til venstre, fylder tre enheder side om side."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
+      "en": "LED tube holder: signs with neon flex",
+      "de": "LED-Schlauch-Halterung: Schilder mit Neon-Flex",
+      "da": "Holder til LED-slange: skilte med neonflex"
+    },
+    "body": {
+      "en": "Make a sign or a figure with a bendy LED tube, the kind sold as neon flex. The channel follows letters, the outline of a shape or an open line, and the tube is simply pressed in.\n\nType the size and bend radius of your tube: tight corners are rounded for it, and the window lists the pieces to cut. You find it in the library under Lettering & signs, and in Light letters under Build.",
+      "de": "Baue ein Schild oder eine Figur mit einem biegsamen LED-Schlauch, auch Neon-Flex genannt. Die Rinne folgt Buchstaben, dem Umriss einer Form oder einer offenen Linie, und der Schlauch wird einfach hineingedrückt.\n\nTrage Größe und Biegeradius deines Schlauchs ein: Enge Ecken werden dafür gerundet, und das Fenster listet die Stücke zum Zuschneiden auf. Du findest sie in der Bibliothek unter Schrift & Schilder und bei den Leuchtbuchstaben unter Bauart.",
+      "da": "Lav et skilt eller en figur med en bøjelig LED-slange, også kaldet neonflex. Rillen følger bogstaver, omridset af en form eller en åben linje, og slangen trykkes blot ned i den.\n\nIndtast slangens mål og bøjningsradius: skarpe hjørner rundes til den, og vinduet viser de stykker, der skal skæres til. Du finder den i biblioteket under Tekst og skilte og i lysbogstaver under Byggemåde."
+    },
+    "image": {
+      "file": "led-tube-holder.jpg",
+      "width": 1200,
+      "height": 740
+    },
+    "guide": {
+      "section": "tubeHolder"
+    }
+  },
+  {
+    "title": {
       "en": "Cookie cutter: a separate stamp with a handle",
       "de": "Ausstechform: loser Stempel mit Griff",
       "da": "Udstikker: et løst stempel med greb"

@@ -375,6 +375,10 @@
   "about": "Delarna till en ljusskylt: för varje bokstav ett hölje med plats för en LED-remsa och ett ljust lock till framsidan.",
   "example": "En OPEN-skylt till ett kaféfönster."
  },
+ "tubeHolder": {
+  "about": "En öppen ränna för en böjlig LED-slang av silikon, även kallad neonflex: längs konturen av en kropp eller en SVG, längs en öppen linje eller genom bokstäverna i ett ord.",
+  "example": "En lysande katt till väggen."
+ },
  "star": {
   "about": "En stjärna med 3 till 32 uddar.",
   "example": "En toppstjärna till julgranen."

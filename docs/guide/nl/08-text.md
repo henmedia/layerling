@@ -220,6 +220,19 @@ In plaats van een tekst kun je ook een {{ui:lightLetters.source.outline}} nemen:
 
 Een paar tips voor het bouwen: een donkere of zwarte behuizing houdt het licht binnen, en een witte strip onder een wit deksel geeft het meeste licht. Leg de strip erin voordat je de deksels erop drukt, en probeer hem eerst uit. Gebruik alleen strips op een veilige lage spanning (5, 12 of 24 V) met een voeding die daarbij past, nooit netspanning in een geprinte behuizing. PLA wordt bij ongeveer 55 °C zacht; voor felle strips, een warme etalage of buiten is PETG of ASA de betere keuze.
 
+## Houder voor ledslang
+
+{{ui:shape.tubeHolder}} opent hetzelfde venster voor een bord zonder deksels: een open goot waar je een ledslang in drukt, de buigzame van siliconen die als neonflex wordt verkocht. Bij {{ui:lightLetters.form}} wissel je tussen de twee, dus elk woord kan op beide manieren.
+
+Neem een plat object, een SVG of een tekst. Ook een lijn die niet gesloten is werkt: een SVG zonder vulling, of een schets waarin {{ui:sketch.strokeOn}} aanstaat. {{ui:lightLetters.way}} bepaalt of de goot de rand van de vorm volgt of het midden van de lijnen.
+
+- **{{ui:lightLetters.tubeSize}}** en **{{ui:lightLetters.proud}}:** een slang van 12 mm hoog die 4 mm uitsteekt, zit 8 mm diep in zijn goot.
+- **{{ui:lightLetters.bend}}** en **{{ui:lightLetters.corners}}:** een slang die te krap wordt gebogen, knikt en blijft daar donker. De goot wordt voor hem afgerond, of de slang wordt in de hoek doorgeknipt. Waar dat niet helpt is het beeld rood, en de opmerking eronder noemt de maat vanaf waar de slang past.
+- **{{ui:lightLetters.endRoom}}** en **{{ui:lightLetters.cutStep}}:** het venster noemt de stukken die je moet knippen, letter voor letter. Een slang heeft geen vertakkingen: waar lijnen samenkomen loopt het ene stuk door en eindigt het andere ernaast.
+- **{{ui:lightLetters.tubeClearance}}** en **{{ui:lightLetters.grip}}:** print eerst een kort stuk en probeer het met jouw slang; ze verschillen een paar tienden van een millimeter.
+
+Elk stuk heeft eigen draden nodig. Ze gaan door de gaten aan de uiteinden naar achteren en worden achter het bord verbonden. Koop eerst de slang: in de beschrijving staan de maat, de buigstraal en waar je hem kunt knippen.
+
 ## Tekst op een cirkelboog
 
 Moet de belettering niet recht lopen, maar de rand van een munt, een deksel of een ring volgen? Daarvoor is er de instelling {{ui:prop.textCurved}}.

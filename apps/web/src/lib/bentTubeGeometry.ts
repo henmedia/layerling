@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { toCreasedNormals } from "@/lib/creasedNormals";
 import {
+  bentTubeSegmentMinLength,
   bentTubeBellPlanFromSettings,
   cleanSocketProfile,
   evalAxialProfileRadius,
@@ -1628,6 +1629,30 @@ function startOffset(shape: Placement & BentTubeShapeFields, fitted: { width: nu
   return { offset: sub(start, [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2]), height: max[1] - min[1] };
 }
 
+/** The middle of the side branch's opening and the way out of it, in the frame of the path; null without a branch. */
+export function bentTubeBranchOpening(settings: BentTubeSettings): { point: Vec3; way: Vec3 } | null {
+  const tee = channelTee(settings);
+  if (!tee) return null;
+  const { branchLength } = channelBranchPlan(settings);
+  const at = (out: number) => tee.place([tee.length / 2, -out, settings.size / 2]);
+  return { point: at(branchLength), way: sub(at(branchLength + 1), at(branchLength)) };
+}
+
+/** The least a segment's straight length can be: a bell end, a dovetail end and a side branch each keep their straight run. */
+export function bentTubeSegmentLeastLength(shape: BentTubeShapeFields, index: number) {
+  const settings = bentTubeSettings(shape);
+  const { segments } = settings;
+  // Bell ends and dovetail ends never come together (a round tube, a U channel).
+  const dovetail = channelDovetailPlan(settings);
+  const branch = channelBranchPlan(settings);
+  return Math.max(
+    bentTubeSegmentMinLength(segments, bentTubeBellPlanFromSettings(settings), index),
+    bentTubeSegmentMinLength(segments, { active: dovetail.mode !== "none", effectiveBellEnd: dovetail.mode, limits: dovetail }, index),
+    // The three ends of a T piece need the channel's whole length, whichever piece of it is shortened.
+    branch.end ? Math.ceil((branch.minLength - branch.length + segments[index].length) * 100 - 1e-9) / 100 : 0,
+  );
+}
+
 /** Whether a bent tube was pulled from its own size, by its handles or by typing a size: its ends are stretched with it. */
 export function bentTubeStretched(shape: { width: number; depth: number; height: number } & BentTubeShapeFields) {
   const natural = bentTubeNaturalDimensions(shape);
@@ -1679,8 +1704,9 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     }
     return mesh;
   };
-  const naturalNow = naturalDimensionsOf(meshFor(current));
-  const natural = naturalDimensionsOf(meshFor(nextFields));
+  const nextLid = "bentTubeLid" in changes ? changes.bentTubeLid : shape.bentTubeLid;
+  const naturalNow = naturalDimensionsOf(meshFor(shape.bentTubeLid ? { ...current, bentTubeLid: shape.bentTubeLid } : current));
+  const natural = naturalDimensionsOf(meshFor(nextLid ? { ...nextFields, bentTubeLid: nextLid } : nextFields));
   // A tube pulled larger or smaller by its handles keeps that stretch: the new size is the new natural size by the
   // factor it had before, so changing the inner profile or the wall does not put it back to its natural size (#737).
   const stretch = (now: number, natural0: number) => (now > 0 && natural0 > 0 && Number.isFinite(now / natural0) ? now / natural0 : 1);
@@ -1690,7 +1716,7 @@ export function bentTubeParameterPatch(shape: Placement & BentTubeShapeFields, c
     height: natural.height * stretch(shape.height, naturalNow.height),
   };
   const beforeStart = startOffset(shape, { width: shape.width, depth: shape.depth, height: shape.height }, meshFor);
-  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields }, stretched, meshFor);
+  const afterStart = startOffset({ ...shape, ...clearedBell, ...nextFields, ...("bentTubeLid" in changes ? { bentTubeLid: changes.bentTubeLid } : {}) }, stretched, meshFor);
   const before = beforeStart.offset;
   const after = afterStart.offset;
   // The start's height: the body's floor, half its height up to its centre, and the start's offset from that centre.

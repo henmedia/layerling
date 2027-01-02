@@ -375,6 +375,10 @@
   "about": "De onderdelen van een verlichte tekst: voor elke letter een behuizing met ruimte voor een ledstrip, en een lichtdoorlatend deksel voor de voorkant.",
   "example": "De tekst OPEN voor het raam van een café."
  },
+ "tubeHolder": {
+  "about": "Een open goot voor een buigzame ledslang van siliconen, ook neonflex genoemd: langs de omtrek van een vorm of een SVG, langs een open lijn of door de letters van een woord.",
+  "example": "Een lichtgevende kat voor aan de muur."
+ },
  "star": {
   "about": "Een ster met 3 tot 32 punten.",
   "example": "Een piek voor de kerstboom."

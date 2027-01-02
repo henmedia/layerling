@@ -94,13 +94,13 @@ import type { GridfinityLabelTextControls, IconLayerPatch, IconTagControls, Refe
 import { calibratedReferenceImage, dataUrlByteLength, isReferenceImage, LARGE_REFERENCE_IMAGE_BYTES, newImageSides, referenceImageOpacity, referenceImagePixelDistance, referenceImageShape } from "@/lib/referenceImage";
 import { alignCoordinate, alignReferenceBounds, alignedShapesForSelection, middleOnSideAlignmentState } from "@/lib/alignMiddleOnSide";
 import { effectiveMirrorAnchorId, mirroredShapesForSelection } from "@/lib/mirrorPivot";
-import { LIGHT_LETTERS_DEFAULTS, lightOutlineHeight, lightOutlineSize, mcpLightLettersSettings, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
+import { LIGHT_LETTERS_DEFAULTS, lightHeightInForm, lightOutlineHeight, lightOutlineMeasure, mcpLightLettersSettings, type LightLetterForm, type LightLettersSettings, type LightOutline } from "@/lib/lightLetters";
 import type { LightLettersPlan } from "@/lib/lightLettersPlan";
 import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
-import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, lightOutlineWithSketch, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertInlayShape, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -139,6 +139,7 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { mcpToolInsertInlay, type ToolInsertInlay } from "@/lib/toolInsertInlay";
 import { mcpToolInsertTest, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
@@ -308,6 +309,7 @@ import { sectionMeasurement, sectionPointToWorld, snapSectionPoint } from "@/lib
 import { DEFAULT_INFILL_PERCENT, DEFAULT_WALLS, PRINT_MATERIAL_DENSITY, PRINT_MATERIALS, FILAMENT_DIAMETER_MM, normalizePrintMaterial, printEstimate, printEstimateWithInfill, roundPrintEstimateValue } from "@/lib/printEstimate";
 import { numberedOnLooseParts } from "@/lib/cadFlushParts";
 import { edgesCarriedByResize, edgesCarriedByPose, hollowWallBands, matchingEdgeIds, sameNumberedEdgeIds, samePreparedPartKinds, sharpAngleForEdges } from "@/lib/edgeMatching";
+import { GUTTER_PARAMS, gutterFromParams, normalizeGutter } from "@/lib/gutter";
 import { clampMouldingSize, mouldingRequest, mouldingSketches, normalizeMouldingSettings, readMouldingSettings, validateMouldingParams, writeMouldingSettings, type MouldingSettings } from "@/lib/mouldingSettings";
 import { MOULDING_PROFILES, type MouldingProfile } from "@/lib/mouldingProfile";
 import { readEdgeModifierSettings, rememberEdgeModifierSetting, startingEdgeModifierAmount, type EdgeModifierSettings } from "@/lib/edgeModifierMemory";
@@ -391,7 +393,7 @@ import { maxOf } from "@/lib/meshSurfaceFit";
 import { normalizeVesaCorner, normalizeVesaHole, normalizeVesaSpacing, requestedVesaSpacing, vesaMinSize, DEFAULT_VESA_HOLE } from "@/lib/vesaPlate";
 import { normalizeSkadisBoardPattern, skadisBoardPatternSetting } from "@/lib/skadisBoardPattern";
 import { normalizeSkadisBoard, normalizeSkadisHookStyle, normalizeSkadisPart, skadisArmReach, skadisHookMarksSetting, skadisCompartmentWidthsPatch, skadisCompartmentWidthsSetting, skadisDepthForPlate, skadisEdgeJoinerDepth, skadisEdgeJoinerPlate, skadisJoinerPlate, skadisPlateThickness, skadisRailSlotSetting } from "@/lib/skadisGeometry";
-import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
+import { vesaPlate100Asset, stepperMotorAsset, linearRailAsset, clipboardShape, displayShapeName, hasOwnShapeName, keepDefaultName, keepDefaultNames, typedNamePatch, withNameOf, withNewName, iconTagAsset, qrCodeAsset, lightLettersAsset, tubeHolderAsset, toolInsertAsset, makeShapeFromAsset, nameTagAsset, libraryAssetCustomization, libraryAssetTurnX, roofAsset, sbcBoardAsset, fanAsset, foldingHandleAsset, frenchCleatAsset, energyChainAsset, wormGearSetAsset, shapeAssetLabel, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import { DEFAULT_GEAR_BACKLASH, wormGearPairPlacement } from "@/lib/gearGeometry";
 import { storeRecentShape } from "@/lib/shapeLibrarySections";
 import { PORT_PRESET_ORDER, PORT_PRESETS, portPresetSize, type PortPreset } from "@/lib/portGeometry";
@@ -472,7 +474,7 @@ import { sketchOutlineBounds } from "@/lib/sketchKeyring";
 import { meshSlicePath, planeCutsPoints } from "@/lib/sketchSlice";
 import { projectedEdgesPath } from "@/lib/sketchEdges";
 import { useRememberedFlag } from "@/lib/useRememberedFlag";
-import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
+import { BUG_REPORT_ERROR_EVENT, BUG_REPORT_FILE, bugReportAddress, bugReportText, rememberBugReportEvent, type BugReportEvent } from "@/lib/bugReport";
 import { formatGapWithUnit, formatLengthMm, formatLengthWithUnit, lengthDisplayUnit } from "@/lib/measurementUnits";
 import { setFieldSnapStep, setWheelSettings } from "@/lib/wheelValueStep";
 import { installWheelForNumberFields } from "@/lib/wheelAnyField";
@@ -909,6 +911,11 @@ type EdgeModifierSession = {
   flushParts?: boolean;
   // A moulding along the edges (Discussion #3106): a body of its own, the picked one stays as it is.
   moulding?: MouldingSettings;
+  // A roof gutter (Discussion #3130): the edges it goes along by itself, its downpipes beside `preview`, and how many found no wall.
+  eaveEdgeIds?: number[];
+  eavesAutoPicked?: boolean;
+  gutterPipes?: WorkplaneShape[];
+  missingPipes?: number;
   quality: CadModifierQuality;
   tangentChain: boolean;
   // Off: every edge shows through the body. On: only the ones facing the camera.
@@ -944,11 +951,24 @@ function wheelCompanionShape(shape: WorkplaneShape): WorkplaneShape | null {
 }
 
 /** The moulding the CAD worker built along edges of `source`, as an exact body in its colour (Discussion #3106). */
-function mouldingShape(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, id: string): WorkplaneShape | null {
+function mouldingShape(source: WorkplaneShape, made: Pick<Extract<CadModifierWorkerResponse, { type: "preview" }>, "positions" | "normals" | "indices" | "brep" | "displayEdges" | "deflection">, id: string, name = "Moulding"): WorkplaneShape | null {
   const positions = Array.from(made.indices, (vertex) => [0, 1, 2].map((axis) => made.positions[vertex * 3 + axis])).flat();
-  const mesh = splitShapeFromWorldPositions(source, positions, id, "Moulding");
+  const mesh = splitShapeFromWorldPositions(source, positions, id, name);
   const exact = mesh && shapeFromCadMesh(mesh, made.positions, made.normals, made.indices, made.brep, made.deflection);
   return exact ? canonicalizeShape({ ...exact, cadDisplayEdges: cadDisplayEdgesForShape(exact, made.displayEdges), cadDisplayEdgesVersion: 2 as const }) : null;
+}
+
+/** What the worker built for a moulding: one body, or a roof gutter and each of its downpipes (Discussion #3130). Empty when a mesh came out empty. */
+function mouldingShapes(source: WorkplaneShape, made: Extract<CadModifierWorkerResponse, { type: "preview" }>, settings: MouldingSettings | undefined, newId: (index: number) => string): WorkplaneShape[] {
+  const gutter = settings?.profile === "gutter";
+  const shapes = (gutter && made.components ? made.components : [made]).map((part, index) => mouldingShape(source, { ...part, deflection: made.deflection }, newId(index), gutter ? (index ? "Downpipe" : "Roof gutter") : undefined));
+  return shapes.every((shape) => shape !== null) ? shapes : [];
+}
+
+/** A roof's eaves among the edges that can be picked now. */
+function pickableEaves(edges: CadModifierEdge[], eaves: number[] | undefined, sharpAngle: number) {
+  const found = new Set(eaves);
+  return edges.filter((edge) => found.has(edge.id) && selectableCadModifierEdge(edge, sharpAngle)).map(({ id }) => id);
 }
 
 function mouldingOpenCornersNotice(count: number) {
@@ -3546,7 +3566,7 @@ function mcpBentTubePatch(shape: WorkplaneShape, params: Record<string, unknown>
     ...shape,
     bentTubeSegments: (segments as WorkplaneShape["bentTubeSegments"]) ?? shape.bentTubeSegments,
   });
-  const natural = bentTubeNaturalDimensions(fields);
+  const natural = bentTubeNaturalDimensions(shape.bentTubeLid ? { ...fields, bentTubeLid: shape.bentTubeLid } : fields);
   const width = mcpOptionalNumber(params.width ?? params.size) ?? natural.width;
   const depth = mcpOptionalNumber(params.depth ?? params.size) ?? natural.depth;
   const height = mcpOptionalNumber(params.height ?? params.size) ?? natural.height;
@@ -4358,6 +4378,7 @@ export function LayerlingEditor({
   const [lightLettersPanelOpen, setLightLettersPanelOpen] = useState(false);
   // The sign the light letters window was opened again for from its properties panel; null makes a new one.
   const [lightLettersEditId, setLightLettersEditId] = useState<string | null>(null);
+  const [lightLettersForm, setLightLettersForm] = useState<LightLetterForm>("box");
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   // The list of updates over the design (#1530), so it can be read while a new tool is tried.
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -5344,6 +5365,8 @@ export function LayerlingEditor({
         busy: false,
         prepared: false,
         preview: null,
+        gutterPipes: [],
+        missingPipes: undefined,
         error: message,
       } : current);
       setNotice(cadModifierUserErrorMessage(message) ?? message);
@@ -5379,7 +5402,7 @@ export function LayerlingEditor({
       cadModifierLatestPreviewRef.current = requestId;
       if (cadModifierBaseShapeRef.current) {
         const message = cadModifierWorkerFailureMessage();
-        setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
+        setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
         setNotice(cadModifierUserErrorMessage(message) ?? message);
       }
     };
@@ -5477,6 +5500,8 @@ export function LayerlingEditor({
           // Judged here and not on the ref: the answer can come before the session is drawn.
           const { edgeIds: presetEdgeIds, values: presetValues } = cadModifierPresetValues(preset, current.kind, existingEdgeIds);
           const sharpAngle = sharpAngleForEdges(message.edges, presetEdgeIds, gesenkteSchwelle ?? current.sharpAngle);
+          const autoEaves = current.moulding?.profile === "gutter" ? pickableEaves(message.edges, message.eaveEdgeIds, sharpAngle) : [];
+          const pickedEdgeIds = current.moulding?.profile === "gutter" ? autoEaves : presetEdgeIds;
           return {
             ...current,
             edges: message.edges,
@@ -5488,11 +5513,15 @@ export function LayerlingEditor({
               ? { facePickDisabledReason: t("edge.pickFaceDisabledFaceted") }
               : {}),
             sharpAngle,
-            selectedEdgeIds: presetEdgeIds,
+            eaveEdgeIds: message.eaveEdgeIds,
+            eavesAutoPicked: autoEaves.length > 0,
+            selectedEdgeIds: pickedEdgeIds,
             ...(presetValues ?? {}),
-            busy: presetEdgeIds.length > 0,
+            busy: pickedEdgeIds.length > 0,
             prepared: true,
             preview: null,
+            gutterPipes: [],
+            missingPipes: undefined,
             componentPreviews: [],
             workingEdgeIds: [],
             failedEdgeIds: [],
@@ -5516,9 +5545,11 @@ export function LayerlingEditor({
         }
         const base = cadModifierBaseShapeRef.current;
         const sourceParts = cadModifierSourcePartsRef.current.length ? cadModifierSourcePartsRef.current : (base ? [base] : []);
+        const asked = cadPreviewSentRef.current;
         const laysMoulding = edgeModifierRef.current?.kind === "moulding";
         const rawPreview = base && !laysMoulding ? cadModifiedShape(base, message.positions, message.normals, message.indices, message.brep, message.deflection, true) : null;
-        const preview = base && laysMoulding ? mouldingShape(base, message, "moulding-preview") : rawPreview ? {
+        const [laidMoulding = null, ...gutterPipes] = base && laysMoulding ? mouldingShapes(base, message, asked?.moulding, (index) => `moulding-preview${index || ""}`) : [];
+        const preview = laysMoulding ? laidMoulding : rawPreview ? {
           ...rawPreview,
           cadDisplayEdges: cadDisplayEdgesForShape(rawPreview, message.displayEdges),
           cadDisplayEdgesVersion: 2 as const,
@@ -5526,16 +5557,19 @@ export function LayerlingEditor({
         const componentPreviews = laysMoulding ? [] : cadModifierComponentPreviews(sourceParts, message.components, message.deflection, base ? { source: base, shape: preview } : undefined, true);
         // The short corner edges the worker took along join the picked ones, drawn and kept with them (#1178).
         const cornerEdgeIds = preview ? message.cornerEdgeIds ?? [] : [];
-        const asked = cadPreviewSentRef.current;
         const stillWanted = Boolean(edgeModifierRef.current && cadPreviewStillWanted(asked, edgeModifierRef.current));
+        const askedGutter = asked?.moulding?.profile === "gutter";
         setEdgeModifier((current) => {
           if (!current) return current;
           // Edges cannot be toggled while a preview runs, so this is the selection it was made with.
           const selectedEdgeIds = cornerEdgeIds.length ? [...current.selectedEdgeIds, ...cornerEdgeIds.filter((edgeId) => !current.selectedEdgeIds.includes(edgeId))] : current.selectedEdgeIds;
+          const wantedGutter = askedGutter && cadPreviewStillWanted(asked, current);
           return {
             ...current,
             selectedEdgeIds,
             preview,
+            gutterPipes: wantedGutter ? gutterPipes : [],
+            missingPipes: wantedGutter ? message.missingPipes : undefined,
             componentPreviews,
             // A size set since is asked for in a moment: until its own answer is here there is nothing to apply.
             busy: !cadPreviewStillWanted(asked, current),
@@ -5551,6 +5585,7 @@ export function LayerlingEditor({
         if (preview && innerCorners) setNotice(innerCornersNotice(innerCorners, edgeModifierRef.current?.kind, workspaceSettingsRef.current), true);
         else if (preview && cornerEdgeIds.length) setNotice(tPlural(cornerEdgeIds.length, "status.edgeCornerEdgeAdded", "status.edgeCornerEdgesAdded"), true);
         else if (preview && message.openCorners) setNotice(mouldingOpenCornersNotice(message.openCorners), true);
+        else if (preview && stillWanted && askedGutter && message.missingPipes) setNotice(t("status.gutterNoWall", { count: message.missingPipes }), true);
         else if (preview && stillWanted && nachgeschoben.status !== "sent") setNotice(t(laysMoulding ? "status.mouldingPreviewReady" : "status.edgePreviewReady"));
         return;
       }
@@ -5563,7 +5598,7 @@ export function LayerlingEditor({
         if (message.staleSession) {
           cadPreviewQueueRef.current.settle(message.requestId);
           // An older preview still shown is not the one of this size: nothing to apply until a change asks again.
-          setEdgeModifier((current) => current?.busy ? { ...current, busy: false, preview: null } : current);
+          setEdgeModifier((current) => current?.busy ? { ...current, busy: false, preview: null, gutterPipes: [], missingPipes: undefined } : current);
           return;
         }
         if (message.resetSession) {
@@ -5588,6 +5623,8 @@ export function LayerlingEditor({
           ...current,
           busy: false,
           preview: null,
+          gutterPipes: [],
+          missingPipes: undefined,
           error: shownError,
           // A refusal for the size offers the search for the largest one that fits (Discussion #1635).
           sizeRefusedError: message.tightestBend !== undefined || cadModifierSizeRefusal(message.message) ? shownError : null,
@@ -5974,8 +6011,8 @@ export function LayerlingEditor({
   }, []);
   const lightLettersCreateRunRef = useRef(0);
   const lightLettersAbortRef = useRef<AbortController | null>(null);
-  /** Opens the light letters window: for a new sign, or for the one with this id, to make it anew with other settings. */
-  const openLightLetters = useCallback((id: string | null) => {
+  /** Opens the light letters window: for a new sign of housings or of channels, or for the one with this id, to make it anew with other settings. */
+  const openLightLetters = useCallback((id: string | null, form: LightLetterForm = "box") => {
     setIconTagPanelOpen(false);
     setQrCodePanelOpen(false);
     setToolInsertPanelOpen(false);
@@ -5984,6 +6021,7 @@ export function LayerlingEditor({
     lightLettersCreateRunRef.current += 1;
     lightLettersAbortRef.current?.abort();
     setLightLettersEditId(id);
+    setLightLettersForm(form);
     setLightLettersPanelOpen(true);
   }, []);
   // A shape on the pointer and a tool that waits for a click cannot share the
@@ -5993,7 +6031,7 @@ export function LayerlingEditor({
     brailleCruiseReqRef.current += 1;
     const brailleCruiseReq = brailleCruiseReqRef.current;
     // The icon tag, the QR code and the SBC board are not carried, so this is where they are put in (#1170).
-    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
+    if (asset.id === iconTagAsset.id || asset.id === qrCodeAsset.id || asset.id === toolInsertAsset.id || asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id || asset.id === sbcBoardAsset.id || asset.id === fanAsset.id || asset.id === stepperMotorAsset.id || asset.id === linearRailAsset.id || asset.id === foldingHandleAsset.id || asset.id === frenchCleatAsset.id || asset.id === energyChainAsset.id) storeRecentShape(asset.id);
     // The icon tag has no shape to carry: it starts from an SVG file, in its own window.
     if (asset.id === iconTagAsset.id) {
       setQrCodePanelOpen(false);
@@ -6023,9 +6061,9 @@ export function LayerlingEditor({
       setToolInsertPanelOpen(true);
       return;
     }
-    // Light letters start from a text or an outline, in their own window.
-    if (asset.id === lightLettersAsset.id) {
-      openLightLetters(null);
+    // Light letters start from a text or an outline, in their own window, and so does the holder for an LED tube.
+    if (asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id) {
+      openLightLetters(null, asset.id === tubeHolderAsset.id ? "channel" : "box");
       return;
     }
     // The SBC board (#1098) is built, not carried: it lands on the middle of the workplane.
@@ -6203,7 +6241,7 @@ export function LayerlingEditor({
     const ids = pick(current.edges, modifierAvailableEdgeIds);
     const selectedEdgeIds = add ? [...new Set([...current.selectedEdgeIds, ...ids])] : ids;
     const quickKeys = add ? [...new Set([...(current.quickKeys ?? []), key])] : [key];
-    return { ...current, selectedEdgeIds, quickKeys, preview: null, busy: selectedEdgeIds.length > 0, error: selectedEdgeIds.length ? null : t(noneKey) };
+    return { ...current, selectedEdgeIds, quickKeys, eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: selectedEdgeIds.length > 0, error: selectedEdgeIds.length ? null : t(noneKey) };
   });
   // Alle grundsaetzlich verrundbaren Kanten, unabhaengig von der Schwelle -
   // damit eine feinere Kante im 3D-Bild sicht- und anklickbar bleibt, statt
@@ -6269,7 +6307,7 @@ export function LayerlingEditor({
     const next = new Set(current.selectedEdgeIds);
     const remove = ids.every((edgeId) => next.has(edgeId));
     ids.forEach((edgeId) => remove ? next.delete(edgeId) : next.add(edgeId));
-    setEdgeModifier((latest) => latest ? { ...latest, sharpAngle, selectedEdgeIds: [...next], preview: null, busy: next.size > 0, error: next.size ? null : t("edge.selectAtLeastOne") } : latest);
+    setEdgeModifier((latest) => latest ? { ...latest, sharpAngle, selectedEdgeIds: [...next], eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: next.size > 0, error: next.size ? null : t("edge.selectAtLeastOne") } : latest);
     if (notice) setNotice(notice, true);
   }, []);
   const pickModifierFaceEdges = useCallback((faceId: number, shift: boolean, ctrl = false) => {
@@ -6288,7 +6326,10 @@ export function LayerlingEditor({
       ...latest,
       selectedEdgeIds: result.edgeIds,
       quickKeys: undefined,
+      eavesAutoPicked: false,
       preview: null,
+      gutterPipes: [],
+      missingPipes: undefined,
       busy: result.edgeIds.length > 0,
       error: result.edgeIds.length ? null : t("edge.selectAtLeastOne"),
     } : latest);
@@ -6530,7 +6571,7 @@ export function LayerlingEditor({
         : stencilBridgePreview?.bridges.length
         ? [...shapes, ...stencilBridgePreview.bridges]
         : edgeModifier?.preview && edgeModifier.kind === "moulding"
-        ? [...shapes, edgeModifier.preview]
+        ? [...shapes, edgeModifier.preview, ...(edgeModifier.gutterPipes ?? [])]
         : edgeModifier?.preview && cadModifierBaseShapeRef.current
         ? shapes.map((shape) => shape.id === cadModifierBaseShapeRef.current?.id ? edgeModifier.preview as WorkplaneShape : shape)
         : shellPreviewShape
@@ -10535,8 +10576,8 @@ export function LayerlingEditor({
         setToolInsertPanelOpen(true);
         return;
       }
-      if (asset.id === lightLettersAsset.id) {
-        openLightLetters(null);
+      if (asset.id === lightLettersAsset.id || asset.id === tubeHolderAsset.id) {
+        openLightLetters(null, asset.id === tubeHolderAsset.id ? "channel" : "box");
         return;
       }
       // The SBC board (#1098) is built where it was dropped.
@@ -12994,7 +13035,7 @@ export function LayerlingEditor({
         );
         if (foreignPanel) {
           const message = cadModifierTimeoutMessage("preview");
-          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
+          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, searchingLargest: false, error: message } : current);
           setNotice(cadModifierUserErrorMessage(message) ?? message);
         } else {
           const hadPanel = cadModifierBaseShapeRef.current !== null;
@@ -13032,7 +13073,7 @@ export function LayerlingEditor({
         cadModifierPrepareRef.current = invalidationId;
         if (cadModifierBaseShapeRef.current !== null) {
           const message = cadModifierUserErrorMessage(CAD_WORKER_RESTARTED_MESSAGE) ?? CAD_WORKER_RESTARTED_MESSAGE;
-          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, searchingLargest: false, error: message } : current);
+          setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, searchingLargest: false, error: message } : current);
         }
         cadModifierWorkerRestartRef.current();
       };
@@ -13275,6 +13316,7 @@ export function LayerlingEditor({
       suppressTreatmentDetailEdges: appliedEdgeTreatmentCount > 0,
       ...(meshPart ? {} : { faceMesh: true }),
       ...(startOptions?.looseParts ? { looseParts: true } : {}),
+      ...(moulding ? { eaves: true } : {}),
     }, parts.flatMap((part) => part.positions && part.indices ? [part.positions.buffer, part.indices.buffer] : []));
     if (prepareRequestId === null) {
       const message = cadModifierWorkerFailureMessage();
@@ -13324,7 +13366,7 @@ export function LayerlingEditor({
   // faces: for Delete face (#451) - the worker also sends the body's faces (faceMesh: with their
   // tessellation, for picking), and only an exact body will do: no part goes as a mesh, and no
   // exact part has a mesh to fall back on.
-  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; looseParts?: boolean; signal?: AbortSignal } = {}) => {
+  const prepareCadModifierForMcp = useCallback(async (shape: WorkplaneShape, sharpAngle: number, options: { faces?: boolean; faceMesh?: boolean; exact?: boolean; meshNumbered?: boolean; looseParts?: boolean; eaves?: boolean; signal?: AbortSignal } = {}) => {
     if (options.signal?.aborted) throw new HollowCalledOff();
     if (bodyLocked(shape)) {
       throw new Error("Select one unlocked object for edge treatment");
@@ -13450,6 +13492,7 @@ export function LayerlingEditor({
       ...(options.faceMesh ? { faceMesh: true } : {}),
       ...(options.exact ? { exact: true } : {}),
       ...(options.looseParts ? { looseParts: true } : {}),
+      ...(options.eaves ? { eaves: true } : {}),
     }, transfer, options.exact ? MAKE_EXACT_TIMEOUT_MS : prepareTimeoutMs, options.signal);
     if (response.type !== "ready") {
       throw new Error("The CAD worker did not return an edge list");
@@ -13640,13 +13683,17 @@ export function LayerlingEditor({
   }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
   /** add_moulding (Discussion #3106): a moulding along edges of `shape`, laid into the design as a body of its own. */
   const addMouldingForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
-    mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch"], "profile");
-    mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle"]);
+    mcpCheckEnum(params.profile, [...MOULDING_PROFILES, "sketch", "gutter"], "profile");
+    mcpCheckFiniteNumbers(params, ["width", "height", "sharpAngle", "wall", "pipeDiameter"]);
     if (typeof params.sharpAngle === "number" && (params.sharpAngle < 1 || params.sharpAngle > CAD_MODIFIER_MAX_SHARP_ANGLE)) {
       throw new Error(`sharpAngle must be from 1 to ${CAD_MODIFIER_MAX_SHARP_ANGLE} degrees`);
     }
-    validateMouldingParams(params);
-    mcpValidateEdgeIds(params.edgeIds);
+    const gutter = params.profile === "gutter" ? gutterFromParams(params) : undefined;
+    if (!gutter) validateMouldingParams(params);
+    const eaves = params.edgeIds === "eaves";
+    if (!eaves) mcpValidateEdgeIds(params.edgeIds);
+    const gutterOnly = gutter ? undefined : GUTTER_PARAMS.find((key) => params[key] !== undefined && params[key] !== null);
+    if (gutterOnly) throw new Error(`${gutterOnly} goes with profile "gutter" only`);
     if (params.sketchId !== undefined && params.sketchId !== null && (typeof params.sketchId !== "string" || !params.sketchId.trim())) {
       throw new Error("sketchId must be the id of a sketch body");
     }
@@ -13654,33 +13701,38 @@ export function LayerlingEditor({
     if (sketchId && params.profile !== undefined && params.profile !== null && params.profile !== "sketch") {
       throw new Error(`profile "${params.profile}" cannot be combined with sketchId; leave profile out or pass profile: "sketch"`);
     }
-    const settings = normalizeMouldingSettings({ ...params, sketchId, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
+    const settings = normalizeMouldingSettings({ ...params, sketchId, gutter, ...(sketchId ? { profile: "sketch" } : {}) }, Math.min(shapeWidth(shape), shapeDepth(shape), shape.height));
     const { profile: mouldingProfile } = mouldingRequest(settings, shapesRef.current);
     invalidateCadModifierSession();
     const sourceFingerprint = projectShapesFingerprint([shape]);
     const sourceProjectId = projectInfoRef.current.projectId;
     const sourceHistoryJump = historyJumpRef.current;
     const sharpAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, mcpNumber(params.sharpAngle, 25)));
-    const { response } = await prepareCadModifierForMcp(shape, sharpAngle);
-    const { selectedEdgeIds } = mcpPickedEdgeIds(params, response.edges, sharpAngle);
+    const { response } = await prepareCadModifierForMcp(shape, sharpAngle, { eaves });
+    const selectedEdgeIds = eaves ? pickableEaves(response.edges, response.eaveEdgeIds, sharpAngle) : mcpPickedEdgeIds(params, response.edges, sharpAngle).selectedEdgeIds;
+    if (!selectedEdgeIds.length) throw new Error("This body has no level edge at the foot of a roof; name the edges with edgeIds");
     const made = await postCadModifierRequestAsync({
       type: "preview", kind: "moulding", edgeIds: selectedEdgeIds, amount: Math.min(settings.width, settings.height),
       quality: "standard", chamferAngle: 45, moulding: settings, mouldingProfile, sessionId: response.requestId,
     }, [], 60000);
-    const moulding = made.type === "preview" ? mouldingShape(shape, made, createLocalId("moulding")) : null;
+    const [moulding, ...pipes] = made.type === "preview" ? mouldingShapes(shape, made, settings, () => createLocalId("moulding")) : [];
     if (made.type !== "preview" || !moulding) throw new Error("The CAD worker did not return a moulding");
     const currentTarget = shapesRef.current.find((candidate) => candidate.id === shape.id);
     if (geometryAbortRef.current?.signal.aborted || projectInfoRef.current.projectId !== sourceProjectId || historyJumpRef.current !== sourceHistoryJump || !currentTarget || projectShapesFingerprint([currentTarget]) !== sourceFingerprint) {
       throw new Error("The target object or project changed while the moulding was made; try again");
     }
-    commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
+    commitShapes([...shapesRef.current, moulding, ...pipes], moulding.id, tPlural(selectedEdgeIds.length, "status.mouldingOne", "status.mouldingMany"));
+    const warnings = [...(made.openCorners ? [mouldingOpenCornersNotice(made.openCorners)] : []), ...(made.missingPipes ? [t("status.gutterNoWall", { count: made.missingPipes })] : [])];
     return {
       object: mcpShapeSummary(moulding),
       edgeIds: selectedEdgeIds,
       profile: settings.profile,
-      width: settings.width,
-      height: settings.height,
-      ...(made.openCorners ? { openCorners: made.openCorners, warning: mouldingOpenCornersNotice(made.openCorners) } : {}),
+      ...(settings.profile === "gutter" && settings.gutter
+        ? { ...settings.gutter, ...(settings.gutter.shape === "round" ? { height: settings.gutter.width / 2 } : {}), downpipes: pipes.map(mcpShapeSummary) }
+        : { width: settings.width, height: settings.height }),
+      ...(made.openCorners ? { openCorners: made.openCorners } : {}),
+      ...(made.missingPipes ? { missingPipes: made.missingPipes } : {}),
+      ...(warnings.length ? { warning: warnings.join(" ") } : {}),
     };
   }, [commitShapes, invalidateCadModifierSession, prepareCadModifierForMcp, postCadModifierRequestAsync]);
   const applyCadModifierForMcp = useCallback(async (shape: WorkplaneShape, params: Record<string, unknown>) => {
@@ -18081,9 +18133,10 @@ export function LayerlingEditor({
     }
     if (edgeModifier.kind === "moulding") {
       const moulding = { ...edgeModifier.preview, id: createLocalId("moulding") };
+      const pipes = (edgeModifier.gutterPipes ?? []).map((pipe) => ({ ...pipe, id: createLocalId("moulding") }));
       const count = edgeModifier.selectedEdgeIds.length;
       invalidateCadModifierSession();
-      commitShapes([...shapesRef.current, moulding], moulding.id, tPlural(count, "status.mouldingOne", "status.mouldingMany"));
+      commitShapes([...shapesRef.current, moulding, ...pipes], moulding.id, tPlural(count, "status.mouldingOne", "status.mouldingMany"));
       return;
     }
     const feature = {
@@ -18260,10 +18313,33 @@ export function LayerlingEditor({
     const moulding = { ...current.moulding, ...patch };
     moulding.width = clampMouldingSize(moulding.width);
     moulding.height = clampMouldingSize(moulding.height);
+    if (moulding.profile === "gutter") moulding.gutter = normalizeGutter(moulding.gutter);
+    // Choosing the gutter picks the foot of the roof, unless edges were picked by hand before.
+    const eaves = patch.profile === "gutter" && current.selectedEdgeIds.length === 0 ? pickableEaves(current.edges, current.eaveEdgeIds, current.sharpAngle) : [];
+    // Leaving the gutter without having touched its auto-picked eaves clears them again.
+    const dropAutoEaves = current.moulding.profile === "gutter" && moulding.profile !== "gutter" && current.eavesAutoPicked === true;
     // The same value again changes nothing and asks for no preview (#204).
-    if (JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
+    if (!eaves.length && !dropAutoEaves && JSON.stringify(moulding) === JSON.stringify(current.moulding)) return;
     writeMouldingSettings(moulding);
-    setEdgeModifier((latest) => latest ? { ...latest, moulding, amount: Math.min(moulding.width, moulding.height), preview: null, busy: latest.selectedEdgeIds.length > 0, error: null } : latest);
+    setEdgeModifier((latest) => {
+      if (!latest) return latest;
+      const dropping = latest.moulding?.profile === "gutter" && moulding.profile !== "gutter" && latest.eavesAutoPicked === true;
+      const selectedEdgeIds = eaves.length ? eaves : dropping ? [] : latest.selectedEdgeIds;
+      const eavesAutoPicked = eaves.length ? true : dropping ? false : latest.eavesAutoPicked;
+      return {
+        ...latest,
+        moulding,
+        selectedEdgeIds,
+        eavesAutoPicked,
+        ...(eaves.length || dropping ? { quickKeys: undefined } : {}),
+        amount: Math.min(moulding.width, moulding.height),
+        preview: null,
+        gutterPipes: [],
+        missingPipes: undefined,
+        busy: selectedEdgeIds.length > 0,
+        error: null,
+      };
+    });
   }, []);
 
   // Esc while the edge tool still waits for its walls: as with the open tool below, the selection stays.
@@ -18321,7 +18397,7 @@ export function LayerlingEditor({
     const requestId = postCadModifierRequest({ ...payload, sessionId: cadModifierPrepareRef.current });
     if (requestId === null) {
       const message = cadModifierWorkerFailureMessage();
-      setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, error: message } : current);
+      setEdgeModifier((current) => current ? { ...current, busy: false, prepared: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
       setNotice(cadModifierUserErrorMessage(message) ?? message);
       return null;
     }
@@ -18384,7 +18460,7 @@ export function LayerlingEditor({
       } catch (error) {
         discardPendingCadPreviews();
         const message = cadModifierUserErrorMessage(error instanceof Error ? error.message : String(error));
-        setEdgeModifier((current) => current ? { ...current, busy: false, preview: null, error: message } : current);
+        setEdgeModifier((current) => current ? { ...current, busy: false, preview: null, gutterPipes: [], missingPipes: undefined, error: message } : current);
         return;
       }
       cadPreviewQueueRef.current.request({
@@ -25551,11 +25627,12 @@ export function LayerlingEditor({
 
   // The body an outline was taken of, as it was then.
   const lightOutlineBodyRef = useRef(new WeakMap<LightOutline, string>());
-  /** The outline of a body seen from above, for a sign made from it; throws with a sentence when it has none. */
+  /** The outline of a body seen from above, for a sign made from it, with the line it was drawn with if it is a stroked sketch; throws with a sentence when it has none. */
   const lightLettersOutline = useCallback(async (id: string): Promise<LightOutline> => {
     const shape = shapesRef.current.find((one) => one.id === id);
     const loops = shape && !isNonSolidShape(shape) ? await topViewLoops([withHoleMode(shape, false)]) : null;
-    const outline = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    const seen = loops ? lightOutlineFromLoops(loops.map((loop) => loop.points.map((point): [number, number] => [point.u, point.v]))) : null;
+    const outline = shape && !isNonSolidShape(shape) ? lightOutlineWithSketch(seen, shape) : seen;
     if (!shape || !outline) throw new Error(t("lightLetters.outlineUnreadable"));
     lightOutlineBodyRef.current.set(outline, projectShapesFingerprint([shape]));
     return outline;
@@ -25609,7 +25686,7 @@ export function LayerlingEditor({
     // meanwhile was never looked at.
     if ((source || body) && (!body || projectShapesFingerprint([body]) !== sourceFingerprint)) throw new Error(t("threadInsert.status.changedWhile"));
     const [sign] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
-    if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t("status.lightLettersAdded"))) return;
+    if (!commitShapes([...shapesRef.current.filter((shape) => shape.id !== body?.id), sign], [sign.id], t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) return;
     setLightLettersPanelOpen(false);
     return sign.id;
   }, [buildLightLetters, commitShapes, lightLettersOutline, ontoActivePlate]);
@@ -25627,7 +25704,7 @@ export function LayerlingEditor({
     if (historyJumpRef.current !== sourceHistoryJump && historyIndexRef.current < historyRef.current.length - 1) throw new Error(t("threadInsert.status.changedWhile"));
     const target = shapesRef.current.find((shape) => shape.id === current.id);
     if (!target || projectShapesFingerprint([target]) !== sourceFingerprint) throw new Error(t("lightLetters.editGone"));
-    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t("status.lightLettersUpdated"))) return;
+    if (!commitShapes(shapesRef.current.map((shape) => (shape.id === current.id ? next : shape)), [next.id], t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) return;
     setLightLettersPanelOpen(false);
     return next.id;
   }, [buildLightLetters, commitShapes, lightLettersEditId]);
@@ -26014,6 +26091,25 @@ export function LayerlingEditor({
     const made = await placeToolInsertTest(outline, settings, test, undefined, () => toolInsertCreateRunRef.current !== run);
     return "error" in made ? made.error : null;
   }, [placeToolInsertTest]);
+
+  /** The coloured inlays of a tool insert (toolInsertInlay.ts, Discussion #2427): the window's button and the MCP tool place them. */
+  const placeToolInsertInlays = useCallback(
+    (outline: PocketOutline, settings: ToolInsertSettings, inlay: Partial<ToolInsertInlay>, name?: string, dropped?: () => boolean) => placeTestPiece(
+      async () => {
+        const made = await toolInsertInlayShape(outline, settings, inlay, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        return name ? canonicalizeShape({ ...made, name }) : made;
+      },
+      t("status.toolInsertInlaysAdded"),
+      { building: t("toolInsert.building"), failed: t("toolInsert.inlayFailed") },
+      dropped,
+    ),
+    [placeTestPiece],
+  );
+  const makeToolInsertInlays = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings, inlay: ToolInsertInlay) => {
+    const run = ++toolInsertCreateRunRef.current;
+    const made = await placeToolInsertInlays(outline, settings, inlay, undefined, () => toolInsertCreateRunRef.current !== run);
+    return "error" in made ? made.error : null;
+  }, [placeToolInsertInlays]);
 
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
@@ -30576,6 +30672,7 @@ export function LayerlingEditor({
         const fontOf = (name: string) => mcpTextFont(name) ?? (BUILT_IN_TEXT_FONTS.includes(name) ? name : null);
         let settings = mcpLightLettersSettings(params, record?.settings ?? { ...LIGHT_LETTERS_DEFAULTS, clearance: printerPlayStart("lightLetters.clearance", getPrinterPlay()) ?? LIGHT_LETTERS_DEFAULTS.clearance }, fontOf);
         let outline = record?.outline ?? null;
+        if (record && params.height === undefined && settings.source === "outline") settings = { ...settings, height: lightHeightInForm(outline, settings.height, record.settings.form, settings.form) };
         const body = params.outlineOf === undefined ? null : findShape(params.outlineOf);
         if (params.replace !== undefined && typeof params.replace !== "boolean") throw new Error("replace must be true or false");
         if (params.replace === true && (!body || existing)) throw new Error("replace goes with outlineOf on a new sign, whose place it takes");
@@ -30585,12 +30682,13 @@ export function LayerlingEditor({
           if (params.outlineOf !== undefined) {
             if (!body) throw new Error("outlineOf must be the id of a body in the design");
             outline = await lightLettersOutline(body.id);
-            height = lightOutlineSize(outline).height;
+            height = lightOutlineMeasure(outline, settings.form);
           } else {
             if (typeof params.svg !== "string") throw new Error("svg must be the text of an SVG drawing");
-            ({ outline, height } = lightOutlineFromSvg(params.svg));
+            ({ outline, height } = lightOutlineFromSvg(params.svg, settings.form));
           }
-          settings = { ...settings, source: "outline", ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
+          // A channel follows the outline or the line it is given, unless it is asked to do otherwise.
+          settings = { ...settings, source: "outline", ...(settings.form === "channel" && params.way === undefined ? { way: "outline" } : {}), ...(params.height === undefined ? { height: lightOutlineHeight(height) } : {}) };
         }
         // What the sign is made from or takes the place of, as it is now: changed while it is built, that change would be lost.
         const replaced = existing ?? (params.replace === true ? body : null);
@@ -30610,24 +30708,26 @@ export function LayerlingEditor({
           if (bodyLocked(target)) throw new Error("Unlock the object first");
           if (replacedChanged()) throw new Error("The sign was changed meanwhile; run the command again");
           const next = canonicalizeShape({ ...built, ...named });
-          if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t("status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
+          if (!commitShapes(currentShapes().map((shape) => (shape.id === existing.id ? next : shape)), next.id, t(settings.form === "channel" ? "status.tubeHolderUpdated" : "status.lightLettersUpdated"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         } else {
           // The sign stands where the body lay it was made from; the body itself stays unless it is asked away.
           const takes = body && params.replace === true ? body.id : null;
           const [placed] = body ? [lightLettersInPlaceOf(built, body)] : ontoActivePlate([built]);
           if (takes && currentShapes().some((shape) => shape.id === takes && bodyLocked(shape))) throw new Error("Unlock the body first, or leave replace out");
           if (takes && replacedChanged()) throw new Error("The body was changed meanwhile; run the command again");
-          if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t("status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
+          if (!commitShapes([...currentShapes().filter((shape) => shape.id !== takes), canonicalizeShape({ ...placed, ...named })], placed.id, t(settings.form === "channel" ? "status.tubeHolderAdded" : "status.lightLettersAdded"))) throw new Error(commitRefusalRef.current ?? t("lightLetters.failed"));
         }
         const shape = currentShapes().find((one) => one.id === (existing?.id ?? built.id)) ?? built;
+        const channel = settings.form === "channel";
         const tight = plan.letters.filter((letter) => letter.fit !== "all" && !letter.solid);
         const lacking = settings.source === "text" ? missingFontCharacters(settings.text, settings.font, { multiline: true }).characters : [];
         return {
           object: mcpShapeSummary(shape),
           parts: (shape.groupedShapes ?? []).map((part) => ({ name: part.name, color: part.color })),
-          stripLength: Math.round(plan.stripLength),
-          ...(settings.stripPlace === "back" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
-          ...(tight.length ? { stripTooWideFor: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
+          ...(channel ? { tubeLength: Math.round(plan.stripLength), tubePieces: plan.tubes.map((piece) => ({ letter: piece.label, length: Math.floor(piece.length * 10) / 10 })) } : { stripLength: Math.round(plan.stripLength) }),
+          ...(settings.stripPlace === "back" && !channel && settings.cover !== "none" ? { ledToCover: Math.round(plan.lightRoom * 10) / 10 } : {}),
+          ...(plan.withoutTube.length ? { tooShortForTube: plan.withoutTube } : {}),
+          ...(tight.length ? { [channel ? "tubeTooTightFor" : "stripTooWideFor"]: tight.map((letter) => ({ letter: letter.label, fitsFromHeight: letter.fitHeight })) } : {}),
           ...(plan.letters.some((letter) => letter.solid) ? { solidLetters: plan.letters.filter((letter) => letter.solid).map((letter) => letter.label) } : {}),
           ...(lacking.length ? { drawnAsQuestionMark: lacking } : {}),
           ...(plan.ledgeWall !== null ? { coverHeldByRibsOnly: true, ledgeFromWall: plan.ledgeWall } : {}),
@@ -30661,6 +30761,7 @@ export function LayerlingEditor({
         if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo or PDF");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
         if (params.halfGrid !== undefined && typeof params.halfGrid !== "boolean") throw new Error("halfGrid must be true or false");
+        if (params.testPrint !== undefined && params.inlays !== undefined) throw new Error("testPrint and inlays are made one at a time: call the tool twice");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
         const toolIds = params.ids === undefined ? null : mcpObjectIds(params.ids);
         if (toolIds && !toolIds.length) throw new Error("ids must name at least one object");
@@ -30755,10 +30856,12 @@ export function LayerlingEditor({
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
         const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
-        // Instead of the insert, its thin test print (Discussion #2427), placed as the window's button places it.
-        if (params.testPrint !== undefined) {
+        // Instead of the insert, its thin test print or the pockets' inlays (Discussion #2427), placed as the window's buttons place them.
+        if (params.testPrint !== undefined || params.inlays !== undefined) {
           const given = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : undefined;
-          const made = await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
+          const made = params.inlays !== undefined
+            ? await placeToolInsertInlays(outline, settings, mcpToolInsertInlay(params.inlays, order), given)
+            : await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
           if ("error" in made) throw new Error(made.error);
           return {
             object: mcpShapeSummary(made.shape),
@@ -34526,6 +34629,7 @@ export function LayerlingEditor({
     placeFitTest,
     placeBrickFitTest,
     placePipeTestRings,
+    placeToolInsertInlays,
     placeToolInsertTest,
     holePatternGroup,
     alignSizeLimit,
@@ -36032,6 +36136,7 @@ export function LayerlingEditor({
       const lastMcpError = lastMcpErrorRef.current;
       const text = bugReportText({
         version: LYL_CREATED_WITH_VERSION,
+        address: bugReportAddress(window.location),
         createdAt: Date.now(),
         language: editorLanguage,
         userAgent: navigator.userAgent,
@@ -40228,7 +40333,7 @@ export function LayerlingEditor({
           reversibleFeatureCount={selectedReversibleEdgeFeatureCount}
           historyOptions={selectedEdgeHistoryOptions}
           mouldingFields={edgeModifier.moulding ? (
-            <MouldingFields settings={edgeModifier.moulding} sketches={mouldingSketches(shapes)} workspace={workspaceSettings} disabled={!edgeModifier.prepared} onChange={changeMoulding} />
+            <MouldingFields settings={edgeModifier.moulding} sketches={mouldingSketches(shapes)} workspace={workspaceSettings} disabled={!edgeModifier.prepared} missingPipes={edgeModifier.preview ? edgeModifier.missingPipes : undefined} onChange={changeMoulding} />
           ) : undefined}
           selectedCount={edgeModifier.selectedEdgeIds.length}
           availableCount={modifierAvailableEdgeIds.length}
@@ -40302,7 +40407,7 @@ export function LayerlingEditor({
             const outward = current.outward && kind !== "chamfillet";
             return { ...current, kind, chamferAngle, outward, preview: null, busy: current.selectedEdgeIds.length > 0, error: null };
           })}
-          onQualityChange={(quality) => { keepEdgeSetting({ quality }); setEdgeModifier((current) => !current?.prepared || quality === current.quality ? current : { ...current, quality, preview: null, busy: current.selectedEdgeIds.length > 0, error: null }); }}
+          onQualityChange={(quality) => { keepEdgeSetting({ quality }); setEdgeModifier((current) => !current?.prepared || quality === current.quality ? current : { ...current, quality, preview: null, gutterPipes: [], missingPipes: undefined, busy: current.selectedEdgeIds.length > 0, error: null }); }}
           onSharpAngleChange={(sharpAngle) => { keepEdgeSetting({ sharpAngle: Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, sharpAngle)) }); setEdgeModifier((current) => {
             if (!current?.prepared) return current;
             const nextAngle = Math.max(1, Math.min(CAD_MODIFIER_MAX_SHARP_ANGLE, sharpAngle));
@@ -40314,7 +40419,10 @@ export function LayerlingEditor({
               ...current,
               sharpAngle: nextAngle,
               selectedEdgeIds,
+              eavesAutoPicked: current.eavesAutoPicked === true && selectedEdgeIds.length > 0,
               preview: null,
+              gutterPipes: [],
+              missingPipes: undefined,
               busy: selectedEdgeIds.length > 0,
               error: availableIds.size === 0 ? t("edge.noEdgeAtThreshold") : selectedEdgeIds.length ? null : t("edge.selectAtLeastOne"),
             };
@@ -40322,7 +40430,7 @@ export function LayerlingEditor({
           onTangentChainChange={(tangentChain) => setEdgeModifier((current) => current?.prepared ? { ...current, tangentChain } : current)}
           onOnlyVisibleEdgesChange={(onlyVisibleEdges) => { keepEdgeSetting({ onlyVisibleEdges }); setEdgeModifier((current) => current?.prepared ? { ...current, onlyVisibleEdges } : current); }}
           onPreserveEdgeSizeChange={(preserveEdgeSize) => setEdgeModifier((current) => current?.prepared ? { ...current, preserveEdgeSize } : current)}
-          onSelectAll={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: modifierAvailableEdgeIds, preview: null, busy: modifierAvailableEdgeIds.length > 0, error: modifierAvailableEdgeIds.length ? null : current.error } : current)}
+          onSelectAll={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: modifierAvailableEdgeIds, eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: modifierAvailableEdgeIds.length > 0, error: modifierAvailableEdgeIds.length ? null : current.error } : current)}
           onSelectTop={(add) => selectQuickEdges("top", topCadModifierEdgeIds, "edge.noTopEdges", add)}
           onSelectBottom={(add) => selectQuickEdges("bottom", bottomCadModifierEdgeIds, "edge.noBottomEdges", add)}
           onSelectVertical={(add) => selectQuickEdges("vertical", verticalCadModifierEdgeIds, "edge.noVerticalEdges", add)}
@@ -40335,7 +40443,7 @@ export function LayerlingEditor({
             setEdgeModifier((current) => current?.prepared && current.faceMesh ? { ...current, facePickMode: active } : current);
             if (active) setNotice(t("edge.pickFaceHelp"), true);
           }}
-          onClear={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: [], preview: null, busy: false, error: t("edge.selectAtLeastOne") } : current)}
+          onClear={() => setEdgeModifier((current) => current?.prepared ? { ...current, selectedEdgeIds: [], eavesAutoPicked: false, preview: null, gutterPipes: [], missingPipes: undefined, busy: false, error: t("edge.selectAtLeastOne") } : current)}
           onRemoveFeature={removeEdgeTreatment}
           onEditFeature={editEdgeTreatment}
           onApply={applyEdgeModifier}
@@ -40364,14 +40472,16 @@ export function LayerlingEditor({
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
           onTestPrint={makeToolInsertTest}
+          onInlays={makeToolInsertInlays}
         />
       ) : null}
       {lightLettersPanelOpen && !historyViewState ? (
         <LightLettersPanel
           // A new window for another sign, so nothing of the last one is left in it.
-          key={lightLettersEditId ?? "new"}
+          key={lightLettersEditId ?? `new-${lightLettersForm}`}
           workspace={workspaceSettings}
           editing={lightLettersEditing}
+          form={lightLettersForm}
           selection={lightLettersSelection}
           onTakeSelection={lightLettersOutline}
           onClose={() => setLightLettersPanelOpen(false)}

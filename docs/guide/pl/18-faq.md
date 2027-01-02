@@ -26,6 +26,12 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
 
+### Dlaczego przeglądarka informuje, że mój folder kopii zawiera pliki systemowe?
+
+Komunikat pochodzi z przeglądarki, nie z layerlinga, i nie oznacza, że z plikami jest coś nie tak. Chrome i Edge nie udostępniają żadnej stronie internetowej samych folderów Pobrane, Dokumenty ani Pulpit, niezależnie od ich zawartości. Utwórz w środku podfolder, na przykład „layerling backups” w folderze Pobrane, i wybierz go w {{ui:backups.folder}}. Folder na innym dysku lub synchronizowany z chmurą jest jeszcze bezpieczniejszy, bo przetrwa awarię dysku.
+
+Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
+
 ### Jak zrobić kopię zapasową do folderu na iPhonie lub iPadzie?
 
 Na iPhonie i iPadzie {{ui:dashboard.backupAll}} przekazuje plik ZIP do menu udostępniania. Wybierz tam „Zachowaj w Plikach” i folder, na przykład na iPadzie lub w iCloud Drive. Jeśli pakowanie trwa dłużej, menu otwiera dopiero stuknięcie {{ui:status.backupShareNow}} w komunikacie, bo Safari wymaga do tego świeżego stuknięcia. Jeśli zamkniesz menu bez zapisania, komunikat zaproponuje {{ui:status.saveAsDownload}}. Przy pobieraniu Safari pyta, czy pobrać plik „na layerling.com”; chodzi o pobranie z layerling.com.
@@ -772,7 +778,7 @@ Więcej: [layerling w szkołach i na zajęciach](chapter:offline-and-install#usi
 
 ### Jak zgłosić błąd albo o coś poprosić?
 
-{{ui:editor.bugReport}} w stopce zapisuje plik ZIP z projektem i krótkim tekstem o wersji i przeglądarce; nie ma w nim nic osobistego. Dołącz go na forum albo w dyskusjach na GitHubie. Pytania i życzenia są mile widziane w obu miejscach.
+{{ui:editor.bugReport}} w stopce zapisuje plik ZIP z projektem i krótkim tekstem o wersji, adresie strony i przeglądarce; nie ma w nim nic osobistego, poza adresem strony, jeśli korzystasz z własnej kopii. Dołącz go na forum albo w dyskusjach na GitHubie. Pytania i życzenia są mile widziane w obu miejscach.
 
 Więcej: [Zgłaszanie błędu](chapter:files-and-saving#zglaszanie-bledu) i [Pomoc i opinie](chapter:offline-and-install#pomoc-i-opinie)
 

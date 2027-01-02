@@ -80,7 +80,7 @@ describe("the fields of a moulding", () => {
   it("show every profile and which one is set", () => {
     const onChange = mount();
     const profiles = [...container.querySelectorAll<HTMLButtonElement>("[role=radio]")];
-    expect(profiles).toHaveLength(MOULDING_PROFILES.length);
+    expect(profiles).toHaveLength(MOULDING_PROFILES.length + 1);
     expect(profiles.filter((button) => button.getAttribute("aria-checked") === "true").map((button) => button.textContent)).toEqual(["Cove"]);
     act(() => profiles.find((button) => button.textContent === "Bead")!.click());
     expect(onChange).toHaveBeenCalledWith({ profile: "bead" });
@@ -104,7 +104,7 @@ describe("layerling_add_moulding", () => {
   it("has the profiles and sizes the panel has", () => {
     const tool = (tools as { name: string; inputSchema: { required: string[]; properties: Record<string, { enum?: string[]; minimum?: number; maximum?: number }> } }[]).find(({ name }) => name === "layerling_add_moulding")!;
     expect(tool.inputSchema.required).toEqual(["id", "edgeIds"]);
-    expect(tool.inputSchema.properties.profile.enum).toEqual([...MOULDING_PROFILES, "sketch"]);
+    expect(tool.inputSchema.properties.profile.enum).toEqual([...MOULDING_PROFILES, "sketch", "gutter"]);
     for (const key of ["width", "height", "otherFace", "sketchId"]) expect(tool.inputSchema.properties).toHaveProperty(key);
     expect(tool.inputSchema.properties.width).toMatchObject({ minimum: 0.2, maximum: 200 });
     expect(tool.inputSchema.properties.height).toMatchObject({ minimum: 0.2, maximum: 200 });

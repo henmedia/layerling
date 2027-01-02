@@ -26,6 +26,12 @@ contents: questions
 
 くわしくは：[前のバージョン](chapter:files-and-saving#earlier-versions)
 
+### バックアップフォルダーにシステムファイルが含まれているとブラウザーに表示されるのはなぜですか？
+
+このメッセージは layerling ではなくブラウザーが出しているもので、ファイルに問題があるという意味ではありません。Chrome と Edge は、中身が何であっても、ダウンロード、ドキュメント、デスクトップそのものを Web ページに開かせません。たとえばダウンロードの中に「layerling backups」のようなフォルダーを作り、{{ui:backups.folder}}でそのフォルダーを選んでください。別のドライブやクラウドと同期しているフォルダーなら、ドライブが故障しても残るためさらに安心です。
+
+くわしくは：[前のバージョン](chapter:files-and-saving#earlier-versions)
+
 ### iPhone や iPad でフォルダーにバックアップするにはどうしますか？
 
 iPhone や iPad では、{{ui:dashboard.backupAll}}を押すと ZIP ファイルが共有メニューに渡されます。そこで「“ファイル”に保存」を選び、たとえば iPad 内や iCloud Drive のフォルダーを選びます。まとめるのに時間がかかったときは、Safari がもう一度のタップを求めるため、メッセージの中の{{ui:status.backupShareNow}}をタップするとメニューが開きます。保存せずにメニューを閉じたときは、メッセージに{{ui:status.saveAsDownload}}が出ます。ダウンロードとして保存するとき、Safari が「layerling.com で … をダウンロードしますか？」とたずねることがありますが、layerling.com からダウンロードするという意味です。
@@ -772,7 +778,7 @@ layerling は AGPL-3.0 ライセンスの自由なソフトで、無料でアカ
 
 ### バグを報告したり、ほしい機能を伝えたりするにはどうしますか？
 
-フッターにある{{ui:editor.bugReport}}を押すと、デザインと、バージョンやブラウザーについての短い文章が入った ZIP ファイルが保存されます。個人情報は一切入りません。それをフォーラムや GitHub のディスカッションに添付してください。質問やリクエストはどちらでも歓迎しています。
+フッターにある{{ui:editor.bugReport}}を押すと、デザインと、バージョンや Web アドレス、ブラウザーについての短い文章が入った ZIP ファイルが保存されます。個人情報は入りませんが、ご自身のコピーを使っている場合はその Web アドレスが含まれます。それをフォーラムや GitHub のディスカッションに添付してください。質問やリクエストはどちらでも歓迎しています。
 
 くわしくは：[バグを報告する](chapter:files-and-saving#reporting-a-bug) と [ヘルプとフィードバック](chapter:offline-and-install#help-and-feedback)
 

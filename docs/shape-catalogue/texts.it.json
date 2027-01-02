@@ -375,6 +375,10 @@
   "about": "I pezzi di un'insegna luminosa: per ogni lettera un involucro con lo spazio per una striscia LED e un coperchio chiaro per il davanti.",
   "example": "Un'insegna OPEN per la vetrina di un bar."
  },
+ "tubeHolder": {
+  "about": "Un canale aperto che tiene un tubo LED flessibile in silicone, il cosiddetto neon flex: lungo il contorno di un corpo o di un SVG, lungo una linea aperta o nelle lettere di una parola.",
+  "example": "Un gatto luminoso per la parete."
+ },
  "star": {
   "about": "Una stella con da 3 a 32 punte.",
   "example": "Un puntale per l'albero di Natale."

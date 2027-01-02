@@ -26,6 +26,12 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Por que o navegador diz que minha pasta de backup contém arquivos do sistema?
+
+A mensagem vem do navegador, não do layerling, e não significa que há algo errado com seus arquivos. O Chrome e o Edge não abrem as próprias pastas Downloads, Documentos e Área de Trabalho para nenhuma página da web, seja o que for que esteja nelas. Crie uma pasta dentro, por exemplo "layerling backups" em Downloads, e escolha essa pasta em {{ui:backups.folder}}. Uma pasta em outro disco ou sincronizada com a nuvem é ainda mais segura, pois sobrevive a uma falha no disco.
+
+Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
+
 ### Como faço backup em uma pasta no iPhone ou iPad?
 
 No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o arquivo ZIP ao menu de compartilhamento. Escolha "Salvar em Arquivos" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se você fechar o menu sem salvar, a mensagem oferece {{ui:status.saveAsDownload}}. Como download, o Safari pergunta se deseja baixar o arquivo "em layerling.com"; significa: de layerling.com.
@@ -772,7 +778,7 @@ Saiba mais: [Usando o layerling em escolas e turmas](chapter:offline-and-install
 
 ### Como relato um erro ou peço alguma coisa?
 
-{{ui:editor.bugReport}}, no rodapé, salva um ZIP com o projeto e um texto curto sobre a versão e o navegador; não há nada pessoal nele. Anexe-o no fórum ou nas discussões do GitHub. Perguntas e pedidos são bem-vindos nos dois lugares.
+{{ui:editor.bugReport}}, no rodapé, salva um ZIP com o projeto e um texto curto sobre a versão, o endereço web e o navegador; não há nada pessoal nele, exceto o endereço web se você usa uma cópia própria. Anexe-o no fórum ou nas discussões do GitHub. Perguntas e pedidos são bem-vindos nos dois lugares.
 
 Saiba mais: [Relatando um erro](chapter:files-and-saving#reporting-a-bug) e [Ajuda e feedback](chapter:offline-and-install#ajuda-e-feedback)
 

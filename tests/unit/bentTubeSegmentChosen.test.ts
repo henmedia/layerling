@@ -59,4 +59,27 @@ describe("the bent tube's segment the panel shows", () => {
     show(tube("a"), pick("a", 2, 2));
     expect(list().value).toBe("2");
   });
+
+  it("does not store an out-of-range pick, so pulling a new end segment keeps the shown segment", () => {
+    const endingInBend = {
+      ...tube("bent"),
+      bentTubeSegments: [
+        { length: 20, bendAngle: 90, bendRadius: 15, roll: 0 },
+        { length: 15, bendAngle: 90, bendRadius: 15, roll: 0 },
+      ],
+    } as WorkplaneShape;
+    show(endingInBend, null);
+    expect(list().value).toBe("0");
+    // Out-of-range pick (index 2 on a 2-segment tube) must not be stored.
+    const outOfRange = pick("bent", 2, 1);
+    show(endingInBend, outOfRange);
+    expect(list().value).toBe("0");
+    // Once a third segment appears (e.g. pulling tube-end after a bend), the panel stays at segment 0.
+    const withAddedEnd = {
+      ...endingInBend,
+      bentTubeSegments: [...endingInBend.bentTubeSegments!, { length: 30, bendAngle: 0, bendRadius: 15, roll: 0 }],
+    } as WorkplaneShape;
+    show(withAddedEnd, outOfRange);
+    expect(list().value).toBe("0");
+  });
 });

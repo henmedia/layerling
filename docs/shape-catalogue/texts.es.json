@@ -375,6 +375,10 @@
   "about": "Las piezas de un letrero luminoso: para cada letra, una carcasa con sitio para una tira LED y una tapa clara para el frente.",
   "example": "Un letrero OPEN para el escaparate de una cafetería."
  },
+ "tubeHolder": {
+  "about": "Un canal abierto que sujeta un tubo LED flexible de silicona, el llamado neón flex: por el contorno de un cuerpo o de un SVG, por una línea abierta o por las letras de una palabra.",
+  "example": "Un gato luminoso para la pared."
+ },
  "star": {
   "about": "Una estrella de 3 a 32 puntas.",
   "example": "La estrella para la punta del árbol de Navidad."
