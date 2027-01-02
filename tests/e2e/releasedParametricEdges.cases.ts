@@ -167,7 +167,9 @@ async function prepareCatalogEntry(entryId: string): Promise<CadModifierEdge[]> 
   }
   const asset = assetsById.get(entryId);
   expect(asset, `catalog asset ${entryId}`).toBeDefined();
-  const shape = canonicalizeShape(makeShapeFromAsset(asset!, { x: 0, z: 0, elevation: 0 }));
+  const inserted = canonicalizeShape(makeShapeFromAsset(asset!, { x: 0, z: 0, elevation: 0 }));
+  // Only a heart saved before v1.219.0 kept edge numbers: it has no heartTipFront, new hearts are turned tip to the front.
+  const shape = inserted.kind === "heart" ? { ...inserted, heartTipFront: undefined } : inserted;
   const part = exactPartForShape(shape);
   expect(part, `exact CAD part for ${entryId}`).not.toBeNull();
   const ready = await ask({ type: "prepare", parts: [part!], sharpAngle: 25 });
