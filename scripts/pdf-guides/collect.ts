@@ -21,7 +21,7 @@ import { MAGNET_POCKET_DEFAULTS, MAGNET_POCKET_EXTRA_DEPTH, MAGNET_WELL_DEPTH } 
 import { MESSAGES_EN, type MessageKey } from "@/lib/messages.en";
 import { DEFAULT_OVERHANG_ANGLE, MAX_OVERHANG_ANGLE, MIN_OVERHANG_ANGLE } from "@/lib/overhangLimits";
 import { PORT_PRESETS, PORT_PRESET_ORDER } from "@/lib/portGeometry";
-import { METRIC_COUNTERSINK_ANGLE, SCREW_HOLE_SIZE_ORDER, screwHoleFields } from "@/lib/screwHoleSizes";
+import { isScrewHoleSize, METRIC_COUNTERSINK_ANGLE, metricClearanceHoleDiameter, SCREW_HOLE_SIZE_ORDER, screwHoleFields } from "@/lib/screwHoleSizes";
 import { STEPPER_MOTOR_LABEL_KEYS, STEPPER_MOTOR_NAMES, STEPPER_MOTOR_ORDER, STEPPER_MOTORS } from "@/lib/stepperMotors";
 import { DEFAULT_THREAD_CLEARANCE, MAX_THREAD_CLEARANCE, MIN_THREAD_CLEARANCE } from "@/lib/threadGeometry";
 import { THREAD_INSERT_SIZES } from "@/lib/threadInsert";
@@ -316,14 +316,14 @@ function collectHardware(ui: GuideUi) {
 
   // Metric screws DIN 912 / DIN 7991 + ISO 7089 washers
   const screwRows: GuideCell[][] = SCREW_HOLE_SIZE_ORDER.map((size) => {
-    const cb = screwHoleFields("counterbore", size, 20);
-    const cs = screwHoleFields("countersink", size, 20);
+    const cb = isScrewHoleSize(size, "counterbore") ? screwHoleFields("counterbore", size, 20) : null;
+    const cs = isScrewHoleSize(size, "countersink") ? screwHoleFields("countersink", size, 20) : null;
     const washer = WASHER_SIZES[size as keyof typeof WASHER_SIZES];
     return [
       { text: size, kind: "name" },
-      { text: `${fmt(cb.screwHoleShaft)} mm`, kind: "ltr" },
-      { text: `${fmt(cb.width)} × ${fmt(cb.screwHoleHeadDepth)} mm`, kind: "ltr" },
-      { text: `${fmt(cs.width)} mm (${METRIC_COUNTERSINK_ANGLE}°)`, kind: "ltr" },
+      { text: `${fmt(metricClearanceHoleDiameter(size))} mm`, kind: "ltr" },
+      { text: cb && cb.screwHoleHeadDepth !== undefined ? `${fmt(cb.width)} × ${fmt(cb.screwHoleHeadDepth)} mm` : "—", kind: "ltr" },
+      { text: cs ? `${fmt(cs.width)} mm (${METRIC_COUNTERSINK_ANGLE}°)` : "—", kind: "ltr" },
       { text: washer ? `${fmt(washer.outer)} × ${fmt(washer.thickness)} mm` : "—", kind: "ltr" },
     ];
   });
