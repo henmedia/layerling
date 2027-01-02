@@ -5466,7 +5466,7 @@ export const MESSAGES_TH: Partial<Record<MessageKey, string>> = {
   "shape.honeycomb": "รังผึ้ง",
   "shape.hinge": "บานพับ",
   "shape.knurl": "ลายหยัก",
-  "shape.dovetail": "ตะเข้",
+  "shape.dovetail": "เดือยหางเหยี่ยว",
   "shape.skadis": "Nordic Hook",
   "shape.screwBoss": "แป้นสกรู",
   "shape.snapFit": "ตัวล็อกสแนป",
