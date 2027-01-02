@@ -29,13 +29,12 @@ export type BrickFit = { play?: number; under?: number | null; pins?: number | n
 export function brickFitOf(settings: BrickSettings): BrickFit {
   // A single stud has walls and no grips, a round one a socket and no walls, so each is asked for on its own.
   // Tubes and pins are handed on only where this brick has them, matching the panel (Discussion #1865).
-  // With pins alone they go as a number: left to follow, another brick's would follow that one's own fit underneath.
   const grips = brickHasGrip(settings);
   const has = brickTubesAndPins(settings);
   const hasUnder = has.tubes || !has.pins;
   const underFit = brickFitIsUnder(settings.brickType);
   const own = {
-    ...(has.pins ? { pins: settings.brickPlayPins ?? settings.brickPlayUnder ?? (underFit || !hasUnder ? settings.brickPlay : null) } : {}),
+    ...(has.pins ? { pins: settings.brickPlayPins ?? settings.brickPlayUnder ?? (underFit ? settings.brickPlay : null) } : {}),
     ...(brickHasBore(settings) ? { bore: settings.brickPlayBore ?? null } : {}),
     ...(brickHasHollowWalls(settings) ? { wall: settings.brickWall ?? null } : {}),
   };
@@ -62,7 +61,10 @@ export function withBrickFit(defaults: ShapeCustomizationMap, fit: BrickFit): Sh
     else entry.brickPlayUnder = under;
   }
   if (fit.pins !== undefined) {
-    const pins = normalizeBrickPlayUnder(fit.pins);
+    // Pins following `play` while an earlier `brickPlayUnder` stays for tubes: keep them on `play` rather than that underside fit.
+    const pins = fit.pins === null && fit.under === undefined && fit.play !== undefined && entry.brickPlayUnder !== undefined
+      ? normalizeBrickPlayUnder(fit.play)
+      : normalizeBrickPlayUnder(fit.pins);
     if (pins === undefined) delete entry.brickPlayPins;
     else entry.brickPlayPins = pins;
   }
@@ -125,15 +127,20 @@ export function brickFitChanges(shapes: readonly WorkplaneShape[], fit: BrickFit
     ...(fit.bore !== undefined ? { brickPlayBore: normalizeBrickPlayBore(fit.bore) } : {}),
     ...(fit.wall !== undefined ? { brickWall: normalizeBrickWall(fit.wall) } : {}),
   };
+  const pinsFollowPlay = fit.pins === null && fit.under === undefined && change.brickPlay !== undefined;
   return shapes.flatMap((shape) => {
     // A brick turned into place keeps the settings it is built from beside its mesh, as the panel reads it.
     const brick = shapeWithParametricSource(shape);
     if (brick.kind !== "brick" || shape.locked || holdsShapeLock(shape)) return [];
     if (shape.cadBrep || shape.groupedShapes?.length || (shape.importedMesh && !shape.parametricSource)) return [];
     const before = brickSettings(brick);
-    const after = brickSettings({ ...brick, ...change });
+    // Where a brick keeps its own `brickPlayUnder` for tubes, pins asked to follow `play` need `play` explicitly so they do not inherit `brickPlayUnder`.
+    const brickChange = pinsFollowPlay && before.brickPlayUnder !== undefined
+      ? { ...change, brickPlayPins: normalizeBrickPlayUnder(change.brickPlay) }
+      : change;
+    const after = brickSettings({ ...brick, ...brickChange });
     if (FIT_KEYS.every((key) => before[key] === after[key])) return [];
-    return [{ id: shape.id, patch: brickSettingsPatch(brick, change) }];
+    return [{ id: shape.id, patch: brickSettingsPatch(brick, brickChange) }];
   });
 }
 
