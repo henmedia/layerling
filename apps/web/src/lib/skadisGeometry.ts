@@ -2058,11 +2058,12 @@ export function skadisCompartmentWidthsPatch(widths: string | undefined): Pick<W
 
 /**
  * The widths as a request sets them (create_shape, update_object): a text that is no widths is refused, so a typing error
- * does not quietly leave the compartments even; "" takes them away, and a part other than the box keeps none.
+ * does not quietly leave the compartments even, and so is a single number; "" takes them away, and a part other than the
+ * box keeps none.
  */
 export function skadisCompartmentWidthsSetting(value: unknown, part?: string | null): string | undefined {
   const widths = normalizeSkadisCompartmentWidths(value);
-  if (widths === null) throw new Error(`skadisCompartmentWidths must be numbers above 0 and up to ${MAX_SKADIS_COMPARTMENT_SHARE} split by spaces, one for each compartment from left to right, at most ${MAX_SKADIS_DIVIDERS + 1}`);
+  if (widths === null || (widths === undefined && typeof value === "string" && value.trim())) throw new Error(`skadisCompartmentWidths must be 2 to ${MAX_SKADIS_DIVIDERS + 1} numbers above 0 and up to ${MAX_SKADIS_COMPARTMENT_SHARE} split by spaces, one for each compartment from left to right, or "" for even ones`);
   return normalizeSkadisPart(part) === "bin" ? widths : undefined;
 }
 

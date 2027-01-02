@@ -44,7 +44,8 @@ describe("Nordic Box compartment widths (Discussion #3303)", () => {
     for (const none of ["", "  ", "60", undefined, null]) expect(normalizeSkadisCompartmentWidths(none)).toBeUndefined();
     for (const wrong of ["60 a", "60 -5", "0 60", "60 0.001", "1001 5", "1e3 5", 60, Array(32).fill("1").join(" ")]) expect(normalizeSkadisCompartmentWidths(wrong), String(wrong)).toBeNull();
     expect(normalizeSkadisCompartmentWidths(Array(31).fill("1").join(" "))!.split(" ")).toHaveLength(31);
-    expect(() => skadisCompartmentWidthsSetting("wide narrow", "bin")).toThrow(/skadisCompartmentWidths must be/);
+    for (const wrong of ["wide narrow", "60", ",", 60]) expect(() => skadisCompartmentWidthsSetting(wrong, "bin"), String(wrong)).toThrow(/skadisCompartmentWidths must be/);
+    for (const none of ["", "  "]) expect(skadisCompartmentWidthsSetting(none, "bin")).toBeUndefined();
     expect(skadisCompartmentWidthsSetting("60 30", "cup")).toBeUndefined();
   });
 
