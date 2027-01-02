@@ -1,4 +1,7 @@
-import { beforeAll, describe, expect, it } from "vitest";
+// The tests of cadLatticeTower.part1.e2e.ts to part4.e2e.ts, which share them out via partOfTests.ts.
+import { beforeAll, describe, expect } from "vitest";
+import { itOfPart } from "../unit/partOfTests";
+const it = itOfPart([1, 28, 34, 39]);
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import manifoldModule from "manifold-3d";
