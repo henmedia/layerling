@@ -191,11 +191,10 @@ function prism(cad: OcctKernel, own: OwnShape, hx: number, hz: number, radius: n
 function binSolid(cad: OcctKernel, own: OwnShape, plan: GridfinityPlan, scoops: GridfinityScoopPieces | null, compartments: GridfinityCompartmentPieces | null, stoppers: GridfinityLipStoppers | null) {
   const hx = plan.size.width / 2;
   const hz = plan.size.depth / 2;
-  const cellHalf = plan.pitch / 2 - GRIDFINITY_CLEARANCE;
   // The inside is built with a sharp floor edge; a rounding is filleted on it afterwards, with true arcs. The lip's top is sharp too, and a chamfer is cut on it afterwards.
   const wall = gridfinityWallProfile(plan, 0, 0);
   const wallTop = wall[1][1];
-  const feet = plan.rim ? [steppedSolid(cad, own, 0, 0, hx, hz, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT)] : plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, cellHalf, cellHalf, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
+  const feet = plan.rim ? [steppedSolid(cad, own, 0, 0, hx, hz, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT)] : plan.cells.map((cell) => steppedSolid(cad, own, cell.x, cell.z, cell.hx - GRIDFINITY_CLEARANCE, cell.hz - GRIDFINITY_CLEARANCE, GRIDFINITY_BIN_RADIUS, GRIDFINITY_FOOT));
   const { open } = plan;
   // The corners touching an open side are square from the feet up, so the floor runs flat out to the edge there too; a
   // rim's foot stays rounded under them.

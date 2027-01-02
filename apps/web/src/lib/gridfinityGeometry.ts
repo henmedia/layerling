@@ -80,7 +80,9 @@ export { MIN_GRIDFINITY_LABEL_CATCH, MAX_GRIDFINITY_LABEL_CATCH, normalizeGridfi
  * 0.5 mm smaller than its cells, a foot has the same steps and corners (20.5 mm
  * across at the top), and the lip follows the outline. The magnet holes, one
  * under each foot, stay where a baseplate with magnets, from layerling or another
- * generator, has them.
+ * generator, has them. With half feet only at the edge (Discussion #3249) the
+ * cells are paired into whole feet of 42 mm, and only an odd count leaves one row
+ * of half feet, on the side chosen.
  *
  * A bin's floor can be raised (#455), for a bin blank to cut shapes into: the
  * bin is solid up to it, at most to where the lip's support leaves the wall,
@@ -564,6 +566,9 @@ export type GridfinityShapeFields = Pick<WorkplaneShape, "width" | "height"> & {
   gridfinityMagnetGap?: number;
   gridfinityMagnetShape?: MagnetPocketShape;
   gridfinityHalfGrid?: boolean;
+  gridfinityHalfAtEdge?: boolean;
+  gridfinityHalfAtEdgeX?: GridfinityHalfSideX;
+  gridfinityHalfAtEdgeZ?: GridfinityHalfSideZ;
   gridfinityLargePlate?: boolean;
   gridfinitySwallowtail?: boolean;
   gridfinitySwallowtailClearance?: number;
@@ -782,6 +787,38 @@ function units(value: number | undefined, fallback: number, max: number) {
 /** The grid a size counts: 42 mm, or cells of 21 mm for a bin on the half-size grid. A baseplate is always 42. */
 function gridfinityPitch(shape: Pick<GridfinityShapeFields, "gridfinityType" | "gridfinityHalfGrid">) {
   return normalizeGridfinityType(shape.gridfinityType) === "bin" && shape.gridfinityHalfGrid === true ? GRIDFINITY_GRID / 2 : GRIDFINITY_GRID;
+}
+
+/** The side of a bin its half feet are on, across and deep, when only its edge has them (Discussion #3249). */
+export type GridfinityHalfSideX = "left" | "right";
+export type GridfinityHalfSideZ = "back" | "front";
+
+export function normalizeGridfinityHalfSideX(value: unknown): GridfinityHalfSideX {
+  return value === "left" ? "left" : "right";
+}
+
+export function normalizeGridfinityHalfSideZ(value: unknown): GridfinityHalfSideZ {
+  return value === "back" ? "back" : "front";
+}
+
+/** A row of feet or sockets along one axis: its middle, half the grid it takes, and its magnet holes' places off that middle. */
+type GridfinityLine = { at: number; half: number; holes: number[] };
+
+/**
+ * The rows along an axis of `count` units round `centre`. On the half-size grid each has one hole, towards its cell's
+ * line on the 42 mm grid, as far from it as on a whole unit. With `half` (Discussion #3249) the cells are paired into whole
+ * units, and an odd one is left at the grid's first or last end.
+ */
+function gridfinityLines(count: number, pitch: number, centre: number, half: "first" | "last" | null): GridfinityLine[] {
+  const start = centre - (count * pitch) / 2;
+  const whole = [-GRIDFINITY_MAGNET_OFFSET, GRIDFINITY_MAGNET_OFFSET];
+  const offset = GRIDFINITY_GRID / 4 - (GRIDFINITY_GRID / 2 - GRIDFINITY_MAGNET_OFFSET);
+  if (!half) return Array.from({ length: count }, (_, i) => ({ at: centre + (i - (count - 1) / 2) * pitch, half: pitch / 2, holes: pitch === GRIDFINITY_GRID ? whole : [(i % 2 === 0 ? -1 : 1) * offset] }));
+  const odd = count % 2 === 1;
+  const from = start + (odd && half === "first" ? pitch : 0);
+  const lines = Array.from({ length: Math.floor(count / 2) }, (_, i): GridfinityLine => ({ at: from + (2 * i + 1) * pitch, half: pitch, holes: whole }));
+  if (!odd) return lines;
+  return half === "first" ? [{ at: start + pitch / 2, half: pitch / 2, holes: [offset] }, ...lines] : [...lines, { at: start + (count - 0.5) * pitch, half: pitch / 2, holes: [-offset] }];
 }
 
 /** A printer's bed as the Gridfinity limits read it: its width and depth in mm, or none when no printer is chosen. */
@@ -1519,17 +1556,16 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const size = tray ? gridfinityTrayBody(shape, outReach) : outline ? gridfinityOutlineSize(shape) : strip ? gridfinityStripSize(shape) : gridfinitySize(type, count, lip, pitch, growth, swallowtail, magnets, magnet.depth);
   // The grid moves away from the padded or overhung sides: its middle is half the difference off the box's.
   const centre = { x: (growth.left - growth.right) / 2, z: (growth.back - growth.front) / 2 };
-  // A tray stands on a flat bottom, with no grid of feet under it.
-  const cells: Array<{ x: number; z: number; i: number; j: number }> = [];
+  const halfAtEdge = type === "bin" && pitch !== GRIDFINITY_GRID && shape.gridfinityHalfAtEdge === true;
+  const columns = gridfinityLines(count.x, pitch, centre.x, !halfAtEdge ? null : normalizeGridfinityHalfSideX(shape.gridfinityHalfAtEdgeX) === "left" ? "first" : "last");
+  const rows = gridfinityLines(count.z, pitch, centre.z, !halfAtEdge ? null : normalizeGridfinityHalfSideZ(shape.gridfinityHalfAtEdgeZ) === "back" ? "first" : "last");
+  // A tray stands on a flat bottom, with no grid of feet under it. hx and hz are half the grid a cell takes.
+  const cells: Array<{ x: number; z: number; i: number; j: number; hx: number; hz: number }> = [];
   if (outline) {
     const first = { x: Math.min(...outlineCells.map((c) => c.x)), z: Math.min(...outlineCells.map((c) => c.z)) };
-    outlineCells.forEach((c) => cells.push({ ...c, i: Math.round((c.x - first.x) / pitch), j: Math.round((c.z - first.z) / pitch) }));
+    outlineCells.forEach((c) => cells.push({ ...c, i: Math.round((c.x - first.x) / pitch), j: Math.round((c.z - first.z) / pitch), hx: pitch / 2, hz: pitch / 2 }));
   } else if (!tray && !strip) {
-    for (let i = 0; i < count.x; i += 1) {
-      for (let j = 0; j < count.z; j += 1) {
-        cells.push({ i, j, x: centre.x + (i - (count.x - 1) / 2) * pitch, z: centre.z + (j - (count.z - 1) / 2) * pitch });
-      }
-    }
+    columns.forEach((column, i) => rows.forEach((row, j) => cells.push({ i, j, x: column.at, z: row.at, hx: column.half, hz: row.half })));
   }
   // Half cells (Discussion #2078): not on an outline plate.
   const halved = type === "baseplate" && !outline && !strip && shape.gridfinityHalfCells === true;
@@ -1566,8 +1602,6 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
     (["back", "front"] as const).forEach((side) => { if (padding[side] >= HALF_CELL) across.forEach((x) => halfCells.push({ x, z: row[side] })); });
     (["left", "right"] as const).forEach((side) => { if (padding[side] >= HALF_CELL) along(grid.back, count.z).forEach((z) => halfCells.push({ x: row[side], z })); });
   }
-  // On the half-size grid one hole a foot, towards its cell's corner on the 42 mm grid, as far from it as on a whole unit.
-  const halfOffset = pitch / 2 - (GRIDFINITY_GRID / 2 - GRIDFINITY_MAGNET_OFFSET);
   // A half cell of a plate with magnets has one hole, where a whole cell's would be if the grid went on into the padding:
   // of the two holes of the unit it would lie in, on each axis the one inside it (Discussion #2236).
   const unitHole = (v: number, first: number) => {
@@ -1575,12 +1609,10 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
     return middle + Math.sign(v - middle) * GRIDFINITY_MAGNET_OFFSET;
   };
   const magnetHoles = magnets
-    ? pitch === GRIDFINITY_GRID
-      ? [
-          ...cells.flatMap((cell) => [-1, 1].flatMap((sx) => [-1, 1].map((sz) => ({ x: cell.x + sx * GRIDFINITY_MAGNET_OFFSET, z: cell.z + sz * GRIDFINITY_MAGNET_OFFSET })))),
-          ...halfCells.map((cell) => ({ x: unitHole(cell.x, cells[0].x), z: unitHole(cell.z, cells[0].z) })),
-        ]
-      : cells.map((cell) => ({ x: cell.x + (cell.i % 2 === 0 ? -1 : 1) * halfOffset, z: cell.z + (cell.j % 2 === 0 ? -1 : 1) * halfOffset }))
+    ? [
+        ...cells.flatMap((cell) => columns[cell.i].holes.flatMap((x) => rows[cell.j].holes.map((z) => ({ x: cell.x + x, z: cell.z + z })))),
+        ...halfCells.map((cell) => ({ x: unitHole(cell.x, cells[0].x), z: unitHole(cell.z, cells[0].z) })),
+      ]
     : [];
   const top = tray ? size.height - (rim ? GRIDFINITY_LIP_HEIGHT : 0) : count.y * GRIDFINITY_HEIGHT_UNIT;
   const base = gridfinityBase(type, rim);
@@ -1638,7 +1670,7 @@ function gridfinityPlanOf(shape: GridfinityShapeFields) {
   const offset = { x: (outReach.left - outReach.right) / 2, z: (outReach.back - outReach.front) / 2 };
   // A strip's sides with joins meet the next strip or plate, so the corners beside them are square; the drawer's keep their rounding.
   const stripJoined = strip ? Object.fromEntries(PUZZLE_SIDES.map((side) => [side, strip[side] !== undefined])) as Record<GridfinityWall, boolean> : null;
-  return { type, rim, count, lip, magnets, strip, stripJoined, magnet, plateFloor: type === "baseplate" ? gridfinityPlateFloor(swallowtail, magnets, magnet.depth) : 0, halfGrid: pitch !== GRIDFINITY_GRID, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
+  return { type, rim, count, lip, magnets, strip, stripJoined, magnet, plateFloor: type === "baseplate" ? gridfinityPlateFloor(swallowtail, magnets, magnet.depth) : 0, halfGrid: pitch !== GRIDFINITY_GRID, halfAtEdge, columns, rows, largePlate: type === "baseplate" && shape.gridfinityLargePlate === true, swallowtail, pockets, clipNotches, clips, halfCells, puzzle, puzzleFit, box, offset, pitch, size, cells, outline, magnetHoles, top, base, dividerTop, dividerHeightTop, floor, floorRounding, open, switched, notches, openingCorner, openingCornerSize, padding, growth, centre, cornerRadius, wallRadius, lipChamfer: filled ? 0 : lipChamfer, wallThickness, innerRadius, solid, filled, reach: gridfinityOpenReach(wallThickness) };
 }
 
 /** Half a Swallowtail pocket (#1061): its side of the plate and the middle of that side's cell edge, in the plate's x and z. */
@@ -5146,7 +5178,8 @@ export type GridfinityLipStoppers = { bottom: number; top: number; cellHalf: num
  * A bin's lip stoppers (Discussion #2724): at every unit line of every side with the lip, a block standing on the lip
  * from inside the wall inwards to LIP_STOPPER_REACH from the outer face, less the feet of a bin stacked on it
  * grown sideways by the clearance, so a bin of one unit cannot slide along a larger bin's lip, while a bin of its size,
- * or of one unit in either cell, still seats; on the half-size grid a bin of the 42 mm grid no longer does. Its
+ * or of one unit in either cell, still seats; on the half-size grid a bin of the 42 mm grid no longer does, and
+ * with half feet only at the edge (Discussion #3249) a bin of its size does only with them on the same side. Its
  * underside lies in the lip and every face the feet leave faces up or stands upright, so it prints without supports.
  * None on a side switched open, on an overhung side unless its lip is kept on the grid, or at a line within
  * LIP_STOPPER_HALF of a partial opening, its top corners included, or of a wall label's pocket, which cut the lip away;
@@ -5169,21 +5202,23 @@ export function gridfinityLipStoppers(shape: GridfinityShapeFields): GridfinityL
     const { fromTop, toTop } = gridfinityOpeningCorners(plan, notch, inside);
     return { wall: notch.side, from: notch.from - fromTop, to: notch.to + toTop };
   }) : []), ...pockets];
-  const xs = [...new Set(plan.cells.map((cell) => cell.x))].sort((a, b) => a - b);
-  const zs = [...new Set(plan.cells.map((cell) => cell.z))].sort((a, b) => a - b);
-  const lines = (values: number[]) => values.slice(1).map((value, k) => (values[k] + value) / 2);
+  const lines = (feet: GridfinityLine[]) => feet.slice(1).map(({ at, half }) => at - half);
   const stoppers: GridfinityLipStopper[] = [];
   for (const wall of LABEL_WALLS) {
     if (plan.open[wall] || ((plan.overhang?.sides[wall] ?? 0) > 0 && !lipOnGrid)) continue;
     const across = wall === "back" || wall === "front";
     // The row of cells along the wall, and where its outer face is: the cells' outline, as the stacked bin's feet have it.
-    const row = across ? (wall === "back" ? zs[0] : zs[zs.length - 1]) : (wall === "left" ? xs[0] : xs[xs.length - 1]);
+    // Cells of one pitch will do for larger feet too, as a stopper only meets their corners at its line.
+    const feet = across ? plan.rows : plan.columns;
     const { normal, along } = OVERHANG_SIDE_FRAME[wall];
-    const face = (normal[0] + normal[1]) * row + cellHalf;
+    const sign = normal[0] + normal[1];
+    const edge = sign < 0 ? feet[0] : feet[feet.length - 1];
+    const row = edge.at + sign * (edge.half - plan.pitch / 2);
+    const face = sign * row + cellHalf;
     // A point `a` along the wall and `d` in from its outer face.
     const point = (a: number, d: number): FlatPoint => ({ x: normal[0] * (face - d) + along[0] * a, z: normal[1] * (face - d) + along[1] * a });
     const cuts = gaps.filter((gap) => gap.wall === wall);
-    for (const at of lines(across ? xs : zs)) {
+    for (const at of lines(across ? plan.columns : plan.rows)) {
       if (cuts.some(({ from, to }) => at + LIP_STOPPER_HALF >= from && at - LIP_STOPPER_HALF <= to)) continue;
       const [a0, a1, r] = [at - LIP_STOPPER_HALF, at + LIP_STOPPER_HALF, LIP_STOPPER_REACH - LIP_STOPPER_ROUND];
       // In (along, in) order round the outline; a rounded corner gives its arc's centre and the angles it runs between.
@@ -5707,30 +5742,24 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     cap(hole, [], closed, open > closed ? 1 : -1);
   };
 
-  const { size, cells, count, pitch } = plan;
-  const half = (n: number) => (n * pitch) / 2;
+  const { size, cells, columns, rows } = plan;
   /** The magnets' holes under a cell, as circles. */
-  const holesIn = (cell: { x: number; z: number }) => plan.magnetHoles.filter((hole) => Math.abs(hole.x - cell.x) < half(1) && Math.abs(hole.z - cell.z) < half(1)).map(circle);
-  const cellHalf = plan.type === "bin" ? pitch / 2 - GRIDFINITY_CLEARANCE : pitch / 2;
+  const holesIn = (cell: (typeof cells)[number]) => plan.magnetHoles.filter((hole) => Math.abs(hole.x - cell.x) < cell.hx && Math.abs(hole.z - cell.z) < cell.hz).map(circle);
+  const clearance = plan.type === "bin" ? GRIDFINITY_CLEARANCE : 0;
   const radius = plan.type === "bin" ? GRIDFINITY_BIN_RADIUS : GRIDFINITY_BASEPLATE_RADIUS;
   // Points on the long sides: every grid line inside, and where each foot or socket's corner begins; off the middle with the grid of a padded baseplate.
-  const breaks = (n: number, centre: number) => {
-    const values: number[] = [];
-    for (let i = 0; i < n; i += 1) {
-      const c = centre + (i - (n - 1) / 2) * pitch;
-      values.push(c - cellHalf + radius, c + cellHalf - radius);
-      if (i < n - 1) values.push(c + pitch / 2);
-    }
-    return values;
-  };
+  const breaks = (lines: typeof columns) => lines.flatMap(({ at: c, half }, i) => {
+    const reach = half - clearance;
+    return [c - reach + radius, c + reach - radius, ...(i < lines.length - 1 ? [c + half] : [])];
+  });
   // A tray has no feet whose corners the outline must match.
   // A bin whose corners are rounded less (#856) also gets where the outline's corners begin: the wall's outline has its
   // corners further out and needs points there for the corners' flat faces and its sides to meet the outline's. On the
   // grid in the box's middle the feet's corners already begin there; with an overhang the grid is off the middle.
   const cornerEnds = (list: number[], half: number) => plan.wallRadius === plan.cornerRadius ? list
     : [...list, ...[-half + plan.cornerRadius, half - plan.cornerRadius].filter((end) => list.every((b) => Math.abs(b - end) > 1e-9))];
-  const breaksX = plan.type === "tray" ? [] : cornerEnds(breaks(count.x, plan.centre.x), size.width / 2);
-  const breaksZ = plan.type === "tray" ? [] : cornerEnds(breaks(count.z, plan.centre.z), size.depth / 2);
+  const breaksX = plan.type === "tray" ? [] : cornerEnds(breaks(columns), size.width / 2);
+  const breaksZ = plan.type === "tray" ? [] : cornerEnds(breaks(rows), size.depth / 2);
   const outline = (inset: number) => roundedLoop(0, 0, size.width / 2, size.depth / 2, plan.cornerRadius, inset, breaksX, breaksZ);
   const openOutline = (inset: number) => roundedLoop(0, 0, size.width / 2, size.depth / 2, plan.cornerRadius, inset, breaksX, breaksZ, plan.open);
   // A bin's outer wall above the band over its feet, rounded less (#856); it keeps the outline's points along the sides.
@@ -5757,14 +5786,14 @@ export function gridfinityTriangles(shape: GridfinityShapeFields) {
     sweep(wallLoop, [[0, bandTop], wall[1]], 1, wrap);
     sweep(loop, wall.slice(1), 1, wrap);
   };
-  const cellOf = (cell: (typeof cells)[number], inset: number) => roundedLoop(cell.x, cell.z, cellHalf, cellHalf, radius, inset);
+  const cellOf = (cell: (typeof cells)[number], inset: number) => roundedLoop(cell.x, cell.z, cell.hx - clearance, cell.hz - clearance, radius, inset);
   // A cell's box, cut back to the body's outline at the edge; edge() says whether a side is the body's own.
   const cellBox = (cell: (typeof cells)[number]): Box => ({
-    x0: cell.i === 0 ? -size.width / 2 : cell.x - pitch / 2,
-    x1: cell.i === count.x - 1 ? size.width / 2 : cell.x + pitch / 2,
-    z0: cell.j === 0 ? -size.depth / 2 : cell.z - pitch / 2,
-    z1: cell.j === count.z - 1 ? size.depth / 2 : cell.z + pitch / 2,
-    edge: (sign, axis) => (axis === "x" ? (sign > 0 ? cell.i === count.x - 1 : cell.i === 0) : sign > 0 ? cell.j === count.z - 1 : cell.j === 0),
+    x0: cell.i === 0 ? -size.width / 2 : cell.x - cell.hx,
+    x1: cell.i === columns.length - 1 ? size.width / 2 : cell.x + cell.hx,
+    z0: cell.j === 0 ? -size.depth / 2 : cell.z - cell.hz,
+    z1: cell.j === rows.length - 1 ? size.depth / 2 : cell.z + cell.hz,
+    edge: (sign, axis) => (axis === "x" ? (sign > 0 ? cell.i === columns.length - 1 : cell.i === 0) : sign > 0 ? cell.j === rows.length - 1 : cell.j === 0),
   });
 
   /**

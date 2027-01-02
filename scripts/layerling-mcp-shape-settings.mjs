@@ -25,6 +25,7 @@ const gridfinityTopicPatterns = {
   magnets: /^gridfinityMagnet/,
   openings: /^gridfinityOpen/,
   overhang: /^gridfinityOverhang/,
+  halfFeet: /^gridfinityHalfAtEdge/,
   baseplate: /^gridfinity(LargePlate|Swallowtail|Clip|Puzzle|Outline|Padding|HalfCells)/,
 };
 

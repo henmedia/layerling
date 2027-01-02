@@ -532,6 +532,9 @@ export type CadModifierGridfinityPart = {
   gridfinityMagnetGap?: number;
   gridfinityMagnetShape?: MagnetPocketShape;
   gridfinityHalfGrid?: boolean;
+  gridfinityHalfAtEdge?: boolean;
+  gridfinityHalfAtEdgeX?: "left" | "right";
+  gridfinityHalfAtEdgeZ?: "back" | "front";
   gridfinityLargePlate?: boolean;
   gridfinitySwallowtail?: boolean;
   gridfinitySwallowtailCorners?: boolean;

@@ -987,6 +987,12 @@ export type ShapeCustomization = {
   gridfinityMagnetShape?: "round" | "hex";
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
+  /** Gridfinity bin on the half-size grid (Discussion #3249): whole feet of 42 mm, and one row of 21 mm feet only for an odd count of cells; missing means a foot under every cell. */
+  gridfinityHalfAtEdge?: boolean;
+  /** With gridfinityHalfAtEdge: the side of the half feet across; missing means right. */
+  gridfinityHalfAtEdgeX?: "left" | "right";
+  /** With gridfinityHalfAtEdge: the side of the half feet deep; missing means front. */
+  gridfinityHalfAtEdgeZ?: "back" | "front";
   /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
@@ -3070,6 +3076,12 @@ export type WorkplaneShape = {
   gridfinityMagnetShape?: "round" | "hex";
   /** Gridfinity bin: the size counts cells of 21 mm, each with a foot, four to a baseplate's socket; missing means the 42 mm grid. */
   gridfinityHalfGrid?: boolean;
+  /** Gridfinity bin on the half-size grid (Discussion #3249): whole feet of 42 mm, and one row of 21 mm feet only for an odd count of cells; missing means a foot under every cell. */
+  gridfinityHalfAtEdge?: boolean;
+  /** With gridfinityHalfAtEdge: the side of the half feet across; missing means right. */
+  gridfinityHalfAtEdgeX?: "left" | "right";
+  /** With gridfinityHalfAtEdge: the side of the half feet deep; missing means front. */
+  gridfinityHalfAtEdgeZ?: "back" | "front";
   /** Gridfinity baseplate: up to 16 units across and deep instead of 6, for print beds over 256 mm (#1061, Discussion #2663); missing means 6. */
   gridfinityLargePlate?: boolean;
   /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */

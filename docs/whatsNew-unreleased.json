@@ -1,6 +1,21 @@
 [
   {
     "title": {
+      "en": "Gridfinity: half feet only at the edge",
+      "de": "Gridfinity: halbe Füße nur am Rand",
+      "da": "Gridfinity: halve fødder kun ved kanten"
+    },
+    "body": {
+      "en": "A bin of 1½ or 2½ units can now stand on whole feet, with a half one only at its edge. Switch on “Half-size grid (21 mm)”, then “Half feet only at the edge”.\n\nYou choose the side the half feet are on. Two bins 1½ units wide, one with its half feet on the right and one on the left, fill three units side by side.",
+      "de": "Ein Behälter von 1½ oder 2½ Einheiten kann jetzt auf ganzen Füßen stehen, mit einem halben nur am Rand. Schalte „Halbes Raster (21 mm)“ ein und dann „Halbe Füße nur am Rand“.\n\nAuf welcher Seite die halben Füße sind, bestimmst du. Zwei Behälter von 1½ Einheiten Breite, einer mit den halben Füßen rechts und einer links, füllen nebeneinander drei Einheiten.",
+      "da": "En bakke på 1½ eller 2½ enheder kan nu stå på hele fødder med kun en halv ved kanten. Slå “Halvt gitter (21 mm)” til og derefter “Halve fødder kun ved kanten”.\n\nDu vælger, hvilken side de halve fødder er på. To bakker på 1½ enheds bredde, den ene med de halve fødder til højre og den anden til venstre, fylder tre enheder side om side."
+    },
+    "guide": {
+      "section": "gridfinity"
+    }
+  },
+  {
+    "title": {
       "en": "Cookie cutter: a separate stamp with a handle",
       "de": "Ausstechform: loser Stempel mit Griff",
       "da": "Udstikker: et løst stempel med greb"
