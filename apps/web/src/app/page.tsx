@@ -3,7 +3,17 @@
 import { sliceStartSafe } from "@/lib/exportNames";
 import { requestPersistentStorage } from "@/lib/persistentStorage";
 import { NoticeHelpLink } from "@/components/NoticeHelpLink";
-import { clearDesignOpening, forgetDesignOpening, markDesignOpening, takeUnfinishedOpening } from "@/lib/openingDesignGuard";
+import {
+  answerForOpeningTab,
+  anyOpeningTabAlive,
+  clearDesignOpening,
+  forgetDesignOpening,
+  markDesignOpening,
+  pendingForeignOpeningTabs,
+  resolveOpeningTab,
+  takeDeadForeignOpening,
+  takeUnfinishedOpening,
+} from "@/lib/openingDesignGuard";
 import { editorAddress } from "@/lib/editorAddress";
 import { watchBrowserBack } from "@/lib/browserBackGuard";
 import { designInAddress, hasStartBelow, isFramed, keepStartBelow, layStartBelow, showDesignAddress, showStartAddress } from "@/lib/startPageHistory";
@@ -411,6 +421,14 @@ function backupDoneNotice(count: number, shapes: number, name: string) {
 function safeLocalStorage(): Storage | null {
   try {
     return typeof window !== "undefined" ? window.localStorage : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionStorage(): Storage | null {
+  try {
+    return typeof window !== "undefined" ? window.sessionStorage : null;
   } catch {
     return null;
   }
@@ -2832,6 +2850,12 @@ export default function Home() {
    * minute for the same error.
    */
   const lastSaveDiagnosisRef = useRef<{ detail: string; at: number; text: string; writeRefused: boolean } | null>(null);
+  /** Per-tab identity for openingDesignGuard (#1157), kept in sessionStorage across reloads of the same tab. */
+  const openingTabRef = useRef<{ tabId: string; isNewTab: boolean } | null>(null);
+  const openingTabId = useCallback(() => {
+    openingTabRef.current ??= resolveOpeningTab(safeSessionStorage());
+    return openingTabRef.current.tabId;
+  }, []);
   const diagnoseSaveFailure = useCallback(async (detail: string) => {
     const last = lastSaveDiagnosisRef.current;
     const now = Date.now();
@@ -3165,20 +3189,12 @@ export default function Home() {
       });
     }
 
+    const openingTab = openingTabRef.current ?? (openingTabRef.current = resolveOpeningTab(safeSessionStorage()));
+    const stopAnsweringOpeningTab = answerForOpeningTab(openingTab.tabId);
     const params = new URLSearchParams(window.location.search);
     const requestedProjectId = params.get("project");
     const requestedProject = requestedProjectId ? storedProjects.find((project) => project.id === requestedProjectId) : undefined;
-    if (params.get("editor") === "1" && requestedProject && takeUnfinishedOpening(safeLocalStorage(), requestedProject.id)) {
-      // The last opening of this design never finished, most likely the browser ran out of memory:
-      // reopening it straight away would crash the page again, so the start page comes first (#1157).
-      const name = requestedProject.name;
-      void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name }), true));
-      showStartAddress();
-    } else if (requestedProjectId && !requestedProject) {
-      // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
-      // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
-      showStartAddress();
-    } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
+    const startRequestedEditor = () => {
       if (requestedProject) {
         setActiveProjectId(requestedProject.id);
       } else if (!requestedProjectId && params.get("editor") === "1") {
@@ -3189,9 +3205,41 @@ export default function Home() {
       startEditorTransition();
       setEditorStarted(true);
       setView("editor");
+    };
+    const abortUnfinishedOpen = (name: string) => {
+      // The last opening of this design never finished, most likely the browser ran out of memory:
+      // reopening it straight away would crash the page again, so the start page comes first (#1157).
+      void languageReady.then(() => setDashboardNotice(t("notice.designDidNotOpen", { name }), true));
+      showStartAddress();
+    };
+    if (params.get("editor") === "1" && requestedProject && takeUnfinishedOpening(safeLocalStorage(), requestedProject.id, openingTab.tabId)) {
+      abortUnfinishedOpen(requestedProject.name);
+    } else if (params.get("editor") === "1" && requestedProject && openingTab.isNewTab) {
+      const foreignTabs = pendingForeignOpeningTabs(safeLocalStorage(), requestedProject.id, openingTab.tabId);
+      if (foreignTabs.length > 0) {
+        void anyOpeningTabAlive(foreignTabs).then((alive) => {
+          if (cancelled) return;
+          if (!alive && takeDeadForeignOpening(safeLocalStorage(), requestedProject.id, foreignTabs)) {
+            abortUnfinishedOpen(requestedProject.name);
+          } else {
+            startRequestedEditor();
+          }
+        });
+      } else {
+        startRequestedEditor();
+      }
+    } else if (requestedProjectId && !requestedProject) {
+      // A design that is not in this browser (deleted, or the address came from another one) opens no editor without a
+      // design, where nothing would be stored: the start page comes, as when such a design is opened from the list.
+      showStartAddress();
+    } else if (params.has("codexBooleanCase") || params.get("editor") === "1") {
+      startRequestedEditor();
     }
     void languageReady.then(() => setMounted(true));
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+      stopAnsweringOpeningTab();
+    };
   }, [startEditorTransition]);
 
   // And a default saved here goes to the store, for the other browsers.
@@ -3201,11 +3249,11 @@ export default function Home() {
   useEffect(() => {
     const forget = () => {
       const storage = safeLocalStorage();
-      if (storage) forgetDesignOpening(storage);
+      if (storage) forgetDesignOpening(storage, openingTabId());
     };
     window.addEventListener("pagehide", forget);
     return () => window.removeEventListener("pagehide", forget);
-  }, []);
+  }, [openingTabId]);
 
   useEffect(() => {
     return subscribeToAppTheme(() => {
@@ -3544,8 +3592,13 @@ export default function Home() {
     }
 
     let canceled = false;
-    // Taken away once the design has opened; still there after a crash, it keeps a reload from opening it again (#1157).
-    markDesignOpening(safeLocalStorage(), activeProjectId);
+    // Only mark an initial opening of a design not yet loaded in this tab; reloading an update from another tab while
+    // already open must not re-arm the crash guard (#1157).
+    const tabId = openingTabId();
+    const markedOpening = cached === undefined;
+    if (markedOpening) {
+      markDesignOpening(safeLocalStorage(), activeProjectId, tabId);
+    }
     const serverParts = serverPartsOf(activeProjectId);
     const known = activeProject.sharedProject !== undefined && serverParts.recorded();
     const mayBeOnlyHere = cached !== undefined && activeProject.sharedProject !== undefined && !unsavedProjectsRef.current.has(activeProjectId) && isOnlyHere(activeProjectId);
@@ -3578,7 +3631,7 @@ export default function Home() {
         // lost, and a second opening does not start it empty over them (Antigravity, round 22).
         const legacy = record ? undefined : legacyShapesPendingRef.current[activeProjectId];
         if (legacy) {
-          window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
+          if (markedOpening) window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId, tabId), DESIGN_OPENED_AFTER_MS);
           const legacyEntry = projectShapeCacheEntry(Math.max(legacy.revision, activeProject.revision ?? 0, 1), legacy.shapes);
           projectShapesByIdRef.current = { ...projectShapesByIdRef.current, [activeProjectId]: legacyEntry };
           setProjectShapesById((current) => (current[activeProjectId] ? current : { ...current, [activeProjectId]: legacyEntry }));
@@ -3599,7 +3652,7 @@ export default function Home() {
         // greet the next opening with "did not open last time" and clear the mark of a design opened meanwhile.
         if (!record && activeProject.shapes > 0 && !projectShapesByIdRef.current[activeProjectId]
           && !contentMissingShownRef.current.has(activeProjectId)) {
-          clearDesignOpening(safeLocalStorage(), activeProjectId);
+          if (markedOpening) clearDesignOpening(safeLocalStorage(), activeProjectId, tabId);
           contentMissingShownRef.current.add(activeProjectId);
           setDashboardNotice(t("notice.designContentMissing", { name: activeProject.name }), true);
           setActiveProjectId(null);
@@ -3610,7 +3663,7 @@ export default function Home() {
           showStartAddress();
           return;
         }
-        window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId), DESIGN_OPENED_AFTER_MS);
+        if (markedOpening) window.setTimeout(() => clearDesignOpening(safeLocalStorage(), activeProjectId, tabId), DESIGN_OPENED_AFTER_MS);
         // Stored by a newer layerling in this browser and opened by an older one, say after the server went back a version.
         if (record && "savedWithNewerVersion" in record) warnOfNewerDesign(activeProject.name, record.savedWithNewerVersion);
         const loadedRevision = record?.revision ?? 0;
@@ -3685,7 +3738,7 @@ export default function Home() {
       })
       .catch((error) => {
         // A design that could not be read did not crash the page.
-        clearDesignOpening(safeLocalStorage(), activeProjectId);
+        if (markedOpening) clearDesignOpening(safeLocalStorage(), activeProjectId, tabId);
         if (canceled) return;
         // Live editor changes that came in while the read was pending stay as they are.
         if (projectShapesByIdRef.current[activeProjectId]) {
@@ -3722,7 +3775,7 @@ export default function Home() {
     return () => {
       canceled = true;
     };
-  }, [activeProjectId, mounted, projectShapesById, projects, unsavedTakeoverTick, view]);
+  }, [activeProjectId, mounted, openingTabId, projectShapesById, projects, unsavedTakeoverTick, view]);
 
   useEffect(() => {
     if (!editorLoading || view !== "editor") return;
@@ -7506,7 +7559,8 @@ export default function Home() {
         setDashboardNotice("");
         return;
       }
-      markDesignOpening(safeLocalStorage(), projectId);
+      const tabId = openingTabId();
+      markDesignOpening(safeLocalStorage(), projectId, tabId);
       // As it is now: where the browser did not store the newest state, that one and not the older copy.
       const unsavedHere = await unsavedEntryOf(projectId);
       if (!unsavedHere && unsavedProjectsRef.current.has(projectId)) {
@@ -7522,7 +7576,7 @@ export default function Home() {
       }
       const stored = unsavedHere ?? await loadProjectShapes(projectId, { currentStateOnly: true });
       if (isGone()) {
-        clearDesignOpening(safeLocalStorage(), projectId);
+        clearDesignOpening(safeLocalStorage(), projectId, tabId);
         setDashboardNotice("");
         return;
       }
@@ -7534,7 +7588,7 @@ export default function Home() {
       claimedRevision = revision;
       await loadEditorHistory();
       if (isGone()) {
-        clearDesignOpening(safeLocalStorage(), projectId);
+        clearDesignOpening(safeLocalStorage(), projectId, tabId);
         setDashboardNotice("");
         return;
       }
@@ -7543,7 +7597,7 @@ export default function Home() {
       markEntryStored(entry, await saveProjectShapes(projectId, entry, projectShapeSaveContext(project)));
       claimStored = true;
       if (isGone()) {
-        clearDesignOpening(safeLocalStorage(), projectId);
+        clearDesignOpening(safeLocalStorage(), projectId, tabId);
         setDashboardNotice("");
         return;
       }
@@ -7560,9 +7614,9 @@ export default function Home() {
       setProjectShapesById((existing) => ({ ...existing, [projectId]: entry }));
       setDashboardNotice("");
       openEditor(projectId);
-      window.setTimeout(() => clearDesignOpening(safeLocalStorage(), projectId), DESIGN_OPENED_AFTER_MS);
+      window.setTimeout(() => clearDesignOpening(safeLocalStorage(), projectId, tabId), DESIGN_OPENED_AFTER_MS);
     } catch (error) {
-      clearDesignOpening(safeLocalStorage(), projectId);
+      clearDesignOpening(safeLocalStorage(), projectId, openingTabId());
       setDashboardNotice(localizedThrownError(error, t("notice.openWithoutHistoryFailed")), true);
     } finally {
       if (claimedRevision !== null) releaseStoredWriteClaim(projectId, claimedRevision, claimStored);

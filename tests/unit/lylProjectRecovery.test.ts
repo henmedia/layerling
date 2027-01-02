@@ -502,6 +502,8 @@ function buildStoredDesignCatchHarness(overrides: {
   const readStoredSpy = vi.fn(async () => overrides.storedPackage);
 
   const scope: Record<string, unknown> = {
+    markedOpening: true,
+    tabId: "tab-test",
     clearDesignOpening: () => undefined,
     safeLocalStorage: () => null,
     activeProjectId: "stored-1",
