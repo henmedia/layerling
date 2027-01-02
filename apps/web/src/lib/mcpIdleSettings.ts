@@ -204,6 +204,16 @@ export function idleSettingNote(action: string, params: Record<string, unknown>,
     ];
     if (idle.length) return `${idle.join(", ")} had no effect: this gutter has no downpipes (pipes is "none").`;
   }
+  if (action === "create_light_letters") {
+    const shape = shapes.find((candidate) => candidate.id === object?.id);
+    const form = shape?.lightLetters?.settings.form ?? (params.form === "channel" ? "channel" : "box");
+    const idle = (form === "channel"
+      ? ["depth", "cover", "coverThickness", "strip", "stripHeight", "stripPlace", "guide", "lit"]
+      : ["tube", "tubeHeight", "proud", "bend", "way", "corners", "endRoom", "cutStep", "channelFloor"]).filter((name) => given(params[name]));
+    if (idle.length) {
+      return `${idle.join(", ")} had no effect: they only apply when form is "${form === "channel" ? "box" : "channel"}".`;
+    }
+  }
   if (action === "create_shape" || action === "update_object") {
     const notes: string[] = [];
     const shape = shapes.find((candidate) => candidate.id === object?.id);
