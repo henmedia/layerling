@@ -70,7 +70,7 @@ export const metadata: Metadata = {
   // Damit die Bilder fuer Linkvorschauen als volle Adresse im Kopf stehen -
   // relative Angaben liest kein Forum und kein Messenger aus.
   metadataBase: new URL("https://layerling.com"),
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { "x-default": "/" } },
   title: TITLE,
   description: DESCRIPTION,
   applicationName: NAME,

@@ -2110,9 +2110,15 @@ export async function buildGuide({ log = console.log } = {}) {
   }
   if (pendingWrites) await pendingWrites;
 
-  // The support and logo pages are indexed and linked from every guide; each is one page that picks its language
-  // itself (?lang= only chooses it), so each goes in once.
-  const urls = [{ path: "/", alternates: {} }, { path: "/support.html", alternates: {} }, { path: "/pdfs.html", alternates: {} }, { path: "/logos.html", alternates: {} }, ...result.pages];
+  // The app, support, PDF and logo pages are indexed and linked from every guide; each is one URL that picks its
+  // language itself (?lang= only chooses it), so each goes in once with x-default only.
+  const urls = [
+    { path: "/", alternates: { "x-default": "/" } },
+    { path: "/support.html", alternates: { "x-default": "/support.html" } },
+    { path: "/pdfs.html", alternates: { "x-default": "/pdfs.html" } },
+    { path: "/logos.html", alternates: { "x-default": "/logos.html" } },
+    ...result.pages,
+  ];
   const entry = ({ path, alternates }) => {
     const links = Object.entries(withDefaultLanguage(alternates)).map(([code, href]) => `\n    <xhtml:link rel="alternate" hreflang="${code}" href="${SITE}${href}"/>`).join("");
     return `  <url>\n    <loc>${SITE}${path}</loc>${links}\n  </url>`;

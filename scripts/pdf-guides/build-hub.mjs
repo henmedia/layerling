@@ -47,6 +47,8 @@ export function buildHubHtml() {
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://layerling.com/pdfs.html" />
+    <link rel="alternate" hreflang="x-default" href="https://layerling.com/pdfs.html" />
     <title>${en.pageTitle}</title>
     <meta name="description" content="${en.metaDescription}" />
     <link rel="icon" href="/assets/layerling/layerling-logo.svg" />
