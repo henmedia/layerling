@@ -100,7 +100,7 @@ import { meshTopSilhouette } from "@/lib/meshSilhouette";
 import { BUILT_IN_TEXT_FONTS } from "@/lib/textFontNames";
 import { clashingPockets, correctedOutline, mcpToolInsertOutlines } from "@/lib/toolInsertOutline";
 import { lightLettersInPlaceOf, lightLettersOf, lightLettersShape, lightOutlineFromLoops, lightOutlineFromSvg, regeneratedLightLettersShape, sameLightOutline } from "@/lib/editorLightLetters";
-import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
+import { regeneratedToolInsertShape, TOOL_PHOTO_SIDE, toolDrawingFromSvg, toolDrawingPicture, toolInsertOf, toolInsertInlayShape, toolInsertShape, toolInsertTestShape, toolPdfPage, toolPhotoSheet } from "@/lib/editorToolInsert";
 import { MAX_PAPER_SIDE, MIN_PAPER_SIDE, PAPER_FORMAT_IDS, normalizePaperFormat, type PaperCorners } from "@/lib/paperPhoto";
 import {
   defaultToolSensitivity,
@@ -139,6 +139,7 @@ import {
   type ToolInsertSettings,
   type ToolPicture,
 } from "@/lib/toolInsert";
+import { mcpToolInsertInlay, type ToolInsertInlay } from "@/lib/toolInsertInlay";
 import { mcpToolInsertTest, type ToolInsertTest } from "@/lib/toolInsertTest";
 import { loadToolInsertLabelFonts, mcpToolInsertLabels, mcpToolInsertPockets, numberedPockets, toolInsertLayout } from "@/lib/toolInsertLabels";
 import { qrCodeOf, qrCodeShape, regeneratedQrCodeShape } from "@/lib/editorQrCode";
@@ -26058,6 +26059,25 @@ export function LayerlingEditor({
     return "error" in made ? made.error : null;
   }, [placeToolInsertTest]);
 
+  /** The coloured inlays of a tool insert (toolInsertInlay.ts, Discussion #2427): the window's button and the MCP tool place them. */
+  const placeToolInsertInlays = useCallback(
+    (outline: PocketOutline, settings: ToolInsertSettings, inlay: Partial<ToolInsertInlay>, name?: string, dropped?: () => boolean) => placeTestPiece(
+      async () => {
+        const made = await toolInsertInlayShape(outline, settings, inlay, workspaceSettingsRef.current.booleanTriangleLimit, geometryAbortRef.current?.signal);
+        return name ? canonicalizeShape({ ...made, name }) : made;
+      },
+      t("status.toolInsertInlaysAdded"),
+      { building: t("toolInsert.building"), failed: t("toolInsert.inlayFailed") },
+      dropped,
+    ),
+    [placeTestPiece],
+  );
+  const makeToolInsertInlays = useCallback(async (outline: PocketOutline, settings: ToolInsertSettings, inlay: ToolInsertInlay) => {
+    const run = ++toolInsertCreateRunRef.current;
+    const made = await placeToolInsertInlays(outline, settings, inlay, undefined, () => toolInsertCreateRunRef.current !== run);
+    return "error" in made ? made.error : null;
+  }, [placeToolInsertInlays]);
+
   /** The SBC board card: another board, clearance or reach, made again where the selected board stands. */
   const regenerateSelectedSbcBoard = useCallback(async (settings: SbcBoardSettings) => {
     const current = selectedShapes.length === 1 ? selectedShape : null;
@@ -30702,6 +30722,7 @@ export function LayerlingEditor({
         if (params.base64 !== undefined && typeof params.base64 !== "string") throw new Error("base64 must be a base64-encoded PNG or JPG photo or PDF");
         if ((params.width === undefined) !== (params.depth === undefined)) throw new Error("width and depth go together: give both for a box of a set size, or neither");
         if (params.halfGrid !== undefined && typeof params.halfGrid !== "boolean") throw new Error("halfGrid must be true or false");
+        if (params.testPrint !== undefined && params.inlays !== undefined) throw new Error("testPrint and inlays are made one at a time: call the tool twice");
         const hasSvg = typeof params.svg === "string" && params.svg.trim() !== "";
         const toolIds = params.ids === undefined ? null : mcpObjectIds(params.ids);
         if (toolIds && !toolIds.length) throw new Error("ids must name at least one object");
@@ -30796,10 +30817,12 @@ export function LayerlingEditor({
           throw new Error(`grips must be up to ${MAX_TOOL_INSERT_GRIPS} objects with x and z in mm from the insert's middle`);
         }
         const settings = normalizeToolInsertSettings({ ...labelled, grips: (grips as Array<{ x: number; z: number }>).map((grip, index) => ({ id: `grip-${index + 1}`, x: plan.centre.x + grip.x, y: plan.centre.y + grip.z })) });
-        // Instead of the insert, its thin test print (Discussion #2427), placed as the window's button places it.
-        if (params.testPrint !== undefined) {
+        // Instead of the insert, its thin test print or the pockets' inlays (Discussion #2427), placed as the window's buttons place them.
+        if (params.testPrint !== undefined || params.inlays !== undefined) {
           const given = typeof params.name === "string" && params.name.trim() ? sliceStartSafe(params.name.trim(), 60) : undefined;
-          const made = await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
+          const made = params.inlays !== undefined
+            ? await placeToolInsertInlays(outline, settings, mcpToolInsertInlay(params.inlays, order), given)
+            : await placeToolInsertTest(outline, settings, mcpToolInsertTest(params.testPrint, order), given);
           if ("error" in made) throw new Error(made.error);
           return {
             object: mcpShapeSummary(made.shape),
@@ -34567,6 +34590,7 @@ export function LayerlingEditor({
     placeFitTest,
     placeBrickFitTest,
     placePipeTestRings,
+    placeToolInsertInlays,
     placeToolInsertTest,
     holePatternGroup,
     alignSizeLimit,
@@ -40405,6 +40429,7 @@ export function LayerlingEditor({
           onClose={() => setToolInsertPanelOpen(false)}
           onCreate={toolInsertEditId ? updateToolInsert : createToolInsert}
           onTestPrint={makeToolInsertTest}
+          onInlays={makeToolInsertInlays}
         />
       ) : null}
       {lightLettersPanelOpen && !historyViewState ? (

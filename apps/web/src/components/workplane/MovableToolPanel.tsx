@@ -51,8 +51,8 @@ function leaveFieldOnEscape(event: ReactKeyboardEvent<HTMLElement>) {
   field.blur();
 }
 
-/** The keys a tool window uses itself. What a control inside has used already is left alone, and so is what a control opened over the page. */
-function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>, arrowKeysTaken: boolean) {
+/** The keys a tool window uses itself, also where it is shown large (the tool insert). What a control inside has used already is left alone, and so is what a control opened over the page. */
+export function onPanelKeyDown(event: ReactKeyboardEvent<HTMLElement>, arrowKeysTaken: boolean) {
   leaveFieldOnEscape(event);
   if (event.defaultPrevented || event.nativeEvent.isComposing || !(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
   if (!arrowKeysTaken && stepChoice(event.nativeEvent)) {
