@@ -6,7 +6,6 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { heldByMesh } from "@/lib/cadQuickVolume";
-import { offsetSolidSideways } from "@/lib/cadShell";
 
 /*
  * Audit gp57-04b: regression coverage for generalTransformPreservingHeavyWalls on real OCCT shapes:
@@ -14,7 +13,8 @@ import { offsetSolidSideways } from "@/lib/cadShell";
  * through a degree-14 wall, both stretched and mirrored), and multi-shell cavities (early fallback).
  */
 
-const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../fixtures/smooth-loft-sideways-3296.brep.gz");
+// Pre-shrunk result of offsetSolidSideways(cad, smooth-loft-sideways-3296.brep.gz, 3, true, "round") (gp57-18).
+const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../fixtures/smooth-loft-sideways-3296-shrunk.brep.gz");
 
 let cad: OcctKernel;
 let liBrep: string;
@@ -24,11 +24,7 @@ describe("audit gp57-04b: heavy-wall transform edge cases (boolean compound, hol
     const { OcctKernel } = await import("occt-wasm");
     const wasm = join(dirname(fileURLToPath(import.meta.resolve("occt-wasm"))), "occt-wasm.wasm");
     cad = await OcctKernel.init({ wasm });
-    const loft = cad.fromBREP(gunzipSync(readFileSync(FIXTURE)).toString("utf8"));
-    const shrunk = offsetSolidSideways(cad, loft, 3, true, "round");
-    cad.release(loft);
-    liBrep = cad.toBREP(shrunk);
-    cad.release(shrunk);
+    liBrep = gunzipSync(readFileSync(FIXTURE)).toString("utf8");
   });
 
   it("preserves heavy walls on a single-solid boolean compound (LI cut by a through-hole)", () => {

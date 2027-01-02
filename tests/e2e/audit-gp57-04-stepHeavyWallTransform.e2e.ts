@@ -7,7 +7,6 @@ import Manifold from "manifold-3d";
 import type { OcctKernel, ShapeHandle } from "occt-wasm";
 import { applyCadTransform } from "@/lib/cadModifierRuntime";
 import { heldByMesh } from "@/lib/cadQuickVolume";
-import { offsetSolidSideways } from "@/lib/cadShell";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import type { WorkplaneShape } from "@/types/layerling";
 
@@ -19,7 +18,8 @@ import type { WorkplaneShape } from "@/types/layerling";
  * poles directly and using an exact 90° Z-up matrix keeps the smooth B-Rep valid and cuts export time to ~4-5s.
  */
 
-const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../fixtures/smooth-loft-sideways-3296.brep.gz");
+// Pre-shrunk result of offsetSolidSideways(cad, smooth-loft-sideways-3296.brep.gz, 3, true, "round") (gp57-18).
+const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "../fixtures/smooth-loft-sideways-3296-shrunk.brep.gz");
 
 vi.mock("@/lib/brepKernel", async () => {
   const brep = { ...(await import("brepjs")) };
@@ -98,10 +98,8 @@ describe("audit gp57-04: STEP export and affine transform of heavy B-spline wall
     runtime.setup();
     rememberManifoldRuntime(runtime);
 
-    const loft = cad.fromBREP(gunzipSync(readFileSync(FIXTURE)).toString("utf8"));
-    const shrunk = offsetSolidSideways(cad, loft, 3, true, "round");
-    cad.release(loft);
-    liBrep = cad.toBREP(shrunk);
+    liBrep = gunzipSync(readFileSync(FIXTURE)).toString("utf8");
+    const shrunk = cad.fromBREP(liBrep);
     liBox = cad.getBoundingBox(shrunk);
     const copy = cad.copy(shrunk);
     const { positions, indices } = cad.tessellate(copy, { linearDeflection: 0.05, angularDeflection: 0.2 });
