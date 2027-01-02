@@ -1015,7 +1015,12 @@ async function projectPackageBytes(project: DashboardProject, unsaved?: ProjectS
   // The description written on the start page goes in the same way (Discussion #2278).
   if (stored) {
     const { withLylProjectName } = await loadLylProject();
-    return { bytes: await withLylProjectName(stored, project.name, readDesignDescription(project.id)), missing: false };
+    // So does what was changed beside the bodies since: measurements, the title block, the plates. Where a large design
+    // cannot be packed anew for that, it goes without.
+    const description = readDesignDescription(project.id);
+    const beside = { projectId: project.id, workspace: project.workspace, snapGrid: project.snapGrid };
+    const bytes = await withLylProjectName(stored, project.name, description, beside).catch(() => withLylProjectName(stored, project.name, description));
+    return { bytes, missing: false };
   }
   // A record written before designs were kept as packages has its shapes beside it; packing nothing lost them.
   const record = await loadProjectShapes(project.id);

@@ -1892,14 +1892,40 @@ function parseProjectJson(bytes: Uint8Array, label = "project.json"): unknown {
   return root;
 }
 
-function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: unknown; description?: unknown } | null {
+type PackagedCard = { metadata?: { projectName?: unknown; description?: unknown }; editor?: Record<string, unknown> };
+
+function packagedLylCard(projectJson: Uint8Array | null): PackagedCard | null {
   if (!projectJson) return null;
   try {
-    const metadata = (parseProjectJson(projectJson) as { metadata?: unknown } | null)?.metadata;
-    return metadata && typeof metadata === "object" ? metadata as { projectName?: unknown; description?: unknown } : null;
+    const card = parseProjectJson(projectJson) as PackagedCard | null;
+    return card?.metadata && typeof card.metadata === "object" ? card : null;
   } catch {
     return null;
   }
+}
+
+/** What a design has beside its bodies that is stored without its package: on its card, and under its id in the browser. */
+export type LylBesideBodies = { projectId: string; workspace: unknown; snapGrid: unknown };
+
+/**
+ * What of it a package does not have as it is here. What is here no more stays in the package: it may be all there is of it.
+ * The camera is left out, which every look at a design moves, and the workplane, which is a step of the history.
+ */
+function changedBesideBodies(editor: Record<string, unknown>, { projectId, workspace, snapGrid }: LylBesideBodies): Record<string, unknown> {
+  const parts: [string, (value: unknown) => unknown, unknown][] = [
+    ["workspace", normalizeWorkspaceSettings, workspace],
+    ["snapGrid", normalizeSnapGrid, snapGrid],
+    ["savedViews", normalizeSavedViews, readSavedViews(projectId)],
+    ["selectionSets", normalizeSelectionSets, readSelectionSets(projectId)],
+    ["drawingInfo", normalizeDesignDrawingInfo, readDesignDrawingInfo(projectId)],
+    ["presentationText", normalizePresentationText, readPresentationText(projectId)],
+    ["cornerRulers", normalizeSavedCornerRulers, readCornerRulers(projectId)],
+    ["tapeMeasurements", normalizeSavedTape, readTape(projectId)],
+  ];
+  return Object.fromEntries(parts.flatMap(([name, normalized, value]) => {
+    const here = value === undefined ? undefined : normalized(value);
+    return here && JSON.stringify(here) !== JSON.stringify(normalized(editor[name])) ? [[name, here]] : [];
+  }));
 }
 
 /**
@@ -1908,7 +1934,7 @@ function packagedLylMetadata(projectJson: Uint8Array | null): { projectName?: un
  */
 export async function readLylCardText(input: ArrayBuffer | Uint8Array): Promise<{ projectName: string; description: string } | null> {
   if (!input.byteLength) return null;
-  const metadata = packagedLylMetadata(await unzipProjectJson(projectInputBytes(input)));
+  const metadata = packagedLylCard(await unzipProjectJson(projectInputBytes(input)))?.metadata;
   if (!metadata || typeof metadata.projectName !== "string" || !metadata.projectName.trim()) return null;
   return { projectName: metadata.projectName, description: normalizeDesignDescription(metadata.description) };
 }
@@ -5122,23 +5148,28 @@ export async function lylPackageFitsItsDirectory(bytes: Uint8Array): Promise<boo
  * The package with another design name inside. Renaming a design on the start page changes its card only; the
  * saved package keeps the old name until the design is changed again, so whatever hands the package on writes the
  * card's name in first (#689). The description written on the start page goes in the same way, when it is given
- * (Discussion #2278). Everything else stays as it was; a package that already has both comes back as is.
+ * (Discussion #2278), and so does what was changed beside the bodies since it was stored (`beside`). Everything else
+ * stays as it was; a package that already has all of it comes back as is.
  */
-export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projectName: string, description?: string): Promise<Uint8Array> {
+export async function withLylProjectName(input: ArrayBuffer | Uint8Array, projectName: string, description?: string, beside?: LylBesideBodies): Promise<Uint8Array> {
   const bytes = projectInputBytes(input);
   const name = projectName.trim();
   const text = description === undefined ? undefined : normalizeDesignDescription(description);
   const prefix = strFromU8(bytes.subarray(0, Math.min(bytes.length, 64))).trimStart();
   if (!name || prefix.startsWith("{")) return bytes;
-  const matches = (metadata: { projectName?: unknown; description?: unknown } | null | undefined) =>
-    metadata?.projectName === name && (text === undefined || normalizeDesignDescription(metadata?.description) === text);
+  const besideIn = (editor: unknown) => (beside && editor && typeof editor === "object" ? changedBesideBodies(editor as Record<string, unknown>, beside) : {});
+  const matches = (card: PackagedCard | null) => card?.metadata?.projectName === name
+    && (text === undefined || normalizeDesignDescription(card.metadata.description) === text) && Object.keys(besideIn(card.editor)).length === 0;
   // Only project.json is read to compare: unpacking and checking every mesh of every design
   // made backing up many large designs slow (#991). The whole package is opened only to change it.
-  if (matches(packagedLylMetadata(await unzipProjectJson(bytes)))) return bytes;
+  if (matches(packagedLylCard(await unzipProjectJson(bytes)))) return bytes;
   const { files, validated } = await readPackagedLyl(bytes);
-  if (matches(validated.document.metadata)) return bytes;
-  const raw = parseProjectJson(files["project.json"]) as { metadata: { projectName: string; description?: string } };
+  if (matches(validated.document as unknown as PackagedCard)) return bytes;
+  const raw = parseProjectJson(files["project.json"]) as { metadata: { projectName: string; description?: string; units?: unknown }; editor?: Record<string, unknown> };
   raw.metadata.projectName = name;
+  const changed = besideIn(raw.editor);
+  if (raw.editor) Object.assign(raw.editor, changed);
+  if (changed.workspace) raw.metadata.units = (changed.workspace as WorkplaneWorkspaceSettings).units;
   if (text !== undefined) {
     if (text) raw.metadata.description = text;
     else delete raw.metadata.description;
