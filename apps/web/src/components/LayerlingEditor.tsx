@@ -33345,16 +33345,16 @@ export function LayerlingEditor({
       if (command.action === "show_overhangs") {
         // Wie "Ueberhaenge zeigen" im Sichtbarkeitsmenue, dazu die Flaechen je Koerper.
         const requestedIds = mcpObjectIds(params.ids ?? params.id, "ids", viewedShapes());
-        if (params.enabled !== undefined && typeof params.enabled !== "boolean") throw new Error("enabled must be true or false");
+        const { enabled } = mcpReadSwitches(params, ["enabled"]);
         if (params.angle !== undefined) {
           if (historyViewStateRef.current) throw new Error("The history view is open. Close it with layerling_set_history_view (open: false) before changing the design.");
           mcpCheckFiniteNumbers(params, ["angle"]);
           const angle = normalizeOverhangAngle(mcpNumber(params.angle, DEFAULT_OVERHANG_ANGLE));
           updateProjectWorkspaceSettings({ workspace: { ...workspaceSettingsRef.current, overhangAngle: angle }, snap: snapGridRef.current });
         }
-        if (typeof params.enabled === "boolean" && params.enabled !== overhangsVisibleRef.current) {
-          setOverhangsVisible(params.enabled);
-          overhangsVisibleRef.current = params.enabled;
+        if (typeof enabled === "boolean" && enabled !== overhangsVisibleRef.current) {
+          setOverhangsVisible(enabled);
+          overhangsVisibleRef.current = enabled;
         }
         const angle = viewedWorkspace().overhangAngle;
         // Every visible body covers the others, also when only some of them are asked for (#2139).
@@ -33498,7 +33498,7 @@ export function LayerlingEditor({
       if (command.action === "add_note") {
         const text = typeof params.text === "string" ? params.text.trim() : "";
         if (!text) throw new Error("text must be the note's words");
-        if (params.forAi !== undefined && params.forAi !== null && typeof params.forAi !== "boolean") throw new Error("forAi must be true or false");
+        const { forAi } = mcpReadSwitches(params, ["forAi"]);
         if (params.objectId !== undefined && params.objectId !== null && typeof params.objectId !== "string") throw new Error("objectId must be an object id");
         if (params.at !== undefined && params.at !== null && (typeof params.at !== "object" || Array.isArray(params.at))) throw new Error("at must be { x, z, elevation }");
         if (notesRef.current.length >= NOTE_COUNT_LIMIT) throw new Error(`The design holds as many notes, points and lines as it can (${NOTE_COUNT_LIMIT})`);
@@ -33519,7 +33519,7 @@ export function LayerlingEditor({
         }
         const created: WorkplaneNote = { id: createNoteId(), text: text.slice(0, NOTE_TEXT_LIMIT), x: spot.x, y: spot.y, z: spot.z };
         if (target) created.anchor = { shapeId: target.id, normalized: noteAnchorFromWorld(target, spot) };
-        if (params.forAi === true) created.forAi = true;
+        if (forAi === true) created.forAi = true;
         showNotes(true);
         commitNotes([...notesRef.current, created], target ? t("status.notePinned") : t("status.noteAdded"));
         return { added: mcpNoteInfo(created, currentShapes()) };
@@ -33531,11 +33531,11 @@ export function LayerlingEditor({
         if (!existing) throw new Error("No note has this id; layerling_list_notes lists them");
         if (params.text !== undefined && params.text !== null && typeof params.text !== "string") throw new Error("text must be a string");
         if (params.reply !== undefined && params.reply !== null && typeof params.reply !== "string") throw new Error("reply must be a string");
-        if (params.forAi !== undefined && params.forAi !== null && typeof params.forAi !== "boolean") throw new Error("forAi must be true or false");
+        const { forAi } = mcpReadSwitches(params, ["forAi"]);
         const patch: Partial<WorkplaneNote> = {};
         if (typeof params.text === "string") patch.text = params.text;
         if (typeof params.reply === "string") patch.reply = params.reply;
-        if (typeof params.forAi === "boolean") patch.forAi = params.forAi;
+        if (typeof forAi === "boolean") patch.forAi = forAi;
         // An answer closes the request unless the call says otherwise.
         else if (typeof params.reply === "string" && params.reply) patch.forAi = false;
         if (Object.keys(patch).length === 0) throw new Error("Give text, reply or forAi to change");
@@ -33991,9 +33991,7 @@ export function LayerlingEditor({
 
       if (command.action === "set_section_view") {
         if (!window.layerlingSectionView) throw new Error("The section view is not available in this editor");
-        for (const key of ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"] as const) {
-          if (params[key] !== undefined && typeof params[key] !== "boolean") throw new Error(`${key} must be true or false`);
-        }
+        const switches = mcpReadSwitches(params, ["enabled", "center", "flipped", "showPlane", "followView", "moveWithCamera"]);
         mcpCheckFiniteNumbers(params, ["offset"]);
         mcpCheckEnum(params.axis, ["x", "y", "z"], "axis", { caseInsensitive: true });
         mcpCheckEnum(params.orientation, ["world", "workplane", "view"], "orientation", { caseInsensitive: true });
@@ -34008,15 +34006,15 @@ export function LayerlingEditor({
         const cutFace = params.cutFace === undefined ? undefined : mcpString(params.cutFace, "hatch").trim().toLowerCase();
         if (cutFace !== undefined && !SECTION_CUT_FACES.includes(cutFace as SectionCutFace)) throw new Error("cutFace must be hatch, fill or open");
         const result = window.layerlingSectionView({
-          ...(typeof params.enabled === "boolean" ? { enabled: params.enabled } : {}),
+          ...(typeof switches.enabled === "boolean" ? { enabled: switches.enabled } : {}),
           ...(orientation ? { orientation: orientation as SectionOrientation } : {}),
           ...(axis ? { axis: axis as SectionPlaneAxis } : {}),
           ...(offset !== undefined ? { offset } : {}),
-          ...(typeof params.flipped === "boolean" ? { flipped: params.flipped } : {}),
-          ...(typeof params.showPlane === "boolean" ? { showPlane: params.showPlane } : {}),
-          ...(typeof params.followView === "boolean" ? { followView: params.followView } : {}),
-          ...(typeof params.moveWithCamera === "boolean" ? { moveWithCamera: params.moveWithCamera } : {}),
-          ...(params.center === true ? { center: true } : {}),
+          ...(typeof switches.flipped === "boolean" ? { flipped: switches.flipped } : {}),
+          ...(typeof switches.showPlane === "boolean" ? { showPlane: switches.showPlane } : {}),
+          ...(typeof switches.followView === "boolean" ? { followView: switches.followView } : {}),
+          ...(typeof switches.moveWithCamera === "boolean" ? { moveWithCamera: switches.moveWithCamera } : {}),
+          ...(switches.center === true ? { center: true } : {}),
           ...(cutFace ? { cutFace: cutFace as SectionCutFace } : {}),
         });
         return result;
@@ -34137,13 +34135,12 @@ export function LayerlingEditor({
         const show = params.show === undefined ? undefined : slotOf(params.show);
         if (params.startView !== undefined && params.startView !== "save" && params.startView !== "reset") throw new Error('startView must be "save" or "reset"');
         const startView = params.startView as "save" | "reset" | undefined;
-        if (params.lookOntoWorkplane !== undefined && typeof params.lookOntoWorkplane !== "boolean") throw new Error("lookOntoWorkplane must be true or false");
-        if (params.frame !== undefined && typeof params.frame !== "boolean") throw new Error("frame must be true or false");
+        const { lookOntoWorkplane, frame: frameSwitch } = mcpReadSwitches(params, ["lookOntoWorkplane", "frame"]);
         // frame: F on these objects, or on every visible one without ids, keeping the angle, so a picture taken next shows them whole.
-        if (params.ids !== undefined && params.frame !== true) throw new Error("ids goes with frame: true");
+        if (params.ids !== undefined && frameSwitch !== true) throw new Error("ids goes with frame: true");
         // The ids of the state shown, also in the History view (Antigravity round 26).
-        const frame = params.frame === true ? mcpObjectIds(params.ids, "ids", viewedShapes()) : undefined;
-        const result = window.layerlingSavedViews({ ...(save !== undefined ? { save } : {}), ...(show !== undefined ? { show } : {}), ...(startView ? { startView } : {}), ...(params.lookOntoWorkplane === true ? { ontoWorkplane: true } : {}), ...(frame ? { frame } : {}) });
+        const frame = frameSwitch === true ? mcpObjectIds(params.ids, "ids", viewedShapes()) : undefined;
+        const result = window.layerlingSavedViews({ ...(save !== undefined ? { save } : {}), ...(show !== undefined ? { show } : {}), ...(startView ? { startView } : {}), ...(lookOntoWorkplane === true ? { ontoWorkplane: true } : {}), ...(frame ? { frame } : {}) });
         if (show !== undefined && !result.shown) throw new Error(`No view is saved under ${SAVED_VIEW_KEYS[show]}; save one first with save: "${SAVED_VIEW_KEYS[show]}"`);
         return result;
       }

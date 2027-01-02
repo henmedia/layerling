@@ -16,8 +16,8 @@ describe("audit gp57-08: saved_view validation and no half-state on error", () =
         layerlingSavedViews: () => ({ keys: [], startView: false }),
       },
     };
-    await expect(runMcpAction("saved_view", { lookOntoWorkplane: "true" }, scope)).rejects.toThrow("lookOntoWorkplane must be true or false");
-    await expect(runMcpAction("saved_view", { frame: "true" }, scope)).rejects.toThrow("frame must be true or false");
+    await expect(runMcpAction("saved_view", { lookOntoWorkplane: "yes" }, scope)).rejects.toThrow("lookOntoWorkplane must be true or false");
+    await expect(runMcpAction("saved_view", { frame: "yes" }, scope)).rejects.toThrow("frame must be true or false");
     await expect(runMcpAction("saved_view", { frame: 1 }, scope)).rejects.toThrow("frame must be true or false");
     await expect(runMcpAction("saved_view", { lookOntoWorkplane: null, frame: null }, scope)).resolves.toMatchObject({ startView: false });
   });

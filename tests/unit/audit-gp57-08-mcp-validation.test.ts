@@ -26,7 +26,7 @@ describe("audit gp57-08: show_overhangs, set_section_view, punch and notes valid
       bodyOverhang: () => ({ areaMm2: 0, lowestY: null, steepestDegrees: null }),
     };
 
-    await expect(runMcpAction("show_overhangs", { angle: 60, enabled: "true" }, scope)).rejects.toThrow("enabled must be true or false");
+    await expect(runMcpAction("show_overhangs", { angle: 60, enabled: "yes" }, scope)).rejects.toThrow("enabled must be true or false");
     expect(savedAngle).toBe(45);
 
     const clamped = await runMcpAction("show_overhangs", { angle: 120, enabled: true }, scope);
@@ -45,7 +45,7 @@ describe("audit gp57-08: show_overhangs, set_section_view, punch and notes valid
         },
       },
     };
-    await expect(runMcpAction("set_section_view", { enabled: "true" }, scope)).rejects.toThrow("enabled must be true or false");
+    await expect(runMcpAction("set_section_view", { enabled: "on" }, scope)).rejects.toThrow("enabled must be true or false");
     await expect(runMcpAction("set_section_view", { flipped: 1 }, scope)).rejects.toThrow("flipped must be true or false");
     await expect(runMcpAction("set_section_view", { center: "yes" }, scope)).rejects.toThrow("center must be true or false");
     await runMcpAction("set_section_view", { axis: " Y ", orientation: " Workplane ", cutFace: " Fill ", enabled: true }, scope);
@@ -91,11 +91,11 @@ describe("audit gp57-08: show_overhangs, set_section_view, punch and notes valid
       mcpNoteInfo: (n: unknown) => n,
       commitNotes: () => undefined,
     };
-    await expect(runMcpAction("add_note", { text: "ok", objectId: "s1", forAi: "true" }, scope)).rejects.toThrow("forAi must be true or false");
+    await expect(runMcpAction("add_note", { text: "ok", objectId: "s1", forAi: "yes" }, scope)).rejects.toThrow("forAi must be true or false");
     await expect(runMcpAction("add_note", { text: "ok", objectId: 123, at: { x: 0, z: 0 } }, scope)).rejects.toThrow("objectId must be an object id");
     await expect(runMcpAction("add_note", { text: "ok", objectId: "s1", at: "0,0" }, scope)).rejects.toThrow("at must be { x, z, elevation }");
 
-    await expect(runMcpAction("update_note", { id: "n1", text: "ok", forAi: "false" }, scope)).rejects.toThrow("forAi must be true or false");
+    await expect(runMcpAction("update_note", { id: "n1", text: "ok", forAi: "no" }, scope)).rejects.toThrow("forAi must be true or false");
     await expect(runMcpAction("update_note", { id: "n1", reply: "done", text: 42 }, scope)).rejects.toThrow("text must be a string");
     await expect(runMcpAction("update_note", { id: "n1", text: "ok", reply: 42 }, scope)).rejects.toThrow("reply must be a string");
 
